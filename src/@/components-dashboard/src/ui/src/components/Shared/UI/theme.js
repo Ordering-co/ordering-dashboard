@@ -143,10 +143,14 @@ export const orderingButtonStyle = (theme, props, { buttonLink = false } = {}) =
   const radius = circle
     ? roles.radiusRound
     : props.rectangle
-      ? '0px'
+      ? '0'
       : props.borderRadius || roles.radiusControl
 
-  const lineHeight = buttonLink ? '40px' : circle ? '32px' : legacy ? '30px' : '1.5'
+  // legacy's line-height is the historical Bootstrap-era button height (30px), exactly
+  // --od-space-6 (32px) minus --od-x-space-half (2px); no single token covers it (report).
+  const lineHeight = buttonLink ? 'var(--od-x-control-height-lg)' : circle ? 'var(--od-control-height)' : legacy ? 'calc(var(--od-space-6) - var(--od-x-space-half))' : '1.5'
+  // circle's box = control height + its own 1px border on each side (same identity used below for width/height).
+  const circleBox = 'calc(var(--od-control-height) + (var(--od-x-hairline) * 2))'
   return cssVariables({
     'button-background': background,
     'button-foreground': foreground,
@@ -155,12 +159,15 @@ export const orderingButtonStyle = (theme, props, { buttonLink = false } = {}) =
     'button-active-background': activeBackground,
     'button-display': legacy ? 'inline-block' : 'inline-flex',
     'button-line-height': lineHeight,
-    'button-touch-line-height': buttonLink ? '40px' : circle ? `calc(${roles.touchTarget} - 2px)` : lineHeight,
-    'button-padding-inline': circle ? '0px' : legacy ? '15px' : tokens.space[3],
-    'button-min-height': legacy ? '0px' : tokens.component.density.compactControlHeight,
+    // circle's line-height leaves room for its own border (2 * hairline) inside the touch target.
+    'button-touch-line-height': buttonLink ? 'var(--od-x-control-height-lg)' : circle ? `calc(${roles.touchTarget} - (var(--od-x-hairline) * 2))` : lineHeight,
+    // legacy's inline padding (15px) is exactly --od-space-4 (16px) minus --od-x-hairline (1px),
+    // same provenance as the line-height above (report).
+    'button-padding-inline': circle ? '0' : legacy ? 'calc(var(--od-space-4) - var(--od-x-hairline))' : tokens.space[3],
+    'button-min-height': legacy ? '0' : tokens.component.density.compactControlHeight,
     'button-max-width': legacy ? 'none' : '100%',
-    'button-width': circle ? '34px' : 'auto',
-    'button-height': circle ? '34px' : 'auto',
+    'button-width': circle ? circleBox : 'auto',
+    'button-height': circle ? circleBox : 'auto',
     'button-radius': radius,
     'button-text-align': buttonLink || circle ? 'center' : props.initialIcon ? (rtl ? 'right' : 'left') : 'center'
   })

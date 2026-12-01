@@ -1,0 +1,100 @@
+/*
+ * redesign  · Product › Ingredients: the list of the product's ingredients, «Add ingredient», and the panel of the
+ * ingredient beside the list (from 1000px; below that it opens in a dialog). Values: --od-* and --od-x-* only. Logical properties.
+ */
+
+.odc-ping {
+  display: flex;
+  block-size: 100%;
+  font-family: var(--od-font-sans);
+  color: var(--od-text);
+}
+
+.odc-ping-list {
+  block-size: 100%;
+  overflow-x: hidden;
+  flex: 1;
+}
+
+@media (min-width: 1000px) {
+  .odc-ping-list {
+    padding: var(--od-space-4);
+  }
+}
+
+.odc-ping-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  padding-block-end: var(--od-space-4);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-ping-head h1 {
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-type-title-size);
+  font-weight: var(--od-font-weight-bold);
+}
+
+.odc-ping-add {
+  margin-inline-end: calc(var(--od-space-6) + var(--od-space-2));
+}
+
+.odc-ping-option {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+  padding-block: var(--od-space-3);
+  padding-inline: 0;
+  font-size: var(--od-type-content-size);
+}
+
+.odc-ping-option:hover {
+  background-color: var(--od-x-hover);
+}
+
+.odc-ping-option[aria-pressed='true'] {
+  background-color: var(--od-action-soft);
+  border-block-start: var(--od-x-hairline) solid var(--od-action);
+  border-block-end-color: var(--od-action);
+}
+
+.odc-ping-option span {
+  flex: 1;
+}
+
+.odc-ping-option svg {
+  inline-size: var(--od-x-icon-sm);
+  block-size: var(--od-x-icon-sm);
+  margin-inline: calc(var(--od-x-space-2-5) / 2);
+  color: var(--od-text-subtle);
+}
+
+.odc-ping-option:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: calc(-1 * var(--od-focus-ring-width));
+  border-radius: var(--od-radius-control);
+}
+
+@media (pointer: coarse) {
+  .odc-ping-option {
+    min-block-size: var(--od-x-target-coarse);
+    min-inline-size: var(--od-x-target-coarse);
+  }
+}
+
+.odc-ping-new {
+  padding-block: var(--od-space-3);
+  padding-inline: 0;
+}

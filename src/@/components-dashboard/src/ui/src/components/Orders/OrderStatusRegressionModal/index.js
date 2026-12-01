@@ -56,6 +56,7 @@ export const OrderStatusRegressionModal = (props) => {
       open={!!open}
       onOpenChange={(next) => { if (!next) onClose() }}
       size='md'
+      scrimDismissible={false}
       title={t('ORDER_STATUS_REGRESSION_TITLE', 'Reason required to change the status')}
       closeLabel={t('CLOSE', 'Close')}
       initialFocus={reasonRef}

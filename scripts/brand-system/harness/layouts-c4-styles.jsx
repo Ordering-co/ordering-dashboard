@@ -1,4 +1,5 @@
 import React from 'react'
+import '../../../src/brand/candidates.css'
 
 import {
   AppInfoContainer as APLAppInfoContainer,
@@ -21,7 +22,6 @@ import {
   TextWrapper as CPRTextWrapper
 } from '../../../src/@/components-dashboard/src/ui/src/components/MyProducts/CustomProject/styles'
 import {
-  CheckBoxWrapper as OWECheckBoxWrapper,
   ColorPickerWrapper as OWEColorPickerWrapper,
   ContentWrapper as OWEContentWrapper,
   CustomDomainInfoContent as OWECustomDomainInfoContent,
@@ -34,14 +34,12 @@ import {
   InputFormWrapper as OWEInputFormWrapper,
   MoreSettingsHeader as OWEMoreSettingsHeader,
   Option as OWEOption,
-  RadioItem as OWERadioItem,
   SelectWrapper as OWESelectWrapper,
   Tab as OWETab,
   TemporalDomail as OWETemporalDomail,
   UploadImageIcon as OWEUploadImageIcon
 } from '../../../src/@/components-dashboard/src/ui/src/components/MyProducts/OrderingWebsite/styles'
 import {
-  FormGroup as OWIFormGroup,
   HeaderTitleContainer as OWIHeaderTitleContainer,
   InlineContainer as OWIInlineContainer,
   PopupContainer as OWIPopupContainer
@@ -54,6 +52,7 @@ import {
   UploadIconBox as UAUUploadIconBox
 } from '../../../src/@/components-dashboard/src/ui/src/components/MyProducts/UploadAudio/styles'
 
+// MyProducts/OrderingWebsite moved to Product pieces; its RadioItem style was deleted (now RadioGroup) and its CheckBoxWrapper lost its typography (now a Product Checkbox); OrderingWidgets FormGroup lost its label typography (the label is a Product TextField's), so the owe-radio-item-, owe-check-box-wrapper- and owi-form-group- rows went with them. The Product pieces read --od-x-* candidates, which the app loads from src/index.js, so the fixture loads them too.
 const APL_BADGE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='135' height='40'><rect width='135' height='40' rx='6' fill='%23222'/></svg>"
 
 const Glyph = ({ testid }) => (
@@ -140,10 +139,6 @@ export const LayoutsC4StylesFixture = () => (
       <h4 data-testid='owe-img-info-wrapper-h4'>Site settings</h4>
       <p data-testid='owe-img-info-wrapper-p'>Build your own website</p>
     </OWEImgInfoWrapper>
-    <OWECheckBoxWrapper data-testid='owe-check-box-wrapper-root'>
-      <span data-testid='owe-check-box-wrapper-span'>Homepage image fullscreen</span>
-      <Glyph testid='owe-check-box-wrapper-svg' />
-    </OWECheckBoxWrapper>
     <OWEColorPickerWrapper data-testid='owe-color-picker-wrapper-wrap'>
       <div><p data-testid='owe-color-picker-wrapper-divp'>Background color</p></div>
     </OWEColorPickerWrapper>
@@ -153,10 +148,6 @@ export const LayoutsC4StylesFixture = () => (
     <OWETab data-testid='owe-tab-root-12px'>Ordering website</OWETab>
     <OWETab data-testid='owe-tab-root-14px' active>Ordering website</OWETab>
     <OWEInfoContent data-testid='owe-info-content-root'>Ordering website</OWEInfoContent>
-    <OWERadioItem data-testid='owe-radio-item-root'>
-      <span data-testid='owe-radio-item-span'>Homepage image fullscreen</span>
-      <Glyph testid='owe-radio-item-svg' />
-    </OWERadioItem>
     <OWECustomeDomainDesc data-testid='owe-custome-domain-desc-root'>Ordering website</OWECustomeDomainDesc>
     <OWECustomDomainInfoContent data-testid='owe-custom-domain-info-content-root'>Ordering website</OWECustomDomainInfoContent>
     <OWEOption data-testid='owe-option-wrap'>
@@ -170,9 +161,6 @@ export const LayoutsC4StylesFixture = () => (
     <OWIHeaderTitleContainer data-testid='owi-header-title-container-wrap'>
       <h1 data-testid='owi-header-title-container-h1'>My products</h1>
     </OWIHeaderTitleContainer>
-    <OWIFormGroup data-testid='owi-form-group-wrap'>
-      <label data-testid='owi-form-group-label'>Domain</label>
-    </OWIFormGroup>
     <OWIPopupContainer data-testid='owi-popup-container-wrap'>
       <h2 data-testid='owi-popup-container-h2'>More settings</h2>
       <h3 data-testid='owi-popup-container-h3'>Chat style integration</h3>

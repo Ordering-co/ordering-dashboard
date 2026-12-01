@@ -94,7 +94,7 @@
 .odc-tab:disabled,
 .odc-tab[aria-disabled='true'],
 .odc-tab[data-disabled] {
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 

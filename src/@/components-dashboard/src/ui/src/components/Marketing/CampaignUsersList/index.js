@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react'
+import { Skeleton } from '../../Shared/Product'
 import { useLanguage, CampaignUserList as CampaignUserListController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Pagination } from '../../Shared'
+import { MarketingPagination } from '../MarketingPagination'
 import {
   Container,
   Title,
@@ -17,6 +16,7 @@ const CampaignUserListUI = (props) => {
   const {
     userListState,
     title,
+    hideHeading,
     isOpens,
     isBounces
   } = props
@@ -29,7 +29,7 @@ const CampaignUserListUI = (props) => {
 
   // Get current products
   const [currentPages, setCurrentPages] = useState([])
-  const [totalPages, setTotalPages] = useState(null)
+  const [totalItems, setTotalItems] = useState(0)
 
   const handleChangePage = (page) => {
     setCurrentPage(page)
@@ -46,26 +46,18 @@ const CampaignUserListUI = (props) => {
     const filteredUsers = userListState.users.filter(user => {
       return isOpens ? user?.open_at : isBounces ? user?.bounced_at : user?.unsubscribed_at
     })
-    let _totalPages
-    if (filteredUsers.length > 0) {
-      _totalPages = Math.ceil(filteredUsers.length / pagesPerPage)
-    }
     const indexOfLastPost = currentPage * pagesPerPage
     const indexOfFirstPost = indexOfLastPost - pagesPerPage
     const _currentBusinessList = filteredUsers.slice(indexOfFirstPost, indexOfLastPost)
-    setTotalPages(_totalPages)
+    setTotalItems(filteredUsers.length)
     setCurrentPages(_currentBusinessList)
   }, [userListState, currentPage, pagesPerPage, isOpens, isBounces])
 
   return (
     <Container>
-      <Title>
-        <h1>
-          {title}
-        </h1>
-      </Title>
+      {!hideHeading && <Title><h1>{title}</h1></Title>}
       <TableContainer>
-        <Table>
+        <Table aria-busy={userListState?.loading}>
           <THead>
             <tr>
               <th>{t('USER', 'User')}</th>
@@ -77,9 +69,9 @@ const CampaignUserListUI = (props) => {
             [...Array(8).keys()].map(i => (
               <TBody key={i}>
                 <tr>
-                  <td><Skeleton width={50} /></td>
-                  <td><Skeleton width={50} /></td>
-                  <td><Skeleton width={50} /></td>
+                  <td><Skeleton size='var(--od-x-sk-tab)' /></td>
+                  <td><Skeleton size='var(--od-x-sk-tab)' /></td>
+                  <td><Skeleton size='var(--od-x-sk-tab)' /></td>
                 </tr>
               </TBody>
             ))
@@ -101,12 +93,12 @@ const CampaignUserListUI = (props) => {
       </TableContainer>
       <PaginationWrapper>
         {userListState?.users?.length > 0 && (
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            handleChangePage={handleChangePage}
-            defaultPageSize={pagesPerPage}
-            handleChangePageSize={handleChangePageSize}
+          <MarketingPagination
+            page={currentPage}
+            pageSize={pagesPerPage}
+            totalItems={totalItems}
+            onPageChange={handleChangePage}
+            onPageSizeChange={handleChangePageSize}
           />
         )}
       </PaginationWrapper>

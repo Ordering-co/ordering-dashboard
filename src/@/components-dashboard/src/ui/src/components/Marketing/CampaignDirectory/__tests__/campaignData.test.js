@@ -4,18 +4,28 @@ import { describe, expect, it } from 'vitest'
 import { STATUS_FAMILIES } from '../../../Shared/Product/Status'
 import {
   CREATABLE_CHANNELS,
+  DATE_OPERATORS,
+  ENTITY_OPERATORS,
+  NUMBER_OPERATORS,
+  RULE_GROUPS,
   RULE_TYPES,
   asConditions,
   asContactData,
   audienceLabel,
+  audienceSentence,
   campaignStatus,
   channelLabel,
+  dateOperatorOptions,
+  entityOperatorOptions,
   filterOptions,
   formatCount,
   formatWhen,
   hasOrderStats,
+  numberOperatorOptions,
+  ruleSentence,
   ruleSummary,
-  scheduledAt
+  scheduledAt,
+  whenSummary
 } from '../campaignData'
 
 // What the page's `t` does with no catalog: the default text
@@ -69,6 +79,13 @@ describe('campaignStatus · family, label and toggle (M-CA6)', () => {
     expect(campaignStatus(fixed({ status: 'ended' }), t)).toEqual({ family: 'done', label: 'Ended', toggle: false })
     expect(campaignStatus(dynamic({ status: 'ended', enabled: true }), t)).toEqual({ family: 'done', label: 'Ended', toggle: false })
     expect(campaignStatus(dynamic({ status: 'ended', enabled: false }), t)).toEqual({ family: 'done', label: 'Ended', toggle: false })
+  })
+
+  it('the statuses the API also sends: «Active» is progress and «Canceled» is cancel, neither with a toggle (a dynamic one is over too)', () => {
+    expect(campaignStatus(fixed({ status: 'active' }), t)).toEqual({ family: 'progress', label: 'Active', toggle: false })
+    expect(campaignStatus(fixed({ status: 'canceled' }), t)).toEqual({ family: 'cancel', label: 'Canceled', toggle: false })
+    expect(campaignStatus(dynamic({ status: 'canceled', enabled: true }), t)).toEqual({ family: 'cancel', label: 'Canceled', toggle: false })
+    expect(campaignStatus(fixed({ status: 'canceled' }), keyed).label).toBe('<CAMPAIGNS_STATUS_CANCELED>')
   })
 
   it('a dynamic that is not ended draws the toggle: enabled is «Active» (progress), disabled is «Paused» (pending)', () => {
@@ -206,21 +223,90 @@ describe('asConditions and asContactData · the API sends JSON strings too (audi
   })
 })
 
-describe('RULE_TYPES', () => {
-  it('lists the four rules in order, each with its kind', () => {
+describe('RULE_TYPES · the twelve conditions of an audience', () => {
+  it('keeps the four of the first form in their place and lists the new ones after them, each with its kind', () => {
     expect(RULE_TYPES.map(rule => [rule.type, rule.kind])).toEqual([
       ['orders_count', 'count'],
       ['user_created_at', 'date'],
       ['user_last_order_at', 'date'],
-      ['user_last_open_cart_at', 'date']
+      ['user_last_open_cart_at', 'date'],
+      ['orders_total', 'money'],
+      ['average_ticket', 'money'],
+      ['days_to_birthday', 'count'],
+      ['ordered_at_business', 'entity'],
+      ['ordered_product', 'entity'],
+      ['ordered_category', 'entity'],
+      ['ordered_in_delivery_zone', 'entity'],
+      ['loyalty_level', 'entity']
     ])
   })
 
-  it('labels them «Orders», «Sign-up date», «Last order date» and «Open carts», each with its own key', () => {
-    expect(RULE_TYPES.map(rule => rule.label(t))).toEqual(['Orders', 'Sign-up date', 'Last order date', 'Open carts'])
-    expect(RULE_TYPES.map(rule => rule.label(keyed))).toEqual([
-      '<CAMPAIGNS_RULE_ORDERS>', '<CAMPAIGNS_RULE_SIGN_UP>', '<CAMPAIGNS_RULE_LAST_ORDER>', '<OPEN_CARTS>'
+  it('names the list each id rule picks from', () => {
+    expect(RULE_TYPES.filter(rule => rule.kind === 'entity').map(rule => [rule.type, rule.entity])).toEqual([
+      ['ordered_at_business', 'business'],
+      ['ordered_product', 'product'],
+      ['ordered_category', 'category'],
+      ['ordered_in_delivery_zone', 'zone'],
+      ['loyalty_level', 'loyalty_level']
     ])
+  })
+
+  it('marks the seven that take a time limit over the orders they count (and no other)', () => {
+    expect(RULE_TYPES.filter(rule => rule.window).map(rule => rule.type)).toEqual([
+      'orders_count', 'orders_total', 'average_ticket', 'ordered_at_business', 'ordered_product', 'ordered_category', 'ordered_in_delivery_zone'
+    ])
+  })
+
+  it('every type is in exactly one section of the «Add filter» menu', () => {
+    const listed = RULE_GROUPS.flatMap(group => group.types)
+    expect([...listed].sort()).toEqual(RULE_TYPES.map(rule => rule.type).sort())
+    expect(new Set(listed).size).toBe(listed.length)
+    expect(RULE_GROUPS.map(group => group.label(t))).toEqual(['Orders and spending', 'What they ordered', 'Who they are'])
+  })
+
+  it('labels them, each with its own literal key', () => {
+    expect(RULE_TYPES.map(rule => rule.label(t))).toEqual([
+      'Orders', 'Sign-up date', 'Last order date', 'Last open cart', 'Total spent', 'Average ticket', 'Birthday',
+      'Ordered at business', 'Ordered product', 'Ordered from category', 'Ordered in delivery zone', 'Loyalty level'
+    ])
+    expect(RULE_TYPES.slice(0, 4).map(rule => rule.label(keyed))).toEqual([
+      '<CAMPAIGNS_RULE_ORDERS>', '<CAMPAIGNS_RULE_SIGN_UP>', '<CAMPAIGNS_RULE_LAST_ORDER>', '<CAMPAIGNS_RULE_LAST_CART>'
+    ])
+    expect(new Set(RULE_TYPES.map(rule => rule.label(keyed))).size).toBe(RULE_TYPES.length)
+  })
+
+  it('an id rule has a label for «has not» too, so the chip and the view read «Did not order …»', () => {
+    expect(RULE_TYPES.filter(rule => rule.kind === 'entity').map(rule => rule.labelNot(t))).toEqual([
+      'Did not order at business', 'Did not order product', 'Did not order from category', 'Did not order in delivery zone', 'Not in loyalty level'
+    ])
+  })
+})
+
+describe('the operators', () => {
+  it('count and money take the seven the API accepts; an id takes has / has not; a date takes since, before and between', () => {
+    expect(NUMBER_OPERATORS).toEqual(['>=', '<=', '=', '>', '<', '<>', '><'])
+    expect(ENTITY_OPERATORS).toEqual(['=', '<>'])
+    expect(DATE_OPERATORS).toEqual(['>=', '<', '><'])
+    expect(numberOperatorOptions(t).map(option => option.label)).toEqual(['At least', 'At most', 'Exactly', 'More than', 'Less than', 'Other than', 'Between'])
+  })
+
+  it('an id rule says «Ordered at» / «Has not ordered at» in words, by what it points at', () => {
+    expect(entityOperatorOptions(t, 'business').map(option => option.label)).toEqual(['Ordered at', 'Has not ordered at'])
+    expect(entityOperatorOptions(t, 'product').map(option => option.label)).toEqual(['Ordered', 'Has not ordered'])
+    expect(entityOperatorOptions(t, 'category').map(option => option.label)).toEqual(['Ordered from', 'Has not ordered from'])
+    expect(entityOperatorOptions(t, 'zone').map(option => option.label)).toEqual(['Ordered in', 'Has not ordered in'])
+    expect(entityOperatorOptions(t, 'loyalty_level').map(option => option.label)).toEqual(['Is in level', 'Is not in level'])
+    expect(entityOperatorOptions(t, 'nothing').map(option => option.value)).toEqual(['=', '<>'])
+  })
+
+  it('a date says «In the last» / «More than» for a dynamic audience and «Since» / «Before» for a fixed one', () => {
+    expect(dateOperatorOptions(t, 'dynamic')).toEqual([
+      { value: '>=', label: 'In the last' }, { value: '<', label: 'More than' }, { value: '><', label: 'Between' }
+    ])
+    expect(dateOperatorOptions(t, 'fixed')).toEqual([
+      { value: '>=', label: 'Since' }, { value: '<', label: 'Before' }, { value: '><', label: 'Between' }
+    ])
+    expect(dateOperatorOptions(t, '')).toEqual(dateOperatorOptions(t, 'fixed'))
   })
 })
 
@@ -258,8 +344,74 @@ describe('ruleSummary · one line per rule (the label and the text, the caller w
       .toBe('Last order date: between 01 Jun 2026 and 30 Jun 2026')
   })
 
-  it('Open carts: before 01 Aug 2026', () => {
-    expect(line({ type: 'user_last_open_cart_at', date_condition: '<', date: '2026-08-01 00:00:00' })).toBe('Open carts: before 01 Aug 2026')
+  it('Last open cart: before 01 Aug 2026', () => {
+    expect(line({ type: 'user_last_open_cart_at', date_condition: '<', date: '2026-08-01 00:00:00' })).toBe('Last open cart: before 01 Aug 2026')
+  })
+
+  it.each([
+    ['>=', 'at least 3'], ['<=', 'at most 3'], ['=', 'exactly 3'], ['>', 'more than 3'], ['<', 'less than 3'], ['<>', 'other than 3']
+  ])('Orders with the operator %s reads «%s»', (condition, text) => {
+    expect(line({ type: 'orders_count', condition, value: 3 })).toBe(`Orders: ${text}`)
+  })
+
+  it('«between» a count writes both numbers, as figures', () => {
+    const summary = ruleSummary(t, { type: 'orders_count', condition: '><', value: 2, max_value: 5 }, formatDate)
+    expect(summary.text).toBe('between 2 and 5')
+    expect(summary.values).toEqual(['2', '5'])
+    expect(ruleSummary(t, { type: 'orders_count', condition: '><', value: 2 }, formatDate)).toMatchObject({ text: '—' })
+  })
+
+  it('money is written with the formatter of the project, and as the number without one', () => {
+    const formatMoney = (amount) => `$${amount}.00`
+    expect(ruleSummary(t, { type: 'orders_total', condition: '>=', value: 200 }, formatDate, { formatMoney })).toMatchObject({ label: 'Total spent', text: 'at least $200.00', values: ['$200.00'] })
+    expect(ruleSummary(t, { type: 'average_ticket', condition: '><', value: 20, max_value: 40 }, formatDate, { formatMoney }).text).toBe('between $20.00 and $40.00')
+    expect(ruleSummary(t, { type: 'average_ticket', condition: '>', value: 20 }, formatDate).text).toBe('more than 20')
+  })
+
+  it('the birthday reads «in the next 7 days», «today» for 0, and a plain number for another operator', () => {
+    expect(line({ type: 'days_to_birthday', condition: '<=', value: 7 })).toBe('Birthday: in the next 7 days')
+    expect(line({ type: 'days_to_birthday', condition: '<=', value: 0 })).toBe('Birthday: today')
+    expect(line({ type: 'days_to_birthday', condition: '=', value: 3 })).toBe('Birthday: exactly 3')
+  })
+
+  it('an id rule names what it points at, with #id when the name is not known (never nothing), and its label follows has / has not', () => {
+    const nameOf = (type, id) => ({ 'ordered_at_business:12': 'Downtown' }[`${type}:${id}`])
+    expect(ruleSummary(t, { type: 'ordered_at_business', condition: '=', value: 12 }, formatDate, { nameOf })).toEqual({ label: 'Ordered at business', text: 'Downtown', values: ['Downtown'] })
+    expect(ruleSummary(t, { type: 'ordered_product', condition: '<>', value: 884 }, formatDate, { nameOf })).toEqual({ label: 'Did not order product', text: '#884', values: ['#884'] })
+    expect(ruleSummary(t, { type: 'loyalty_level', condition: '=', value: 2 }, formatDate)).toMatchObject({ label: 'Loyalty level', text: '#2' })
+    expect(ruleSummary(t, { type: 'ordered_category', condition: '>', value: 45 }, formatDate)).toMatchObject({ text: '—' })
+    expect(ruleSummary(t, { type: 'ordered_in_delivery_zone', condition: '=' }, formatDate)).toMatchObject({ text: '—' })
+  })
+
+  it('every date operator is written: since, after, until, on, before, between', () => {
+    const date = '2026-08-01 00:00:00'
+    expect(line({ type: 'user_created_at', date_condition: '>=', date })).toBe('Sign-up date: since 01 Aug 2026')
+    expect(line({ type: 'user_created_at', date_condition: '>', date })).toBe('Sign-up date: after 01 Aug 2026')
+    expect(line({ type: 'user_created_at', date_condition: '<=', date })).toBe('Sign-up date: until 01 Aug 2026')
+    expect(line({ type: 'user_created_at', date_condition: '=', date })).toBe('Sign-up date: on 01 Aug 2026')
+  })
+
+  it('a dynamic date reads in days, with «day» for one', () => {
+    expect(line({ type: 'user_last_order_at', date_condition: '>=', days: 30 })).toBe('Last order date: in the last 30 days')
+    expect(line({ type: 'user_last_order_at', date_condition: '>=', days: 1 })).toBe('Last order date: in the last day')
+    expect(line({ type: 'user_last_order_at', date_condition: '<', days: 60 })).toBe('Last order date: more than 60 days ago')
+    expect(line({ type: 'user_last_order_at', date_condition: '<', days: 1 })).toBe('Last order date: more than a day ago')
+    expect(line({ type: 'user_last_order_at', date_condition: '><', days: 60, max_days: 30 })).toBe('Last order date: between 60 and 30 days ago')
+    expect(ruleSummary(t, { type: 'user_last_order_at', date_condition: '>=', days: 30 }, undefined).values).toEqual(['30'])
+    expect(line({ type: 'user_last_order_at', date_condition: '><', days: 60 })).toBe('Last order date: —')
+  })
+
+  it('the time limit of the orders is written after the rule, with its figures after the rule\'s own', () => {
+    const summary = ruleSummary(t, { type: 'orders_count', condition: '>=', value: 3, date_condition: '>=', date: '2026-08-01 00:00:00' }, formatDate)
+    expect(summary).toEqual({ label: 'Orders', text: 'at least 3, placed since 01 Aug 2026', values: ['3', '01 Aug 2026'] })
+    expect(line({ type: 'ordered_at_business', condition: '=', value: 12, date_condition: '>=', days: 30 })).toBe('Ordered at business: #12, placed in the last 30 days')
+    expect(line({ type: 'orders_total', condition: '>=', value: 5, date_condition: '><', date: '2026-06-01 00:00:00', max_date: '2026-06-30 23:59:59' }))
+      .toBe('Total spent: at least 5, placed between 01 Jun 2026 and 30 Jun 2026')
+  })
+
+  it('a time limit that is not complete makes the line «—», and a type with no time limit ignores the fields', () => {
+    expect(line({ type: 'orders_count', condition: '>=', value: 3, date_condition: '>=' })).toBe('Orders: —')
+    expect(line({ type: 'loyalty_level', condition: '=', value: 2, date_condition: '>=', date: '2026-08-01 00:00:00' })).toBe('Loyalty level: #2')
   })
 
   it('returns the figures it wrote in `values`, so the caller can put them in odc-figure', () => {
@@ -290,13 +442,13 @@ describe('ruleSummary · one line per rule (the label and the text, the caller w
   })
 
   it.each([
-    ['an unknown operator on a count rule', { type: 'orders_count', condition: '=', value: 2 }, 'Orders'],
+    ['an unknown operator on a count rule', { type: 'orders_count', condition: '!=', value: 2 }, 'Orders'],
     ['a missing operator on a count rule', { type: 'orders_count', value: 2 }, 'Orders'],
     ['a missing value on a count rule', { type: 'orders_count', condition: '>' }, 'Orders'],
     ['a date operator on a count rule', { type: 'orders_count', date_condition: '<', date: '2026-08-01 00:00:00' }, 'Orders'],
-    ['an unknown date operator', { type: 'user_created_at', date_condition: '>', date: '2026-08-01 00:00:00' }, 'Sign-up date'],
+    ['an unknown date operator', { type: 'user_created_at', date_condition: '<>', date: '2026-08-01 00:00:00' }, 'Sign-up date'],
     ['a count operator on a date rule', { type: 'user_last_order_at', condition: '>', value: 2 }, 'Last order date'],
-    ['a missing date', { type: 'user_last_open_cart_at', date_condition: '<' }, 'Open carts'],
+    ['a missing date', { type: 'user_last_open_cart_at', date_condition: '<' }, 'Last open cart'],
     ['a range without its end', { type: 'user_created_at', date_condition: '><', date: '2026-06-01 00:00:00' }, 'Sign-up date']
   ])('%s -> the label and «—»', (_, condition, label) => {
     expect(ruleSummary(t, condition, formatDate)).toMatchObject({ label, text: '—', values: [] })
@@ -353,5 +505,91 @@ describe('hasOrderStats', () => {
     expect(hasOrderStats(undefined)).toBe(false)
     expect(hasOrderStats(null)).toBe(false)
     expect(hasOrderStats({})).toBe(false)
+  })
+})
+
+describe('whenSummary · a date or a time limit in words', () => {
+  const formatDate = (value) => ({ '2026-08-01': '01 Aug 2026', '2026-08-31': '31 Aug 2026' }[String(value).slice(0, 10)] ?? 'invalid')
+
+  it('writes a fixed date by its operator and a range with both ends as figures', () => {
+    expect(whenSummary(t, { date_condition: '>=', date: '2026-08-01 00:00:00' }, formatDate)).toEqual({ text: 'since 01 Aug 2026', values: ['01 Aug 2026'] })
+    expect(whenSummary(t, { date_condition: '><', date: '2026-08-01 00:00:00', max_date: '2026-08-31 23:59:59' }, formatDate))
+      .toEqual({ text: 'between 01 Aug 2026 and 31 Aug 2026', values: ['01 Aug 2026', '31 Aug 2026'] })
+  })
+
+  it('writes days when the row has them, and they win over a date', () => {
+    expect(whenSummary(t, { date_condition: '>=', days: 30, date: '2026-08-01 00:00:00' }, formatDate).text).toBe('in the last 30 days')
+  })
+
+  it('is null for what it cannot write: no operator, no date, no formatter, a half range', () => {
+    expect(whenSummary(t, {}, formatDate)).toBeNull()
+    expect(whenSummary(t, { date_condition: '>=' }, formatDate)).toBeNull()
+    expect(whenSummary(t, { date_condition: '>=', date: '2026-08-01 00:00:00' }, undefined)).toBeNull()
+    expect(whenSummary(t, { date_condition: '><', date: '2026-08-01 00:00:00' }, formatDate)).toBeNull()
+    expect(whenSummary(t, { date_condition: '><', days: 30 }, formatDate)).toBeNull()
+    expect(whenSummary(t, { date_condition: '<>', days: 30 }, formatDate)).toBeNull()
+  })
+})
+
+describe('audienceSentence · the rules in one plain sentence', () => {
+  const formatDate = (value) => ({ '2026-08-01': '01 Aug 2026' }[String(value).slice(0, 10)] ?? 'invalid')
+  const nameOf = (type, id) => ({ 'ordered_at_business:12': 'Downtown' }[`${type}:${id}`])
+  const context = { formatDate, nameOf, formatMoney: (amount) => `$${amount}`, locale: 'en' }
+  const rules = (...list) => list
+
+  it('is null while no rule is finished', () => {
+    expect(audienceSentence(t, [], { ids: [] }, context)).toBeNull()
+    expect(audienceSentence(t, [{ type: 'orders_count', condition: '>=' }], { ids: [] }, context)).toBeNull()
+    expect(audienceSentence(t, undefined, undefined, context)).toBeNull()
+  })
+
+  it('a count and its time limit: «ordered at least 3 times in the last 30 days»', () => {
+    expect(audienceSentence(t, rules({ type: 'orders_count', condition: '>=', value: 3, date_condition: '>=', days: 30 }), { ids: [] }, context))
+      .toBe('Customers who ordered at least 3 times in the last 30 days.')
+  })
+
+  it('one time is «time», and «between» writes both numbers', () => {
+    expect(ruleSentence(t, { type: 'orders_count', condition: '=', value: 1 }, context)).toBe('ordered exactly 1 time')
+    expect(ruleSentence(t, { type: 'orders_count', condition: '=', value: 0 }, context)).toBe('ordered exactly 0 times')
+    expect(ruleSentence(t, { type: 'orders_count', condition: '><', value: 2, max_value: 5 }, context)).toBe('ordered between 2 and 5 times')
+  })
+
+  it('joins the rules with the conjunction of the language, and writes money, birthdays and levels', () => {
+    const sentence = audienceSentence(t, rules(
+      { type: 'orders_total', condition: '>=', value: 200 },
+      { type: 'average_ticket', condition: '<', value: 40 },
+      { type: 'days_to_birthday', condition: '<=', value: 7 }
+    ), { ids: [] }, context)
+    expect(sentence).toBe('Customers who spent at least $200, have an average ticket of less than $40, and have a birthday in the next 7 days.')
+    expect(ruleSentence(t, { type: 'days_to_birthday', condition: '<=', value: 0 }, context)).toBe('have a birthday today')
+    expect(ruleSentence(t, { type: 'loyalty_level', condition: '<>', value: 2 }, context)).toBe('are not in loyalty level #2')
+  })
+
+  it('writes what they ordered and where, with #id when a name is not known', () => {
+    expect(ruleSentence(t, { type: 'ordered_at_business', condition: '=', value: 12 }, context)).toBe('ordered at Downtown')
+    expect(ruleSentence(t, { type: 'ordered_product', condition: '<>', value: 884 }, context)).toBe('have not ordered #884')
+    expect(ruleSentence(t, { type: 'ordered_category', condition: '=', value: 45 }, context)).toBe('ordered from #45')
+    expect(ruleSentence(t, { type: 'ordered_in_delivery_zone', condition: '=', value: 7, date_condition: '>=', date: '2026-08-01 00:00:00' }, context)).toBe('ordered in #7 since 01 Aug 2026')
+  })
+
+  it('writes the dates of the customer', () => {
+    expect(ruleSentence(t, { type: 'user_created_at', date_condition: '>=', days: 14 }, context)).toBe('signed up in the last 14 days')
+    expect(ruleSentence(t, { type: 'user_last_order_at', date_condition: '<', days: 30 }, context)).toBe('last ordered more than 30 days ago')
+    expect(ruleSentence(t, { type: 'user_last_open_cart_at', date_condition: '<', date: '2026-08-01 00:00:00' }, context)).toBe('last opened a cart before 01 Aug 2026')
+  })
+
+  it('adds the limit to businesses: only at some (two by name, more by count) or at every one except some', () => {
+    const rule = rules({ type: 'orders_count', condition: '>=', value: 1 })
+    const names = { 12: 'Downtown', 15: 'Airport' }
+    const nameOfBusiness = (id) => names[id]
+    expect(audienceSentence(t, rule, { ids: [12, 15], nameOf: nameOfBusiness }, context)).toBe('Customers who ordered at least 1 times, only at Downtown and Airport.')
+    expect(audienceSentence(t, rule, { ids: [12], exclude: true, nameOf: nameOfBusiness }, context)).toBe('Customers who ordered at least 1 times, at every business except Downtown.')
+    expect(audienceSentence(t, rule, { ids: [12, 15, 18], nameOf: nameOfBusiness }, context)).toBe('Customers who ordered at least 1 times, only at 3 businesses.')
+    expect(audienceSentence(t, rule, { ids: [99] }, context)).toContain('only at #99')
+  })
+
+  it('skips a rule that is not finished and writes the others', () => {
+    const sentence = audienceSentence(t, rules({ type: 'orders_count', condition: '>=' }, { type: 'orders_count2' }, { type: 'user_created_at', date_condition: '>=', days: 5 }), { ids: [] }, context)
+    expect(sentence).toBe('Customers who signed up in the last 5 days.')
   })
 })

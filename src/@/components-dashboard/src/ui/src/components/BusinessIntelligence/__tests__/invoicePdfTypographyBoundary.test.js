@@ -32,6 +32,7 @@ import { buildInvoicePdfHtml } from '../downloadInvoicePdf'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pdfRows = ['InvoiceBusinessPdf', 'InvoiceDriverPdf']
+const contentPath = path.join(here, '..', '..', '..', '..', '..', 'utils', 'invoicePdfContent.js')
 
 describe('the invoice PDF typography boundary', () => {
   it('builds a document that defines no custom properties at all', () => {
@@ -58,8 +59,12 @@ describe('the invoice PDF typography boundary', () => {
   for (const row of pdfRows) {
     it(`${row} governs its sizes with literals, never with a custom property`, () => {
       const source = readFileSync(path.join(here, '..', row, 'index.js'), 'utf8')
+      // the sizes moved out of the UI tree with the rest of the PDF's content (the literal guard governs the tree)
+      const content = readFileSync(contentPath, 'utf8')
 
-      expect(source, `${row} declares sizes`).toMatch(/fontSize:/)
+      expect(source, `${row} takes its styles from the PDF content`).toContain('utils/invoicePdfContent')
+      expect(content, `${row} declares sizes`).toMatch(/fontSize:/)
+      expect(content, 'the PDF content must not reach for a CSS variable').not.toMatch(/--od-|var\(\s*--/)
       expect(source, `${row} must not reach for a CSS variable`).not.toContain('--od-type-')
       expect(source, `${row} must not reach for var()`).not.toMatch(/var\(\s*--/)
     })

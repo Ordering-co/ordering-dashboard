@@ -1,7 +1,8 @@
 // redesign F6c-5 (Q2-09): on a reload of /orders the boot loader showed the Home skeleton (welcome block, chart, service
 // cards) for ~700ms before the list's own. The Home content is for Home only; any other route gets the shell alone.
 // redesign F6d (Q2-09, rest): the skeleton's sidebar was 240px and the real one is 248px (--od-x-sidebar), so the columns moved
-// ~500ms later. styles.js `width: 248px` is the preservation boot-layout-afce4cf5 of scripts/brand-system/migration-rules.json.
+// ~500ms later. app-boot-loader.css's `.odc-boot-sidebar { inline-size: var(--od-x-sidebar) }` is the preservation
+// boot-layout-afce4cf5 of scripts/brand-system/migration-rules.json.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import React from 'react'
@@ -34,7 +35,7 @@ describe('F6c-5 · boot loader by route (Q2-09)', () => {
     renderWithProviders(<AppBootLoader variant='home' density='full' />)
     expect(screen.getByTestId('boot-home')).toHaveAttribute('data-screen', 'shell')
     expect(screen.getByTestId('boot-sidebar')).toBeInTheDocument()
-    ;['boot-welcome', 'boot-chart', 'boot-tiles', 'boot-lower', 'boot-metrics'].forEach(id => expect(screen.queryByTestId(id)).toBeNull())
+    ;['boot-home-header', 'boot-guide', 'boot-metrics', 'boot-whatsapp-table'].forEach(id => expect(screen.queryByTestId(id)).toBeNull())
   })
 
   it('shell={false} draws no sidebar column and keeps the content; without the prop the sidebar is drawn (W0-10b)', () => {
@@ -48,15 +49,17 @@ describe('F6c-5 · boot loader by route (Q2-09)', () => {
     expect(screen.getByTestId('boot-sidebar')).toBeInTheDocument()
   })
 
-  it('draws the Home content on Home, as before', () => {
+  it('draws the Home shape (header, guide card, metrics) on Home', () => {
     window.history.pushState({}, '', '/home')
     renderWithProviders(<AppBootLoader variant='home' density='full' />)
     expect(screen.getByTestId('boot-home')).toHaveAttribute('data-screen', 'home')
-    expect(screen.getByTestId('boot-welcome')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-chart')).toBeInTheDocument()
+    expect(screen.getByTestId('boot-home-header')).toBeInTheDocument()
+    expect(screen.getByTestId('boot-guide')).toBeInTheDocument()
+    expect(screen.getByTestId('boot-metrics').children).toHaveLength(4)
   })
 
-  it('draws a full WhatsApp bots list skeleton for the lazy route fallback', () => {
+  // 3 rows, the real SKELETON_ROWS of Connect/WhatsAppBots/index.js, not a guess.
+  it('draws a WhatsApp bots list skeleton for the lazy route fallback, at the real row count', () => {
     renderWithProviders(
       <AppBootLoader variant='home' density='full' route='/connect/whatsapp-bots' shell={false} />
     )
@@ -64,7 +67,7 @@ describe('F6c-5 · boot loader by route (Q2-09)', () => {
     expect(screen.getByTestId('boot-home')).toHaveAttribute('data-screen', 'whatsapp-bots')
     expect(screen.getByTestId('boot-whatsapp-header')).toBeInTheDocument()
     expect(screen.getByTestId('boot-whatsapp-table')).toBeInTheDocument()
-    expect(screen.getAllByTestId('boot-whatsapp-row')).toHaveLength(4)
+    expect(screen.getAllByTestId('boot-whatsapp-row')).toHaveLength(3)
     expect(screen.queryByTestId('boot-sidebar')).toBeNull()
   })
 
@@ -83,14 +86,17 @@ describe('F6c-5 · boot loader by route (Q2-09)', () => {
     expect(status).toHaveAttribute('aria-live', 'polite')
   })
 
-  // redesign F6d (Q2-09): the same width as the sidebar that replaces it, so nothing moves when the shell arrives
+  // redesign F6d (Q2-09): the same width as the sidebar that replaces it, so nothing moves when the shell arrives.
+  // the skeleton reads var(--od-x-sidebar) instead of a literal px, so both stay in sync by
+  // construction; Vitest never resolves CSS custom properties or loads app-boot-loader.css (vite.config.js
+  // `test.css: false`), so this checks the stylesheet's own source text, not a computed pixel value.
   it('the skeleton sidebar is as wide as the real one (--od-x-sidebar)', () => {
     const candidates = readFileSync(resolve(__dirname, '../../../../../../../../../brand/candidates.css'), 'utf8')
     const real = candidates.match(/--od-x-sidebar:\s*(\d+)px/)
     expect(real).not.toBeNull()
-    window.history.pushState({}, '', '/orders')
-    renderWithProviders(<AppBootLoader variant='home' density='full' />)
-    expect(screen.getByTestId('boot-sidebar')).toHaveStyle({ width: `${real[1]}px` })
     expect(real[1]).toBe('248')
+
+    const bootCss = readFileSync(resolve(__dirname, '../app-boot-loader.css'), 'utf8')
+    expect(bootCss).toMatch(/\.odc-boot-sidebar \{[^}]*inline-size:\s*var\(--od-x-sidebar\)/)
   })
 })

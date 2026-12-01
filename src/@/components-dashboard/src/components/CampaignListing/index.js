@@ -6,7 +6,7 @@ import { useLanguage } from '../../contexts/LanguageContext'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 
 // redesign CA-B1 (decision 2): attributes of the filter pills; unknown keys in filterValues.changes are ignored
-const FILTER_ATTRIBUTES = ['contact_type', 'audience_type', 'status']
+const FILTER_ATTRIBUTES = ['contact_type', 'audience_type', 'status', 'origin']
 
 /**
  * Component to manage campaign form behavior without UI component

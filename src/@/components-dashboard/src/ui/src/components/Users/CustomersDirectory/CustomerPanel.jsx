@@ -24,7 +24,7 @@ import { SchoolUserStudents } from '../../Schools/SchoolUserStudents'
 import { UserMetaFields } from '../UserMetaFields'
 import { UserProfileForm } from '../UserProfileForm'
 import { CustomerOverview } from './CustomerOverview'
-import { customerName } from './customerData'
+import { customerName, getCustomerWalletAvailability } from './customerData'
 import { customerSectionIds } from './customerSections'
 import './customer-panel.css'
 
@@ -75,6 +75,7 @@ const CustomerPanelUI = ({
   user: row,
   userState,
   configs,
+  walletConfigReady,
   section,
   onSectionChange,
   wallet,
@@ -133,7 +134,8 @@ const CustomerPanelUI = ({
   const id = userId ?? base?.id
 
   const isSchoolsOn = isDashboardFeatureEnabled({ featureKey: 'schools', configs })
-  const ids = customerSectionIds({ configs, isSchoolsOn })
+  const walletAvailability = getCustomerWalletAvailability(configs, walletConfigReady)
+  const ids = customerSectionIds({ walletAvailability, isSchoolsOn })
   const current = ids.includes(section) ? section : 'overview'
 
   const labels = {
@@ -240,7 +242,7 @@ const CustomerPanelUI = ({
 
   const renderSection = (sectionId) => {
     // The forms edit the controller's copy; the Overview reads the freshest one
-    if (sectionId === 'overview') return <CustomerOverview user={base} configs={configs} onGoTo={goTo} />
+    if (sectionId === 'overview') return <CustomerOverview user={base} walletAvailability={walletAvailability} onGoTo={goTo} />
     if (!detail) return <BodySkeleton label={t('LOADING', 'Loading')} />
     switch (sectionId) {
       case 'orders':
@@ -251,7 +253,7 @@ const CustomerPanelUI = ({
           </div>
         )
       case 'wallet':
-        return renderWallet?.({ user: base, wallet, onWalletChange, onDirtyChange: dirtyOf.wallet, intent: walletIntent, onIntentConsumed: consumeWalletIntent }) ?? null
+        return renderWallet?.({ user: base, wallet, walletAvailability, onWalletChange, onDirtyChange: dirtyOf.wallet, intent: walletIntent, onIntentConsumed: consumeWalletIntent }) ?? null
       case 'addresses':
         // The form opens in the panel (`isEmbedded`): the fixed full-screen overlay of main cannot live inside a container
         return (
@@ -399,7 +401,7 @@ const CustomerPanelUI = ({
  *  - `onToggleActive(user, enabled)` and `pendingIds` (from `useCustomerActiveToggle`);
  *  - `handleSuccessUpdate(user)` (the list's: called after the controller's, when the profile saves, auditor #15) and
  *    `handleSuccessDeleteUser(user)` (the controller calls it);
- *  - `renderWallet({ user, wallet, onWalletChange, onDirtyChange, intent, onIntentConsumed })`: the wallet section, drawn by the host
+ *  - `renderWallet({ user, wallet, walletAvailability, onWalletChange, onDirtyChange, intent, onIntentConsumed })`: the wallet section, drawn by the host
  *    (`intent` is `{ mode: 'add', wallet, id }` after «Add points», else null; the wallet calls `onIntentConsumed(intent)` once it has applied it);
  *  - `profileProps`: extra props for `UserProfileForm`.
  * It mounts K/UserDetails with `CustomerPanelUI`. The list's `handleSuccessUpdate` is kept out of the controller on purpose:

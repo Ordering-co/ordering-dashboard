@@ -396,23 +396,12 @@
   min-block-size: 0;
 }
 
-/* ── Preview (the Modal of main): the heading and the Reload / Desktop / Mobile tools above the storefront simulation ── */
-.odc-pe-preview-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--od-space-3);
-  margin-block-end: var(--od-space-4);
-  padding-inline-end: var(--od-space-8);
-}
-
-.odc-pe-preview-title {
-  margin: 0;
-  color: var(--od-text);
-  font-size: var(--od-x-type-title-size);
-  font-weight: var(--od-font-weight-semibold);
-  line-height: var(--od-x-leading-title);
+/* ── Preview: the Reload / Desktop / Mobile tools above the storefront simulation, in a Product Dialog as wide as the Modal of main
+   (0.9 of the two-panel width, 900px) from the tablet up; below it the dialog is the bottom sheet of every dialog ── */
+@media (min-width: 768px) {
+  .odc-dialog.odc-pe-preview-dialog[data-size] {
+    inline-size: calc(var(--od-x-store-panel-wide) * 0.9);
+  }
 }
 
 .odc-pe-preview-tools {
@@ -420,6 +409,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--od-space-3);
+  margin-block-end: var(--od-space-4);
 }
 
 /* The action menus (P/Menu, also the compact SectionNav) mount in body on the overlay role (overlay + 9), already above the

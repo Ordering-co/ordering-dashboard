@@ -1,6 +1,7 @@
 import styled from 'styled-components'
 
-import { Button, IconButton } from './Button'
+import { IconButton } from './Button'
+import { Button } from '../Product/Button'
 import { resolveButtonTheme } from '../../../styles/Buttons/theme'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './shell-navigation.css'
@@ -75,7 +76,7 @@ export const LayoutContainer = styled.div.attrs({
 export const LogoutActionButton = styled(Button).attrs({
   className: 'od-shell-logout d-flex align-items-center m-1',
   'data-slot': 'logout-action',
-  type: 'button'
+  variant: 'ghost'
 })`${themed}`
 
 export const LogoActionButton = styled(IconButton).attrs({

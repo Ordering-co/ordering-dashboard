@@ -50,9 +50,6 @@ vi.mock('../../../../../../index', async () => {
   }
 })
 vi.mock('../../../Shared/Product/useIsPhone', () => ({ useIsPhone: () => mockState.phone }))
-vi.mock('../../../Shared', () => ({
-  SideBar: ({ children }) => <div data-testid='product-add-sidebar'>{children}</div>
-}))
 vi.mock('../../BusinessSpreadSheet', () => ({ BusinessSpreadSheet: () => <div data-testid='sheet' /> }))
 vi.mock('../../BusinessProductAddForm', () => ({ BusinessProductAddForm: () => <div data-testid='add-form' /> }))
 
@@ -299,7 +296,7 @@ describe('BusinessProductList — the thumbnail', () => {
     const row = rowOf('Burger')
     const button = within(row).getByRole('button', { name: 'Change image of Burger' })
     expect(button.querySelector('img')).toHaveAttribute('src', 'burger.png')
-    expect(fileInput(row)).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg')
+    expect(fileInput(row)).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg, image/webp')
     const click = vi.spyOn(fileInput(row), 'click')
     await user.click(button)
     expect(click).toHaveBeenCalledTimes(1)
@@ -529,9 +526,13 @@ describe('BusinessProductList — the states', () => {
     expect(handleParentProductAdd).toHaveBeenCalledWith(true)
   })
 
-  it('mounts the form of a new product in a side bar when the page asks for it', () => {
-    draw({ isParentProductAdd: true })
-    expect(screen.getByTestId('product-add-sidebar')).toContainElement(screen.getByTestId('add-form'))
+  it('mounts the form of a new product in a sheet when the page asks for it, and its close button hands back the page state', async () => {
+    const user = userEvent.setup()
+    const { handleParentProductAdd } = draw({ isParentProductAdd: true })
+    const sheet = await screen.findByRole('dialog', { name: 'Product' })
+    expect(sheet).toContainElement(screen.getByTestId('add-form'))
+    await user.click(within(sheet).getByRole('button', { name: 'Close' }))
+    expect(handleParentProductAdd).toHaveBeenCalledWith(false)
   })
 })
 

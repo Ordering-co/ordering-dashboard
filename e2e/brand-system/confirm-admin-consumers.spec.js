@@ -56,10 +56,12 @@ const chooseMethod = async (dialog, label) => {
   await dialog.getByRole('combobox', { name: 'Confirmation method', exact: true }).selectOption({ label })
 }
 const alertDialog = page => page.getByRole('alertdialog', { name: 'Ordering.co', exact: true })
-const closeAlert = async page => {
+const closeAlert = async (page, { pausedClock = false } = {}) => {
   const alert = alertDialog(page)
   await expect(alert).toBeVisible()
   await alert.getByRole('button', { name: 'Close', exact: true }).click()
+  // Base UI still needs animation frames to finish closing under reduced motion.
+  if (pausedClock) await page.clock.runFor(100)
   await expect(alert).not.toBeVisible()
 }
 const requests = page => page.getByTestId('confirm-admin-requests').evaluate(element => JSON.parse(element.textContent))
@@ -245,24 +247,28 @@ test('ConfirmAdmin keeps real cellphone validation and channel-two OTP payload',
 })
 
 test('ConfirmAdmin preserves early resend and resets the elapsed timer after an eligible resend', async ({ page }) => {
-  await page.clock.install()
+  // Closing the Product alert can take a real countdown tick. Drive setup and both resends with a paused clock.
+  const start = Date.UTC(2026, 1, 1)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install({ time: start })
+  await page.clock.pauseAt(start + 1000)
   await gotoFixture(page, 'surface=confirm-admin-consumers&mode=light')
   const dialog = await openAdmin(page)
   await chooseMethod(dialog, 'Email code')
   await dialog.getByRole('button', { name: 'Get verify code', exact: true }).click()
-  await closeAlert(page)
+  await closeAlert(page, { pausedClock: true })
   await expect(dialog.getByText('10:00', { exact: true })).toBeVisible()
 
   await dialog.getByText('Resend again?', { exact: true }).click()
   await expect.poll(async () => (await requests(page)).length).toBe(2)
-  await closeAlert(page)
+  await closeAlert(page, { pausedClock: true })
   await expect(dialog.getByText('10:00', { exact: true })).toBeVisible()
 
   await page.clock.runFor(80000)
   await expect(dialog.getByText('8:40', { exact: true })).toBeVisible()
   await dialog.getByText('Resend again?', { exact: true }).click()
   await expect.poll(async () => (await requests(page)).length).toBe(3)
-  await closeAlert(page)
+  await closeAlert(page, { pausedClock: true })
   await expect(dialog.getByText('10:00', { exact: true })).toBeVisible()
   expect((await requests(page)).every(request => request.body.channel === 1)).toBe(true)
 })
@@ -331,7 +337,7 @@ for (const mode of ['light', 'dark']) {
     }
     await emailTab.focus()
     // redesign fix-qa E5: a script focus after a pointer click is not a keyboard focus, so the ring would not
-    // show; Tab and Shift+Tab return to the group the way a keyboard user does. R1-08 (951562fa): the
+    // show; Tab and Shift+Tab return to the group the way a keyboard user does. R1-08: the
     // group's tab stop is the chosen option, so they land on «Password» (chosen), and the arrow moves the
     // keyboard focus to «Email code» without choosing it, as before the ring is measured on an unchosen tab.
     await page.keyboard.press('Tab')

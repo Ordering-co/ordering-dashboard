@@ -162,21 +162,31 @@ const RunStatusView = ({ run, runRef, onRetry }) => {
     unknown: lostConnection
   }
 
-  const view = checkedWithoutGrowth
+  const view = run.job
     ? {
-        tone: 'danger',
-        text: fillTemplate(
-          t('IMPORTER_RUN_FAILED_AT', 'Failed {{time}} — {{message}}'),
-          { time: formatTime(run.checkedAt), message: unchangedMessage }
-        ),
-        actions: (
+        tone: run.status === 'queued' ? 'progress' : 'warning',
+        text: run.status === 'images-pending'
+          ? t('IMPORTER_IMAGES_PENDING', 'Menu images are pending')
+          : run.status === 'failed' || run.status === 'success'
+            ? t('IMPORTER_STATUS_ERROR', 'Import failed')
+            : t('IMPORTER_STATUS_QUEUED_TITLE', 'The import is still running'),
+        actions: <Button variant='link' onClick={onRetry}>{t('IMPORTER_RUN_CHECK_NOW', 'Check now')}</Button>
+      }
+    : checkedWithoutGrowth
+      ? {
+          tone: 'danger',
+          text: fillTemplate(
+            t('IMPORTER_RUN_FAILED_AT', 'Failed {{time}} — {{message}}'),
+            { time: formatTime(run.checkedAt), message: unchangedMessage }
+          ),
+          actions: (
           <>
             {retryButton}
             {dismissButton}
           </>
-        )
-      }
-    : byStatus[run.status]?.()
+          )
+        }
+      : byStatus[run.status]?.()
   if (!view) return null
 
   return (

@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
-import { Button } from '~ui/src/styles/Buttons'
+import { Button } from '~ui/src/components/Shared/Product/Button'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useApi, useSession } from '~components'
 import { useStoreOnboardingLanguage } from '../../@/components-dashboard/src/utils/useStoreOnboardingLanguage'
@@ -9,6 +9,7 @@ import { lazyWithReload } from '../../utils/chunkReload'
 import { deleteDraftMedia } from '../../@/components-dashboard/src/utils/storeOnboardingDraftMedia'
 import { draftKey, readDraft, isOnboardingEligible } from '../../@/components-dashboard/src/utils/storeOnboarding'
 import { createOnboardingApi } from '../../@/components-dashboard/src/utils/storeOnboardingApi'
+import { useOnboardingArrival } from '../../@/components-dashboard/src/ui/src/hooks/useOnboardingArrival'
 
 // the walkthrough is a chunk, like the pages. The gate wraps every route, so a static import put the walkthrough's
 // selects, schedule and phone input (and their CSS) in the entry stylesheet of every project.
@@ -22,7 +23,14 @@ export const StoreOnboardingGate = ({ children }) => {
   const [, t] = useStoreOnboardingLanguage()
   const history = useHistory()
   const { pathname } = useLocation()
-  const eligible = !loading && isOnboardingEligible({ development: import.meta.env.DEV, hostname: window.location.hostname, auth, level: user?.level, root: ordering.root, userId: user?.id })
+  // a project that arrives from the website onboarding opens the walkthrough only when its session could not be applied
+  // as it is ('needs-review'). While the arrival checks, loads or applies, the walkthrough must not open over it. Any other project is unchanged.
+  const arrival = useOnboardingArrival()
+  const fromOnboarding = arrival.status === 'needs-review'
+  // `checking` counts too: on localhost the gate would open /onboarding/store, the arrival would then go to `loading`, the gate would step aside
+  // and the `/onboarding/store -> /home` route would bounce the page back. Production never opened the gate while `checking` (no `fromOnboarding`).
+  const arriving = ['checking', 'loading', 'applying'].includes(arrival.status)
+  const eligible = !loading && !arriving && isOnboardingEligible({ development: import.meta.env.DEV, hostname: window.location.hostname, fromOnboarding, auth, level: user?.level, root: ordering.root, userId: user?.id })
   const key = draftKey(ordering.root, user?.id)
   const identity = `${key}:${token}`
   const ownerIdentity = useRef(identity); ownerIdentity.current = identity
@@ -90,6 +98,8 @@ export const StoreOnboardingGate = ({ children }) => {
     } catch { if (ownerIdentity.current === identity) setState(previous => ({ ...previous, identity, status: 'error' })); return }
     setState({ identity, status: 'ready' })
     history.replace(destination === 'orders' ? '/orders' : '/home')
+    // The walkthrough created the store: the arrival re-reads it and tells Convex.
+    if (fromOnboarding) arrival.retry()
   }
   if (!eligible || status === 'ready' || ((status === 'checking' || status === 'error') && !((state.identity === identity && state.blocking) || hasDraft()))) return <>{children}</>
   const checking = <GateStatus><p role='status'>{t('STORE_ONBOARDING_CHECKING', 'Preparing your restaurant setup…')}</p></GateStatus>

@@ -1,23 +1,9 @@
-import React, { useEffect, useMemo, useState, useId } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Input, TextArea, Button } from '../../../styles'
-import { useTheme } from 'styled-components'
-import { Alert } from '../../Shared'
+import { AlertDialog, Skeleton, TextArea, TextField } from '../../Shared/Product'
 import { SettingsList } from '../../Settings/SettingsList'
-import {
-  Container,
-  InputWrapper,
-  ButtonWrapper,
-  SmsPreviewWrapper,
-  SmsContentLayout,
-  SmsPreviewContentWrapper,
-  SmsPreviewContent,
-  Description,
-  BottomSpace,
-  ContactWrapper
-} from './styles'
+import { PhonePreview, SaveFoot, SetupGate } from '../CampaignEmail/ContactParts'
+import '../CampaignEmail/campaign-contact.css'
 
 export const CampaignNotification = (props) => {
   const {
@@ -35,8 +21,6 @@ export const CampaignNotification = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const fieldId = useId() // redesign CA-R2 (P7): ties each visible label to its field
-  const theme = useTheme()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [category, setCategory] = useState()
 
@@ -118,18 +102,7 @@ export const CampaignNotification = (props) => {
     if (typeof onConfigStateChange === 'function') onConfigStateChange(!!isEnableConfig)
   }, [isEnableConfig])
 
-  const notificationPreview = (
-    <SmsPreviewWrapper>
-      <SmsContentLayout bgimage={theme.images.general.mobileHalfMask}>
-        <SmsPreviewContentWrapper>
-          <SmsPreviewContent>
-            <h2>{contactState?.changes?.contact_data?.title || ''}</h2>
-            <p>{contactState?.changes?.contact_data?.body || ''}</p>
-          </SmsPreviewContent>
-        </SmsPreviewContentWrapper>
-      </SmsContentLayout>
-    </SmsPreviewWrapper>
-  )
+  const notificationPreview = <PhonePreview title={contactState?.changes?.contact_data?.title || ''} body={contactState?.changes?.contact_data?.body || ''} />
 
   // redesign CA-B2 (decision 3): facsimile only, read-only, no gate
   if (previewOnly) return notificationPreview
@@ -139,61 +112,38 @@ export const CampaignNotification = (props) => {
       {isEnableConfig
         ? (
         <>
-          <Container>
-            <InputWrapper>
-              <label htmlFor={`${fieldId}-title`}>{t('TITLE', 'Title')}</label>
-              <Input
-                name='title'
-                id={`${fieldId}-title`}
-                placeholder={t('TITLE', 'Title')}
-                defaultValue={contactState?.changes?.contact_data?.title || ''}
-                onChange={handleChangeData}
-              />
-            </InputWrapper>
-            <InputWrapper>
-              <label htmlFor={`${fieldId}-body`}>{t('MESSAGES', 'Messages')}</label>
-              <TextArea
-                name='body'
-                id={`${fieldId}-body`}
-                placeholder={t('WRITE_MESSAGE', 'Write a message')}
-                defaultValue={contactState?.changes?.contact_data?.body || ''}
-                onChange={handleChangeData}
-              />
-            </InputWrapper>
+          <div className='odc-ccontact'>
+            <TextField
+              label={t('TITLE', 'Title')}
+              name='title'
+              placeholder={t('TITLE', 'Title')}
+              defaultValue={contactState?.changes?.contact_data?.title || ''}
+              onChange={value => handleChangeData({ target: { name: 'title', value } })}
+            />
+            <TextArea
+              label={t('MESSAGES', 'Messages')}
+              name='body'
+              placeholder={t('WRITE_MESSAGE', 'Write a message')}
+              defaultValue={contactState?.changes?.contact_data?.body || ''}
+              onChange={value => handleChangeData({ target: { name: 'body', value } })}
+            />
             {notificationPreview}
-          </Container>
-          {!hideActions && (
-            <ButtonWrapper>
-              <Button
-                color='primary'
-                onClick={() => handleSaveNotification()}
-                disabled={contactState.loading}
-              >
-                {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
-              </Button>
-            </ButtonWrapper>
-          )}
+          </div>
+          {!hideActions && <SaveFoot isAddMode={isAddMode} loading={contactState.loading} onSave={handleSaveNotification} />}
         </>
           )
         : (
-        <>
-          <ContactWrapper>
-            <p>{t('IF_YOU_NEED_HELP_WITH_SETUP_CONTACT_SUPPORT_TEAM', 'If you need help with your setup, contact our support team.')}</p>
-            <Button color='primary' outline onClick={() => window.open('https://www.ordering.co/contact/', '_blank', 'noopener,noreferrer')}>{t('TECH_SUPPORT', 'Tech Support')}</Button>
-          </ContactWrapper>
-          <Description>
-            <span onClick={() => window.open('https://docs.ordering.co/docs/products/dashboard/settings/pro/push-notifications/', '_blank', 'noopener,noreferrer')}>
-              {t('CAMPAIGNS_PUSH_SETUP_HELP', 'To send push notifications, complete the OneSignal settings or add a Firebase service account')}
-            </span>
-          </Description>
+        <SetupGate
+          url='https://docs.ordering.co/docs/products/dashboard/settings/pro/push-notifications/'
+          linkText={t('CAMPAIGNS_PUSH_SETUP_HELP', 'To send push notifications, complete the OneSignal settings or add a Firebase service account')}
+        >
           {categoryList?.loading && (
-            <>
+            <div className='odc-ccontact-skeletons' role='status' aria-busy='true'>
+              <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
               {[...Array(5).keys()].map(i => (
-                <p key={i}>
-                  <Skeleton height={20} />
-                </p>
+                <Skeleton key={i} block='var(--od-x-control-height)' />
               ))}
-            </>
+            </div>
           )}
           {!categoryList?.loading && category && (
             <SettingsList
@@ -202,18 +152,16 @@ export const CampaignNotification = (props) => {
               isRemoveGeneralTitle
             />
           )}
-          <BottomSpace />
-        </>
+        </SetupGate>
           )}
       {!hideActions && (
-        <Alert
+        <AlertDialog
           title={t('CAMPAIGN', 'Campaign')}
           content={alertState.content}
-          acceptText={t('ACCEPT', 'Accept')}
+          confirmLabel={t('ACCEPT', 'Accept')}
+          closeLabel={t('CLOSE', 'Close')}
           open={alertState.open}
-          onClose={() => closeAlert()}
-          onAccept={() => closeAlert()}
-          closeOnBackdrop={false}
+          onClose={closeAlert}
         />
       )}
     </>

@@ -26,22 +26,12 @@
       "replace": "var(--od-type-content-size)"
     },
     {
-      "id": "a2-settings-fields-addressfieldssetting-addressfieldsdetailscontainer-h1-954ebc",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/AddressFieldsSetting/styles.js",
-      "component": "AddressFieldsDetailsContainer",
-      "property": "font-size",
-      "context": "h1",
-      "match": "20px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
       "id": "a2-settings-fields-addressfieldssetting-fieldcontainer-div-14px-3976bc",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/AddressFieldsSetting/styles.js",
       "component": "FieldContainer",
       "property": "font-size",
-      "context": "> div",
+      "context": "&[data-header] > > div",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
     },
@@ -76,22 +66,12 @@
       "replace": "var(--od-type-content-size)"
     },
     {
-      "id": "a2-settings-fields-cardfieldssetting-cardfieldsdetailscontainer-h1-20px-fdc038",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CardFieldsSetting/styles.js",
-      "component": "CardFieldsDetailsContainer",
-      "property": "font-size",
-      "context": "h1",
-      "match": "20px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
       "id": "a2-settings-fields-cardfieldssetting-fieldcontainer-div-14px-68fc23",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/CardFieldsSetting/styles.js",
       "component": "FieldContainer",
       "property": "font-size",
-      "context": "> div",
+      "context": "&[data-header] > > div",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
     },
@@ -126,22 +106,12 @@
       "replace": "var(--od-type-content-size)"
     },
     {
-      "id": "a2-settings-fields-checkoutfieldssetting-checkoutfieldsdetailscontainer--ddefd7",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CheckoutFieldsSetting/styles.js",
-      "component": "CheckoutFieldsDetailsContainer",
-      "property": "font-size",
-      "context": "h1",
-      "match": "20px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
       "id": "a2-settings-fields-checkoutfieldssetting-fieldcontainer-div-14px-6c4337",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/CheckoutFieldsSetting/styles.js",
       "component": "FieldContainer",
       "property": "font-size",
-      "context": "> div",
+      "context": "&[data-header] > > div",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
     },
@@ -154,66 +124,6 @@
       "context": ".name",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a2-settings-fields-index-js-title-root-20px-df7c41",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CustomOrder/index.js",
-      "component": "Title",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "20px",
-      "replace": "var(--od-type-title-size)"
-    },
-    {
-      "id": "a2-settings-fields-index-js-label-root-14px-99c87e",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CustomOrder/index.js",
-      "component": "Label",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a2-settings-fields-index-js-helptext-root-12px-4fbf8d",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CustomOrder/index.js",
-      "component": "HelpText",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "12px",
-      "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "a2-settings-fields-index-js-errortext-root-13px-ef2813",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CustomOrder/index.js",
-      "component": "ErrorText",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "a2-settings-fields-index-js-globalbadge-root-11px-cff2c8",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CustomOrder/index.js",
-      "component": "GlobalBadge",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "11px",
-      "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "a2-settings-fields-index-js-emptyhelp-root-13px-1ee5a1",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/CustomOrder/index.js",
-      "component": "EmptyHelp",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-content-size)"
     },
     {
       "id": "a2-settings-fields-dropdownoptionlist-dropdownoptionname-root-12px-74aed4",
@@ -266,79 +176,9 @@
       "replace": "var(--od-type-control-size)"
     },
     {
-      "id": "a2-settings-fields-dropdownoptionlist-actionselectorwrapper-div-div-drop-311607",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/DropdownOptionList/styles.js",
-      "component": "ActionSelectorWrapper",
-      "property": "font-size",
-      "context": "> div > > div > .dropdown-item",
-      "match": "12px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a2-settings-fields-emailsetting-accordiontitle-root-17px-201346",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/EmailSetting/styles.js",
-      "component": "AccordionTitle",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "17px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "a2-settings-fields-emailsetting-selectwrapper-label-14px-0f52a5",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/EmailSetting/styles.js",
-      "component": "SelectWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a2-settings-fields-emailsetting-selectwrapper-div-div-first-child-14px-9c1562",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/EmailSetting/styles.js",
-      "component": "SelectWrapper",
-      "property": "font-size",
-      "context": "> div > > div:first-child",
-      "match": "14px",
-      "replace": "var(--od-type-control-value-size)"
-    },
-    {
       "id": "a2-settings-fields-emailsetting-option-root-14px-33e51b",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/EmailSetting/styles.js",
-      "component": "Option",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "14px",
-      "replace": "var(--od-type-control-value-size)"
-    },
-    {
-      "id": "a2-settings-fields-guestcheckoutfieldssetting-selectwrapper-label-14px-53e2c7",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/GuestCheckoutFieldsSetting/styles.js",
-      "component": "SelectWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a2-settings-fields-guestcheckoutfieldssetting-selectwrapper-div-div-firs-28df95",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/GuestCheckoutFieldsSetting/styles.js",
-      "component": "SelectWrapper",
-      "property": "font-size",
-      "context": "> div > > div:first-child",
-      "match": "14px",
-      "replace": "var(--od-type-control-value-size)"
-    },
-    {
-      "id": "a2-settings-fields-guestcheckoutfieldssetting-option-root-14px-21aab9",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/GuestCheckoutFieldsSetting/styles.js",
       "component": "Option",
       "property": "font-size",
       "context": "<root>",
@@ -374,16 +214,6 @@
       "context": "h1",
       "match": "20px",
       "replace": "var(--od-type-title-size)"
-    },
-    {
-      "id": "a2-settings-fields-guestcheckoutfieldssetting-infocontent-root-12px-f3be38",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/GuestCheckoutFieldsSetting/styles.js",
-      "component": "InfoContent",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "12px",
-      "replace": "var(--od-type-secondary-size)"
     },
     {
       "id": "a2-settings-fields-insertimage-insertimagecontainer-h1-20px-e6d420",
@@ -454,36 +284,6 @@
       "context": "label",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a2-settings-fields-pageform-header-h1-20px-64118a",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PageForm/styles.js",
-      "component": "Header",
-      "property": "font-size",
-      "context": "h1",
-      "match": "20px",
-      "replace": "var(--od-type-title-size)"
-    },
-    {
-      "id": "a2-settings-fields-pageform-inputwrapper-label-14px-601d7a",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PageForm/styles.js",
-      "component": "InputWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a2-settings-fields-pageform-wrappershortdescription-label-14px-72605f",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PageForm/styles.js",
-      "component": "WrapperShortDescription",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
     }
   ],
   "preservations": [
@@ -521,17 +321,6 @@
       "evidence": "SiteItem de CheckoutFieldsSetting pasa de `styled.div` a `styled.button.attrs({ type: 'button' })`. Sus dos hijos —el `span` y el `svg`— declaran su propio tamano, asi que hoy nada de su texto depende de este `inherit`; se anade igualmente para que el nodo convertido siga colgando del tamano de su contenedor y no del agente de usuario, que es lo que separa esta conversion de las de L5."
     },
     {
-      "id": "a2-settings-fields-pres-dropdownoptionlist-checkboxwrapper-svg-24px-a5bbf1",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/DropdownOptionList/styles.js",
-      "component": "CheckboxWrapper",
-      "property": "font-size",
-      "context": "svg",
-      "match": "24px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'.",
-      "evidence": "CheckboxWrapper svg: el glifo RiCheckboxFill/RiCheckboxBlankLine de la casilla de zona."
-    },
-    {
       "id": "a2-settings-fields-pres-insertimage-closebutton-svg-14px-76adfc",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/InsertImage/styles.js",
@@ -541,28 +330,6 @@
       "match": "14px",
       "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'.",
       "evidence": "CloseButton svg: el glifo de cierre del modal de insertar imagen."
-    },
-    {
-      "id": "a2-settings-fields-pres-pageform-wrappereditor-note-editor-note-dropdown-menu-c6dd37",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PageForm/styles.js",
-      "component": "WrapperEditor",
-      "property": "font-size",
-      "context": ".note-editor > .note-dropdown-menu > h1",
-      "match": "36px",
-      "reason": "Este font-size pertenece a la tipografia interna de un widget de TERCEROS —el editor Summernote—, no a la pantalla. Migrarlo ataria el estilo propio del widget a la escala del producto, que es lo contrario de lo que la escala gobierna.",
-      "evidence": "WrapperEditor .note-editor > .note-dropdown-menu > h1: el menu del editor Summernote."
-    },
-    {
-      "id": "a2-settings-fields-pres-pageform-camerawrapper-svg-18px-521abd",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PageForm/styles.js",
-      "component": "CameraWrapper",
-      "property": "font-size",
-      "context": "svg",
-      "match": "18px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'.",
-      "evidence": "CameraWrapper svg: el glifo de camara del selector de imagen."
     }
   ]
 }

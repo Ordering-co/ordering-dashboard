@@ -22,6 +22,8 @@ import './sheet.css'
  * Focus starts on `initialFocus` or the first tabbable element, is trapped, and
  * returns to the opener. The page behind is inert. Escape, the close button and
  * a click on the scrim call `onOpenChange(false)` while it is the topmost layer.
+ * Set `scrimDismissible={false}` to keep a form open on a scrim click while
+ * allowing Escape and the close button to dismiss it.
  *
  * (drivers-dashboard P4): OPT-IN `returnFocus` (an element, a ref or a function), as in Dialog: where the focus
  * goes on close when the opener is gone or was the body (a sheet opened from the URL). Without it nothing changes.
@@ -31,6 +33,7 @@ export const Sheet = ({
   onOpenChange,
   title,
   closeLabel,
+  scrimDismissible = true,
   side = 'end',
   footer,
   initialFocus,
@@ -68,7 +71,7 @@ export const Sheet = ({
         <DialogPrimitive.Backdrop
           className='odc-overlay-backdrop'
           onClick={() => {
-            if (layer.isActive) onOpenChange?.(false)
+            if (layer.isActive && scrimDismissible) onOpenChange?.(false)
           }}
         />
         <DialogPrimitive.Popup

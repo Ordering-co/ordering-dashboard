@@ -448,6 +448,23 @@ describe('Product ConfirmDialog', () => {
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
+  it('ignores a scrim click with the opt-in and still cancels on Escape', async () => {
+    const user = userEvent.setup()
+    const onConfirm = vi.fn()
+    const onCancel = vi.fn()
+    render(<ConfirmHarness scrimDismissible={false} onConfirm={onConfirm} onCancel={onCancel} />)
+    const dialog = await openConfirm(user)
+
+    await user.click(document.querySelector('.odc-overlay-backdrop'))
+    expect(dialog).toBeInTheDocument()
+    expect(onCancel).not.toHaveBeenCalled()
+
+    await user.keyboard('{Escape}')
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(onConfirm).not.toHaveBeenCalled()
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+  })
+
   it('Cancel cancels once', async () => {
     const user = userEvent.setup()
     const onConfirm = vi.fn()
@@ -521,6 +538,20 @@ describe('Product ConfirmDialog', () => {
     await openConfirm(user)
     await user.keyboard('{Escape}')
     await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it.each([
+    [false, 'Remove this order'],
+    [true, 'Outside action']
+  ])('uses the configured focus preference (%s) when dismissed', async (preferReturnFocus, focusedButton) => {
+    const user = userEvent.setup()
+    const target = { current: null }
+    render(<ConfirmHarness returnFocus={target} preferReturnFocus={preferReturnFocus} />)
+    target.current = screen.getByRole('button', { name: 'Outside action' })
+    const expected = screen.getByRole('button', { name: focusedButton })
+    await openConfirm(user)
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(expected).toHaveFocus())
   })
 
   it('refuses to render without the labels that make it accessible', () => {

@@ -143,6 +143,47 @@ describe('BusinessAdd page', () => {
     expect(retry).toHaveBeenCalledTimes(1)
   })
 
+  describe('return to a delivery group', () => {
+    const returnPath = '/delivery/drivers-groups?id=3&tab=businesses'
+    const withReturn = (path) => `/stores/add?${new URLSearchParams({ return: path })}`
+
+    it('replaces the store form with the origin and carries the newly created ID', () => {
+      renderWithProviders(<><BusinessAdd /><HistoryProbe /></>, { initialEntries: [withReturn(returnPath)] })
+      expect(screen.queryByText('Next: add your menu in Products.')).toBeNull()
+      act(() => controller.seen.onCreated({ id: 90, slug: 'pizza' }))
+      expect(probe.history.action).toBe('REPLACE')
+      expect(probe.history.location).toMatchObject({
+        pathname: '/delivery/drivers-groups',
+        search: '?id=3&tab=businesses',
+        state: { returningFromStoreAdd: true, createdBusinessId: 90 }
+      })
+    })
+
+    it('asks before discarding a dirty store form and returns without a selection', async () => {
+      controller.props = base({ dirty: true })
+      renderWithProviders(<><BusinessAdd /><HistoryProbe /></>, { initialEntries: [withReturn(returnPath)] })
+      const user = userEvent.setup()
+      await user.click(screen.getAllByRole('button', { name: 'Cancel', exact: true })[0])
+      expect(await screen.findByText('Leave without creating the store?')).toBeInTheDocument()
+      expect(probe.history.location.pathname).toBe('/stores/add')
+      await user.click(screen.getByRole('button', { name: 'Discard' }))
+      expect(probe.history.location).toMatchObject({ pathname: '/delivery/drivers-groups', search: '?id=3&tab=businesses' })
+      expect(probe.history.location.state).toEqual({ returningFromStoreAdd: true })
+    })
+
+    it.each(['/stores/add', withReturn('//example.invalid'), withReturn('/stores/add')])(
+      'keeps the standard save and cancel behavior on %s', async entry => {
+        renderWithProviders(<><BusinessAdd /><HistoryProbe /></>, { initialEntries: [entry] })
+        expect(controller.seen.onCreated).toBeUndefined()
+        expect(screen.getByText('Next: add your menu in Products.')).toBeInTheDocument()
+        await userEvent.setup().click(screen.getAllByRole('button', { name: 'Cancel', exact: true })[0])
+        expect(emit).toHaveBeenCalledWith('go_to_page', { page: 'businesses' })
+        act(() => controller.seen.handleOpenCategory('pizza'))
+        expect(probe.history.location.pathname).toBe('/stores/products/pizza')
+      }
+    )
+  })
+
   // bugs E row 40a: after a network failure the retry adopts the store the first attempt created and applies the edits
   // made since then as a «details» write; when that write fails, its row says «Store details», not an empty delivery zone.
   it('names a failed «details» write «Store details»', () => {

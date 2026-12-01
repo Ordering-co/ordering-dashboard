@@ -123,4 +123,48 @@ describe('SelectBusinesses · step content (5.5-B)', () => {
     update({ businessList: { loading: false, businesses: [stores[1]] }, selectedBusiness: stores[0] })
     expect(props.setSelectedBusiness).toHaveBeenCalledWith(null)
   })
+
+  // (create-flow dead end 7): an empty list is told apart, and each case has its way out.
+  it('a project with no open stores offers the Stores page in a new tab, and a refresh when the wizard gives one', async () => {
+    const onRefresh = vi.fn()
+    const { props } = setup({ businessList: { loading: false, businesses: [] }, onRefresh })
+    expect(screen.getByText('No businesses found')).toBeInTheDocument()
+    // a link, not a button: it opens in another tab so this one keeps the draft (customer, address, delivery type)
+    const stores = screen.getByRole('link', { name: /Open Stores/ })
+    expect(stores).toHaveAttribute('href', '/stores/list')
+    expect(stores).toHaveAttribute('target', '_blank')
+    expect(stores.getAttribute('rel')).toContain('noopener')
+    expect(stores).toHaveAccessibleName('Open Stores (opens in a new tab)')
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(onRefresh).toHaveBeenCalledTimes(1)
+    expect(props.setSelectedBusiness).not.toHaveBeenCalled()
+  })
+
+  it('has no refresh action when the wizard gives no way to reload the list', () => {
+    setup({ businessList: { loading: false, businesses: [] } })
+    expect(screen.getByRole('link', { name: /Open Stores/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
+  })
+
+  it('a search with no match says so and offers to clear it, without sending the person to the Stores page', async () => {
+    const user = userEvent.setup()
+    setup({ onRefresh: vi.fn() })
+    const search = screen.getByRole('searchbox', { name: 'Search businesses' })
+    await user.type(search, 'zzz')
+    expect(screen.getByText('No businesses found')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Open Stores/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(search).toHaveValue('')
+    expect(search).toHaveFocus()
+    expect(screen.queryByText('No businesses found')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Select business' })).getAllByRole('button')).toHaveLength(2)
+  })
+
+  it('does not show the empty state while the businesses load', () => {
+    setup({ businessList: { loading: true, businesses: [] } })
+    expect(screen.queryByText('No businesses found')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Open Stores/ })).not.toBeInTheDocument()
+  })
 })

@@ -174,7 +174,7 @@ export const EnterprisePromotionGeneralDetails = (props) => {
           <ExamineClick
             onFiles={handleFiles}
             childRef={(e) => { inputRef.current = e }}
-            accept='image/png, image/jpeg, image/jpg'
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             disabled={actionState.loading}
           >
             <DragAndDrop
@@ -298,6 +298,7 @@ export const EnterprisePromotionGeneralDetails = (props) => {
         onClose={closeAlert}
       />
       <Dialog
+        scrimDismissible={false}
         open={!!cropState.open}
         onOpenChange={(next) => { if (!next) closeCrop() }}
         title={t('IMAGE_CROP', 'Image crop')}

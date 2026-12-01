@@ -13,6 +13,8 @@ vi.mock('../../../../../../index', () => ({
 }))
 
 import { ProductSettingsRow } from '../ProductSettingsRow'
+import { applySettingsConfigCopy } from '../../../../../../utils/settingsCustomSections'
+import { getSettingsOrderTypeValues } from '../../../../../../utils/settingsAccess'
 
 const dashboardTheme = createDashboardTheme(theme)
 const yesNo = [{ text: 'Yes', value: '1' }, { text: 'No', value: '0' }]
@@ -167,5 +169,46 @@ describe('ProductSettingsRow · the default country of phone numbers', () => {
   it('does not apply the rule to other text fields', () => {
     renderRow({ id: 5, key: 'invoice_footer', name: 'Invoice footer', type: 1, value: '+1' })
     expect(screen.getByRole('textbox', { name: 'Invoice footer' })).not.toHaveAttribute('aria-invalid', 'true')
+  })
+})
+
+// store_entry_order_type sits next to default_order_type and is drawn the same way (a select of the order types the
+// project can use), each with its own name and help.
+describe('ProductSettingsRow · default_order_type and store_entry_order_type', () => {
+  const orderTypeOptions = ['delivery', 'pickup', 'eatin', 'curbside', 'drivethru', 'seatdelivery', 'catering_delivery', 'catering_pickup', 'reservation', 'unknown']
+    .map(value => ({ text: value, value }))
+  const orderTypeConfig = (id, key, name, value) => applySettingsConfigCopy({ id, key, name, description: 'API text', type: 2, value, options: orderTypeOptions }, (_key, fallback) => fallback)
+
+  it('shows the two settings one after the other, each with its own name and help', () => {
+    const view = renderWithProviders(
+      <>
+        <ProductSettingsRow config={orderTypeConfig(1, 'default_order_type', 'Default Order Type', 'delivery')} handleInputChange={vi.fn()} orderTypeValues={getSettingsOrderTypeValues()} />
+        <ProductSettingsRow config={orderTypeConfig(2, 'store_entry_order_type', 'Store Entry Order Type', 'pickup')} handleInputChange={vi.fn()} orderTypeValues={getSettingsOrderTypeValues()} />
+      </>,
+      { theme: dashboardTheme }
+    )
+    const selects = screen.getAllByRole('button', { name: /order type/i })
+    expect(selects.map(node => node.getAttribute('aria-haspopup'))).toEqual(['listbox', 'listbox'])
+    expect(selects[0]).toHaveAccessibleName('Default order type Delivery')
+    expect(selects[1]).toHaveAccessibleName('Order type when opening a store Pickup')
+    expect(selects[0].compareDocumentPosition(selects[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const hints = [...view.container.querySelectorAll('.odc-field-hint')].map(node => node.textContent)
+    expect(hints).toEqual([
+      'The order type customers start with on the marketplace home and while browsing.',
+      'The order type customers start with when they open a store directly: a One store site or a link to a store page.'
+    ])
+    expect(screen.queryAllByRole('switch')).toHaveLength(0)
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+  })
+
+  it('draws store_entry_order_type as a select that shows the stored order type and offers only the usable ones', async () => {
+    const { handleInputChange } = renderRow(orderTypeConfig(2, 'store_entry_order_type', 'Store Entry Order Type', 'pickup'), { orderTypeValues: getSettingsOrderTypeValues() })
+    const select = screen.getByRole('button', { name: 'Order type when opening a store Pickup' })
+    await userEvent.click(select)
+    expect(screen.getAllByRole('option').map(option => option.textContent)).toEqual([
+      'Delivery', 'Pickup', 'Eatin', 'Curbside', 'Drivethru', 'Seatdelivery', 'Catering delivery', 'Catering pickup', 'Reservation'
+    ])
+    await userEvent.click(screen.getByRole('option', { name: 'Curbside' }))
+    expect(handleInputChange).toHaveBeenCalledWith('curbside', 2)
   })
 })

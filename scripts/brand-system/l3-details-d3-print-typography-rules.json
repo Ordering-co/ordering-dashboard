@@ -46,46 +46,6 @@
       "replace": "var(--od-type-section-title-size)"
     },
     {
-      "id": "refund-title",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderBill/styles.js",
-      "component": "RefundContainer",
-      "property": "font-size",
-      "context": "h2",
-      "match": "20px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "refund-copy",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderBill/styles.js",
-      "component": "RefundContainer",
-      "property": "font-size",
-      "context": "p",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "refund-radio-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderBill/styles.js",
-      "component": "RadioItemContainer",
-      "property": "font-size",
-      "context": "> span",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "refund-reason-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderBill/styles.js",
-      "component": "RefundReasonContainer",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "refund-option-value",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderBill/styles.js",
@@ -124,26 +84,6 @@
       "context": "<root>",
       "match": "14px",
       "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "refund-suboption-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderBill/styles.js",
-      "component": "RefundSuboptionLabel",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "refund-all-disabled-note",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderBill/styles.js",
-      "component": "RefundAllDisabledNote",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-secondary-size)"
     },
     {
       "id": "product-name-mobile",
@@ -289,26 +229,15 @@
       "evidence": "Quantity remains mono and bidi-isolated while its surrounding product label uses content typography."
     },
     {
-      "id": "product-action-svg-geometry",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/ProductItemAccordion/styles.js",
-      "component": "ProductActionsEdit",
-      "property": "font-size",
-      "context": "svg",
-      "match": "20px",
-      "reason": "This font-size controls edit and delete SVG geometry and not readable text.",
-      "evidence": "Named Ordering.co IconButton owners provide the action semantics and touch target."
-    },
-    {
       "id": "normal-print-title-physical",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderToPrint/styles.js",
       "component": "PrintContainer",
       "property": "font-size",
       "context": "> h1",
-      "match": "20px",
+      "match": "var(--od-x-type-title-size)",
       "reason": "This fixed print size is part of the established physical invoice layout.",
-      "evidence": "Real PDF rendering verifies the title remains legible without changing page breaks or print dimensions."
+      "evidence": "Real PDF rendering verifies the title remains legible without changing page breaks or print dimensions. Re-pointed in: the size now reads var(--od-x-type-title-size)."
     },
     {
       "id": "ticket-print-title-physical",
@@ -317,9 +246,9 @@
       "component": "PrintContainer",
       "property": "font-size",
       "context": "> h1",
-      "match": "20px",
+      "match": "var(--od-x-type-title-size)",
       "reason": "This fixed print size is part of the established thermal-ticket layout.",
-      "evidence": "Real PDF rendering verifies the title within the preserved 420px ticket width."
+      "evidence": "Real PDF rendering verifies the title within the preserved 420px ticket width. Re-pointed in: the size now reads var(--od-x-type-title-size)."
     },
     {
       "id": "ticket-print-copy-physical",
@@ -328,9 +257,9 @@
       "component": "PrintTextContainer",
       "property": "font-size",
       "context": "<root>",
-      "match": "16px",
+      "match": "var(--od-font-size-3)",
       "reason": "This fixed print size preserves thermal-ticket readability.",
-      "evidence": "Real PDF rendering verifies long customer data and page flow."
+      "evidence": "Real PDF rendering verifies long customer data and page flow. Re-pointed in: the size now reads var(--od-font-size-3)."
     },
     {
       "id": "ticket-print-comments-physical",
@@ -339,9 +268,9 @@
       "component": "ProdcutCommentsContainer",
       "property": "font-size",
       "context": "<root>",
-      "match": "16px",
+      "match": "var(--od-font-size-3)",
       "reason": "This fixed print size preserves product-option readability on the thermal ticket.",
-      "evidence": "Real PDF rendering verifies wrapped options remain with their product."
+      "evidence": "Real PDF rendering verifies wrapped options remain with their product. Re-pointed in: the size now reads var(--od-font-size-3)."
     },
     {
       "id": "ticket-print-label-physical",
@@ -350,9 +279,9 @@
       "component": "InsideInfo",
       "property": "font-size",
       "context": "<root>",
-      "match": "16px",
+      "match": "var(--od-font-size-3)",
       "reason": "This fixed print size preserves the thermal-ticket label column.",
-      "evidence": "Real PDF rendering verifies the 70 percent label and 30 percent value columns."
+      "evidence": "Real PDF rendering verifies the 70 percent label and 30 percent value columns. Re-pointed in: the size now reads var(--od-font-size-3)."
     },
     {
       "id": "ticket-print-value-physical",
@@ -361,9 +290,9 @@
       "component": "InsideInfo2",
       "property": "font-size",
       "context": "<root>",
-      "match": "16px",
+      "match": "var(--od-font-size-3)",
       "reason": "This fixed print size preserves the thermal-ticket value column.",
-      "evidence": "Real PDF rendering verifies totals remain legible and aligned."
+      "evidence": "Real PDF rendering verifies totals remain legible and aligned. Re-pointed in: the size now reads var(--od-font-size-3)."
     }
   ]
 }

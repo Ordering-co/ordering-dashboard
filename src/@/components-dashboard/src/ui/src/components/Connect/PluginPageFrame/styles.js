@@ -1,13 +1,14 @@
 import styled, { keyframes } from 'styled-components'
 
+// every value is a --od-* / --od-x-* token (the literal guard fails on anything else).
 const spin = keyframes`
   to { transform: rotate(360deg); }
 `
 
 export const Box = styled.div`
   position: relative;
-  width: 100%;
-  transition: height 150ms ease;
+  inline-size: 100%;
+  transition: height var(--od-duration-base) ease;
 `
 
 export const Loading = styled.div`
@@ -17,25 +18,27 @@ export const Loading = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  color: ${({ theme }) => theme.colors.secundaryContrast};
-  font-size: 14px;
+  gap: var(--od-space-3);
+  color: var(--od-text-muted);
+  font-size: var(--od-type-content-size);
 `
 
 export const Spinner = styled.div`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 3px solid ${({ theme }) => theme.colors.lightPrimary};
-  border-top-color: ${({ theme }) => theme.colors.primary};
-  animation: ${spin} 0.8s linear infinite;
+  inline-size: var(--od-space-6);
+  block-size: var(--od-space-6);
+  border-radius: var(--od-radius-round);
+  border-width: var(--od-x-indicator);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-block-start-color: var(--od-action);
+  animation: ${spin} var(--od-duration-reveal) linear infinite;
 `
 
 export const Frame = styled.iframe`
   display: block;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   border: 0;
   opacity: ${({ $loaded }) => $loaded ? 1 : 0};
-  transition: opacity 150ms ease;
+  transition: opacity var(--od-duration-base) ease;
 `

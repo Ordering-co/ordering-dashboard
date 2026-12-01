@@ -1,7 +1,7 @@
 import React from 'react'
 import FaCcMastercard from '@meronex/icons/fa/FaCcMastercard'
 import FaCcVisa from '@meronex/icons/fa/FaCcVisa'
-import FaCreditCard from '@meronex/icons/fa/FaCreditCard'
+import { CreditCard } from '../components/Shared/Icon'
 
 export const getIconCard = (brand = '') => {
   const value = brand?.toLowerCase()
@@ -11,6 +11,6 @@ export const getIconCard = (brand = '') => {
     case 'mastercard':
       return <FaCcMastercard />
     default:
-      return <FaCreditCard />
+      return <CreditCard />
   }
 }

@@ -78,7 +78,8 @@ describe('legacy Confirm facade', () => {
     expect(getComputedStyle(ref.current).getPropertyValue('--od-confirm-legacy-text')).toBe('#FFFFFF')
     expect(screen.getByTestId('forwarded-confirm').tagName).toBe('DIV')
     expect(screen.getByTestId('forwarded-confirm')).toHaveAttribute('as', 'article')
-    expect(screen.getByRole('button', { name: 'First' })).toHaveStyle({ marginLeft: '25px', marginRight: '0px' })
+    // marginLeft is var(--od-space-5) (24px, 1px from the previous 25px literal; jsdom doesn't resolve var() in toHaveStyle).
+    expect(screen.getByRole('button', { name: 'First' })).toHaveStyle({ marginLeft: 'var(--od-space-5)', marginRight: '0px' })
     expect(screen.getByRole('button', { name: 'Last' })).toHaveStyle({ marginLeft: '0px' })
 
     expect(legacyStyles.PopupWrap).toBe(ownerStyles.PopupWrap)

@@ -24,7 +24,7 @@ const SCHOOLS = [{ id: 1, name: 'Sunrise School' }, { id: 2, name: 'Moonlight Ac
 
 const renderPicker = (props = {}) => {
   const spies = { onSelect: vi.fn(), onSearch: vi.fn(), onChangePage: vi.fn() }
-  const view = render(
+  const picker = (overrides = {}) => (
     <ThemeProvider theme={createDashboardTheme(theme)}>
       <SchoolPicker
         schools={SCHOOLS}
@@ -36,10 +36,12 @@ const renderPicker = (props = {}) => {
         pageSize={10}
         {...spies}
         {...props}
+        {...overrides}
       />
     </ThemeProvider>
   )
-  return { ...spies, ...view }
+  const view = render(picker())
+  return { ...spies, ...view, rerenderPicker: (overrides) => view.rerender(picker(overrides)) }
 }
 
 const trigger = () => document.querySelector('.od-first-select-trigger')
@@ -120,7 +122,10 @@ describe('the list', () => {
     const user = userEvent.setup()
     renderPicker({ loading: true })
     const list = await open(user)
-    expect(list.querySelectorAll('.react-loading-skeleton').length).toBeGreaterThan(0)
+    expect(list).toHaveAttribute('aria-busy', 'true')
+    const skeletonRows = list.querySelectorAll('.odc-skeleton')
+    expect(skeletonRows.length).toBeGreaterThan(0)
+    skeletonRows.forEach((row) => expect(row).toBeVisible())
   })
 })
 
@@ -181,14 +186,19 @@ describe('the pages (parity with main: the schools are paged 10 at a time)', () 
     expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull()
   })
 
-  it('page 2 of the list is reachable: «Page 2» and «Next page» call onChangePage', async () => {
+  it('jumps to page 2 with the keyboard and advances to page 3 with «Next page»', async () => {
     const user = userEvent.setup()
-    const { onChangePage, onSelect } = renderPicker({ page: 1, totalPages: 3 })
+    const { onChangePage, onSelect, rerenderPicker } = renderPicker({ page: 1, totalPages: 3 })
     await open(user)
-    await user.click(screen.getByRole('button', { name: 'Page 2' }))
-    expect(onChangePage).toHaveBeenLastCalledWith(2)
-    await user.click(screen.getByRole('button', { name: 'Next page' }))
-    expect(onChangePage).toHaveBeenCalledTimes(2)
+    const pager = within(screen.getByRole('navigation', { name: 'Pagination' }))
+    const page = pager.getByRole('textbox', { name: 'Page' })
+    await user.clear(page)
+    await user.keyboard('2{Enter}')
+    expect(onChangePage).toHaveBeenCalledExactlyOnceWith(2)
+
+    rerenderPicker({ page: 2 })
+    await user.click(pager.getByRole('button', { name: 'Next page' }))
+    expect(onChangePage.mock.calls).toEqual([[2], [3]])
     // using the pager picks no school
     expect(onSelect).not.toHaveBeenCalled()
     expect(screen.getByRole('listbox')).toBeInTheDocument()

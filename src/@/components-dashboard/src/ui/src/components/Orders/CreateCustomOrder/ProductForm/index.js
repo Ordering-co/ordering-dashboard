@@ -7,20 +7,16 @@ import {
   useConfig
 } from '../../../../../../index'
 
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { useTheme } from 'styled-components'
-import FiMinusCircle from '@meronex/icons/fi/FiMinusCircle'
-import FiPlusCircle from '@meronex/icons/fi/FiPlusCircle'
-import MdcPlayCircleOutline from '@meronex/icons/mdc/MdcPlayCircleOutline'
-import { LinkableText, AutoScroll, Alert, NotFoundSource } from '../../../Shared'
-import { Heart as DisLike, HeartFill as Like } from 'react-bootstrap-icons'
+import { LinkableText, AutoScroll } from '../../../Shared'
+import { AlertDialog, Button, IconButton, Skeleton, TextArea, TextField, EmptyState } from '../../../Shared/Product'
+import { CircleAlert, Minus, Plus, Star, Video } from '../../../Shared/Icon'
 import { scrollTo } from '../../../../utils'
 import { useWindowSize } from '../../../../hooks/useWindowSize'
 import { ProductIngredient } from '../ProductIngredient'
 import { ProductOption } from '../ProductOption'
 import { ProductOptionSubOption } from '../ProductOptionSubOption'
-import { Button, Tabs, Tab, Input, TextArea } from '../../../../styles'
+import { Tabs, Tab } from '../../../../styles/Tabs'
 
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Thumbs } from 'swiper/modules'
@@ -28,15 +24,13 @@ import { Navigation, Thumbs } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/navigation'
 
+import './product-form.css'
 import {
-  ProductContainer,
   WrapperImage,
   SwiperWrapper,
   ProductInfo,
   ProductEdition,
   SectionTitle,
-  ProductActions,
-  ProductComment,
   SkeletonBlock,
   WrapperSubOption,
   SkuContent,
@@ -51,13 +45,15 @@ import {
   ProductDescription,
   PriceContent,
   WeightUnitSwitch,
-  WeightUnitItem,
   ProductTagsListContainer,
   ProductTagWrapper,
   VideoGalleryWrapper,
   TitleWrapper,
   LoadingWrapper
 } from './styles'
+
+// Shared/Icon has no heart: the favorite is a star, outlined when off and filled when on (aria-pressed says which).
+const StarFilled = props => <Star {...props} fill='currentColor' />
 
 const ProductOptionsUI = (props) => {
   props = { ...defaultProps, ...props }
@@ -293,10 +289,10 @@ const ProductOptionsUI = (props) => {
   }, [product])
 
   return (
-    <ProductContainer
-      className='product-container'
+    <div
+      className='product-container odc-pf'
       ref={productContainerRef}
-      useKioskApp={props.useKioskApp}
+      data-kiosk={props.useKioskApp ? '' : undefined}
     >
       {product && (
         <WrapperImage>
@@ -374,7 +370,7 @@ const ProductOptionsUI = (props) => {
                       <SwiperSlide key={j}>
                         <VideoGalleryWrapper>
                           <img src={getOverFlowImage(video)} alt='' />
-                          <MdcPlayCircleOutline />
+                          <Video aria-hidden='true' />
                         </VideoGalleryWrapper>
                       </SwiperSlide>
                     ))}
@@ -386,10 +382,11 @@ const ProductOptionsUI = (props) => {
         </WrapperImage>
       )}
       {loading && !error && (
-        <SkeletonBlock width={90}>
-          <Skeleton variant='rect' height={50} />
-          <Skeleton variant='rect' height={50} />
-          <Skeleton variant='rect' height={200} />
+        <SkeletonBlock width={90} aria-busy='true'>
+          <span className='odc-sr-only'>{t('LOADING', theme?.defaultLanguages?.LOADING || 'Loading')}</span>
+          <Skeleton block='var(--od-x-control-height-lg)' />
+          <Skeleton block='var(--od-x-control-height-lg)' />
+          <Skeleton block='calc(var(--od-x-control-height-lg) * 5)' />
         </SkeletonBlock>
       )}
       {!loading && !error && product && (
@@ -401,15 +398,12 @@ const ProductOptionsUI = (props) => {
                   <span>{product?.name}</span>
                 </ProductName>
                 {!isCustomerMode && (
-                  <button
-                    type='button'
-                    className='favorite'
+                  <IconButton
+                    icon={product?.favorite ? StarFilled : Star}
+                    label={t('FAVORITE_PRODUCT', 'Favorite product')}
                     aria-pressed={Boolean(product?.favorite)}
-                    aria-label={t('FAVORITE_PRODUCT', 'Favorite product')}
                     onClick={() => handleChangeFavorite()}
-                  >
-                    {product?.favorite ? <Like aria-hidden='true' /> : <DisLike aria-hidden='true' />}
-                  </button>
+                  />
                 )}
               </TitleWrapper>
               <Properties>
@@ -563,55 +557,52 @@ const ProductOptionsUI = (props) => {
                 }
               </div>
               {!product?.hide_special_instructions && (
-                <ProductComment>
+                <div className='odc-pf-comment'>
                   <SectionTitle>{t('COMMENTS', theme?.defaultLanguages?.SPECIAL_COMMENT || 'COMMENTS')}</SectionTitle>
                   <TextArea
                     rows={4}
+                    aria-label={t('SPECIAL_COMMENT', theme?.defaultLanguages?.SPECIAL_COMMENT || 'Special comment')}
                     placeholder={t('SPECIAL_COMMENT', theme?.defaultLanguages?.SPECIAL_COMMENT || 'Special comment')}
                     defaultValue={productCart.comment}
-                    onChange={handleChangeCommentState}
+                    onChange={value => handleChangeCommentState({ target: { value } })}
                     disabled={!(productCart && !isSoldOut && maxProductQuantity)}
                   />
-                </ProductComment>
+                </div>
               )}
             </ProductEdition>
-            <ProductActions isColumn={(!(orderState.options?.address_id || unaddressedTypes.includes(orderState?.options?.type)))}>
+            <div className='odc-pf-actions' data-column={(!(orderState.options?.address_id || unaddressedTypes.includes(orderState?.options?.type))) ? '' : undefined}>
               {(actionStatus?.loading || orderState.loading)
                 ? (
-                <LoadingWrapper>
-                  <Skeleton height={35} width={150} />
+                <LoadingWrapper aria-busy='true'>
+                  <span className='odc-sr-only'>{t('LOADING', theme?.defaultLanguages?.LOADING || 'Loading')}</span>
+                  <Skeleton size='calc(var(--od-x-control-height) * 5)' block='var(--od-x-control-height)' />
                 </LoadingWrapper>
                   )
                 : (
                 <>
                   <div className='price-amount-block'>
                     <div className='price'>
-                      <h4>{productCart.total && parsePrice(productCart.total)}</h4>
+                      <h4 className='odc-figure'>{productCart.total && parsePrice(productCart.total)}</h4>
                       {product?.minimum_per_order && (productCart?.quantity + productAddedToCartLength) <= product?.minimum_per_order && productCart?.quantity !== 1 && <span>{t('MINIMUM_TO_ORDER', 'Minimum _number_ to order').replace('_number_', product?.minimum_per_order)}</span>}
                       {product?.maximum_per_order && (productCart?.quantity + productAddedToCartLength) >= product?.maximum_per_order && <span>{t('MAXIMUM_TO_ORDER', 'Max. _number_ to order'.replace('_number_', product?.maximum_per_order))}</span>}
                     </div>
                     {
                       productCart && !isSoldOut && maxProductQuantity > 0 && (
                         <div className={isHaveWeight ? 'incdec-control show-weight-unit' : 'incdec-control'}>
-                          <button
-                            type='button'
-                            className='qty-step'
-                            aria-label={t('DECREMENT_QUANTITY', 'Decrease quantity')}
+                          <IconButton
+                            icon={Minus}
+                            label={t('DECREMENT_QUANTITY', 'Decrease quantity')}
                             disabled={isDecrementDisabled}
                             onClick={decrement}
-                          >
-                            <FiMinusCircle
-                              aria-hidden='true'
-                              className={`${isDecrementDisabled ? 'disabled' : ''}`}
-                            />
-                          </button>
+                          />
                           {
                             qtyBy?.pieces && (
-                              <Input
-                                className='qty'
+                              <TextField
+                                className='qty odc-figure'
+                                fieldClassName='qty-field'
                                 aria-label={t('QUANTITY', 'Quantity')}
                                 value={productCart?.quantity || ''}
-                                onChange={e => onChangeProductCartQuantity(parseInt(e.target.value))}
+                                onChange={value => onChangeProductCartQuantity(parseInt(value))}
                                 onKeyPress={(e) => {
                                   if (!/^[0-9.]$/.test(e.key)) {
                                     e.preventDefault()
@@ -621,45 +612,38 @@ const ProductOptionsUI = (props) => {
                             )
                           }
                           {qtyBy?.weight_unit && (
-                            <Input
-                              className='qty'
+                            <TextField
+                              className='qty odc-figure'
+                              fieldClassName='qty-field'
                               aria-label={t('QUANTITY', 'Quantity')}
                               readOnly
                               value={(productCart.quantity * product?.weight).toFixed(2)}
                             />
                           )}
-                          <button
-                            type='button'
-                            className='qty-step'
-                            aria-label={t('INCREMENT_QUANTITY', 'Increase quantity')}
+                          <IconButton
+                            icon={Plus}
+                            label={t('INCREMENT_QUANTITY', 'Increase quantity')}
                             disabled={isIncrementDisabled}
                             onClick={increment}
-                          >
-                            <FiPlusCircle
-                              aria-hidden='true'
-                              className={`${isIncrementDisabled ? 'disabled' : ''}`}
-                            />
-                          </button>
+                          />
                           {isHaveWeight && (
                             <WeightUnitSwitch>
-                              <WeightUnitItem
-                                as='button'
-                                type='button'
+                              <Button
+                                variant='ghost'
+                                size='sm'
                                 aria-pressed={Boolean(qtyBy?.pieces)}
                                 onClick={() => handleSwitchQtyUnit('pieces')}
-                                active={qtyBy?.pieces}
                               >
                                 {t('PIECES', 'pcs')}
-                              </WeightUnitItem>
-                              <WeightUnitItem
-                                as='button'
-                                type='button'
+                              </Button>
+                              <Button
+                                variant='ghost'
+                                size='sm'
                                 aria-pressed={Boolean(qtyBy?.weight_unit)}
                                 onClick={() => handleSwitchQtyUnit('weight_unit')}
-                                active={qtyBy?.weight_unit}
                               >
                                 {product?.weight_unit}
-                              </WeightUnitItem>
+                              </Button>
                             </WeightUnitSwitch>
                           )}
                         </div>
@@ -669,9 +653,9 @@ const ProductOptionsUI = (props) => {
 
                   {productCart && !isSoldOut && maxProductQuantity > 0 && (orderState.options?.address_id || unaddressedTypes.includes(orderState?.options?.type)) && (
                     <Button
-                      borderRadius='8px'
+                      variant='primary'
+                      size='lg'
                       className={`add ${(maxProductQuantity === 0 || Object.keys(errors).length > 0) ? 'disabled' : ''}`}
-                      color='primary'
                       onClick={() => handleSaveProduct()}
                       disabled={orderState.loading || productCart?.quantity === 0 || (product?.minimum_per_order && ((productCart?.quantity + productAddedToCartLength) < product?.minimum_per_order)) || (product?.maximum_per_order && ((productCart?.quantity + productAddedToCartLength) > product?.maximum_per_order))}
                     >
@@ -689,9 +673,8 @@ const ProductOptionsUI = (props) => {
 
                   {(isSoldOut || maxProductQuantity <= 0) && (
                     <Button
+                      size='lg'
                       className={`add ${!(productCart && !isSoldOut && maxProductQuantity > 0) ? 'soldout' : ''}`}
-                      color='primary'
-                      outline
                       disabled={isSoldOut || maxProductQuantity <= 0}
                     >
                       {t('SOLD_OUT', 'Sold out')}
@@ -699,26 +682,23 @@ const ProductOptionsUI = (props) => {
                   )}
                 </>
                   )}
-            </ProductActions>
+            </div>
           </ProductInfo>
         </>
       )}
 
       {error && error.length > 0 && (
-        <NotFoundSource
-          content={error[0]?.message || error[0]}
-        />
+        <EmptyState icon={CircleAlert} tone='error' title={error[0]?.message || error[0]} />
       )}
-      <Alert
+      <AlertDialog
         title={t('SEARCH', 'Search')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-    </ProductContainer>
+    </div>
   )
 }
 

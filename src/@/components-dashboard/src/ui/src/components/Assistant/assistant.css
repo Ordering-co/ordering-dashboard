@@ -64,7 +64,7 @@
 
 .odc-as-head[data-panel] { gap: var(--od-space-1); }
 
-/* The decorative icon before the title, the one of «Mia» in the menu. */
+/* The decorative icon before the title, the Sparkles of «Ask AI» in the menu. */
 .odc-as-head .odc-as-head-icon {
   flex: none;
   color: var(--od-action);
@@ -114,7 +114,7 @@
   white-space: nowrap;
 }
 
-/* The stage: a neutral pill, like the one beside «Mia» in the menu. */
+/* The stage: a neutral pill, like the one beside «Ask AI» in the menu. */
 .odc-as-stage {
   flex: none;
   padding-inline: var(--od-x-space-1-5);
@@ -266,6 +266,15 @@
 
 .odc-as-composer .odc-notice { margin: 0; }
 
+/* The signature «Powered by Mia»: one quiet line under the box; its brand name is the same in every language. */
+.odc-as-signature {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  text-align: center;
+}
+
 .odc-as-composer .odc-notice[data-tone='warning'] .odc-icon { color: var(--od-warning-functional); }
 .odc-as-composer .odc-notice[data-tone='danger'] .odc-icon { color: var(--od-danger-functional); }
 
@@ -396,7 +405,7 @@
   border-radius: var(--od-radius-round);
   background: var(--od-x-tenant-action, var(--od-action));
   box-shadow: var(--od-shadow-2);
-  color: var(--od-action-foreground); /* decision 42: white on the tenant shade */
+  color: var(--od-action-foreground); /* decision 42 (): white on the tenant shade */
   font-family: var(--od-font-sans);
   font-size: var(--od-x-type-body-size);
   font-weight: var(--od-font-weight-semibold);
@@ -414,8 +423,14 @@
   outline-offset: var(--od-focus-ring-offset);
 }
 
+/* : an open detail panel sits in the page flow, so no z-index puts it above this fixed launcher, which covered its foot buttons
+   (Accept order…), so it is hidden while a panel is open; «Ask AI» stays in the sidebar, and the room E6 keeps under the order foot goes with it. */
+html:has(.odc-split-panel) .odc-as-launcher { display: none; }
+/* a zero length, not a bare 0: E6 adds it inside calc(), where a unitless 0 makes the padding invalid */
+html:has(.odc-split-panel) { --od-x-launcher-clearance: calc(var(--od-space-1) * 0); }
+
 /* redesign J5 row 50 (assistant P-2, ): on a phone the launcher is a 48px circle with the icon only, so it covers less of the
-   lists (before/11 of the assistant page); its accessible name stays «Mia» (aria-label). */
+   lists (before/11 of the assistant page); its accessible name stays «Ask AI» (aria-label). */
 @media (max-width: 767px) {
   .odc-as-launcher {
     inline-size: calc(var(--od-x-target-coarse) + var(--od-space-1));
@@ -432,7 +447,7 @@
   .odc-as-launcher { display: none; }
 }
 
-/* redesign J5 row 49, review J5 #2: the delete confirmation says when api-ai could not delete the conversation */
+/* redesign J5 row 49, review J5 #2 (): the delete confirmation says when api-ai could not delete the conversation */
 .odc-as-delete-error {
   margin-block: var(--od-space-2) 0;
   color: var(--od-danger-functional);

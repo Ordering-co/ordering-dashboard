@@ -1,0 +1,134 @@
+/*
+ * A legacy app's move to the new app · The notice of the app editor (offer, build running, moved, done), the warning dialog and
+ * the report it shares with the result, and the message the old URL of a moved or retired app shows. An icon, then the heading, the
+ * text and the actions; the tone (done, warning) colours the card and its icon, and the text says it too. Prefix: odc-appmig-*.
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties.
+ */
+.odc-root.odc-appmig {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--od-space-5);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface);
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+}
+
+.odc-appmig[data-tone='done'] { background: var(--od-success-soft); }
+.odc-appmig[data-tone='warning'] { background: var(--od-warning-soft); }
+
+.odc-appmig-icon {
+  flex: none;
+  inline-size: var(--od-x-icon-md);
+  block-size: var(--od-x-icon-md);
+  color: var(--od-text-muted);
+}
+
+.odc-appmig[data-tone='done'] .odc-appmig-icon { color: var(--od-success-signal); }
+.odc-appmig[data-tone='warning'] .odc-appmig-icon { color: var(--od-warning-signal); }
+
+.odc-appmig-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-appmig h2 {
+  margin: 0;
+  font-size: var(--od-x-type-section-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-appmig p {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-appmig .odc-appmig-error,
+.odc-appmig-dialog .odc-appmig-error { color: var(--od-danger-functional); }
+
+.odc-appmig-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-3);
+}
+
+/* ── Dialogs ── The text of the dialog is its description: it keeps the dialog's own spacing, between its blocks. */
+.odc-appmig-dialog .odc-overlay-desc,
+.odc-appmig-dialog .odc-overlay-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+}
+
+.odc-appmig-dialog .odc-overlay-desc > p,
+.odc-appmig-dialog .odc-overlay-body > p { margin: 0; }
+
+/* The notice brings the page gutter as its inline margin: in a dialog it fills the text's width. */
+.odc-appmig-dialog .odc-notice { margin: 0; }
+
+.odc-appmig-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-appmig-group h3 {
+  margin: 0 0 var(--od-space-1);
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-appmig-group p {
+  margin: 0 0 var(--od-space-2);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-appmig-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-appmig-group li {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.odc-appmig-name { color: var(--od-text); }
+
+.odc-appmig-platform {
+  margin-inline-start: var(--od-space-2);
+  color: var(--od-text-muted);
+}
+
+.odc-appmig-detail {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-appmig-version {
+  margin: 0;
+  color: var(--od-text);
+}

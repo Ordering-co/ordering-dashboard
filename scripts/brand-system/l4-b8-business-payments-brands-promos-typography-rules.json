@@ -176,16 +176,6 @@
    "replace": "var(--od-type-title-size)"
   },
   {
-   "id": "b8-businessserviceprofessionaldetail-actionselectorwrapper-div-----div----dropdown-item-12px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessServiceProfessionalDetail/styles.js",
-   "component": "ActionSelectorWrapper",
-   "property": "font-size",
-   "context": "> div > > div > .dropdown-item",
-   "match": "12px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
    "id": "b8-businessserviceprofessionals-header-h1-20px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessServiceProfessionals/styles.js",
@@ -260,35 +250,13 @@
    "evidence": "The b8-business-payments-brands-promos typography inventory pins this declaration to an icon-only node. Verified: the ThreeDots trigger icon of the action menu, no text node."
   },
   {
-   "id": "b8-pres-businessserviceprofessionaldetail-actionselectorwrapper-button---svg-20px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessServiceProfessionalDetail/styles.js",
-   "component": "ActionSelectorWrapper",
-   "property": "font-size",
-   "context": "button > svg",
-   "match": "20px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "The b8-business-payments-brands-promos typography inventory pins this declaration to an icon-only node. The ThreeDots trigger icon inside DropdownButton, no text node."
-  },
-  {
-   "id": "b8-pres-businessserviceprofessionals-professionalitemcontainer-svg-18px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessServiceProfessionals/styles.js",
-   "component": "ProfessionalItemContainer",
-   "property": "font-size",
-   "context": "> svg",
-   "match": "18px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "The b8-business-payments-brands-promos typography inventory pins this declaration to an icon-only node. Verified in BusinessServiceProfessionals/index.js:170: ChevronRight is a real direct child of ProfessionalItemContainer, sibling of CheckWrapper."
-  },
-  {
    "id": "b8-pres-businessserviceprofessionals-checkwrapper-span---svg-16px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessServiceProfessionals/styles.js",
    "component": "CheckWrapper",
    "property": "font-size",
    "context": "span > svg",
-   "match": "16px",
+   "match": "var(--od-x-icon)",
    "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
    "evidence": "The b8-business-payments-brands-promos typography inventory pins this declaration to an icon-only node. ORPHAN. Verified in BusinessServiceProfessionals/index.js:155-159: the span.check-box that this selector targets is COMMENTED OUT in the live render, so the declaration reaches no node at all. Preserved because the selector can only ever size an icon glyph, and recorded as pointing at commented JSX."
   }

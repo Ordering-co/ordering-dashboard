@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useHistory, useLocation } from 'react-router-dom'
 
-import { useLanguage, useSession } from '../../../../../index'
+import { useApi, useLanguage, useSession } from '../../../../../index'
 import { toAlertContent } from '../../../../../utils/alertContent'
+import { safeInternalReturnPath } from '../../../../../utils/internalReturnPath'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { useConfirmStep } from '../../../hooks/useConfirmStep'
 import { useOpenFromQuery } from '../../../hooks/useOneShotQuery'
@@ -25,6 +26,7 @@ import {
   useSplitView
 } from '../../Shared/Product'
 import { DriversGroupAddForm } from '../DriversGroupAddForm'
+import { clearDraft, readDraftReturn, writeDraftReturn } from '../DriversGroupAddForm/draft'
 import { GroupPanel } from './GroupPanel'
 import { GroupsTable } from './GroupsTable'
 import { groupName } from './groupData'
@@ -98,6 +100,14 @@ const rowOrRegion = (id) => (frame, final) => {
   const region = frame.querySelector('.odc-table-scroll, ul[role="list"]') ?? frame
   if (!region.hasAttribute('tabindex')) region.setAttribute('tabindex', '-1')
   return region
+}
+
+const driverIdFromReturn = (path) => {
+  if (!path) return null
+  const [pathname, search] = path.split('?')
+  if (pathname !== '/delivery/drivers-list') return null
+  const params = new URLSearchParams(search)
+  return params.get('tab') === 'driver_group' ? positiveInt(params.get('id')) : null
 }
 
 const addButton = (frame) => frame.querySelector('[data-tour="tour_add_group"]:not(:disabled)')
@@ -244,6 +254,7 @@ export const DriversGroupsListingUI = (props) => {
   } = props
 
   const location = useLocation()
+  const history = useHistory()
   const [, t] = useLanguage()
   const [{ user }] = useSession()
 
@@ -255,8 +266,10 @@ export const DriversGroupsListingUI = (props) => {
 
   // ---- the group that is open: a row, or just an id (the panel loads it) ----
   const [open, setOpen] = useState(() => {
-    const id = positiveInt(new URLSearchParams(location.search).get('id'))
-    return id == null ? null : { id, row: null }
+    const query = new URLSearchParams(location.search)
+    const id = positiveInt(query.get('id'))
+    const createdBusinessId = query.get('tab') === 'businesses' ? positiveInt(location.state?.createdBusinessId) : null
+    return id == null ? null : { id, row: null, createdBusinessId }
   })
   const [section, setSection] = useState(() => new URLSearchParams(location.search).get('tab') || undefined) // raw: the panel resolves it
   const [expanded, setExpanded] = useState(false)
@@ -273,18 +286,30 @@ export const DriversGroupsListingUI = (props) => {
   const [addDirty, setAddDirty] = useState(false)
   const addBaseline = useRef(null)
   const addSaved = useRef(false)
+  // The add form keeps what was typed in sessionStorage (D/DriversGroupAddForm/draft.js) so it survives the detour to create a store.
+  // It is gone when the panel closes (saved, Cancel, Close, Escape: all end in closeAdd, after the guard) or another group opens over it.
+  const [ordering] = useApi()
+  // The driver link sets the destination when the form opens; the form can resume it after leaving the page.
+  const returnTo = useRef(null)
+  const addedBusiness = useRef(null)
+  const restoreStoreFocus = useRef(Boolean(location.state?.returningFromStoreAdd))
+  const focusReturnedStore = useCallback((element) => {
+    if (!element || !restoreStoreFocus.current) return
+    restoreStoreFocus.current = false
+    element.focus()
+  }, [])
   const resetAdd = () => {
     addBaseline.current = null
     addSaved.current = false
     setAddDirty(false)
   }
-  const reportAddChanges = useCallback((changes) => {
+  // `defaults`: what a new group starts with, without the saved draft the form may have restored (K/DriversGroupDetails `defaultChanges`).
+  // A restored draft is then a change not saved yet, so Cancel asks. Without it (a form that does not say), the first report is the baseline.
+  const reportAddChanges = useCallback((changes, defaults) => {
     if (!changes || Object.keys(changes).length === 0) return
     const key = stable(changes)
     if (addBaseline.current == null) {
-      addBaseline.current = key
-      setAddDirty(false)
-      return
+      addBaseline.current = defaults ? stable(defaults) : key
     }
     setAddDirty(key !== addBaseline.current)
   }, [])
@@ -295,7 +320,14 @@ export const DriversGroupsListingUI = (props) => {
     return setDriversGroupsState?.(next)
   }, [setDriversGroupsState])
 
+  const clearAddDraft = () => {
+    clearDraft(ordering?.project, user?.id, returnTo.current)
+    returnTo.current = null
+    addedBusiness.current = null
+    restoreStoreFocus.current = false
+  }
   const closeAdd = (options) => {
+    clearAddDraft()
     resetAdd()
     setAdding(false)
     if (options?.focus !== false) settleFocus(() => frameRef.current, addButton)
@@ -308,6 +340,7 @@ export const DriversGroupsListingUI = (props) => {
 
   const closePanel = () => {
     if (openId.current == null) return // already closed
+    restoreStoreFocus.current = false
     const closedId = openId.current
     openId.current = null
     setOpen(null)
@@ -323,11 +356,13 @@ export const DriversGroupsListingUI = (props) => {
   // redesign DG-B5 (decision 17 | M-DG15): another group, or the add panel, over a panel with unsaved changes asks first
   // `row` null: the panel loads the group by its id (as with ?id= on arrival)
   const showGroup = (id, row = null) => {
+    restoreStoreFocus.current = false
     const changed = openId.current !== id
     if (changed) {
       setSection(undefined) // another group starts at General
       removeQueryToUrl(['tab', 'config'])
     }
+    if (adding) clearAddDraft()
     resetAdd()
     setAdding(false)
     setOpen({ id, row })
@@ -347,13 +382,19 @@ export const DriversGroupsListingUI = (props) => {
   // the panel loads the group by id, as with ?id= on arrival.
   const openCreated = (created) => {
     addSaved.current = true
+    const back = returnTo.current
     closeAdd({ focus: false })
-    if (created?.id != null) showGroup(created.id)
+    if (back) history.push(back)
+    else if (created?.id != null) showGroup(created.id)
   }
 
-  const openAdd = () => {
+  // `back`: the validated return path of `?add=1&return=`; it is kept only once the add panel really opens (not if the leave question is declined)
+  const startAdd = (back = readDraftReturn(ordering?.project, user?.id), createdBusinessId = null) => {
     if (adding) return
     const go = () => {
+      returnTo.current = back
+      addedBusiness.current = createdBusinessId
+      writeDraftReturn(ordering?.project, user?.id, back)
       if (openId.current != null) {
         openId.current = null
         setOpen(null)
@@ -367,11 +408,22 @@ export const DriversGroupsListingUI = (props) => {
     if (openId.current != null && panelRef.current) panelRef.current.requestClose(go)
     else go()
   }
+  const openAdd = () => startAdd()
 
   // `?add=1` (command palette): same rule as the Add button
-  useOpenFromQuery('add', openAdd, { ready: !actionDisabled })
+  useOpenFromQuery('add', () => {
+    const requestedReturn = new URLSearchParams(location.search).get('return')
+    removeQueryToUrl(['return'])
+    // A store return names the exact draft. With no nested return it belongs to the general Add group form.
+    const useRecentDraft = requestedReturn == null && !location.state?.returningFromStoreAdd
+    startAdd(
+      useRecentDraft ? undefined : safeInternalReturnPath(requestedReturn),
+      positiveInt(location.state?.createdBusinessId)
+    )
+  }, { ready: !actionDisabled })
 
   const handleSection = (next) => {
+    restoreStoreFocus.current = false
     setSection(next)
     addQueryToUrl({ tab: next })
   }
@@ -576,6 +628,8 @@ export const DriversGroupsListingUI = (props) => {
     driversManagers: driversManagersList?.managers,
     businesses: businessesList?.businesses,
     businessesLoading: businessesList?.loading,
+    businessesError: businessesList?.error,
+    focusReturnedStore,
     paymethods: paymethodsList?.paymethods,
     drivers: driversList?.drivers,
     companies: driversCompanyList?.companies,
@@ -600,6 +654,8 @@ export const DriversGroupsListingUI = (props) => {
 
   let panel = null
   if (adding) {
+    const storeReturn = new URLSearchParams({ add: '1' })
+    if (returnTo.current) storeReturn.set('return', returnTo.current)
     panel = (
       <AddPanel ref={addRef} dirty={addDirty} onClose={closeAdd}>
         <DriversGroupAddForm
@@ -609,6 +665,10 @@ export const DriversGroupsListingUI = (props) => {
           driversGroupId={undefined}
           onClose={closeAddForm}
           onCreated={openCreated}
+          draftReturnPath={returnTo.current}
+          storeReturnPath={`${location.pathname}?${storeReturn}`}
+          createdBusinessId={addedBusiness.current}
+          assignableDriverId={driverIdFromReturn(returnTo.current)}
           onChangesStateChange={reportAddChanges}
         />
       </AddPanel>
@@ -621,6 +681,8 @@ export const DriversGroupsListingUI = (props) => {
         setDriversGroupsState={setDriversGroupsState}
         curDriversGroup={open.row}
         driversGroupId={open.id}
+        storeReturnPath={`${location.pathname}?${new URLSearchParams({ id: open.id, tab: 'businesses' })}`}
+        createdBusinessId={open.createdBusinessId}
         handleUpdateDriversGroup={handleUpdateDriversGroup}
         section={section}
         onSectionChange={handleSection}

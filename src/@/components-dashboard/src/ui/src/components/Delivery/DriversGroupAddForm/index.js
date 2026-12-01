@@ -3,16 +3,17 @@ import {
   useLanguage,
   useConfig,
   useSession,
+  useApi,
   DriversGroupDetails as DriversGroupDetailsController
 } from '../../../../../index'
 import { useForm, FormProvider } from 'react-hook-form'
-import { Alert } from '../../Shared'
-import { Button } from '../../../styles'
+import { AlertDialog, Button } from '../../Shared/Product'
 import { GeneralForm } from './GeneralForm'
 import { BusinessesForm } from './BusinessesForm'
 import { PaymethodsForm } from './PaymethodsForm'
 import { AdvancedLogisticsForm } from './AdvancedLogisticsForm'
 import { ScheduleForm } from './ScheduleForm'
+import { readDraft, writeDraft } from './draft'
 import { getMissingResources, getMissingResourceMessages, hasSelectedIds } from './missingResources'
 
 import {
@@ -20,6 +21,7 @@ import {
   SectionContainer,
   ButtonsContainer
 } from './styles'
+import './drivers-group-add-form.css'
 
 const DriversGroupAddFormUI = (props) => {
   const {
@@ -32,6 +34,7 @@ const DriversGroupAddFormUI = (props) => {
   const [, t] = useLanguage()
   const [configState] = useConfig()
   const [{ user }] = useSession()
+  const [ordering] = useApi()
   const formMethods = useForm()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
 
@@ -39,7 +42,9 @@ const DriversGroupAddFormUI = (props) => {
 
   // redesign DG-B5 (M-DG15): opt-in, the page's discard guard compares these changes with the defaults the add form starts with
   useEffect(() => {
-    props.onChangesStateChange?.(changesState)
+    props.onChangesStateChange?.(changesState, props.defaultChanges)
+    // the controller starts with `{}` and fills its defaults (or the draft) in its mount effect: an empty report is not a draft
+    if (Object.keys(changesState).length > 0) writeDraft(ordering?.project, user?.id, changesState, props.draftReturnPath)
   }, [changesState])
 
   useEffect(() => {
@@ -150,35 +155,33 @@ const DriversGroupAddFormUI = (props) => {
       unregister={formMethods.unregister}
       formState={formMethods.formState}
     >
-      <Container ref={formRef} onSubmit={formMethods.handleSubmit(onSubmit, onInvalid)} data-tour='tour_fill_group'>
-        <SectionContainer>
+      <Container className='dgaf-form' ref={formRef} onSubmit={formMethods.handleSubmit(onSubmit, onInvalid)} data-tour='tour_fill_group'>
+        <SectionContainer className='dgaf-section'>
           <GeneralForm {...props} fieldErrors={fieldErrors} />
         </SectionContainer>
-        <SectionContainer>
+        <SectionContainer className='dgaf-section'>
           <BusinessesForm {...props} fieldErrors={fieldErrors} />
         </SectionContainer>
-        <SectionContainer>
+        <SectionContainer className='dgaf-section'>
           <PaymethodsForm {...props} />
         </SectionContainer>
-        <SectionContainer>
+        <SectionContainer className='dgaf-section'>
           <ScheduleForm {...props} fieldErrors={fieldErrors} />
         </SectionContainer>
         {autoAssignType !== 'basic' && (
-          <SectionContainer>
+          <SectionContainer className='dgaf-section'>
             <AdvancedLogisticsForm {...props} />
           </SectionContainer>
         )}
-        <ButtonsContainer>
+        <ButtonsContainer className='dgaf-buttons'>
           <Button
-            borderRadius='8px'
-            color='primary'
+            variant='primary'
             type='submit'
             disabled={Object.keys(changesState).length === 0}
           >
             {t('SAVE', 'Save')}
           </Button>
           <Button
-            color='secundary'
             onClick={() => props.onClose()}
             type='button'
           >
@@ -186,22 +189,26 @@ const DriversGroupAddFormUI = (props) => {
           </Button>
         </ButtonsContainer>
       </Container>
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </FormProvider>
   )
 }
 
 export const DriversGroupAddForm = (props) => {
+  const [ordering] = useApi()
+  const [{ user }] = useSession()
+  // read once, when the form opens: the controller starts from it (`initialChanges`) instead of the defaults alone
+  const [draft] = useState(() => readDraft(ordering?.project, user?.id, props.draftReturnPath))
   const driversGroupAddFormProps = {
     ...props,
+    initialChanges: draft,
     UIComponent: DriversGroupAddFormUI
   }
   return <DriversGroupDetailsController {...driversGroupAddFormProps} />

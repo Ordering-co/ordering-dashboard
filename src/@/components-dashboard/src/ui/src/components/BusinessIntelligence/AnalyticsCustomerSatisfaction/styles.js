@@ -1,6 +1,4 @@
-import styled, { css } from 'styled-components'
-
-import { glyphButtonReset } from '../../../styles/glyphButton'
+import styled from 'styled-components'
 
 export const Container = styled.div`
   box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
@@ -24,21 +22,9 @@ export const CustomerSatisfactionHeader = styled.div`
 `
 
 export const ActionBlock = styled.div`
-
-  ${glyphButtonReset}
-
-  svg {
-    font-size: 16px;
-    color: #212121;
-    cursor: pointer;
-  }
-  ${({ disabled }) => disabled && css`
-    svg {
-      color: ${props => props.theme?.colors.disabled};
-      cursor: not-allowed;
-      pointer-events: none;
-    }
-  `}
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
 `
 
 export const CustomerSatisfactionWrapper = styled.div``

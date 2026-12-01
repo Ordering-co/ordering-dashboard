@@ -11,7 +11,7 @@ import './ordering-product-general.css'
 // the zone. Same checks as main (one file, an image, 2 MB at most) and no crop; the reason is said under the zone, not in an Alert.
 // The preview is decorative (`alt=''`): the name of the control is the button's («Choose image» + the label).
 
-const ACCEPT = 'image/png, image/jpeg, image/jpg'
+const ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 const MAX_KILOBYTES = 2048
 
 /**

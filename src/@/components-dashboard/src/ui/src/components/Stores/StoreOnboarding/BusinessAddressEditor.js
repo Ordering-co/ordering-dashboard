@@ -1,9 +1,10 @@
+import { Button } from '../../Shared/Product/Button'
 import React, { useEffect, useRef } from 'react'
 import { useConfig } from '../../../../../contexts/ConfigContext'
 import { useStoreOnboardingLanguage } from '../../../../../utils/useStoreOnboardingLanguage'
 import { validLocation } from '../../../../../utils/storeOnboarding'
 import { BusinessDetails } from '../BusinessAdd/BusinessDetails'
-import { BusinessAddressFrame, Button } from './styles'
+import { BusinessAddressFrame } from './styles'
 
 export const BusinessAddressEditor = ({ address, location, disabled, onChange }) => {
   const [{ configs, loading, fetchedWithToken }, { refreshConfigs }] = useConfig()

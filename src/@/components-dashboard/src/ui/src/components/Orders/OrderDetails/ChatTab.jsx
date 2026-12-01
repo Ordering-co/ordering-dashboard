@@ -601,7 +601,7 @@ const ChatPanelUI = (props) => {
                       className='odt-chat-file'
                       type='file'
                       name='image'
-                      accept='image/png,image/jpg,image/jpeg'
+                      accept='image/png,image/jpg,image/jpeg,image/webp'
                       tabIndex={-1}
                       aria-hidden='true'
                       disabled={isChatDisabled}

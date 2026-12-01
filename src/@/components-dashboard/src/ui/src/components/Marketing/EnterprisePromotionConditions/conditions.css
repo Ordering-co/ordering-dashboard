@@ -1,0 +1,97 @@
+/*
+ * redesign  · Conditions of an enterprise promotion: the list of conditions inside its dialog (M/EnterprisePromotionConditions).
+ * Values: --od-* and --od-x-* only. Logical properties only (C17). Class prefix odc-promo-cond-.
+ * The title is the dialog's (the host titles it «Conditions»); the rows keep what main had: the row opens the editor with the pointer,
+ * the keyboard paths are the remove box and the pencil inside it.
+ */
+.odc-promo-cond {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+}
+
+.odc-promo-cond-list {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.odc-promo-cond-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+  inline-size: 100%;
+  min-block-size: var(--od-x-target-fine);
+  margin: 0;
+  padding-block: var(--od-space-2);
+  padding-inline: 0;
+  border: 0;
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.odc-promo-cond-row:hover {
+  background: var(--od-x-hover);
+}
+
+@media (pointer: coarse) {
+  .odc-promo-cond-row {
+    min-block-size: var(--od-x-target-coarse);
+  }
+}
+
+.odc-promo-cond-row:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+}
+
+.odc-promo-cond-main {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+}
+
+.odc-promo-cond-main > span {
+  font-size: var(--od-type-content-size);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+/* The unchecked box is decoration (aria-hidden); the checked one is the Product Checkbox, which removes the condition */
+.odc-promo-cond-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--od-x-checkbox-box);
+  block-size: var(--od-x-checkbox-box);
+  border: var(--od-x-hairline) solid var(--od-x-control-border);
+  border-radius: var(--od-radius-control);
+  background: var(--od-bg);
+  color: var(--od-action-foreground);
+}
+
+.odc-promo-cond-box[data-checked] {
+  border-color: var(--od-x-tenant-action, var(--od-action));
+  background: var(--od-x-tenant-action, var(--od-action));
+}
+
+.odc-promo-cond-box .odc-icon {
+  inline-size: var(--od-x-icon-xs);
+  block-size: var(--od-x-icon-xs);
+  stroke-width: var(--od-x-indicator);
+}
+
+.odc-promo-cond-foot {
+  display: flex;
+  justify-content: flex-end;
+}

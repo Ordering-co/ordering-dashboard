@@ -1,3 +1,4 @@
+import { INVOICE_PDF_DOCUMENT_STYLE } from '../../../../utils/invoicePdfContent'
 import { isPdfSafeInvoiceLogoSrc } from './invoicePdfLogo'
 
 const filenameFromDisposition = (header, fallback) => {
@@ -23,7 +24,7 @@ export const buildInvoicePdfHtml = ({ bodyHtml, logoSrc }) => {
     ? `<img src="${logoSrc}" width="150" alt="" />`
     : ''
   const body = String(bodyHtml || '').replace(/<img\b[^>]*>/gi, '')
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:DejaVu Sans,sans-serif;color:#333}img{width:150px;height:auto;margin-bottom:15px}</style></head><body>${logoTag}${body}</body></html>`
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${INVOICE_PDF_DOCUMENT_STYLE}</style></head><body>${logoTag}${body}</body></html>`
 }
 
 // the PDF without saving it, for the batch (which saves each one, or a .zip, when the person asks); `signal` cancels it

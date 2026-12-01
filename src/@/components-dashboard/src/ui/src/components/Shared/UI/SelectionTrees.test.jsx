@@ -23,10 +23,6 @@ vi.mock('../../../../../index', () => ({
   useUtils: () => [{ optimizeImage: (...args) => runtime.optimizeImage(...args) }]
 }))
 
-vi.mock('react-loading-skeleton', () => ({
-  default: props => <span data-testid='skeleton' data-width={props.width} data-height={props.height} />
-}))
-
 import { SelectBusinessCategories } from './SelectBusinessCategories'
 import { SelectBusinessProducts } from './SelectBusinessProducts'
 
@@ -159,7 +155,7 @@ describe('L2d-C7 selection trees', () => {
       </ThemeProvider>
     )
     expect(document.querySelectorAll('[data-slot="entity-selector-skeleton"]')).toHaveLength(10)
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(30)
+    expect(document.querySelectorAll('.odc-skeleton')).toHaveLength(30)
   })
 
   it('keeps Categories recursive writes, same-mode parent-only deletion, and opposite-mode replacement', async () => {

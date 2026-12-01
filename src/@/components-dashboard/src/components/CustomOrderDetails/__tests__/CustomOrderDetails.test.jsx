@@ -1,10 +1,11 @@
 /* eslint-disable import/first */
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 
 const mocks = vi.hoisted(() => ({
   orderState: {},
+  businesses: vi.fn(),
   customerState: {},
   refreshOrderOptions: vi.fn(),
   clearOrderOptions: vi.fn(),
@@ -13,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('../../../contexts/SessionContext', () => ({ useSession: () => [{ token: 'token' }] }))
-vi.mock('../../../contexts/ApiContext', () => ({ useApi: () => [{ root: 'https://api.test' }] }))
+vi.mock('../../../contexts/ApiContext', () => ({ useApi: () => [{ root: 'https://api.test', businesses: mocks.businesses }] }))
 vi.mock('../../../contexts/ToastContext', () => ({ ToastType: {}, useToast: () => [null, { showToast: vi.fn() }] }))
 vi.mock('../../../contexts/LanguageContext', () => ({ useLanguage: () => [null, (_key, fallback) => fallback] }))
 vi.mock('../../../contexts/CustomerContext', () => ({
@@ -128,5 +129,35 @@ describe('CustomOrderDetails', () => {
     mocks.orderState = { ...mocks.orderState, optionsUserId: customerB.id }
     rerenderDetails()
     expect(ui.current.cart).toEqual(cartA)
+  })
+
+  it('clears a failed search on retry and ignores a late response for a previous search', async () => {
+    mocks.orderState.optionsUserId = customerA.id
+    mocks.orderState.options = { type: 2 }
+    const products = [{ id: 5, name: 'Burger' }]
+    let resolveOldSearch
+    const where = vi.fn()
+    const parameters = vi.fn(() => ({ where }))
+    mocks.businesses.mockReturnValue({ products: () => ({ parameters }) })
+    where.mockReturnValueOnce({ get: async () => ({ content: { error: false, result: [] } }) })
+      .mockReturnValueOnce({ get: () => new Promise(resolve => { resolveOldSearch = resolve }) })
+      .mockReturnValueOnce({ get: async () => ({ content: { error: true, result: ['Unavailable'] } }) })
+      .mockReturnValueOnce({ get: async () => ({ content: { error: false, result: products } }) })
+
+    const { ui } = renderDetails()
+    act(() => ui.current.setSelectedUser(customerA))
+    act(() => ui.current.setSelectedBusiness(business))
+    await waitFor(() => expect(ui.current.productList).toMatchObject({ loading: false, products: [] }))
+
+    act(() => { void ui.current.getProducts('old') })
+    await act(() => ui.current.getProducts('Burger'))
+    expect(ui.current.productList.error).toBeTruthy()
+    await act(() => ui.current.getProducts('Burger', { retry: true }))
+    expect(ui.current.productList).toMatchObject({ loading: false, error: false, products })
+    expect(parameters.mock.calls).toEqual(Array(4).fill([{ type: 2 }]))
+    expect(where.mock.calls[3]).toEqual(where.mock.calls[2])
+
+    await act(() => resolveOldSearch({ content: { error: true, result: ['Stale failure'] } }))
+    expect(ui.current.productList).toMatchObject({ loading: false, error: false, products })
   })
 })

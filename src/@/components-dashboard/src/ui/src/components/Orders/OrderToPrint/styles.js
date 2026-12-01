@@ -2,24 +2,24 @@ import styled from 'styled-components'
 
 export const PrintContainer = styled.div`
   display: none;
-  padding: 80px 50px;
+  padding: var(--od-space-8) var(--od-space-7);
   box-sizing: border-box;
   min-width: 0;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor ?? '#000'};
+  color: var(--od-text);
 
   > h1 {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: var(--od-x-type-title-size);
+    font-weight: var(--od-font-weight-bold);
     margin: 0;
   }
 
   @media print {
     display: block;
-    width: 100%;
-    max-width: 100%;
+    inline-size: 100%;
+    max-inline-size: 100%;
     overflow: visible;
-    color: #000;
-    background: #FFF;
+    color: var(--od-ink-950);
+    background: var(--od-white);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
 
@@ -41,8 +41,8 @@ export const PrintContainer = styled.div`
     /* Six classes beat the status label color !important (0,4,6). */
     &&&&&&,
     &&&&&& * {
-      color: #000 !important;
-      -webkit-text-fill-color: #000 !important;
+      color: var(--od-ink-950) !important;
+      -webkit-text-fill-color: var(--od-ink-950) !important;
     }
   }
 `

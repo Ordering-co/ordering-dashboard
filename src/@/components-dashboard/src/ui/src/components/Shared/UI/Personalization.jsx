@@ -1,7 +1,7 @@
 import React from 'react'
-import { useTheme } from 'styled-components'
 
 import { useLanguage } from '../../../../../index'
+import { Button } from '../Product/Button'
 import { ContactButton, Container, WrapperButton } from './outbound-link-styles'
 
 const PERSONALIZATION_URL = 'https://orderingco.typeform.com/to/qHPQtU'
@@ -10,7 +10,6 @@ export const Personalization = (props) => {
   const {
     isShowTitle
   } = props
-  const theme = useTheme()
   const [, t] = useLanguage()
   return (
     <Container>
@@ -29,15 +28,11 @@ export const Personalization = (props) => {
           {t('SEND_US_SPECIAL_WISH', 'send us your special wish.')}
         </a>
       </p>
-      <img
-        data-outbound-link-slot='personalization-image'
-        src={theme?.images.general?.personalization}
-        alt={t('PERSONALIZATION', 'Personalization')}
-        loading='lazy'
-      />
       <WrapperButton>
         <ContactButton
-          borderRadius='8px'
+          as={Button}
+          type='submit'
+          variant='link'
           onClick={() => window.open(PERSONALIZATION_URL, '_blank', 'noopener,noreferrer')}
         >
           {t('CONTACT_US', 'Contact us')}

@@ -1,0 +1,7 @@
+.odc-settings-modules {
+  display: grid;
+  gap: var(--od-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

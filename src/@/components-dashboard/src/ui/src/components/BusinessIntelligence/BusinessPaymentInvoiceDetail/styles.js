@@ -1,15 +1,15 @@
 import styled, { css } from 'styled-components'
 
 export const DetailContainer = styled.div`
-  padding: 24px 32px;
+  padding: var(--od-space-5) var(--od-space-6);
   overflow-x: auto;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif;
-  font-size: 12px;
-  color: #333;
-  background: #fff;
+  font-size: var(--od-x-type-caption-size);
+  color: var(--od-text-muted);
+  background: var(--od-surface);
 
   @media print {
     overflow: visible;
@@ -20,7 +20,7 @@ export const DetailContainer = styled.div`
 export const DownloadButtonWrapper = styled.div`
   display: flex;
   justify-content: flex-start;
-  margin-bottom: 16px;
+  margin-bottom: var(--od-space-4);
 
   @media print {
     display: none;
@@ -30,14 +30,14 @@ export const DownloadButtonWrapper = styled.div`
 export const DownloadButton = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: ${props => props.theme?.colors?.primary || '#1a1a2e'};
-  color: #fff;
+  gap: var(--od-x-space-1-5);
+  padding: var(--od-space-2) var(--od-space-4);
+  background: ${props => props.theme?.colors?.primary || 'var(--od-surface-strong)'};
+  color: var(--od-action-foreground);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--od-radius-control);
   font-size: var(--od-type-control-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   cursor: pointer;
 
   &:hover:not(:disabled) {
@@ -62,27 +62,29 @@ export const PrintableContent = styled.div`
 `
 
 export const DetailHeader = styled.div`
-  padding: 24px 0;
+  padding: var(--od-space-5) 0;
   text-align: center;
-  border-bottom: 2px solid #eee;
+  border-bottom-width: var(--od-x-indicator);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-ink-100);
   margin-bottom: 0;
 
   img {
-    max-height: 80px;
-    max-width: 280px;
-    margin-bottom: 10px;
+    max-height: var(--od-x-invoice-logo-height);
+    max-width: var(--od-x-invoice-logo-width);
+    margin-bottom: var(--od-x-space-2-5);
   }
 
   h1 {
-    font-size: 20px;
-    font-weight: 600;
-    margin: 0 0 4px 0;
-    color: #1a1a2e;
+    font-size: var(--od-x-invoice-type-title);
+    font-weight: var(--od-font-weight-semibold);
+    margin: 0 0 var(--od-space-1) 0;
+    color: var(--od-text);
   }
 
   p {
-    font-size: 12px;
-    color: #555;
+    font-size: var(--od-x-type-caption-size);
+    color: var(--od-text-muted);
     margin: 0;
   }
 `
@@ -90,10 +92,10 @@ export const DetailHeader = styled.div`
 export const PeriodBar = styled.div`
   display: flex;
   width: 100%;
-  background: #f8f9fb;
-  padding: 12px 20px;
-  margin-top: 16px;
-  border-radius: 4px;
+  background: var(--od-surface-subtle);
+  padding: var(--od-space-3) var(--od-x-space-4-5);
+  margin-top: var(--od-space-4);
+  border-radius: var(--od-radius-control);
   box-sizing: border-box;
 `
 
@@ -106,108 +108,110 @@ export const PeriodCol = styled.div`
 `
 
 export const PeriodLabel = styled.span`
-  font-size: 10px;
-  color: #888;
+  font-size: var(--od-x-invoice-type-micro);
+  color: var(--od-x-text-subtle);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--od-tracking-label);
 `
 
 export const PeriodValue = styled.span`
-  font-size: 13px;
-  font-weight: 600;
-  color: #333;
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  color: var(--od-text-muted);
   display: block;
-  margin-top: 2px;
+  margin-top: var(--od-x-space-half);
 `
 
 export const SummaryRow = styled.div`
   display: flex;
   width: 100%;
-  margin-top: 16px;
+  margin-top: var(--od-space-4);
 `
 
 export const SummaryCell = styled.div`
   flex: 1;
-  padding: 10px;
+  padding: var(--od-x-space-2-5);
   text-align: center;
 
   ${({ variant }) => variant === 'left' && css`
-    background: #f8f9fb;
-    border-radius: 4px 0 0 4px;
+    background: var(--od-surface-subtle);
+    border-radius: var(--od-radius-control) 0 0 var(--od-radius-control);
   `}
 
   ${({ variant }) => variant === 'mid' && css`
-    background: #f8f9fb;
+    background: var(--od-surface-subtle);
   `}
 
   ${({ variant }) => variant === 'quad-left' && css`
-    background: #f8f9fb;
-    border-radius: 4px 0 0 4px;
+    background: var(--od-surface-subtle);
+    border-radius: var(--od-radius-control) 0 0 var(--od-radius-control);
   `}
 
   ${({ variant }) => variant === 'quad-mid' && css`
-    background: #f8f9fb;
+    background: var(--od-surface-subtle);
   `}
 
   ${({ variant }) => variant === 'right' && css`
-    background: #e8f5e9;
-    border-radius: 0 4px 4px 0;
+    background: var(--od-success-soft);
+    border-radius: 0 var(--od-radius-control) var(--od-radius-control) 0;
   `}
 
   ${({ variant }) => variant === 'quad-right' && css`
-    background: #e8f5e9;
-    border-radius: 0 4px 4px 0;
+    background: var(--od-success-soft);
+    border-radius: 0 var(--od-radius-control) var(--od-radius-control) 0;
   `}
 `
 
 export const SummaryLabel = styled.span`
-  font-size: 10px;
-  color: ${({ green }) => green ? '#2e7d32' : '#888'};
+  font-size: var(--od-x-invoice-type-micro);
+  color: ${({ green }) => green ? 'var(--od-green-700)' : 'var(--od-x-text-subtle)'};
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--od-tracking-label);
 `
 
 export const SummaryValue = styled.span`
-  font-size: 16px;
-  font-weight: 700;
-  margin-top: 2px;
+  font-size: var(--od-x-type-lead-size);
+  font-weight: var(--od-font-weight-bold);
+  margin-top: var(--od-x-space-half);
   display: block;
   /* redesign  (row 55): an amount never wraps («$ 3.25» on two lines in the 440px panel at 1280) */
   white-space: nowrap;
 
   ${({ color }) => color === 'red' && css`
-    color: #c0392b;
+    color: var(--od-danger-functional);
   `}
 
   ${({ color }) => color === 'green' && css`
-    color: #2e7d32;
+    color: var(--od-green-700);
   `}
 
   ${({ color }) => !color && css`
-    color: #333;
+    color: var(--od-text-muted);
   `}
 `
 
 export const SectionTitle = styled.h2`
-  font-size: 14px;
-  color: #1a1a2e;
-  font-weight: 600;
-  border-bottom: 2px solid #eee;
-  padding-bottom: 6px;
-  margin: 20px 0 10px 0;
+  font-size: var(--od-x-type-body-size);
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-semibold);
+  border-bottom-width: var(--od-x-indicator);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-ink-100);
+  padding-bottom: var(--od-x-space-1-5);
+  margin: var(--od-x-space-4-5) 0 var(--od-x-space-2-5) 0;
 `
 
 export const DayTitle = styled.h3`
-  font-size: 12px;
-  color: #555;
-  font-weight: 600;
-  margin: 14px 0 6px 0;
+  font-size: var(--od-x-type-caption-size);
+  color: var(--od-text-muted);
+  font-weight: var(--od-font-weight-semibold);
+  margin: var(--od-x-space-3-5) 0 var(--od-x-space-1-5) 0;
 `
 
 export const OrderDetailsTableScroll = styled.div`
   width: 100%;
   overflow-x: auto;
-  margin-bottom: 10px;
+  margin-bottom: var(--od-x-space-2-5);
   -webkit-overflow-scrolling: touch;
 
   table {
@@ -225,14 +229,14 @@ export const OrderDetailsTableScroll = styled.div`
 export const DataTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
-  margin-bottom: 10px;
+  font-size: var(--od-x-invoice-type-small);
+  margin-bottom: var(--od-x-space-2-5);
 
   th {
-    background: #f8f9fb;
-    padding: 6px 8px;
-    font-weight: 600;
-    color: #555;
+    background: var(--od-surface-subtle);
+    padding: var(--od-x-space-1-5) var(--od-space-2);
+    font-weight: var(--od-font-weight-semibold);
+    color: var(--od-text-muted);
     text-align: left;
     ${props => props.theme?.rtl && css`text-align: right;`}
   }
@@ -248,17 +252,19 @@ export const DataTable = styled.table`
   }
 
   td {
-    padding: 5px 8px;
-    border-bottom: 1px solid #f0f0f0;
-    color: #333;
+    padding: var(--od-x-space-1-5) var(--od-space-2);
+    border-bottom-width: var(--od-x-hairline);
+    border-bottom-style: solid;
+    border-bottom-color: var(--od-ink-100);
+    color: var(--od-text-muted);
   }
 `
 
 export const TotalRow = styled.tr`
   td {
-    background: #f8f9fb;
-    font-weight: 700;
-    color: #1a1a2e !important;
+    background: var(--od-surface-subtle);
+    font-weight: var(--od-font-weight-bold);
+    color: var(--od-text) !important;
   }
 `
 
@@ -269,53 +275,59 @@ export const FeeSection = styled.div`
 `
 
 export const FeeGroup = styled.div`
-  font-size: 11px;
-  font-weight: 700;
-  color: #1a1a2e;
+  font-size: var(--od-x-invoice-type-small);
+  font-weight: var(--od-font-weight-bold);
+  color: var(--od-text);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 10px 8px 5px;
-  border-bottom: 1px solid #ddd;
-  margin-top: 6px;
+  letter-spacing: var(--od-tracking-label);
+  padding: var(--od-x-space-2-5) var(--od-space-2) var(--od-x-space-1-5);
+  border-bottom-width: var(--od-x-hairline);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-border);
+  margin-top: var(--od-x-space-1-5);
 `
 
 export const FeeRow = styled.div`
   display: flex;
   justify-content: space-between;
   width: 100%;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom-width: var(--od-x-hairline);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-ink-100);
 `
 
 export const FeeName = styled.span`
-  padding: 4px 8px;
-  color: #333;
-  font-size: 11px;
+  padding: var(--od-space-1) var(--od-space-2);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-invoice-type-small);
 `
 
 export const FeeAmount = styled.span`
-  padding: 4px 8px;
+  padding: var(--od-space-1) var(--od-space-2);
   text-align: right;
-  font-size: 11px;
+  font-size: var(--od-x-invoice-type-small);
   /* redesign  (row 55): see SummaryValue */
   white-space: nowrap;
 
   ${({ color }) => color === 'red' && css`
-    color: #c0392b;
+    color: var(--od-danger-functional);
   `}
 
   ${({ color }) => color === 'green' && css`
-    color: #2e7d32;
+    color: var(--od-green-700);
   `}
 `
 
 export const CountLabel = styled.span`
-  color: #999;
-  font-size: 10px;
+  color: var(--od-x-text-subtle);
+  font-size: var(--od-x-invoice-type-micro);
 `
 
 export const TotalsBlock = styled.div`
   margin-top: 0;
-  border-top: 2px solid #eee;
+  border-top-width: var(--od-x-indicator);
+  border-top-style: solid;
+  border-top-color: var(--od-ink-100);
 `
 
 export const TotalsRow = styled.div`
@@ -325,24 +337,24 @@ export const TotalsRow = styled.div`
 `
 
 export const TotalsLabel = styled.span`
-  padding: 6px 8px;
-  color: ${({ bold }) => bold ? '#1a1a2e' : '#555'};
-  font-size: 11px;
-  font-weight: ${({ bold }) => bold ? '700' : '400'};
+  padding: var(--od-x-space-1-5) var(--od-space-2);
+  color: ${({ bold }) => bold ? 'var(--od-text)' : 'var(--od-text-muted)'};
+  font-size: var(--od-x-invoice-type-small);
+  font-weight: ${({ bold }) => bold ? 'var(--od-font-weight-bold)' : 'var(--od-font-weight-regular)'};
 `
 
 export const TotalsValue = styled.span`
-  padding: 6px 8px;
+  padding: var(--od-x-space-1-5) var(--od-space-2);
   text-align: right;
-  font-weight: 600;
-  font-size: 11px;
+  font-weight: var(--od-font-weight-semibold);
+  font-size: var(--od-x-invoice-type-small);
 
   ${({ color }) => color === 'red' && css`
-    color: #c0392b;
+    color: var(--od-danger-functional);
   `}
 
   ${({ bold }) => bold && css`
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
   `}
 `
 
@@ -350,24 +362,24 @@ export const TransferRow = styled.div`
   display: flex;
   justify-content: space-between;
   width: 100%;
-  background: #e8f5e9;
-  border-radius: 4px;
-  margin-top: 4px;
+  background: var(--od-success-soft);
+  border-radius: var(--od-radius-control);
+  margin-top: var(--od-space-1);
 
   span {
-    font-weight: 700;
-    color: #2e7d32;
-    font-size: 13px;
-    padding: 8px;
+    font-weight: var(--od-font-weight-bold);
+    color: var(--od-green-700);
+    font-size: var(--od-x-type-ui-size);
+    padding: var(--od-space-2);
   }
 `
 
 export const InvoiceFooter = styled.div`
   text-align: center;
-  padding: 20px 0 8px;
-  font-size: 10px;
-  color: #999;
-  line-height: 1.6;
+  padding: var(--od-x-space-4-5) 0 var(--od-space-2);
+  font-size: var(--od-x-invoice-type-micro);
+  color: var(--od-x-text-subtle);
+  line-height: var(--od-line-body);
 `
 
 export const LoadingWrapper = styled.div`
@@ -380,8 +392,8 @@ export const LoadingWrapper = styled.div`
 `
 
 export const ErrorWrapper = styled.div`
-  padding: 20px;
+  padding: var(--od-x-space-4-5);
   text-align: center;
-  color: #C62828;
+  color: var(--od-danger-functional);
   font-size: var(--od-type-content-size);
 `

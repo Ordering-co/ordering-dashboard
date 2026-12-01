@@ -142,7 +142,7 @@
 
 .odc-tcf-trigger:disabled {
   background: var(--od-surface-subtle);
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 

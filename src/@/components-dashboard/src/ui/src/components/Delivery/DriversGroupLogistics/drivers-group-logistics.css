@@ -1,0 +1,76 @@
+/*
+ * redesign  (/delivery/drivers-groups): the Advanced logistics section of a delivery group. RadioGroup, Button and Dialog own
+ * their look; this lays the section out. Values come from --od-* (release) and --od-x-* (src/brand/candidates.css) only; logical properties
+ * only. Component classes use the `dgl-` prefix.
+ */
+
+.dgl-container {
+  padding-block: var(--od-space-5);
+  min-block-size: 100%;
+}
+
+/* read only (actionDisabled) looks it, as the other sections of the group do */
+.dgl-container[aria-disabled='true'] {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* The save button stays at the foot of the panel while the section scrolls */
+.dgl-container > .dgl-save {
+  position: sticky;
+  inset-block-start: 100%;
+  margin-block: var(--od-space-5) var(--od-space-4);
+}
+
+.dgl-entries {
+  margin-block: var(--od-space-8) var(--od-space-7);
+  border: var(--od-stroke) solid var(--od-border);
+  border-radius: var(--od-radius-control);
+  overflow: hidden;
+}
+
+.dgl-entries > button:last-child {
+  border-block-end: none;
+}
+
+.dgl-entry {
+  cursor: pointer;
+  padding-block: var(--od-x-space-2-5);
+  padding-inline: var(--od-space-4);
+  min-block-size: var(--od-x-target-coarse);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  background: none;
+  border: none;
+  font-family: inherit;
+  text-align: start;
+  color: var(--od-text-muted);
+  border-block-end: var(--od-stroke) solid var(--od-border);
+}
+
+.dgl-entry:hover {
+  background-color: var(--od-action-soft);
+}
+
+.dgl-entry:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-x-focus-inset);
+}
+
+.dgl-entry span {
+  font-size: var(--od-type-content-size);
+}
+
+.dgl-entry[data-active='true'] {
+  color: var(--od-text);
+  border-block-start: var(--od-stroke) solid var(--od-action);
+  border-block-end: var(--od-stroke) solid var(--od-action) !important;
+  background-color: var(--od-action-soft);
+}
+
+.dgl-entry .odc-icon {
+  inline-size: var(--od-x-icon-md);
+  block-size: var(--od-x-icon-md);
+}

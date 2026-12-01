@@ -49,7 +49,7 @@ export const SelectBusiness = (props) => {
         defaultValue={defaultValue}
         options={businessOptions}
         onChange={onChange}
-        optionInnerMaxHeight='300px'
+        optionInnerMaxHeight='var(--od-x-select-list-max)'
       />
     </SelectWrapper>
   )

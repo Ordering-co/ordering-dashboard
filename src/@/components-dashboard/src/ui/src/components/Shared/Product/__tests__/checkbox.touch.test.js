@@ -19,3 +19,12 @@ describe('P/Checkbox · the touch area', () => {
     expect(css).not.toMatch(/@media \(pointer: coarse\) \{/)
   })
 })
+
+// the labelled variant (ProductSettingsRow) sets `color: var(--od-text)` on this same button
+// for the row text; currentColor would otherwise hand that to the mark's icon too, turning the check/dash
+// dark on the blue box. Pin the mark to its own color instead of leaving it to inherit.
+describe('P/Checkbox · the mark color', () => {
+  it('pins the mark to the action foreground regardless of the labelled row text color', () => {
+    expect(css).toMatch(/\.odc-checkbox-mark\s*\{[^}]*color:\s*var\(--od-action-foreground\)/)
+  })
+})

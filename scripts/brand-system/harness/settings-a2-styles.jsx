@@ -1,4 +1,6 @@
 import React from 'react'
+// the migrated rows size their text with --od-x-type-* tokens, which the app loads with candidates.css.
+import '../../../src/brand/candidates.css'
 
 import {
   AddressFieldsDetailsContainer as AfDetails,
@@ -28,13 +30,11 @@ import {
   EnableWrapper as DolEnable
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/DropdownOptionList/styles'
 import {
-  AccordionTitle as EsAccordionTitle,
   Option as EsOption,
   SelectWrapper as EsSelectWrapper
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/EmailSetting/styles'
 import {
   FieldContainer as GcfFieldContainer,
-  InfoContent as GcfInfoContent,
   Option as GcfOption,
   SelectWrapper as GcfSelectWrapper,
   TitleWrapper as GcfTitleWrapper
@@ -55,11 +55,7 @@ import {
   ToggleItemWrapper as NsToggleItem
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/NotificationSetting/styles'
 import {
-  CameraWrapper as PfCameraWrapper,
-  Header as PfHeader,
-  InputWrapper as PfInputWrapper,
-  WrapperEditor as PfWrapperEditor,
-  WrapperShortDescription as PfShortDescription
+  WrapperEditor as PfWrapperEditor
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/PageForm/styles'
 
 // Batch fixture for a2-settings-fields.
@@ -83,7 +79,7 @@ export const SettingsA2StylesFixture = () => (
       <svg data-testid='af-site-chevron' viewBox='0 0 16 16' width='1em' height='1em'><circle cx='8' cy='8' r='7' /></svg>
     </AfSiteItem>
     <AfDetails data-testid='af-details-wrapper'><h1 data-testid='af-details'>Settings</h1></AfDetails>
-    <AfFieldContainer isHeader data-testid='af-field-wrapper'>
+    <AfFieldContainer data-header data-testid='af-field-wrapper'>
       <div data-testid='af-field-row'>Street</div>
       <span className='name' data-testid='af-field-name'>Street</span>
     </AfFieldContainer>
@@ -95,7 +91,7 @@ export const SettingsA2StylesFixture = () => (
       <svg data-testid='cf-site-chevron' viewBox='0 0 16 16' width='1em' height='1em'><circle cx='8' cy='8' r='7' /></svg>
     </CfSiteItem>
     <CfDetails data-testid='cf-details-wrapper'><h1 data-testid='cf-details'>Settings</h1></CfDetails>
-    <CfFieldContainer isHeader data-testid='cf-field-wrapper'>
+    <CfFieldContainer data-header data-testid='cf-field-wrapper'>
       <div data-testid='cf-field-row'>Card number</div>
       <span className='name' data-testid='cf-field-name'>Card number</span>
     </CfFieldContainer>
@@ -107,7 +103,7 @@ export const SettingsA2StylesFixture = () => (
       <svg data-testid='chf-site-chevron' viewBox='0 0 16 16' width='1em' height='1em'><circle cx='8' cy='8' r='7' /></svg>
     </ChfSiteItem>
     <ChfDetails data-testid='chf-details-wrapper'><h1 data-testid='chf-details'>Settings</h1></ChfDetails>
-    <ChfFieldContainer isHeader data-testid='chf-field-wrapper'>
+    <ChfFieldContainer data-header data-testid='chf-field-wrapper'>
       <div data-testid='chf-field-row'>Email</div>
       <span className='name' data-testid='chf-field-name'>Email</span>
     </ChfFieldContainer>
@@ -134,7 +130,6 @@ export const SettingsA2StylesFixture = () => (
     </DolCheckbox>
 
     {/* EmailSetting */}
-    <EsAccordionTitle data-testid='es-accordion-title'>General</EsAccordionTitle>
     <EsSelectWrapper data-testid='es-select-wrapper'>
       <label data-testid='es-select-label'>Email provider</label>
       <div><div data-testid='es-select-value'>Sendgrid</div></div>
@@ -154,7 +149,6 @@ export const SettingsA2StylesFixture = () => (
     {/* The only h1 of its screen, which is why it takes `title` where the three
         *FieldsDetailsContainer headings above take `section-title`. */}
     <GcfTitleWrapper data-testid='gcf-title-wrapper'><h1 data-testid='gcf-title'>Guest checkout fields</h1></GcfTitleWrapper>
-    <GcfInfoContent data-testid='gcf-info-content'>Fields a guest must fill in</GcfInfoContent>
 
     {/* InsertImage / InsertLink */}
     <IiContainer data-testid='ii-container-wrapper'><h1 data-testid='ii-container'>Insert image</h1></IiContainer>
@@ -177,9 +171,6 @@ export const SettingsA2StylesFixture = () => (
     <NsTitleWrapper data-testid='ns-title-wrapper'><label data-testid='ns-title-label'>Order notifications</label></NsTitleWrapper>
 
     {/* PageForm */}
-    <PfHeader data-testid='pf-header-wrapper'><h1 data-testid='pf-header'>Page</h1></PfHeader>
-    <PfInputWrapper data-testid='pf-input-wrapper'><label data-testid='pf-input-label'>Title</label></PfInputWrapper>
-    <PfShortDescription data-testid='pf-short-wrapper'><label data-testid='pf-short-label'>Short description</label></PfShortDescription>
     <PfWrapperEditor data-testid='pf-editor-wrapper'>
       <div className='note-editor'>
         <div className='note-dropdown-menu'>
@@ -187,8 +178,5 @@ export const SettingsA2StylesFixture = () => (
         </div>
       </div>
     </PfWrapperEditor>
-    <PfCameraWrapper data-testid='pf-camera-wrapper'>
-      <svg data-testid='pf-camera-icon' viewBox='0 0 16 16' width='1em' height='1em'><circle cx='8' cy='8' r='7' /></svg>
-    </PfCameraWrapper>
   </div>
 )

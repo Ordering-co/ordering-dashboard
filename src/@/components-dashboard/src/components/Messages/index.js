@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useWebsocket } from '../../contexts/WebsocketContext'
+import { useResync } from '../../utils/useResync'
 import { useConfig } from '../../contexts/ConfigContext'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { useUtils } from '../../contexts/UtilsContext'
@@ -127,9 +128,9 @@ export const Messages = (props) => {
   /**
    * Method to Load message for first time
    */
-  const loadMessages = async () => {
+  const loadMessages = async ({ keepShown = false } = {}) => {
     try {
-      setMessages({ ...messages, messages: [], loading: true })
+      setMessages({ ...messages, messages: keepShown ? messages.messages : [], loading: true })
       const functionFetch = asDashboard
         ? `${ordering.root}/orders/${orderId}/messages?mode=dashboard`
         : `${ordering.root}/orders/${orderId}/messages`
@@ -195,6 +196,12 @@ export const Messages = (props) => {
     if (orderMessages && setOrderMessages) return
     loadMessages()
   }, [orderId])
+
+  // messages sent while the socket was down only come back by asking for them
+  useResync(() => {
+    if (orderMessages && setOrderMessages) return
+    loadMessages({ keepShown: true })
+  })
 
   useEffect(() => {
     if (messages.loading || (orderMessages && setOrderMessages)) return

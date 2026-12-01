@@ -65,3 +65,51 @@ it('does not open an empty information bubble in onboarding, while keeping defau
   render(<BusinessZoneGoogleMaps {...p} type={1} data={data} isDriverGroup={false} />)
   expect(state.windows[1].open).toHaveBeenCalledOnce()
 })
+
+const STORES = [{ lat: 1, lng: 2 }, { lat: 3, lng: 4 }]
+const circlesOf = () => state.shapes.filter(shape => shape.options.radius).map(shape => ({ center: shape.options.center, radius: shape.options.radius }))
+
+it('draws one circle around each store given for a circle centered on each store', () => {
+  render(<BusinessZoneGoogleMaps {...props()} isDriverGroup type={5} data={{ distance: 3, unit: 'km' }} storeLocations={STORES} />)
+  expect(circlesOf()).toEqual([{ center: STORES[0], radius: 3000 }, { center: STORES[1], radius: 3000 }])
+})
+
+it('draws one circle around the place of the map without stores, as it always did', () => {
+  render(<BusinessZoneGoogleMaps {...props()} type={5} data={{ distance: 3, unit: 'km' }} />)
+  expect(circlesOf()).toEqual([{ center: { lat: 0, lng: 0 }, radius: 3000 }])
+})
+
+it('clears every store circle when the shape is cleared', () => {
+  const p = props()
+  const view = render(<BusinessZoneGoogleMaps {...p} isDriverGroup type={5} data={{ distance: 3, unit: 'km' }} storeLocations={STORES} />)
+  const circles = state.shapes.filter(shape => shape.options.radius)
+  view.rerender(<BusinessZoneGoogleMaps {...p} isDriverGroup type={5} data={{ distance: 3, unit: 'km' }} storeLocations={STORES} clearState />)
+  circles.forEach(circle => expect(circle.setMap).toHaveBeenCalledWith(null))
+})
+
+it('draws the other zones of the add mode that follow each store around each store, and the rest where they are', () => {
+  const zones = [
+    { type: 1, circle_center: 'business', data: { center: { lat: 9, lng: 9 }, radio: 2 } },
+    { type: 1, circle_center: 'fixed', data: { center: { lat: 7, lng: 7 }, radio: 1 } }
+  ]
+  render(<BusinessZoneGoogleMaps {...props()} isDriverGroup isAddMode type={1} businessZones={zones} storeLocations={STORES} />)
+  expect(circlesOf()).toEqual([
+    { center: STORES[0], radius: 2000 },
+    { center: STORES[1], radius: 2000 },
+    { center: { lat: 7, lng: 7 }, radius: 1000 }
+  ])
+})
+
+it('without the stores the other zones of the add mode are drawn as they always were', () => {
+  const zones = [{ type: 1, circle_center: 'business', data: { center: { lat: 9, lng: 9 }, radio: 2 } }]
+  render(<BusinessZoneGoogleMaps {...props()} isAddMode type={1} businessZones={zones} />)
+  expect(circlesOf()).toEqual([{ center: { lat: 9, lng: 9 }, radius: 2000 }])
+})
+
+it('draws the distance of a circle centered on each store in km, and reports the same distance back', () => {
+  const p = props()
+  const data = { distance: 3, unit: 'km' }
+  render(<BusinessZoneGoogleMaps {...p} type={5} data={data} />)
+  expect(circlesOf()).toEqual([{ center: { lat: 0, lng: 0 }, radius: 3000 }])
+  expect(p.handleData).toHaveBeenLastCalledWith(data)
+})

@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react'
 
-import { Alert, Confirm } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Confirm'
-import { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
+import { Alert, Confirm, Modal } from './overlay-fixture-seams'
 
 const nestedErrors = [
   'Primary fixture error with enough text to wrap in a narrow viewport.',

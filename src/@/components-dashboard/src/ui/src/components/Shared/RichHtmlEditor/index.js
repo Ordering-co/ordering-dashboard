@@ -1,16 +1,16 @@
-import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { HtmlEditor as HtmlEditorController, useLanguage } from '../../../../../index'
-import { Modal } from '../Modal'
 import { InsertLink } from '../HtmlEditor/InsertLink'
 import { InsertVideo } from '../HtmlEditor/InsertVideo'
 import { InsertImage } from '../HtmlEditor/InsertImage'
+import { InlineNotice, TabPanel } from '../Product'
 import { Toolbar } from './Toolbar'
 import { editorContextOf, keepsHtml, prepareHtml, richHtmlExtensions, tidyHtml } from './richHtml'
 import { Placeholder } from './Placeholder'
 import { joinCode, newScopeId, splitCode } from './codeParts'
-import { previewDocument } from './preview'
-import { CodeArea, CodeHost, CodeTabs, EditorShell, Notice, PreviewFrame, TabHint, VisualArea } from './styles'
+import { previewDocument } from '../../../../../utils/richHtmlContent'
+import { CodeArea, CodeHost, CodeTabs, EditorShell, PreviewFrame, TabHint, VisualArea } from './styles'
 
 // CodeMirror is only needed once someone opens the code view.
 const loadCodeEditor = () => import('./CodeEditor')
@@ -50,8 +50,7 @@ const RichHtmlEditorUI = (props) => {
 
   const [, t] = useLanguage()
   const previewLabel = t('HTML_EDITOR_TAB_PREVIEW', 'Preview')
-  const tabs = [{ key: 'html', label: 'HTML' }, { key: 'css', label: 'CSS' }, { key: 'preview', label: previewLabel }]
-  const tabsId = useId()
+  const tabs = [{ value: 'html', label: 'HTML' }, { value: 'css', label: 'CSS' }, { value: 'preview', label: previewLabel }]
   const [start] = useState(() => ({ html: value ?? '', kept: keepsHtml(value ?? '') }))
   // It opens in the visual editor, always. When the HTML has code that editor can't keep, a notice says so and nothing is saved by
   // looking: that code is only dropped once the content is edited there, and «Edit as HTML» shows it whole before that.
@@ -137,64 +136,46 @@ const RichHtmlEditorUI = (props) => {
       <EditorShell invalid={invalid}>
         <Toolbar editor={editor} t={t} codeView={codeView} video={video} onToggleCode={handleToggleCode} onCodeIntent={codeTabs ? loadCodeEditor : undefined} onInsert={setOpenModal} />
         {lost && (
-          <Notice role='status'>
+          <InlineNotice tone='warning'>
             {codeView
               ? t('HTML_EDITOR_KEPT_AS_HTML', 'This HTML has code the visual editor can’t keep, like layout, styles or scripts. Edit it here: it’s saved as it is.')
               : t('HTML_EDITOR_VISUAL_DROPS', 'This content has code the visual editor can’t show, like layout, styles or scripts. Editing here removes it. To keep it, use “Edit as HTML”.')}
-          </Notice>
+          </InlineNotice>
         )}
         <VisualArea hidden={codeView}>
           <EditorContent editor={editor} />
         </VisualArea>
         {codeView && codeTabs && (
-          <>
-            <CodeTabs role='tablist' aria-label={t('HTML_EDITOR_CODE_TABS', 'Code')}>
-              {tabs.map(({ key, label: tabLabel }) => (
-                <button
-                  key={key}
-                  type='button'
-                  role='tab'
-                  id={`${tabsId}-tab-${key}`}
-                  aria-selected={activeTab === key}
-                  aria-controls={`${tabsId}-panel-${key}`}
-                  onClick={() => setActiveTab(key)}
-                >
-                  {tabLabel}
-                </button>
-              ))}
-            </CodeTabs>
-            {tabs.filter(({ key }) => EDITOR_TABS.includes(key)).map(({ key, label: tabLabel }) => (
-              <div
-                key={key}
-                role='tabpanel'
-                id={`${tabsId}-panel-${key}`}
-                aria-labelledby={`${tabsId}-tab-${key}`}
-                hidden={activeTab !== key}
-              >
-                <Suspense fallback={<CodeHost aria-hidden='true' />}>
-                  <CodeEditor
-                    key={`${key}-${resetCount}`}
-                    language={key}
-                    value={parts[key]}
-                    label={`${label || ''} (${tabLabel})`.trim()}
-                    invalid={invalid}
-                    describedBy={describedBy}
-                    onChange={(text) => handleChangePart(key, text)}
-                  />
-                </Suspense>
-                {key === 'css' && (
-                  <TabHint>{t('HTML_EDITOR_CSS_SCOPED_HELP', 'Your CSS can’t change the rest of the website. Use :scope for the content’s own box.')}</TabHint>
-                )}
-              </div>
-            ))}
-            {activeTab === 'preview' && (
-              <div role='tabpanel' id={`${tabsId}-panel-preview`} aria-labelledby={`${tabsId}-tab-preview`}>
-                {/* Empty sandbox: no scripts, like the storefront. The preview shows the exact string that will be saved. */}
-                <PreviewFrame sandbox='' title={`${label || ''} (${previewLabel})`.trim()} srcDoc={previewDocument(code)} />
-                <TabHint>{t('HTML_EDITOR_PREVIEW_HELP', 'Your content on its own. The website adds its own fonts and colors. Scripts don’t run.')}</TabHint>
-              </div>
-            )}
-          </>
+          <CodeTabs value={activeTab} onValueChange={setActiveTab} label={t('HTML_EDITOR_CODE_TABS', 'Code')} size='sm' items={tabs}>
+            {EDITOR_TABS.map(key => {
+              const tabLabel = tabs.find(tab => tab.value === key).label
+              return (
+                // The HTML and CSS editors keep mounted across tabs (`keepMounted`): CodeMirror owns its text while open, and
+                // swapping tabs must not lose what the other editor is holding.
+                <TabPanel key={key} value={key} keepMounted>
+                  <Suspense fallback={<CodeHost aria-hidden='true' />}>
+                    <CodeEditor
+                      key={`${key}-${resetCount}`}
+                      language={key}
+                      value={parts[key]}
+                      label={`${label || ''} (${tabLabel})`.trim()}
+                      invalid={invalid}
+                      describedBy={describedBy}
+                      onChange={(text) => handleChangePart(key, text)}
+                    />
+                  </Suspense>
+                  {key === 'css' && (
+                    <TabHint>{t('HTML_EDITOR_CSS_SCOPED_HELP', 'Your CSS can’t change the rest of the website. Use :scope for the content’s own box.')}</TabHint>
+                  )}
+                </TabPanel>
+              )
+            })}
+            <TabPanel value='preview'>
+              {/* Empty sandbox: no scripts, like the storefront. The preview shows the exact string that will be saved. */}
+              <PreviewFrame sandbox='' title={`${label || ''} (${previewLabel})`.trim()} srcDoc={previewDocument(code)} />
+              <TabHint>{t('HTML_EDITOR_PREVIEW_HELP', 'Your content on its own. The website adds its own fonts and colors. Scripts don’t run.')}</TabHint>
+            </TabPanel>
+          </CodeTabs>
         )}
         {codeView && !codeTabs && (
           <CodeArea
@@ -208,29 +189,24 @@ const RichHtmlEditorUI = (props) => {
         )}
       </EditorShell>
       {openModal === 'link' && (
-        <Modal width='60%' open={openModal === 'link'} onClose={handleCloseModal}>
-          <InsertLink editorContext={editorContext} handleRestoreEditor={() => {}} onClose={handleCloseModal} isLinkButton={!!linkAsButton} />
-        </Modal>
+        <InsertLink open editorContext={editorContext} handleRestoreEditor={() => {}} onClose={handleCloseModal} isLinkButton={!!linkAsButton} />
       )}
       {video && openModal === 'video' && (
-        <Modal width='60%' open={openModal === 'video'} onClose={handleCloseModal}>
-          <InsertVideo editorContext={editorContext} handleRestoreEditor={() => {}} onClose={handleCloseModal} />
-        </Modal>
+        <InsertVideo open editorContext={editorContext} handleRestoreEditor={() => {}} onClose={handleCloseModal} />
       )}
       {openModal === 'image' && (
-        <Modal width='60%' open={openModal === 'image'} onClose={handleCloseModal}>
-          <InsertImage
-            imageListState={imageListState}
-            editorContext={editorContext}
-            handleRestoreEditor={() => {}}
-            onClose={handleCloseModal}
-            insertImageState={insertImageState}
-            handleInsertImage={handleInsertImage}
-            handleDeleteImage={handleDeleteImage}
-            selectedImageUrl={selectedImageUrl}
-            setSelectedImageUrl={setSelectedImageUrl}
-          />
-        </Modal>
+        <InsertImage
+          open
+          imageListState={imageListState}
+          editorContext={editorContext}
+          handleRestoreEditor={() => {}}
+          onClose={handleCloseModal}
+          insertImageState={insertImageState}
+          handleInsertImage={handleInsertImage}
+          handleDeleteImage={handleDeleteImage}
+          selectedImageUrl={selectedImageUrl}
+          setSelectedImageUrl={setSelectedImageUrl}
+        />
       )}
     </>
   )

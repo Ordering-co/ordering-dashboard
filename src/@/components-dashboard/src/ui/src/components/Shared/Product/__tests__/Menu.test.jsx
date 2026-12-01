@@ -349,3 +349,33 @@ describe('Product Menu layer', () => {
     expect(css).not.toMatch(/\.odc-menu-positioner\s*\{[^}]*--od-x-layer-raised/)
   })
 })
+
+// a `heading` starts a named group of single-choice options
+describe('Product Menu headings', () => {
+  const items = [
+    { key: 'a', type: 'radio', label: 'One', checked: true, heading: 'First', headingIcon: Copy },
+    { key: 'b', type: 'radio', label: 'Two' },
+    { key: 'c', type: 'radio', label: 'Three', heading: 'Second', separatorBefore: true }
+  ]
+
+  it('draws the heading as a caption and names the group by it, with the separator above the heading', async () => {
+    const user = userEvent.setup()
+    render(<Menu label='Choose' items={items} />)
+    await user.click(screen.getByRole('button', { name: 'Choose' }))
+    const menu = await screen.findByRole('menu')
+    expect([...menu.querySelectorAll('.odc-menu-heading')].map(node => node.textContent)).toEqual(['First', 'Second'])
+    expect(menu.querySelectorAll('.odc-menu-heading-tile svg')).toHaveLength(1)
+    expect(within(within(menu).getByRole('group', { name: 'First' })).getAllByRole('menuitemradio')).toHaveLength(2)
+    expect(within(within(menu).getByRole('group', { name: 'Second' })).getAllByRole('menuitemradio')).toHaveLength(1)
+    const separator = within(menu).getByRole('separator')
+    expect(separator.nextElementSibling).toBe(within(menu).getByRole('group', { name: 'Second' }))
+  })
+
+  it('without a heading the radios stay one group with no caption', async () => {
+    const user = userEvent.setup()
+    render(<Menu label='Choose' items={items.map(({ heading, ...item }) => item)} />)
+    await user.click(screen.getByRole('button', { name: 'Choose' }))
+    const menu = await screen.findByRole('menu')
+    expect(menu.querySelector('.odc-menu-heading')).toBeNull()
+  })
+})

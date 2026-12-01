@@ -1,15 +1,15 @@
 // No consumer since Connect/BusinessDetails was removed. P10: its automatic menu sync form is gone (api-core has none)
-import React, { useState, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import React, { useState, useEffect, useRef } from 'react'
+import { Skeleton } from '../../Shared/Product/Feedback'
 import { useTheme } from 'styled-components'
-import { XLg, ThreeDots, ArrowsAngleExpand, ArrowsAngleContract } from 'react-bootstrap-icons'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import 'react-date-range/dist/styles.css'
-import 'react-date-range/dist/theme/default.css'
+import { X, Ellipsis, Maximize2, Minimize2 } from '../../Shared/Icon'
+import { Menu } from '../../Shared/Product/Menu'
+import { ConfirmDialog, Dialog } from '../../Shared/Product/Dialog'
+import './business-summary.css'
 
 import { useLanguage, useSession, useToast, ToastType, useApi } from '~components'
-import { Button, ButtonLink, IconButton, Switch } from '../../../styles'
+import { Button, IconButton } from '../../Shared/Product/Button'
+import { Switch } from '../../../styles'
 import {
   isCalendlyUrl,
   isSetupCallIntegration,
@@ -19,7 +19,7 @@ import {
 } from '../../../utils'
 import { findConnectedPosIntegration, getPluginSetupPath } from '../../../../../utils/posPluginCatalog'
 
-import { Confirm, Alert, Modal, useWindowSize } from '~ui'
+import { useWindowSize } from '../../../hooks/useWindowSize'
 
 import {
   BusinessDetailsContainer,
@@ -27,8 +27,7 @@ import {
   BusinessName,
   LeftHeader,
   RightHeader,
-  BusinessDetailsContent,
-  ActionSelectorWrapper
+  BusinessDetailsContent
 } from './styles'
 
 export const BusinessSummary = (props) => {
@@ -65,8 +64,24 @@ export const BusinessSummary = (props) => {
     (!integration?.plugin_id && isCalendlyUrl(integration?.plugin_root))
   )
   const [, { showToast }] = useToast()
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
-  const [alertState, setAlertState] = useState({ open: false, content: [], success: false })
+  const [confirm, setConfirm] = useState({ open: false, content: null, run: null })
+  const [isConfirming, setIsConfirming] = useState(false)
+  const confirmingRef = useRef(false)
+
+  const closeConfirm = () => setConfirm(prev => ({ ...prev, open: false }))
+
+  const handleConfirm = async () => {
+    if (confirmingRef.current || !confirm.open) return
+    confirmingRef.current = true
+    setIsConfirming(true)
+    try {
+      await confirm.run()
+    } finally {
+      closeConfirm()
+      setIsConfirming(false)
+      confirmingRef.current = false
+    }
+  }
 
   const [pluginSelected, setPluginSelected] = useState({
     open: false,
@@ -81,13 +96,6 @@ export const BusinessSummary = (props) => {
     language_code: languageState?.language?.code
   }
 
-  const closeAlert = () => {
-    setAlertState({
-      ...alertState,
-      open: false,
-      content: []
-    })
-  }
   const expandSideBar = () => {
     const element = document.getElementById('business_details_bar')
     if (!element) return
@@ -122,7 +130,7 @@ export const BusinessSummary = (props) => {
       updateBusiness && updateBusiness()
       return
     }
-    handleConnectBusiness(installedIntegration.id, { enabled: true }, () => {
+    return handleConnectBusiness(installedIntegration.id, { enabled: true }, () => {
       updateBusiness && updateBusiness()
       setPendingToOpenIntegration(installedIntegration)
     })
@@ -140,10 +148,7 @@ export const BusinessSummary = (props) => {
         content: connectedPos
           ? t('INSTALL_POS_PLUGIN_KEEP_CURRENT_CONFIRM', 'This installs _name_ for the whole project. This store stays connected to _current_.').replace('_name_', integration?.name).replace('_current_', connectedPos.name)
           : t('INSTALL_POS_PLUGIN_CONFIRM', 'This installs _name_ for the whole project and connects it to this store.').replace('_name_', integration?.name),
-        handleOnAccept: () => {
-          setConfirm({ ...confirm, open: false })
-          connectedPos ? handleInstallPosIntegration(integration) : handleInstallAndConnect(integration)
-        }
+        run: () => connectedPos ? handleInstallPosIntegration(integration) : handleInstallAndConnect(integration)
       })
       return
     }
@@ -209,11 +214,11 @@ export const BusinessSummary = (props) => {
     <>
       <BusinessDetailsContainer>
         <DetailsHeader>
-          <LeftHeader>
+          <LeftHeader aria-busy={!!businessState?.loading}>
             {businessState?.loading
               ? (
               <BusinessName>
-                <Skeleton width={100} />
+                <Skeleton size='var(--od-x-sk-foot-label)' />
               </BusinessName>
                 )
               : (
@@ -223,7 +228,7 @@ export const BusinessSummary = (props) => {
                 )}
             {businessState?.loading
               ? (
-              <Skeleton width={50} />
+              <Skeleton size='var(--od-x-sk-tab)' />
                 )
               : (
               <Switch
@@ -235,31 +240,19 @@ export const BusinessSummary = (props) => {
           <RightHeader>
             {width > 576 && !extraOpen && (
               <IconButton
-                color='black'
+                icon={isExpand ? Minimize2 : Maximize2}
+                label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
+                aria-expanded={isExpand}
                 onClick={() => expandSideBar()}
-              >
-                {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-              </IconButton>
+              />
             )}
-            <ActionSelectorWrapper>
-              <DropdownButton
-                menuAlign={theme?.rtl ? 'left' : 'right'}
-                title={<ThreeDots />}
-                id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-              >
-                <Dropdown.Item
-                  onClick={() => handleSelectedItem('custom_fields')}
-                >
-                  {t('CUSTOM_FIELDS', 'Custom fields')}
-                </Dropdown.Item>
-              </DropdownButton>
-            </ActionSelectorWrapper>
-            <IconButton
-              color='black'
-              onClick={() => actionSidebar(false)}
-            >
-              <XLg />
-            </IconButton>
+            <Menu
+              label={t('ACTIONS', 'Actions')}
+              icon={Ellipsis}
+              align='end'
+              items={[{ key: 'custom_fields', label: t('CUSTOM_FIELDS', 'Custom fields'), onSelect: () => handleSelectedItem('custom_fields') }]}
+            />
+            <IconButton icon={X} label={t('CLOSE', 'Close')} onClick={() => actionSidebar(false)} />
           </RightHeader>
         </DetailsHeader>
             {!fromSalesChannels && POS_SETUP_CALL_PROVIDERS.map(integration => (
@@ -275,19 +268,20 @@ export const BusinessSummary = (props) => {
                   </div>
                   {isAdmin
                     ? (
-                    <ButtonLink
-                      color='primary'
-                      borderRadius='8px'
+                    <a
+                      className='odc-btn'
+                      data-variant='link'
+                      data-size='md'
                       href={POS_SETUP_CALL_URL}
                       target='_blank'
                       rel='noopener noreferrer'
                       aria-label={`${t('CONNECT', 'Connect')} ${integration.name}`}
                     >
                       {t('CONNECT', 'Connect')}
-                    </ButtonLink>
+                    </a>
                       )
                     : (
-                    <Button color='secundary' borderRadius='8px' disabled>
+                    <Button disabled>
                       {t('CONTACT_ADMIN', 'Contact admin')}
                     </Button>
                       )}
@@ -307,11 +301,7 @@ export const BusinessSummary = (props) => {
                   {!getHideSetupButton(integration) && (
                     isCalendlyRestricted(integration) || (isBusinessOwner && !integration?.plugin_id)
                       ? (
-                        <Button
-                          color='secundary'
-                          borderRadius='8px'
-                          disabled
-                        >
+                        <Button disabled>
                           {isCalendlyRestricted(integration)
                             ? t('CONTACT_ADMIN', 'Contact admin')
                             : t('CONTACT_ADMINISTRATOR', 'Contact administrator')}
@@ -319,8 +309,7 @@ export const BusinessSummary = (props) => {
                         )
                       : (
                         <Button
-                          color={integration?.plugin_id ? 'green' : 'primary'}
-                          borderRadius='8px'
+                          variant={integration?.plugin_id ? 'secondary' : 'primary'}
                           onClick={(e) => handleButtonClick(integration, e)}
                           disabled={businessState?.loading || formState?.loading || integrationActionLoading || !!installingPluginRoot}
                         >
@@ -332,38 +321,36 @@ export const BusinessSummary = (props) => {
               </BusinessDetailsContent>
             ))}
       </BusinessDetailsContainer>
-      <Modal
+      <Dialog
         open={pluginSelected.open}
-        title={pluginSelected.title}
-        onClose={() => setPluginSelected({ ...pluginSelected, open: false })}
-        height='80vh'
-        width='80vw'
+        title={pluginSelected.title ?? ''}
+        closeLabel={t('CLOSE', 'Close')}
+        scrimDismissible={false}
+        onOpenChange={(open) => { if (!open) setPluginSelected({ ...pluginSelected, open: false }) }}
+        size='lg'
+        className='connect-plugin-dialog'
       >
         <iframe
+          title={pluginSelected.title ?? ''}
           src={parseTemplate(pluginSelected.url, variables, /@\{([^}]+)\}/g)}
-          style={{ width: '100%', height: '85%' }}
+          style={{ inlineSize: '100%', blockSize: '65vh', border: 0 }}
         />
-      </Modal>
-      <Confirm
-        width='700px'
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      </Dialog>
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
-      <Alert
-        title={t('BUSINESS', 'Business')}
-        content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
-      />
+        title={t('WEB_APPNAME', 'Ordering')}
+        closeLabel={t('CLOSE', 'Close')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        size='lg'
+        tone='primary'
+        busy={isConfirming}
+        scrimDismissible={false}
+        onCancel={closeConfirm}
+        onConfirm={handleConfirm}
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

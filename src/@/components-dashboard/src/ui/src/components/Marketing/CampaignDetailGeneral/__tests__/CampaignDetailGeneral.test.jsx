@@ -3,28 +3,32 @@ import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
+import { shiftDay, todayDay } from '../../../../../../utils/dateRange'
 
 const translations = vi.hoisted(() => ({ overrides: {} }))
 
 vi.mock('../../../../../../index', () => ({
+  useConfig: () => [{ configs: {} }],
   useLanguage: () => [{}, (key, fallback) => translations.overrides[key] ?? fallback]
 }))
 
-vi.mock('../../../Shared', () => ({
-  Modal: () => null,
-  Alert: () => null,
-  RangeCalendar: () => <div data-testid='range-calendar' />
+// P/DatePicker's own calendar mechanics are its own tests; this stub only exercises the contract
+// CampaignDetailGeneral wires onto it (replaces the legacy RangeCalendar withTime isSingleDate).
+vi.mock('../../../Shared/Product', async (importOriginal) => ({
+  ...(await importOriginal()),
+  DatePicker: ({ onChange, value, min }) => (
+    <button type='button' data-testid='date-picker' data-value={value ?? ''} data-min={min ?? ''} onClick={() => onChange('2026-03-04')} />
+  )
 }))
 
 vi.mock('../../CampaignAmountOption', () => ({ CampaignAmountOption: () => null }))
 vi.mock('../../CampaignSignUpOption', () => ({ CampaignSignUpOption: () => null }))
-vi.mock('../../../../styles/Select/FirstSelect', () => ({ Select: () => <div /> }))
 
 import { CampaignDetailGeneral } from '../index'
 
 const renderGeneral = (overrides = {}) => {
   const handleChangeItem = vi.fn()
-  renderWithProviders(
+  const view = renderWithProviders(
     <CampaignDetailGeneral
       formState={{ changes: {}, loading: false }}
       campaignState={{ campaign: { audience_type: 'fixed' } }}
@@ -38,7 +42,7 @@ const renderGeneral = (overrides = {}) => {
       {...overrides}
     />
   )
-  return { handleChangeItem }
+  return { handleChangeItem, ...view }
 }
 
 describe('CampaignDetailGeneral radio pairs', () => {
@@ -50,8 +54,8 @@ describe('CampaignDetailGeneral radio pairs', () => {
     expect(radios[0]).toHaveAttribute('aria-checked', 'true')
     expect(radios[1]).toHaveAttribute('aria-checked', 'false')
     radios.forEach(radio => expect(radio).not.toHaveAttribute('aria-pressed'))
-    radios.forEach(radio => expect(radio.querySelector('svg')).toHaveAttribute('aria-hidden', 'true'))
-    expect(screen.queryByTestId('range-calendar')).toBeNull()
+    radios.forEach(radio => expect(radio.querySelector('.odc-campaign-general-mark')).toHaveAttribute('aria-hidden', 'true'))
+    expect(screen.queryByTestId('date-picker')).toBeNull()
   })
 
   it('takes the Delivery Schedule heading from t() and names the radiogroup with it', () => {
@@ -73,12 +77,43 @@ describe('CampaignDetailGeneral radio pairs', () => {
     fireEvent.click(later)
     expect(asap).toHaveAttribute('aria-checked', 'false')
     expect(later).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByTestId('range-calendar')).toBeInTheDocument()
+    expect(screen.getByTestId('date-picker')).toBeInTheDocument()
 
     fireEvent.click(asap)
     expect(handleChangeItem).toHaveBeenCalledWith('scheduled_at', null)
     expect(asap).toHaveAttribute('aria-checked', 'true')
     expect(later).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('picking a Schedule for later date reports the day at local midnight, as the legacy withTime calendar did', () => {
+    const { handleChangeItem } = renderGeneral()
+    fireEvent.click(screen.getByRole('radio', { name: 'Schedule for later' }))
+    fireEvent.click(screen.getByTestId('date-picker'))
+    expect(handleChangeItem).toHaveBeenCalledWith('scheduled_at', '2026-03-04 00:00:00')
+  })
+
+  it('picking a Dynamic end date reports the day at local midnight, as the legacy withTime calendar did', () => {
+    const { handleChangeItem } = renderGeneral({ campaignState: { campaign: { audience_type: 'dynamic' } } })
+    fireEvent.click(screen.getByTestId('date-picker'))
+    expect(handleChangeItem).toHaveBeenCalledWith('end_at', '2026-03-04 00:00:00')
+  })
+
+  it('hands the DatePicker the day of an API value that carries a time, and today as the minimum end day', () => {
+    renderGeneral({
+      campaignState: { campaign: { audience_type: 'dynamic' } },
+      formState: { changes: { end_at: '2026-12-01 14:30:00' }, loading: false }
+    })
+    const picker = screen.getByTestId('date-picker')
+    expect(picker).toHaveAttribute('data-value', '2026-12-01')
+    expect(picker).toHaveAttribute('data-min', todayDay())
+  })
+
+  it('hands the Schedule for later DatePicker the day of the API value and tomorrow as the minimum day', () => {
+    renderGeneral({ formState: { changes: { scheduled_at: '2026-12-01 14:30:00' }, loading: false } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Schedule for later' }))
+    const picker = screen.getByTestId('date-picker')
+    expect(picker).toHaveAttribute('data-value', '2026-12-01')
+    expect(picker).toHaveAttribute('data-min', shiftDay(todayDay(), 1))
   })
 
   it('exposes Dynamic and Fixed as radios with exact checked state', () => {
@@ -202,5 +237,47 @@ describe('CampaignDetailGeneral radio keyboard contract', () => {
     expect(later).toHaveAttribute('aria-checked', 'true')
     expect(later).toHaveFocus()
     expect(handleChangeItem).not.toHaveBeenCalledWith('audience_type', expect.anything())
+  })
+})
+
+describe('CampaignDetailGeneral writes through the controller', () => {
+  it('typing the name calls handleChangeInput with the name and the value', () => {
+    const handleChangeInput = vi.fn()
+    renderGeneral({ handleChangeInput })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Spring' } })
+    expect(handleChangeInput).toHaveBeenCalledTimes(1)
+    expect(handleChangeInput.mock.calls[0][0].target).toEqual({ name: 'name', value: 'Spring' })
+  })
+
+  it('choosing a contact type calls handleChangeType with contact_type and the value', async () => {
+    const user = userEvent.setup()
+    const handleChangeType = vi.fn()
+    renderGeneral({ handleChangeType })
+    await user.click(screen.getByRole('combobox', { name: /Contact type/ }))
+    expect(screen.queryByRole('option', { name: 'Webhook' })).toBeNull()
+    await user.click(await screen.findByRole('option', { name: 'SMS' }))
+    expect(handleChangeType).toHaveBeenCalledWith('contact_type', 'sms')
+  })
+
+  it('the contact type is read-only when editing', () => {
+    renderGeneral({ isAddMode: false, contactState: { changes: { contact_type: 'email' } } })
+    expect(screen.getByRole('combobox', { name: /Contact type/ })).toBeDisabled()
+  })
+
+  it('the Enable switch reports the new value', async () => {
+    const user = userEvent.setup()
+    const { handleChangeItem } = renderGeneral({ campaignState: { campaign: { audience_type: 'dynamic' } } })
+    await user.click(screen.getByRole('switch', { name: 'Enable' }))
+    expect(handleChangeItem).toHaveBeenCalledWith('enabled', true)
+  })
+
+  it('Add sends handleAddCampaign once there are changes, and is disabled without them', () => {
+    const handleAddCampaign = vi.fn()
+    const { unmount } = renderGeneral({ handleAddCampaign })
+    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+    unmount()
+    renderGeneral({ handleAddCampaign, formState: { changes: { name: 'Spring' }, loading: false } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(handleAddCampaign).toHaveBeenCalledTimes(1)
   })
 })

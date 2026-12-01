@@ -6,21 +6,23 @@ export const GpsButtonStyle = styled.button`
   display: flex;
   justify-content: center;
   align-items: center;
-  background: ${props => props.theme?.ordering?.semantic?.background ?? props.theme.colors?.backgroundPage ?? '#FFF'};
+  background: var(--od-bg);
   padding: 0;
-  width: 44px;
-  height: 44px;
-  line-height: 34px;
+  width: var(--od-x-target-coarse);
+  height: var(--od-x-target-coarse);
+  line-height: var(--od-x-leading-ui);
   text-align: center;
   border-radius: 50%;
   border-style: solid;
-  border-width: 1px;
-  border-color: ${props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary};
+  border-width: var(--od-x-hairline);
+  border-color: var(--od-action);
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary};
-    outline-offset: 2px;
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 
   ${props => props.theme?.rtl && css`
@@ -28,7 +30,6 @@ export const GpsButtonStyle = styled.button`
     right: initial;
   `}
   svg {
-    color: ${props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary};
-    font-size: 25px;
+    color: var(--od-action-content);
   }
 `

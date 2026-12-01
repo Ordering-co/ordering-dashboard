@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
+import { AlertDialog, Button } from '../../Shared/Product'
+import { Download as DownloadIcon } from '../../Shared/Icon'
 import { useLanguage, UsersExportCSV as UsersExportCSVController } from '../../../../../index'
-import { Download as DownloadIcon } from 'react-bootstrap-icons'
-import { SpinnerLoader, Alert } from '../../Shared'
-import { Button } from '../../../styles'
+import { SpinnerLoader } from '../../Shared'
 import {
   ExportContainer
 } from './styles'
@@ -53,8 +53,7 @@ const UsersExportCSVUI = (props) => {
     <>
       <ExportContainer>
         <Button
-          borderRadius='5px'
-          color='secundary'
+          variant='secondary'
           disabled={actionStatus.loading || disabled}
           onClick={() => handleCSV()}
         >
@@ -76,14 +75,13 @@ const UsersExportCSVUI = (props) => {
           <SpinnerLoader primary />
         )}
       </ExportContainer>
-      <Alert
+      <AlertDialog
         title={t('PROFILE', 'Profile')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

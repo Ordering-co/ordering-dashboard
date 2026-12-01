@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import SCHEMA from './themeNodesFixture.json'
-import { controlOf, formatText, getAt, isHidden, isNode, labelOf, levelsOf, meets, moveSection, nodesUnder, optionsOf, orderedChildren, parseAlias, parseRole, readTheme, resolvedAt, resolveSections, resolveValue, splitPath, storedErrorsOf, themePathOf, typeOf } from '../ThemeSchemaEditor/schemaNodes'
+import { controlOf, formatText, getAt, isHidden, isNode, labelOf, levelsOf, meets, moveSection, nodesUnder, optionsOf, orderedChildren, parseAlias, parseRole, readTheme, resolvedAt, resolveSections, resolveValue, splitPath, storedErrorsOf, themePathOf, typeOf, withProjectComponents } from '../ThemeSchemaEditor/schemaNodes'
+
+const projects = vi.hoisted(() => ['example-app-design', 'example-app-design-secondary'])
+vi.mock('~/config', () => ({ default: { dashboard_project_allowlists: { app_design: projects } } }))
 
 const t = (_key, fallback) => fallback
 const ctx = (extra = {}) => ({ schema: SCHEMA, current: {}, edits: {}, ...extra })
@@ -122,5 +125,35 @@ describe('schema nodes', () => {
     expect(isHidden({ $value: 1, $deprecated: false })).toBe(false)
     const schema = { images: { $type: 'image', logo: { $value: null }, 'categories.food': { $value: null, $deprecated: true } } }
     expect(orderedChildren(schema, 'images')).toEqual(['logo'])
+  })
+})
+
+describe('components only some projects have', () => {
+  const schema = {
+    components: {
+      button: { base: { height: { $value: 40 } } },
+      app_design: { $extensions: { 'co.ordering.editor': { label: { default: 'App design' }, order: 1 } }, base: { layout: { $value: 'original' } } }
+    }
+  }
+
+  it('hides the app design from the other projects, keeping its values and editor data', () => {
+    const next = withProjectComponents(schema, 'acme')
+    expect(isHidden(next.components.app_design)).toBe(true)
+    expect(next.components.app_design.$extensions['co.ordering.editor']).toEqual({ label: { default: 'App design' }, order: 1, hidden: true })
+    expect(next.components.app_design.base).toBe(schema.components.app_design.base)
+    expect(next.components.button).toBe(schema.components.button)
+    expect(isHidden(schema.components.app_design)).toBe(false)
+    expect(isHidden(withProjectComponents(schema, undefined).components.app_design)).toBe(true)
+  })
+
+  it('keeps it for configured projects regardless of the current project code casing and surrounding spaces', () => {
+    expect(withProjectComponents(schema, 'example-app-design')).toBe(schema)
+    expect(withProjectComponents(schema, ' Example-App-Design-Secondary ')).toBe(schema)
+  })
+
+  it('leaves a schema with no app design as it is', () => {
+    const plain = { components: { button: schema.components.button } }
+    expect(withProjectComponents(plain, 'acme')).toBe(plain)
+    expect(withProjectComponents(null, 'acme')).toBe(null)
   })
 })

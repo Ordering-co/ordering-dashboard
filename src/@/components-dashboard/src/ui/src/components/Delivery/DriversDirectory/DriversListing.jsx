@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useHistory, useLocation } from 'react-router-dom'
 
 import { UsersList as UsersListController, useConfig, useLanguage, useSession } from '../../../../../index'
 import { toAlertContent } from '../../../../../utils/alertContent'
@@ -293,6 +293,7 @@ export const DriversListing = (props) => {
   // ---- unsaved changes in the panel (the profile form): opening another driver or the add sheet asks first ----
   // The schedule's pending changes live in K/UserDetails and the panel guards its own close with them; this page hears the profile.
   const draft = useRef({ profile: false, panel: false })
+  const history = useHistory()
   const [discard, setDiscard] = useState(null) // { go }
   const resetDraft = () => { draft.current = { profile: false, panel: false } }
   // redesign DL-B5 (review): the panel reports any unsaved section (the schedule lives in the controller)
@@ -640,6 +641,7 @@ export const DriversListing = (props) => {
       handleSuccessDeleteUser={handleDeleted}
       profileProps={profileProps}
       onDirtyChange={handlePanelDirty}
+      onCreateGroup={(path) => withDraftGuard(() => history.push(path))}
       role={role}
     />
   )

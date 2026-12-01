@@ -8,7 +8,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { ServerStyleSheet, ThemeProvider } from 'styled-components'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 import theme from '~/theme.json'
 
@@ -16,11 +16,6 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{ dictionary: {} }, (_key, fallback) => fallback],
   CheckoutFieldsSetting: ({ UIComponent, ...props }) => <UIComponent {...props} />,
   AddressFieldsSetting: ({ UIComponent, ...props }) => <UIComponent {...props} />
-}))
-
-vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  SideBar: ({ open, children }) => open ? <aside>{children}</aside> : null
 }))
 
 import * as CheckoutStyles from '../styles'
@@ -41,12 +36,12 @@ const cssOf = (Component, props = {}) => {
 }
 
 const lists = [
-  ['CheckoutFieldsSetting', CheckoutStyles],
-  ['AddressFieldsSetting', AddressStyles],
-  ['CardFieldsSetting', CardStyles]
+  ['CheckoutFieldsSetting', CheckoutStyles, 'checkout-fields-setting'],
+  ['AddressFieldsSetting', AddressStyles, 'address-fields-setting'],
+  ['CardFieldsSetting', CardStyles, 'card-fields-setting']
 ]
 
-describe.each(lists)('%s list styles', (_name, styles) => {
+describe.each(lists)('%s list styles', (name, styles, slug) => {
   it('titles the list with the section role of Product, at the weight of the role', () => {
     const css = cssOf(styles.Header)
     expect(css).toMatch(/h1 ?\{[^}]*font-size: ?var\(--od-type-section-title-size\)/)
@@ -81,9 +76,11 @@ describe.each(lists)('%s list styles', (_name, styles) => {
     expect(css).not.toMatch(/svg ?\{[^}]*font-size/)
   })
 
-  it('keeps the 44 px area of a row under touch or on a phone', () => {
-    const css = cssOf(styles.SiteItem)
-    expect(css).toMatch(/@media \(pointer: ?coarse\), ?\(max-width: ?767px\) ?\{[^}]*min-block-size: ?var\(--od-x-target-coarse\)/)
+  it('keeps the 44 px area of a row under touch or on a phone, in the media query of its stylesheet', () => {
+    const html = renderToString(<ThemeProvider theme={theme}><styles.SiteItem /></ThemeProvider>)
+    expect(html).toContain(`odc-${slug}-site-item`)
+    const css = readFileSync(resolve(__dirname, `../../${name}/${slug}.css`), 'utf8').replace(/\s+/g, ' ')
+    expect(css).toMatch(new RegExp(`@media \\(pointer: ?coarse\\), ?\\(max-width: ?767px\\) ?\\{ ?\\.odc-${slug}-site-item ?\\{[^}]*min-block-size: ?var\\(--od-x-target-coarse\\)`))
   })
 
   it('leaves no bottom padding on the list: the hub body already closes the section', () => {
@@ -134,5 +131,49 @@ describe('the hub stacks the three lists with one gap', () => {
     expect(rule[1]).toMatch(/display: grid/)
     expect(rule[1]).toMatch(/gap: var\(--od-space-5\)/)
     expect(rule[1]).not.toMatch(/(min-)?(block-)?height|block-size/)
+  })
+})
+
+// the detail opens in the Product Sheet and each switch is a named Product switch that reports the same change.
+describe.each([
+  ['cart and customer fields', CheckoutFieldsSetting, 'checkoutFieldsState', 'handleChangeCheckoutFieldSetting'],
+  ['address fields', AddressFieldsSetting, 'validationFieldState', 'handleChangeFieldSetting'],
+  ['card fields', CardFieldsSetting, 'validationFieldState', 'handleChangeFieldSetting']
+])('%s panel', (_name, Component, stateKey, handlerKey) => {
+  const fields = [{ id: 1, site_id: 7, validation_field_id: 11, required: true, enabled: false, validation_field: { code: 'address', name: 'Address' } }]
+
+  const renderPanel = (extra = {}) => {
+    const handler = vi.fn()
+    const setSelectedSiteId = vi.fn()
+    renderWithProviders(
+      <Component {...baseProps} selectedSiteId={7} setSelectedSiteId={setSelectedSiteId} {...{ [stateKey]: { fields }, [handlerKey]: handler }} {...extra} />
+    )
+    return { handler, setSelectedSiteId }
+  }
+
+  it('reports the required and status changes with the field, the site and the one changed value', async () => {
+    const { handler } = renderPanel()
+    const dialog = await screen.findByRole('dialog')
+    const switches = within(dialog).getAllByRole('switch')
+    expect(switches).toHaveLength(2)
+    fireEvent.click(switches[0])
+    fireEvent.click(switches[1])
+    expect(handler).toHaveBeenNthCalledWith(1, 11, 7, { required: false })
+    expect(handler).toHaveBeenNthCalledWith(2, 11, 7, { enabled: true })
+  })
+
+  it('names each switch with its column and field, and closes through the sheet', async () => {
+    const { setSelectedSiteId } = renderPanel()
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('switch', { name: 'Required: Address' })).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(setSelectedSiteId).toHaveBeenCalledWith(null)
+  })
+
+  it('shows skeleton rows in the final layout while a change is being saved', async () => {
+    renderPanel({ actionState: { loading: true, isPost: true, error: null } })
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByRole('switch')).not.toBeInTheDocument()
+    expect(dialog.querySelectorAll('.odc-skeleton').length).toBeGreaterThan(10)
   })
 })

@@ -1050,7 +1050,7 @@ describe('new behavior · groups, labels, the save bar, inline errors', () => {
       await mount()
       expect(document.querySelector('.odc-avatar')).toHaveTextContent('OB')
       expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument()
-      expect(screen.getByText('JPG or PNG, up to 2 MB. Saved when you choose it.')).toBeInTheDocument()
+      expect(screen.getByText('JPG, PNG or WebP, up to 2 MB. Saved when you choose it.')).toBeInTheDocument()
     })
 
     it('shows the saved photo in the avatar', async () => {

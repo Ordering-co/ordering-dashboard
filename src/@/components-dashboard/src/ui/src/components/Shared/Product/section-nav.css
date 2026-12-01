@@ -108,11 +108,53 @@
 }
 
 .odc-sectionnav-row:disabled {
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 
-/* redesign settings 0 · Collapsible groups (opt-in `groups`). The group row is a section row (same
+/*   · `variant='icons'`: the group header is a title (body size, semibold, full text color) with a tile for the icon of the
+   group, and the items line up under the title. Groups are told apart by space, not lines. Items with no group keep the plain list. */
+.odc-sectionnav[data-variant='icons'] .odc-sectionnav-list {
+  gap: var(--od-space-4);
+}
+
+.odc-sectionnav[data-variant='icons'] .odc-sectionnav-group {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  padding-block: var(--od-x-space-half) var(--od-space-1);
+  color: var(--od-text);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
+}
+
+.odc-sectionnav-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--od-x-icon-lg);
+  block-size: var(--od-x-icon-lg);
+  border-radius: var(--od-radius-control);
+  background: var(--od-action-soft);
+  color: var(--od-action-content);
+}
+
+.odc-sectionnav-tile .odc-icon {
+  inline-size: var(--od-x-icon-sm);
+  block-size: var(--od-x-icon-sm);
+}
+
+/* the rows start where the title text starts: tile + gap + the group's own inline padding */
+.odc-sectionnav[data-variant='icons'] .odc-sectionnav-items[data-titled] .odc-sectionnav-row {
+  padding-inline-start: calc(var(--od-x-icon-lg) + var(--od-space-2) + var(--od-x-space-2-5));
+  font-weight: var(--od-font-weight-regular);
+}
+
+.odc-sectionnav[data-variant='icons'] .odc-sectionnav-items[data-titled] .odc-sectionnav-row[data-current] {
+  font-weight: var(--od-font-weight-semibold);
+}
+
+/* redesign settings 0 ( ) · Collapsible groups (opt-in `groups`). The group row is a section row (same
    class, ring and height); it adds a chevron and, when open, the stronger text level. State lives in
    aria-expanded / data-expanded, never in color alone. */
 .odc-sectionnav-run[data-collapsible] {

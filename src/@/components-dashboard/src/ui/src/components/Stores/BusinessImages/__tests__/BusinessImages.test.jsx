@@ -88,6 +88,13 @@ describe('Store details › Images', () => {
     expect(screen.getByTestId('gallery-file-input').multiple).toBe(true)
   })
 
+  it('uploads WebP through the store gallery with its data URL', async () => {
+    render(<BusinessImages business={STORE} />)
+    expect(screen.getByTestId('gallery-file-input')).toHaveAttribute('accept', expect.stringContaining('image/webp'))
+    await pick([new File(['pixels'], 'photo.webp', { type: 'image/webp' })])
+    expect(probe.add).toHaveBeenCalledWith({ file: 'data:image/webp;base64,photo.webp' }, { silent: true })
+  })
+
   it('gives every thumbnail an alt and every delete a name (G2-42)', () => {
     render(<BusinessImages business={STORE} />)
     const list = screen.getByRole('list', { name: 'Images' })

@@ -10,7 +10,7 @@ import {
 } from '../../../utils/connectAccess'
 import { getPluginSetupPath } from '../../../../../utils/posPluginCatalog'
 import { INTEGRATION_SETUP_STATES, isIntegrationPluginAvailable, normalizeIntegrationSetupStatus } from '../../../../../utils/integrationSetupStatus'
-import { getPluginInstallState } from '../../../../../utils/pluginInstall'
+import { getPluginInstallState, isPluginInstallFailed, isPluginInstalling } from '../../../../../utils/pluginInstall'
 import { connectKind } from './connectKinds'
 
 const asArray = (value) => (Array.isArray(value) ? value : [])
@@ -52,14 +52,69 @@ const SETUP_STATES = {
   [INTEGRATION_SETUP_STATES.FAILED]: { statusKey: 'INTEGRATION_STATUS_FAILED', statusDefault: 'Needs attention', family: 'cancel' }
 }
 
-export const linkSetupState = (link) => {
+// The plugin of an integration is gone: the API's row says so itself (`plugin_id: null`, the foreign key empties it when the plugin is
+// uninstalled and the row stays, with its stores linked) and names what to install again (`plugin_root`). Not this case, so nothing is
+// said of them (review r1, ): a row with no word on its plugin (`plugin_id` undefined); one resolved from the link because
+// the list failed or has not arrived (PM-15: installing what may be installed is the risk); one that never had a plugin to install (no
+// `plugin_root`, or a Calendly page: a setup call, PM-18); a «contact us» sales channel (the list offers no install for it either);
+// and a catalog stub.
+const isPluginUninstalled = (integration, link) => (
+  !!integration && integration.plugin_id === null && !integration.plugin && !!integration.plugin_root &&
+  integration.source !== 'catalog' && link?.third_party_integration !== integration &&
+  !isCalendlyUrl(integration.plugin_root) && !isContactUsSalesChannel(integration)
+)
+
+// What keeps the plugin of a connected integration from serving it: `uninstalled`, `disabled`, `installing` or `failed` (its install);
+// null when it can, and when the catalog entry says nothing about its plugin (PM-15: nothing is known, so nothing is said).
+// `link` is the store's link the integration was resolved for, when there is one. A row with no plugin of its own whose plugin is in
+// fact installed and not linked to it yet (`pending_plugin`, attachPendingPluginInstalls) is installing, or failed: never
+// «uninstalled», whose Install would fail on the plugin's key.
+export const pluginIssue = (integration, link = null) => {
+  const plugin = integration?.plugin
+  if (!plugin) {
+    if (integration?.pending_plugin) return getPluginInstallState(integration)?.state === 'failed' ? 'failed' : 'installing'
+    return isPluginUninstalled(integration, link) ? 'uninstalled' : null
+  }
+  if (isPluginInstallFailed(plugin)) return 'failed'
+  if (isPluginInstalling(plugin)) return 'installing'
+  return plugin.enabled === false ? 'disabled' : null
+}
+
+// The state a link SHOWS. A connected link whose plugin cannot serve it (pluginIssue) is not syncing: it reads «Sync paused», never
+// «Connected» beside a warning. A setup that is pending or failed keeps its own state (the plugin is then the reason, not the state).
+// With the plugin uninstalled no saved state is true (nothing can be set up, reconnected or synced): every link reads «Not installed»,
+// the words the catalog list already uses, whatever the link kept from before (the API marks them failed only since api-core#3589).
+export const linkSetupState = (link, integration = null) => {
   if (link?.enabled === false) {
     return { state: 'off', statusKey: 'POS_MENU_STATUS_OFF', statusDefault: 'Turned off', family: 'cancel' }
+  }
+  if (pluginIssue(integration, link) === 'uninstalled') {
+    return { state: 'uninstalled', statusKey: 'POS_MENU_STATUS_NOT_INSTALLED', statusDefault: 'Not installed', family: 'cancel' }
   }
   const reported = normalizeIntegrationSetupStatus(link?.setup_status)
   // D1 (option C): a link with no reported status is connected (the links made before api-core#3587 never got one)
   const state = reported === INTEGRATION_SETUP_STATES.NOT_CONNECTED ? INTEGRATION_SETUP_STATES.CONNECTED : reported
+  if (state === INTEGRATION_SETUP_STATES.CONNECTED && pluginIssue(integration, link)) {
+    return { state: 'paused', statusKey: 'POS_MENU_STATUS_SYNC_PAUSED', statusDefault: 'Sync paused', family: 'pending' }
+  }
   return { state, ...SETUP_STATES[state] }
+}
+
+// The one thing a connected card says about its plugin, and the one action that fixes it. Null when the plugin can serve the
+// integration. `action` is `enable_plugin` only for an administrator (plugins belong to the project, Settings › Developers); anyone
+// else is told who can. A plugin still installing has nothing to do but wait; one whose install failed is fixed from Plugins. An
+// uninstalled plugin is installed again from the card (`install_plugin`, the list's Install: the API finds the integration by its key
+// and its stores stay linked), by an administrator too.
+export const cardPluginNotice = ({ link, integration, isAdmin = false } = {}) => {
+  const issue = pluginIssue(integration, link)
+  if (!link || !issue) return null
+  if (issue === 'uninstalled') {
+    return { issue, tone: 'danger', action: isAdmin ? 'install_plugin' : null, askAdmin: !isAdmin }
+  }
+  if (issue === 'disabled') {
+    return { issue, tone: 'warning', action: isAdmin ? 'enable_plugin' : null, askAdmin: !isAdmin }
+  }
+  return { issue, tone: issue === 'failed' ? 'danger' : 'info', action: null, askAdmin: false }
 }
 
 export const posSummary = (business, integrations) => {
@@ -83,7 +138,7 @@ export const posSummary = (business, integrations) => {
   // The state is the first POS's (a store has one POS; the API refuses a second). Its link and catalog entry go along (main #394:
   // the list reads the reason, the date, the warning and the fix action from them)
   const [{ link, integration }] = links
-  return { ...linkSetupState(link), pos, link, integration }
+  return { ...linkSetupState(link, integration), pos, link, integration }
 }
 
 // main, a plugin link that is already absolute (https://, http:// or //) is used as it is; only a relative one
@@ -136,7 +191,9 @@ export const catalogOptions = ({
   isAdmin = false,
   kind = 'pos',
   // main #399: the root of the plugin whose install «Check again» is reading (PosMenuBusinessList.handleCheckPluginInstall)
-  checkingPluginRoot = null
+  checkingPluginRoot = null,
+  // the id of the plugin being enabled (PosMenuBusinessList.handleEnablePlugin)
+  enablingPluginId = null
 } = {}) => {
   const access = { isAdmin, kind }
   const withCallProviders = connectKind(kind).callProviders !== false
@@ -159,7 +216,7 @@ export const catalogOptions = ({
   }))
 
   const links = asArray(business?.third_party_integrations)
-  const anyLoading = !!(businessLoading || formLoading || installingPluginRoot || checkingPluginRoot)
+  const anyLoading = !!(businessLoading || formLoading || installingPluginRoot || checkingPluginRoot || enablingPluginId != null)
   // main #394: one POS per store (the API refuses a second one): with a POS connected, another installed POS cannot be connected
   // (installing one is still for the whole project). Sales channels allow several.
   const currentPos = connectKind(kind).kind === 'pos' ? connectedPosLinks(business, integrations)[0] || null : null
@@ -236,8 +293,19 @@ export const catalogOptions = ({
       }
       if (action !== 'connect') return option
       // main #394: a plugin that is disabled cannot serve a connection; and a store keeps one POS
+      // No dead end: an administrator enables the plugin from the row (for the whole project, as Install; a store with no POS gets
+      // it connected too), and anyone else is told who can (`askAdmin`; no Connect that can never run)
       if (integration.plugin && !isIntegrationPluginAvailable(integration)) {
-        return { ...option, disabled: true, noteKey: 'INTEGRATION_PLUGIN_DISABLED_NOTE', noteDefault: 'Plugin disabled' }
+        const pluginId = integration.plugin.id ?? integration.plugin_id
+        return isAdmin
+          ? {
+              ...option,
+              action: 'enable_plugin',
+              busy: enablingPluginId != null && enablingPluginId === pluginId,
+              noteKey: 'INTEGRATION_PLUGIN_DISABLED_NOTE',
+              noteDefault: 'Plugin disabled'
+            }
+          : { ...option, action: null, disabled: true, askAdmin: true, noteKey: 'INTEGRATION_PLUGIN_DISABLED_NOTE', noteDefault: 'Plugin disabled' }
       }
       return currentPos ? { ...option, disabled: true, blockedByPos: true } : option
     })

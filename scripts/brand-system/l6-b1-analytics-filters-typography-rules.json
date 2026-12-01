@@ -88,28 +88,6 @@
   ],
   "preservations": [
     {
-      "id": "b1-analytics-filters-pres-analyticsavailabletimes-actionblock-svg-16px-568f44",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsAvailableTimes/styles.js",
-      "component": "ActionBlock",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta de grafico."
-    },
-    {
-      "id": "b1-analytics-filters-pres-analyticsbusytimes-actionblock-svg-16px-5f297b",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsBusyTimes/styles.js",
-      "component": "ActionBlock",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta de grafico."
-    },
-    {
       "id": "b1-analytics-filters-pres-analyticsdriversfilter-treeviewparentitem-svg-24px-137600",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsDriversFilter/styles.js",

@@ -1,6 +1,6 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, waitFor } from '@testing-library/react'
+import { act, cleanup, render, waitFor } from '@testing-library/react'
 
 const api = vi.hoisted(() => ({
   getBuilderThemeSchema: vi.fn(),
@@ -16,7 +16,8 @@ const api = vi.hoisted(() => ({
   listBuilderThemePresets: vi.fn(),
   createBuilderTheme: vi.fn(),
   activateBuilderTheme: vi.fn(),
-  deleteBuilderTheme: vi.fn()
+  deleteBuilderTheme: vi.fn(),
+  getBuilderFranchiseStoreCount: vi.fn()
 }))
 
 vi.mock('../../../contexts/ApiContext', () => ({ useApi: () => [{ root: 'http://api/v400/en/development' }] }))
@@ -29,6 +30,8 @@ vi.mock('../builderApi', async () => {
 
 import { BuilderThemeEditor, countThemeEdits } from '../BuilderThemeEditor'
 import { BuilderProductThemes } from '../BuilderProductThemes'
+import { editorOf, meets } from '../../../ui/src/components/Builder/ThemeSchemaEditor/schemaNodes'
+import SCREENS from '../../../ui/src/components/Builder/__tests__/screensSchemaFixture.json'
 
 const ok = (result) => ({ error: false, status: 200, result, errorCodes: [] })
 const fail = (status, errorCodes, extra = {}) => ({ error: true, status, result: ['x'], errorCodes, ...extra })
@@ -58,6 +61,24 @@ describe('BuilderThemeEditor controller', () => {
     Object.values(api).forEach(fn => fn.mockReset())
     api.getBuilderThemeSchema.mockResolvedValue(ok({ schema: { editor: { sections: [] }, components: {} } }))
     api.getBuilderTheme.mockResolvedValue(ok(theme()))
+    api.getBuilderFranchiseStoreCount.mockResolvedValue({ error: false, total: 49 })
+  })
+
+  it('counts the stores of the website’s franchise with one request, only when it has one', async () => {
+    const without = await renderEditor({ product: { id: 45, franchise_id: null } })
+    expect(without.current.franchiseStores).toEqual({ total: null, loading: false, error: false })
+    expect(api.getBuilderFranchiseStoreCount).not.toHaveBeenCalled()
+    cleanup()
+    const ui = await renderEditor({ product: { id: 45, franchise_id: 3 } })
+    await waitFor(() => expect(ui.current.franchiseStores).toEqual({ total: 49, loading: false, error: false }))
+    expect(api.getBuilderFranchiseStoreCount).toHaveBeenCalledTimes(1)
+    expect(api.getBuilderFranchiseStoreCount).toHaveBeenCalledWith(expect.anything(), 'tok', 3)
+  })
+
+  it('leaves the count unknown when it can’t be read', async () => {
+    api.getBuilderFranchiseStoreCount.mockResolvedValue({ error: true, total: null })
+    const ui = await renderEditor({ product: { id: 45, franchise_id: 3 } })
+    await waitFor(() => expect(ui.current.franchiseStores).toEqual({ total: null, loading: false, error: true }))
   })
 
   it('loads the schema and the theme, and edits the published values without a draft', async () => {
@@ -96,6 +117,60 @@ describe('BuilderThemeEditor controller', () => {
     expect(api.saveBuilderThemeDraft).not.toHaveBeenCalled()
   })
 
+  it('uses the saved layouts immediately after revert, even when the next resolve fails', async () => {
+    const product = 'product_modal'
+    const listing = 'business_listing_page'
+    const components = { [product]: { base: { layout: 'sheet' } }, [listing]: { base: { layout: 'grid' } } }
+    const showcase = { [product]: { base: { layout: 'showcase' } }, [listing]: { base: { layout: 'showcase' } } }
+    const savedTheme = theme({ values: { components }, resolved: { components } })
+    const schema = { components: SCREENS.components }
+    const tabs = editorOf(schema.components[product].scope.tabs).visible_if
+    const badge = editorOf(schema.components[listing].base.showcase_featured_badge).visible_if
+    api.getBuilderThemeSchema.mockResolvedValue(ok({ schema }))
+    api.getBuilderTheme.mockResolvedValue(ok(savedTheme))
+    api.resolveBuilderTheme
+      .mockResolvedValueOnce(ok({ resolved: { components: showcase } }))
+      .mockResolvedValueOnce(fail(500, []))
+    const ui = await renderEditor()
+    const visibility = () => {
+      const { current, edits, resolution } = ui.current
+      return [tabs, badge].map(condition => meets({ schema, current, edits, ...resolution }, condition))
+    }
+    expect(visibility()).toEqual([false, false])
+    act(() => {
+      ui.current.setValue(['tokens', 'color', 'primary'], '#00AA00')
+      ui.current.setValue(['components', product, 'base', 'layout'], 'showcase')
+      ui.current.setValue(['components', listing, 'base', 'layout'], 'showcase')
+    })
+    await waitFor(() => expect(ui.current.resolution.resolved?.components).toEqual(showcase))
+    expect(visibility()).toEqual([true, true])
+    act(() => {
+      ui.current.setValue(['components', product, 'base', 'layout'], 'sheet')
+      ui.current.setValue(['components', listing, 'base', 'layout'], 'grid')
+    })
+    expect(ui.current.edits).toEqual({ tokens: { color: { primary: '#00AA00' } } })
+    expect(visibility()).toEqual([false, false])
+    expect(ui.current.resolution.loading).toBe(true)
+    await waitFor(() => expect(ui.current.resolution.error).toBe(true))
+    expect(visibility()).toEqual([false, false])
+  })
+
+  it('keeps the saved resolution while an unrelated edit is resolving and after a failure', async () => {
+    const resolved = { components: { search_bar: { base: { radius: 20, animated: false } } } }
+    const sources = { 'components.search_bar.base.radius': 'inherited' }
+    const aliases = { 'components.search_bar.base.radius': '{radius.xl}' }
+    const saved = { resolved, sources, aliases }
+    api.getBuilderTheme.mockResolvedValue(ok(theme(saved)))
+    let finish
+    api.resolveBuilderTheme.mockImplementation(() => new Promise(resolve => { finish = resolve }))
+    const ui = await renderEditor()
+    act(() => ui.current.setValue(['tokens', 'color', 'primary'], '#00AA00'))
+    await waitFor(() => expect(api.resolveBuilderTheme).toHaveBeenCalled())
+    expect(ui.current.resolution).toMatchObject({ ...saved, loading: true, error: false })
+    await act(async () => { finish(fail(500, [])) })
+    expect(ui.current.resolution).toMatchObject({ ...saved, loading: false, error: true })
+  })
+
   it('sends the changes to the draft and takes the answer as the theme', async () => {
     api.saveBuilderThemeDraft.mockResolvedValueOnce(ok(theme({ has_draft: true, draft_values: { tokens: { color: { primary: '#00AA00' } } } })))
     const ui = await renderEditor()
@@ -106,6 +181,16 @@ describe('BuilderThemeEditor controller', () => {
     expect(answer).toEqual({ ok: true, errorCodes: [], errors: [] })
     expect(ui.current.edits).toEqual({})
     expect(ui.current.current).toEqual({ tokens: { color: { primary: '#00AA00' } } })
+  })
+
+  it('sends an explicit false landing name choice to the draft', async () => {
+    api.saveBuilderThemeDraft.mockResolvedValueOnce(ok(theme({ has_draft: true, draft_values: { components: { landing: { base: { show_name_with_logo: false } } } } })))
+    const ui = await renderEditor()
+    act(() => ui.current.setValue(['components', 'landing', 'base', 'show_name_with_logo'], false))
+    await act(async () => { await ui.current.saveDraft() })
+    expect(api.saveBuilderThemeDraft).toHaveBeenCalledWith(expect.anything(), 'tok', 45, 10, {
+      components: { landing: { base: { show_name_with_logo: false } } }
+    })
   })
 
   it('saves a theme shown converted with no changes, and nothing else without them', async () => {

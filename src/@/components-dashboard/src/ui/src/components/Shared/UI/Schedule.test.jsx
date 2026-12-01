@@ -42,26 +42,6 @@ vi.mock('../../../styles/Select', () => ({
   )
 }))
 
-vi.mock('../Confirm', () => ({
-  Alert: props => props.open
-    ? (
-      <div role='alertdialog' data-testid='schedule-alert'>
-        <span>{props.content?.join(' ')}</span>
-        <button type='button' onClick={props.onAccept}>{props.acceptText}</button>
-      </div>
-      )
-    : null,
-  Confirm: props => props.open
-    ? (
-      <div role='dialog' data-testid='schedule-confirm'>
-        <span>{props.content}</span>
-        <button type='button' onClick={props.onAccept}>{props.acceptText}</button>
-        <button type='button' onClick={props.onCancel}>Cancel confirm</button>
-      </div>
-      )
-    : null
-}))
-
 import { Schedule } from './Schedule'
 import { ScheduleCopyTimes } from './ScheduleCopyTimes'
 
@@ -167,7 +147,6 @@ describe('L2d-C8 Schedule', () => {
 
   it('keeps manual-add, delete-confirm, conflict-alert, and unavailable branches distinct', async () => {
     const props = createScheduleProps({
-      isConflict: true,
       openAddSchedule: [true, false, false, false, false, false, false]
     })
     const rendered = renderWithTheme(<Schedule {...props} />)
@@ -183,14 +162,25 @@ describe('L2d-C8 Schedule', () => {
     expect(props.handleAddSchedule).toHaveBeenCalledWith(0)
     expect(props.handleOpenAddSchedule).toHaveBeenCalledWith(null)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Schedule: Sunday 1' }))
-    const confirm = screen.getByTestId('schedule-confirm')
+    const deleteSchedule = screen.getByRole('button', { name: 'Delete Schedule: Sunday 1' })
+    fireEvent.click(deleteSchedule)
+    const confirm = screen.getByRole('alertdialog', { name: 'Ordering' })
     expect(confirm).toHaveTextContent('Are you sure to delete this Schedule?')
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Accept' }))
+    fireEvent.click(confirm.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(confirm).toBeVisible()
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }))
+    expect(props.handleDeleteSchedule).not.toHaveBeenCalled()
+
+    fireEvent.click(deleteSchedule)
+    fireEvent.click(within(screen.getByRole('alertdialog', { name: 'Ordering' })).getByRole('button', { name: 'Accept' }))
     expect(props.handleDeleteSchedule).toHaveBeenCalledWith(0, 0)
 
-    const alert = await screen.findByTestId('schedule-alert')
-    expect(alert).toHaveTextContent('There is an schedule conflict')
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    rendered.rerender(<ThemeProvider theme={lightTheme}><Schedule {...props} isConflict /></ThemeProvider>)
+    const alert = await screen.findByRole('alertdialog', { name: 'Ordering' })
+    expect(alert).toHaveAccessibleDescription('There is an schedule conflict')
+    fireEvent.click(alert.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(props.setIsConflict).not.toHaveBeenCalled()
     fireEvent.click(within(alert).getByRole('button', { name: 'Accept' }))
     expect(props.setIsConflict).toHaveBeenCalledWith(false)
     expect(props.setIsTimeChangeError).toHaveBeenCalledWith(false)
@@ -200,7 +190,10 @@ describe('L2d-C8 Schedule', () => {
         <Schedule {...props} isConflict={false} isTimeChangeError />
       </ThemeProvider>
     )
-    expect(await screen.findByTestId('schedule-alert')).toHaveTextContent('Choose an end time later than the start time.')
+    const invalidTime = await screen.findByRole('alertdialog', { description: 'Choose an end time later than the start time.' })
+    fireEvent.click(within(invalidTime).getByRole('button', { name: 'Close' }))
+    expect(props.setIsConflict).toHaveBeenCalledTimes(2)
+    expect(props.setIsTimeChangeError).toHaveBeenCalledTimes(2)
   })
 
   it('keeps ordinary add and copy actions named and form-safe', async () => {

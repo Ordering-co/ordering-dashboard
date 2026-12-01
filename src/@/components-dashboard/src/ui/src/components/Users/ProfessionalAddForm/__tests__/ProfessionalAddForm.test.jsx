@@ -683,9 +683,9 @@ describe('ProfessionalAddForm · the photo (cropped, as the user add form)', () 
   it('offers «Add photo» with the hint and the avatar, in the Product kit', () => {
     const { container } = mount()
     expect(screen.getByRole('button', { name: 'Add photo' })).toBeInTheDocument()
-    expect(screen.getByText('JPG or PNG, up to 2 MB.')).toBeInTheDocument()
+    expect(screen.getByText('JPG, PNG or WebP, up to 2 MB.')).toBeInTheDocument()
     expect(container.querySelector('.odc-avatar')).not.toBeNull()
-    expect(fileInput(container)).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg')
+    expect(fileInput(container)).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg, image/webp')
     expect(fileInput(container)).toHaveAttribute('hidden')
   })
 

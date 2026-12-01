@@ -76,3 +76,10 @@
   justify-self: start;
   margin-block-start: var(--od-space-1);
 }
+
+/* : the «Test» tag of a demo order sits beside its number inside the card's link */
+.odc-order-card-link .odc-test-tag,
+.odc-order-card-title .odc-test-tag {
+  margin-inline-start: var(--od-space-2);
+  vertical-align: middle;
+}

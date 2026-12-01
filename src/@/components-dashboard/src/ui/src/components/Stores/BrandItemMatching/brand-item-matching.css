@@ -1,0 +1,198 @@
+/*
+ *   · Brand › Item matching: the frame of the tab, the strategy card, the toolbar, the coverage meter and the dialogs.
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only, so right-to-left needs no second set.
+ */
+
+.odc-brand-im {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--od-space-5);
+  font-family: var(--od-font-sans);
+  color: var(--od-text);
+}
+
+.odc-brand-im-title {
+  margin: 0;
+  font-size: var(--od-x-type-title-size);
+  line-height: var(--od-x-leading-title);
+  font-weight: var(--od-font-weight-semibold);
+}
+
+.odc-brand-im-muted {
+  margin: 0;
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text-muted);
+}
+
+.odc-brand-im-subtle {
+  color: var(--od-text-muted);
+}
+
+.odc-brand-im-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+}
+
+/* ── Strategy card ── */
+.odc-brand-im-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  padding: var(--od-space-4);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+}
+
+.odc-brand-im-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+}
+
+.odc-brand-im-card-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.odc-brand-im-card-title {
+  margin: 0;
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+  font-weight: var(--od-font-weight-semibold);
+}
+
+.odc-brand-im-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+}
+
+/* ── Views ── */
+.odc-brand-im-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-brand-im-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--od-space-2);
+}
+
+.odc-brand-im-reference {
+  flex: 0 1 var(--od-x-search);
+  min-inline-size: 0;
+}
+
+.odc-brand-im-search {
+  flex: 1 1 var(--od-x-search-min);
+  min-inline-size: 0;
+  max-inline-size: var(--od-x-search);
+}
+
+.odc-brand-im-search .odc-search {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.odc-brand-im-key {
+  font-family: var(--od-font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* ── Coverage meter: how many of the stores have the key ── */
+.odc-brand-im-coverage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  white-space: nowrap;
+}
+
+.odc-brand-im-meter {
+  display: inline-block;
+  inline-size: calc(var(--od-space-6) * 2);
+  block-size: var(--od-space-1);
+  border-radius: var(--od-radius-round);
+  background: var(--od-surface-subtle);
+  overflow: hidden;
+}
+
+.odc-brand-im-meter-bar {
+  display: block;
+  inline-size: var(--odc-meter, 0%);
+  block-size: 100%;
+  background: var(--od-warning-signal);
+}
+
+.odc-brand-im-meter[data-complete] .odc-brand-im-meter-bar {
+  background: var(--od-success-signal);
+}
+
+/* ── Dialogs ── */
+.odc-brand-im-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-brand-im-dialog-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+}
+
+.odc-brand-im-key-input {
+  min-inline-size: var(--od-x-search-min);
+}
+
+.odc-brand-im-dialog-table {
+  max-block-size: 50vh;
+  overflow: auto;
+}
+
+.odc-brand-im-foot-note {
+  margin-inline-end: auto;
+  align-self: center;
+  color: var(--od-text-muted);
+}
+
+.odc-brand-im-failures {
+  margin-block: var(--od-space-1) 0;
+  padding-inline-start: var(--od-space-4);
+}
+
+@media (max-width: 767px) {
+  .odc-brand-im {
+    padding-inline: var(--od-x-page-gutter-mobile);
+  }
+}
+
+/* The table is where the focus goes when the row that opened a dialog is gone after a change. */
+.odc-brand-im-table {
+  min-inline-size: 0;
+}
+
+/* A group that is only there to switch off its controls while the window works (no frame, no padding). */
+.odc-brand-im-fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

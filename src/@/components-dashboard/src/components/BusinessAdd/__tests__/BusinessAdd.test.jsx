@@ -121,6 +121,28 @@ describe('BusinessAdd controller', () => {
     expect(showToast).toHaveBeenCalledWith('success', 'Business added')
   })
 
+  // api-core refuses to create a zone of type 5: «Distance from store» goes as a circle centered on the store
+  it('creates a circle centered on the store with type 1, circle_center business and the radius in km, and refuses it without a radius', async () => {
+    ordering.value = makeOrdering([{ error: false, result: { id: 90, slug: 'pizzaplace' } }])
+    fetchMock.mockImplementation(async (url, options) => options?.method === 'POST'
+      ? json({ error: false, result: { id: 1 } })
+      : json({ error: false, result: PAYMETHODS }))
+    await mount({ handleOpenCategory: vi.fn() })
+    fill()
+    const center = { lat: 4, lng: 5 }
+    act(() => { props.changeZone({ name: 'Near', type: 1, circle_center: 'business', minimum: '1', price: '2', data: { center, radio: null } }) })
+    let refused
+    await act(async () => { refused = await props.submit() })
+    expect(refused.ok).toBe(false)
+    expect(refused.problems).toEqual({ zoneRadius: 'required' })
+    expect(ordering.value.save).not.toHaveBeenCalled()
+    act(() => { props.changeZone(zone => ({ ...zone, data: { center, radio: 3.5 } })) })
+    await act(async () => { await props.submit() })
+    const zoneWrite = writes().find(write => write.url === '/business/90/deliveryzones')
+    expect(zoneWrite.body).toMatchObject({ name: 'Near', type: 1, circle_center: 'business', minimum: '1', price: '2', enabled: true })
+    expect(JSON.parse(zoneWrite.body.data)).toEqual({ center, radio: 3.5 })
+  })
+
   it('says what failed after the store was created and retries only that, never creating a second store (G5-23, SA-01)', async () => {
     ordering.value = makeOrdering([{ error: false, result: { id: 90, slug: 'pizzaplace' } }])
     let failPayments = true

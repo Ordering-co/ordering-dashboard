@@ -19,8 +19,8 @@ export const modalThemeStyle = theme => {
     'focus-width': roles.focusWidth,
     'focus-offset': roles.focusOffset,
     'touch-target': roles.touchTarget,
-    'radius-panel': theme?.ordering?.radius?.panel ?? '10px',
-    'icon-size': theme?.ordering?.component?.density?.iconSize ?? '16px'
+    'radius-panel': theme?.ordering?.radius?.panel ?? 'var(--od-radius-panel)',
+    'icon-size': theme?.ordering?.component?.density?.iconSize ?? 'var(--od-icon-size)'
   })
 }
 
@@ -38,7 +38,7 @@ const modalInnerStyle = props => {
   const roles = resolveFieldTheme(props.theme)
 
   return variables({
-    padding: props.padding || '20px',
+    padding: props.padding || 'calc(var(--od-space-4) + var(--od-space-1))',
     overflow: props.overflow || 'auto',
     'inner-surface': props.isTransparent ? 'transparent' : roles.surface
   })
@@ -96,8 +96,8 @@ export const ModalTitle = styled.h2.attrs({
   ${props => modalThemeStyle(props.theme)}
   ${props => props.theme?.rtl && css`
     text-align: right;
-    padding-right: 10px;
-    padding-left: 0px;
+    padding-right: var(--od-x-space-2-5);
+    padding-left: 0;
   `}
 `
 
@@ -106,8 +106,8 @@ export const ModalOrderTypes = styled.div.attrs({
 })`
   ${props => modalThemeStyle(props.theme)}
   ${props => props.theme?.rtl && css`
-    padding-left: 15px;
-    padding-right: 0px;
+    padding-left: var(--od-space-4);
+    padding-right: 0;
   `}
 `
 
@@ -116,7 +116,7 @@ export const ModalIcon = styled.span.attrs({
 })`
   ${props => modalThemeStyle(props.theme)}
   ${props => props.theme?.rtl && css`
-    left: 5px;
+    left: var(--od-space-1);
     right: initial;
   `}
 `

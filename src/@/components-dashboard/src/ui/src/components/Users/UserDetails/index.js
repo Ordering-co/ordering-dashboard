@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { ConfirmDialog, Dialog, IconButton, Menu, Skeleton } from '../../Shared/Product'
+import { Ellipsis, Mail, Maximize2, Minimize2, Phone } from '../../Shared/Icon'
 import { useLocation } from 'react-router-dom'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { ArrowsAngleContract, ArrowsAngleExpand, Envelope, Phone, ThreeDots } from 'react-bootstrap-icons'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
 import { UserDetails as UserDetailsController, useLanguage, useSession } from '../../../../../index'
 import { UserDetailsMenu } from '../UserDetailsMenu'
 import { UserMetaFields } from '../UserMetaFields'
@@ -12,11 +10,10 @@ import { AddressList } from '../../Delivery'
 import { OrdersManager } from '../../Orders/OrdersManager'
 import { BusinessManagerBusinesses } from '../BusinessManagerBusinesses'
 import { SchoolUserStudents } from '../../Schools/SchoolUserStudents'
-import { useTheme } from 'styled-components'
-import { Confirm, PushTokens, Modal } from '../../Shared'
+import { PushTokens } from '../../Shared'
 import { Personalization } from '../../Shared/Personalization'
 import { addQueryToUrl } from '../../../utils'
-import { IconButton, Switch } from '../../../styles'
+import { Switch } from '../../../styles'
 
 import {
   DetailsHeader,
@@ -40,23 +37,43 @@ export const UserDetailsUI = (props) => {
   } = props
 
   const query = new URLSearchParams(useLocation().search)
-  const theme = useTheme()
   const [adminUserState] = useSession()
   const [, t] = useLanguage()
   const [currentMenuSelected, setCurrentMenuSelected] = useState('profile')
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const deleteInFlight = useRef(false)
+  const actionsTriggerRef = useRef(null)
+  const pendingDelete = useRef(null)
   const [isExpand, setIsExpand] = useState(false)
   const [isCustomField, setIsCustomField] = useState(false)
 
-  const onDeleteCustomer = () => {
-    setConfirm({
-      open: true,
-      content: t('QUESTION_DELETE_USER', 'Are you sure that you want to delete this user?'),
-      handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
-        handleDeleteUser()
-      }
-    })
+  const openDeleteDialog = () => {
+    if (deleteInFlight.current) return
+    pendingDelete.current = handleDeleteUser
+    // The menu item disappears when selected, so the dialog should restore the menu trigger.
+    actionsTriggerRef.current?.focus()
+    setDeleteOpen(true)
+  }
+
+  const closeDeleteDialog = () => {
+    if (deleteInFlight.current) return
+    pendingDelete.current = null
+    setDeleteOpen(false)
+  }
+
+  const confirmDelete = async () => {
+    const deleteUser = pendingDelete.current
+    if (!deleteUser || deleteInFlight.current) return
+    deleteInFlight.current = true
+    setDeleteBusy(true)
+    try {
+      await deleteUser()
+    } finally {
+      deleteInFlight.current = false
+      setDeleteBusy(false)
+      closeDeleteDialog()
+    }
   }
 
   const expandSidebar = () => {
@@ -92,14 +109,14 @@ export const UserDetailsUI = (props) => {
         <UserName>
           {userState?.loading
             ? (
-              <Skeleton width={150} />
+              <Skeleton size='calc(6 * var(--od-space-6))' />
               )
             : (
               <span className='customer-name'>{userState.user?.name} {userState.user?.lastname}</span>
               )}
           {userState?.loading
             ? (
-              <Skeleton width={50} style={{ margin: '0px 5px' }} />
+              <Skeleton size='calc(2 * var(--od-space-6))' />
               )
             : (
               <>
@@ -124,34 +141,28 @@ export const UserDetailsUI = (props) => {
 
               {!!userState.user?.email_verified && (
                 <VerifiedItem>
-                  <Envelope />
+                  <Mail />
                   {t('VERIFIED', 'Verified')}
                 </VerifiedItem>
               )}
             </VerifiedItemsWrapper>
             <RightHeader isLoginUser={adminUserState.user?.id === userState.user?.id}>
               <IconButton
-                color='black'
+                icon={isExpand ? Minimize2 : Maximize2}
+                label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
                 onClick={expandSidebar}
                 className='expand'
-              >
-                {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-              </IconButton>
+              />
               <ActionSelectorWrapper isDelete={adminUserState.user?.id !== userState.user?.id}>
-                <DropdownButton
-                  menuAlign={theme?.rtl ? 'left' : 'right'}
-                  title={<ThreeDots />}
-                  id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                  >
-                  <Dropdown.Item onClick={() => setIsCustomField(true)}>
-                    {t('CUSTOM_FIELDS', 'Custom fields')}
-                  </Dropdown.Item>
-                  {adminUserState.user?.id !== userState.user?.id && (
-                    <Dropdown.Item onClick={() => onDeleteCustomer()}>
-                      {t('DELETE', 'Delete')}
-                    </Dropdown.Item>
-                  )}
-                </DropdownButton>
+                <Menu
+                  icon={Ellipsis}
+                  label={t('MORE_ACTIONS', 'More actions')}
+                  triggerProps={{ ref: actionsTriggerRef }}
+                  items={[
+                    { key: 'custom_fields', label: t('CUSTOM_FIELDS', 'Custom fields'), onSelect: () => setIsCustomField(true) },
+                    ...(adminUserState.user?.id !== userState.user?.id ? [{ key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: openDeleteDialog }] : [])
+                  ]}
+                />
               </ActionSelectorWrapper>
             </RightHeader>
           </>
@@ -219,30 +230,36 @@ export const UserDetailsUI = (props) => {
         </>
       )}
       {isCustomField && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          scrimDismissible={false}
+          closeLabel={t('CLOSE', 'Close')}
           title={t('CUSTOM_FIELDS', 'Custom fields')}
           open={isCustomField}
-          onClose={() => setIsCustomField(false)}
+          onOpenChange={next => { if (!next) setIsCustomField(false) }}
         >
           <UserMetaFields
             userId={userState.user?.id}
           />
-        </Modal>
+        </Dialog>
       )}
-      <Confirm
-        width='700px'
+      <ConfirmDialog
+        open={deleteOpen}
+        tone='danger'
+        busy={deleteBusy}
+        size='lg'
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        closeLabel={t('CLOSE', 'Close')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        scrimDismissible={false}
+        returnFocus={actionsTriggerRef}
+        preferReturnFocus
+        onCancel={closeDeleteDialog}
+        onConfirm={confirmDelete}
+      >
+        {t('QUESTION_DELETE_USER', 'Are you sure that you want to delete this user?')}
+      </ConfirmDialog>
     </>
   )
 }

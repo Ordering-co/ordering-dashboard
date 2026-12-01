@@ -35,10 +35,12 @@ describe('HubImageField', () => {
     expect(screen.queryByText('Put your image here')).toBeNull()
   })
 
-  it('a picked image goes through the crop and is handed to onPick, not saved', async () => {
+  it.each(['image/png', 'image/webp'])('a picked %s image goes through the crop and waits for Save', async (type) => {
     const onPick = vi.fn()
     const { container } = render(<HubImageField config={config('')} onPick={onPick} onRestore={vi.fn()} />)
-    fireEvent.change(container.querySelector('input[type=file]'), { target: { files: [fileOf('image/png')] } })
+    const input = container.querySelector('input[type=file]')
+    expect(input.accept.split(',').map(value => value.trim())).toContain(type)
+    fireEvent.change(input, { target: { files: [fileOf(type)] } })
     await userEvent.click(await screen.findByRole('button', { name: 'crop' }))
     expect(onPick).toHaveBeenCalledWith('data:image/png;base64,CROP')
   })

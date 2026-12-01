@@ -1,4 +1,6 @@
 import React from 'react'
+// the tokenised styles read the --od-x-* candidates, which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
 
 import {
   MetaTitle as PemfMetaTitle,
@@ -21,8 +23,6 @@ import {
 import {
   Header as PexHeader,
   OptionNameWrapper as PexOptionNameWrapper,
-  ExtraOptionEditContainer as PexExtraOptionEditContainer,
-  FormControl as PexFormControl,
   Details as PexDetails,
   MoreContainer as PexMoreContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/ProductExtras/styles'
@@ -31,21 +31,18 @@ import {
   ActionSelectorWrapper as PeodActionSelectorWrapper,
   InputWrapper as PeodInputWrapper,
   ModifierOptionsContainer as PeodModifierOptionsContainer,
-  ActionsContainer as PeodActionsContainer,
-  UploadImageIcon as PeodUploadImageIcon
+  ActionsContainer as PeodActionsContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/ProductExtraOptionDetails/styles'
 import {
   InputWrapper as PeofInputWrapper,
   EnableWrapper as PeofEnableWrapper,
   CheckboxWrapper as PeofCheckboxWrapper,
   SelectboxGroup as PeofSelectboxGroup,
-  ActionsContainer as PeofActionsContainer,
-  UploadImageIcon as PeofUploadImageIcon
+  ActionsContainer as PeofActionsContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/ProductExtraOptionForm/styles'
 import {
   Header as PeoHeader,
   OptionNameContainer as PeoOptionNameContainer,
-  ActionSelectorWrapper as PeoActionSelectorWrapper,
   AddOptionForm as PeoAddOptionForm,
   MinimumPurchase as PeoMinimumPurchase,
   MaxPurchase as PeoMaxPurchase,
@@ -55,9 +52,7 @@ import {
 import {
   InputWrapper as PesInputWrapper,
   EnableWrapper as PesEnableWrapper,
-  ActionSelectorWrapper as PesActionSelectorWrapper,
-  ActionsContainer as PesActionsContainer,
-  UploadImageIcon as PesUploadImageIcon
+  ActionsContainer as PesActionsContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/ProductExtraSuboption/styles'
 
 // Presentation-only fixture: the real Stores product-extras/suboptions styled
@@ -68,8 +63,13 @@ import {
 // `InputWrapper` (ProductExtraOptionDetails / ProductExtraOptionForm /
 // ProductExtraSuboption), `EnableWrapper` (ProductExtraOptionForm /
 // ProductExtraSuboption), `ActionsContainer` (ProductExtraOptionDetails /
-// ProductExtraOptionForm / ProductExtraSuboption), `ActionSelectorWrapper`
-// (ProductExtraOptionDetails / ProductExtraOptions / ProductExtraSuboption),
+// ProductExtraOptionForm / ProductExtraSuboption),
+// ProductExtras lost `ExtraOptionEditContainer` and `FormControl`, and ProductExtraOptions and
+// ProductExtraSuboption lost `ActionSelectorWrapper` (the folders moved to tokens and Product); the rows
+// pex-extraoptioneditcontainer-/pex-formcontrol-, peo-actionselectorwrapper- and pes-actionselectorwrapper-
+// are no longer mounted (ROLE_SIZES 37 -> 33, glyph preservations 14 -> 12). Notes below that mention them
+// describe the shapes as they were.
+// `ActionSelectorWrapper` stays in ProductExtraOptionDetails only,
 // `UploadImageIcon` (ProductExtraOptionDetails / ProductExtraOptionForm /
 // ProductExtraSuboption) and `Details` (ProductExtras only, aliased anyway per
 // the assignment's naming-collision list) are all aliased at the import site
@@ -234,7 +234,6 @@ export const StoresC2StylesFixture = () => {
             </div>
             <div className='meta_value'>
               <PemfRoundBorder>Sample extra value</PemfRoundBorder>
-              <svg data-testid='pemf-metacontainer-meta-value-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><path d='M3 4h10M6 4V2h4v2M4 4l1 10h6l1-10' fill='none' stroke='currentColor' /></svg>
             </div>
           </PemfMetaContainer>
           <PemfMetaAddContainer>
@@ -254,7 +253,6 @@ export const StoresC2StylesFixture = () => {
             </div>
             <div className='meta_value'>
               <PeomfRoundBorder>42</PeomfRoundBorder>
-              <svg data-testid='peomf-metacontainer-meta-value-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><path d='M3 4h10M6 4V2h4v2M4 4l1 10h6l1-10' fill='none' stroke='currentColor' /></svg>
             </div>
           </PeomfMetaContainer>
           <PeomfMetaAddContainer>
@@ -274,7 +272,6 @@ export const StoresC2StylesFixture = () => {
             </div>
             <div className='meta_value'>
               <PesmfRoundBorder>true</PesmfRoundBorder>
-              <svg data-testid='pesmf-metacontainer-meta-value-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><path d='M3 4h10M6 4V2h4v2M4 4l1 10h6l1-10' fill='none' stroke='currentColor' /></svg>
             </div>
           </PesmfMetaContainer>
           <PesmfMetaAddContainer>
@@ -295,41 +292,21 @@ export const StoresC2StylesFixture = () => {
             <PexOptionNameWrapper>
               <span className='name' data-testid='pex-optionnamewrapper-span-name'>Toppings</span>
               <button type='button' aria-label='Edit option'>
-                <svg data-testid='pex-optionnamewrapper-button-svg' viewBox='0 0 16 16' width='14' height='14' aria-hidden='true' focusable='false'><path d='M2 14l1-4 9-9 3 3-9 9-4 1z' fill='none' stroke='currentColor' /></svg>
+                <svg viewBox='0 0 16 16' width='14' height='14' aria-hidden='true' focusable='false'><path d='M2 14l1-4 9-9 3 3-9 9-4 1z' fill='none' stroke='currentColor' /></svg>
               </button>
             </PexOptionNameWrapper>
             {/* Details' only real child is a ChevronRight — the root's own 14px font-size never paints any text, see file header. */}
             <PexDetails data-testid='pex-details-root'>
-              <svg data-testid='pex-details-svg' viewBox='0 0 16 16' width='13' height='13' aria-hidden='true' focusable='false'><path d='M6 4l4 4-4 4' fill='none' stroke='currentColor' /></svg>
+              <svg viewBox='0 0 16 16' width='13' height='13' aria-hidden='true' focusable='false'><path d='M6 4l4 4-4 4' fill='none' stroke='currentColor' /></svg>
             </PexDetails>
-            {/* SYNTHETIC PROBE — see file header: MoreContainer's own svg{} rule (20px) is shadowed by OptionNameWrapper's button > svg (14px) and Details' svg (13px); a sibling of both is needed for the 20px declaration to ever resolve. */}
-            <svg data-testid='pex-morecontainer-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><circle cx='8' cy='8' r='6' fill='none' stroke='currentColor' /></svg>
           </PexMoreContainer>
 
-          <PexExtraOptionEditContainer>
-            <h2 data-testid='pex-extraoptioneditcontainer-h2'>Product option</h2>
-            <PexFormControl>
-              <label data-testid='pex-formcontrol-label'>Name</label>
-              <input type='text' aria-label='Name' defaultValue='Toppings' readOnly />
-            </PexFormControl>
-          </PexExtraOptionEditContainer>
         </div>
 
         <div data-testid='product-extra-option-details-group' aria-label='Product extra option details'>
           <PeodHeader>
-            <h1 data-testid='peod-header-h1'>Product option</h1>
             <PeodActionSelectorWrapper>
               <button type='button' className='snooze'>Snooze</button>
-              <div className='dropdown'>
-                <button type='button' aria-label='More actions'>
-                  <svg data-testid='peod-actionselectorwrapper-button-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><circle cx='2' cy='8' r='1.4' /><circle cx='8' cy='8' r='1.4' /><circle cx='14' cy='8' r='1.4' /></svg>
-                </button>
-                <div className='dropdown-menu'>
-                  <div>
-                    <button type='button' className='dropdown-item' data-testid='peod-actionselectorwrapper-div-div-dropdown-item'>Delete option</button>
-                  </div>
-                </div>
-              </div>
             </PeodActionSelectorWrapper>
           </PeodHeader>
 
@@ -345,30 +322,16 @@ export const StoresC2StylesFixture = () => {
             <button type='button' aria-label='Add suboption'>
               <svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M8 3v10M3 8h10' fill='none' stroke='currentColor' /></svg>
             </button>
-            {/* SYNTHETIC PROBE — see file header: the real svg (PlusCircle) hangs inside the IconButton's native <button>, never a direct child of ActionsContainer, so `> svg` never resolves live. */}
-            <svg data-testid='peod-actionscontainer-svg' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M8 3v10M3 8h10' fill='none' stroke='currentColor' /></svg>
           </PeodActionsContainer>
-
-          {/* TERNARY — see file header. Real call site passes `small` (16px branch is the one with a live call site here). */}
-          <PeodUploadImageIcon>
-            <svg data-testid='peod-uploadimageicon-dyn' viewBox='0 0 16 16' width='32' height='32' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
-            <span>Put your image here</span>
-          </PeodUploadImageIcon>
-          <PeodUploadImageIcon small>
-            <svg data-testid='peod-uploadimageicon-dyn-small' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
-            <span>Put your image here</span>
-          </PeodUploadImageIcon>
         </div>
 
         <div data-testid='product-extra-option-form-group' aria-label='Product extra option form'>
           <PeofInputWrapper primary noMargin>
-            <label data-testid='peof-inputwrapper-label'>Option name</label>
             <input type='text' aria-label='Option name' defaultValue='Toppings' readOnly />
           </PeofInputWrapper>
 
           <PeofCheckboxWrapper>
             <input type='checkbox' id='peof-with-half-option' aria-label='Allow half option and price' readOnly />
-            <label htmlFor='peof-with-half-option' data-testid='peof-checkboxwrapper-label'>Allow half option & price</label>
           </PeofCheckboxWrapper>
 
           <PeofSelectboxGroup>
@@ -381,38 +344,12 @@ export const StoresC2StylesFixture = () => {
               <span data-testid='peof-enablewrapper-span'>Enable</span>
               <input type='checkbox' aria-label='Enable' defaultChecked readOnly />
             </PeofEnableWrapper>
-            {/* SYNTHETIC PROBE — see file header: ActionsContainer here only ever wraps EnableWrapper, no svg at all in the live render — `> svg` never resolves. */}
-            <svg data-testid='peof-actionscontainer-svg' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M8 3v10M3 8h10' fill='none' stroke='currentColor' /></svg>
           </PeofActionsContainer>
-
-          {/* TERNARY — see file header. Real call site omits `small` entirely — the small/16px branch is DEAD in this file. */}
-          <PeofUploadImageIcon>
-            <svg data-testid='peof-uploadimageicon-dyn' viewBox='0 0 16 16' width='32' height='32' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
-            <span>Put your image here</span>
-          </PeofUploadImageIcon>
-          <PeofUploadImageIcon small>
-            <svg data-testid='peof-uploadimageicon-dyn-small' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
-            <span>Put your image here (never called this way — see file header)</span>
-          </PeofUploadImageIcon>
         </div>
 
         <div data-testid='product-extra-options-group' aria-label='Product extra options'>
           <PeoHeader>
             <input data-testid='peo-header-input' type='text' aria-label='Extra name' defaultValue='Toppings' readOnly />
-            <div>
-              <PeoActionSelectorWrapper>
-                <div className='dropdown'>
-                  <button type='button' aria-label='More actions'>
-                    <svg data-testid='peo-actionselectorwrapper-button-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><circle cx='2' cy='8' r='1.4' /><circle cx='8' cy='8' r='1.4' /><circle cx='14' cy='8' r='1.4' /></svg>
-                  </button>
-                  <div className='dropdown-menu'>
-                    <div>
-                      <button type='button' className='dropdown-item' data-testid='peo-actionselectorwrapper-div-div-dropdown-item'>Custom Fields</button>
-                    </div>
-                  </div>
-                </div>
-              </PeoActionSelectorWrapper>
-            </div>
           </PeoHeader>
 
           <div>
@@ -424,14 +361,14 @@ export const StoresC2StylesFixture = () => {
           <div>
             <PeoOptionNameContainer data-testid='peo-optionnamecontainer-root-14'>
               <PeoOptionImage>
-                <svg data-testid='peo-optionimage-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
+                <svg viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
               </PeoOptionImage>
               <span>Extra cheese</span>
             </PeoOptionNameContainer>
             <PeoMinimumPurchase data-testid='peo-minimumpurchase-root-14'>0</PeoMinimumPurchase>
             <PeoMaxPurchase data-testid='peo-maxpurchase-root-14'>1</PeoMaxPurchase>
             <PeoArrowWrpper>
-              <svg data-testid='peo-arrowwrpper-svg' viewBox='0 0 16 16' width='13' height='13' aria-hidden='true' focusable='false'><path d='M6 4l4 4-4 4' fill='none' stroke='currentColor' /></svg>
+              <svg viewBox='0 0 16 16' width='13' height='13' aria-hidden='true' focusable='false'><path d='M6 4l4 4-4 4' fill='none' stroke='currentColor' /></svg>
             </PeoArrowWrpper>
           </div>
 
@@ -445,9 +382,7 @@ export const StoresC2StylesFixture = () => {
         </div>
 
         <div data-testid='product-extra-suboption-group' aria-label='Product extra suboption'>
-          {/* SYNTHETIC PROBE — see file header: no InputWrapper instance in this file ever renders a <label>; every one wraps a Controller/Input pair or a bare .default div. */}
           <PesInputWrapper>
-            <label data-testid='pes-inputwrapper-label'>Name</label>
             <input type='text' aria-label='Name' defaultValue='Extra cheese' readOnly />
           </PesInputWrapper>
 
@@ -456,31 +391,7 @@ export const StoresC2StylesFixture = () => {
               <span data-testid='pes-enablewrapper-span'>Enable</span>
               <input type='checkbox' aria-label='Enable' defaultChecked readOnly />
             </PesEnableWrapper>
-            <PesActionSelectorWrapper>
-              <div className='dropdown'>
-                <button type='button' aria-label='More actions'>
-                  <svg data-testid='pes-actionselectorwrapper-button-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><circle cx='2' cy='8' r='1.4' /><circle cx='8' cy='8' r='1.4' /><circle cx='14' cy='8' r='1.4' /></svg>
-                </button>
-                <div className='dropdown-menu'>
-                  <div>
-                    <button type='button' className='dropdown-item' data-testid='pes-actionselectorwrapper-div-div-dropdown-item'>Snooze</button>
-                  </div>
-                </div>
-              </div>
-            </PesActionSelectorWrapper>
-            {/* SYNTHETIC PROBE — see file header: ActionsContainer here wraps EnableWrapper/ActionSelectorWrapper only, no svg at all — `> svg` never resolves. */}
-            <svg data-testid='pes-actionscontainer-svg' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M8 3v10M3 8h10' fill='none' stroke='currentColor' /></svg>
           </PesActionsContainer>
-
-          {/* TERNARY — see file header. Real call site passes `small` (16px branch is the one with a live call site here). */}
-          <PesUploadImageIcon>
-            <svg data-testid='pes-uploadimageicon-dyn' viewBox='0 0 16 16' width='32' height='32' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
-            <span>Put your image here</span>
-          </PesUploadImageIcon>
-          <PesUploadImageIcon small>
-            <svg data-testid='pes-uploadimageicon-dyn-small' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
-            <span>Put your image here</span>
-          </PesUploadImageIcon>
         </div>
 
       </section>

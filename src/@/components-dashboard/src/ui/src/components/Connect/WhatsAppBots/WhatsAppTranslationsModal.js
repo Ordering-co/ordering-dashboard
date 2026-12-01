@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { ExclamationTriangle, XLg } from 'react-bootstrap-icons'
 import { buildMessageUnits, previewReplyButtons, previewTextParts } from '../../../../../components/WhatsAppBotsList/botTranslationPreview'
 import {
   getTranslationCatalogGroups,
   translationPlaceholderToken
 } from '../../../../../components/WhatsAppBotsList/botTranslations'
 import { useLanguage } from '../../../../../index'
-import { Button } from '../../../styles'
-import { Bone, SrOnly } from '../../Shared/AppBootLoader/styles'
-import { Modal } from '../../Shared'
-import { Globe } from '../../Shared/Icon'
+import { Button, Dialog, Skeleton } from '../../Shared/Product'
+import { Globe, TriangleAlert } from '../../Shared/Icon'
 import { BranchSelect, SavedNote } from './styles'
 import {
   BrandBadge,
@@ -18,7 +15,6 @@ import {
   ChatBubble,
   ChatSkeleton,
   CharacterCounter,
-  CloseButton,
   EditorField,
   EditorFieldHeader,
   EditorInput,
@@ -34,13 +30,10 @@ import {
   FieldsSkeleton,
   FormFooter,
   FormPane,
-  HeaderDivider,
   LanguageControl,
   ModalContent,
   ModalHeader,
-  ModalHeaderActions,
   ModalShell,
-  ModalTitleRow,
   PhaseTab,
   PhaseTabDot,
   PhaseTabs,
@@ -64,6 +57,7 @@ import {
   SkeletonPair,
   StatusBadge
 } from './WhatsAppBotTranslations.styles'
+import './whatsapp-translations.css'
 
 const GROUP_LABELS = {
   greeting: ['WHATSAPP_BOT_TRANSLATIONS_GROUP_GREETING', 'Greeting'],
@@ -362,56 +356,39 @@ export const WhatsAppTranslationsModal = (props) => {
     : humanizeGroup(activeGroup || '')
 
   return (
-    <Modal
+    <Dialog
       open={open}
-      onClose={onClose}
-      width='calc(100vw - 32px)'
-      maxWidth='1024px'
-      height='min(660px, 85dvh)'
-      padding='0'
-      overflow='hidden'
-      hideCloseDefault
-      aria-labelledby='whatsapp-translations-modal-title'
+      onOpenChange={(next) => { if (!next) onClose?.() }}
+      size='lg'
+      className='odc-wat-dialog'
+      scrimDismissible={false}
+      title={t('WHATSAPP_BOT_TRANSLATIONS_MODAL_TITLE', 'WhatsApp Bot Translations')}
+      closeLabel={t('CLOSE', 'Close')}
     >
       <ModalShell>
         <ModalHeader>
-          <ModalTitleRow>
-            <h2 id='whatsapp-translations-modal-title'>
-              {t('WHATSAPP_BOT_TRANSLATIONS_MODAL_TITLE', 'WhatsApp Bot Translations')}
-            </h2>
-            <BrandBadge>{resolvedBrandName}</BrandBadge>
-          </ModalTitleRow>
-          <ModalHeaderActions>
-            <LanguageControl>
-              <Globe aria-hidden='true' />
-              <BranchSelect
-                aria-label={t('WHATSAPP_BOT_LANGUAGE', 'Language')}
-                value={locale}
-                disabled={saving}
-                onChange={(event) => setTranslationLocale?.(event.target.value)}
-              >
-                {Object.entries(LOCALE_LABELS).map(([code, [key, fallback]]) => (
-                  <option key={code} value={code}>{t(key, fallback)}</option>
-                ))}
-              </BranchSelect>
-            </LanguageControl>
-            <HeaderDivider aria-hidden='true' />
-            <CloseButton
-              type='button'
-              aria-label={t('CLOSE', 'Close')}
-              onClick={onClose}
+          <BrandBadge>{resolvedBrandName}</BrandBadge>
+          <LanguageControl>
+            <Globe aria-hidden='true' />
+            <BranchSelect
+              aria-label={t('WHATSAPP_BOT_LANGUAGE', 'Language')}
+              value={locale}
+              disabled={saving}
+              onChange={(event) => setTranslationLocale?.(event.target.value)}
             >
-              <XLg aria-hidden='true' />
-            </CloseButton>
-          </ModalHeaderActions>
+              {Object.entries(LOCALE_LABELS).map(([code, [key, fallback]]) => (
+                <option key={code} value={code}>{t(key, fallback)}</option>
+              ))}
+            </BranchSelect>
+          </LanguageControl>
         </ModalHeader>
 
         <ModalContent>
           <FormPane>
             {loading && availableGroups.length === 0 && (
               <PhaseTabs aria-hidden='true'>
-                {['72px', '64px', '52px', '68px', '108px'].map(width => (
-                  <Bone key={width} data-skeleton='translation' $width={width} $height='14px' $radius='7px' />
+                {['12%', '11%', '9%', '11%', '18%'].map((width, index) => (
+                  <Skeleton key={index} size={width} className='odc-wat-skel-field' />
                 ))}
               </PhaseTabs>
             )}
@@ -451,20 +428,20 @@ export const WhatsAppTranslationsModal = (props) => {
             <FieldsScroll>
               {loading && (
                 <>
-                  <SrOnly role='status'>{t('WHATSAPP_BOT_TRANSLATIONS_LOADING', 'Loading translations...')}</SrOnly>
+                  <span className='odc-sr-only' role='status'>{t('WHATSAPP_BOT_TRANSLATIONS_LOADING', 'Loading translations...')}</span>
                   <FieldsSkeleton aria-hidden='true'>
                     <SkeletonField>
-                      <Bone data-skeleton='translation' $width='168px' $height='14px' />
-                      <Bone data-skeleton='translation' $width='100%' $height='94px' $radius='8px' />
+                      <Skeleton size='35%' />
+                      <Skeleton block='var(--od-x-whatsapp-editor-textarea)' className='odc-wat-skel-field' />
                     </SkeletonField>
                     <SkeletonPair>
                       <SkeletonField>
-                        <Bone data-skeleton='translation' $width='120px' $height='14px' />
-                        <Bone data-skeleton='translation' $width='100%' $height='40px' $radius='8px' />
+                        <Skeleton size='50%' />
+                        <Skeleton block='var(--od-x-control-height-lg)' className='odc-wat-skel-field' />
                       </SkeletonField>
                       <SkeletonField>
-                        <Bone data-skeleton='translation' $width='136px' $height='14px' />
-                        <Bone data-skeleton='translation' $width='100%' $height='40px' $radius='8px' />
+                        <Skeleton size='60%' />
+                        <Skeleton block='var(--od-x-control-height-lg)' className='odc-wat-skel-field' />
                       </SkeletonField>
                     </SkeletonPair>
                   </FieldsSkeleton>
@@ -503,13 +480,11 @@ export const WhatsAppTranslationsModal = (props) => {
                 </ErrorNotice>
               )}
               {loading
-                ? <Bone aria-hidden='true' data-skeleton='translation' $width='66%' $height='36px' $radius='8px' />
+                ? <Skeleton size='66%' block='var(--od-x-control-height)' className='odc-wat-skel-field' />
                 : (
               <SaveSlot>
                 <Button
-                  type='button'
-                  color='primary'
-                  borderRadius='8px'
+                  variant='primary'
                   disabled={!canSave}
                   onClick={saveBotTranslations}
                 >
@@ -549,10 +524,10 @@ export const WhatsAppTranslationsModal = (props) => {
               <ChatBody>
                 {loading && (
                   <ChatSkeleton aria-hidden='true'>
-                    <Bone data-skeleton='translation' $width='86%' $height='54px' $radius='4px 10px 10px 10px' />
-                    <Bone data-skeleton='translation' $width='68%' $height='36px' $radius='4px 10px 10px 10px' />
-                    <Bone data-skeleton='translation' $width='100%' $height='32px' $radius='7px' />
-                    <Bone data-skeleton='translation' $width='100%' $height='32px' $radius='7px' />
+                    <Skeleton size='86%' block='var(--od-space-7)' className='odc-wat-skel-bubble' />
+                    <Skeleton size='68%' block='var(--od-x-control-height-lg)' className='odc-wat-skel-bubble' />
+                    <Skeleton block='var(--od-x-control-height)' className='odc-wat-skel-action' />
+                    <Skeleton block='var(--od-x-control-height)' className='odc-wat-skel-action' />
                   </ChatSkeleton>
                 )}
                 {!loading && !activeUnit && (
@@ -583,7 +558,7 @@ export const WhatsAppTranslationsModal = (props) => {
                             <time>12:35 PM</time>
                             {invalid && (
                               <PreviewAlert aria-hidden='true'>
-                                <ExclamationTriangle size={9} />
+                                <TriangleAlert />
                               </PreviewAlert>
                             )}
                           </ChatBubble>
@@ -606,7 +581,7 @@ export const WhatsAppTranslationsModal = (props) => {
                                 {reply.label}
                                 {replyInvalid && (
                                   <PreviewAlert aria-hidden='true'>
-                                    <ExclamationTriangle size={9} />
+                                    <TriangleAlert />
                                   </PreviewAlert>
                                 )}
                               </ChatAction>
@@ -668,6 +643,6 @@ export const WhatsAppTranslationsModal = (props) => {
           </PreviewPane>
         </ModalContent>
       </ModalShell>
-    </Modal>
+    </Dialog>
   )
 }

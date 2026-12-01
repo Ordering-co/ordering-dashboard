@@ -6,14 +6,7 @@ import {
 import { DriverGroupDeliveryZoneInformation } from '../DriversGroupDeliveryZoneInformation'
 import { Button as ProductButton, ConfirmDialog, Menu } from '../../Shared/Product'
 import { ArrowLeft, Ellipsis, Trash2 } from '../../Shared/Icon'
-
-import {
-  Container,
-  Header,
-  TabContainer,
-  Tab,
-  TabPanel
-} from './styles'
+import './drivers-group-zone-details.css'
 
 // redesign DG-B2b (decisión 6): the "back" arrow mirrors in right-to-left like the other Product back buttons
 const BackIcon = ({ className }) => <ArrowLeft className={[className, 'odc-icon-flip'].filter(Boolean).join(' ')} />
@@ -66,13 +59,13 @@ const DriverGroupDeliveryZoneDetailsUI = (props) => {
 
   return (
     <>
-      <Container>
+      <div className='dzd-container'>
         {onBack && (
           <ProductButton variant='ghost' icon={BackIcon} onClick={onBack}>
             {backLabel ?? t('DRIVERS_GROUPS_ALL_ZONES', 'All zones')}
           </ProductButton>
         )}
-        <Header>
+        <div className='dzd-header'>
           <h1>
             {zoneState?.zone ? zoneState?.zone?.name : t('ZONE_DELIVERY_SETTINGS', 'Zone delivery settings')}
           </h1>
@@ -86,10 +79,11 @@ const DriverGroupDeliveryZoneDetailsUI = (props) => {
               items={[{ key: 'delete', label: t('DELETE', 'Delete'), icon: Trash2, tone: 'danger', onSelect: () => setIsDeleteOpen(true) }]}
             />
           )}
-        </Header>
-        <TabContainer role='tablist' aria-label={t('DELIVERY_ZONE', 'Delivery zone')}>
+        </div>
+        <div className='dzd-tabs' role='tablist' aria-label={t('DELIVERY_ZONE', 'Delivery zone')}>
           {tabs?.map((tab, index) => (
-            <Tab
+            <button
+              className='dzd-tab'
               key={tab?.key}
               type='button'
               id={`delivery-zone-${tab?.key}-tab`}
@@ -97,17 +91,17 @@ const DriverGroupDeliveryZoneDetailsUI = (props) => {
               aria-selected={selectedMenuOption === tab?.key}
               aria-controls='delivery-zone-panel'
               tabIndex={index === focusableTabIndex ? 0 : -1}
-              active={selectedMenuOption === tab?.key}
               onClick={() => setSelectedMenuOption(tab?.key)}
               onKeyDown={event => handleTabKeyDown(event, index)}
               ref={element => { tabRefs.current[index] = element }}
             >
               {tab?.content}
-            </Tab>
+            </button>
           ))}
-        </TabContainer>
+        </div>
 
-        <TabPanel
+        <div
+          className='dzd-panel'
           id='delivery-zone-panel'
           role='tabpanel'
           aria-labelledby={`delivery-zone-${selectedMenuOption}-tab`}
@@ -127,8 +121,8 @@ const DriverGroupDeliveryZoneDetailsUI = (props) => {
               onDirtyChange={onDirtyChange}
             />
           )}
-        </TabPanel>
-      </Container>
+        </div>
+      </div>
       <ConfirmDialog
         open={isDeleteOpen}
         title={t('DRIVERS_GROUPS_DELETE_ZONE_TITLE', 'Delete _name_?').replace('_name_', zoneState?.zone?.name || '')}

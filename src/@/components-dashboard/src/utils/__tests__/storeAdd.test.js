@@ -43,8 +43,16 @@ describe('storeAdd · problems', () => {
       zoneName: 'required', zoneMinimum: 'required', zonePrice: 'invalid', zoneGeometry: 'required'
     })
     expect(zoneProblems({ name: 'A', type: 1, minimum: 1, price: 1, data: { center: { lat: 1, lng: 2 }, radio: 3 } })).toEqual({})
-    expect(zoneProblems({ name: 'A', type: 5, minimum: 1, price: 1, data: { distance: '120' } })).toEqual({ zoneDistance: 'invalid' })
-    expect(zoneProblems({ name: 'A', type: 5, minimum: 1, price: 1, data: { distance: 12, unit: 'km' } })).toEqual({})
+  })
+  it('a circle centered on the store needs a radius in km; type 5 is not a zone the add makes any more', () => {
+    const store = (radio) => ({ name: 'A', type: 1, circle_center: 'business', minimum: 1, price: 1, data: { center: { lat: 1, lng: 2 }, radio } })
+    expect(zoneProblems(store(12))).toEqual({})
+    expect(zoneProblems(store(0.5))).toEqual({})
+    expect(zoneProblems(store(null))).toEqual({ zoneRadius: 'required' })
+    expect(zoneProblems(store(''))).toEqual({ zoneRadius: 'required' })
+    expect(zoneProblems(store(0))).toEqual({ zoneRadius: 'invalid' })
+    expect(zoneProblems(store(-3))).toEqual({ zoneRadius: 'invalid' })
+    expect(zoneProblems({ name: 'A', type: 5, minimum: 1, price: 1, data: { distance: 12, unit: 'km' } })).toEqual({ zoneType: 'required' })
   })
 })
 
@@ -75,6 +83,12 @@ describe('storeAdd · request bodies (same as main)', () => {
     expect(body).toMatchObject({ name: 'Downtown', type: 1, minimum: '5', price: '2', enabled: true })
     expect(JSON.parse(body.data)).toEqual({ center: { lat: 1, lng: 2 }, radio: 3 })
     expect(JSON.parse(body.schedule)).toHaveLength(7)
+  })
+  it('a circle centered on the store goes as type 1, circle_center business and { center, radio } in km (never type 5)', () => {
+    const body = zoneBody({ name: 'Near', type: 1, circle_center: 'business', minimum: '5', price: '2', data: { center: { lat: 1, lng: 2 }, radio: 3.5 } })
+    expect(body).toMatchObject({ name: 'Near', type: 1, circle_center: 'business', enabled: true })
+    expect(JSON.parse(body.data)).toEqual({ center: { lat: 1, lng: 2 }, radio: 3.5 })
+    expect(JSON.parse(JSON.stringify(zoneBody({ name: 'Round', type: 1, circle_center: undefined, minimum: '5', price: '2', data: { center: { lat: 1, lng: 2 }, radio: 3 } })))).not.toHaveProperty('circle_center')
   })
   it('the follow-up writes keep main\'s order and have stable keys', () => {
     expect(followUpJobs({ paymethodIds: [1, 2], gallery: [{ temp_id: 'p', file: 'x' }], zone: { name: 'Z' } }).map(job => job.key))

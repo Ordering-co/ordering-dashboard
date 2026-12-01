@@ -15,10 +15,12 @@ import './zone-details.css'
 
 // redesign stores 5.8 (2.3): the detail of a delivery zone lives inside P/SectionSplit, which draws the title (the name of
 // the zone, or «Zone delivery settings» for a new one), the X or «‹ Back», handles Esc and owns the focus. This draws what is inside:
-// the tabs, the actions of a saved zone (Snooze and the ⋯ menu with Delete), the body of the tab and the Delete confirmation. The width
+// the tabs (General, Coverage, Price and, for a saved zone, Share with: one row, the three first are the panels of the form), the actions of a saved zone (Snooze and the ⋯ menu with Delete), the body of the tab and the Delete confirmation. The width
 // is the piece's: nothing here measures or sets a width.
 
-const ZONE_TABS = ['information', 'share_with']
+// the tabs that are a panel of the form (BusinessDeliveryZoneInformation, which keeps all three mounted), and all the tabs
+const FORM_TABS = ['general', 'coverage', 'price']
+const ZONE_TABS = [...FORM_TABS, 'share_with']
 
 // the first message of what the controller answers (a string or a list of them), or null
 const firstMessage = (error) => {
@@ -34,6 +36,7 @@ const BusinessDeliveryZoneDetailsUI = (props) => {
     formState,
     handleChangeInput,
     handleChangeFormState,
+    handleChangeLinkValue,
     handleDiscardChanges,
     handleUpdateBusinessDeliveryZone,
     handleAddBusinessDeliveryZone,
@@ -52,11 +55,15 @@ const BusinessDeliveryZoneDetailsUI = (props) => {
   const isZoneSaved = !!zoneState?.zone
 
   // The tab is read from the URL once, when the zone opens (so `?zone=&zone_tab=` opens what it did), and written when the user clicks a
-  // tab. An unknown one (the old «channels») or «share_with» of a zone not saved yet opens Information.
+  // tab. An unknown one (the old «information» or «channels») or «share_with» of a zone not saved yet opens General.
   const requestedTab = new URLSearchParams(location.search).get('zone_tab')
   const isValidRequest = ZONE_TABS.includes(requestedTab) && (requestedTab !== 'share_with' || isZoneSaved)
-  const [tab, setTab] = useState(isValidRequest ? requestedTab : 'information')
-  const activeTab = tab === 'share_with' && !isZoneSaved ? 'information' : tab
+  const [tab, setTab] = useState(isValidRequest ? requestedTab : 'general')
+  // the panel of the form in front, or the last one that was while Share with is: the form stays mounted behind it
+  const [formTab, setFormTab] = useState(FORM_TABS.includes(tab) ? tab : 'general')
+  // the tabs whose panel has an error (the form says which, when Save or the summary of errors finds them)
+  const [invalidTabs, setInvalidTabs] = useState([])
+  const activeTab = tab === 'share_with' && !isZoneSaved ? formTab : tab
 
   useEffect(() => {
     mounted.current = true
@@ -65,21 +72,40 @@ const BusinessDeliveryZoneDetailsUI = (props) => {
 
   useEffect(() => {
     // redesign bugs F row 31: only a saved zone says its tab in the URL; a new one would leave zone_tab without zone=
-    if (isZoneSaved && !isValidRequest) addQueryToUrl({ zone_tab: 'information' })
+    if (isZoneSaved && !isValidRequest) addQueryToUrl({ zone_tab: 'general' })
   }, [])
 
   // The panel stays mounted when the list switches from a saved zone to «Add delivery zone».
   useEffect(() => {
-    if (!isZoneSaved && tab === 'share_with') setTab('information')
+    if (!isZoneSaved && tab === 'share_with') setTab(formTab)
   }, [isZoneSaved])
 
+  // the form says it on every change of its errors; the same list is not a new state
+  const handleInvalidTabs = (next) => setInvalidTabs(prev => (prev.join(',') === next.join(',') ? prev : next))
+
   const handleTabChange = (next) => {
+    if (!ZONE_TABS.includes(next) || (next === 'share_with' && !isZoneSaved)) return
     setTab(next)
-    addQueryToUrl({ zone_tab: next })
+    if (FORM_TABS.includes(next)) setFormTab(next)
+    // only a saved zone says its tab in the URL
+    if (isZoneSaved) addQueryToUrl({ zone_tab: next })
   }
 
+  // A tab with an error says it: a dot, and a text only a screen reader gets
+  const tabLabel = (value, text) => (invalidTabs.includes(value)
+    ? (
+      <>
+        {text}
+        <span className='odc-bdz-tab-dot' aria-hidden='true' />
+        <span className='odc-sr-only'>{t('ZONE_EDITOR_TAB_HAS_ERRORS', 'Has errors')}</span>
+      </>
+      )
+    : text)
+
   const tabItems = [
-    { value: 'information', label: t('INFORMATION', 'Information') },
+    { value: 'general', label: tabLabel('general', t('GENERAL', 'General')) },
+    { value: 'coverage', label: tabLabel('coverage', t('ZONE_EDITOR_COVERAGE', 'Coverage')) },
+    { value: 'price', label: tabLabel('price', t('PRICE', 'Price')) },
     ...(isZoneSaved ? [{ value: 'share_with', label: t('SHARE_WITH', 'Share with') }] : [])
   ]
 
@@ -139,16 +165,22 @@ const BusinessDeliveryZoneDetailsUI = (props) => {
         )}
       </div>
       <div className='odc-bdz-body'>
-        {/* Information stays mounted while Share is in front: its pending changes and its leave guard must not vanish with the tab */}
-        <div hidden={activeTab !== 'information'}>
+        {/* The form (its three panels) stays mounted while Share is in front: its pending changes and its leave guard must not vanish with the tab */}
+        <div hidden={activeTab === 'share_with'}>
           <BusinessDeliveryZoneInformation
-            active={activeTab === 'information'}
+            active={activeTab !== 'share_with'}
+            section={formTab}
+            onSectionChange={handleTabChange}
+            onInvalidSectionsChange={handleInvalidTabs}
             business={business}
             zone={zoneState.zone}
+            loading={!!zoneState.loading}
+            detailError={zoneState.detailError}
             businessZones={businessZones}
             formState={formState}
             handleChangeInput={handleChangeInput}
             handleChangeFormState={handleChangeFormState}
+            handleChangeLinkValue={handleChangeLinkValue}
             handleDiscardChanges={handleDiscardChanges}
             handleUpdateBusinessDeliveryZone={handleUpdateBusinessDeliveryZone}
             handleAddBusinessDeliveryZone={handleAddBusinessDeliveryZone}

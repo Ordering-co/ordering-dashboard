@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useHistory } from 'react-router-dom'
-import { useTheme } from 'styled-components'
 
 import { useApi, useConfig, useEvent, useLanguage, useSession, useUtils } from '../../../../../index'
 import { canOpenStoreSection, getSectionAccess } from '../../../../../utils/businessDetailSections'
@@ -8,6 +7,7 @@ import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { useFeaturedRestriction } from '../../../hooks/useFeaturedRestriction'
 import { useStoreWebsiteUrl } from '../../../hooks/useWebsiteUrl'
 import { addQueryToUrl } from '../../../utils'
+import { StorePreviewOverlays, useStorePreviewActions } from '../BusinessDetails/StorePreviewControls'
 import {
   Avatar,
   Button,
@@ -75,6 +75,15 @@ const StoreRowMenu = ({ business, handleOpenBusinessDetails }) => {
   const history = useHistory()
   const storeUrl = useStoreWebsiteUrl(business.slug)
   const [{ user } = {}] = useSession() || []
+  // the Builder sites that show this store, as in the store editor. A store owner reads them per store, so a
+  // row asks only once its menu has been opened (a page of stores is not a page of requests).
+  const [menuOpened, setMenuOpened] = useState(false)
+  const preview = useStorePreviewActions({
+    business,
+    enabled: menuOpened,
+    legacyUrl: storeUrl,
+    onCreateSite: () => history.push('/builder?add=1')
+  })
   const [ordering] = useApi() || []
   // redesign bugs C: Schedule only for whoever the editor opens it for (its menu's role rules)
   const canOpenSchedule = canOpenStoreSection({ section: 'schedule' }, getSectionAccess({ user, project: ordering?.project }))
@@ -97,9 +106,8 @@ const StoreRowMenu = ({ business, handleOpenBusinessDetails }) => {
       onSelect: () => events.emit('go_to_page', { page: 'store', params: { store: business.slug } })
     }
   ]
-  if (storeUrl) {
-    items.push({ key: 'preview', label: t('PREVIEW', 'Preview'), onSelect: () => window.open(storeUrl, '_blank', 'noopener,noreferrer') })
-  }
+  // without the Builder and without a website address there is nothing to preview: no item, as before
+  if (preview.overflowItem && !(preview.legacy && !storeUrl)) items.push({ ...preview.overflowItem, icon: undefined })
 
   return (
     // the menu is portaled: its clicks still bubble through React, and none of them may open the row
@@ -108,7 +116,10 @@ const StoreRowMenu = ({ business, handleOpenBusinessDetails }) => {
         icon={Ellipsis}
         label={nameLabel(t('STORES_ROW_ACTIONS', 'Actions for _name_'), business)}
         items={items}
+        triggerProps={{ ref: preview.overflowTrigger }}
+        onOpenChange={open => open && setMenuOpened(true)}
       />
+      <StorePreviewOverlays preview={preview} business={business} />
     </span>
   )
 }
@@ -173,7 +184,6 @@ export const StoresTable = ({
 }) => {
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
-  const theme = useTheme()
   const isPhone = useIsPhone()
   const isRestricted = useFeaturedRestriction()
   const [{ configs }] = useConfig()
@@ -309,15 +319,6 @@ export const StoresTable = ({
   const loadingLabel = t('STORES_LOADING', 'Loading stores')
 
   const emptyState = () => {
-    if (isTutorialMode && allowBusinessRegister) {
-      const image = theme?.images?.tutorials?.businessTutorial1
-      return (
-        <div className='odc-sl-first'>
-          {image && <img src={image} alt='' />}
-          <Button variant='primary' onClick={() => handleOpenAddBusiness?.()}>{t('ADD_FIRST_STORE', 'Add your first store')}</Button>
-        </div>
-      )
-    }
     // a search or filters with no result is not a project without stores (as the orders list tells them apart)
     if (filtered) {
       return (
@@ -325,6 +326,15 @@ export const StoresTable = ({
           icon={FilterX}
           title={t('STORES_NO_MATCH', 'No stores match your search or filters')}
           action={onClearFilters ? <Button onClick={() => onClearFilters()}>{t('CLEAR_FILTERS', 'Clear filters')}</Button> : undefined}
+        />
+      )
+    }
+    if (isTutorialMode && allowBusinessRegister) {
+      return (
+        <EmptyState
+          icon={Store}
+          title={t('STORE_ADD_NO_STORES_TITLE', 'You have no stores yet')}
+          action={<Button variant='primary' onClick={() => handleOpenAddBusiness?.()}>{t('ADD_FIRST_STORE', 'Add your first store')}</Button>}
         />
       )
     }

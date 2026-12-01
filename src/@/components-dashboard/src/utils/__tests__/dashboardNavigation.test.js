@@ -7,10 +7,38 @@ import {
   getDashboardFooterLinks,
   getDashboardNavSections,
   getDashboardRoleFlags,
+  getDashboardReturnPath,
   getDashboardRouteLevels,
   getDashboardStartPath,
   isHiddenByReadOnly
 } from '../dashboardNavigation'
+
+describe('getDashboardReturnPath', () => {
+  it.each([
+    '/delivery/drivers-groups?add=1',
+    '/delivery/drivers-groups?id=27&tab=businesses',
+    '/delivery/drivers-groups?add=1&return=%2Fdelivery%2Fdrivers-list%3Fid%3D5',
+    '/stores/products/pizza?query=Big%20Pizza#categories'
+  ])('keeps the registered dashboard destination %s', path => {
+    expect(getDashboardReturnPath(path)).toBe(path)
+  })
+
+  it.each([
+    null,
+    '',
+    'https://dashboard.example/delivery/drivers-groups',
+    'javascript:alert(1)',
+    '//dashboard.example/delivery/drivers-groups',
+    '/\\dashboard.example',
+    '/%2Fdashboard.example',
+    '/%09/dashboard.example',
+    '/%FF',
+    '/unknown',
+    '/delivery/drivers-groups/../../unknown'
+  ])('rejects the invalid destination %s', path => {
+    expect(getDashboardReturnPath(path)).toBeNull()
+  })
+})
 
 const enabledUrls = (section) => section.items.filter(item => item.enabled).map(item => item.url)
 
@@ -64,6 +92,25 @@ describe('getDashboardRoleFlags', () => {
 })
 
 describe('getDashboardNavSections', () => {
+  it.each([0, 2, 5, 8])('shows Schools only when enabled and permitted for level %s', (level) => {
+    const user = { level }
+    const withValue = (value) => getDashboardNavSections({
+      user,
+      configs: { school_module_enabled: { value } }
+    }).schools.visible
+    expect(getDashboardNavSections({ user }).schools.visible).toBe(false)
+    expect(withValue('0')).toBe(false)
+    expect(withValue('1')).toBe([0, 2].includes(level))
+    expect(canOpenDashboardRoute('/schools', level)).toBe([0, 2].includes(level))
+  })
+
+  it.each(['0', '1'])('keeps read-only admins out of Schools with the setting at %s', (value) => {
+    const user = { level: 0, readOnlyAdmin: true }
+    const configs = { school_module_enabled: { value } }
+    expect(getDashboardNavSections({ user, configs }).schools.visible).toBe(false)
+    expect(isHiddenByReadOnly({ path: '/schools', user, configs })).toBe(true)
+  })
+
   it('leaves a migrated website out of My products 15 days after its migration', () => {
     const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
     const configs = { web_marketplace_26: { value: true } }

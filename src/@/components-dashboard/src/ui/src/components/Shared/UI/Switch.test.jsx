@@ -111,10 +111,31 @@ describe('Ordering.co Switch wrapper', () => {
     expect(ToggleSwitchContainer).toBe(SwitchContainer)
     expect(Slider).toBe(SwitchThumb)
     expect(getComputedStyle(wrapper).getPropertyValue('--od-field-action')).toBe('#123456')
-    expect(getComputedStyle(wrapper).getPropertyValue('--od-switch-checked-transform')).toBe('translateX(11px)')
+    // the transform is calc(var(--od-space-3) - var(--od-x-hairline)), exactly translateX(11px); jsdom
+    // does not resolve var()/calc(), so the token text is asserted instead of the resolved pixels.
+    expect(getComputedStyle(wrapper).getPropertyValue('--od-switch-checked-transform')).toBe('translateX(calc(var(--od-space-3) - var(--od-x-hairline)))')
     expect(getComputedStyle(themedThumb).getPropertyValue('--od-switch-thumb-own-surface-subtle')).toBe('#212224')
     expect(getComputedStyle(themedThumb).getPropertyValue('--od-switch-thumb-own-left')).toBe('auto')
-    expect(getComputedStyle(themedThumb).getPropertyValue('--od-switch-thumb-own-right')).toBe('1px')
+    expect(getComputedStyle(themedThumb).getPropertyValue('--od-switch-thumb-own-right')).toBe('var(--od-x-hairline)')
     expect(themedThumb).toHaveStyle({ width: '31px', height: '17px', backgroundColor: 'rgb(101, 67, 33)' })
+  })
+
+  // b: switch.css reads selection-fill/selection-foreground (not action/action-foreground), so a
+  // tenant with a dark primaryContrast still gets a white thumb; the default theme keeps the same values as before.
+  it('keeps the thumb white on a tenant action with dark primaryContrast, and selection roles aliased for the default theme', () => {
+    const darkContrastTenant = {
+      ...currentTheme,
+      ordering: { ...currentTheme.ordering, actionOverride: '#3B6CE6' },
+      colors: { ...currentTheme.colors, primary: '#3B6CE6', primaryContrast: '#111111' }
+    }
+    const { container: tenantContainer } = renderSwitch({ defaultChecked: true }, darkContrastTenant)
+    const tenantWrapper = tenantContainer.querySelector('label')
+    expect(getComputedStyle(tenantWrapper).getPropertyValue('--od-field-action-foreground')).toBe('#111111')
+    expect(getComputedStyle(tenantWrapper).getPropertyValue('--od-field-selection-foreground')).toBe('#FFFFFF')
+
+    const { container: defaultContainer } = renderSwitch({ defaultChecked: true })
+    const defaultWrapper = defaultContainer.querySelector('label')
+    expect(getComputedStyle(defaultWrapper).getPropertyValue('--od-field-selection-fill')).toBe(getComputedStyle(defaultWrapper).getPropertyValue('--od-field-action'))
+    expect(getComputedStyle(defaultWrapper).getPropertyValue('--od-field-selection-foreground')).toBe(getComputedStyle(defaultWrapper).getPropertyValue('--od-field-action-foreground'))
   })
 })

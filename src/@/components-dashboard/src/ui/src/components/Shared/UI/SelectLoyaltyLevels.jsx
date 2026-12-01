@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage, PointsWalletLevels as PointsWalletLevelsController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { SearchBar } from '../SearchBar'
-import { Button } from '../../../styles/Buttons'
+import { Skeleton } from '../Product/Feedback'
+import { SearchField } from '../Product/FilterBar'
+import { Button } from '../Product/Button'
 
 import {
   Container,
@@ -44,22 +43,23 @@ const SelectLoyaltyLevelsUI = (props) => {
   return (
     <Container>
       <SearchBarWrapper>
-        <SearchBar
+        <SearchField
           placeholder={t('SEARCH', 'Search')}
-          isCustomLayout
-          search={searchValue}
-          onSearch={val => setSearchValue(val)}
+          label={t('SEARCH', 'Search')}
+          clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+          value={searchValue}
+          onChange={setSearchValue}
         />
       </SearchBarWrapper>
       <ButtonGroup>
         <Button
-          color='secundaryDark'
+          variant='secondary'
           onClick={() => handleSelectAllLoyaltyLevels(filteredLevels.reduce((ids, level) => [...ids, level.id], []))}
         >
           {t('SELECT_ALL', 'Select all')}
         </Button>
         <Button
-          color='secundaryDark'
+          variant='secondary'
           onClick={() => handleSelectAllLoyaltyLevels([])}
         >
           {t('SELECT_NONE', 'Select none')}
@@ -69,9 +69,9 @@ const SelectLoyaltyLevelsUI = (props) => {
         ? (
             [...Array(10).keys()].map(i => (
           <LevelItem key={i}>
-            <Skeleton width={18} height={18} />
+            <Skeleton size='var(--od-x-legacy-selection-box)' block='var(--od-x-legacy-selection-box)' shape='box' />
             <span className='name'>
-              <Skeleton width={100} />
+              <Skeleton size='calc(var(--od-x-entity-thumb) * 2 + var(--od-x-icon-md))' />
             </span>
           </LevelItem>
             ))
@@ -89,8 +89,7 @@ const SelectLoyaltyLevelsUI = (props) => {
             ))
           )}
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         disabled={isDisabled}
         onClick={() => {
           isAddMode ? handleAddPromotion() : handleUpdateClick()

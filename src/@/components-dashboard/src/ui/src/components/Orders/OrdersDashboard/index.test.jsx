@@ -22,7 +22,7 @@ describe('OrdersDashboard optimized data forwarding', () => {
   it('keeps the exact optimized field list when enabled', () => {
     runtime.configs = { optimize_order_data: { value: '1' } }
     render(<OrdersDashboard marker='kept' />)
-    expect(runtime.received.propsToFetch).toHaveLength(32)
-    expect(runtime.received.propsToFetch).toEqual(expect.arrayContaining(['app_id', 'customer_id', 'driver_company_id', 'assignable_driver_groups']))
+    expect(runtime.received.propsToFetch).toHaveLength(33)
+    expect(runtime.received.propsToFetch).toEqual(expect.arrayContaining(['app_id', 'customer_id', 'driver_company_id', 'assignable_driver_groups', 'is_test']))
   })
 })

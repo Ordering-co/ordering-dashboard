@@ -29,7 +29,7 @@ export const SIDEBAR_NAV_ORDER = {
     'invoice',
     'reports'
   ],
-  marketing: ['enterprise_promotions', 'campaign', 'ad_banners', 'recovery_actions']
+  marketing: ['enterprise_promotions', 'campaign', 'ad_banners', 'referrals', 'recovery_actions']
 }
 
 /**

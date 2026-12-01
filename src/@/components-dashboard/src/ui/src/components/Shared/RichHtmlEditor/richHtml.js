@@ -4,6 +4,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import { TextStyleKit } from '@tiptap/extension-text-style'
 import Image from '@tiptap/extension-image'
 import { TableKit } from '@tiptap/extension-table'
+import { CTA_BUTTON_STYLE, hexToRgb } from '../../../../../utils/richHtmlContent'
 
 const IFRAME_ATTRIBUTES = ['src', 'width', 'height', 'frameborder', 'allow', 'allowfullscreen', 'title', 'loading', 'referrerpolicy']
 
@@ -55,8 +56,6 @@ const BlockIndent = Extension.create({
   }
 })
 
-export const CTA_BUTTON_STYLE = 'font-size: 9px;color: white;padding: 6px 11px; cursor: pointer; border-radius: 4px; background: #2C7BE5; border: none;'
-
 const CtaButton = Mark.create({
   name: 'button',
   inclusive: false,
@@ -98,11 +97,6 @@ const isText = (node) => node.nodeType === 3
 const tagOf = (element) => element.nodeName.toLowerCase()
 const isInline = (node) => isText(node) || INLINE.has(tagOf(node))
 const escapeText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
-const hexToRgb = (hex) => {
-  const full = hex.length === 3 ? [...hex].map(char => char + char).join('') : hex
-  return `rgb(${parseInt(full.slice(0, 2), 16)}, ${parseInt(full.slice(2, 4), 16)}, ${parseInt(full.slice(4, 6), 16)})`
-}
 
 const valueOf = (property, value) => {
   const plain = value

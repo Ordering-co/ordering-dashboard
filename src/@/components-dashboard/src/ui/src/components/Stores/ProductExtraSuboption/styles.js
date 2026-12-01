@@ -1,18 +1,17 @@
 import styled, { css } from 'styled-components'
-import { darken } from 'polished'
 
 export const SubOptionContainer = styled.form`
   display: flex;
-  width: 100%;
-  padding: 10px 0;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  inline-size: 100%;
+  padding: var(--od-x-space-2-5) 0;
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
 
   ${({ isDragOver }) => isDragOver && css`
-    border-top: 1px solid ${props => props.theme.colors.primary};
+    border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 
   ${({ isBorderBottom }) => isBorderBottom && css`
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 `
 export const LeftSubOptionContent = styled.div`
@@ -25,43 +24,27 @@ export const RightSubOptionContent = styled.div`
   display: flex;
   align-items: center;
   input {
-    max-width: 100px;
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 15px;
-    `
-: css`
-      margin-right: 15px;
-    `}
+    max-inline-size: calc(10 * var(--od-x-space-2-5));
+    margin-inline-end: calc(1.5 * var(--od-x-space-2-5));
   }
 `
 
 export const SubOptionImage = styled.div`
-  width: 44px;
-  height: 44px;
+  inline-size: var(--od-touch-target-minimum);
+  block-size: var(--od-touch-target-minimum);
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--od-space-2);
   overflow: hidden;
   cursor: -webkit-grab;
   cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
-
-  ${({ primary }) => primary && css`
-    margin-top: 27px;
-  `}
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 20px;
-  `
-: css`
-    margin-right: 20px;
-  `}
+  filter: drop-shadow(0 var(--od-x-hairline) var(--od-space-1) color-mix(in srgb, var(--od-text) 10%, transparent));
+  margin-inline-end: calc(2 * var(--od-x-space-2-5));
 
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-space-2);
+    block-size: 100%;
     overflow: hidden;
   };
 
@@ -71,9 +54,9 @@ export const SubOptionImage = styled.div`
 `
 export const UploadImageIconContainer = styled.div`
   position: absolute;
-  top: 0px;
-  background: rgba(0,0,0,0.2);
-  padding: 4px;
+  inset-block-start: 0;
+  background: var(--od-x-scrim);
+  padding: var(--od-space-1);
 `
 
 export const UploadImageIcon = styled.div`
@@ -81,14 +64,15 @@ export const UploadImageIcon = styled.div`
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  color: #FFF;
-  border: 1px dashed #fff;
+  color: var(--od-white);
+  border: var(--od-x-hairline) dashed var(--od-white);
   span {
     margin: 0;
   }
 
-  svg {   
-    font-size: ${({ small }) => small ? '16px' : '32px'};
+  svg {
+    inline-size: ${({ small }) => small ? 'var(--od-x-icon)' : 'calc(2 * var(--od-x-icon))'};
+    block-size: ${({ small }) => small ? 'var(--od-x-icon)' : 'calc(2 * var(--od-x-icon))'};
   }
 `
 
@@ -97,49 +81,68 @@ export const InputWrapper = styled.div`
   display: flex;
   flex-direction: column;
   input {
-    border-color: ${({ isMaxError, theme }) => isMaxError ? `${theme.colors.danger} !important` : '#DEE2E6'};
-  }
-  label {
-    color: ${props => props.theme.colors.headingColor};
-    font-size: var(--od-type-control-size);
-    margin-bottom: 10px;
+    border-color: ${({ isMaxError, theme }) => isMaxError ? `${theme.colors.danger} !important` : 'var(--od-border)'};
   }
   .default {
-    min-width: 50px;
-    width: 65px;
+    min-inline-size: calc(5 * var(--od-x-space-2-5));
+    inline-size: calc(6.5 * var(--od-x-space-2-5));
     text-align: center;
-    > span.radio {
-      cursor: pointer;
-    }
-    svg {
-      color: ${props => props.theme.colors.secundaryLight};
-    }
+    color: ${props => props.theme.colors.secundaryLight};
   }
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 20px;
-  `
-: css`
-    margin-right: 20px;
-  `}
-
-  ${props => props.disabled && css`
-    div{
-      pointer-events: none;
-    }
-  `}
+  margin-inline-end: calc(2 * var(--od-x-space-2-5));
 
   ${props => props.maxHeight && css`
-    height: 100%;
+    block-size: 100%;
     div {
-      margin-top: 10px;
+      margin-top: var(--od-x-space-2-5);
     }
   `}
-  
+
   .checked {
-    svg {
-      color: ${props => props.theme.colors.primary};
-    }
+    color: ${props => props.theme.colors.primary};
+  }
+`
+
+// redesign the preselected mark (it was a clickable react-bootstrap-icons glyph): a button with a ring, filled when it is the default
+export const PreselectButton = styled.button`
+  display: inline-grid;
+  place-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: var(--od-x-space-half);
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
+  }
+
+  > span {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--od-x-icon);
+    block-size: var(--od-x-icon);
+    border-width: var(--od-x-hairline);
+    border-style: solid;
+    border-color: currentColor;
+    border-radius: var(--od-radius-round);
+  }
+
+  &[aria-pressed='true'] > span::after {
+    content: '';
+    inline-size: calc(var(--od-x-icon) / 2);
+    block-size: calc(var(--od-x-icon) / 2);
+    border-radius: var(--od-radius-round);
+    background: currentColor;
   }
 `
 
@@ -147,124 +150,31 @@ export const ActionsContainer = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 27px;
-  padding-top: 6px;
-  padding-bottom: 6px;
-  width: 150px;
-  
-  ${({ primary }) => !primary && css`
-    margin-top: 0px;
-  `}
-
-  ${({ top }) => top && css`
-    margin-top: 30px;
-  `}
-
-  ${props => props.theme?.rtl
-? css`
-    border-right: 1px solid #E9ECEF;
-    padding-right: 20px;
-  `
-: css`
-    border-left: 1px solid #E9ECEF;
-    padding-left: 20px;
-  `}
-
-  > svg {
-    cursor: pointer;
-    font-size: 16px;
-    ${props => props.theme?.rtl
-? css`
-      margin-right: 35px;
-    `
-: css`
-      margin-left: 35px;
-    `}
-  }
+  padding-top: var(--od-x-space-1-5);
+  padding-bottom: var(--od-x-space-1-5);
+  inline-size: calc(15 * var(--od-x-space-2-5));
+  border-inline-start-width: var(--od-x-hairline);
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--od-border);
+  padding-inline-start: calc(2 * var(--od-x-space-2-5));
 `
 
 export const EnableWrapper = styled.div`
   display: flex;
   align-items: center;
-  width: fit-content;
+  inline-size: fit-content;
+
+  column-gap: var(--od-x-space-2-5);
 
   span {
     font-size: var(--od-type-control-size);
     color: ${props => props.theme.colors.headingColor};
-
-    ${props => props.theme?.rtl
-? css`
-      padding-left: 10px;
-    `
-: css`
-      padding-right: 10px;
-    `}
   }
 `
 
-export const ActionSelectorWrapper = styled.div`
-  button {
-    display: flex;
-    background: transparent !important;
-    border: none;
-    padding: 5px;
-    border-radius: 8px;
-
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-      font-size: 20px;
-    }
-
-    &:after {
-      display: none;
-    }
-
-    &:hover {
-      background: ${props => darken(0.04, props.theme.colors.secundary)} !important;
-    }
-    &:active {
-      background: ${props => darken(0.1, props.theme.colors.secundaryDarkContrast)} !important;
-    }
-  }
-
-  .show {
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-        padding: 7px 20px;
-        &:active {
-          background: ${props => darken(0.1, props.theme.colors.secundary)} !important;
-        }
-      }
-      .dropdown-item:last-child {
-        color: ${props => props.theme.colors.danger};
-      }
-    }
-  }
-`
 export const DragImageWrapper = styled.div`
   img {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 20px;
-    `
-: css`
-      margin-right: 20px;
-    `}
+    margin-inline-end: calc(2 * var(--od-x-space-2-5));
     &:hover {
       cursor: grab;
     }

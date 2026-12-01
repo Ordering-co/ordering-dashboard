@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button, Checkbox, Input } from '../../../styles'
+import { Button } from '../../Shared/Product/Button'
+import { TextField } from '../../Shared/Product/Field'
+import { Checkbox } from '../../../styles'
 
 import {
   InsertLinkContainer,
@@ -18,11 +20,8 @@ export const InsertLink = (props) => {
   const [, t] = useLanguage()
   const [changesState, setChangesState] = useState({})
 
-  const handleChangeInput = (e) => {
-    setChangesState({
-      ...changesState,
-      [e.target.name]: e.target.value
-    })
+  const handleChangeInput = (name, value) => {
+    setChangesState(previous => ({ ...previous, [name]: value }))
   }
 
   const handleInsertClick = () => {
@@ -41,17 +40,17 @@ export const InsertLink = (props) => {
     <InsertLinkContainer>
       <h1>{t('INSERT_LINK', 'Insert link')}</h1>
       <WrapperInput>
-        <label>{t('LINK_TEXT', 'Text to display')}</label>
-        <Input
+        <TextField
+          label={t('LINK_TEXT', 'Text to display')}
           name='text'
-          onChange={e => handleChangeInput(e)}
+          onChange={value => handleChangeInput('text', value)}
         />
       </WrapperInput>
       <WrapperInput>
-        <label>{t('LINK_URL', 'Url')}</label>
-        <Input
+        <TextField
+          label={t('LINK_URL', 'Url')}
           name='url'
-          onChange={e => handleChangeInput(e)}
+          onChange={value => handleChangeInput('url', value)}
         />
       </WrapperInput>
       <CheckboxWrapper>
@@ -62,8 +61,7 @@ export const InsertLink = (props) => {
         <span>{t('IS_NEW_WINDOW', 'Open in a new window')}</span>
       </CheckboxWrapper>
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         onClick={() => handleInsertClick()}
       >
         {t('INSERT', 'Insert')}

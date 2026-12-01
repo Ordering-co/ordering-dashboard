@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useLanguage } from '../../../../../index'
-import { SideBar } from '../../Shared'
-import { Button, ColumnManager, EmptyState, Pagination } from '../../Shared/Product'
+import { Button, ColumnManager, EmptyState, Pagination, Sheet } from '../../Shared/Product'
 import { useIsPhone } from '../../Shared/Product/useIsPhone'
 import { useOverflowEdges } from '../../Shared/Product/useOverflowEdges'
 import { Package } from '../../Shared/Icon'
@@ -354,21 +353,23 @@ export const BusinessProductList = (props) => {
       }
       {
         (isAddProduct || isParentProductAdd) && (
-          <SideBar
-            sidebarId='productAddForm'
+          <Sheet
             open={isAddProduct || isParentProductAdd}
-            onClose={() => {
+            scrimDismissible={false}
+            onOpenChange={(open) => {
+              if (open) return
               setIsAddProduct(false)
               handleParentProductAdd && handleParentProductAdd(false)
             }}
-            showExpandIcon
+            title={t('PRODUCT', 'Product')}
+            closeLabel={t('CLOSE', 'Close')}
           >
             <BusinessProductAddForm
               {...props}
               business={businessState?.business}
               setIsAddProduct={setIsAddProduct}
             />
-          </SideBar>
+          </Sheet>
         )
       }
     </div>

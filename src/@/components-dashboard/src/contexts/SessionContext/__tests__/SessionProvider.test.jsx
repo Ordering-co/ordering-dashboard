@@ -100,7 +100,7 @@ describe('SessionProvider stored session check', () => {
     expect(localStorage.getItem('token')).toBeNull()
   })
 
-  it('sends a billing user to billing when the project is not active', async () => {
+  it('sends a billing user to the accounts project list when the 401 does not name the project', async () => {
     storeSession({ id: 1, level: 0, user_system_id: 10 })
     vi.stubGlobal('fetch', respond(401, { error: true, result: trialExpire }))
 
@@ -108,7 +108,18 @@ describe('SessionProvider stored session check', () => {
     await waitForSession()
 
     expect(localStorage.getItem('token')).toBeNull()
-    expect(replace).toHaveBeenCalledWith(billingUrl)
+    expect(replace).toHaveBeenCalledWith(`${billingUrl}/projects`)
+  })
+
+  it('sends a billing user to the reactivation link of the project when the 401 names it', async () => {
+    storeSession({ id: 1, level: 0, user_system_id: 10 })
+    vi.stubGlobal('fetch', respond(401, { error: true, result: trialExpire, inactive_project: { reason: 'canceled', id: 42, name: 'Chasha', logo: null } }))
+
+    renderProvider()
+    await waitForSession()
+
+    expect(localStorage.getItem('token')).toBeNull()
+    expect(replace).toHaveBeenCalledWith(`${billingUrl}/project/42/reactivate`)
   })
 
   it('keeps an inactive stored session in the docs connection popup for a fresh sign-in', async () => {
@@ -139,7 +150,7 @@ describe('SessionProvider stored session check', () => {
     await waitForSession()
 
     expect(localStorage.getItem('token')).toBeNull()
-    expect(replace).toHaveBeenCalledWith(billingUrl)
+    expect(replace).toHaveBeenCalledWith(`${billingUrl}/projects`)
   })
 
   it('does not send a user without billing account to billing', async () => {

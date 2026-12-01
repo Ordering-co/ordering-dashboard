@@ -537,6 +537,15 @@ describe('the image (S-11)', () => {
     expect(bar()).toHaveTextContent('Image')
   })
 
+  it('accepts a WebP image without cropping and retains the existing size limit', async () => {
+    const { container } = mount(COUPON)
+    fireEvent.change(fileInput(container), { target: { files: [new File(['pixels'], 'p.webp', { type: 'image/webp' })] } })
+    await waitFor(() => expect(container.querySelector('.odc-image-field-img')).toHaveAttribute('src', expect.stringMatching(/^data:image\/webp;base64,/)))
+    expect(bar()).toHaveTextContent('Image')
+    fireEvent.change(fileInput(container), { target: { files: [new File([new Uint8Array(2049 * 1024)], 'big.webp', { type: 'image/webp' })] } })
+    expect(await screen.findByText('The maximum image size is 2 megabytes')).toBeInTheDocument()
+  })
+
   it('refuses a file that is not png, jpeg or jpg, and says so under the field', async () => {
     const { container } = mount(COUPON)
     fireEvent.change(fileInput(container), { target: { files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] } })

@@ -613,7 +613,8 @@
    the composer instead, as the order panel's foot does. */
 /* Right to left the composer is at the left of the page (the sidebar is under the button), so the row keeps its width (R2.4). */
 :root:not([dir='rtl']):has(button[aria-controls='assistant_panel'][aria-expanded='false']) .odt-chat[data-layout='standalone'] .odt-chat-row {
-  padding-right: var(--od-x-launcher-inline-clearance);
+  /* : the launcher's width follows its translated label, so the room is at least the measured one (assistant dock), less the 40px of page and pane padding already beside the row. */
+  padding-right: max(var(--od-x-launcher-inline-clearance), calc(var(--assistant-launcher-space, calc(var(--od-space-1) * 0)) - var(--od-space-5) - var(--od-space-4)));
 }
 @media (max-width: 767px) {
   :root:has(button[aria-controls='assistant_panel'][aria-expanded='false']) .odt-chat[data-layout='standalone'] .odt-chat-row {

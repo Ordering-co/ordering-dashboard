@@ -37,6 +37,7 @@ import {
   getConnectAllowedLevels,
   isCalendlyUrl,
   isSetupCallIntegration,
+  POS_SETUP_CALL_PROVIDERS,
   POS_SETUP_CALL_URL
 } from '../connectAccess'
 
@@ -337,11 +338,12 @@ describe('connectAccess helpers', () => {
     expect(isCalendlyUrl(url, root)).toBe(expected)
   })
 
-  it('detects POS setup-call providers by name, plugin root, or key', () => {
-    expect(isSetupCallIntegration({ name: 'ItsaCheckmate' })).toBe(true)
-    expect(isSetupCallIntegration({ name: 'Deliverect POS' })).toBe(true)
-    expect(isSetupCallIntegration({ plugin_root: 'deliverect_plugin' })).toBe(true)
-    expect(isSetupCallIntegration({ plugin: { key: 'itsa_checkmate' } })).toBe(true)
+  it('has no POS setup-call provider any more: nothing is detected by name, plugin root, or key', () => {
+    expect(POS_SETUP_CALL_PROVIDERS).toEqual([])
+    expect(isSetupCallIntegration({ name: 'ItsaCheckmate' })).toBe(false)
+    expect(isSetupCallIntegration({ name: 'Deliverect POS' })).toBe(false)
+    expect(isSetupCallIntegration({ plugin_root: 'deliverect_plugin' })).toBe(false)
+    expect(isSetupCallIntegration({ plugin: { key: 'itsa_checkmate' } })).toBe(false)
     expect(isSetupCallIntegration({ name: 'Clover' })).toBe(false)
     expect(POS_SETUP_CALL_URL).toContain('calendly.com/mauricio-ordering')
   })

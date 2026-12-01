@@ -1,6 +1,6 @@
 /* eslint-disable import/first */
 import React from 'react'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'styled-components'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -37,52 +37,12 @@ vi.mock('react-color', () => ({
   )
 }))
 
-vi.mock('react-date-range', () => ({
-  Calendar: ({ ariaLabels, date, minDate, onChange }) => (
-    <div
-      data-testid='single-widget'
-      data-date={date?.toISOString()}
-      data-min={minDate?.toISOString()}
-      data-month-label={ariaLabels.monthPicker}
-      data-year-label={ariaLabels.yearPicker}
-      data-prev-label={ariaLabels.prevButton}
-      data-next-label={ariaLabels.nextButton}
-    >
-      <button type='button' onClick={() => onChange(new Date(2024, 5, 18, 0, 0, 0))}>Choose single</button>
-    </div>
-  ),
-  DateRange: ({ ariaLabels, minDate, onChange, ranges }) => (
-    <div
-      data-testid='range-widget'
-      data-start={ranges[0].startDate?.toISOString()}
-      data-min={minDate?.toISOString()}
-      data-start-label={ariaLabels.dateInput.selection.startDate}
-      data-end-label={ariaLabels.dateInput.selection.endDate}
-    >
-      <button
-        type='button'
-        onClick={() => onChange({
-          selection: {
-            startDate: new Date(2024, 5, 18, 0, 0, 0),
-            endDate: new Date(2024, 5, 19, 0, 0, 0),
-            key: 'selection'
-          }
-        })}
-      >
-        Choose range
-      </button>
-    </div>
-  )
-}))
-
 import { ColorPicker } from './ColorPicker'
 import { ColumnAllowSettingPopover } from './ColumnAllowSettingPopover'
 import { LearnDropDown } from './LearnDropDown'
-import { RangeCalendar } from './RangeCalendar'
 import * as colorStyles from './color-picker-styles'
 import * as columnStyles from './column-allow-setting-popover-styles'
 import * as learnStyles from './learn-drop-down-styles'
-import * as rangeStyles from './range-calendar-styles'
 // Copy decision 4 (user, 2026-10-06): shared labels in sentence case; only the names these tests look up changed.
 
 const currentTheme = createDashboardTheme(theme)
@@ -311,79 +271,6 @@ describe('C4 shared floating selectors', () => {
     expect(rendered.container).toBeEmptyDOMElement()
   })
 
-  it('keeps RangeCalendar single, timed and range payloads with form-safe scoped Escape', () => {
-    const single = vi.fn()
-    const submit = vi.fn(event => event.preventDefault())
-    const parentDismiss = vi.fn()
-    document.addEventListener('keydown', parentDismiss, true)
-    const rendered = renderWithTheme(
-      <form onSubmit={submit}>
-        <RangeCalendar
-          isSingleDate
-          defaultValue='2024-06-15T12:00:00'
-          minDate={new Date(2024, 5, 10, 12, 0, 0)}
-          handleChangeDate={single}
-        />
-      </form>
-    )
-
-    const trigger = screen.getByRole('button', { name: '15 Jun, 2024' })
-    expect(trigger).toHaveAttribute('type', 'button')
-    fireEvent.click(trigger)
-    const dialog = screen.getByRole('dialog', { name: 'Select a date' })
-    expect(within(dialog).getByTestId('single-widget')).toHaveAttribute('data-min', new Date(2024, 5, 10, 12, 0, 0).toISOString())
-    expect(within(dialog).getByTestId('single-widget')).toHaveAttribute('data-month-label', 'Month')
-    expect(within(dialog).getByTestId('single-widget')).toHaveAttribute('data-year-label', 'Year')
-    expect(within(dialog).getByTestId('single-widget')).toHaveAttribute('data-prev-label', 'Previous month')
-    expect(within(dialog).getByTestId('single-widget')).toHaveAttribute('data-next-label', 'Next month')
-    const originalInnerWidth = window.innerWidth
-    const originalScrollX = window.scrollX
-    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 })
-    dialog.getBoundingClientRect = () => ({ bottom: 400, height: 300, left: 40, right: 350, top: 100, width: 310, x: 40, y: 100, toJSON: () => ({}) })
-    fireEvent(window, new Event('resize'))
-    expect(dialog.style.left).toBe('-30px')
-    expect(dialog.style.right).toBe('auto')
-
-    Object.defineProperty(window, 'scrollX', { configurable: true, value: -31 })
-    dialog.getBoundingClientRect = () => ({ bottom: 400, height: 300, left: 0, right: 310, top: 100, width: 310, x: 0, y: 100, toJSON: () => ({}) })
-    fireEvent(window, new Event('resize'))
-    expect(dialog.style.left).toBe('31px')
-    expect(dialog.style.right).toBe('auto')
-    Object.defineProperty(window, 'scrollX', { configurable: true, value: originalScrollX })
-    Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Choose single' }))
-    expect(single).toHaveBeenCalledWith('2024-06-18')
-    expect(submit).not.toHaveBeenCalled()
-    fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape' })
-    expect(screen.queryByRole('dialog', { name: 'Select a date' })).not.toBeInTheDocument()
-    expect(trigger).toHaveFocus()
-    expect(parentDismiss).not.toHaveBeenCalled()
-    document.removeEventListener('keydown', parentDismiss, true)
-
-    const timed = vi.fn()
-    rendered.rerender(
-      <ThemeProvider theme={currentTheme}>
-        <RangeCalendar isSingleDate withTime defaultValue='2024-06-16T12:34:56' handleChangeDate={timed} />
-      </ThemeProvider>
-    )
-    fireEvent.click(screen.getByRole('button', { name: '16 Jun, 2024' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Choose single' }))
-    expect(timed).toHaveBeenCalledWith('2024-06-18 00:00:00')
-    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Select a date' }), { key: 'Escape', code: 'Escape' })
-
-    const range = vi.fn()
-    rendered.rerender(
-      <ThemeProvider theme={currentTheme}>
-        <RangeCalendar defaultValue={{ from: '2024-06-10T12:00:00', to: '2024-06-12T12:00:00' }} handleChangeDate={range} />
-      </ThemeProvider>
-    )
-    fireEvent.click(screen.getByRole('button', { name: '10 - 12 Jun, 2024' }))
-    expect(screen.getByTestId('range-widget')).toHaveAttribute('data-start-label', 'Start date')
-    expect(screen.getByTestId('range-widget')).toHaveAttribute('data-end-label', 'End date')
-    fireEvent.click(screen.getByRole('button', { name: 'Choose range' }))
-    expect(range).toHaveBeenCalledWith('2024-06-18', '2024-06-19')
-  })
-
   it('keeps every legacy style export as an extensible styled identity', () => {
     for (const component of [
       colorStyles.Container,
@@ -397,9 +284,7 @@ describe('C4 shared floating selectors', () => {
       columnStyles.Title,
       learnStyles.LearnDropDownContainer,
       learnStyles.DropDownWrapper,
-      learnStyles.Option,
-      rangeStyles.Container,
-      rangeStyles.CalendarWrapper
+      learnStyles.Option
     ]) {
       expect(typeof component.styledComponentId).toBe('string')
     }

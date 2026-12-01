@@ -1,12 +1,10 @@
 import React, { useEffect } from 'react'
 import { useLanguage } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import MdCheckBoxOutlineBlank from '@meronex/icons/md/MdCheckBoxOutlineBlank'
-import MdCheckBox from '@meronex/icons/md/MdCheckBox'
-import FaUserAlt from '@meronex/icons/fa/FaUserAlt'
-import { Switch, LinkButton } from '../../../styles'
-import { Pagination } from '../../Shared'
+import { Skeleton } from '../../Shared/Product/Feedback'
+import { Square, SquareCheck, User } from '../../Shared/Icon'
+import { Button } from '../../Shared/Product/Button'
+import { Switch } from '../../../styles'
+import { Pagination } from '../../Shared/Product'
 import { addQueryToUrl } from '../../../utils'
 
 import {
@@ -26,6 +24,8 @@ import {
   GroupIdWrapper
 } from './styles'
 
+const PAGE_SIZES = [10, 25, 50]
+
 export const DriversGroupsList = (props) => {
   const {
     curDriversGroup,
@@ -43,6 +43,20 @@ export const DriversGroupsList = (props) => {
   } = props
 
   const [, t] = useLanguage()
+
+  const { currentPage, pageSize } = pagination
+  const totalPages = Number(pagination.totalPages) || 0
+  const itemTotal = Number(pagination.totalItems)
+  const knownTotal = pagination.totalItems != null && Number.isFinite(itemTotal) && itemTotal > 0 &&
+    (!totalPages || Math.ceil(itemTotal / pageSize) === totalPages)
+    ? itemTotal
+    : undefined
+  // Product needs a bound for the jump field. With only a page count, use it for navigation and show the page status.
+  const paginationTotal = knownTotal ?? (totalPages > 0 ? totalPages * pageSize : undefined)
+  const hasMore = totalPages > 0 ? Number(currentPage) < totalPages : (driversGroupsState?.groups?.length ?? 0) >= pageSize
+  const pageStatus = (page, pages) => pages > 0
+    ? t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(page)).replace('_total_', String(pages))
+    : `${t('PAGE', 'Page')} ${page}`
 
   const handleChangePage = (page) => {
     setPagination({
@@ -101,8 +115,8 @@ export const DriversGroupsList = (props) => {
                         <>
                           {
                             !driversGroupsState.loading && (selectedGroupList.length === driversGroupsState.groups.length)
-                              ? <MdCheckBox />
-                              : <MdCheckBoxOutlineBlank />
+                              ? <SquareCheck />
+                              : <Square />
                           }
                         </>
                       )}
@@ -141,36 +155,36 @@ export const DriversGroupsList = (props) => {
                   <tr>
                     <td>
                       <GroupIdWrapper>
-                        {!isFromStore && <Skeleton width={18} height={18} />}
-                        <Skeleton width={40} style={{ margin: '0px 5px' }} />
+                        {!isFromStore && <Skeleton size='var(--od-space-4)' block='var(--od-space-4)' />}
+                        <Skeleton size='var(--od-x-control-height-lg)' />
                       </GroupIdWrapper>
                     </td>
                     <td>
                       <GroupNameContainer>
-                        <Skeleton width={100} />
+                        <Skeleton size='var(--od-x-sk-foot-label)' />
                       </GroupNameContainer>
                     </td>
                     <td>
                       <DriverManagerContainer>
                         <WrapperImage isSkeleton>
-                          <Skeleton width={45} height={45} />
+                          <Skeleton size='var(--od-touch-target-minimum)' block='var(--od-touch-target-minimum)' shape='box' />
                         </WrapperImage>
                         <InfoBlock>
-                          <p><Skeleton width={100} /></p>
-                          <p><Skeleton width={80} /></p>
+                          <p><Skeleton size='var(--od-x-sk-foot-label)' /></p>
+                          <p><Skeleton size='var(--od-x-sk-foot-jump)' /></p>
                         </InfoBlock>
                       </DriverManagerContainer>
                     </td>
                     <td>
                       <DriverGroupTypeContainer>
-                        <Skeleton width={70} />
+                        <Skeleton size='var(--od-x-sk-total)' />
                       </DriverGroupTypeContainer>
                     </td>
                     {!isFromStore && (
                       <td>
                         <ActionsContainer>
                           <EnableWrapper>
-                            <Skeleton width={50} />
+                            <Skeleton size='var(--od-x-sk-tab)' />
                           </EnableWrapper>
                         </ActionsContainer>
                       </td>
@@ -200,8 +214,8 @@ export const DriversGroupsList = (props) => {
                           >
                             {
                               selectedGroupList.includes(group.id)
-                                ? <MdCheckBox />
-                                : <MdCheckBoxOutlineBlank />
+                                ? <SquareCheck />
+                                : <Square />
                             }
                           </CheckBoxWrapper>
                         )}
@@ -221,7 +235,7 @@ export const DriversGroupsList = (props) => {
                             <Image bgimage={group?.administrator?.photo} />
                               )
                             : (
-                            <FaUserAlt />
+                            <User />
                               )}
                         </WrapperImage>
                         <InfoBlock>
@@ -262,20 +276,34 @@ export const DriversGroupsList = (props) => {
         {!driversGroupsState.loading && (
           <PagesBottomContainer>
             {!isFromStore && (
-              <LinkButton
+              <Button variant='link'
                 onClick={() => handleOpenDetails(null)}
                 disabled={actionDisabled}
               >
                 {t('ADD_NEW_DRIVER_GROUP', 'Add new driver group')}
-              </LinkButton>
+              </Button>
             )}
             {driversGroupsState?.groups?.length > 0 && (
               <Pagination
-                currentPage={pagination.currentPage}
-                totalPages={pagination.totalPages}
-                handleChangePage={handleChangePage}
-                defaultPageSize={pagination.pageSize}
-                handleChangePageSize={handleChangePageSize}
+                page={Number(currentPage)}
+                pageSize={Number(pageSize)}
+                total={paginationTotal}
+                hasMore={hasMore}
+                itemCount={driversGroupsState.groups.length}
+                pageSizeOptions={PAGE_SIZES}
+                onPageChange={handleChangePage}
+                onPageSizeChange={handleChangePageSize}
+                showPageInput
+                label={t('PAGINATION', 'Pagination')}
+                previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+                nextLabel={t('NEXT_PAGE', 'Next page')}
+                pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+                pageLabel={t('PAGE', 'Page')}
+                pageOfLabel={(pages) => t('PAGE_OF_TOTAL', 'of _total_').replace('_total_', String(pages))}
+                pageStatusLabel={pageStatus}
+                rangeLabel={(from, to) => (knownTotal == null
+                  ? pageStatus(Number(currentPage), totalPages)
+                  : t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_').replace('_from_', String(from)).replace('_to_', String(to)).replace('_total_', String(knownTotal)))}
               />
             )}
           </PagesBottomContainer>

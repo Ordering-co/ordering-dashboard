@@ -2,7 +2,7 @@
 // n.1 (D-56 a, settings P-6): «MultiCountry» inside the Settings hub (SettingsHubFormContext provider) keeps every change
 // of the open country pending in the screen and stores it from the shared save bar (one PUT per changed field, in sequence).
 // Without the provider it is the screen of today: one PUT per keystroke. The real controller drives the real UI; only `fetch`,
-// the contexts and the SideBar shell (its close button) are replaced.
+// and the contexts are replaced; the Sheet, the dialogs and the fields are the real Product pieces.
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
@@ -32,16 +32,7 @@ vi.mock('../../../../../../contexts/ToastContext', () => ({
 vi.mock('../../../../../../contexts/LanguageContext', () => ({ useLanguage: () => [{ dictionary: {} }, translate] }))
 
 vi.mock('../../../Shared', () => ({
-  Alert: ({ content, open }) => open
-    ? <div role='alertdialog' data-testid='legacy-alert'>{(Array.isArray(content) ? content : [content]).filter(Boolean).join(' ')}</div>
-    : null,
-  NotFoundSource: ({ content }) => <div>{content}</div>,
-  SideBar: ({ children, onClose }) => (
-    <aside data-testid='side-bar'>
-      <button type='button' onClick={onClose}>Close side bar</button>
-      {children}
-    </aside>
-  )
+  NotFoundSource: ({ content }) => <div>{content}</div>
 }))
 
 import { SettingsHubFormContext } from '../../SettingsHubForm/SettingsHubFormContext'
@@ -174,7 +165,7 @@ describe('MultiCountry inside the hub', () => {
       'https://api.test/countries/1/configs/101',
       'https://api.test/countries/1/configs/103'
     ])
-    expect(screen.queryByTestId('legacy-alert')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   // review r1 (R-1): applying what was stored re-draws the detail; a select that was not stored kept showing the stored value
@@ -258,17 +249,17 @@ describe('MultiCountry inside the hub', () => {
     await renderCountries()
     await userEvent.type(taxInput(), 'x')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Close side bar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     let dialog = await screen.findByRole('alertdialog')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    expect(screen.getByTestId('side-bar')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(taxInput()).toHaveValue('VATx')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Close side bar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     dialog = await screen.findByRole('alertdialog')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Discard' }))
-    await waitFor(() => expect(screen.queryByTestId('side-bar')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(barOf()).toBeNull()
   })
 
@@ -277,9 +268,9 @@ describe('MultiCountry inside the hub', () => {
     await renderCountries()
     await userEvent.click(screen.getByText('Chile'))
     expect(await screen.findByPlaceholderText('Tax name 2')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Close side bar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.queryByTestId('side-bar')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('stays mounted, inert and busy while saving', async () => {
@@ -315,8 +306,8 @@ describe('MultiCountry without the hub', () => {
     expect(puts[1]).toEqual({ url: 'https://api.test/countries/1/configs/101', body: { value: 'VATab' } })
     expect(barOf()).toBeNull()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Close side bar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.queryByTestId('side-bar')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })

@@ -11,7 +11,10 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../../@/components-dashboard/src')
 const NOOPENER = "'noopener,noreferrer'"
-const MIN_PROTECTED = 41
+// 41 → 40, the Email, Notification and SMS contact tabs now share ContactParts.jsx (6 protected calls became 2, both still noopener,noreferrer)
+// 40 → 38, «Store website» (catalog) and «Preview» (stores list) open the store through useStorePreviewActions
+// instead of their own window.open to the old website (that hook's call stays protected)
+const MIN_PROTECTED = 38
 
 const EXCLUDED_DIRS = new Set(['__tests__', 'node_modules'])
 

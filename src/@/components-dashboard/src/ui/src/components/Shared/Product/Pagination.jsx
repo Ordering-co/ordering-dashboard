@@ -20,7 +20,8 @@ const sizesWith = (options, pageSize) => {
  * Pagination (T0-23). The foot of a list: «Showing 1–10 of 123», rows per page, an optional page field, previous and
  * next. It generalises the foot the Orders pilot built, for any list of the dashboard.
  *
- * Pages count from 1. Give `total` (the foot knows the last page) or leave it out and give `hasMore` (the next button
+ * Pages count from 1. Give `total` or the API's `pageCount` when available to bound page navigation.
+ * When both are given, `pageCount` governs navigation and `total` describes the items. Otherwise give `hasMore` (the next button
  * is enabled while it is true; `itemCount` is how many items this page holds, so the range ends where they do). With no
  * results (`total` 0, or `itemCount` 0 on the first page) it paints nothing.
  *
@@ -31,7 +32,7 @@ const sizesWith = (options, pageSize) => {
  * `.odc-figure` node, for a label built from parts. A label that is one translated string stays one string and its
  * numbers are not set in mono. `pageOfLabel(totalPages, figure)` is the optional «of 13» that follows the page field.
  *
- * With a known `total`, the page shown (range, page status, buttons, page field) is clamped to the last page the total allows.
+ * With a known last page, the page shown (range, page status, buttons, page field) is clamped to that page.
  * When the page the owner holds is past it (the total dropped), the foot paints the last page and calls `onPageChange(lastPage)`
  * once, so the owner can follow (redesign tramo B r3, W0-QB2-08).
  *
@@ -44,6 +45,7 @@ export const Pagination = ({
   page,
   pageSize,
   total,
+  pageCount,
   hasMore = false,
   itemCount,
   pageSizeOptions,
@@ -71,7 +73,11 @@ export const Pagination = ({
 
   // redesign tramo B r3 (W0-QB2-08): the last page the total allows (null while the total is not known). When the total drops
   // under the page shown (a filter, a socket update), the owner of the page is asked for the last valid one, once.
-  const lastPage = total != null && Number.isFinite(Number(total)) && pageSize > 0 ? Math.max(1, Math.ceil(Number(total) / pageSize)) : null
+  const count = total != null && Number.isFinite(Number(total)) ? Number(total) : null
+  const reportedPages = Number(pageCount)
+  const lastPage = Number.isInteger(reportedPages) && reportedPages >= 0 && pageCount != null
+    ? Math.max(1, reportedPages)
+    : (count != null && pageSize > 0 ? Math.max(1, Math.ceil(count / pageSize)) : null)
   useEffect(() => {
     if (lastPage != null && page > lastPage) onPageChange?.(lastPage)
     // only when the page or the last page change: a new onPageChange identity every render must not ask again
@@ -98,10 +104,8 @@ export const Pagination = ({
   if (rangeLabel == null) throw new Error('Pagination needs a rangeLabel')
   if (pageStatusLabel == null) throw new Error('Pagination needs a pageStatusLabel')
 
-  const knownTotal = total != null && Number.isFinite(Number(total))
-  const count = knownTotal ? Number(total) : null
-  const totalPages = knownTotal ? Math.max(1, Math.ceil(count / pageSize)) : null
-  const noResults = knownTotal ? count <= 0 : itemCount === 0 && page <= 1
+  const totalPages = lastPage
+  const noResults = count != null ? count <= 0 : itemCount === 0 && page <= 1
   const sizes = pageSizeOptions?.length && onPageSizeChange ? sizesWith(pageSizeOptions, pageSize) : null
   const pageInput = showPageInput && totalPages > 1
   if (sizes && pageSizeLabel == null) throw new Error('Pagination needs a pageSizeLabel')
@@ -109,13 +113,13 @@ export const Pagination = ({
   if (noResults) return null
 
   // redesign tramo B r3 (W0-QB2-08): what is painted and announced is the page the total allows, never «111–5 of 5» or «Page 12 of 1»
-  const shown = knownTotal ? Math.min(page, totalPages) : page
+  const shown = totalPages != null ? Math.min(page, totalPages) : page
   const from = (shown - 1) * pageSize + 1
-  const to = knownTotal
-    ? Math.min(shown * pageSize, count)
-    : itemCount != null ? from + itemCount - 1 : shown * pageSize
+  const to = itemCount != null && (pageCount != null || count == null)
+    ? from + itemCount - 1
+    : Math.min(shown * pageSize, count ?? Infinity)
   const atStart = shown <= 1
-  const atEnd = knownTotal ? shown >= totalPages : !hasMore
+  const atEnd = totalPages != null ? shown >= totalPages : !hasMore
 
   const goTo = next => {
     if (busy) return
@@ -152,7 +156,7 @@ export const Pagination = ({
         {pageStatusLabel(shown, totalPages)}
       </span>
       <span className='odc-pagination-range' dir='auto'>
-        {rangeLabel(from, to, knownTotal ? count : null, figure)}
+        {rangeLabel(from, to, count, figure)}
       </span>
       <span className='odc-pagination-pager'>
         {sizes && (

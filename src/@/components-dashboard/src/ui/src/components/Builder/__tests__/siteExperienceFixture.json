@@ -1,0 +1,301 @@
+{
+  "_comment": "Subset of product schema 1.6.0 (reviewed behavior): site.experience and site.main_store, verbatim; pages.landing.sections as in schema 1.9.0 (reviewed behavior: the menu and the meal deals).",
+  "version": "1.6.0",
+  "experience": {
+    "$type": "option",
+    "$value": "ordering_only",
+    "$extensions": {
+      "co.ordering": {
+        "options": [
+          "ordering_only",
+          "full_website"
+        ]
+      },
+      "co.ordering.editor": {
+        "label": {
+          "key": "BUILDER_THEME_SITE_EXPERIENCE",
+          "default": "Website experience"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SITE_EXPERIENCE_HELP",
+          "default": "What your website opens on"
+        },
+        "control": "cards",
+        "group": "type",
+        "order": 2,
+        "options": [
+          {
+            "value": "ordering_only",
+            "label": {
+              "key": "BUILDER_THEME_SITE_EXPERIENCE_ORDERING_ONLY",
+              "default": "Online Ordering Only"
+            },
+            "info": {
+              "key": "BUILDER_THEME_SITE_EXPERIENCE_ORDERING_ONLY_HELP",
+              "default": "Your website opens on your menu, ready to order."
+            }
+          },
+          {
+            "value": "full_website",
+            "label": {
+              "key": "BUILDER_THEME_SITE_EXPERIENCE_FULL_WEBSITE",
+              "default": "Full Website + Online Ordering"
+            },
+            "info": {
+              "key": "BUILDER_THEME_SITE_EXPERIENCE_FULL_WEBSITE_HELP",
+              "default": "A home page about your restaurant, built from your store’s info. Ordering moves to /order."
+            }
+          }
+        ]
+      }
+    }
+  },
+  "main_store": {
+    "$type": "id",
+    "$value": null,
+    "$extensions": {
+      "co.ordering.editor": {
+        "label": {
+          "key": "BUILDER_THEME_SITE_MAIN_STORE",
+          "default": "Main store"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SITE_MAIN_STORE_HELP",
+          "default": "The store whose story, dishes, photos and reviews your home page shows."
+        },
+        "group": "type",
+        "order": 3,
+        "visible_if": {
+          "path": "site.experience",
+          "op": "eq",
+          "value": "full_website"
+        }
+      }
+    }
+  },
+  "landing_sections": {
+    "$type": "sections",
+    "$value": [
+      {
+        "key": "hero",
+        "visible": true,
+        "hideable": false,
+        "group": null
+      },
+      {
+        "key": "featured",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "menu",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "deals",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "locations",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "about",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "services",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "gallery",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "reviews",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "visit",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "categories",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "popular_stores",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "how_it_works",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "app",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      },
+      {
+        "key": "partner",
+        "visible": true,
+        "hideable": true,
+        "group": "main"
+      }
+    ],
+    "$extensions": {
+      "co.ordering.editor": {
+        "label": {
+          "key": "BUILDER_THEME_PAGE_SECTIONS",
+          "default": "Sections"
+        },
+        "info": {
+          "key": "BUILDER_THEME_PAGE_SECTIONS_HELP",
+          "default": "Drag a section, or use its arrows, to change the order. Each one moves within its block; the ones with a lock keep their place."
+        },
+        "control": "sortable_sections",
+        "order": 1,
+        "options": [
+          {
+            "value": "hero",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_HERO",
+              "default": "Hero"
+            }
+          },
+          {
+            "value": "featured",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_FEATURED",
+              "default": "Featured dishes"
+            }
+          },
+          {
+            "value": "menu",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_MENU",
+              "default": "The menu"
+            }
+          },
+          {
+            "value": "deals",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_DEALS",
+              "default": "Meal deals"
+            }
+          },
+          {
+            "value": "about",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_ABOUT",
+              "default": "Our story"
+            }
+          },
+          {
+            "value": "services",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_SERVICES",
+              "default": "Services"
+            }
+          },
+          {
+            "value": "locations",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_LOCATIONS",
+              "default": "Our locations"
+            }
+          },
+          {
+            "value": "gallery",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_GALLERY",
+              "default": "Gallery"
+            }
+          },
+          {
+            "value": "reviews",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_REVIEWS",
+              "default": "Reviews"
+            }
+          },
+          {
+            "value": "visit",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_VISIT",
+              "default": "Visit us"
+            }
+          },
+          {
+            "value": "categories",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_CATEGORIES",
+              "default": "Store categories"
+            }
+          },
+          {
+            "value": "popular_stores",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_POPULAR_STORES",
+              "default": "Popular stores"
+            }
+          },
+          {
+            "value": "how_it_works",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_HOW_IT_WORKS",
+              "default": "How it works"
+            }
+          },
+          {
+            "value": "app",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_APP",
+              "default": "Get the app"
+            }
+          },
+          {
+            "value": "partner",
+            "label": {
+              "key": "BUILDER_THEME_PAGE_SECTION_LANDING_PARTNER",
+              "default": "Partner with us"
+            }
+          }
+        ],
+        "section_groups": [
+          {
+            "key": "main",
+            "label": {
+              "key": "BUILDER_THEME_SECTION_GROUP_LANDING_MAIN",
+              "default": "Under the hero"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

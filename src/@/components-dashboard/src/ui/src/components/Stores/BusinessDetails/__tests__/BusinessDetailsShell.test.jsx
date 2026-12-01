@@ -353,6 +353,19 @@ describe('BusinessDetails shell · sections', () => {
     expect(titleOf('Logs')).toBe('Integrations & activity')
   })
 
+  // each title carries the icon of its group in a tile (decorative: the title is the name)
+  it('draws a tile with the icon of the group before each of the five titles', () => {
+    render(shell(makeProps()))
+    expect(nav().closest('.odc-sectionnav')).toHaveAttribute('data-variant', 'icons')
+    const titles = [...nav().querySelectorAll('.odc-sectionnav-group')]
+    expect(titles).toHaveLength(5)
+    for (const title of titles) {
+      const tile = title.querySelector('.odc-sectionnav-tile')
+      expect(tile).toHaveAttribute('aria-hidden', 'true')
+      expect(tile.querySelector('svg')).not.toBeNull()
+    }
+  })
+
   // redesign stores 4.A (decision 11): the body follows the menu's level and role rules
   it.each([
     ['markups', 'Markups'],
@@ -368,6 +381,17 @@ describe('BusinessDetails shell · sections', () => {
     expect(within(nav()).getByRole('button', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
     expect(mocks.removeQuery).toHaveBeenCalledWith(STORE_SECTION_QUERY_KEYS)
     expect(mocks.addQuery).not.toHaveBeenCalled()
+  })
+
+  // the Layout section is gone (front_layout stays as data); an old link to it is an old link, not a missing permission
+  it.each([[0], [2]])('level %s following ?section=layout gets the Overview without a notice', async (level) => {
+    mocks.user = { level }
+    render(shell(makeProps(), '/stores/list?id=42&section=layout'))
+    await waitFor(() => expect(mocks.removeQuery).toHaveBeenCalledWith(STORE_SECTION_QUERY_KEYS))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByTestId('section-body')).toBeNull()
+    expect(panel().querySelector('.odc-se-main')).toHaveAttribute('data-view', 'overview')
+    expect(within(nav()).queryByRole('button', { name: 'Layout' })).toBeNull()
   })
 
   // main hides White Label for every project; an old link to it is an old link, not a missing permission
@@ -404,11 +428,11 @@ describe('BusinessDetails shell · sections', () => {
   })
 
   // redesign bugs C: the sections its menu hides are closed by address too
-  // main an EatStreet owner opens the driver group tab and Logs, Tax & fees, Layout and Webhooks as any owner
+  // main an EatStreet owner opens the driver group tab and Logs, Tax & fees and Webhooks as any owner
   it('an EatStreet owner opens the driver group tab and the sections other owners open', async () => {
     mocks.user = { level: 2 }
     mocks.project = 'eatstreet'
-    for (const section of ['logs', 'tax_fees', 'layout', 'webhooks']) {
+    for (const section of ['logs', 'tax_fees', 'webhooks']) {
       const view = render(shell(makeProps(), `/stores/list?id=42&section=${section}`))
       await waitFor(() => expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', section))
       expect(screen.queryByRole('alert')).toBeNull()
@@ -585,12 +609,12 @@ describe('BusinessDetails shell · no autosave of the shared form', () => {
 // redesign stores 2.A (decision 4)
 describe('BusinessDetails shell · leave guard', () => {
   const dirty = (over = {}) => makeProps({
-    formState: { loading: false, changes: { front_layout: 'groceries' } },
+    formState: { loading: false, changes: { name: 'Renamed' } },
     handleUpdateBusinessClick: vi.fn(async () => ({ ok: true })),
     ...over
   })
   // opens a section and forgets the Overview's autosave of the mount
-  const inSection = async (props, section = 'layout') => {
+  const inSection = async (props, section = 'business_fees') => {
     const view = render(shell(props, `/stores/list?id=42&section=${section}`))
     await waitFor(() => expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', section))
     props.handleUpdateBusinessClick.mockClear()
@@ -629,7 +653,7 @@ describe('BusinessDetails shell · leave guard', () => {
     await choose(user, 'Menu')
     const box = await dialog()
     expect(box).toHaveAccessibleName('Save your changes?')
-    expect(box).toHaveTextContent('You have unsaved changes in Layout. Save them before you leave, or discard them.')
+    expect(box).toHaveTextContent('You have unsaved changes in Business fees. Save them before you leave, or discard them.')
     expect(within(box).getAllByRole('button').map(b => b.textContent).filter(Boolean)).toEqual(['Keep editing', 'Save and continue', 'Discard'])
     await waitFor(() => expect(within(box).getByRole('button', { name: 'Keep editing' })).toHaveFocus())
   })
@@ -665,13 +689,13 @@ describe('BusinessDetails shell · leave guard', () => {
     const user = userEvent.setup()
     const route = {}
     const tree = (props) => (
-      <MemoryRouter initialEntries={['/stores/list?id=42&section=layout']}>
+      <MemoryRouter initialEntries={['/stores/list?id=42&section=business_fees']}>
         <BusinessDetailsUI {...props} />
         <Route path='*' render={({ history, location }) => { route.history = history; route.path = location.pathname; return null }} />
       </MemoryRouter>
     )
     const view = render(tree(dirty()))
-    await waitFor(() => expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'layout'))
+    await waitFor(() => expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'business_fees'))
     act(() => { route.history.push('/orders') })
     await user.click(within(await dialog()).getByRole('button', { name: 'Keep editing' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
@@ -689,15 +713,15 @@ describe('BusinessDetails shell · leave guard', () => {
   it('a shared form that becomes dirty after the mount holds the page too', async () => {
     const route = {}
     const tree = (props) => (
-      <MemoryRouter initialEntries={['/stores/list?id=42&section=layout']}>
+      <MemoryRouter initialEntries={['/stores/list?id=42&section=business_fees']}>
         <BusinessDetailsUI {...props} />
         <Route path='*' render={({ history, location }) => { route.history = history; route.path = location.pathname; return null }} />
       </MemoryRouter>
     )
     const clean = makeProps({ formState: { loading: false, changes: {} } })
     const view = render(tree(clean))
-    await waitFor(() => expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'layout'))
-    view.rerender(tree({ ...clean, formState: { loading: false, changes: { front_layout: 'groceries' } } }))
+    await waitFor(() => expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'business_fees'))
+    view.rerender(tree({ ...clean, formState: { loading: false, changes: { name: 'Renamed' } } }))
     act(() => { route.history.push('/orders') })
     expect(await dialog()).toBeInTheDocument()
     expect(route.path).toBe('/stores/list')
@@ -710,10 +734,10 @@ describe('BusinessDetails shell · leave guard', () => {
     await choose(user, 'Menu')
     await user.click(within(await dialog()).getByRole('button', { name: 'Keep editing' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'layout')
+    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'business_fees')
     expect(props.handleUpdateBusinessClick).not.toHaveBeenCalled()
     expect(props.setFormState).not.toHaveBeenCalled()
-    expect(mocks.addQuery).toHaveBeenLastCalledWith({ section: 'layout' })
+    expect(mocks.addQuery).toHaveBeenLastCalledWith({ section: 'business_fees' })
   })
 
   it('«Discard» empties the shared form and leaves without writing', async () => {
@@ -725,7 +749,7 @@ describe('BusinessDetails shell · leave guard', () => {
     await waitFor(() => expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'menu'))
     expect(props.handleUpdateBusinessClick).not.toHaveBeenCalled()
     expect(props.setFormState).toHaveBeenCalledTimes(1)
-    expect(props.setFormState.mock.calls[0][0]({ loading: false, changes: { front_layout: 'groceries' } })).toEqual({ loading: false, changes: {} })
+    expect(props.setFormState.mock.calls[0][0]({ loading: false, changes: { name: 'Renamed' } })).toEqual({ loading: false, changes: {} })
   })
 
   it('a «Save and continue» that fails stays on the section', async () => {
@@ -736,7 +760,7 @@ describe('BusinessDetails shell · leave guard', () => {
     await user.click(within(await dialog()).getByRole('button', { name: 'Save and continue' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     expect(props.handleUpdateBusinessClick).toHaveBeenCalledTimes(1)
-    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'layout')
+    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'business_fees')
   })
 
   it('the Overview, «Categories & products», the close button and Escape ask too', async () => {
@@ -800,7 +824,7 @@ describe('BusinessDetails shell · leave guard', () => {
     await user.click(within(await dialog()).getByRole('button', { name: 'Keep editing' }))
     await waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1))
     expect(go).not.toHaveBeenCalled()
-    expect(mocks.addQuery).toHaveBeenLastCalledWith({ section: 'layout' })
+    expect(mocks.addQuery).toHaveBeenLastCalledWith({ section: 'business_fees' })
   })
 
   it('a nested guard of the section (P/SectionSplit) answers first on every way out of the shell', async () => {
@@ -817,7 +841,7 @@ describe('BusinessDetails shell · leave guard', () => {
     escape()
     React.act(() => { leaveGuardRef.current.requestLeave(vi.fn()) })
     expect(mocks.nestedLeave).toHaveBeenCalledTimes(4)
-    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'layout')
+    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'business_fees')
     expect(props.onClose).not.toHaveBeenCalled()
 
     keep = false
@@ -829,7 +853,7 @@ describe('BusinessDetails shell · leave guard', () => {
     const props = makeProps()
     const { rerender } = await inSection(props)
     rerender(shell(props, '/stores/list?id=43&section=menu'))
-    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'layout')
+    expect(screen.getByTestId('section-body')).toHaveAttribute('data-section', 'business_fees')
   })
 })
 
@@ -992,11 +1016,17 @@ describe('BusinessDetails shell · Overview', () => {
     expect(screen.getByRole('textbox', { name: 'Slug' })).toBeInTheDocument()
   })
 
-  it('the open-site icon is there unless the white label module is on, and is off without a store URL', async () => {
+  // «Preview» is a button of the shortcuts row (with «Categories & products» and «Snooze»), not an icon by the slug
+  it('the Preview button is there, also with the white label module on, and is off without a store URL', async () => {
     const user = userEvent.setup()
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     const first = render(shell(makeProps()))
-    await user.click(screen.getByRole('button', { name: 'Preview' }))
+    const preview = screen.getByRole('button', { name: 'Preview' })
+    expect(preview).toHaveTextContent('Preview')
+    expect(preview.closest('.odc-se-head-tools')).toContainElement(screen.getByRole('button', { name: 'Snooze' }))
+    expect(preview.closest('.odc-se-overview, .odc-se-address')).toBeNull()
+    expect(screen.getAllByRole('button', { name: 'Preview' })).toHaveLength(1)
+    await user.click(preview)
     expect(open).toHaveBeenCalledWith('https://shop.test/store/fastbite', '_blank', 'noopener,noreferrer')
     first.unmount()
 
@@ -1008,7 +1038,11 @@ describe('BusinessDetails shell · Overview', () => {
     mocks.storeUrl = 'https://shop.test/store/fastbite'
     mocks.configs = { white_label_module: { value: true } }
     render(shell(makeProps()))
-    expect(screen.queryByRole('button', { name: 'Preview' })).toBeNull()
+    // the white label module no longer hides the Preview, in the Overview or in the ⋯ menu
+    await user.click(screen.getByRole('button', { name: 'Preview' }))
+    expect(open).toHaveBeenLastCalledWith('https://shop.test/store/fastbite', '_blank', 'noopener,noreferrer')
+    await user.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(await screen.findByRole('menuitem', { name: 'Preview' })).toBeInTheDocument()
     open.mockRestore()
   })
 

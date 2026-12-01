@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button } from '../../../styles/Buttons'
-import { SearchBar } from '../SearchBar'
+import { Button } from '../Product/Button'
+import { SearchField } from '../Product/FilterBar'
 
 import {
   ChannelsContainer,
@@ -41,22 +41,23 @@ export const SelectSites = (props) => {
   return (
     <ChannelsContainer>
       <SearchBarWrapper>
-        <SearchBar
+        <SearchField
           placeholder={t('SEARCH', 'Search')}
-          isCustomLayout
-          search={searchValue}
-          onSearch={val => setSearchValue(val)}
+          label={t('SEARCH', 'Search')}
+          clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+          value={searchValue}
+          onChange={setSearchValue}
         />
       </SearchBarWrapper>
       <ButtonGroup>
         <Button
-          color='secundaryDark'
+          variant='secondary'
           onClick={() => handleSelectAllSites()}
         >
           {t('SELECT_ALL', 'Select all')}
         </Button>
         <Button
-          color='secundaryDark'
+          variant='secondary'
           onClick={() => handleSelectNoneSites()}
         >
           {t('SELECT_NONE', 'Select none')}
@@ -76,8 +77,7 @@ export const SelectSites = (props) => {
       ))}
 
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         disabled={isDisabled}
         onClick={() => {
           isAddMode ? handleAddClick() : handleUpdateClick()

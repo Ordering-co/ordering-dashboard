@@ -1168,6 +1168,24 @@ describe('BuildsSection · build error', () => {
     expect(view.setBuildAppState).toHaveBeenCalledWith({ loading: false, result: null, error: null })
   })
 
+  it('says the build deadline passed in words, instead of the API text', async () => {
+    const state = { loading: false, result: ['Builds are closed since 2027-01-10'], error: 'Builds are closed since 2027-01-10', errorCodes: ['app.build_deadline_passed'] }
+    show(makeApp(), { buildAppState: state })
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(within(dialog).getByText('Build error')).toBeTruthy()
+    expect(within(dialog).getByText('This app can no longer be built. Migrate it to the new app to keep publishing updates.')).toBeTruthy()
+    expect(within(dialog).queryByText(/Builds are closed/)).toBeNull()
+  })
+
+  it('keeps the API text for any other code', async () => {
+    const state = { loading: false, result: ['The builder is busy'], error: true, errorCodes: ['build.blocked'] }
+    show(makeApp(), { buildAppState: state })
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(within(dialog).getByText('The builder is busy')).toBeTruthy()
+  })
+
   it('has no dialog when there is no error', () => {
     show(makeApp())
 

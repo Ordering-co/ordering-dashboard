@@ -5,6 +5,7 @@ import { PARAM_POLICY, ROUTE_EXCLUSIONS, SURFACE_REGISTRY } from '../commandPale
 import { buildNavigationEntries, buildStaticSettingsEntries } from '../commandPaletteCatalog'
 import { buildOpenActionEntries } from '../commandPaletteActions'
 import { buildIntegrationEntries } from '../commandPaletteIntegrations'
+import { DASHBOARD_MODULES } from '../dashboardFeatureAccess'
 
 /**
  * Auto-indexing guard for the ⌘K palette. When this fails, a page, panel,
@@ -49,6 +50,7 @@ const scanAppRoutes = () => {
 }
 
 const ALL_ON = {
+  ...Object.fromEntries(DASHBOARD_MODULES.map(({ configKey }) => [configKey, { value: '1' }])),
   addon_gift_cards: { value: '1' },
   appointments: { value: true },
   addon_appointments: { value: true },

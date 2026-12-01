@@ -1,14 +1,7 @@
 import React, { useState, useEffect, useId } from 'react'
 import { useLanguage, useEvent } from '../../../../../index'
-import { Input, TextArea, Button } from '../../../styles'
-import { Alert } from '../../Shared'
-
-import {
-  Container,
-  InputWrapper,
-  ButtonWrapper,
-  Description
-} from './styles'
+import { AlertDialog, Button, TextArea, TextField } from '../../Shared/Product'
+import './campaign-webhook.css'
 
 export const CampaignWebHook = (props) => {
   const {
@@ -109,62 +102,59 @@ export const CampaignWebHook = (props) => {
     )
   }
 
+  // the controller reads `e.target.name` / `e.target.value`: same shape as the other contact editors
+  const handleField = (name) => (value) => handleChangeData({ target: { name, value } })
+
   return (
     <>
-      <Container>
-        <Description>
-          {t('INTEGRATION_SETTINGS_LINK_DESC', 'You need to have an Integration first, you can do it here:')} <a onClick={(e) => handleGoToPage(e)}>{t('INTEGRATIONS', 'Integrations')}</a>
-        </Description>
-        <InputWrapper>
-          <label htmlFor={`${fieldId}-title`}>{t('TITLE', 'Title')}</label>
-          <Input
-            name='title'
-            id={`${fieldId}-title`}
-            placeholder={t('TITLE', 'Title')}
-            defaultValue={contactState?.changes?.contact_data?.title || ''}
-            onChange={handleChangeData}
-          />
-        </InputWrapper>
-        <InputWrapper>
-          <label htmlFor={`${fieldId}-body`}>{t('MESSAGES', 'Messages')}</label>
-          <TextArea
-            name='body'
-            id={`${fieldId}-body`}
-            placeholder={t('WRITE_MESSAGE', 'Write a message')}
-            defaultValue={contactState?.changes?.contact_data?.body || ''}
-            onChange={handleChangeData}
-          />
-        </InputWrapper>
-        <InputWrapper>
-          <label htmlFor={`${fieldId}-webhook`}>{t('HOOKS', 'Hooks')}</label>
-          <Input
-            name='webhook'
-            id={`${fieldId}-webhook`}
-            placeholder={t('URL', 'URL')}
-            defaultValue={contactState?.changes?.contact_data?.webhook || ''}
-            onChange={handleChangeData}
-          />
-        </InputWrapper>
-      </Container>
+      <div className='odc-webhook-form'>
+        <p className='odc-webhook-note'>
+          {t('INTEGRATION_SETTINGS_LINK_DESC', 'You need to have an Integration first, you can do it here:')}{' '}
+          <Button variant='link' onClick={(e) => handleGoToPage(e)}>{t('INTEGRATIONS', 'Integrations')}</Button>
+        </p>
+        <TextField
+          name='title'
+          id={`${fieldId}-title`}
+          label={t('TITLE', 'Title')}
+          placeholder={t('TITLE', 'Title')}
+          defaultValue={contactState?.changes?.contact_data?.title || ''}
+          onChange={handleField('title')}
+        />
+        <TextArea
+          name='body'
+          id={`${fieldId}-body`}
+          label={t('MESSAGES', 'Messages')}
+          placeholder={t('WRITE_MESSAGE', 'Write a message')}
+          defaultValue={contactState?.changes?.contact_data?.body || ''}
+          onChange={handleField('body')}
+        />
+        <TextField
+          name='webhook'
+          id={`${fieldId}-webhook`}
+          label={t('HOOKS', 'Hooks')}
+          placeholder={t('URL', 'URL')}
+          defaultValue={contactState?.changes?.contact_data?.webhook || ''}
+          onChange={handleField('webhook')}
+        />
+      </div>
       {!hideActions && (
         <>
-          <ButtonWrapper>
+          <div className='odc-webhook-actions'>
             <Button
-              color='primary'
+              variant='primary'
               onClick={() => handleSaveSms()}
               disabled={contactState.loading}
             >
               {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
             </Button>
-          </ButtonWrapper>
-          <Alert
+          </div>
+          <AlertDialog
+            open={alertState.open}
             title={t('CAMPAIGN', 'Campaign')}
             content={alertState.content}
-            acceptText={t('ACCEPT', 'Accept')}
-            open={alertState.open}
+            closeLabel={t('CLOSE', 'Close')}
+            confirmLabel={t('ACCEPT', 'Accept')}
             onClose={() => closeAlert()}
-            onAccept={() => closeAlert()}
-            closeOnBackdrop={false}
           />
         </>
       )}

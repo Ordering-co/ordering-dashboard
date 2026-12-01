@@ -4,11 +4,6 @@ import {
   ActionSelectorWrapper as BSUActionSelectorWrapper,
   BusinessName as BSUBusinessName
 } from '../../../src/@/components-dashboard/src/ui/src/components/Connect/BusinessSummary/styles'
-import {
-  DataName as IHBDataName,
-  Description as IHBDescription,
-  VideoContainer as IHBVideoContainer
-} from '../../../src/@/components-dashboard/src/ui/src/components/Connect/InfoHelpBox/styles'
 // Batch fixture for c1-connect-businesses: the business, integration and sales-channel
 // surfaces of Connect. First batch of Wave C, and the first outside BusinessIntelligence.
 //
@@ -37,14 +32,5 @@ export const ConnectC1StylesFixture = () => (
       <div><div><span className='dropdown-item' data-testid='bsu-action-selector-wrapper-divdivdropdownitem'>Disconnect</span></div></div>
       <button type='button'><Glyph testid='bsu-action-selector-wrapper-buttonsvg' /></button>
     </BSUActionSelectorWrapper>
-
-    {/* InfoHelpBox */}
-    <IHBDataName data-testid='ihb-data-name-wrap'>
-      <p data-testid='ihb-data-name-p'>Acme Store</p>
-    </IHBDataName>
-    <IHBDescription data-testid='ihb-description-root'>Integration name</IHBDescription>
-    <IHBVideoContainer data-testid='ihb-video-container-wrap'>
-      <Glyph testid='ihb-video-container-svg' />
-    </IHBVideoContainer>
   </div>
 )

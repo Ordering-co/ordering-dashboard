@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 
 import {
   ButtonsContainer,
@@ -7,14 +7,9 @@ import {
 } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/styles'
 import {
   CheckboxContainer as AdvancedCheckbox,
-  OrderStatusGroup,
-  OrderStatusWrapper,
-  RadioButton,
   SubSectionContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/AdvancedLogisticsForm/styles'
-import { BusinessWrapper as AddBusinessWrapper } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/BusinessesForm/styles'
 import { InputWrapper as AddGeneralInput } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/GeneralForm/styles'
-import { GroupWrapper as AddPaymethodWrapper } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/PaymethodsForm/styles'
 import {
   AutoassignContainer,
   AutoassignItem,
@@ -25,14 +20,7 @@ import {
 } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAutoassign/styles'
 import { BusinessWrapper as GroupBusinessWrapper } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupBusinesses/styles'
 import { GroupWrapper as GroupCompanyWrapper } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupCompanies/styles'
-import {
-  ErrorText,
-  FormControl as ZoneFormControl,
-  MapStage,
-  WrapperMap
-} from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupDeliveryZoneInformation/styles'
-import { Button as ProductButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product'
-// the Product button reads the --od-x-* candidates, which the app loads from src/index.js
+// the tokenised styles read the --od-x-* candidates, which the app loads from src/index.js
 import '../../../src/brand/candidates.css'
 import {
   AddDeliveryZoneButton,
@@ -57,10 +45,6 @@ import {
   ManagerInfoContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupGeneralForm/styles'
 import {
-  LogisticsConfigItem,
-  LogisticsConfigsContainer
-} from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupLogistics/styles'
-import {
   DateTimeWrapper,
   EventTypeContainer,
   NoData,
@@ -72,28 +56,11 @@ import {
 import {
   FieldWrapper,
   GroupOrdersContainer,
-  MapsApiDescriptionContainer,
-  UseMapsApiCheckboxContainer
+  MapsApiDescriptionContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupOrders/styles'
 
 export const Delivery2StylesFixture = () => {
-  const [startInStatus, setStartInStatus] = useState(7)
-  const startInStatusOptions = [{ status: 7, label: 'Accepted by Business.' }, { status: 4, label: 'Preparation Completed' }]
-  const startInStatusRefs = useRef([])
-
-  const handleStartInStatusKeyDown = (event, index) => {
-    let nextIndex = index
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % startInStatusOptions.length
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + startInStatusOptions.length) % startInStatusOptions.length
-    else if (event.key === 'Home') nextIndex = 0
-    else if (event.key === 'End') nextIndex = startInStatusOptions.length - 1
-    else return
-    event.preventDefault()
-    setStartInStatus(startInStatusOptions[nextIndex].status)
-    startInStatusRefs.current[nextIndex]?.focus()
-  }
   const [tab, setTab] = useState('general')
-  const [config, setConfig] = useState('GROUP_ORDERS')
 
   return (
     <main data-testid='delivery-2-styles' style={{ display: 'grid', gap: 24, maxWidth: 760, minWidth: 0, padding: 24 }}>
@@ -105,38 +72,12 @@ export const Delivery2StylesFixture = () => {
             <input id='fixture-group-name' defaultValue='Downtown couriers' />
             <div className='select' data-testid='add-select-value'>In house drivers</div>
           </AddGeneralInput>
-          <AddBusinessWrapper>
-            <input id='fixture-add-business' type='checkbox' defaultChecked />
-            <label htmlFor='fixture-add-business' data-testid='add-business-name'>North Operations Store With A Long Name</label>
-          </AddBusinessWrapper>
-          <AddPaymethodWrapper>
-            <input id='fixture-add-paymethod' type='checkbox' defaultChecked />
-            <label htmlFor='fixture-add-paymethod' data-testid='add-paymethod-name'>Cash</label>
-          </AddPaymethodWrapper>
         </SectionContainer>
         <SectionContainer data-testid='advanced-logistics'>
           <AdvancedCheckbox>
             <input id='fixture-use-advanced' type='checkbox' defaultChecked />
             <label htmlFor='fixture-use-advanced' data-testid='advanced-toggle-label'>Use advanced logistic</label>
           </AdvancedCheckbox>
-          <OrderStatusGroup role='radiogroup' aria-label='Start group in status'>
-            {startInStatusOptions.map((option, index) => (
-              <OrderStatusWrapper
-                key={option.status}
-                as='button'
-                type='button'
-                role='radio'
-                aria-checked={startInStatus === option.status}
-                tabIndex={startInStatus === option.status ? 0 : -1}
-                onClick={() => setStartInStatus(option.status)}
-                onKeyDown={event => handleStartInStatusKeyDown(event, index)}
-                ref={element => { startInStatusRefs.current[index] = element }}
-              >
-                <RadioButton active={startInStatus === option.status}><span data-testid={`status-glyph-${option.status}`}>●</span></RadioButton>
-                <span data-testid={`status-label-${option.status}`}>{option.label}</span>
-              </OrderStatusWrapper>
-            ))}
-          </OrderStatusGroup>
           <SubSectionContainer><div><h1 data-testid='subsection-title'>Group orders</h1></div></SubSectionContainer>
         </SectionContainer>
         <ButtonsContainer>
@@ -204,20 +145,7 @@ export const Delivery2StylesFixture = () => {
       </section>
 
       <section data-testid='delivery-zones' aria-label='Delivery zones'>
-        <ZoneFormControl>
-          <label htmlFor='fixture-zone-name' data-testid='zone-field-label'>Name</label>
-          <input id='fixture-zone-name' defaultValue='Downtown polygon' />
-        </ZoneFormControl>
-        {/* the zone type is P/SelectField now; TypeSelectWrapper and its typography rule went with the legacy select */}
-        {/* The structure of D/DriversGroupDeliveryZoneInformation today: WrapperMap (the slot) > MapStage > the Product button
-            «Clear shape» and the map's div. The 44px rule used to be `WrapperMap > button`; it lives on MapStage and on the button. */}
-        <WrapperMap data-testid='zone-map' style={{ background: '#dfe5eb' }}>
-          <MapStage>
-            <ProductButton data-testid='zone-map-clear'>Clear shape</ProductButton>
-            <div />
-          </MapStage>
-        </WrapperMap>
-        <ErrorText data-testid='zone-empty-copy'>Google Maps api key is required</ErrorText>
+        {/* the zone's name, type, map slot and empty copy are Product fields and drivers-group-zone-information.css now; only the list and its table stay styled components */}
         <div data-testid='zone-table-scroll' style={{ overflow: 'auto' }}>
           <DeliveryZonesTable aria-label='Delivery zones'>
             <thead>
@@ -255,21 +183,6 @@ export const Delivery2StylesFixture = () => {
             <button type='button' aria-label='Actions'><svg data-testid='details-actions-glyph' viewBox='0 0 16 16' width='1em' height='1em' aria-hidden='true'><circle cx='3' cy='8' r='1.5' /><circle cx='8' cy='8' r='1.5' /><circle cx='13' cy='8' r='1.5' /></svg></button>
             <div><div><span className='dropdown-item' data-testid='details-menu-item'>Delete</span></div></div>
           </ActionSelectorWrapper>
-          <LogisticsConfigsContainer>
-            {['GROUP_ORDERS', 'AUTOASSIGN_SETTINGS'].map(value => (
-              <LogisticsConfigItem
-                key={value}
-                as='button'
-                type='button'
-                active={config === value}
-                aria-expanded={config === value}
-                onClick={() => setConfig(value)}
-              >
-                <span data-testid={`config-label-${value}`}>{value}</span>
-                <svg data-testid={`config-glyph-${value}`} viewBox='0 0 16 16' width='1em' height='1em' aria-hidden='true'><path d='M6 3l5 5-5 5' fill='none' stroke='currentColor' /></svg>
-              </LogisticsConfigItem>
-            ))}
-          </LogisticsConfigsContainer>
         </TabPanel>
       </section>
 
@@ -292,18 +205,14 @@ export const Delivery2StylesFixture = () => {
 
       <GroupOrdersContainer data-testid='group-orders'>
         <h1 data-testid='orders-title'>Group orders</h1>
-        <FieldWrapper>
-          <label htmlFor='fixture-max-orders' data-testid='orders-field-label'>Maxiumum number of orders</label>
-          <input id='fixture-max-orders' defaultValue='4' />
+        {/* DriversGroupOrders/index.js: the field's name is the legend of a fieldset; the maps hint is the styled paragraph itself */}
+        <FieldWrapper as='fieldset'>
+          <legend data-testid='orders-field-label'>Maximum time between orders</legend>
+          <input aria-label='Seconds' defaultValue='4' />
         </FieldWrapper>
         <FieldWrapper>
-          <UseMapsApiCheckboxContainer>
-            <input id='fixture-use-maps-api' type='checkbox' aria-describedby='fixture-use-maps-api-hint' />
-            <MapsApiDescriptionContainer>
-              <label htmlFor='fixture-use-maps-api' data-testid='orders-maps-label'>Use maps api</label>
-              <p id='fixture-use-maps-api-hint' data-testid='orders-maps-hint'>Using this, generates extra charges on yout Google Maps usage.</p>
-            </MapsApiDescriptionContainer>
-          </UseMapsApiCheckboxContainer>
+          <input id='fixture-use-maps-api' type='checkbox' aria-describedby='fixture-use-maps-api-hint' />
+          <MapsApiDescriptionContainer id='fixture-use-maps-api-hint' data-testid='orders-maps-hint'>Using this, generates extra charges on yout Google Maps usage.</MapsApiDescriptionContainer>
         </FieldWrapper>
       </GroupOrdersContainer>
     </main>

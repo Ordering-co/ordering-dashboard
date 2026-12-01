@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react'
+import { Minimize2 as ArrowsAngleContract, Maximize2 as ArrowsAngleExpand, ChevronRight, Info as InfoCircle } from '../../Shared/Icon'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, AdBannersList as AdBannersListController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { SideBar, Alert, SearchBar } from '../../Shared'
-import { Button, Switch, IconButton } from '../../../styles'
-import { ArrowsAngleContract, ArrowsAngleExpand, ChevronRight, InfoCircle } from 'react-bootstrap-icons'
+import { SideBar } from '../../Shared'
+import { SearchField, Button, IconButton, AlertDialog, Skeleton } from '../../Shared/Product'
+import { Switch } from '../../../styles'
 import { BannerDetails } from '../BannerDetails'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
 
@@ -49,7 +48,7 @@ const PageBannersUI = (props) => {
 
   const [openItemsDetail, setOpenItemsDetail] = useState(false)
   const [selectedBanner, setSelectedBanner] = useState(null)
-  const [alertState, setAlertState] = useState({ open: false, content: [], handleOnAccept: null })
+  const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [searchValue, setSearchValue] = useState('')
   const [bannerMoveDistance, setBannerMoveDistance] = useState(0)
   const [isExpand, setIsExpand] = useState(false)
@@ -117,32 +116,31 @@ const PageBannersUI = (props) => {
             <h1>{title}</h1>
             <InfoWrapper>
               <IconButton
-                color='primary'
-              >
-                <InfoCircle />
-              </IconButton>
+                icon={InfoCircle}
+                label={t('INFORMATION', 'Information')}
+              />
               <InfoContent>{bannerInfo}</InfoContent>
             </InfoWrapper>
           </div>
           <RightHeader>
             {width > 576 && !openItemsDetail && (
               <IconButton
-                color='black'
+                icon={isExpand ? ArrowsAngleContract : ArrowsAngleExpand}
+                label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
                 onClick={expandSidebar}
-              >
-                {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-              </IconButton>
+              />
             )}
           </RightHeader>
         </HeaderContainer>
 
         {isSearhShow && (
           <SearchBarWrapper>
-            <SearchBar
-              search={searchValue}
-              isCustomLayout
-              onSearch={(value) => setSearchValue(value)}
+            <SearchField
+              value={searchValue}
+              onChange={setSearchValue}
+              label={t('SEARCH', 'Search')}
               placeholder={t('SEARCH', 'Search')}
+              clearLabel={t('CLEAR_SEARCH', 'Clear search')}
             />
           </SearchBarWrapper>
         )}
@@ -150,19 +148,19 @@ const PageBannersUI = (props) => {
         <BannersHeader>
           {t('BANNERS', 'Banners')}
         </BannersHeader>
-        <BannersListWrapper>
+        <BannersListWrapper aria-busy={bannersListState.loading}>
           {bannersListState.loading
             ? (
                 [...Array(10).keys()].map(i => (
               <BannerItemWrapper key={i}>
                 <BannerTitleConatiner>
-                  <Skeleton width={100} />
+                  <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' />
                 </BannerTitleConatiner>
                 <BannerActionsWrapper>
                   <EnableWrapper>
-                    <Skeleton width={100} />
+                    <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' />
                   </EnableWrapper>
-                  <Skeleton width={20} />
+                  <Skeleton size='var(--od-space-5)' />
                 </BannerActionsWrapper>
               </BannerItemWrapper>
                 ))
@@ -193,8 +191,7 @@ const PageBannersUI = (props) => {
         </BannersListWrapper>
         {!bannersListState.loading && (
           <Button
-            color='primary'
-            borderRadius='8px'
+            variant='primary'
             onClick={e => handleOpenBannerItemsDetail(e, {})}
           >
             {t('ADD_BANNER', 'Add banner')}
@@ -228,14 +225,13 @@ const PageBannersUI = (props) => {
         </SideBar>
       )}
 
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => alertState?.handleOnAccept ? alertState.handleOnAccept() : setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

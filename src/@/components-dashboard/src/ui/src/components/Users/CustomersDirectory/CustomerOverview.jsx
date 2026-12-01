@@ -3,7 +3,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { useLanguage, useUtils } from '../../../../../index'
 import { CircleCheck } from '../../Shared/Icon'
 import { Avatar, Button, CopyButton } from '../../Shared/Product'
-import { isCashWalletOn, isPointsWalletOn, phoneOf, walletOf } from './customerData'
+import { phoneOf, walletOf } from './customerData'
 import './customer-panel.css'
 
 // redesign UC-B4 (decision 11): a number the eye compares sits in a node of its own
@@ -25,10 +25,10 @@ const Verified = ({ label }) => (
  *
  *  - `user`: the customer (`email`, `cellphone`, `country_phone_code`, `email_verified`, `phone_verified`, `orders_count`,
  *    `wallets`, `loyalty_level`, `created_at`).
- *  - `configs`: the project's configs; a balance shows only with its add-on.
+ *  - `walletAvailability`: which wallet types are enabled for the project, or null while unconfirmed.
  *  - `onGoTo(sectionId, extra)`: «View orders» → `('orders')`; «Adjust balance» → `('wallet', { wallet: 'cash' | 'points' })`.
  */
-export const CustomerOverview = ({ user, configs, onGoTo }) => {
+export const CustomerOverview = ({ user, walletAvailability, onGoTo }) => {
   const [, t] = useLanguage()
   const [{ parseDate, parsePrice }] = useUtils()
   const ids = { contact: useId(), account: useId(), cash: useId(), points: useId() }
@@ -142,31 +142,43 @@ export const CustomerOverview = ({ user, configs, onGoTo }) => {
               <Button variant='link' size='sm' onClick={() => onGoTo?.('orders')}>{t('CUSTOMERS_VIEW_ORDERS', 'View orders')}</Button>
             </dd>
           </div>
-          {isCashWalletOn(configs) && (
+          {walletAvailability && (
             <div className='ucp-row'>
               <dt id={ids.cash}>{t('CUSTOMERS_CASH_BALANCE', 'Cash balance')}</dt>
               <dd>
-                <div className='ucp-val'>{money(cashWallet) ? figure(money(cashWallet)) : dash}</div>
-                <Button variant='link' size='sm' aria-describedby={ids.cash} onClick={() => onGoTo?.('wallet', { wallet: 'cash' })}>
-                  {t('CUSTOMERS_ADJUST_BALANCE', 'Adjust balance')}
-                </Button>
+                {walletAvailability.cash
+                  ? (
+                    <>
+                      <div className='ucp-val'>{money(cashWallet) ? figure(money(cashWallet)) : dash}</div>
+                      <Button variant='link' size='sm' aria-describedby={ids.cash} onClick={() => onGoTo?.('wallet', { wallet: 'cash' })}>
+                        {t('CUSTOMERS_ADJUST_BALANCE', 'Adjust balance')}
+                      </Button>
+                    </>
+                    )
+                  : <div className='ucp-val'>{t('CUSTOMERS_CASH_WALLET_DISABLED', 'Cash Wallet disabled')}</div>}
               </dd>
             </div>
           )}
-          {isPointsWalletOn(configs) && (
+          {walletAvailability && (
             <div className='ucp-row'>
               <dt id={ids.points}>{t('CUSTOMERS_POINTS_BALANCE', 'Points balance')}</dt>
               <dd>
-                <div className='ucp-val'>{points(pointsWallet) ? figure(points(pointsWallet)) : dash}</div>
-                {/* redesign apply-list row 20 (P-6, D-37): «Add points» opens the Wallet already in Add (same confirmation, no extra step) */}
-                <div className='ucp-shortcuts'>
-                  <Button variant='link' size='sm' aria-describedby={ids.points} onClick={() => onGoTo?.('wallet', { wallet: 'points' })}>
-                    {t('CUSTOMERS_ADJUST_BALANCE', 'Adjust balance')}
-                  </Button>
-                  <Button variant='link' size='sm' aria-describedby={ids.points} onClick={() => onGoTo?.('wallet', { wallet: 'points', mode: 'add' })}>
-                    {t('CUSTOMERS_ADD_POINTS', 'Add points')}
-                  </Button>
-                </div>
+                {walletAvailability.points
+                  ? (
+                    <>
+                      <div className='ucp-val'>{points(pointsWallet) ? figure(points(pointsWallet)) : dash}</div>
+                      {/* redesign apply-list row 20 (P-6, D-37): «Add points» opens the Wallet already in Add (same confirmation, no extra step) */}
+                      <div className='ucp-shortcuts'>
+                        <Button variant='link' size='sm' aria-describedby={ids.points} onClick={() => onGoTo?.('wallet', { wallet: 'points' })}>
+                          {t('CUSTOMERS_ADJUST_BALANCE', 'Adjust balance')}
+                        </Button>
+                        <Button variant='link' size='sm' aria-describedby={ids.points} onClick={() => onGoTo?.('wallet', { wallet: 'points', mode: 'add' })}>
+                          {t('CUSTOMERS_ADD_POINTS', 'Add points')}
+                        </Button>
+                      </div>
+                    </>
+                    )
+                  : <div className='ucp-val'>{t('CUSTOMERS_POINTS_WALLET_DISABLED', 'Points Wallet disabled')}</div>}
               </dd>
             </div>
           )}

@@ -1,4 +1,5 @@
 // Row #53: the auth method Tab is 32px with a mouse, and 44px on a coarse pointer like every other auth control.
+// both sizes are tokens now: --od-x-control-height (32px) and --od-x-target-coarse (44px).
 // jsdom lays nothing out, so this reads the styled source of `Tab`; the measured height is e2e/brand-system/auth-forms.spec.js.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -18,10 +19,10 @@ describe('AuthLayout Tab touch target', () => {
   const tab = block('Tab')
 
   it('keeps the 32px box for a mouse', () => {
-    expect(tab).toMatch(/min-height:\s*32px/)
+    expect(tab).toMatch(/min-height:\s*var\(--od-x-control-height\)/)
   })
 
   it('takes a 44px box on a coarse pointer, as TogglePassword and the buttons do', () => {
-    expect(tab).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*min-height:\s*44px/)
+    expect(tab).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*min-height:\s*var\(--od-x-target-coarse\)/)
   })
 })

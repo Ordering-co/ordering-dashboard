@@ -34,6 +34,7 @@ import { ConfigRow } from './styles'
 import '../SettingsHubForm/settings-hub-form.css'
 import { useLabelFocusesTrigger } from '../SettingsHubForm/useLabelFocusesTrigger'
 import { isSecretConfig } from './secretConfigKeys'
+import { AppliesIn } from './AppliesIn'
 
 // redesign settings B (decision 3A): one row of SettingsList inside the Settings hub. The label and the hint are tied
 // to the control (P/Field and its family). The id used by `?focus=` and the `$focused` mark stay those of the legacy row.
@@ -382,11 +383,12 @@ export const ProductSettingsRow = ({
   return (
     <ConfigRow
       id={getSettingsFocusId(config.key)}
-      $focused={focused}
+      data-focused={focused ? '' : undefined}
       className='odc-hub-row'
       data-layout={layout}
     >
       {body}
+      <AppliesIn settingKey={config.key} settingName={name} />
     </ConfigRow>
   )
 }

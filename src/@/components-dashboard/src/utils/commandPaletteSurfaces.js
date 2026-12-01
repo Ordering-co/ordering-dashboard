@@ -84,6 +84,8 @@ export const SURFACE_REGISTRY = {
   // list filter of /connect/sales-channels (Channel chosen), on the
   // pattern of Stores/BusinessesListing:type; the Sales channels page entry covers it
   'Connect/PosMenu:channel': excluded('list filter of /connect/sales-channels (Channel chosen, ?channel=); the Sales channels page entry covers it'),
+  // the same list filter on /connect/pos-menu (POS chosen); the POS & menu sync page entry covers it
+  'Connect/PosMenu:pos': excluded('list filter of /connect/pos-menu (POS chosen, ?pos=); the POS & menu sync page entry covers it'),
 
   // Delivery
   // redesign DL-B5: the drivers page's own listing (same ?add=1, ?tab= of main; ?status= is a view filter)
@@ -95,6 +97,7 @@ export const SURFACE_REGISTRY = {
   'Delivery/DriversGroupDetails:tab': record('driver group detail'),
   // redesign DG-B5: the delivery groups page moved to Delivery/DriversGroupsDirectory (same ?add=1)
   'Delivery/DriversGroupsDirectory:add': indexed({ path: '/delivery/drivers-groups?add=1' }),
+  'Delivery/DriversGroupsDirectory:tab': excluded('validates the driver section in the return destination of the group add form'),
 
   // Loyalty
   'Loyalty/Wallet:tab': record('wallet panel inside a loyalty program'),

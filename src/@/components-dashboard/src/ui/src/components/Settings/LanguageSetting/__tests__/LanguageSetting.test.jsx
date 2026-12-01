@@ -89,14 +89,14 @@ describe('Settings › Languages default language', () => {
   it('locks the Status switch of the project default, also after the default moves', async () => {
     const user = userEvent.setup()
     renderWithProviders(<LanguageSetting />)
-    const statusSwitch = (name) => screen.getByText(name).parentElement.querySelector('.status [data-slot="switch"]')
-    expect(statusSwitch('English')).toHaveAttribute('disabled')
-    expect(statusSwitch('Spanish')).not.toHaveAttribute('disabled')
+    const statusSwitch = (name) => screen.getByRole('switch', { name: `Status: ${name}` })
+    expect(statusSwitch('English')).toBeDisabled()
+    expect(statusSwitch('Spanish')).toBeEnabled()
 
     await user.click(rowRadio('Spanish'))
 
     await waitFor(() => expect(rowRadio('Spanish')).toHaveClass('checked'))
-    expect(statusSwitch('Spanish')).toHaveAttribute('disabled')
+    expect(statusSwitch('Spanish')).toBeDisabled()
   })
 
   it('does not save when the language is already the default', async () => {
@@ -163,7 +163,7 @@ describe('Settings › Languages default language', () => {
 
 // a failed PUT /languages/:id used to leave the switch in its new state and say nothing.
 describe('Settings › Languages status switch when the save fails', () => {
-  const statusInput = (name) => screen.getByText(name).parentElement.querySelector('.status input[type="checkbox"]')
+  const statusInput = (name) => screen.getByRole('switch', { name: `Status: ${name}` })
 
   beforeEach(() => {
     mocks.save.mockReset()
@@ -221,7 +221,7 @@ describe('Settings › Languages status switch when the save fails', () => {
 
 // the Status column had no label a screen reader could tie to its switches.
 describe('Settings › Languages status column label', () => {
-  it('keeps the visible Status header and names each switch group after its language', () => {
+  it('keeps the visible Status header and names each switch after its language', () => {
     mocks.languageList = [
       { id: 1, code: 'en', name: 'English', enabled: true, default: true },
       { id: 2, code: 'es', name: 'Spanish', enabled: true, default: false }
@@ -229,7 +229,7 @@ describe('Settings › Languages status column label', () => {
     renderWithProviders(<LanguageSetting />)
 
     expect(screen.getByText('Status')).toBeVisible()
-    expect(screen.getByRole('group', { name: 'Status: Spanish' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Status: English' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Status: Spanish' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Status: English' })).toBeInTheDocument()
   })
 })

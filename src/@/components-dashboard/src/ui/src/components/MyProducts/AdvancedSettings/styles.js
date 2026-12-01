@@ -1,94 +1,39 @@
 import styled, { css } from 'styled-components'
+import { PHONE_UP } from '../../../../../utils/breakpoints'
+
+// redesign every size, space, weight and shadow reads a --od-* / --od-x-* token; the colors that come from the
+// tenant theme (props.theme.colors) are the customer's brand and stay as they were.
 
 export const Container = styled.div``
 
 export const BoxLayout = styled.div`
-  width: 100%;
-  margin-top: 30px;
-  box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
-  border-radius: 7.6px;
-  padding: 25px 30px;
+  inline-size: 100%;
+  margin-block-start: var(--od-space-6);
+  box-shadow: var(--od-shadow-1);
+  border-radius: var(--od-radius-component);
+  padding: var(--od-space-5) var(--od-space-6);
   > div {
-    max-width: 653px;
+    max-inline-size: var(--od-x-dialog-lg);
   }
   h1, h2 {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-section-title-size);
-    line-height: 24px;
-    margin-top: 0;
-    margin-bottom: 20px;
+    line-height: var(--od-x-leading-title);
+    margin-block: 0 var(--od-space-5);
   }
   > h1 {
-    margin-bottom: 30px;
+    margin-block-end: var(--od-space-6);
   }
   h3 {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-content-size);
-    line-height: 21px;
-    margin-top: 0px;
-    margin-bottom: 20px;
-  }
-  button.custom {
-    height: 44px;
+    line-height: var(--od-x-leading-title);
+    margin-block: 0 var(--od-space-5);
   }
 `
-
-export const FormControlWithCheck = styled.div`
-  > p {
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 24px;
-    margin-top: 0;
-    margin-bottom: 17px;
-  }
-`
-
-export const HideCheckWrapper = styled.button.attrs({ type: 'button' })`
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  width: fit-content;
-  svg {
-    font-size: 16px;
-    color: ${props => props.theme.colors.secundaryLight};
-    &.active {
-      color: ${props => props.theme.colors.primary};
-    }
-    margin-right: 15px;
-    ${props => props.theme.rtl && css`
-      margin-left: 15px;
-      margin-right: 0px;
-    `}
-  }
-  span {
-    font-weight: 400;
-    font-size: var(--od-type-control-size);
-    line-height: 24px;
-    user-select: none;
-  }
-  ${({ isBottom }) => isBottom && css`
-    margin-bottom: 25px;
-  `}
-`
-
-export const InnerShadowWrapper = styled.div``
 
 export const DropShadowWrapper = styled.div`
-  margin-top: 15px;
-  /* @media (min-width: 576px) {
-    margin-top: 0;
-    margin-left: 35px;
-    ${props => props.theme.rtl && css`
-      margin-left: 0px;
-      margin-right: 35px;
-    `}
-  } */
+  margin-block-start: var(--od-space-4);
 `
 
 export const ShadowInfoWrapper = styled.div`
@@ -96,113 +41,99 @@ export const ShadowInfoWrapper = styled.div`
   align-items: center;
 
   svg {
-    font-size: 16px;
+    font-size: var(--od-icon-size);
     color: ${props => props.theme.colors.secundaryLight};
     &.active {
       color: ${props => props.theme.colors.primary};
     }
-    margin-right: 7px;
+    margin-right: var(--od-space-2);
     ${props => props.theme.rtl && css`
-      margin-left: 7px;
-      margin-right: 0px;
+      margin-left: var(--od-space-2);
+      margin-right: 0;
     `}
   }
   span {
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 18px;
+    font-weight: var(--od-font-weight-regular);
+    font-size: var(--od-type-secondary-size);
+    line-height: var(--od-x-leading-ui);
   }
 `
 
-export const InnerShadow = styled.div`
-  width: 27px;
-  height: 18px;
-  background: ${props => props.theme.colors.gray};
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 1px;
-  margin-right: 13px;
-  ${props => props.theme.rtl && css`
-    margin-right: 0px;
-    margin-left: 13px;
-  `}
-`
-
 export const DropShadow = styled.div`
-  width: 27px;
-  height: 18px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 1px;
-  margin-right: 13px;
+  inline-size: calc(var(--od-space-4) + var(--od-space-3));
+  block-size: var(--od-x-count-height);
+  border: var(--od-stroke) solid ${props => props.theme.colors.borderColor};
+  border-radius: var(--od-x-space-half);
+  margin-right: var(--od-space-3);
   ${props => props.theme.rtl && css`
-    margin-right: 0px;
-    margin-left: 13px;
+    margin-right: 0;
+    margin-left: var(--od-space-3);
   `}
 `
 
 export const ShadowInputGroup = styled.div`
   display: flex;
-  margin-top: 13px;
+  margin-block-start: var(--od-space-3);
 `
 
 export const ShadowInputControl = styled.div`
   display: flex;
-  margin-right: 15px;
+  margin-right: var(--od-space-4);
   ${props => props.theme.rtl && css`
-    margin-right: 0px;
-    margin-left: 15px;
+    margin-right: 0;
+    margin-left: var(--od-space-4);
   `}
   span {
-    font-weight: 400;
-    font-size: 12px;
-    margin-right: 5px;
+    font-weight: var(--od-font-weight-regular);
+    font-size: var(--od-type-secondary-size);
+    margin-right: var(--od-x-space-1-5);
     ${props => props.theme.rtl && css`
-      margin-right: 0px;
-      margin-left: 5px;
+      margin-right: 0;
+      margin-left: var(--od-x-space-1-5);
     `}
   }
   input {
     border: none;
     outline: none;
-    border-bottom: 1px solid ${props => props.theme.colors.gray};
-    width: 29px;
-    font-size: 12px;
+    border-bottom: var(--od-stroke) solid ${props => props.theme.colors.gray};
+    inline-size: calc(var(--od-space-5) + var(--od-x-space-1-5));
+    font-size: var(--od-type-secondary-size);
     text-align: center;
   }
 `
 
 export const HeadingWrapper = styled.div`
-  margin-bottom: 40px;
+  margin-block-end: var(--od-space-6);
 `
 
-export const BodyWrapper = styled.div``
-
 export const FormControl = styled.div`
-  margin-bottom: 25px;
+  margin-block-end: var(--od-space-5);
   > label {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-control-size);
-    line-height: 24px;
-    margin-bottom: 10px;
+    line-height: var(--od-x-leading-body);
+    margin-block-end: var(--od-x-space-2-5);
   }
-  input {
-    width: 100%;
-    height: 44px;
+  /* the legacy inputs inside (color picker, select search); the Product fields (.odc-field-input) keep their own size */
+  input:not(.odc-field-input) {
+    inline-size: 100%;
+    block-size: var(--od-x-row-comfortable);
   }
 `
 
 export const SelectWrapper = styled.div`
   > div {
-    width: 100%;
+    inline-size: 100%;
     border: none;
 
     > div:first-child {
       background-color: ${props => props.theme.colors.secundary};
-      height: 43px;
+      block-size: calc(var(--od-x-row-comfortable) - var(--od-stroke));
       border: none;
-      border-radius: 7.6px;
-      font-weight: 400;
+      border-radius: var(--od-radius-component);
+      font-weight: var(--od-font-weight-regular);
       font-size: var(--od-type-control-value-size);
-      line-height: 24px;
+      line-height: var(--od-x-leading-body);
       color: ${props => props.theme.colors.secundaryContrast};
     }
     .list {
@@ -211,9 +142,9 @@ export const SelectWrapper = styled.div`
 
       .list-wrapper {
         > div {
-          padding: 6px 10px;
+          padding: var(--od-x-space-1-5) var(--od-x-space-2-5);
           &:hover {
-            background-color: #f2f5f7;
+            background-color: var(--od-x-hover);
           }
         }
       }
@@ -222,70 +153,32 @@ export const SelectWrapper = styled.div`
 `
 
 export const Option = styled.div`
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-control-value-size);
-  line-height: 24px;
+  line-height: var(--od-x-leading-body);
   color: ${props => props.theme.colors.secundaryContrast};
 `
 
-export const FontWeightListWrapper = styled.div`
-  &:last-child {
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  }
-`
-
-export const FontWeightItem = styled.button.attrs({ type: 'button' })`
-  background: none;
-  border: none;
-  text-align: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 12px 0;
-  border-top: 1px solid ${props => props.theme.colors.borderColor};
-  cursor: pointer;
-
-  svg {
-    font-size: 16px;
-    color: ${props => props.theme.colors.secundaryLight};
-    &.active {
-      color: ${props => props.theme.colors.primary};
-    }
-    margin-right: 20px;
-    ${props => props.theme.rtl && css`
-      margin-left: 20px;
-      margin-right: 0px;
-    `}
-  }
-  span {
-    font-weight: 400;
-    font-size: var(--od-type-control-size);
-    line-height: 24px;
-  }
-`
-
 export const ImageBoxContainer = styled.div`
-  width: 161px;
-  height: 161px;
+  inline-size: calc(var(--od-space-10) + var(--od-space-6));
+  block-size: calc(var(--od-space-10) + var(--od-space-6));
   ${({ isBig }) => isBig && css`
-    width: 100%;
-    height: 190px;
+    inline-size: 100%;
+    block-size: calc(var(--od-space-10) + var(--od-space-8));
   `}
   background: ${props => props.theme.colors.borderColor};
-  box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--od-shadow-1);
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--od-radius-component);
   overflow: hidden;
   cursor: -webkit-grab;
   cursor: grab;
 
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-radius-component);
+    block-size: 100%;
     overflow: hidden;
   };
 
@@ -296,21 +189,21 @@ export const ImageBoxContainer = styled.div`
 
 export const UploadImageIconContainer = styled.div`
   position: absolute;
-  top: 0px;
+  inset-block-start: 0;
   background: ${props => props.theme.colors.secundaryDarkContrast};
   ${({ bgimage }) => bgimage && css`
-    background: #33333366;
+    background: var(--od-x-scrim);
     svg, span {
       color: ${props => props.theme.colors.white};
     }
-    border: 1px dashed ${props => props.theme.colors.secundaryDarkContrast};
+    border: var(--od-stroke) dashed ${props => props.theme.colors.secundaryDarkContrast};
   `}
   ${({ small }) => small
 ? css`
-    padding: 4px;
+    padding: var(--od-space-1);
   `
 : css`
-    padding: 8px;
+    padding: var(--od-space-2);
   `}
 `
 
@@ -321,106 +214,73 @@ export const UploadImageIcon = styled.div`
   flex-direction: column;
   color: var(--od-text-muted);
   span {
-    margin-top: 14px;
+    margin-block-start: var(--od-space-3);
     font-size: var(--od-type-control-size);
   }
 
   svg {
-    width: 52px;
-    height: 45px;
+    inline-size: calc(var(--od-x-icon-lg) * 2);
+    block-size: calc(var(--od-x-icon-lg) * 2);
   }
 `
 
 export const ImgInfoWrapper = styled.div`
-  margin-top: 15px;
-  margin-bottom: 25px;
+  margin-block: var(--od-space-4) var(--od-space-5);
   h4 {
     font-size: var(--od-type-control-size);
-    line-height: 24px;
-    font-weight: 400;
-    margin: 0px;
+    line-height: var(--od-x-leading-body);
+    font-weight: var(--od-font-weight-regular);
+    margin: 0;
   }
   p {
     font-size: var(--od-type-secondary-size);
-    line-height: 18px;
-    margin-top: 2px;
-    margin-bottom: 0px;
+    line-height: var(--od-x-leading-ui);
+    margin-block: var(--od-x-space-half) 0;
     color: var(--od-text-muted);
-  }
-`
-
-export const HomeImageFullScreenWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  margin-bottom: 25px;
-  cursor: pointer;
-  width: fit-content;
-  svg {
-    font-size: 16px;
-    color: ${props => props.theme.colors.secundaryLight};
-    &.active {
-      color: ${props => props.theme.colors.primary};
-    }
-    margin-right: 20px;
-    ${props => props.theme.rtl && css`
-      margin-left: 20px;
-      margin-right: 0px;
-    `}
-  }
-  span {
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 24px;
   }
 `
 
 export const ImageGroup = styled.div`
   display: flex;
   flex-direction: column;
-  @media (min-width: 576px) {
+  @media ${PHONE_UP} {
     flex-direction: row;
     > div:first-child {
-      margin-right: 30px;
+      margin-right: var(--od-space-6);
     }
   }
 `
 
-export const SocialShareContainer = styled.div``
-
 export const ButtonWrapper = styled.div`
-  margin: 50px 0px 30px 0;
-  button {
-    height: 44px;
-  }
+  margin: var(--od-space-7) 0 var(--od-space-6) 0;
 `
 
 export const FaviconHint = styled.p`
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-content-size);
-  line-height: 24px;
-  margin-top: 0;
-  margin-bottom: 16px;
+  line-height: var(--od-x-leading-body);
+  margin-block: 0 var(--od-space-4);
 `
 
 export const FaviconPreviewRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: var(--od-space-3);
+  margin-block-start: var(--od-space-4);
 `
 
 export const FaviconPreviewImage = styled.img`
-  width: 32px;
-  height: 32px;
+  inline-size: var(--od-x-avatar-lg);
+  block-size: var(--od-x-avatar-lg);
   object-fit: contain;
   flex-shrink: 0;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 4px;
+  border: var(--od-stroke) solid ${props => props.theme.colors.borderColor};
+  border-radius: var(--od-radius-control);
   background: ${props => props.theme.colors.backgroundPage};
 `
 
 export const FaviconPreviewHint = styled.span`
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-secondary-size);
-  line-height: 18px;
+  line-height: var(--od-x-leading-ui);
 `

@@ -13,7 +13,6 @@ import {
   BusinessWebhooks,
   BusinessNotifications,
   BusinessOrderingChannels,
-  BusinessFrontLayout,
   BusinessPlaceGroupList,
   SpoonityApiKey,
   BusinessLogs,
@@ -278,14 +277,6 @@ export const StoreSectionBody = ({ section, ...props }) => {
           business={business}
           onOpenSection={props.onOpenSection}
           canOpenSection={props.canOpenSection}
-        />
-      )
-    case 'layout':
-      return (
-        <BusinessFrontLayout
-          business={business}
-          handleSuccessUpdate={handleUpdateBusinessState}
-          handleUpdateBusinessClick={handleUpdateBusinessClick}
         />
       )
     case 'webhooks':

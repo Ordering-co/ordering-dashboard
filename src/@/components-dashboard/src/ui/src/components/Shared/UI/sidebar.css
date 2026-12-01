@@ -10,7 +10,7 @@
 
 .od-ui:where(.od-sidebar-actions) {
   @apply od-absolute od-flex od-items-center;
-  top: 20px;
+  top: var(--od-x-space-4-5);
   z-index: calc(var(--od-x-layer-raised) + 9);
 }
 
@@ -19,9 +19,14 @@
   min-height: var(--od-sidebar-touch-target);
 }
 
+/* The sidebar button box already meets the touch target. Keep adjacent hit areas separate. */
+.od-ui:where(.od-sidebar-actions) > .odc-btn::after {
+  content: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .od-ui:where(.od-sidebar) {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

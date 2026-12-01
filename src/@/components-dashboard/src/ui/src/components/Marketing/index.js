@@ -27,6 +27,7 @@ import { CampaignNotification } from './CampaignNotification'
 import { CampaignPopup } from './CampaignPopup'
 import { CampaignWebHook } from './CampaignWebHook'
 import { AdBannersListing } from './AdBannersListing'
+import { ReferralProgramPage } from './Referrals'
 
 export {
   EnterprisePromotionListing,
@@ -57,5 +58,6 @@ export {
   CampaignNotification,
   CampaignPopup,
   CampaignWebHook,
-  AdBannersListing
+  AdBannersListing,
+  ReferralProgramPage
 }

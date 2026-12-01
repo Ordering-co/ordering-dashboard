@@ -1,0 +1,52 @@
+/* : the rules of the product page facsimile (ProductDesktopPreview) that sit under a media query. A breakpoint is a length a
+   styled-components template cannot hold (the literal guard), so they live here, next to styles.js, which imports it. Each selector
+   repeats the stable class set by .attrs in styles.js (pdp-swiper, pdp-tabs, pdp-actions, pdp-actions-mobile) so it outranks the rule it
+   overrides in the template whichever sheet loads last; they are the same rules that used to be nested under those templates. */
+
+/* the main slider is taller from 576px */
+@media (min-width: 576px) {
+  .pdp-swiper.pdp-swiper .mySwiper2 {
+    height: calc(32 * var(--od-x-space-2-5));
+  }
+}
+
+/* the tabs stick above the scroller's top from 769px */
+@media (min-width: 769px) {
+  .pdp-tabs.pdp-tabs {
+    top: calc(-1 * calc(2 * var(--od-x-space-2-5)));
+  }
+}
+
+/* the footer sticks from 577px */
+@media (min-width: 577px) {
+  .pdp-actions.pdp-actions {
+    position: sticky;
+  }
+}
+
+/* and from 1200px it is one row: price, stepper and Add side by side; the desktop view also hangs it 21px below the card */
+@media (min-width: 1200px) {
+  .pdp-actions.pdp-actions {
+    bottom: calc(-1 * calc(10.5 * var(--od-x-space-half)));
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .pdp-actions.pdp-actions.pdp-actions-mobile {
+    bottom: 0;
+  }
+
+  .pdp-actions.pdp-actions div.price {
+    inline-size: 25%;
+  }
+
+  /* a sold out button keeps the full width its own rule gives it */
+  .pdp-actions.pdp-actions button.add:not(.soldout) {
+    inline-size: 40%;
+    margin-top: 0;
+  }
+
+  .pdp-actions.pdp-actions div.incdec-control {
+    inline-size: 30%;
+  }
+}

@@ -14,10 +14,11 @@ vi.mock('../../../../../index', () => ({
 
 import { Select } from '.'
 
-const renderSelect = props => render(
+const renderSelect = (props, options) => render(
   <ThemeProvider theme={createDashboardTheme(theme)}>
     <Select {...props} />
-  </ThemeProvider>
+  </ThemeProvider>,
+  options
 )
 
 describe('FirstSelect interaction contracts', () => {
@@ -41,12 +42,19 @@ describe('FirstSelect interaction contracts', () => {
     expect(customRoot).not.toHaveClass('select')
   })
 
-  it('keeps edit and delete actions isolated from keyboard selection', () => {
+  it.each([
+    { mode: 'inline', portal: false },
+    { mode: 'portaled', portal: true }
+  ])('keeps $mode edit and delete isolated from form submission and selection', async ({ portal }) => {
+    const user = userEvent.setup()
     const onChange = vi.fn()
     const onEdit = vi.fn()
     const onDelete = vi.fn()
+    const onSubmit = vi.fn(event => event.preventDefault())
     renderSelect({
       defaultValue: 'alpha',
+      fitTrigger: portal,
+      portal,
       options: [
         { value: 'alpha', content: 'Alpha' },
         { value: 'beta', content: 'Beta editable', editFunctionality: true, deleteFunctionality: true }
@@ -54,31 +62,39 @@ describe('FirstSelect interaction contracts', () => {
       onChange,
       onEdit,
       onDelete
-    })
+    }, { wrapper: ({ children }) => <form onSubmit={onSubmit}>{children}</form> })
 
     const trigger = screen.getByRole('button', { name: /Alpha/ })
-    fireEvent.keyDown(trigger, { key: 'Enter' })
-    const beta = screen.getByRole('option', { name: /Beta editable/ })
-    const deleteButton = within(beta).getByRole('button', { name: 'Delete' })
-    const editButton = within(beta).getByRole('button', { name: 'Edit' })
-    expect(editButton).not.toHaveAttribute('type')
-    fireEvent.keyDown(deleteButton, { key: 'Enter' })
-    fireEvent.click(deleteButton)
-    expect(onDelete).toHaveBeenCalledWith('beta')
+    const beta = () => screen.getByRole('option', { name: /Beta editable/ })
+    const form = trigger.closest('form')
+
+    await user.click(trigger)
+    const edit = within(beta()).getByRole('button', { name: 'Edit' })
+    expect(edit.form).toBe(portal ? null : form)
+    if (portal) expect(edit.closest('#app-modals')).toBeInTheDocument()
+    expect(edit).toHaveAttribute('type', 'button')
+    act(() => edit.focus())
+    expect(edit).toHaveFocus()
+    await user.keyboard(' ')
+    expect(onEdit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ value: 'beta' }), 1)
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(onSubmit).not.toHaveBeenCalled()
     expect(onChange).not.toHaveBeenCalled()
 
-    fireEvent.keyDown(screen.getByRole('button', { name: /Alpha/ }), { key: 'Enter' })
-    const reopenedBeta = screen.getByRole('option', { name: /Beta editable/ })
-    const reopenedEditButton = within(reopenedBeta).getByRole('button', { name: 'Edit' })
-    fireEvent.keyDown(reopenedEditButton, { key: ' ' })
-    fireEvent.click(reopenedEditButton)
-    expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ value: 'beta' }), 1)
+    await user.click(trigger)
+    await user.click(within(beta()).getByRole('button', { name: 'Delete' }))
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith('beta')
+    expect(trigger).toHaveFocus()
+    expect(onSubmit).not.toHaveBeenCalled()
     expect(onChange).not.toHaveBeenCalled()
 
-    fireEvent.keyDown(screen.getByRole('button', { name: /Alpha/ }), { key: 'Enter' })
-    fireEvent.keyDown(screen.getByRole('option', { name: /Beta editable/ }), { key: 'Enter' })
-    expect(onChange).toHaveBeenCalledWith('beta')
-    expect(screen.getByRole('button', { name: /Beta editable/ })).toHaveFocus()
+    await user.click(trigger)
+    fireEvent.keyDown(beta(), { key: 'Enter' })
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('beta')
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAccessibleName(/Beta editable/)
+    expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('keeps the disabled trigger out of the tab sequence and inert', () => {
@@ -367,34 +383,26 @@ describe('FirstSelect interaction contracts', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('preserves loading row count and skeleton height', () => {
+  it.each([
+    [31, '31px'],
+    ['24px', '24px'],
+    ['1.5rem', '1.5rem'],
+    ['var(--od-space-4)', 'var(--od-space-4)'],
+    [undefined, 'var(--od-x-icon-md)'],
+    [0, 'var(--od-x-icon-md)']
+  ])('preserves loading row count and skeleton height for %s', (optionSkeletonHeight, blockSize) => {
     const rendered = renderSelect({
       placeholder: 'Loading',
       options: [],
       onChange: vi.fn(),
       isLoading: true,
-      optionSkeletonHeight: 31,
+      optionSkeletonHeight,
       pagination: { currentPage: 1, totalPages: 1, pageSize: 3 }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Loading' }))
-    const skeletons = rendered.container.querySelectorAll('.react-loading-skeleton')
+    const skeletons = rendered.container.querySelectorAll('.odc-skeleton')
     expect(skeletons).toHaveLength(3)
-    skeletons.forEach(skeleton => expect(skeleton).toHaveStyle({ height: '31px' }))
-  })
-
-  it('keeps datepicker trigger descendants from toggling', () => {
-    renderSelect({
-      placeholder: <span className='react-datepicker-wrapper'>Date picker</span>,
-      options: [{ value: 1, content: 'One' }],
-      onChange: vi.fn()
-    })
-    const trigger = screen.getByRole('button', { name: 'Date picker' })
-    fireEvent.click(screen.getByText('Date picker'))
-    expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    fireEvent.click(trigger)
-    expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    fireEvent.click(screen.getByText('Date picker'))
-    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    skeletons.forEach(skeleton => expect(skeleton.style.blockSize).toBe(blockSize))
   })
 
   it('keeps omitted options lazy while the legacy list is closed or opened', () => {

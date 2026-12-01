@@ -1,26 +1,22 @@
 // Re-export the actual presentation modules without loading unrelated SDK consumers.
-export { SearchBar } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SearchBar'
-export { Pagination } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Pagination'
 export { PaginationButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/PaginationButton'
 // The pagination consumer does not exercise its separate Orders panel flow.
 export const ContactOrdersSheet = () => null
-export { Alert, Confirm } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Confirm'
-export { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
+export { Alert, Confirm, Modal } from './overlay-fixture-seams'
 export { SpinnerLoader } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SpinnerLoader'
-export { Button } from '../../../src/@/components-dashboard/src/ui/src/styles/Buttons'
-export { Input } from '../../../src/@/components-dashboard/src/ui/src/styles/Inputs'
+export { Button } from './control-fixture-seams'
+export { Input } from './control-fixture-seams'
 export { Tabs, Tab } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Tabs'
 export { RecipientSelect } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/RecipientSelect'
 export { LinkableText } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/LinkableText'
 export { AutoScroll } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/AutoScroll'
 export { NotFoundSource } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/NotFoundSource'
 
-export { SideBar } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SideBar'
+export { SideBar } from './sidebar-fixture-seam'
 export { Personalization } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Personalization'
 export { useWindowSize } from '../../../src/@/components-dashboard/src/ui/src/hooks/useWindowSize'
 export { ColorPicker } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/ColorPicker'
 export { ColumnAllowSettingPopover } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/ColumnAllowSettingPopover'
-export { RangeCalendar } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/RangeCalendar'
 export { ProgressRing } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/ProgressRing'
 
 export { CitySelector } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/CitySelector'

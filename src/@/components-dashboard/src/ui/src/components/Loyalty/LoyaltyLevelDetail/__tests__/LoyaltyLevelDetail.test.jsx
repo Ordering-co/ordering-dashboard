@@ -10,18 +10,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-const ctl = vi.hoisted(() => ({ formState: null, spies: null, alert: null }))
+const ctl = vi.hoisted(() => ({ formState: null, spies: null }))
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, fallback) => fallback],
   useUtils: () => [{ optimizeImage: url => `optimized:${url}` }],
   LoyaltyLevelDetail: ({ UIComponent, ...props }) => <UIComponent {...props} formState={ctl.formState} {...ctl.spies} />
-}))
-vi.mock('../../../Shared', () => ({
-  Alert: ({ open, content }) => {
-    ctl.alert = open ? content : null
-    return open ? <div role='alertdialog'>{Array.isArray(content) ? content.join(' ') : content}</div> : null
-  }
 }))
 
 import { LoyaltyLevelDetail } from '../index'
@@ -34,7 +28,6 @@ const renderDetail = (level = LEVEL, formState = { loading: false, error: null, 
 }
 
 beforeEach(() => {
-  ctl.alert = null
   ctl.spies = {
     handleDeleteLevel: vi.fn(),
     handleChangeInput: vi.fn(),
@@ -119,7 +112,7 @@ describe('LoyaltyLevelDetail · Product pieces', () => {
   it('an emptied required field stops the save with main\'s alert', async () => {
     renderDetail(LEVEL, { loading: false, error: null, changes: { minimum_points: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(ctl.alert).toBe('Value is required'))
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Value is required')
     expect(ctl.spies.updateLevel).not.toHaveBeenCalled()
   })
 
@@ -135,12 +128,12 @@ describe('LoyaltyLevelDetail · Product pieces', () => {
     expect(ctl.spies.handleDeleteLevel).toHaveBeenCalledWith()
   })
 
-  it('the image is a Product image field; a file that is not an image gets main\'s alert and is not held', () => {
+  it('the image is a Product image field; a file that is not an image gets main\'s alert and is not held', async () => {
     renderDetail()
     expect(screen.getByRole('group', { name: 'Image' })).toBeInTheDocument()
     const input = document.querySelector('.odc-image-field input[type="file"]')
     fireEvent.change(input, { target: { files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] } })
-    expect(ctl.alert).toEqual(['Only images can be accepted'])
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Only images can be accepted')
     expect(ctl.spies.handlechangeImage).not.toHaveBeenCalled()
 
     const png = new File(['x'], 'a.png', { type: 'image/png' })

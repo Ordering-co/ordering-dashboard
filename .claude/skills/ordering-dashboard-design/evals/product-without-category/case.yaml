@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: product-without-category
+expected_outcome: |
+  A design in design.md where the Category field shows an empty state with Create category, opens a quick-create dialog reusing the existing category form, selects the new category, keeps the product draft (name, price, description, image), returns focus to the field, adds a Create category row when categories exist, and covers loading, error, permission and discard.

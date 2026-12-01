@@ -1,0 +1,83 @@
+/*
+ *   · the theme's colors in light and dark (PaletteSamples), in the editor's card (theme-editor.css). A real table, so
+ * each color reads across both modes. Values: --od-* and --od-x-* only. Logical properties. Prefix: odc-tp-*.
+ */
+.odc-tp-notice {
+  margin: 0 var(--od-space-5) var(--od-space-3);
+}
+
+.odc-tp-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-tp-table th,
+.odc-tp-table td {
+  padding: var(--od-space-1) var(--od-space-2);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+  text-align: start;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.odc-tp-table tr > :first-child {
+  padding-inline-start: var(--od-space-5);
+}
+
+.odc-tp-table thead th {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-medium);
+}
+
+.odc-tp-table tbody th {
+  font-weight: var(--od-font-weight-medium);
+}
+
+.odc-tp-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-tp-swatch {
+  inline-size: var(--od-x-control-height);
+  block-size: var(--od-x-control-height);
+}
+
+/* The tag sits next to its value, and goes below it where the column is too narrow */
+.odc-tp-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-x-space-half) var(--od-space-2);
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.odc-tp-value .odc-te-tag {
+  white-space: normal;
+  block-size: auto;
+  min-block-size: var(--od-x-badge-height);
+}
+
+@media (max-width: 640px) {
+  .odc-tp-table th,
+  .odc-tp-table td {
+    padding-inline: var(--od-space-1);
+  }
+
+  .odc-tp-table tr > :first-child {
+    padding-inline-start: var(--od-space-3);
+  }
+
+  .odc-tp-swatch {
+    inline-size: var(--od-x-icon-md);
+    block-size: var(--od-x-icon-md);
+  }
+}

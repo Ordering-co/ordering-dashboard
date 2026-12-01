@@ -187,7 +187,7 @@
       "component": "HeroCaption",
       "property": "font-size",
       "context": "<root>",
-      "match": "clamp(2rem, 3.2vw, 2.75rem)",
+      "match": "var(--od-x-auth-caption-size)",
       "reason": "This font-size is a size of the login on `main` (Login/AuthLayout) that no governed role equals: 16px field text, the 1.75rem title and OTP countdown, the 20px OTP digits and the fluid hero caption clamp(2rem, 3.2vw, 2.75rem). `main` ships this login and `main` wins: moving it to the nearest role would change a surface `main` already shipped. Both brand adapters read the same token file (sha256 4a31e2f0...16ec), so the value is already brand-governed; what is missing is a role of the same value.",
       "evidence": "HeroCaption: titular fluido clamp(2rem, 3.2vw, 2.75rem)."
     },
@@ -269,17 +269,6 @@
       "evidence": "controlStyles: texto de campo a --od-font-size-3 (16px) por debajo de 768px; a 768px y mas vuelve a content."
     },
     {
-      "id": "shell-pres-authlayout-controlstyles-media-min-width-768px-var-od-font-size-2-463ef0",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Login/AuthLayout/styles.js",
-      "component": "controlStyles",
-      "property": "font-size",
-      "context": "@media (min-width: 768px)",
-      "match": "var(--od-font-size-2)",
-      "reason": "escala rem del adaptador de main (`--od-font-size-2`, 0.875rem); decisión del usuario 2026-10-04 para que el login escale con la fuente del navegador; mismo valor computado que el rol content (14px) con raíz de 16px",
-      "evidence": "controlStyles @media (min-width: 768px): font-size a --od-font-size-2 (0.875rem), igual que en main; el rol content (14px fijos) lo hacía dejar de escalar con la fuente del navegador."
-    },
-    {
       "id": "shell-pres-authlayout-buttonbase-root-inherit-1a7052",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Login/AuthLayout/styles.js",
@@ -341,7 +330,7 @@
       "component": "OtpWrapper",
       "property": "font-size",
       "context": ".otp-input",
-      "match": "20px",
+      "match": "var(--od-x-auth-otp-font)",
       "reason": "This font-size is a size of the login on `main` (Login/AuthLayout) that no governed role equals: 16px field text, the 1.75rem title and OTP countdown, the 20px OTP digits and the fluid hero caption clamp(2rem, 3.2vw, 2.75rem). `main` ships this login and `main` wins: moving it to the nearest role would change a surface `main` already shipped. Both brand adapters read the same token file (sha256 4a31e2f0...16ec), so the value is already brand-governed; what is missing is a role of the same value.",
       "evidence": "OtpWrapper .otp-input: los digitos OTP de 20px."
     },

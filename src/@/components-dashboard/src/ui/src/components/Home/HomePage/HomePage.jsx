@@ -6,6 +6,7 @@ import { canOpenDashboardRoute, getDashboardNavSections } from '../../../../../u
 import { canRegisterStores } from '../../../../../utils/storeAdd'
 import { canOpenNavDestination } from '../../../../../utils/commandPaletteActions'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
+import { useBuilderSites } from '../../../contexts/BuilderSitesContext'
 import { useProjectState } from '../../../contexts/ProjectContext'
 import { getPreferredSiteUrl } from '../../../utils/getPreferredSiteUrl'
 import { getIntercomHash, setIntercomSettings } from '~/components/Utils'
@@ -14,6 +15,9 @@ import { useProductDir } from '../../Shared/Product/useProductDir'
 import { TrialExtensionHomeCard } from '../../TrialExtension'
 import { WhatsNew } from './WhatsNew'
 import { useGoogleActionsVisibility } from '../../../hooks/useGoogleActionsVisibility'
+import { useOnboardingArrival } from '../../../hooks/useOnboardingArrival'
+import { useWebsitePreview } from '../../../hooks/useWebsitePreview'
+import { MySites, MySitesAction } from './MySites'
 import { HomeHeader } from './HomeHeader'
 import { TodaySummary } from './TodaySummary'
 import { SalesTrend } from './SalesTrend'
@@ -21,6 +25,8 @@ import { NeedsAttention } from './NeedsAttention'
 import { SetupGuide, SetupGuideRestore } from './SetupGuide'
 import { MoreServices } from './MoreServices'
 import { Shortcuts } from './Shortcuts'
+import { ArrivalPending, OnboardingArrival } from '../OnboardingArrival'
+import { StoreVisibilityBlock } from './StoreVisibilityBlock'
 import './blocks.css'
 import './home.css'
 
@@ -45,6 +51,11 @@ const useFocusAfter = (ref, ready) => {
  * Home (redesign home C1, D1): direction A, «Pulso del día». The controller (`Home`, lote B) computes; this paints, in this order:
  * header, trial card, setup guide, today's figures, trend with «Needs attention», shortcuts, support and the guide's restore
  * support (main removed the More Services cards).
+ *
+ * a project that comes from the website onboarding has an arrival screen (`useOnboardingArrival`). While it loads
+ * or is applied, and once it is ready, it takes the place of everything between the trial card and the support block, so the
+ * normal Home never shows first and then jumps. `none` and `needs-review` paint Home as it always was; `error` paints a
+ * notice with Retry above it.
  */
 export const HomePageUI = (props) => {
   const {
@@ -67,6 +78,8 @@ export const HomePageUI = (props) => {
   const [{ sites }] = useSite()
   const [{ isCollapse }, { handleMenuCollapse }] = useInfoShare()
   const [projectStatus] = useProjectState()
+  const builderSites = useBuilderSites()
+  const websitePreview = useWebsitePreview()
   const [sessionState] = useSession()
   const [ordering, { configurations }] = useApi()
   // «Stores Google is not showing» counts the activated stores the API skipped, from the project's Google status
@@ -78,6 +91,9 @@ export const HomePageUI = (props) => {
     : attention
   const history = useHistory()
   const dir = useProductDir()
+  const arrival = useOnboardingArrival()
+  const arrivalStatus = arrival?.status ?? 'none'
+  const arrivalReplacesHome = ['loading', 'applying', 'ready'].includes(arrivalStatus)
 
   const user = sessionState?.user
 
@@ -110,7 +126,7 @@ export const HomePageUI = (props) => {
       ordering,
       websiteProduct: projectStatus?.websiteProduct
     })
-    if (websiteUrl) window.open(websiteUrl, '_blank', 'noopener,noreferrer')
+    websitePreview.open(websiteUrl)
   }
 
   // redesign home C1 (HM-10, HM-17, auditor 5): the same values `main` sent, once per mount and only when the last 30 days series, the configs and
@@ -171,29 +187,43 @@ export const HomePageUI = (props) => {
         projectStatus={projectStatus}
         isCollapse={isCollapse}
         onShowMenu={() => handleMenuCollapse(false)}
-        onVisitWebsite={handleVisitWebsite}
+        onVisitWebsite={builderSites.status === 'unavailable' ? handleVisitWebsite : undefined}
+        websitePreviewLoading={websitePreview.loading}
+        websiteAction={builderSites.status === 'ready' && builderSites.sites.some(site => site.url) ? <MySitesAction sites={builderSites.sites} preview={websitePreview} /> : null}
       />
       <TrialExtensionHomeCard />
-      <SetupGuide
-        guide={guide}
-        level={user?.level}
-        canOpen={canOpen}
-        user={user}
-        configs={configs}
-        onHide={handleHide}
-        onNavigate={onNavigate}
-        headingRef={guideHeadingRef}
-      />
-      <WhatsNew onNavigate={onNavigate} />
-      <TodaySummary today={today} onRetry={retryToday} headingRef={todayHeadingRef} />
-      <div className='odc-home-split' data-solo={hasAttention ? undefined : ''}>
-        {/* redesign home C1 (D1, analysis §4): attention first in the reading order, so a stacked layout (below 1280, the phone) shows it right after today's figures; from 1280 the grid puts the trend on the start side */}
-        <NeedsAttention attention={homeAttention} keys={homeAttentionKeys} onRetry={retryAttention} onNavigate={onNavigate} headingRef={attentionHeadingRef} />
-        <SalesTrend trend={trend} onRetry={retryTrend} headingRef={trendHeadingRef} />
-      </div>
-      <Shortcuts user={user} configs={configs} project={ordering?.project} sites={sites} onNavigate={onNavigate} />
+      {/* the ready arrival has these controls; `checking` and `loading` may still become one */}
+      {user?.level === 0 && !arrivalReplacesHome && arrivalStatus !== 'checking' && <StoreVisibilityBlock />}
+      <MySites catalog={builderSites} preview={websitePreview} />
+      {['loading', 'applying', 'error'].includes(arrivalStatus) && (
+        <ArrivalPending status={arrivalStatus} progress={arrival.progress} error={arrival.error} onRetry={arrival.retry} canOpen={canOpen} onNavigate={onNavigate} />
+      )}
+      {arrivalStatus === 'ready' && <OnboardingArrival arrival={arrival} canOpen={canOpen} onNavigate={onNavigate} />}
+      {!arrivalReplacesHome && (
+        <>
+          <SetupGuide
+            guide={guide}
+            level={user?.level}
+            canOpen={canOpen}
+            user={user}
+            configs={configs}
+            onHide={handleHide}
+            onNavigate={onNavigate}
+            headingRef={guideHeadingRef}
+            builderDomainPath={builderSites.status === 'unavailable' ? undefined : '/builder'}
+          />
+          <WhatsNew onNavigate={onNavigate} />
+          <TodaySummary today={today} onRetry={retryToday} headingRef={todayHeadingRef} />
+          <div className='odc-home-split' data-solo={hasAttention ? undefined : ''}>
+            {/* redesign home C1 (D1, analysis §4): attention first in the reading order, so a stacked layout (below 1280, the phone) shows it right after today's figures; from 1280 the grid puts the trend on the start side */}
+            <NeedsAttention attention={homeAttention} keys={homeAttentionKeys} onRetry={retryAttention} onNavigate={onNavigate} headingRef={attentionHeadingRef} />
+            <SalesTrend trend={trend} onRetry={retryTrend} headingRef={trendHeadingRef} />
+          </div>
+          <Shortcuts user={user} configs={configs} project={ordering?.project} sites={sites} onNavigate={onNavigate} />
+        </>
+      )}
       <MoreServices level={user?.level} disableSupportModule={disableSupportModule} />
-      <SetupGuideRestore guide={guide} onShow={handleShow} buttonRef={restoreButtonRef} />
+      {!arrivalReplacesHome && <SetupGuideRestore guide={guide} onShow={handleShow} buttonRef={restoreButtonRef} />}
     </div>
   )
 }

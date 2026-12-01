@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import Cropper from 'cropperjs'
 import { useApi, useLanguage, useSession, useUtils } from '../../../../../index'
-import { Button, IconButton } from '../../../styles/Buttons'
+import { Button } from '../Product/Button'
 import { RotateCw as ArrowClockwise } from '../Icon'
 import { useTheme } from 'styled-components'
 import 'cropperjs/dist/cropper.css'
@@ -16,8 +16,7 @@ import {
   CropLoadingOverlay
 } from './image-crop-styles'
 import { Checkbox } from '../../../styles/Checkbox'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../Product/Feedback'
 
 export const ImageCrop = (props) => {
   const {
@@ -148,7 +147,7 @@ export const ImageCrop = (props) => {
         <img ref={cropperElementRef} src={initialPhoto} alt={t('CROP', 'Crop')} />
         {loading && (
           <CropLoadingOverlay aria-label={t('LOADING', 'Loading')}>
-            <Skeleton style={{ height: 400 }} />
+            <Skeleton block='100%' shape='box' />
           </CropLoadingOverlay>
         )}
       </ImageCropWrapper>
@@ -162,15 +161,14 @@ export const ImageCrop = (props) => {
             step='0.01'
             value={zoomValue}
             onChange={handleChangeZoom}
-            style={{ backgroundImage: `-webkit-gradient(linear, 0% 0%, ${zoomValue}% 0%, color-stop(100%, ${theme.colors.primary}), color-stop(100%, #F6F6FA))` }}
+            style={{ backgroundImage: `-webkit-gradient(linear, 0% 0%, ${zoomValue}% 0%, color-stop(100%, ${theme.colors.primary}), color-stop(100%, var(--od-surface-subtle)))` }}
           />
           <output htmlFor={zoomId}>{parseInt(zoomValue * 2)} %</output>
         </RangeWrapper>
         <ActionContentWrapper>
-          <IconButton type='button' aria-label={t('ROTATE', 'Rotate')} onClick={handleChangeRotate}>
-            <span>{t('ROTATE', 'Rotate')}</span>
-            <ArrowClockwise aria-hidden='true' />
-          </IconButton>
+          <Button variant='ghost' iconEnd={ArrowClockwise} onClick={handleChangeRotate}>
+            {t('ROTATE', 'Rotate')}
+          </Button>
         </ActionContentWrapper>
         {showAspectRatioBox && (
           <ActionAspectRatioBox as='label' htmlFor={aspectId}>
@@ -185,8 +183,7 @@ export const ImageCrop = (props) => {
       <ButtonWrapper>
         <Button
           type='button'
-          borderRadius='7.6px'
-          color='primary'
+          variant='primary'
           onClick={getCropData}
           disabled={loading}
         >

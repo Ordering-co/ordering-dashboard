@@ -70,6 +70,7 @@ export const GradeDialog = ({ open = false, grade = null, saving = false, onSave
       size='sm'
       title={isEdit ? t('SCHOOL_EDIT_GRADE', 'Edit grade') : t('SCHOOL_ADD_GRADE', 'Add grade')}
       closeLabel={t('CLOSE', 'Close')}
+      scrimDismissible={false}
       closeDisabled={saving}
       footer={(
         <>

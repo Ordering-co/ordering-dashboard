@@ -10,7 +10,10 @@ import { CampaignWhatsapp } from '../CampaignWhatsapp'
 import { CampaignPopup } from '../CampaignPopup'
 import { CampaignWebHook } from '../CampaignWebHook'
 import { hasText } from './campaignDraft'
-import { asConditions, audienceLabel, campaignStatus, channelLabel, formatCount, formatWhen, hasOrderStats, ruleSummary } from './campaignData'
+import { CampaignBusinessResults } from './CampaignBusinessResults'
+import { CampaignOriginBadge } from './CampaignOriginBadge'
+import { isAiCampaign } from './campaignOrigin'
+import { asConditions, audienceLabel, campaignStatus, channelLabel, formatCount, formatWhen, hasOrderStats, listOf, ruleSummary } from './campaignData'
 import './campaign-panel.css'
 
 // redesign CA-B6 (decisions 1 and 4; defects M-CA3, M-CA10; auditor #1, #4): the read-only view of a campaign that has been created. What
@@ -170,8 +173,33 @@ export const CampaignView = (props) => {
     return figure(parsePrice ? parsePrice(revenue) : revenue.toLocaleString(locale))
   }
 
+  // A campaign the AI assistant created says so at the top, with the day it was created when the record has it
+  const createdOn = typeof campaign.created_at === 'string' && typeof parseDate === 'function' ? parseDate(campaign.created_at, { dateOnly: true }) : null
+  const aiNote = isAiCampaign(campaign)
+    ? (
+      <p className='odc-campaign-view-origin'>
+        <CampaignOriginBadge />
+        <span>
+          {t('CAMPAIGNS_ORIGIN_AI_HINT', 'Created by the AI assistant')}
+          {createdOn ? <>{' · '}{figure(createdOn)}</> : null}
+        </span>
+      </p>
+      )
+    : null
+
+  // The limit to businesses, by name (the record carries `businesses: [{ id, name, slug }]`); nothing when it reaches every business
+  const limitedTo = (Array.isArray(campaign.businesses) ? campaign.businesses : [])
+    .map(business => business?.name || (business?.id != null ? `#${business.id}` : null))
+    .filter(Boolean)
+  const businessLimit = limitedTo.length > 0
+    ? (campaign.exclude_businesses === true
+        ? t('CAMPAIGNS_BIZ_SUMMARY_EXCEPT', 'All except _names_')
+        : t('CAMPAIGNS_BIZ_SUMMARY_ONLY', 'Only _names_')).replace('_names_', listOf(limitedTo, languageState?.language?.code))
+    : null
+
   return (
     <div className='odc-root odc-campaign-view'>
+      {aiNote}
       <InlineNotice tone='info'>
         {ended
           ? t('CAMPAIGN_ENDED_INFO', 'Information not editable when campaign has ended')
@@ -189,7 +217,11 @@ export const CampaignView = (props) => {
           ? (
             <ul className='odc-campaign-chips' aria-label={t('CAMPAIGNS_RULES', 'Rules')}>
               {rules.map((rule, index) => {
-                const summary = ruleSummary(t, rule, formatDate)
+                // The API names what an id rule points at (`value_name`); without it the rule reads «#id»
+                const summary = ruleSummary(t, rule, formatDate, {
+                  formatMoney: parsePrice ? (amount) => parsePrice(amount) : undefined,
+                  nameOf: () => rule?.value_name
+                })
                 return (
                   <li key={`${rule?.id ?? 'rule'}:${index}`} className='odc-campaign-chip'>
                     {summary.label}{': '}{withFigures(summary.text, summary.values)}
@@ -199,6 +231,7 @@ export const CampaignView = (props) => {
             </ul>
             )
           : <p className='odc-campaign-view-muted'>{t('CAMPAIGNS_NO_RULES', 'No rules')}</p>}
+        {businessLimit && <p className='odc-campaign-view-value'>{businessLimit}</p>}
         {reach !== null && (
           <p className='odc-campaign-view-reach'>
             {fillFigure(
@@ -259,6 +292,8 @@ export const CampaignView = (props) => {
           <p className='odc-campaign-view-muted'>{ordersHelp}</p>
         )}
       </Block>
+
+      <CampaignBusinessResults key={campaign.id} campaign={campaign} />
     </div>
   )
 }

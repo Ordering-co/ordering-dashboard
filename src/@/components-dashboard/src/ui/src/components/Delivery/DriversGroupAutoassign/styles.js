@@ -1,13 +1,13 @@
 import styled, { css } from 'styled-components'
 
 export const AutoassignContainer = styled.div`
-  width: 100%;
-  padding: 20px;
+  inline-size: 100%;
+  padding: var(--od-space-5);
 
   h1 {
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin-bottom: 30px;
+    font-weight: var(--od-font-weight-bold);
+    margin-bottom: var(--od-space-5);
   }
 `
 
@@ -22,26 +22,26 @@ export const AutoassignItem = styled.div`
   color: inherit;
   font-family: inherit;
   padding: 0;
-  margin-inline-end: 20px;
-  min-height: 44px;
+  margin-inline-end: var(--od-space-5);
+  min-block-size: var(--od-x-target-coarse);
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors.primary};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 
   span {
     white-space: nowrap;
     font-size: var(--od-type-secondary-size);
-    margin-top: 10px;
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
+    margin-top: var(--od-space-2);
+    color: var(--od-text-muted);
   }
   ${({ active }) => active && css`
     span {
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+      color: var(--od-text);
     }
     > div {
-      background-color: ${props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors.primary};
+      background-color: var(--od-action);
     }
   `}
 `
@@ -49,9 +49,9 @@ export const AutoassignItem = styled.div`
 export const IconImage = styled.div`
   -webkit-mask: url(${({ url }) => url}) no-repeat center;
   mask: url(${({ url }) => url}) no-repeat center;
-  width: 95px;
-  height: 95px;
-  background-color: ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
+  inline-size: var(--od-space-9);
+  block-size: var(--od-space-9);
+  background-color: var(--od-border);
 `
 
 export const CustomItem = styled.div`
@@ -59,15 +59,15 @@ export const CustomItem = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin: 0px 10px;
+  margin: 0 var(--od-space-3);
 
   ${({ active }) => active && css`
     svg {
-      color: ${props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors.primary};
+      color: var(--od-action);
     }
 
     span {
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+      color: var(--od-text);
     }
   `}
 `
@@ -75,57 +75,26 @@ export const CustomItem = styled.div`
 export const ForcedAssignSettingWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 30px;
-
-  label {
-    margin-bottom: 0px;
-    font-size: var(--od-type-control-size);
-    margin-inline-start: 15px;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
+  margin-bottom: var(--od-space-5);
 `
 
 export const MaxDistanceCustomerContainer = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: 35px;
-
-  > div:first-child {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-
-    label {
-      margin-bottom: 0px;
-      font-size: var(--od-type-control-size);
-    }
-
-    p {
-      margin-bottom: 0px;
-      font-size: var(--od-type-secondary-size);
-      color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
-    }
-  }
+  margin-bottom: var(--od-space-5);
 `
 
 export const RowGroupContainer = styled.div`
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20px;
+  gap: var(--od-space-4);
+  margin-bottom: var(--od-space-5);
+  flex-wrap: wrap;
+
+  /* two columns while there is room for both, one when there is not (replaces the 620px media query) */
   > div {
-    width: calc(50% - 10px);
-  }
-
-  @media (max-width: 620px) {
-    flex-direction: column;
-
-    > div {
-      width: 100%;
-    }
+    flex: 1 1 var(--od-x-search-min);
+    min-inline-size: 0;
   }
 `
 
@@ -134,55 +103,40 @@ export const CheckboxWrapper = styled.div`
   align-items: center;
 
   ${({ isPadding }) => isPadding && css`
-    padding-bottom: 20px;
+    padding-bottom: var(--od-space-4);
   `}
-
-  label {
-    font-size: var(--od-type-control-size);
-    margin-bottom: 0px;
-    margin-inline-start: 15px;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
 `
 
 export const FieldContainer = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: 25px;
+  margin-bottom: var(--od-space-5);
   border: none;
   padding: 0;
   min-width: 0;
 
-  label,
   legend {
     font-size: var(--od-type-control-size);
-    margin-bottom: 12px;
+    margin-bottom: var(--od-space-3);
     padding: 0;
     float: none;
-    width: auto;
+    inline-size: auto;
   }
 
+  /* The three radius fields share one categorical set with the circles beside them (see SmallArea below). */
   ${({ isPink }) => isPink && css`
-    input {
-      &:focus {
-        border-color: #ff0095;
-      }
+    input:focus {
+      border-color: var(--od-logo-pink);
     }
   `}
   ${({ isGreen }) => isGreen && css`
-    input {
-      &:focus {
-        border-color: #0b720b;
-      }
+    input:focus {
+      border-color: var(--od-logo-green);
     }
   `}
   ${({ isBlue }) => isBlue && css`
-    input {
-      &:focus {
-        border-color: ${props => props.theme.colors.primary};
-      }
+    input:focus {
+      border-color: var(--od-action);
     }
   `}
 `
@@ -190,12 +144,13 @@ export const FieldContainer = styled.div`
 export const InputsGroup = styled.div`
   display: flex;
   align-items: center;
-  input {
-    width: 75px;
+
+  > .odc-field {
+    inline-size: var(--od-space-9);
   }
 
   strong {
-    margin: 0 20px;
+    margin: 0 var(--od-space-4);
   }
 `
 
@@ -204,54 +159,51 @@ export const AreaWrapper = styled.div`
   align-items: center;
   justify-content: center;
   position: relative;
-  height: 70%;
-  min-height: 160px;
+  block-size: 70%;
+  min-block-size: calc(var(--od-space-9) + var(--od-space-8));
   margin: auto 0;
 `
 
 export const LargeArea = styled.div`
-  width: 100%;
-  height: 100%;
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
+  inline-size: 100%;
+  block-size: 100%;
+  border: var(--od-x-hairline) solid var(--od-border);
   border-radius: 50%;
   position: absolute;
 
   ${({ active }) => active && css`
-    border-color: #ff0095;
+    border-color: var(--od-logo-pink);
   `}
 `
 
 export const MediumArea = styled.div`
-  width: 70%;
-  height: 70%;
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
+  inline-size: 70%;
+  block-size: 70%;
+  border: var(--od-x-hairline) solid var(--od-border);
   border-radius: 50%;
   position: absolute;
   ${({ active }) => active && css`
-    border-color: #0b720b;
+    border-color: var(--od-logo-green);
   `}
 `
 
 // The three concentric radius indicators are one categorical set that maps to
-// the three radius fields below them. They keep their reviewed hues instead of
-// splitting across the semantic palette; changing one reopens the whole set.
+// the three radius fields below them. They keep their reviewed hues (pink, green,
+// action blue) instead of splitting across the semantic palette; changing one
+// reopens the whole set.
 export const SmallArea = styled.div`
-  width: 40%;
-  height: 40%;
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
+  inline-size: 40%;
+  block-size: 40%;
+  border: var(--od-x-hairline) solid var(--od-border);
   border-radius: 50%;
   position: absolute;
   ${({ active }) => active && css`
-    border-color: ${props => props.theme.colors.primary};
+    border-color: var(--od-action);
   `}
 `
+
 export const CheckboxContainer = styled.div`
   display: flex;
   flex-direction: column;
-
-  > div {
-    &:not(:first-child) {
-      margin-top: 5px;
-    }
-  }
+  gap: var(--od-space-2);
 `

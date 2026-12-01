@@ -152,8 +152,8 @@ test('product tree preserves top-only filtering, immediate enabled selection, em
   const fallbackFrame = row(checkbox(include, 'Nested enabled product')).locator('[data-slot="selection-tree-image"]')
   for (const frame of [rawFrame, fallbackFrame]) {
     const box = await frame.boundingBox()
-    expect(box.width).toBe(38)
-    expect(box.height).toBe(38)
+    expect(box.width).toBe(40)
+    expect(box.height).toBe(40)
     expect(await frame.locator(':scope > div').evaluate(element => getComputedStyle(element).backgroundImage)).not.toBe('none')
   }
   expect(await page.evaluate(() => globalThis.__OD_TREE_OPTIMIZE_CALLS__)).toEqual(expect.arrayContaining([
@@ -166,17 +166,17 @@ test('loading and empty trees stay distinct with ten skeleton rows', async ({ pa
   await page.goto(fixtureUrl('surface=selection-trees&mode=dark'))
   for (const testId of ['categories-loading', 'products-loading']) {
     await expect(page.getByTestId(testId).locator('[data-slot="entity-selector-skeleton"]')).toHaveCount(10)
-    await expect(page.getByTestId(testId).locator('.react-loading-skeleton')).toHaveCount(30)
+    await expect(page.getByTestId(testId).locator('.odc-skeleton')).toHaveCount(30)
   }
   for (const testId of ['categories-empty', 'products-empty']) {
     await expect(page.getByTestId(testId).locator('[data-slot="entity-selector"]')).toBeAttached()
     await expect(page.getByTestId(testId).locator('[data-slot="selection-tree-row"]')).toHaveCount(0)
-    await expect(page.getByTestId(testId).locator('.react-loading-skeleton')).toHaveCount(0)
+    await expect(page.getByTestId(testId).locator('.odc-skeleton')).toHaveCount(0)
   }
 })
 
 for (const mode of ['light', 'dark']) {
-  test(`selection trees use governed ${mode} surfaces, readable rows, focus and 600ms disclosure`, async ({ page }, testInfo) => {
+  test(`selection trees use governed ${mode} surfaces, readable rows, focus and 420ms disclosure`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(fixtureUrl(`surface=selection-trees&mode=${mode}`))
     const roots = page.locator('[data-slot="entity-selector"]')
@@ -193,7 +193,7 @@ for (const mode of ['light', 'dark']) {
     const rootName = 'Root category with an exceptionally long localized display name'
     const toggle = disclosure(categories, rootName)
     const check = checkbox(categories, rootName)
-    await expect(toggle.locator('svg')).toHaveCSS('transition-duration', '0.6s')
+    await expect(toggle.locator('svg')).toHaveCSS('transition-duration', '0.42s')
     await page.evaluate(() => document.activeElement?.blur())
     await focusByKeyboard(page, toggle)
     expect(parseFloat(await toggle.evaluate(element => getComputedStyle(element).outlineWidth))).toBeGreaterThanOrEqual(2)

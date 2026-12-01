@@ -232,7 +232,7 @@ export const SeoOptions = (props) => {
         <ImageField
           key={`seo-image-${resetKey}`}
           label={labels.seo_image}
-          hint={t('STORE_IMAGE_HINT', 'PNG or JPG, up to 2 MB. Drag an image here or choose one.')}
+          hint={t('STORE_IMAGE_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB. Drag an image here or choose one.')}
           changeLabel={t('SEO_CHANGE_IMAGE', 'Change SEO image')}
           changeText={t('CHANGE', 'Change')}
           cropTitle={t('IMAGE_CROP', 'Image crop')}

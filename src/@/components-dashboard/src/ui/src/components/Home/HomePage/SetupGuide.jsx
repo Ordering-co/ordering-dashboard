@@ -26,8 +26,8 @@ const withoutQuery = (path) => String(path).split('?')[0]
 // redesign home C2 (D4): a plain click navigates inside the dashboard, a modified or middle click stays the browser's
 const isPlainClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
-/** `:done: of :total: done` with each figure in its own isolated node (decision 11). */
-const withFigures = (template, values) => template.split(/(:done:|:total:)/).map((part, index) => {
+/** `:done: of :total: done` with each figure in its own isolated node (decision 11). Also read by the onboarding arrival checklist. */
+export const withFigures = (template, values) => template.split(/(:done:|:total:)/).map((part, index) => {
   if (part !== ':done:' && part !== ':total:') return part
   return <span key={index} className='odc-figure'><bdi>{part === ':done:' ? values.done : values.total}</bdi></span>
 })
@@ -36,7 +36,7 @@ const withFigures = (template, values) => template.split(/(:done:|:total:)/).map
  * Setup guide (redesign home C2, D3, D9): only while the controller says the project is new and the person did not hide it.
  * The controller computes the steps; this paints them and the first pending one is the primary action.
  */
-export const SetupGuide = ({ guide, level, canOpen = () => false, onHide, onNavigate, user, configs, headingRef }) => {
+export const SetupGuide = ({ guide, level, canOpen = () => false, onHide, onNavigate, user, configs, headingRef, builderDomainPath }) => {
   const [, t] = useLanguage()
   const headingId = useId()
   // redesign home R1 (Q-03): `expected` reserves the card from the first paint (what the last visit remembered); without it, the real eligibility
@@ -94,7 +94,7 @@ export const SetupGuide = ({ guide, level, canOpen = () => false, onHide, onNavi
   // redesign home C2 (D7, D10): the same rule as «Create custom order» of ⌘K, read from its own entry (no new permission rule)
   const can = (path) => Boolean(canOpen(withoutQuery(path)))
   const customOrder = buildCreateActionEntries({ t, can, user, configs }).find(entry => entry.id === 'create:custom_order')
-  const domainPath = DOMAIN_PATHS.find(can) || null
+  const domainPath = builderDomainPath ?? DOMAIN_PATHS.find(can) ?? null
   const pathOf = (id) => {
     if (id === 'first_order') return customOrder?.path
     if (id === 'domain') return domainPath

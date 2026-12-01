@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { Ordering } from '../Ordering'
+import { GET_TIMEOUT_MS, Ordering } from '../Ordering'
 
 const installXhrMock = (onRequest) => {
   class MockXhr {
@@ -132,5 +132,52 @@ describe('Ordering makeRequest settles on every reply', () => {
     await new Promise(resolve => setTimeout(resolve, 20))
     expect(instances).toHaveLength(1)
     expect(settled).not.toHaveBeenCalled()
+  })
+})
+
+// a read on a dead connection (after the computer sleeps) never answered and its screen loaded forever.
+// A GET now fails at GET_TIMEOUT_MS; a write keeps no limit, so a slow save is never reported failed and sent again.
+describe('Ordering request time limit', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  // An XHR that never answers; like the browser's, it fires `ontimeout` when `timeout` ms pass after send().
+  const installSilentXhr = () => {
+    const instances = []
+    class SilentXhr {
+      constructor () { this.timeout = 0; instances.push(this) }
+      open (method) { this.method = method }
+      setRequestHeader () {}
+      abort () {}
+      send () {
+        if (this.timeout > 0) setTimeout(() => this.ontimeout?.(), this.timeout)
+      }
+    }
+    vi.stubGlobal('window', { XMLHttpRequest: SilentXhr })
+    return instances
+  }
+
+  it('a GET that never answers fails after 30 seconds, not before', async () => {
+    vi.useFakeTimers()
+    installSilentXhr()
+    const ordering = new Ordering({ url: 'https://api.test', version: 'v400', language: 'en', project: 'demo' })
+    const outcome = vi.fn()
+    ordering.get('/orders').then(() => outcome('resolved'), (error) => outcome(error.message))
+    await vi.advanceTimersByTimeAsync(GET_TIMEOUT_MS - 1)
+    expect(outcome).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(GET_TIMEOUT_MS).toBe(30000)
+    expect(outcome).toHaveBeenCalledWith('Request timed out')
+  })
+
+  it('a write gets no time limit', async () => {
+    const instances = installSilentXhr()
+    const ordering = new Ordering({ url: 'https://api.test', version: 'v400', language: 'en', project: 'demo' })
+    ordering.post('/orders', {})
+    ordering.put('/orders/1', {})
+    ordering.delete('/orders/1')
+    expect(instances.map(xhr => [xhr.method, xhr.timeout])).toEqual([['POST', 0], ['PUT', 0], ['DELETE', 0]])
   })
 })

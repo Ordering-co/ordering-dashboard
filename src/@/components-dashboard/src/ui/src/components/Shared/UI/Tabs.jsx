@@ -65,9 +65,11 @@ export const SharedTab = styled(TabActionBridge).attrs({
     return {
       ...style,
       '--od-tab-shared-color': props.active ? roles.text : roles.textMuted,
-      '--od-tab-shared-border-width': props.active ? '3px' : '0px'
+      // exactly --od-x-space-half (2px) plus --od-x-hairline (1px).
+      '--od-tab-shared-border-width': props.active ? 'calc(var(--od-x-space-half) + var(--od-x-hairline))' : '0'
     }
   }}
   ${props => props.active && 'font-weight: 500;'}
-  ${props => props.theme?.rtl ? 'margin-left: 30px;' : 'margin-right: 30px;'}
+  /* od-space-6 (32px): nearest token to the original 30px, 2px over; not reader-tested */
+  ${props => props.theme?.rtl ? 'margin-left: var(--od-space-6);' : 'margin-right: var(--od-space-6);'}
 `

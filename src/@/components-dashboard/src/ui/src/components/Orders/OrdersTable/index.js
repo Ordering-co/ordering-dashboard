@@ -7,16 +7,17 @@ import {
   useSession,
   useApi
 } from '../../../../../index'
-import { Avatar, Button, DataTable, EmptyState, IconButton, Menu, Skeleton, SlaBadge, Status, useSplitView } from '../../Shared/Product'
+import { Avatar, Button, DataTable, EmptyState, IconButton, Menu, Skeleton, SlaBadge, Status, TestTag, useSplitView } from '../../Shared/Product'
 import { Check, ChevronLeft, ChevronRight, CircleCheck, Inbox } from '../../Shared/Icon'
 import { ConfigFileContext } from '../../../contexts/ConfigFileContext'
 import { getCurrenySymbol, addQueryToUrl, getOrderStatusPrefix as getOrderStatus, isFinalOrderStatusLocked } from '../../../utils'
 import { getOrderStatusFamily, isOrderClosed } from '../../../utils/orderStatusFamily'
-import { getOrderEtaMoment, formatOrderEta, SLA_PARSE_OPTIONS } from './orderEta' // redesign tramo A r2 (W0-PA1-04)
+import { getOrderEtaMoment, formatOrderEta, isRequestedTimeEtaEnabled, SLA_PARSE_OPTIONS } from './orderEta' // redesign tramo A r2 (W0-PA1-04)
 import { OrderCardList } from './OrderCardList'
 import { useIsPhone } from '../../Shared/Product/useIsPhone' // redesign W1-1 (T1-1): the phone cut of the cards
 import { requestDriverFocus } from '../DriverSelector/focusIntent'
 import { canAssignDriverManually } from '../../../../../utils/dashboardFeatureAccess'
+import { isTestOrder } from '../../../../../utils/onboardingTestOrder'
 import './orders-table.css'
 
 // redesign 5.2-C: the orders table is the Product DataTable. One column per visible key of
@@ -213,6 +214,7 @@ export const OrdersTable = memo((props) => {
   const isEnabledRowInColor = configState?.configs?.row_in_color_enabled?.value === '1'
   const showExternalId = configState?.configs?.change_order_id?.value === '1'
   const formatTime = configState?.configs?.format_time?.value
+  const requestedTimeEta = isRequestedTimeEtaEnabled(configState?.configs)
 
   const franchiseImages = !franchisesList?.error && franchisesList?.franchises?.reduce((imageKeys, franchise) => {
     imageKeys[franchise.id] = franchise.logo
@@ -234,7 +236,7 @@ export const OrdersTable = memo((props) => {
 
   const getDelayMinutes = (order) => {
     // targetMin = delivery_datetime  + eta_time - now()
-    const diffTimeAsSeconds = getOrderEtaMoment(order, parseDate, SLA_PARSE_OPTIONS).diff( // redesign tramo A r2 (W0-PA1-04)
+    const diffTimeAsSeconds = getOrderEtaMoment(order, parseDate, SLA_PARSE_OPTIONS, requestedTimeEta).diff( // redesign tramo A r2 (W0-PA1-04)
       moment().utc(), 'seconds')
     return Math.ceil(diffTimeAsSeconds / 60)
   }
@@ -416,14 +418,20 @@ export const OrdersTable = memo((props) => {
     ? undefined
     : (order?.delivery_datetime_utc ? getTimeAgo(order?.delivery_datetime_utc) : getTimeAgo(order?.delivery_datetime, { utc: false }))
 
+  const testTag = <TestTag label={t('ORDER_TEST_TAG', 'Test')} />
+
   const renderOrderCell = (order) => {
     const showId = !showExternalId && columnModel?.orderNumber?.visable
     const showDate = columnModel?.dateTime?.visable
     const isCatering = CATERING_TYPES.includes(order?.delivery_type)
     const timeAgo = getOrderTimeAgo(order)
+    const idNode = showId && <span className='odc-mono odc-orders-cell-id'>{ltr(`#${order?.id}`)}</span>
     return (
       <span className='odc-orders-cell'>
-        {showId && <span className='odc-mono odc-orders-cell-id'>{ltr(`#${order?.id}`)}</span>}
+        {/* an order the demo placed (`is_test`) carries a «Test» tag next to its number (or, with the external id on, at the head of the date cell) */}
+        {isTestOrder(order)
+          ? <span className='odc-orders-cell-head'>{idNode}{testTag}</span>
+          : idNode}
         {showDate && isCatering && (
           <span className='odc-orders-sub'>{t('CREATED_AT', 'Created at')}: {figure(parseDate(order?.created_at))}</span>
         )}
@@ -542,7 +550,7 @@ export const OrdersTable = memo((props) => {
   )
 
   const renderEta = (order) => {
-    const eta = formatOrderEta(order, { parseDate, formatTime })
+    const eta = formatOrderEta(order, { parseDate, formatTime, requestedTimeEta })
     if (!eta) return dash(t('NO_ETA', 'No ETA'))
     return (
       <span className='odc-orders-cell'>
@@ -685,7 +693,7 @@ export const OrdersTable = memo((props) => {
   }
 
   const renderCardEta = (order) => {
-    const eta = formatOrderEta(order, { parseDate, formatTime })
+    const eta = formatOrderEta(order, { parseDate, formatTime, requestedTimeEta })
     return eta ? <>{t('ETA', 'ETA')} {figure(eta.time)}{eta.date && <> · {figure(eta.date)}</>}</> : null
   }
 
@@ -694,7 +702,7 @@ export const OrdersTable = memo((props) => {
     const customer = getCustomerParts(order)
     return {
       // redesign F6h-3: the number (or the external id) is a left-to-right run: «#13861» is not read «13861#» in RTL
-      title: ltr(showExternalId && order?.external_id ? order.external_id : `#${order?.id}`),
+      title: <>{ltr(showExternalId && order?.external_id ? order.external_id : `#${order?.id}`)}{isTestOrder(order) ? testTag : null}</>,
       status: renderStatus(order),
       business: personCell({ kind: 'business', name: order?.business?.name, photo: businessPhoto(order) }),
       customer: personCell({ name: customer.name, photo: customer.photo }),
@@ -749,7 +757,7 @@ export const OrdersTable = memo((props) => {
               activeId={Number.isFinite(parsedDetailId) ? parsedDetailId : undefined}
               newIds={newRowIds}
               getParts={getCardParts}
-              getOrderLabel={(order) => `${t('ORDER', 'Order')} #${order.id}`}
+              getOrderLabel={(order) => `${t('ORDER', 'Order')} #${order.id}${isTestOrder(order) ? ` (${t('ORDER_TEST_TAG', 'Test')})` : ''}`}
               getTint={(order) => isEnabledRowInColor ? order?.time_status : undefined}
               onOpen={openOrder}
               onUpdateStatus={handleUpdateOrderStatus}

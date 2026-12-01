@@ -1,76 +1,62 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
 export const TranslationTableContainer = styled.div``
 
 export const TranslationTable = styled.table`
-  width: 100%;
-  min-width: 800px;
+  inline-size: 100%;
+  min-inline-size: calc(var(--od-x-control-height) * 25);
   overflow: auto;
 `
 
 export const TableHeader = styled.thead`
-  border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};
+  border-bottom-width: var(--od-x-hairline);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-border-strong);
   th {
-    padding: 10px 0;
+    padding: var(--od-x-space-2-5) 0;
     font-size: var(--od-type-secondary-size);
-    font-weight: bold;
-    width: 50%;
+    font-weight: var(--od-font-weight-bold);
+    inline-size: 50%;
     &:first-child {
-      ${props => props.theme?.rtl
-? css`
-        padding-left: 20px;
-      `
-: css`
-        padding-right: 20px;
-      `}
+      padding-inline-end: var(--od-space-4);
     }
 
     &:last-child {
-      padding-left: 25px;
-      ${props => props.theme?.rtl && css`
-        padding-right: 25px;
-        padding-left: 0;
-      `}
+      padding-inline-start: var(--od-space-5);
     }
   }
 `
 
 export const TableBody = styled.tbody`
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  border-bottom-width: var(--od-x-hairline);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-border);
   td {
-    padding: 7px 0;
+    padding: var(--od-x-space-1-5) 0;
     font-size: var(--od-type-content-size);
-    width: 50%;
+    inline-size: 50%;
+
+    &.skeleton-cell {
+      padding-inline: var(--od-space-4);
+    }
 
     &:first-child {
-      ${props => props.theme?.rtl
-? css`
-        padding-left: 20px;
-      `
-: css`
-        padding-right: 20px;
-      `}
+      padding-inline-end: var(--od-space-4);
       > input {
         border: none;
-        padding: 10px 0;
+        padding: var(--od-x-space-2-5) 0;
       }
     }
 
     > input {
       border: none;
-      width: 100%;
-      padding: 10px 0;
+      inline-size: 100%;
+      padding: var(--od-x-space-2-5) 0;
       outline: none;
-
-      ${props => props.theme?.rtl
-? css`
-        padding-right: 25px;
-        border-right: 1px solid ${props => props.theme?.colors.borderColor};
-      `
-: css`
-        padding-left: 25px;
-        border-left: 1px solid ${props => props.theme?.colors.borderColor};
-      `}
+      padding-inline-start: var(--od-space-5);
+      border-inline-start-width: var(--od-x-hairline);
+      border-inline-start-style: solid;
+      border-inline-start-color: var(--od-border);
     }
   }
 `
@@ -80,6 +66,6 @@ export const TransBottomContainer = styled.div`
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  row-gap: 10px;
-  margin: 15px 0 38px 0;
+  row-gap: var(--od-x-space-2-5);
+  margin: var(--od-space-4) 0 var(--od-space-6);
 `

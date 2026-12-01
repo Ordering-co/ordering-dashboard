@@ -1,18 +1,11 @@
-import React from 'react'
-import MdcPlayCircle from '@meronex/icons/mdc/MdcPlayCircle'
+import React, { useRef, useState } from 'react'
 
 import { useLanguage } from '../../../../../index'
 
-import { Modal } from '../../Shared'
-import { Button } from '../../../styles'
+import { Button, Dialog } from '../../Shared/Product'
+import { Video } from '../../Shared/Icon'
 
-import {
-  CategoryName,
-  Description,
-  VideoContainer,
-  Content,
-  ButtonsWrapper
-} from './styles.js'
+import { VideoContainer } from './styles.js'
 
 export const InfoHelpBox = (props) => {
   const {
@@ -22,56 +15,53 @@ export const InfoHelpBox = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const playVideo = () => {
-    const vid = document.getElementById('categoryVideo')
-    vid.play()
-  }
+  const videoRef = useRef(null)
+  const [playing, setPlaying] = useState(false)
 
   return (
-    <Modal
-      width='50%'
-      open={open}
-      onClose={() => handleOnClose({ open: false, category: null })}
-    >
-      <Content>
-        <CategoryName>
-          <div>
-            <p>{category?.name}</p>
-          </div>
-        </CategoryName>
-        {category?.description && <Description style={{ paddingTop: 10 }}>{category?.description}</Description>}
-        {!!category?.video && (
-          <VideoContainer>
-            <button type='button' className='od-glyph-overlay' aria-label={t('PLAY_VIDEO', 'Play video')} onClick={playVideo}>
-                  <MdcPlayCircle />
-                </button>
-            <video muted id='categoryVideo' className='w-100 custom-video' playsInline controls>
-              <source src={category?.video} type='video/mp4' />
-              <source src={category?.video} type='video/webm' />
-            </video>
-          </VideoContainer>
-        )}
-        <ButtonsWrapper>
+    <Dialog
+      open={Boolean(open)}
+      size='md'
+      title={category?.name ?? ''}
+      description={category?.description}
+      closeLabel={t('CLOSE', 'Close')}
+      onOpenChange={next => { if (!next) handleOnClose({ open: false, category: null }) }}
+      footer={(
+        <>
+          {!!category?.support_url && (
+            <Button onClick={() => window.open(category?.support_url, '_blank', 'noopener,noreferrer')}>
+              {t('SUPPORT_URL', 'Tech support')}
+            </Button>
+          )}
           <Button
-            style={{ marginRight: 10 }}
-            color='primary'
-            borderRadius='8px'
+            variant='primary'
             onClick={() => window.open(category?.more_info ?? 'https://docs.ordering.co/docs/products/dashboard/settings-overview/', '_blank', 'noopener,noreferrer')}
           >
             {t('MORE_INFO', 'More info')}
           </Button>
-          {!!category?.support_url && (
-            <Button
-              style={{ marginLeft: 10 }}
-              color='secundary'
-              borderRadius='8px'
-              onClick={() => window.open(category?.support_url, '_blank', 'noopener,noreferrer')}
-            >
-              {t('SUPPORT_URL', 'Tech support')}
+        </>
+      )}
+    >
+      {!!category?.video && (
+        <VideoContainer>
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            controls
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+          >
+            <source src={category?.video} type='video/mp4' />
+            <source src={category?.video} type='video/webm' />
+          </video>
+          {!playing && (
+            <Button icon={Video} onClick={() => videoRef.current?.play()}>
+              {t('PLAY_VIDEO', 'Play video')}
             </Button>
           )}
-        </ButtonsWrapper>
-      </Content>
-    </Modal>
+        </VideoContainer>
+      )}
+    </Dialog>
   )
 }

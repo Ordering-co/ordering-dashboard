@@ -99,9 +99,18 @@ export const DriverGroupSetting = (props) => {
   /**
    * Method to get the drivers groups from API
    */
+  // The ids of the groups this user already belongs to. Applied with the groups themselves: a later effect left one
+  // frame where the section had loaded and the assigned count was still 0.
+  const memberIdsOf = (groups) => (groups || []).reduce((ids, group) => {
+    const members = isDriverManager ? group.administrators : group.drivers
+    const found = members.find(member => Number(member.id) === Number(userId))
+    return found ? [...ids, group.id] : ids
+  }, [])
+
   const getDriversGroups = async () => {
     setDriversGroupsState(prev => ({ ...prev, loading: true, error: null }))
     const { groups, error } = await readDriversGroups()
+    if (!error) setIncludedGroupIds(memberIdsOf(groups))
     setDriversGroupsState(prev => (error
       ? { ...prev, loading: false, error }
       : { ...prev, groups, loading: false, loaded: true, error: null }))
@@ -224,13 +233,7 @@ export const DriverGroupSetting = (props) => {
       return
     }
 
-    const groupIds = driversGroupsState.groups?.reduce((ids, group) => {
-      const found = isDriverManager
-        ? group.administrators.find(admin => Number(admin.id) === Number(userId))
-        : group.drivers.find(driver => Number(driver.id) === Number(userId))
-      if (found) return [...ids, group.id]
-      else return [...ids]
-    }, [])
+    const groupIds = memberIdsOf(driversGroupsState.groups)
 
     if (JSON.stringify(groupIds) !== JSON.stringify(includedGroupIds)) {
       setIncludedGroupIds(groupIds)

@@ -1,11 +1,10 @@
 import React from 'react'
 import { useLanguage, useConfig } from '../../../../../index'
-import { Button, Checkbox } from '../../../styles'
+import { Button, Checkbox } from '../../Shared/Product'
+import '../EnterprisePromotionEditCondition/condition-editor.css'
 
-import {
-  OrderTypesContainer,
-  OrderTypeItem
-} from './styles'
+// redesign (promotions-enterprise): the order types of a promotion with the Product checkbox (the whole row toggles). Same
+// staged key (`order_types_allowed`) and same list (the types the project allows) as main; the dialog Conditions opens has the title.
 
 export const EnterprisePromotionOrderTypes = (props) => {
   const {
@@ -58,30 +57,28 @@ export const EnterprisePromotionOrderTypes = (props) => {
   }
 
   return (
-    <OrderTypesContainer>
-      <h1>{t('FRONT_MAIN_EMAIL_ORDER_TYPE', 'Order Type')}</h1>
-      {orderTypes.filter(type => configTypes?.includes(type.value)).map(orderType => (
-        <OrderTypeItem
-          key={orderType.value}
-        >
-          <Checkbox
-            checked={
-              formState.changes?.order_types_allowed
-                ? isChangesChecked(orderType.value)
-                : isDefaultChecked(orderType.value)
-            }
-            onChange={(e) => handleChangeOrderTypes(e.target.checked, orderType.value)}
-          />
-          <span>{orderType.content}</span>
-        </OrderTypeItem>
-      ))}
-      <Button
-        borderRadius='8px'
-        color='primary'
-        onClick={() => onClickDone()}
-      >
-        {t('DONE', 'Done')}
-      </Button>
-    </OrderTypesContainer>
+    <div className='odc-pcond'>
+      <ul className='odc-pcond-list'>
+        {orderTypes.filter(type => configTypes?.includes(type.value)).map(orderType => (
+          <li key={orderType.value}>
+            <Checkbox
+              checked={
+                formState.changes?.order_types_allowed
+                  ? isChangesChecked(orderType.value)
+                  : isDefaultChecked(orderType.value)
+              }
+              onCheckedChange={(checked) => handleChangeOrderTypes(checked, orderType.value)}
+            >
+              {orderType.content}
+            </Checkbox>
+          </li>
+        ))}
+      </ul>
+      <div className='odc-pcond-actions'>
+        <Button variant='primary' onClick={() => onClickDone()}>
+          {t('DONE', 'Done')}
+        </Button>
+      </div>
+    </div>
   )
 }

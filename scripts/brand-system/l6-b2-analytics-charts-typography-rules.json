@@ -188,17 +188,6 @@
   ],
   "preservations": [
     {
-      "id": "b2-analytics-charts-pres-analyticscustomersatisfaction-actionblock-svg-16px-dfe754",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsCustomerSatisfaction/styles.js",
-      "component": "ActionBlock",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-    },
-    {
       "id": "b2-analytics-charts-pres-analyticscustomersatisfaction-starcontent-svg-14px-df0756",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsCustomerSatisfaction/styles.js",
@@ -208,17 +197,6 @@
       "match": "14px",
       "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
       "evidence": "StarContent svg: los glifos de estrella llena y vacia de la puntuacion."
-    },
-    {
-      "id": "b2-analytics-charts-pres-analyticsdriverorders-actionblock-svg-16px-2917c3",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsDriverOrders/styles.js",
-      "component": "ActionBlock",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
     },
     {
       "id": "b2-analytics-charts-pres-analyticsordersacceptspend-timecontentwrapper-h1-52p-5c57e7",
@@ -254,17 +232,6 @@
       "evidence": "ReviewBlock svg: el glifo del reloj dentro de la insignia circular."
     },
     {
-      "id": "b2-analytics-charts-pres-analyticsordersstatus-actionblock-svg-16px-3ab1f2",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsOrdersStatus/styles.js",
-      "component": "ActionBlock",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-    },
-    {
       "id": "b2-analytics-charts-pres-analyticsspendlist-timecontentwrapper-h1-52px-319346",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsSpendList/styles.js",
@@ -296,28 +263,6 @@
       "match": "32px",
       "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
       "evidence": "ReviewBlock svg: el glifo del reloj dentro de la insignia circular."
-    },
-    {
-      "id": "b2-analytics-charts-pres-analyticsspendtimes-actionblock-svg-16px-899388",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsSpendTimes/styles.js",
-      "component": "ActionBlock",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-    },
-    {
-      "id": "b2-analytics-charts-pres-analyticstoporders-actionblock-svg-16px-802390",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/AnalyticsTopOrders/styles.js",
-      "component": "ActionBlock",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
     }
   ]
 }

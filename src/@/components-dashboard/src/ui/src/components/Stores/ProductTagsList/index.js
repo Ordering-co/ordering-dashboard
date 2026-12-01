@@ -1,23 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, ProductTagsList as ProductTagsController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { SearchBar, SideBar } from '../../Shared'
-import { Button, Checkbox, LinkButton } from '../../../styles'
-import { ChevronRight, Image as ImageIcon } from 'react-bootstrap-icons'
+import { ChevronRight, Image as ImageIcon } from '../../Shared/Icon'
+import { Button, Checkbox, SearchField, Sheet, Skeleton } from '../../Shared/Product'
 import { ProductTagDetails } from '../ProductTagDetails'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
+import './product-tags-list.css'
 
-import {
-  TagsListContainer,
-  SearchBarWrapper,
-  SelectButtonGroup,
-  TagsListWrapper,
-  ProductTagWrapper,
-  TagImageWrapper,
-  AddNewLabel
-} from './styles'
+// the legacy SearchBar (lazyLoad) waited this long after the last key before asking the API
+const SEARCH_DEBOUNCE_MS = 750
 
 const ProductTagsListUI = (props) => {
   const {
@@ -39,6 +30,20 @@ const ProductTagsListUI = (props) => {
   const [, t] = useLanguage()
   const [selectedTag, setSelectedTag] = useState(null)
   const [isOpenTagDetail, setIsOpenTagDetail] = useState(false)
+  const [searchDraft, setSearchDraft] = useState(searchValue ?? '')
+  const searchTimeoutRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(searchTimeoutRef.current), [])
+
+  const handleSearchChange = (value) => {
+    setSearchDraft(value)
+    clearTimeout(searchTimeoutRef.current)
+    if (!value) {
+      onSearch('')
+      return
+    }
+    searchTimeoutRef.current = setTimeout(() => onSearch(value), SEARCH_DEBOUNCE_MS)
+  }
 
   const handleOpenProductTagDetail = (e, tag, isInitialRender) => {
     const isInvalid = e?.target?.closest('.product-tag-checkbox')
@@ -69,64 +74,70 @@ const ProductTagsListUI = (props) => {
     }
   }, [tagsState.loading])
 
+  // the panel's title follows a rename saved from inside it (selectedTag is the object that was clicked)
+  const sheetTitle = tagsState.tags.find(tag => tag.id === selectedTag?.id)?.name ?? selectedTag?.name ?? t('ADD_NEW_LABEL', 'Add new label')
+
   return (
     <>
-      <TagsListContainer>
-        <SearchBarWrapper>
-          <SearchBar
-            isCustomLayout
-            lazyLoad
+      <div className='odc-ptags'>
+        <div className='odc-ptags-search'>
+          <SearchField
+            label={t('SEARCH', 'Search')}
+            clearLabel={t('CLEAR_SEARCH', 'Clear search')}
             placeholder={t('SEARCH', 'Search')}
-            search={searchValue}
-            onSearch={val => onSearch(val)}
+            value={searchDraft}
+            onChange={handleSearchChange}
           />
-        </SearchBarWrapper>
-        <SelectButtonGroup>
+        </div>
+        <div className='odc-ptags-select'>
           <Button
-            color='secundaryDark'
+            variant='ghost'
             onClick={() => handleSelectAllTags()}
             disabled={actionState.loading || tagsState.tags.length === 0}
           >
             {t('SELECT_ALL', 'Select all')}
           </Button>
           <Button
-            color='secundaryDark'
+            variant='ghost'
             onClick={() => handleSelectNoneTags()}
             disabled={actionState.loading || tagsState.tags.length === 0}
           >
             {t('SELECT_NONE', 'Select none')}
           </Button>
-        </SelectButtonGroup>
+        </div>
         {tagsState?.loading
           ? (
               [...Array(10).keys()].map(i => (
-            <ProductTagWrapper key={i} isSkeleton>
+            <div className='odc-ptags-row' key={i}>
               <div>
-                <Skeleton width={20} height={20} />
-                <TagImageWrapper>
-                  <Skeleton width={32} height={32} />
-                </TagImageWrapper>
-                <Skeleton width={80} height={14} />
+                <Skeleton shape='box' size='var(--od-x-checkbox-box)' block='var(--od-x-checkbox-box)' />
+                <div className='odc-ptags-thumb'>
+                  <Skeleton shape='box' size='var(--od-x-avatar-lg)' block='var(--od-x-avatar-lg)' />
+                </div>
+                <Skeleton shape='box' size='var(--od-x-cell-person)' />
               </div>
-              <Skeleton width={10} height={13} />
-            </ProductTagWrapper>
+              <Skeleton shape='box' size='var(--od-x-space-2-5)' block='var(--od-x-space-3-5)' />
+            </div>
               ))
             )
           : (
-          <TagsListWrapper>
+          <div>
             {tagsState.tags.map(tag => (
-              <ProductTagWrapper
+              <div
+                className='odc-ptags-row'
                 key={tag.id}
-                active={tag.id === selectedTag?.id}
+                data-clickable=''
+                data-active={tag.id === selectedTag?.id ? '' : undefined}
                 onClick={(e) => handleOpenProductTagDetail(e, tag)}
               >
                 <div>
                   <Checkbox
                     className='product-tag-checkbox'
+                    label={tag.name}
                     checked={selectedTagIds.includes(tag.id)}
-                    onChange={e => handleChangeProductTag(e.target.checked, tag.id)}
+                    onCheckedChange={checked => handleChangeProductTag(checked, tag.id)}
                   />
-                  <TagImageWrapper>
+                  <div className='odc-ptags-thumb'>
                     {tag?.image
                       ? (
                       <img src={tag.image} alt='' />
@@ -134,32 +145,34 @@ const ProductTagsListUI = (props) => {
                       : (
                       <ImageIcon />
                         )}
-                  </TagImageWrapper>
-                  <span className='tag-name'>{tag.name}</span>
+                  </div>
+                  <span className='odc-ptags-name'>{tag.name}</span>
                 </div>
                 <ChevronRight />
-              </ProductTagWrapper>
+              </div>
             ))}
-          </TagsListWrapper>
+          </div>
             )}
 
         {!tagsState.loading && (
-          <AddNewLabel>
-            <LinkButton
+          <div className='odc-ptags-add'>
+            <Button
+              variant='link'
               onClick={e => handleOpenProductTagDetail(e, null)}
             >
               {t('ADD_NEW_LABEL', 'Add new label')}
-            </LinkButton>
-          </AddNewLabel>
+            </Button>
+          </div>
         )}
-      </TagsListContainer>
+      </div>
 
       {isOpenTagDetail && (
-        <SideBar
-          sidebarId='product-tag-details'
-          isBorderShow
+        <Sheet
           open={isOpenTagDetail}
-          onClose={() => handleCloseDetail()}
+          scrimDismissible={false}
+          title={sheetTitle}
+          closeLabel={t('CLOSE', 'Close')}
+          onOpenChange={(next) => { if (!next) handleCloseDetail() }}
         >
           <ProductTagDetails
             tag={selectedTag}
@@ -168,7 +181,7 @@ const ProductTagsListUI = (props) => {
             handleSuccessAdd={handleSuccessAdd}
             onClose={handleCloseDetail}
           />
-        </SideBar>
+        </Sheet>
       )}
     </>
   )

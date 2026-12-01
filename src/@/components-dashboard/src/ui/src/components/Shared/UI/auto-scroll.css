@@ -1,6 +1,6 @@
 /* Scoped AutoScroll surface. Tailwind utilities only; Preflight stays off. */
 .od-ui:where(.od-auto-scroll) {
-  --od-auto-scroll-edge-inset: calc(var(--od-entity-selector-focus-width) + var(--od-entity-selector-focus-offset) + 1px);
+  --od-auto-scroll-edge-inset: calc(var(--od-entity-selector-focus-width) + var(--od-entity-selector-focus-offset) + var(--od-x-hairline));
   display: inherit;
   box-sizing: border-box;
   width: initial;
@@ -28,8 +28,8 @@
   min-height: var(--od-entity-selector-touch-target);
   color: var(--od-entity-selector-text);
   background: var(--od-entity-selector-subtle);
-  border: 1px solid var(--od-entity-selector-border);
-  border-radius: 999px;
+  border: var(--od-x-hairline) solid var(--od-entity-selector-border);
+  border-radius: var(--od-radius-round);
   opacity: 0.9;
 }
 
@@ -58,8 +58,8 @@
 }
 
 .od-ui.od-icon-button.od-auto-scroll-arrow > svg {
-  width: 20px;
-  height: 20px;
+  width: var(--od-x-icon-md);
+  height: var(--od-x-icon-md);
   color: currentColor;
 }
 
@@ -83,6 +83,6 @@
 @media (prefers-reduced-motion: reduce) {
   .od-ui.od-icon-button.od-auto-scroll-arrow {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

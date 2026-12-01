@@ -1,245 +1,115 @@
-import styled, { css } from 'styled-components'
-import { darken } from 'polished'
+import styled from 'styled-components'
 
-export const Container = styled.div`
-  padding: 20px;
-  overflow: auto;
-  transition: 0.3s;
-  
-  > button {
-    height: 42px;
-    width: 100%;
-    margin-top: 20px;
-  }
-  
-  @media (min-width: 1000px) {
-    max-width: 500px;
-    width: 0;
-    ${props => props.theme?.rtl
-? css`
-      border-right: 1px solid ${props => props.theme.colors.borderColor};
-    `
-: css`
-      border-left: 1px solid ${props => props.theme.colors.borderColor};
-    `}
-  }
+// redesign stores: the body of the place-group sheet and the rows of the places / place groups lists (BusinessPlaceGroupList
+// reuses the rows). Values come from --od-* and --od-x-* only, logical properties only (RTL needs nothing more). In a .js the literal guard
+// reads `width: 100%` and `inset: <n>` as numeric inline styles, so sizes use `inline-size` / `block-size`.
+
+export const Body = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-5);
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
 `
 
-export const Header = styled.div`
+export const Options = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+`
+
+/* Border and outline are written as longhands: the brand guard reads only `<px> solid var(--od-*)` shorthands as governed, and these widths are tokens */
+export const RowsHead = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  min-block-size: var(--od-x-target-coarse);
+  padding-inline: var(--od-space-2);
+  border-block-end-width: var(--od-x-hairline);
+  border-block-end-style: solid;
+  border-block-end-color: var(--od-border-strong);
+  font-size: var(--od-type-control-size);
+  font-weight: var(--od-font-weight-bold);
+`
+
+export const Rows = styled.ul`
+  margin: 0;
+  padding: 0;
+  list-style: none;
+`
+
+export const Row = styled.li`
   position: relative;
-  h1 {
-    font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin: 5px 0;
-    color: ${props => props.theme.colors.headingColor};
-
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 80px;
-    `
-: css`
-      margin-right: 80px;
-    `}
-  }
-`
-
-export const ActionBlock = styled.div`
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
-  position: absolute;
-  z-index: var(--od-x-layer-chrome);
   display: flex;
   align-items: center;
-  > button {
-    display: none;
-  }
-
-  ${props => props.theme?.rtl
-? css`
-    left: 0px;
-  `
-: css`
-    right: 0px;
-  `}
-
-  @media (min-width: 1000px) {
-    > button {
-      display: block;
-      ${props => props.theme?.rtl
-? css`
-        margin-right: 10px;
-      `
-: css`
-        margin-left: 10px;
-      `}
-    }
-  }
-`
-
-export const ActionSelectorWrapper = styled.div`
-  button {
-    display: flex;
-    background: transparent !important;
-    border: none;
-    padding: 5px;
-    border-radius: 8px;
-
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-      font-size: 20px;
-    }
-
-    &:after {
-      display: none;
-    }
-
-    &:hover {
-      background: ${props => darken(0.04, props.theme.colors.secundary)} !important;
-    }
-    &:active {
-      background: ${props => darken(0.1, props.theme.colors.secundaryDarkContrast)} !important;
-    }
-  }
-
-  .show {
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-        padding: 7px 20px;
-        &:active {
-          background: ${props => darken(0.1, props.theme.colors.secundary)} !important;
-        }
-      }
-      .dropdown-item:last-child {
-        color: ${props => props.theme.colors.danger};
-      }
-    }
-  }
-`
-
-export const Content = styled.form`
-  margin-top: 30px;
-  label {
-    font-weight: 400;
-    font-size: var(--od-type-control-size);
-    margin-bottom: 10px;
-  }
-  input {
-    height: 44px;
-    width: 100%;
-  }
-`
-
-export const ButtonWrapper = styled.div`
-  position: sticky;
-  top: 100%;
-
-  button {
-    height: 44px;
-  }
-`
-
-export const HideSubmitBtn = styled.button`
-  display: none;
-`
-
-export const OptionList = styled.div`
-  margin-top: 35px;
-`
-
-export const AddBtnWrapper = styled.div`
-  margin: 10px 0px;
-`
-
-export const CheckWrapper = styled.div`
-  display: flex;
-  align-items: center;
-
-  .check-box {
-    cursor: pointer !important;
-  }
-
-  span {
-    svg {
-      cursor: pointer !important;
-      font-size: 16px;
-      color: ${props => props.theme.colors.secundaryLight};
-
-      &.active {
-        color: ${props => props.theme.colors.primary};
-      }
-    }
-  }
-
-  > label {
-    margin-bottom: 0;
-    display: flex;
-    align-items: center;
-    font-size: var(--od-type-control-size);
-    margin-left: 20px;
-    ${props => props.theme.rtl && css`
-      margin-right: 20px;
-      margin-left: 0px;
-    `}
-  }
-`
-
-export const PlaceItemContainer = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  border-top: 1px solid transparent;
-  justify-content: space-between;
-  transition: all 0.3s linear;
-  cursor: pointer;
+  gap: var(--od-space-3);
+  min-block-size: var(--od-x-target-coarse);
+  padding-inline: var(--od-space-2);
+  border-block-end-width: var(--od-x-hairline);
+  border-block-end-style: solid;
+  border-block-end-color: var(--od-border);
 
   &:hover {
-    background: ${props => props.theme.colors.secundary};
+    background: var(--od-x-hover);
   }
 
-  ${({ active }) => active && css`
-    background: ${props => props.theme.colors.backgroundInfo};
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
-  `}
-
-  ${({ notAllow }) => notAllow && css`
-    cursor: not-allowed;
-    * {
-      cursor: not-allowed;
-    }
-  `}
-
-  > svg {
-    font-size: 16px;
-    color: ${props => props.theme.colors.secundaryLight};
+  /* The open row: the fill backs up aria-current, never colour alone */
+  &[aria-current='true'] {
+    background: var(--od-x-selected);
+    font-weight: var(--od-font-weight-semibold);
   }
 `
 
-export const TableHead = styled.div`
+/* Above the click area of the name (below), so the checkbox stays its own control */
+export const RowCheck = styled.span`
+  position: relative;
+  z-index: var(--od-x-layer-raised);
   display: flex;
-  align-items: center;
-  padding-bottom: 8px;
-  border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};
+  flex: none;
+`
 
-  label {
-    font-weight: 700;
+/* The name: a native button whose ::after covers the row, so a click anywhere on it opens the record */
+export const RowOpen = styled.button`
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+  min-block-size: var(--od-x-target-coarse);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--od-font-sans);
+  font-size: var(--od-type-control-size);
+  font-weight: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
+
+  /* Inside a row the ring is inset so the list never clips it */
+  &:focus-visible {
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-x-focus-inset);
+  }
+
+  svg {
+    flex: none;
+    color: var(--od-text-muted);
+  }
+`
+
+export const RowName = styled.span`
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 `

@@ -1,7 +1,7 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import { Container, FormControl } from './styles'
-import { Button, Input } from '../../../styles'
+import { Button, TextField } from '../../Shared/Product'
+import { Container } from './styles'
 
 export const ProductOptionExternalId = (props) => {
   const { value, handleChange, handleUpdate } = props
@@ -9,19 +9,13 @@ export const ProductOptionExternalId = (props) => {
 
   return (
     <Container>
-      <FormControl>
-        <label htmlFor='externalId'>{t('EXTERNAL_ID', 'External ID')}</label>
-        <Input
-          defaultValue={value || ''}
-          placeholder={t('EXTERNAL_ID', 'External ID')}
-          onChange={(e) => handleChange(e.target.value)}
-        />
-      </FormControl>
-      <Button
-        color='primary'
-        borderRadius='8px'
-        onClick={handleUpdate}
-      >
+      <TextField
+        label={t('EXTERNAL_ID', 'External ID')}
+        defaultValue={value || ''}
+        placeholder={t('EXTERNAL_ID', 'External ID')}
+        onChange={(newValue) => handleChange(newValue)}
+      />
+      <Button variant='primary' onClick={handleUpdate}>
         {t('UPDATE', 'Update')}
       </Button>
     </Container>

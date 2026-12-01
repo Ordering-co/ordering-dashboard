@@ -4,8 +4,17 @@ import { stringToSlug } from './index'
 
 export const draftKey = (root, userId) => `ordering:store-onboarding:v1:${encodeURIComponent(String(root).replace(/\/(v\d+)\/[^/]+\/([^/]+)\/?$/, '/$1/$2'))}:${userId}`
 export const newKey = () => globalThis.crypto.randomUUID()
-export const isOnboardingEligible = ({ development, hostname, auth, level, root, userId }) =>
-  development === true && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname) && auth && level === 0 && Boolean(root && userId)
+// `fromOnboarding` opens the walkthrough in production for a project that arrives from the website onboarding;
+// every other project keeps the localhost-only rule.
+export const ONBOARDING_A_SOURCE = 'onboarding-a'
+// a marketplace creates up to three stores from one session; each carries the key of its Google candidate (digits).
+export const validOnboardingStoreKey = value => typeof value === 'string' && /^\d{1,3}$/.test(value)
+export const onboardingExternalId = (sessionId, storeKey) => `${ONBOARDING_A_SOURCE}:${sessionId}${storeKey ? `:${storeKey}` : ''}`
+// The store of a marketplace is a sample: it has the data of a real place, but it is not that place.
+export const sampleStoreDescription = name => `Sample store for your demo — not affiliated with ${name}`
+export const validOnboardingSessionId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
+export const isOnboardingEligible = ({ development, hostname, fromOnboarding, auth, level, root, userId }) =>
+  (fromOnboarding === true || (development === true && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname))) && auth && level === 0 && Boolean(root && userId)
 
 export const createDraft = (email, timezone = Intl.DateTimeFormat().resolvedOptions().timeZone) => ({
   version: 1,
@@ -20,6 +29,7 @@ export const createDraft = (email, timezone = Intl.DateTimeFormat().resolvedOpti
     addressNotes: '',
     location: null,
     logo: '',
+    header: '',
     websiteColor: '',
     timezone,
     hours: Array.from({ length: 7 }, (_, i) => ({ enabled: i !== 6, open: '09:00', close: '22:00' })),
@@ -95,9 +105,15 @@ export const readDraft = (storage, key) => {
       ['categories', 'products', 'payments'].some(key => !object(d.journal[key]) || Object.values(d.journal[key]).some(value => !id(value))) ||
       typeof d.journal.published !== 'boolean' || (d.journal.businessId && !id(d.journal.businessId)) ||
       (d.step === 6 && !d.journal.published) || (d.journal.published && (!id(d.journal.businessId) || !d.journal.resourcesComplete || typeof d.journal.slug !== 'string'))) return null
+    // Drafts saved before the cover existed have no `header`.
+    if (d.form.header !== undefined && typeof d.form.header !== 'string') return null
     if (d.form.websiteColor !== undefined && typeof d.form.websiteColor !== 'string') return null
     if (d.form.websiteAppearanceTarget !== undefined && !validWebsiteTarget(d.form.websiteAppearanceTarget)) return null
     if (['defaultsPending', 'timezoneEdited'].some(key => d[key] !== undefined && typeof d[key] !== 'boolean')) return null
+    if (d.source !== undefined && (d.source !== ONBOARDING_A_SOURCE || !validOnboardingSessionId(d.sessionId))) return null
+    if (d.storeKey !== undefined && (d.source !== ONBOARDING_A_SOURCE || !validOnboardingStoreKey(d.storeKey))) return null
+    if (d.form.sample !== undefined && typeof d.form.sample !== 'boolean') return null
+    if (d.form.menuPending !== undefined && typeof d.form.menuPending !== 'boolean') return null
     if (d.form.menuDrafts !== undefined && (!object(d.form.menuDrafts) || Object.values(d.form.menuDrafts).some(value => !categories(value)))) return null
     if (d.form.schedule !== undefined && (!Array.isArray(d.form.schedule) || d.form.schedule.length !== 7 || d.form.schedule.some(day => !object(day) || typeof day.enabled !== 'boolean' || !Array.isArray(day.lapses) || day.lapses.some(lapse => !object(lapse) || !object(lapse.open) || !object(lapse.close))))) return null
     if (!d.journal.started && !d.journal.published) {
@@ -142,7 +158,8 @@ export const validateStep = (f, step) => {
   const errors = []
   if (step === 0) {
     if (!text(f.name)) errors.push('name')
-    if (f.phoneValid === false || !text(f.phone) || f.phone.replace(/\D/g, '').length < 7) errors.push('phone')
+    // `sample` (a marketplace store): created without the phone of the real business it copies.
+    if (f.phoneValid === false || (f.sample !== true && (!text(f.phone) || f.phone.replace(/\D/g, '').length < 7))) errors.push('phone')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) errors.push('email')
   }
   if (step === 1) {
@@ -165,7 +182,8 @@ export const validateStep = (f, step) => {
   }
   if (step === 1 && f.websiteColor && (!validWebsiteColor(f.websiteColor) || !validWebsiteTarget(f.websiteAppearanceTarget))) errors.push('websiteColor')
   if (step === 4 && (!f.payments.length || f.payments.some(g => !['cash', 'card_delivery'].includes(g)))) errors.push('payments')
-  if (step === 5 && (!validMenuIdentities(f.categories) || !f.categories.length || f.categories.some(c => !text(c.name) || !validMenuMedia(c) || !c.products.length || c.products.some(p => !text(p.name) || !amount(p.price) || !validMenuMedia(p))))) errors.push('menu')
+  // `menuPending`: the website onboarding could not import the menu yet, so the store may publish without one.
+  if (step === 5 && (!validMenuIdentities(f.categories) || (!f.categories.length && f.menuPending !== true) || f.categories.some(c => !text(c.name) || !validMenuMedia(c) || !c.products.length || c.products.some(p => !text(p.name) || !amount(p.price) || !validMenuMedia(p))))) errors.push('menu')
   return errors
 }
 
@@ -207,8 +225,9 @@ export const businessPayload = (draft, ownerId) => {
   return {
     name: f.name.trim(),
     slug: `${slugify(f.name)}_${draft.nonce.slice(0, 8)}`,
-    external_id: `onboarding:${draft.nonce}`,
-    phone: f.phone,
+    external_id: draft.source === ONBOARDING_A_SOURCE ? onboardingExternalId(draft.sessionId, draft.storeKey) : `onboarding:${draft.nonce}`,
+    ...(draft.storeKey && { description: sampleStoreDescription(f.name.trim()) }),
+    ...(f.sample !== true && { phone: f.phone }),
     email: f.email,
     address: f.address,
     address_notes: f.addressNotes,
@@ -216,6 +235,7 @@ export const businessPayload = (draft, ownerId) => {
     timezone: f.timezone,
     schedule: JSON.stringify(f.schedule || schedulePayload(f.hours)),
     ...(f.logo && { logo: f.logo }),
+    ...(f.header && { header: f.header }),
     owner_id: ownerId,
     food: true,
     minimum: 0,

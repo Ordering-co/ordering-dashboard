@@ -71,9 +71,9 @@ export const BusinessDeliveryDetails = (props) => {
     try {
       const { content: { error, result } } = await ordering.setAccessToken(session.token).businesses(business.id).select(propsToFetch).asDashboard().get()
       const _business = Array.isArray(result) ? null : result
-      if (!error) {
-        handleUpdateBusinessState(_business)
-      } else {
+      if (!error && Array.isArray(_business?.zones)) {
+        handleUpdateBusinessState?.({ id: business.id, zones: _business.zones })
+      } else if (error) {
         setActionState({
           loading: false,
           error: [result]

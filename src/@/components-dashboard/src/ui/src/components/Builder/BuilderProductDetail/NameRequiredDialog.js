@@ -17,6 +17,7 @@ export const NameRequiredDialog = (props) => {
 
   return (
     <Dialog
+      scrimDismissible={false}
       open
       onOpenChange={(next) => { if (!next) onClose() }}
       role='alertdialog'

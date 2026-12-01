@@ -1,14 +1,53 @@
-import React, { useEffect, useContext } from 'react'
+import React, { useEffect, useContext, useRef, useState } from 'react'
 import { useLanguage, useConfig, OrdersFilter as OrdersFilterController } from '../../../../../index'
 import { ConfigFileContext } from '../../../contexts/ConfigFileContext'
-import { Input } from '../../../styles'
 import { useFilterValues } from '../../../contexts/FilterValuesContext'
-import { SearchBar } from '../../Shared'
+import { SearchField } from '../../Shared/Product'
 import { Link, Truck, Users } from '../../Shared/Icon'
 import { ChecklistPopover, FilterPopover } from '../../Shared/Product/FilterPopover' // redesign W0-2a (T0-4)
 import { pillValue, withoutLeadingLabel } from '../../Shared/Product/filterValueText'
-// FilterPopover used to load this sheet: the `.external_id` rules of the popover are still in it (redesign W0-2a, T0-4)
+// FilterPopover used to load this sheet; the external id field is now a Product SearchField, so its old `.external_id` rules no longer apply (redesign W0-2a, T0-4; )
 import '../OrdersFilterBar/orders-filter-bar.css'
+
+const EXTERNAL_ID_DEBOUNCE_MS = 750 // the wait of the old SearchBar (`lazyLoad`)
+
+/**
+ * The external id field of its popover. The text is typed locally and sent after the wait the old SearchBar had;
+ * clearing sends '' at once; a value set from outside shows unless the user is typing.
+ */
+const ExternalIdSearch = ({ label, clearLabel, value, onSearch }) => {
+  const [text, setText] = useState(value || '')
+  const timer = useRef(null)
+  const input = useRef(null)
+  useEffect(() => {
+    if (!value) {
+      setText('')
+      return
+    }
+    if (typeof document !== 'undefined' && document.activeElement !== input.current) setText(value)
+  }, [value])
+  const type = (next) => {
+    setText(next)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => onSearch(next), EXTERNAL_ID_DEBOUNCE_MS)
+  }
+  const clear = () => {
+    clearTimeout(timer.current)
+    setText('')
+    onSearch('')
+  }
+  return (
+    <SearchField
+      value={text}
+      onChange={type}
+      onClear={clear}
+      inputRef={input}
+      label={label}
+      placeholder={label}
+      clearLabel={clearLabel}
+    />
+  )
+}
 
 /**
  * The three filters of `filter_order_options` (external id, driver, assignable
@@ -74,16 +113,11 @@ const OrdersHeaderFilterGroupUI = (props) => {
     <>
       {!loading && configFilter.includes('external_id') && (
         <FilterPopover icon={Link} label={externalIdLabel} value={filterValues?.externalId || ''}>
-          <SearchBar
-            placeholder={externalIdLabel}
-            onChange={handleChangeExternalId}
-            search={filterValues?.externalId || ''}
-            isCustomLayout
-            hideSearchIcon
-            lazyLoad
-            CustomInput={Input}
+          <ExternalIdSearch
+            label={externalIdLabel}
+            clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+            value={filterValues?.externalId || ''}
             onSearch={(value) => handleChangeExternalId({ target: { value } })}
-            customClass='external_id'
           />
         </FilterPopover>
       )}

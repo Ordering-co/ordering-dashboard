@@ -1,7 +1,7 @@
 export { formatSeconds } from '../../../src/@/components-dashboard/src/ui/src/utils/formatSeconds'
 export { getOrderingSubdomains } from '../../../src/@/components-dashboard/src/ui/src/utils/getOrderingSubdomains'
 export { getDashboardLogoUrl } from '../../../src/utils/dashboardBranding'
-export { Alert } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Confirm'
+export { Alert } from './overlay-fixture-seams'
 export { InputPhoneNumber } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/InputPhoneNumber'
 export { SpinnerLoader } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SpinnerLoader'
 

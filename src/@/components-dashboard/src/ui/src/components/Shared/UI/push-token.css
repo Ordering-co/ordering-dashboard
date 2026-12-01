@@ -8,8 +8,8 @@
 }
 
 .od-ui:where(.od-push-tokens) p.no-data {
-  margin-block: 20px;
-  font-size: 14px;
+  margin-block: var(--od-x-space-4-5);
+  font-size: var(--od-x-type-body-size);
 }
 
 .od-ui:where(.od-push-token-scrollport) {
@@ -21,7 +21,7 @@
 
 .od-ui:where(.od-push-token-table) {
   width: 100%;
-  min-width: 900px;
+  min-width: var(--od-x-push-token-table-min);
   color: var(--od-entity-selector-text);
   background: var(--od-entity-selector-surface);
   border-collapse: collapse;
@@ -29,13 +29,13 @@
 
 .od-ui:where(.od-push-token-table) thead tr,
 .od-ui:where(.od-push-token-table) tbody {
-  border-bottom: 1px solid var(--od-entity-selector-border);
+  border-bottom: var(--od-x-hairline) solid var(--od-entity-selector-border);
 }
 
 .od-ui:where(.od-push-token-table) th,
 .od-ui:where(.od-push-token-table) td {
-  padding-block: 13px;
-  font-size: 12px;
+  padding-block: var(--od-x-space-3-5);
+  font-size: var(--od-x-type-caption-size);
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -44,7 +44,7 @@
 .od-ui:where(.od-push-token-table) td:nth-child(2) {
   box-sizing: border-box;
   width: 35%;
-  padding-inline: 15px;
+  padding-inline: var(--od-space-4);
 }
 
 .od-ui:where(.od-push-token-table) th:nth-child(3),
@@ -59,5 +59,5 @@
 .od-push-token-pagination {
   display: flex;
   align-items: center;
-  padding-block: 20px;
+  padding-block: var(--od-x-space-4-5);
 }

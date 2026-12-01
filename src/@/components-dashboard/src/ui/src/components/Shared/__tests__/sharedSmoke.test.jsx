@@ -1,28 +1,9 @@
 /* eslint-disable import/first */
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
-
-vi.mock('../../../styles', () => ({
-  IconButton: ({ children, ...props }) => <button type='button' {...props}>{children}</button>,
-  Button: ({ children, ...props }) => <button type='button' {...props}>{children}</button>
-}))
-
-vi.mock('../../../styles/Select', () => ({
-  Select: ({ options = [], onChange, defaultValue }) => (
-    <select
-      aria-label='page-size'
-      defaultValue={defaultValue}
-      onChange={(e) => onChange?.(Number(e.target.value))}
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>{option.value}</option>
-      ))}
-    </select>
-  )
-}))
 
 vi.mock('../../../../../index.js', async () => ({
   useLanguage: () => [null, (_key, fallback) => fallback],
@@ -34,11 +15,10 @@ vi.mock('../../PageNotFound', () => ({
   PageNotFound: () => <div>Page not found</div>
 }))
 
-import { SearchBar } from '../SearchBar'
-import { SideBar } from '../SideBar'
-import { Modal } from '../Modal'
-import { Confirm, Alert } from '../Confirm'
-import { Pagination } from '../Pagination'
+import { AlertDialog } from '../Product/AlertDialog'
+import { Button } from '../Product/Button'
+import { ConfirmDialog, Dialog } from '../Product/Dialog'
+import { Sheet } from '../Product/Sheet'
 import { PaginationButton } from '../PaginationButton'
 import { NotFoundSource } from '../NotFoundSource'
 import { SpinnerLoader } from '../SpinnerLoader'
@@ -49,97 +29,85 @@ import { Tabs, Tab } from '../Tabs'
 import { SimpleSpinner } from '../SimpleSpinner'
 
 describe('Shared presentation components', () => {
-  it('renders the sidebar and closes it through its close control', () => {
+  it('renders the sheet and closes it through its close control', () => {
     const onClose = vi.fn()
 
     renderWithProviders(
-      <SideBar open onClose={onClose}>
+      <Sheet open title='Details' closeLabel='Close' onOpenChange={open => { if (!open) onClose() }}>
         <p>Sidebar content</p>
-      </SideBar>
+      </Sheet>
     )
 
-    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(screen.getByText('Sidebar content')).toBeInTheDocument()
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('forwards search input and clearing actions', () => {
-    const onSearch = vi.fn()
-
-    renderWithProviders(<SearchBar onSearch={onSearch} placeholder='Search orders' />)
-
-    fireEvent.change(screen.getByPlaceholderText('Search orders'), { target: { value: 'pizza' } })
-
-    expect(onSearch).toHaveBeenCalledWith('pizza')
-  })
-
-  it('renders modal actions and closes on Escape', () => {
+  it('renders dialog actions and closes on Escape', () => {
     const onClose = vi.fn()
     const onAccept = vi.fn()
     const onCancel = vi.fn()
 
     renderWithProviders(
-      <Modal open title='Edit order' onClose={onClose} onAccept={onAccept} onCancel={onCancel}>
+      <Dialog
+        open
+        title='Edit order'
+        closeLabel='Close'
+        scrimDismissible={false}
+        onOpenChange={open => { if (!open) onClose() }}
+        footer={<><Button onClick={onAccept}>Accept</Button><Button variant='secondary' onClick={onCancel}>Cancel</Button></>}
+      >
         <p>Modal body</p>
-      </Modal>
+      </Dialog>
     )
 
     expect(screen.getByText('Edit order')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    fireEvent.keyDown(document, { key: 'Escape', code: 'Escape', keyCode: 27 })
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Edit order' }), { key: 'Escape', code: 'Escape' })
 
     expect(onAccept).toHaveBeenCalledOnce()
     expect(onCancel).toHaveBeenCalledOnce()
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('renders confirm content and alert alias', () => {
+  it('renders confirmation actions and nested alert messages', () => {
     const onAccept = vi.fn()
     const onClose = vi.fn()
 
-    renderWithProviders(
-      <Confirm
+    const { unmount } = renderWithProviders(
+      <ConfirmDialog
         open
         title='Confirm delete'
-        content={['First error', ['Nested error']]}
-        onAccept={onAccept}
-        onClose={onClose}
-      />
+        closeLabel='Close'
+        confirmLabel='Accept'
+        cancelLabel='Cancel'
+        onConfirm={onAccept}
+        onCancel={onClose}
+      >
+        Deleting removes this record.
+      </ConfirmDialog>
     )
 
-    expect(screen.getByText('Confirm delete')).toBeInTheDocument()
-    expect(screen.getByText('First error')).toBeInTheDocument()
-    expect(screen.getByText('Nested error')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Accept' }))
+    const confirmation = screen.getByRole('alertdialog', { name: 'Confirm delete' })
+    expect(confirmation).toHaveAccessibleDescription('Deleting removes this record.')
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Accept' }))
     expect(onAccept).toHaveBeenCalledOnce()
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
+    expect(onClose).toHaveBeenCalledOnce()
+    unmount()
 
+    const onAlertClose = vi.fn()
     renderWithProviders(
-      <Alert open title='Alert' content='Plain message' onClose={onClose} />
+      <AlertDialog open title='Alert' closeLabel='Close' confirmLabel='Accept' content={['Plain message', ['First error', 'Nested error']]} onClose={onAlertClose} />
     )
-    expect(screen.getByText('Plain message')).toBeInTheDocument()
-  })
-
-  it('paginates and changes page size', () => {
-    const handleChangePage = vi.fn()
-    const handleChangePageSize = vi.fn()
-
-    renderWithProviders(
-      <Pagination
-        currentPage={1}
-        totalPages={8}
-        defaultPageSize={10}
-        handleChangePage={handleChangePage}
-        handleChangePageSize={handleChangePageSize}
-      />
-    )
-
-    fireEvent.click(screen.getByText('2'))
-    expect(handleChangePage).toHaveBeenCalledWith(2)
-
-    fireEvent.change(screen.getByLabelText('page-size'), { target: { value: '25' } })
-    expect(handleChangePageSize).toHaveBeenCalledWith(25)
+    const alert = within(screen.getByRole('alertdialog', { name: 'Alert' }))
+    expect(alert.getByText('Plain message')).toBeInTheDocument()
+    expect(alert.getByText('First error')).toBeInTheDocument()
+    expect(alert.getByText('Nested error')).toBeInTheDocument()
+    fireEvent.click(alert.getByRole('button', { name: 'Accept' }))
+    expect(onAlertClose).toHaveBeenCalledOnce()
   })
 
   it('renders pagination button range controls', () => {

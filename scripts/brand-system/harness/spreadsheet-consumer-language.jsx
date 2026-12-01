@@ -2,7 +2,7 @@ import React from 'react'
 export { useLanguage } from './language'
 export { LanguageTransSpread } from '../../../src/@/components-dashboard/src/components/LanguageTransSpread'
 export { default as SpreadSheetEditor } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SpreadSheetEditor'
-export { Alert } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Confirm'
+export { Alert } from './overlay-fixture-seams'
 // Product UI props are synthetic; product persistence is outside this fixture.
 export const BusinessSpreadSheet = ({ UIComponent, ...props }) => React.createElement(UIComponent, props)
 export const useSession = () => [{ token: 'fixture-spreadsheet-token', loading: false }]

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
-import { useWindowSize } from '../../../hooks/useWindowSize'
+import { useHistory, useLocation } from 'react-router-dom'
 import { useIsPhone } from '../../Shared/Product/useIsPhone'
 import {
   useLanguage,
@@ -11,8 +10,7 @@ import {
 } from '../../../../../index'
 import { BusinessProductsCategoyDetails } from '../BusinessProductsCategoyDetails'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { Modal, SideBar } from '../../Shared'
-import { Button, EmptyState, InlineNotice } from '../../Shared/Product'
+import { Button, Dialog, EmptyState, InlineNotice, Sheet } from '../../Shared/Product'
 import { TriangleAlert } from '../../Shared/Icon'
 import { BusinessProductList } from '../BusinessProductList'
 import { CatalogCategories } from '../CatalogCategories'
@@ -26,6 +24,7 @@ import { BusinessImporters } from '../../Connect/BusinessImporters'
 import { addQueryToUrl, removeQueryToUrl, stringToSlug } from '../../../utils'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { useStoreWebsiteUrl } from '../../../hooks/useWebsiteUrl'
+import { StorePreviewOverlays, useStorePreviewActions } from '../BusinessDetails/StorePreviewControls'
 import { CatalogHeader, CatalogSearch } from './CatalogHeader'
 
 import './catalog.css'
@@ -67,7 +66,6 @@ const BusinessProductsListingUI = (props) => {
 
   const query = new URLSearchParams(useLocation().search)
   const [, t] = useLanguage()
-  const { width } = useWindowSize()
   const isPhone = useIsPhone()
   const [ordering] = useApi()
   const [, { showToast }] = useToast()
@@ -269,10 +267,14 @@ const BusinessProductsListingUI = (props) => {
 
   const storeUrl = useStoreWebsiteUrl(businessState?.business?.slug)
 
-  const handleOpenSite = () => {
-    if (!storeUrl || businessState?.loading) return
-    window.open(storeUrl, '_blank', 'noopener,noreferrer')
-  }
+  // «Store website» is the «Preview ▾» of the store editor: the Builder sites that show this store
+  const history = useHistory()
+  const preview = useStorePreviewActions({
+    business: businessState?.business,
+    enabled: Boolean(slug && businessState?.business && !businessState?.loading),
+    legacyUrl: storeUrl,
+    onCreateSite: () => leaveProductEditor(() => history.push('/builder?add=1'))
+  })
 
   // Close the panels when the user switches store. Only on a real change of
   // slug: on mount it ran in the same commit as the effect above and undid
@@ -403,8 +405,8 @@ const BusinessProductsListingUI = (props) => {
           businessLoading={Boolean(businessState?.loading)}
           onRefresh={() => getBusiness()}
           refreshing={Boolean(businessState?.loading)}
-          siteDisabled={!storeUrl || Boolean(businessState?.loading)}
-          onOpenSite={handleOpenSite}
+          previewItem={preview.overflowItem}
+          previewTrigger={preview.overflowTrigger}
           onOpenStore={() => {
             addQueryToUrl({ id: businessState?.business?.id })
             setOpenSidebar('business_details')
@@ -510,10 +512,13 @@ const BusinessProductsListingUI = (props) => {
       </div>
       {
         openSidebar === 'category_details' && (
-          <SideBar
+          <Sheet
+            id='editCategory'
             open={openSidebar === 'category_details'}
-            onClose={handleCloseEdit}
-            sidebarId='editCategory'
+            scrimDismissible={false}
+            onOpenChange={(open) => { if (!open) handleCloseEdit() }}
+            title={t('CATEGORY', 'Category')}
+            closeLabel={t('CLOSE', 'Close')}
           >
             <BusinessProductsCategoyDetails
               {...props}
@@ -523,7 +528,7 @@ const BusinessProductsListingUI = (props) => {
               businessState={businessState}
               categorySelected={categorySelected}
             />
-          </SideBar>
+          </Sheet>
         )
       }
       {openSidebar === 'product_details' && (
@@ -564,24 +569,26 @@ const BusinessProductsListingUI = (props) => {
         />
       )}
       {batchImageFormOpen && (
-        <Modal
-          width={width > 1440 ? '40%' : '60%'}
-          padding='20px'
+        <Dialog
+          size='lg'
           open={batchImageFormOpen}
-          onClose={() => setBatchImageFormOpen(false)}
+          onOpenChange={(open) => { if (!open) setBatchImageFormOpen(false) }}
+          title={t('BATCH_UPLOADE_FORM_TITLE', 'Upload images in batch')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <BatchImageForm
             {...props}
             onClose={() => setBatchImageFormOpen(false)}
           />
-        </Modal>
+        </Dialog>
       )}
       {showPopup && !businessState?.error && (
-        <Modal
-          width='769px'
-          padding='25px'
+        <Dialog
+          size='lg'
           open={showPopup}
-          onClose={() => setShowPopup(false)}
+          onOpenChange={(open) => { if (!open) setShowPopup(false) }}
+          title={t('HOW_DO_YOU_WANT_TO_START', 'How do you want to start?')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ProductStartGuide
             business={businessState?.business}
@@ -591,8 +598,9 @@ const BusinessProductsListingUI = (props) => {
               setOpenSidebar('importers')
             }}
           />
-        </Modal>
+        </Dialog>
       )}
+      {businessState?.business && <StorePreviewOverlays preview={preview} business={businessState.business} />}
       {openSidebar === 'importers' && (
         <BusinessImporters
           open={openSidebar === 'importers'}

@@ -1,37 +1,60 @@
 import styled, { css } from 'styled-components'
 
+// redesign tokens only (--od-* / --od-x-*). Stripe draws the card inputs inside its own iframes (their `style`
+// options get the resolved tokens, see index.js); the box around them and the native zipcode input wear the Product field look:
+// field border, component radius and the house focus ring.
+const fieldBox = css`
+  display: block;
+  padding-block: var(--od-x-space-2-5);
+  padding-inline: var(--od-x-space-3-5);
+  border: var(--od-x-hairline) solid var(--od-x-field-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  color: var(--od-text);
+  transition: border-color var(--od-duration-fast) var(--od-ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`
+
+const focusRing = css`
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+`
+
+const fieldWithLabel = css`
+  color: var(--od-text);
+
+  label {
+    display: block;
+    margin: 0 0 var(--od-x-space-1-5);
+    font-size: var(--od-x-type-ui-size);
+    font-weight: var(--od-font-weight-medium);
+    line-height: var(--od-x-leading-ui);
+  }
+`
+
 export const FormStripe = styled.form`
   display: flex;
   flex-direction: column;
 
   .StripeElement,
   .StripeElementIdeal {
-    display: block;
-    padding: 10px 14px;
-    box-shadow: rgba(50, 50, 93, 0.14902) 0px 1px 3px,
-      rgba(0, 0, 0, 0.0196078) 0px 1px 0px;
-    border-radius: 4px;
-    background: white;
+    ${fieldBox}
   }
 
   .StripeElement--focus,
   .StripeElementIdeal--focus {
-    box-shadow: rgba(50, 50, 93, 0.109804) 0px 4px 6px,
-      rgba(0, 0, 0, 0.0784314) 0px 1px 3px;
-    -webkit-transition: all 150ms ease;
-    transition: all 150ms ease;
+    ${focusRing}
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .StripeElement--focus,
-    .StripeElementIdeal--focus {
-      -webkit-transition: none;
-      transition: none;
-    }
+  .StripeElement--invalid {
+    border-color: var(--od-danger-functional);
   }
 
   .StripeElement.loading {
-    height: 41.6px;
+    block-size: var(--od-x-control-height-lg);
     opacity: 0.6;
   }
 
@@ -41,101 +64,76 @@ export const FormStripe = styled.form`
 `
 
 export const CardExpiryField = styled.div`
-  color: var(--od-text-subtle);
+  ${fieldWithLabel}
 `
 
 export const CardCvcField = styled.div`
-  color: var(--od-text-subtle);
+  ${fieldWithLabel}
 `
 
 export const CardZipcodeField = styled.div`
-  color: var(--od-text-subtle);
+  ${fieldWithLabel}
+  margin-block-start: var(--od-space-3);
 `
 
 export const CardNumberField = styled.div`
-  width: 100%;
-  color: var(--od-text-subtle);
+  inline-size: 100%;
+  ${fieldWithLabel}
 `
+
 export const CardExpiryCvcField = styled.div`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-gap: 10px;
+  gap: var(--od-x-space-2-5);
+  margin-block-start: var(--od-space-3);
 `
 
 export const FormRow = styled.div`
   input {
-    display: block;
-    border: none;
+    ${fieldBox}
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin: 0;
     font-size: var(--od-type-control-value-size);
-    margin: 10px 0 20px 0;
-    max-width: 100%;
-    padding: 10px 14px;
-    box-shadow: rgba(50, 50, 93, 0.14902) 0px 1px 3px,
-      rgba(0, 0, 0, 0.0196078) 0px 1px 0px;
-    border-radius: 4px;
-    background: white;
-    color: #424770;
-    letter-spacing: 0.025em;
-    width: 100%;
   }
 
   input::placeholder {
-    color: #aab7c4;
+    color: var(--od-x-text-subtle);
   }
 `
 
 export const ErrorMessage = styled.div`
-  font-size: var(--od-type-content-size);
-  font-weight: bold;
-  margin-top: 10px;
-  margin-bottom: 20px;
+  margin-block-start: var(--od-x-space-1-5);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
   color: var(--od-danger-functional);
-  margin: 10px 0px 0px 10px;
-  ${props => props.theme?.rtl && css`
-    margin: 10px 10px 0px 0px
-  `}
+
+  &:empty {
+    display: none;
+  }
 `
 
 export const FormActions = styled.div`
-  width: 100%;
-  margin-top: 20px;
+  inline-size: 100%;
+  margin-block-start: var(--od-space-4);
 
   button {
-    height: 44px;
-    width: 100%;
-    border-radius: 7.6px;
-
-    &:disabled {
-      opacity: 0.5;
-    }
+    inline-size: 100%;
   }
 `
 
 export const ZipcodeField = styled.input`
-  font-weight: 500;
+  font-weight: var(--od-font-weight-medium);
   font-size: var(--od-type-control-value-size);
-  box-sizing: border-box;
-  width: 100% !important;
-  &:-webkit-autofill {
-    color: '#fce883'
-  }
+
   &::placeholder {
-    font-weight: 500
-  }
-  &:focus-visible {
-    outline: 2px solid var(--od-focus-ring-color);
-    outline-offset: 2px;
-    box-shadow: rgba(50, 50, 93, 0.109804) 0px 4px 6px,
-      rgba(0, 0, 0, 0.0784314) 0px 1px 3px;
-    -webkit-transition: all 150ms ease;
-    transition: all 150ms ease;
+    font-weight: var(--od-font-weight-medium);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    &:focus-visible {
-      -webkit-transition: none;
-      transition: none;
-    }
+  &:focus-visible {
+    ${focusRing}
   }
 
   &::-webkit-outer-spin-button,
@@ -148,5 +146,4 @@ export const ZipcodeField = styled.input`
   &[type=number] {
     -moz-appearance: textfield;
   }
-  
 `

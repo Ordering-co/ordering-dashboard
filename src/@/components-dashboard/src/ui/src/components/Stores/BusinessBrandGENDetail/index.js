@@ -26,7 +26,7 @@ import './brand-general.css'
 
 const MAX_IMAGE_KB = 2048
 const SAVED_NOTICE_MS = 4000
-const ACCEPT = 'image/png, image/jpeg, image/jpg'
+const ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 
 const FIELD_KEYS = ['logo', 'name', 'slug', 'ribbon', 'ribbonText', 'color', 'shape']
 
@@ -246,7 +246,7 @@ const BusinessBrandGENDetailUI = (props) => {
       <ImageField
         key={`brand-logo-${resetKey}`}
         label={labels.logo}
-        hint={t('STORE_IMAGE_HINT', 'PNG or JPG, up to 2 MB. Drag an image here or choose one.')}
+        hint={t('STORE_IMAGE_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB. Drag an image here or choose one.')}
         changeLabel={`${t('CHANGE', 'Change')} ${labels.logo}`}
         changeText={t('CHANGE', 'Change')}
         cropTitle={t('IMAGE_CROP', 'Image crop')}

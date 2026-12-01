@@ -76,7 +76,6 @@ vi.mock('../../CampaignNotification', async () => {
 })
 
 import { CampaignCreateForm } from '../CampaignCreateForm'
-import { CampaignRules } from '../CampaignRules'
 import { CampaignSendConfirm } from '../CampaignSendConfirm'
 
 // A day far from any real clock, so «tomorrow» never gets in the way; the project format is DD/MM/YYYY.
@@ -94,7 +93,7 @@ const stubMatchMedia = (phone = false) => {
 }
 
 // ---- the controller, as K/CampaignDetail handles it in add mode (handlers copied, closures stale on purpose) -------------------------
-const Harness = ({ addCampaign, api, onDirtyChange, onCancel, formLoading = false, children, categoryList }) => {
+const Harness = ({ addCampaign, api, onDirtyChange, onCancel, formLoading = false, children, categoryList, getAudienceOptions }) => {
   const [formState, setFormState] = useState({ loading: false, changes: { enabled: true, conditions: [], status: 'pending' }, error: null })
   const [contactState, setContactState] = useState({ loading: false, changes: {}, error: null })
   const [audienceState, setAudienceState] = useState({ loading: false, audience: 0, error: null })
@@ -105,6 +104,8 @@ const Harness = ({ addCampaign, api, onDirtyChange, onCancel, formLoading = fals
     if (key === 'scheduled_at') changes.status = value ? 'scheduled' : 'pending'
     setFormState({ ...formState, changes })
   }
+  // several keys in ONE write, as the controller does it (a choice that owns more than a key)
+  const handleChangeItems = (patch) => setFormState(state => ({ ...state, changes: { ...state.changes, ...patch } }))
   const handleChangeType = (name, value) => {
     setContactState({ ...contactState, changes: { ...contactState.changes, [name]: value } })
     handleChangeItem(name, value)
@@ -131,7 +132,7 @@ const Harness = ({ addCampaign, api, onDirtyChange, onCancel, formLoading = fals
       }))
     }
   }, [formState.changes])
-  // the count of the controller: only when the rules change and there is at least one (and a channel)
+  // the count of the controller: only when the rules or the business limit change and there is at least one rule (and a channel)
   useEffect(() => {
     const conditions = formState.changes.conditions
     if (!conditions?.length || !formState.changes.contact_type) return undefined
@@ -140,7 +141,7 @@ const Harness = ({ addCampaign, api, onDirtyChange, onCancel, formLoading = fals
       setAudienceState({ loading: false, audience: [], error: mockState.audienceError, pagination: { total: mockState.total } })
     }, 0)
     return () => clearTimeout(id)
-  }, [JSON.stringify(formState.changes.conditions)])
+  }, [JSON.stringify(formState.changes.conditions), JSON.stringify(formState.changes.businesses), formState.changes.exclude_businesses])
 
   const handleAddCampaign = async (overrides) => {
     const body = JSON.parse(JSON.stringify({ ...formState.changes, ...(overrides || {}) })) // what travels: undefined keys are gone
@@ -159,6 +160,8 @@ const Harness = ({ addCampaign, api, onDirtyChange, onCancel, formLoading = fals
       categoryList={categoryList || { loading: false, categories: [], error: null }}
       handleChangeInput={handleChangeInput}
       handleChangeItem={handleChangeItem}
+      handleChangeItems={handleChangeItems}
+      getAudienceOptions={getAudienceOptions}
       handleChangeType={handleChangeType}
       handleChangeData={handleChangeData}
       handleChangeContact={handleChangeContact}
@@ -785,6 +788,8 @@ describe('the reach line · a count is shown only while it is fresh (auditor #3)
     const { user, api } = setup()
     await pickChannel(user)
     await pickAudience(user, 'Fixed')
+    await addCountRule(user)
+    await waitFor(() => expect(line()).toHaveTextContent('Reaches 12 customers'))
     act(() => api.current.setAudienceState({ loading: true, audience: 0, error: null }))
     expect(line()).toHaveAttribute('aria-busy', 'true')
     expect(line().querySelector('.odc-skeleton')).not.toBeNull()
@@ -827,9 +832,10 @@ describe('the reach line · a count is shown only while it is fresh (auditor #3)
     await pickChannel(user, 'SMS')
     expect(line()).toHaveTextContent('Count not available')
     mockState.total = 5
-    const row = screen.getByRole('group', { name: 'Orders' })
-    await user.clear(within(row).getByRole('textbox'))
-    await user.type(within(row).getByRole('textbox'), '4')
+    await user.click(screen.getByRole('button', { name: /^Orders/ }))
+    const editor = await screen.findByRole('dialog', { name: 'Orders' })
+    await user.clear(within(editor).getByRole('textbox', { name: 'Value' }))
+    await user.type(within(editor).getByRole('textbox', { name: 'Value' }), '4')
     await waitFor(() => expect(line()).toHaveTextContent('Reaches 5 customers'))
   })
 
@@ -847,7 +853,7 @@ describe('the reach line · a count is shown only while it is fresh (auditor #3)
     const { user, api } = setup()
     await pickChannel(user)
     await pickAudience(user, 'Fixed')
-    await user.click(screen.getByRole('button', { name: 'Add rule' }))
+    await user.click(screen.getByRole('button', { name: 'Add filter' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Orders' }))
     expect(api.current.formState.changes.conditions).toEqual([])
     expect(api.current.audienceState.loading).toBe(false)
@@ -856,11 +862,13 @@ describe('the reach line · a count is shown only while it is fresh (auditor #3)
 })
 
 // ---------------------------------------------------------------------------------------------------------------------------------
+// «Add filter» → Orders: the editor of the new chip opens by itself; the default operator is «At least»
 const addCountRule = async (user, value = '3') => {
-  await user.click(screen.getByRole('button', { name: 'Add rule' }))
+  await user.click(screen.getByRole('button', { name: 'Add filter' }))
   await user.click(await screen.findByRole('menuitem', { name: 'Orders' }))
-  const row = screen.getByRole('group', { name: 'Orders' })
-  await user.type(within(row).getByRole('textbox'), value)
+  const editor = await screen.findByRole('dialog', { name: 'Orders' })
+  await user.type(within(editor).getByRole('textbox', { name: 'Value' }), value)
+  await user.click(within(editor).getByRole('button', { name: 'Done' }))
 }
 
 // redesign D-6 (owner, 2026-10-19): fixed + later stays unconfirmed, as main; a dynamic campaign that is Active asks first
@@ -1205,362 +1213,456 @@ describe('CampaignDelivery · inside the form', () => {
 })
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// The rules, by themselves: a stateful host that keeps the list, as the form does.
-const RulesHost = ({ initial = [], onChange, ...props }) => {
-  const [conditions, setConditions] = useState(initial)
-  return (
-    <CampaignRules
-      conditions={conditions}
-      formatDate={(stamp) => dayjs(String(stamp).slice(0, 10)).format('DD/MM/YYYY')}
-      onChange={(next) => { onChange?.(next); setConditions(next) }}
-      {...props}
-    />
-  )
-}
-const rulesSetup = (props = {}) => {
-  const onChange = vi.fn()
-  const user = userEvent.setup()
-  render(<RulesHost onChange={onChange} {...props} />)
-  return { onChange, user }
-}
-const last = (spy) => spy.mock.calls[spy.mock.calls.length - 1][0]
-const addRule = async (user, name) => {
-  await user.click(screen.getByRole('button', { name: 'Add rule' }))
-  await user.click(await screen.findByRole('menuitem', { name }))
-}
-
-describe('CampaignRules · one row per rule, in the order of the types', () => {
-  it('says there are no rules yet, and offers the four types in «Add rule»', async () => {
-    const { user } = rulesSetup()
-    expect(screen.getByText('No rules yet. Add at least one to choose who receives this campaign.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add rule' }))
-    const items = await screen.findAllByRole('menuitem')
-    expect(items.map(item => item.textContent)).toEqual(['Orders', 'Sign-up date', 'Last order date', 'Open carts'])
-  })
-
-  it('offers only the types not used yet (one rule per type, as today), and none when all are used', async () => {
-    const { user } = rulesSetup({
-      initial: [
-        { type: 'orders_count', condition: '>', value: 1 },
-        { type: 'user_created_at', date_condition: '<', date: '2099-01-01 00:00:00', max_date: null }
-      ]
-    })
-    await user.click(screen.getByRole('button', { name: 'Add rule' }))
-    expect((await screen.findAllByRole('menuitem')).map(item => item.textContent)).toEqual(['Last order date', 'Open carts'])
-    await user.keyboard('{Escape}')
-    cleanup()
-    rulesSetup({
-      initial: [
-        { type: 'orders_count', condition: '>', value: 1 },
-        { type: 'user_created_at', date_condition: '<', date: '2099-01-01 00:00:00', max_date: null },
-        { type: 'user_last_order_at', date_condition: '<', date: '2099-01-01 00:00:00', max_date: null },
-        { type: 'user_last_open_cart_at', date_condition: '<', date: '2099-01-01 00:00:00', max_date: null }
-      ]
-    })
-    expect(screen.queryByRole('button', { name: 'Add rule' })).not.toBeInTheDocument()
-  })
-
-  it('draws the rows in the order of the types, whatever the order they were added in', async () => {
-    const { user } = rulesSetup()
-    await addRule(user, 'Open carts')
-    await addRule(user, 'Orders')
-    const groups = screen.getAllByRole('group').filter(group => ['Orders', 'Open carts'].includes(group.getAttribute('aria-label')))
-    expect(groups.map(group => group.getAttribute('aria-label'))).toEqual(['Orders', 'Open carts'])
-  })
-
-  it('adding Orders makes an unfinished row: «More than» chosen, no number, and the reason shown inline', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Orders')
-    const row = screen.getByRole('group', { name: 'Orders' })
-    expect(within(row).getByRole('button', { name: 'More than' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(row).getByRole('button', { name: 'Less than' })).toHaveAttribute('aria-pressed', 'false')
-    expect(within(row).getByRole('textbox')).toHaveValue('')
-    expect(row).toHaveTextContent('Enter a number')
-    expect(last(onChange)).toEqual([{ type: 'orders_count', condition: '>', value: null }])
-  })
-
-  it('the count rule sends today\'s shape: { type, condition, value }, with « > » and « < » and no «exactly»', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Orders')
-    const row = screen.getByRole('group', { name: 'Orders' })
-    expect(within(row).getAllByRole('button').map(button => button.textContent).filter(text => /than|Exactly/.test(text))).toEqual(['More than', 'Less than'])
-    await user.type(within(row).getByRole('textbox'), '7')
-    expect(last(onChange)).toEqual([{ type: 'orders_count', condition: '>', value: 7 }])
-    expect(row).not.toHaveTextContent('Enter a number')
-    await user.click(within(row).getByRole('button', { name: 'Less than' }))
-    expect(last(onChange)).toEqual([{ type: 'orders_count', condition: '<', value: null }]) // main clears the value when the operator changes
-    await user.type(within(row).getByRole('textbox'), '2')
-    expect(last(onChange)).toEqual([{ type: 'orders_count', condition: '<', value: 2 }])
-  })
-
-  it('«more than 0» is a rule, and «less than 0» is never one (M/CampaignAmountOption:86-92)', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Orders')
-    const row = screen.getByRole('group', { name: 'Orders' })
-    await user.type(within(row).getByRole('textbox'), '0')
-    expect(last(onChange)).toEqual([{ type: 'orders_count', condition: '>', value: 0 }])
-    await user.click(within(row).getByRole('button', { name: 'Less than' }))
-    // typed in the field, a 0 is held at the minimum of «less than» (1); main cleared it. Either way it is never { '<', 0 }
-    await user.type(within(row).getByRole('textbox'), '0')
-    expect(last(onChange)[0].value).not.toBe(0)
-    expect([null, 1]).toContain(last(onChange)[0].value)
-  })
-
-  it('a «less than 0» that arrives by other ways is an unfinished row, not a rule', () => {
-    rulesSetup({ initial: [{ type: 'orders_count', condition: '<', value: 0 }] })
-    expect(screen.getByRole('group', { name: 'Orders' })).toHaveTextContent('Enter a number')
-  })
-
-  it('the arrows stop at the minimum: 0 for «more than», 1 for «less than»', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Orders')
-    const row = screen.getByRole('group', { name: 'Orders' })
-    await user.type(within(row).getByRole('textbox'), '1')
-    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')
-    expect(last(onChange)).toEqual([{ type: 'orders_count', condition: '>', value: 0 }])
-    await user.click(within(row).getByRole('button', { name: 'Less than' }))
-    await user.type(within(row).getByRole('textbox'), '2')
-    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')
-    expect(last(onChange)).toEqual([{ type: 'orders_count', condition: '<', value: 1 }])
-  })
-
-  it('the number is a whole number: a decimal point is not kept', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Orders')
-    const row = screen.getByRole('group', { name: 'Orders' })
-    await user.type(within(row).getByRole('textbox'), '2.7')
-    expect(Number.isInteger(last(onChange)[0].value)).toBe(true)
-  })
-
-  it('a date rule starts on «Before», with no date, and says so', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Sign-up date')
-    const row = screen.getByRole('group', { name: 'Sign-up date' })
-    expect(within(row).getByRole('button', { name: 'Before' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(row).getByRole('button', { name: 'Date range' })).toHaveAttribute('aria-pressed', 'false')
-    expect(row).toHaveTextContent('Pick a date')
-    expect(last(onChange)).toEqual([{ type: 'user_created_at', date_condition: '<', date: null, max_date: null }])
-  })
-
-  it('Before sends today\'s shape: the date at 00:00:00 and max_date null', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Last order date')
-    const row = screen.getByRole('group', { name: 'Last order date' })
-    await user.click(within(row).getByRole('combobox'))
-    const picker = await screen.findByRole('dialog', { name: 'Select a date' })
-    await user.type(within(picker).getByRole('textbox'), `${FAR_DIGITS}{Enter}`)
-    expect(last(onChange)).toEqual([{ type: 'user_last_order_at', date_condition: '<', date: `${FAR} 00:00:00`, max_date: null }])
-    expect(within(row).getByRole('combobox')).toHaveTextContent(FAR_TYPED)
-    expect(row).not.toHaveTextContent('Pick a date')
-  })
-
-  it('Date range sends date and max_date, both at 00:00:00 (K/CampaignSignUpOption:44-47)', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Open carts')
-    const row = screen.getByRole('group', { name: 'Open carts' })
-    await user.click(within(row).getByRole('button', { name: 'Date range' }))
-    expect(last(onChange)).toEqual([{ type: 'user_last_open_cart_at', date_condition: '><', date: null, max_date: null }])
-    expect(row).toHaveTextContent('Pick both dates')
-    await user.click(row.querySelector('[aria-haspopup="dialog"]'))
-    const popover = await screen.findByRole('dialog', { name: 'Select a date' })
-    await user.type(within(popover).getByLabelText('From'), '01032099')
-    await user.type(within(popover).getByLabelText('To'), '15032099')
-    await user.click(within(popover).getByRole('button', { name: 'Done' }))
-    expect(last(onChange)).toEqual([{ type: 'user_last_open_cart_at', date_condition: '><', date: '2099-03-01 00:00:00', max_date: '2099-03-15 00:00:00' }])
-    expect(row).not.toHaveTextContent('Pick both dates')
-  })
-
-  it('same day for both ends is refused inline with MAX_DATE_AFTER_DATE, and the row stays unfinished', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Sign-up date')
-    const row = screen.getByRole('group', { name: 'Sign-up date' })
-    await user.click(within(row).getByRole('button', { name: 'Date range' }))
-    await user.click(row.querySelector('[aria-haspopup="dialog"]'))
-    const popover = await screen.findByRole('dialog', { name: 'Select a date' })
-    await user.type(within(popover).getByLabelText('From'), '01032099')
-    await user.type(within(popover).getByLabelText('To'), '01032099')
-    await user.click(within(popover).getByRole('button', { name: 'Done' }))
-    expect(row).toHaveTextContent('The Max date must be a date after date')
-    expect(ruleOf(last(onChange), 'user_created_at').date).toBe('2099-03-01 00:00:00')
-    expect(ruleOf(last(onChange), 'user_created_at').max_date).toBe('2099-03-01 00:00:00')
-  })
-
-  it('changing a date rule from Before to Date range clears the date (as handleChangeOption does)', async () => {
-    const { user, onChange } = rulesSetup({ initial: [{ type: 'user_created_at', date_condition: '<', date: '2099-03-20 00:00:00', max_date: null }] })
-    const row = screen.getByRole('group', { name: 'Sign-up date' })
-    await user.click(within(row).getByRole('button', { name: 'Date range' }))
-    expect(last(onChange)).toEqual([{ type: 'user_created_at', date_condition: '><', date: null, max_date: null }])
-    await user.click(within(row).getByRole('button', { name: 'Before' }))
-    expect(last(onChange)).toEqual([{ type: 'user_created_at', date_condition: '<', date: null, max_date: null }])
-  })
-
-  it('shows a finished range with the dates in the project format, never ISO', () => {
-    rulesSetup({ initial: [{ type: 'user_created_at', date_condition: '><', date: '2099-03-01 00:00:00', max_date: '2099-03-15 00:00:00' }] })
-    const row = screen.getByRole('group', { name: 'Sign-up date' })
-    expect(row).toHaveTextContent('01/03/2099')
-    expect(row).toHaveTextContent('15/03/2099')
-    expect(row.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}/)
-  })
-
-  it('removes a rule with a button that names it: «Remove rule Orders»', async () => {
-    const { user, onChange } = rulesSetup({
-      initial: [
-        { type: 'orders_count', condition: '>', value: 1 },
-        { type: 'user_created_at', date_condition: '<', date: '2099-03-20 00:00:00', max_date: null }
-      ]
-    })
-    await user.click(screen.getByRole('button', { name: 'Remove rule Orders' }))
-    expect(last(onChange)).toEqual([{ type: 'user_created_at', date_condition: '<', date: '2099-03-20 00:00:00', max_date: null }])
-    expect(screen.queryByRole('group', { name: 'Orders' })).not.toBeInTheDocument()
-  })
-
-  it('refuses to remove the last finished rule, as main does («Conditions field is required»), inline and with no alert', async () => {
-    const { user, onChange } = rulesSetup({ initial: [{ type: 'orders_count', condition: '>', value: 1 }] })
-    await user.click(screen.getByRole('button', { name: 'Remove rule Orders' }))
-    expect(onChange).not.toHaveBeenCalled()
-    expect(screen.getByRole('group', { name: 'Orders' })).toBeInTheDocument()
-    expect(screen.getByText('Conditions field is required')).toBeInTheDocument()
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  it('the refusal goes away with the next change', async () => {
-    const { user } = rulesSetup({ initial: [{ type: 'orders_count', condition: '>', value: 1 }] })
-    await user.click(screen.getByRole('button', { name: 'Remove rule Orders' }))
-    expect(screen.getByText('Conditions field is required')).toBeInTheDocument()
-    await addRule(user, 'Sign-up date')
-    expect(screen.queryByText('Conditions field is required')).not.toBeInTheDocument()
-  })
-
-  it('an unfinished row can always be removed (it is not a rule yet: main\'s modal let you cancel it)', async () => {
-    const { user, onChange } = rulesSetup()
-    await addRule(user, 'Orders')
-    await user.click(screen.getByRole('button', { name: 'Remove rule Orders' }))
-    expect(last(onChange)).toEqual([])
-    expect(screen.queryByText('Conditions field is required')).not.toBeInTheDocument()
-  })
-
-  it('an unfinished row does not make the last finished rule removable', async () => {
-    const { user, onChange } = rulesSetup({ initial: [{ type: 'orders_count', condition: '>', value: 1 }, { type: 'user_created_at', date_condition: '<', date: null, max_date: null }] })
-    await user.click(screen.getByRole('button', { name: 'Remove rule Orders' }))
-    expect(onChange).not.toHaveBeenCalled()
-    expect(screen.getByText('Conditions field is required')).toBeInTheDocument()
-  })
-
-  it('names a rule it cannot edit instead of breaking (a type the API may send)', () => {
-    rulesSetup({ initial: [{ type: 'something_else', value: 1 }] })
-    expect(screen.getByRole('group', { name: 'Rule' })).toBeInTheDocument()
-  })
-})
-
-// redesign CA-R2 (P2): the focus follows the list. Adding a rule lands on the new rule's first control; removing one lands on its neighbor
-// (product.md › Control semantics), or on «Add rule» when no rule is left.
-describe('CampaignRules · focus after adding and removing a rule (CA-R2 P2)', () => {
-  it('adding a count rule moves the focus to its segmented control', async () => {
-    const { user } = rulesSetup()
-    await addRule(user, 'Orders')
-    const row = screen.getByRole('group', { name: 'Orders' })
-    await waitFor(() => expect(within(row).getByRole('button', { name: 'More than' })).toHaveFocus())
-  })
-
-  it('adding a date rule moves the focus to its segmented control', async () => {
-    const { user } = rulesSetup()
-    await addRule(user, 'Sign-up date')
-    const row = screen.getByRole('group', { name: 'Sign-up date' })
-    await waitFor(() => expect(within(row).getByRole('button', { name: 'Before' })).toHaveFocus())
-  })
-
-  it('adding the last type left (the menu goes away with it) still lands on the new rule', async () => {
-    const { user } = rulesSetup({
-      initial: [
-        { type: 'orders_count', condition: '>', value: 1 },
-        { type: 'user_created_at', date_condition: '<', date: '2099-01-01 00:00:00', max_date: null },
-        { type: 'user_last_order_at', date_condition: '<', date: '2099-01-01 00:00:00', max_date: null }
-      ]
-    })
-    await addRule(user, 'Open carts')
-    expect(screen.queryByRole('button', { name: 'Add rule' })).not.toBeInTheDocument()
-    const row = screen.getByRole('group', { name: 'Open carts' })
-    await waitFor(() => expect(within(row).getByRole('button', { name: 'Before' })).toHaveFocus())
-  })
-
-  it('does not take the focus when the rules change for another reason (typing a number stays in the field)', async () => {
-    const { user } = rulesSetup()
-    await addRule(user, 'Orders')
-    const field = within(screen.getByRole('group', { name: 'Orders' })).getByRole('textbox')
-    await user.click(field)
-    await user.type(field, '3')
-    expect(field).toHaveFocus()
-  })
-
-  it('removing a rule moves the focus to the remove button of the next one', async () => {
-    const { user } = rulesSetup({
-      initial: [
-        { type: 'orders_count', condition: '>', value: 1 },
-        { type: 'user_created_at', date_condition: '<', date: '2099-03-20 00:00:00', max_date: null }
-      ]
-    })
-    await user.click(screen.getByRole('button', { name: 'Remove rule Orders' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove rule Sign-up date' })).toHaveFocus())
-  })
-
-  it('removing the last rule of the list moves the focus to the remove button of the one before', async () => {
-    const { user } = rulesSetup({
-      initial: [
-        { type: 'orders_count', condition: '>', value: 1 },
-        { type: 'user_created_at', date_condition: '<', date: '2099-03-20 00:00:00', max_date: null }
-      ]
-    })
-    await user.click(screen.getByRole('button', { name: 'Remove rule Sign-up date' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove rule Orders' })).toHaveFocus())
-  })
-
-  it('removing the only rule moves the focus to «Add rule»', async () => {
-    const { user } = rulesSetup()
-    await addRule(user, 'Orders')
-    await user.click(screen.getByRole('button', { name: 'Remove rule Orders' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Add rule' })).toHaveFocus())
-  })
-
-  it('a removal that main refuses (the last finished rule) leaves the focus where it is', async () => {
-    const { user } = rulesSetup({ initial: [{ type: 'orders_count', condition: '>', value: 1 }] })
-    const remove = screen.getByRole('button', { name: 'Remove rule Orders' })
-    await user.click(remove)
-    expect(screen.getByText('Conditions field is required')).toBeInTheDocument()
-    expect(remove).toHaveFocus()
-  })
-})
-
-const ruleOf = (list, type) => list.find(item => item.type === type)
-
-// ---------------------------------------------------------------------------------------------------------------------------------
 describe('the rules in the form · the controller gets only the finished ones', () => {
-  it('an unfinished row blocks the button with its name; finishing it sends the rule', async () => {
+  it('an unfinished rule blocks the button with its name; finishing it sends the rule', async () => {
     const { user, api, addCampaign } = setup()
     await writeName(user)
     await pickChannel(user)
     await writeMessage(user)
     await pickAudience(user, 'Fixed')
-    await user.click(screen.getByRole('button', { name: 'Add rule' }))
+    await user.click(screen.getByRole('button', { name: 'Add filter' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Orders' }))
+    const editor = await screen.findByRole('dialog', { name: 'Orders' })
     expect(sendButton('Send now')).toBeDisabled()
     expect(footer()).toHaveTextContent('Finish the rule "Orders"')
     expect(api.current.formState.changes.conditions).toEqual([])
-    await user.type(within(screen.getByRole('group', { name: 'Orders' })).getByRole('textbox'), '3')
-    expect(api.current.formState.changes.conditions).toEqual([{ type: 'orders_count', condition: '>', value: 3 }])
+    await user.type(within(editor).getByRole('textbox', { name: 'Value' }), '3')
+    expect(api.current.formState.changes.conditions).toEqual([{ type: 'orders_count', condition: '>=', value: 3 }])
+    await user.click(within(editor).getByRole('button', { name: 'Done' }))
     expect(sendButton('Send now')).toBeEnabled()
     await user.click(sendButton('Send now'))
     const dialog = await confirmDialog()
     expect(addCampaign).not.toHaveBeenCalled()
     await user.click(within(dialog).getByRole('button', { name: /^Send / }))
     await waitFor(() => expect(addCampaign).toHaveBeenCalledTimes(1))
-    expect(addCampaign.mock.calls[0][1].conditions).toEqual([{ type: 'orders_count', condition: '>', value: 3 }])
+    expect(addCampaign.mock.calls[0][1].conditions).toEqual([{ type: 'orders_count', condition: '>=', value: 3 }])
   })
 
   it('a rule counts as a value: the form becomes dirty', async () => {
     const { user, onDirtyChange } = setup()
-    await user.click(screen.getByRole('button', { name: 'Add rule' }))
+    await user.click(screen.getByRole('button', { name: 'Add filter' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Orders' }))
     expect(onDirtyChange).toHaveBeenLastCalledWith(true)
+  })
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// An audience that reaches nobody: a fixed one cannot be sent (there is nobody to send it to), a dynamic one can (people match later)
+describe('reach 0 · fixed is blocked with a reason, dynamic is allowed', () => {
+  const reach = () => document.querySelector('.odc-campaign-reach')
+
+  it('fixed: «Reaches 0 customers», the button waits with «No customers match these rules», and nothing is sent', async () => {
+    mockState.total = 0
+    const { user, addCampaign } = setup()
+    await readyFixed(user)
+    await waitFor(() => expect(reach()).toHaveTextContent('Reaches 0 customers'))
+    expect(sendButton('Send now')).toBeDisabled()
+    expect(footer()).toHaveTextContent('No customers match these rules')
+    expect(screen.getByRole('status', { name: '' })).toBeDefined()
+    expect(screen.getByText('No customers match these rules. Change a filter to reach someone.')).toBeInTheDocument()
+    await user.click(sendButton('Send now'))
+    expect(addCampaign).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
+  it('fixed + later and the other buttons wait the same way: there is no way to force it', async () => {
+    mockState.total = 0
+    const { user } = setup()
+    await readyFixed(user)
+    await user.click(screen.getByRole('radio', { name: 'Schedule for later' }))
+    await waitFor(() => expect(reach()).toHaveTextContent('Reaches 0 customers'))
+    expect(sendButton('Schedule campaign')).toBeDisabled()
+    expect(footer()).toHaveTextContent('Scheduled date is required')
+  })
+
+  it('it becomes sendable again as soon as the rules reach someone', async () => {
+    mockState.total = 0
+    const { user } = setup()
+    await readyFixed(user)
+    await waitFor(() => expect(sendButton('Send now')).toBeDisabled())
+    mockState.total = 4
+    await user.click(screen.getByRole('button', { name: /^Orders/ }))
+    const editor = await screen.findByRole('dialog', { name: 'Orders' })
+    await user.clear(within(editor).getByRole('textbox', { name: 'Value' }))
+    await user.type(within(editor).getByRole('textbox', { name: 'Value' }), '1')
+    await waitFor(() => expect(reach()).toHaveTextContent('Reaches 4 customers'))
+    expect(sendButton('Send now')).toBeEnabled()
+  })
+
+  it('dynamic: an audience that is empty now is allowed (customers who match later receive it), and it says so', async () => {
+    mockState.total = 0
+    const { user } = setup()
+    await readyDynamic(user)
+    await waitFor(() => expect(reach()).toHaveTextContent('Reaches 0 customers'))
+    expect(sendButton('Create campaign')).toBeEnabled()
+    expect(screen.getByText('No customers match yet. Customers who match later will receive it.')).toBeInTheDocument()
+  })
+
+  it('a count that is not fresh (the channel changed) does not block: the API has the last word', async () => {
+    mockState.total = 0
+    const { user } = setup()
+    await readyFixed(user)
+    await waitFor(() => expect(sendButton('Send now')).toBeDisabled())
+    await pickChannel(user, 'SMS')
+    expect(reach()).toHaveTextContent('Count not available')
+    expect(sendButton('Send now')).toBeEnabled()
+  })
+
+  it('«audience_empty» from the API goes to the audience section, as the API wrote it, with no dialog and no way to force', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce({ ok: false, error: ['No customers match this audience.'], error_codes: ['marketing_campaign.audience_empty'] })
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    const audience = screen.getByRole('heading', { name: 'Audience' }).closest('section')
+    expect(await within(audience).findByText('No customers match this audience.')).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(addCampaign).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// More than 10,000: the API asks again with `force`. There is NO cap: confirming sends to ALL of them, and the dialog says so.
+describe('«audience_too_long» · one confirmation with the real number, then the same request with force', () => {
+  const tooLong = { ok: false, error: ['This audience is too long.'], error_codes: ['marketing_campaign.audience_too_long'] }
+  const forceDialog = (name) => screen.findByRole('alertdialog', { name })
+
+  it('Send now: the confirmation is REPLACED by the dialog of the large audience (never both), and «Send anyway» resends with force: true', async () => {
+    mockState.total = 12480
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(tooLong)
+    await readyFixed(user)
+    await waitFor(() => expect(document.querySelector('.odc-campaign-reach')).toHaveTextContent('Reaches 12,480 customers'))
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send to 12,480 customers/ }))
+
+    const dialog = await forceDialog('Send to 12,480 customers?')
+    expect(screen.getAllByRole('alertdialog')).toHaveLength(1)
+    expect(dialog).toHaveTextContent('This audience has more than 10,000 customers. The campaign will be sent to all 12,480 of them.')
+    expect(dialog).toHaveTextContent('It goes out now and can\'t be undone.')
+    expect(dialog.textContent).not.toMatch(/only 10,000|10,000 of/i)
+    expect(dialog.querySelector('.odc-figure')).toHaveTextContent('12,480')
+    expect(within(dialog).getAllByRole('button').map(button => button.textContent)).toEqual(expect.arrayContaining(['Cancel', 'Send anyway']))
+    expect(addCampaign.mock.calls[0][0]).not.toHaveProperty('force')
+
+    addCampaign.mockResolvedValueOnce({ ok: true, error: null })
+    await user.click(within(dialog).getByRole('button', { name: 'Send anyway' }))
+    await waitFor(() => expect(addCampaign).toHaveBeenCalledTimes(2))
+    expect(addCampaign.mock.calls[1][0]).toMatchObject({ force: true, status: 'pending', enabled: true })
+    expect(addCampaign.mock.calls[1][1].force).toBe(true)
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  })
+
+  it('Cancel (or Escape) sends nothing more and leaves the form as typed', async () => {
+    mockState.total = 12480
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(tooLong)
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    const dialog = await forceDialog(/^Send to/)
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(addCampaign).toHaveBeenCalledTimes(1)
+    expect(screen.getByLabelText('Editor title')).toHaveValue('Hello')
+    expect(sendButton('Send now')).toBeEnabled()
+  })
+
+  it('when the number is not known the text says «all of them», never a made-up figure', async () => {
+    mockState.total = 12480
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(tooLong)
+    await readyFixed(user)
+    await waitFor(() => expect(document.querySelector('.odc-campaign-reach')).toHaveTextContent('Reaches 12,480 customers'))
+    await pickChannel(user, 'SMS') // the count is stale now
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    const dialog = await forceDialog('Send to a large audience?')
+    expect(dialog).toHaveTextContent('The campaign will be sent to all of them.')
+    expect(dialog.textContent).not.toMatch(/12,480/)
+  })
+
+  it('Schedule campaign (no confirmation of its own): the dialog says it goes out at the scheduled time; «Send anyway» keeps the schedule', async () => {
+    mockState.total = 12480
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(tooLong)
+    await readyFixed(user)
+    await user.click(screen.getByRole('radio', { name: 'Schedule for later' }))
+    await user.click(screen.getByRole('combobox', { name: /^Date/ }))
+    const picker = await screen.findByRole('dialog', { name: 'Select a date' })
+    await user.type(within(picker).getByRole('textbox'), `${FAR_DIGITS}{Enter}`)
+    await user.click(sendButton('Schedule campaign'))
+    const dialog = await forceDialog(/^Send to/)
+    expect(dialog).toHaveTextContent('It goes out at the scheduled time and can\'t be undone.')
+    addCampaign.mockResolvedValueOnce({ ok: true, error: null })
+    await user.click(within(dialog).getByRole('button', { name: 'Send anyway' }))
+    await waitFor(() => expect(addCampaign).toHaveBeenCalledTimes(2))
+    expect(addCampaign.mock.calls[1][0]).toMatchObject({ force: true, status: 'scheduled', scheduled_at: `${FAR} 09:00:00` })
+  })
+
+  it('Create and activate (dynamic): the confirmation closes when it is answered and the dialog of the large audience takes its place', async () => {
+    mockState.total = 12480
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(tooLong)
+    await readyDynamic(user)
+    await user.click(sendButton('Create campaign'))
+    await confirmCreate(user)
+    const dialog = await forceDialog(/^Send to/)
+    expect(screen.getAllByRole('alertdialog')).toHaveLength(1)
+    expect(dialog).toHaveTextContent('It starts sending to them now, and to everyone who matches later.')
+    addCampaign.mockResolvedValueOnce({ ok: true, error: null })
+    await user.click(within(dialog).getByRole('button', { name: 'Send anyway' }))
+    await waitFor(() => expect(addCampaign).toHaveBeenCalledTimes(2))
+    expect(addCampaign.mock.calls[1][0]).toMatchObject({ force: true, enabled: true })
+  })
+
+  it('Create campaign with «Active» off asks no question first, and a large audience still gets the dialog', async () => {
+    mockState.total = 12480
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(tooLong)
+    await readyDynamic(user)
+    await user.click(screen.getByRole('switch', { name: 'Active' }))
+    await user.click(sendButton('Create campaign'))
+    expect(await forceDialog(/^Send to/)).toBeInTheDocument()
+    expect(addCampaign.mock.calls[0][0]).toMatchObject({ enabled: false })
+  })
+
+  it('a second refusal after «Send anyway» is shown, not looped on', async () => {
+    mockState.total = 12480
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(tooLong)
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    const dialog = await forceDialog(/^Send to/)
+    addCampaign.mockResolvedValueOnce({ ok: false, error: ['We could not save it.'], error_codes: ['marketing_campaign.register_failed'] })
+    await user.click(within(dialog).getByRole('button', { name: 'Send anyway' }))
+    const alert = await screen.findByRole('alertdialog', { name: 'Campaign' })
+    expect(alert).toHaveTextContent('We could not save it.')
+    expect(addCampaign).toHaveBeenCalledTimes(2)
+  })
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// The codes pick the UI; the text is the API's
+describe('error_codes · each refusal goes where it belongs, with the API\'s own text', () => {
+  const refuse = (error, codes) => ({ ok: false, error, error_codes: codes })
+
+  it('name.required: next to the Name field, no dialog; it goes away when the name changes', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(refuse(['The name field is required.'], ['name.required']))
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    expect(await screen.findByText('The name field is required.')).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), '!')
+    expect(screen.queryByText('The name field is required.')).not.toBeInTheDocument()
+  })
+
+  it('conditions.N.*: the chip of the rule N of the list that was sent is marked, and the message names it', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(refuse(['The selected conditions.0.condition is invalid.'], ['conditions.0.condition.in']))
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    expect(await screen.findByText('Orders: The selected conditions.0.condition is invalid.')).toBeInTheDocument()
+    expect(document.querySelector('[data-rule-type="orders_count"][data-invalid]')).not.toBeNull()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
+  it('the code of an operator the API refuses for an id rule is matched by its prefix, not whole', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(refuse(['The operator is not valid for this type.'], ['conditions.0.condition.app\\rules\\marketingaudienceidoperator']))
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    expect(await screen.findByText('Orders: The operator is not valid for this type.')).toBeInTheDocument()
+  })
+
+  it('a refusal of the businesses goes to the Businesses row', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(refuse(['The selected businesses.0 is invalid.'], ['businesses.0.exists']))
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    const row = (await screen.findByText('The selected businesses.0 is invalid.')).closest('.odc-campaign-biz')
+    expect(row).not.toBeNull()
+  })
+
+  it('a refusal of the delivery goes under Delivery', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(refuse(['The end at field is required when audience type is dynamic.'], ['end_at.required_if']))
+    await readyDynamic(user)
+    await user.click(sendButton('Create campaign'))
+    await confirmCreate(user)
+    const delivery = screen.getByRole('heading', { name: 'Delivery' }).closest('section')
+    expect(await within(delivery).findByText('The end at field is required when audience type is dynamic.')).toBeInTheDocument()
+  })
+
+  it('a code that belongs to no field (a canceled campaign, a failed save) stays in the dialog, as the API wrote it', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce(refuse(['The campaign could not be saved.'], ['marketing_campaign.register_failed']))
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    const alert = await screen.findByRole('alertdialog', { name: 'Campaign' })
+    expect(alert).toHaveTextContent('The campaign could not be saved.')
+  })
+
+  it('without error_codes (an older answer) everything is the dialog, as before', async () => {
+    const { user, addCampaign } = setup()
+    addCampaign.mockResolvedValueOnce({ ok: false, error: ['Invalid audience'] })
+    await readyFixed(user)
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    expect(await screen.findByRole('alertdialog', { name: 'Campaign' })).toHaveTextContent('Invalid audience')
+  })
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+describe('the limit to businesses · closed by default, «All / Only these / All except these»', () => {
+  const stub = () => vi.fn(async (kind, { search = '', pageSize = 20 } = {}) => {
+    if (kind !== 'business') return { ok: true, items: [], total: 0, error: null }
+    const all = [{ id: 12, name: 'Downtown' }, { id: 15, name: 'Airport' }, { id: 18, name: 'Harbor View' }]
+    const items = all.filter(item => item.name.toLowerCase().includes(search.toLowerCase())).slice(0, pageSize)
+    return { ok: true, items, total: pageSize === 1 ? 14 : items.length, error: null }
+  })
+  const bizRow = () => document.querySelector('.odc-campaign-biz')
+
+  it('is a row «Businesses · All 14 businesses · Limit to businesses», with nothing else open', async () => {
+    setup({ getAudienceOptions: stub() })
+    await waitFor(() => expect(bizRow()).toHaveTextContent('All 14 businesses'))
+    expect(bizRow()).toHaveTextContent('Businesses')
+    expect(screen.getByRole('button', { name: 'Limit to businesses' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Only these' })).not.toBeInTheDocument()
+  })
+
+  it('without a way to count them it still says «All businesses»', () => {
+    setup()
+    expect(bizRow()).toHaveTextContent('All businesses')
+  })
+
+  it('«Only these»: the picked businesses travel as an array of ids, with exclude_businesses false, and the row says so', async () => {
+    const getAudienceOptions = stub()
+    const { user, addCampaign, api } = setup({ getAudienceOptions })
+    await readyFixed(user)
+    await user.click(screen.getByRole('button', { name: 'Limit to businesses' }))
+    await user.click(screen.getByRole('button', { name: 'Only these' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Downtown' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Airport' }))
+    expect(api.current.formState.changes.businesses).toEqual([12, 15])
+    expect(api.current.formState.changes.exclude_businesses).toBe(false)
+    expect(bizRow()).toHaveTextContent('The campaign\'s orders and revenue count only orders at these businesses.')
+    await user.click(within(bizRow()).getByRole('button', { name: 'Done' }))
+    expect(bizRow()).toHaveTextContent('Only Downtown and Airport')
+
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    await waitFor(() => expect(addCampaign).toHaveBeenCalledTimes(1))
+    expect(addCampaign.mock.calls[0][0]).toMatchObject({ businesses: [12, 15], exclude_businesses: false })
+    expect(addCampaign.mock.calls[0][1]).toMatchObject({ businesses: [12, 15], exclude_businesses: false })
+  })
+
+  it('«All except these» sends exclude_businesses true, and the sentence under the count says it', async () => {
+    const { user, api } = setup({ getAudienceOptions: stub() })
+    await pickChannel(user)
+    await pickAudience(user, 'Fixed')
+    await addCountRule(user)
+    await user.click(screen.getByRole('button', { name: 'Limit to businesses' }))
+    await user.click(screen.getByRole('button', { name: 'All except these' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Harbor View' }))
+    expect(api.current.formState.changes).toMatchObject({ businesses: [18], exclude_businesses: true })
+    expect(document.querySelector('.odc-campaign-summary')).toHaveTextContent('Customers who ordered at least 3 times, at every business except Harbor View.')
+  })
+
+  it('«Only these» with nothing chosen is still every business: nothing is limited and nothing travels', async () => {
+    const { user, addCampaign, api } = setup({ getAudienceOptions: stub() })
+    await readyFixed(user)
+    await user.click(screen.getByRole('button', { name: 'Limit to businesses' }))
+    await user.click(screen.getByRole('button', { name: 'Only these' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Downtown' }))
+    await user.click(screen.getByRole('button', { name: 'Remove Downtown' }))
+    expect(api.current.formState.changes.businesses).toEqual([])
+    await user.click(sendButton('Send now'))
+    await user.click(within(await confirmDialog()).getByRole('button', { name: /^Send / }))
+    await waitFor(() => expect(addCampaign).toHaveBeenCalledTimes(1))
+    expect(addCampaign.mock.calls[0][1]).not.toHaveProperty('businesses')
+    expect(addCampaign.mock.calls[0][1]).not.toHaveProperty('exclude_businesses')
+  })
+
+  it('going back to «All businesses» clears the limit', async () => {
+    const { user, api } = setup({ getAudienceOptions: stub() })
+    await user.click(screen.getByRole('button', { name: 'Limit to businesses' }))
+    await user.click(screen.getByRole('button', { name: 'Only these' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Downtown' }))
+    await user.click(screen.getByRole('button', { name: 'All businesses' }))
+    expect(api.current.formState.changes).toMatchObject({ businesses: [], exclude_businesses: false })
+  })
+
+  it('searches by name through the API (the list is not filtered here)', async () => {
+    const getAudienceOptions = stub()
+    const { user } = setup({ getAudienceOptions })
+    await user.click(screen.getByRole('button', { name: 'Limit to businesses' }))
+    await user.click(screen.getByRole('button', { name: 'Only these' }))
+    await screen.findByRole('checkbox', { name: 'Downtown' })
+    await user.type(screen.getByRole('searchbox', { name: 'Search businesses' }), 'harb')
+    await waitFor(() => expect(getAudienceOptions).toHaveBeenCalledWith('business', expect.objectContaining({ search: 'harb', page: 1 })))
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Downtown' })).not.toBeInTheDocument())
+    expect(screen.getByRole('checkbox', { name: 'Harbor View' })).toBeInTheDocument()
+  })
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+describe('the audience type and its rules · dates are days for a fixed audience and a number of days for a dynamic one', () => {
+  it('switching the audience takes the dates of the rules away (the operator stays) and the controller stops getting them', async () => {
+    const { user, api } = setup()
+    await pickAudience(user, 'Fixed')
+    await user.click(screen.getByRole('button', { name: 'Add filter' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Sign-up date' }))
+    const editor = await screen.findByRole('dialog', { name: 'Sign-up date' })
+    await user.click(within(editor).getByRole('combobox', { name: /^Date/ }))
+    const picker = await screen.findByRole('dialog', { name: 'Select a date' })
+    await user.type(within(picker).getByRole('textbox'), `${FAR_DIGITS}{Enter}`)
+    expect(api.current.formState.changes.conditions).toEqual([{ type: 'user_created_at', date_condition: '>=', date: `${FAR} 00:00:00` }])
+    await user.keyboard('{Escape}')
+
+    await pickAudience(user, 'Dynamic')
+    expect(api.current.formState.changes.audience_type).toBe('dynamic')
+    expect(api.current.formState.changes.conditions).toEqual([])
+    await user.click(screen.getByRole('button', { name: /^Sign-up date/ }))
+    const again = await screen.findByRole('dialog', { name: 'Sign-up date' })
+    expect(within(again).getByRole('combobox', { name: /When/ })).toHaveTextContent('In the last')
+    expect(again).toHaveTextContent('Enter a number of days')
+    await user.type(within(again).getByRole('textbox', { name: 'Number of days' }), '30')
+    expect(api.current.formState.changes.conditions).toEqual([{ type: 'user_created_at', date_condition: '>=', days: 30 }])
+  })
+
+  it('a rule with no date (an orders count) is not touched by the switch', async () => {
+    const { user, api } = setup()
+    await pickAudience(user, 'Fixed')
+    await addCountRule(user)
+    await pickAudience(user, 'Dynamic')
+    expect(api.current.formState.changes.conditions).toEqual([{ type: 'orders_count', condition: '>=', value: 3 }])
+  })
+})
+
+describe('what travels · no null key, only the finished rules, as clean copies', () => {
+  it('a dynamic campaign sends days and no date; the rows of the form keep what they were', async () => {
+    const { user, addCampaign } = setup()
+    await writeName(user)
+    await pickChannel(user)
+    await writeMessage(user)
+    await pickAudience(user, 'Dynamic')
+    await user.click(screen.getByRole('button', { name: 'Add filter' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Last order date' }))
+    const editor = await screen.findByRole('dialog', { name: 'Last order date' })
+    await user.type(within(editor).getByRole('textbox', { name: 'Number of days' }), '60')
+    await user.click(within(editor).getByRole('button', { name: 'Done' }))
+    await pickEndDate(user)
+    await user.click(sendButton('Create campaign'))
+    await confirmCreate(user)
+    await waitFor(() => expect(addCampaign).toHaveBeenCalledTimes(1))
+    expect(addCampaign.mock.calls[0][1].conditions).toEqual([{ type: 'user_last_order_at', date_condition: '<', days: 60 }])
   })
 })

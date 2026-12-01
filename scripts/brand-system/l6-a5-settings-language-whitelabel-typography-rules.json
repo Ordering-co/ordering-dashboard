@@ -66,26 +66,6 @@
       "replace": "var(--od-type-title-size)"
     },
     {
-      "id": "a5-settings-language-whitelabel-languagemanager-selectcontent-select-div-401bcb",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/LanguageManager/styles.js",
-      "component": "SelectContent",
-      "property": "font-size",
-      "context": ".select > > div:first-child",
-      "match": "14px",
-      "replace": "var(--od-type-control-value-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-languagemanager-option-root-13px-69411f",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/LanguageManager/styles.js",
-      "component": "Option",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-control-value-size)"
-    },
-    {
       "id": "a5-settings-language-whitelabel-languagemanager-languageselectorcontaine-a0fa15",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/LanguageManager/styles.js",
@@ -111,7 +91,7 @@
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/LanguageSetting/styles.js",
       "component": "FieldContainer",
       "property": "font-size",
-      "context": "> div",
+      "context": "&[data-header] > > div",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
     },
@@ -164,172 +144,9 @@
       "context": "td",
       "match": "12px",
       "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-pickerexpresscontainer-but-dfef25",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "PickerExpressContainer",
-      "property": "font-size",
-      "context": "button.all-setting > span",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-header-h1-20px-04c9b0",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Header",
-      "property": "font-size",
-      "context": "h1",
-      "match": "20px",
-      "replace": "var(--od-type-title-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-header-button-10px-8b24a4",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Header",
-      "property": "font-size",
-      "context": "button",
-      "match": "10px",
-      "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-apikeyslisttable-tr-th-td--b20ef1",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "ApiKeysListTable",
-      "property": "font-size",
-      "context": "tr > th,\n    td",
-      "match": "12px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-dropdownbuttonwrapper-div--c1b4e1",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "DropdownButtonWrapper",
-      "property": "font-size",
-      "context": "> div > > div > .dropdown-item",
-      "match": "12px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-addnewbutton-root-12px-244534",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "AddNewButton",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "12px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-allsetting-span-14px-ad09bb",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "AllSetting",
-      "property": "font-size",
-      "context": "span",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-description-root-14px-88b231",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Description",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-tab-root-14px-b4e62d",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Tab",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-paragraph-h2-16px-500bf2",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Paragraph",
-      "property": "font-size",
-      "context": "h2",
-      "match": "16px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-paragraph-p-12px-7b5e86",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Paragraph",
-      "property": "font-size",
-      "context": "p",
-      "match": "12px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-paragraph-span-12px-7dcda9",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Paragraph",
-      "property": "font-size",
-      "context": "span",
-      "match": "12px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pickerexpress-paragraph-a-12px-ba3a38",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/PickerExpress/styles.js",
-      "component": "Paragraph",
-      "property": "font-size",
-      "context": "a",
-      "match": "12px",
-      "replace": "var(--od-type-control-size)"
     }
   ],
   "preservations": [
-    {
-      "id": "a5-settings-language-whitelabel-pres-languagemanager-viewiconwrapper-svg-16px-ed5967",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/LanguageManager/styles.js",
-      "component": "ViewIconWrapper",
-      "property": "font-size",
-      "context": "> svg",
-      "match": "16px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "ViewIconWrapper > svg: los glifos de los iconos de vista lista/tabla."
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pres-languagemanager-selectcontent-p-14px-6b2fb7",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/LanguageManager/styles.js",
-      "component": "SelectContent",
-      "property": "font-size",
-      "context": "p",
-      "match": "14px",
-      "reason": "This declaration matches no node in the component's current markup: the selector reaches nothing that the product renders, so asserting a role over it would be asserting something unprovable.",
-      "evidence": "SelectContent p: ningun <p> existe en la cadena del Select (LegacySelect, SearchBar, Pagination: cero etiquetas <p>)."
-    },
-    {
-      "id": "a5-settings-language-whitelabel-pres-languagesetting-fieldcontainer-default-s-3b6e77",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/LanguageSetting/styles.js",
-      "component": "FieldContainer",
-      "property": "font-size",
-      "context": ".default > svg",
-      "match": "20px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-      "evidence": "FieldContainer .default > svg: los glifos Circle/RecordCircle del radio."
-    },
     {
       "id": "a5-settings-language-whitelabel-pres-languagesetting-radiowrapper-root-inherit",
       "kind": "static-declaration",

@@ -24,7 +24,7 @@ const renderPanel = (saveBotSettings) => renderWithProviders(
 
 describe('WhatsApp bot settings panel', () => {
   it('shows the form shape while the settings load', () => {
-    const { container } = renderWithProviders(
+    renderWithProviders(
       <WhatsAppBotPanel
         open
         botId='4'
@@ -37,7 +37,7 @@ describe('WhatsApp bot settings panel', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'Pizza Hut' })).toBeTruthy()
-    expect(container.querySelectorAll('.react-loading-skeleton')).toHaveLength(16)
+    expect(document.querySelectorAll('.odc-skeleton')).toHaveLength(16)
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
   })
 
@@ -52,7 +52,7 @@ describe('WhatsApp bot settings panel', () => {
   })
 
   it('shows the webview defaults when no color is saved', () => {
-    const { container } = renderWithProviders(
+    renderWithProviders(
       <WhatsAppBotPanel
         open
         botId='4'
@@ -70,7 +70,7 @@ describe('WhatsApp bot settings panel', () => {
       />
     )
 
-    const swatches = container.querySelectorAll('input[type="color"]')
+    const swatches = document.querySelectorAll('input[type="color"]')
     expect(swatches[0].value).toBe('#c4271b')
     expect(swatches[1].value).toBe('#ffc72c')
     expect(screen.getByRole('textbox', { name: 'Primary color' }).value).toBe('')
@@ -184,7 +184,35 @@ describe('WhatsApp bot settings panel', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Enable Agent' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'Enable Agent' }))
     expect(onEnabledChange).toHaveBeenCalledWith(false)
+  })
+
+  it('asks before closing with a color changed and closes at once without changes', () => {
+    const onClose = vi.fn()
+    renderWithProviders(
+      <WhatsAppBotPanel
+        open
+        botId='4'
+        title='Pizza Hut'
+        settingsState={{ loading: false, saving: false, error: null, saved, savedNotice: false }}
+        saveBotSettings={vi.fn()}
+        reloadBotSettings={vi.fn()}
+        onClose={onClose}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Primary color/ }), { target: { value: '#00aa00' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 })

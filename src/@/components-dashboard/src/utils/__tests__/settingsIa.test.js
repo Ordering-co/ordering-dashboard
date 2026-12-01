@@ -346,19 +346,19 @@ describe('buildSettingsHub', () => {
     const orders = hub.find(group => group.key === 'orders')
     expect(orders.sections.map(section => section.copy.label)).toEqual([
       'Catering',
-      'Checkout form fields',
-      'Guest checkout fields',
+      'Checkout fields for customers with an account',
       'Order types',
       'Reservations',
-      'Scheduled orders'
+      'Scheduled orders',
+      'Sign-up, profile and address fields'
     ])
     expect(orders.sections.map(section => section.key)).toEqual([
       'addon_catering',
-      'user_information',
       'checkout_fields',
       'basic_order_types',
       'store_reservation',
-      'pro_preorder'
+      'pro_preorder',
+      'user_information'
     ])
     expect(orders.sections.find(section => section.key === 'user_information').type).toBe('screen')
   })
@@ -402,6 +402,16 @@ describe('buildSettingsHub', () => {
     expect(usage.type).toBe('screen')
     expect(usage.copy.labelKey).toBe('API_USAGE_LIMITS')
     expect(usage.copy.descriptionKey).toBe('SETTINGS_API_USAGE_HELP')
+  })
+
+  it('lists «Who can see your store» as a screen in Website & channels, with the lowest settings type, whatever the project has', () => {
+    for (const lists of [categoryLists, {}]) {
+      const website = buildSettingsHub({ categoryLists: lists, configs }).find(group => group.key === 'website')
+      const visibility = website.sections.find(section => section.key === 'store_visibility')
+      expect(visibility.type).toBe('screen')
+      expect(visibility.parentKey).toBe('key_basic')
+      expect(visibility.copy).toMatchObject({ labelKey: 'STORE_VISIBILITY', label: 'Who can see your store', descriptionKey: 'SETTINGS_STORE_VISIBILITY_HELP' })
+    }
   })
 
   it('removes empty groups unless asked to keep them', () => {
@@ -509,6 +519,22 @@ describe('resolveSettingsHubSelection', () => {
     expect(resolveSettingsHubSelection(hub, { group: 'orders' }).group.key).toBe('orders')
     expect(resolveSettingsHubSelection(hub, {}).group.key).toBe('orders')
     expect(resolveSettingsHubSelection([], {}).group).toBeNull()
+  })
+
+  // the note of «Sign-up, profile and address fields» links to the two sections where the checkout fields are edited;
+  // the hub must resolve each href to its own section, in Orders
+  it('resolves the two links of the per-site fields note to their sections', () => {
+    const checkoutHub = buildSettingsHub({
+      categoryLists: { key_pro: [category('pro_guest_checkout', { id: 71, rank: 1 })] }
+    })
+    const account = resolveSettingsHubSelection(checkoutHub, { group: 'orders', category: 'checkout_fields' })
+    expect(account.group.key).toBe('orders')
+    expect(account.section).toMatchObject({ key: 'checkout_fields', type: 'screen' })
+    const guest = resolveSettingsHubSelection(checkoutHub, { group: 'orders', category: 'pro_guest_checkout' })
+    expect(guest.group.key).toBe('orders')
+    expect(guest.section.key).toBe('pro_guest_checkout')
+    const screen = resolveSettingsHubSelection(checkoutHub, { group: 'orders', category: 'user_information' })
+    expect(screen.section.copy).toMatchObject({ labelKey: 'SIGNUP_PROFILE_ADDRESS_FIELDS', label: 'Sign-up, profile and address fields' })
   })
 
   it('opens a former Add-ons section from its category, even with a stale group', () => {

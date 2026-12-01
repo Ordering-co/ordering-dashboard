@@ -13,15 +13,14 @@
   font-family: var(--od-font-sans);
 }
 
-/* One store's rules sit in a side panel or a modal: they keep the panel's padding. */
+/* One store's rules sit in a Product Sheet: they keep the panel's padding. */
 .pwbd[data-business] {
   padding: var(--od-space-5);
 }
 
-/* The panel's close button (Shared/UI SideBar or Modal, up to a 44px target) sits at the inline end of the first line. */
+/* The Sheet draws its own header and close button, so the title reserves no room for it. */
 .pwbd-title {
   margin: 0;
-  padding-inline-end: calc(var(--od-x-target-coarse) + var(--od-space-2));
   overflow-wrap: anywhere;
   font-size: var(--od-type-title-size);
   font-weight: var(--od-font-weight-semibold);

@@ -1,16 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { ArrowsAngleContract, ArrowsAngleExpand, ThreeDots } from 'react-bootstrap-icons'
-import { useTheme } from 'styled-components'
+import { Menu } from '../../Shared/Product/Menu'
+import { Ellipsis, Maximize2, Minimize2 } from '../../Shared/Icon'
 import {
   useLanguage,
   useConfig,
   DriversGroupDetails as DriversGroupDetailsController,
   useSession
 } from '../../../../../index'
-import { IconButton, Switch } from '../../../styles'
-import { Alert, Confirm, DragScroll, LearnDropDown } from '../../Shared'
+import { Button, IconButton } from '../../Shared/Product/Button'
+import { Switch } from '../../../styles'
+import { Dialog } from '../../Shared/Product/Dialog'
+import { DragScroll } from '../../Shared/DragScroll'
+import { LearnDropDown } from '../../Shared/LearnDropDown'
+import { getApiMessageDefault, translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { DriversGroupGeneralForm } from '../DriversGroupGeneralForm'
 import { DriversGroupBusinesses } from '../DriversGroupBusinesses'
 import { DriversGroupPaymethods } from '../DriversGroupPaymethods'
@@ -27,7 +30,6 @@ import {
   MenusContainer,
   Tab,
   TabPanel,
-  ActionSelectorWrapper,
   RightHeader
 } from './styles'
 
@@ -45,7 +47,6 @@ const DriversGroupDetailsUI = (props) => {
   } = props
 
   const query = new URLSearchParams(useLocation().search)
-  const theme = useTheme()
   const [, t] = useLanguage()
   const { width } = useWindowSize()
   const [{ user }] = useSession()
@@ -58,6 +59,8 @@ const DriversGroupDetailsUI = (props) => {
   const [driversGroupMenus, setDriversGroupMenus] = useState([])
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
   const [alertState, setAlertState] = useState({ open: false, content: [] })
+  const alertContent = alertState.content
+  const translateAlert = message => translateApiMessage(t, message, message, getApiMessageDefault(message))
   const [isOpenDetails, setIsOpenDetails] = useState(false)
   const [isExpand, setIsExpand] = useState(false)
   const tabRefs = useRef([])
@@ -192,34 +195,18 @@ const DriversGroupDetailsUI = (props) => {
                 <RightHeader>
                   {width > 576 && (
                     <IconButton
-                      type='button'
-                      color='black'
-                      aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
+                      icon={isExpand ? Minimize2 : Maximize2}
+                      label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
                       aria-expanded={isExpand}
                       onClick={expandSidebar}
-                    >
-                      {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-                    </IconButton>
+                    />
                   )}
-                  <ActionSelectorWrapper>
-                    <DropdownButton
-                      menuAlign={theme?.rtl ? 'left' : 'right'}
-                      title={
-                        <>
-                          <ThreeDots aria-hidden='true' />
-                          <span className='visually-hidden'>{t('ACTIONS', 'Actions')}</span>
-                        </>
-                      }
-                      id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                    >
-                      <Dropdown.Item
-                        onClick={() => onDeleteGroup()}
-                        disabled={actionDisabled}
-                      >
-                        {t('DELETE', 'Delete')}
-                      </Dropdown.Item>
-                    </DropdownButton>
-                  </ActionSelectorWrapper>
+                  <Menu
+                    label={t('ACTIONS', 'Actions')}
+                    icon={Ellipsis}
+                    align='end'
+                    items={[{ key: 'delete', label: t('DELETE', 'Delete'), onSelect: onDeleteGroup, disabled: actionDisabled, tone: 'danger' }]}
+                  />
                 </RightHeader>
               </>
               )
@@ -230,14 +217,11 @@ const DriversGroupDetailsUI = (props) => {
                 </div>
                 {width > 576 && (
                   <IconButton
-                    type='button'
-                    color='black'
-                    aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
+                    icon={isExpand ? Minimize2 : Maximize2}
+                    label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
                     aria-expanded={isExpand}
                     onClick={expandSidebar}
-                  >
-                    {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-                  </IconButton>
+                  />
                 )}
               </>
               )}
@@ -320,24 +304,42 @@ const DriversGroupDetailsUI = (props) => {
           </TabPanel>
         )}
       </DetailsContainer>
-      <Alert
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <Dialog
         open={alertState.open}
-        onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
-      />
-      <Confirm
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        size='sm'
+        scrimDismissible={false}
+        role='alertdialog'
+        description={typeof alertContent === 'string'
+          ? translateAlert(alertContent)
+          : Array.isArray(alertContent) && (
+            <ul>
+              {alertContent.flat().map((message, index) => typeof message === 'string' && (
+                <li key={index}>{translateAlert(message)}</li>
+              ))}
+            </ul>
+          )}
+        onOpenChange={next => { if (!next) setAlertState({ open: false, content: [] }) }}
+        footer={
+          <Button variant='primary' onClick={() => setAlertState({ open: false, content: [] })}>{t('ACCEPT', 'Accept')}</Button>
+        }
+      />
+      <Dialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
+        title={t('WEB_APPNAME', 'Ordering')}
+        closeLabel={t('CLOSE', 'Close')}
+        size='sm'
+        scrimDismissible={false}
+        role='alertdialog'
+        description={confirm.content}
+        onOpenChange={next => { if (!next) setConfirm({ ...confirm, open: false }) }}
+        footer={
+          <>
+            <Button onClick={() => setConfirm({ ...confirm, open: false })}>{t('CANCEL', 'Cancel')}</Button>
+            <Button variant='primary' onClick={confirm.handleOnAccept}>{t('ACCEPT', 'Accept')}</Button>
+          </>
+        }
       />
     </>
   )

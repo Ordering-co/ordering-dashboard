@@ -1,6 +1,6 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
-import { Button } from './Button'
+import { Button } from '../Product/Button'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './chat-businesses.css'
 
@@ -102,7 +102,7 @@ export const InfoContainer = styled.div`
   }
 `
 
-export const AssignedOrdersCount = styled(Button).attrs({ className: 'od-chat-orders-action', type: 'button' })`
+export const AssignedOrdersCount = styled(Button).attrs({ className: 'od-chat-orders-action', variant: 'link' })`
   font-size: 14px;
   cursor: pointer;
   color: var(--od-entity-selector-action-content);

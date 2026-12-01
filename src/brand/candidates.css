@@ -101,7 +101,17 @@
   --od-x-dialog-sm: 400px;
   --od-x-dialog-md: 560px;
   --od-x-dialog-lg: 720px;
+
+  /*  sweep light */
+  /* Fits the storefront's desktop viewport and the dialog gutters. */
+  --od-x-onboarding-website-preview-width: 1160px;
   --od-x-menu-min: 210px;
+  /*  light: values the legacy Shared/UI selects already used, named instead of written by hand (no released token covers them) */
+  --od-x-select-min: 100px;                              /* least width of a legacy select popup before its trigger is measured */
+  --od-x-select-list-max: 300px;                         /* tallest option list of the schedule and language selects */
+  --od-x-multi-select-min: 330px;                        /* default least width of the multi-select dropdown */
+  --od-x-leading-none: 1;                                /* line box that adds nothing around a skeleton bar */
+  --od-x-dialog-schedule: 700px;                         /* width of the schedule copy-times confirm dialog */
   --od-x-popover: 260px;
   --od-x-search: 280px;
   --od-x-search-min: 180px;
@@ -110,6 +120,10 @@
   --od-x-measure: 44ch;
   --od-x-viewport-gap: 16px;
   --od-x-detail-offset: 345px;                          /* page chrome above the orders tab of a customer / driver detail */
+  /*  light: the facsimiles of a campaign's contact tab (email window, popup, phone), sizes no released token covers */
+  --od-x-preview-window: 320px;                          /* email and popup facsimile window */
+  --od-x-preview-phone: 212px;                           /* push and SMS facsimile phone */
+  --od-x-preview-phone-screen: 165px;                    /* its message area, scrolls beyond */
 
   /* W0-5 light (T0-17, decisión 16; G8): the layer scale. Six roles, ordered, with room between them. A component takes a role
      (or `calc(var(--od-x-layer-chrome) + n)` for n in 1…99 inside chrome) and never invents a value outside it. The
@@ -122,7 +136,8 @@
   --od-x-layer-notice: 4000;                             /* toasts and live notices that must stay above an open overlay */
 
   /* C4 · Color in product. */
-  --od-x-text-subtle: #6B6E75;                           /* third text level: 5.11:1 on white */
+  --od-x-text-subtle: #55585E;                           /* third text level: 7.13:1 on white */
+  --od-x-text-disabled: #6B6E75;
   --od-x-field-border: #85888F;                          /* inputs ≥ 3:1 on white (WCAG 1.4.11) */
   --od-x-control-border: var(--od-text-muted);           /* checkbox/radio border ≥ 3:1 */
   --od-x-hover: var(--od-surface-subtle);
@@ -199,6 +214,10 @@
   --od-x-pill-value-max: 160px;                         /* widest the value of a filter pill gets; longer ones end in an ellipsis (the whole value is the pill's title) */
   /* F6d-3 light */
   --od-x-page-content: 960px;                           /* widest the Details column of the order panel gets when it opens as a page, so its rows and icons stop spreading across 1144px */
+  /*  light: widest content column of the open source code page (the 960px page content is narrower than the grid it holds) */
+  --od-x-page-content-wide: 1080px;
+  --od-x-measure-prose: 75ch;                            /* reading measure of the intro and notes of the open source code page */
+  --od-x-measure-state: 65ch;                            /* reading measure of its loading, session and access messages */
   /* F6e-3 light */
   --od-x-col-floor-status: 193px;                       /* least the Status column asks for, loading and loaded: dot, gap and the longest status name measured (real names run 68-193), so the column does not move when the rows arrive */
   --od-x-col-floor-sla: 61px;                           /* least the SLA column asks for, loading and loaded: the widest badge measured (56-61) */
@@ -226,7 +245,7 @@
   /* stores-list B2 light */
   --od-x-store-panel: 500px;                            /* the store editor of /stores/list with its Overview: the width of the summary panel in main */
   --od-x-store-panel-wide: 1000px;                      /* the store editor with a section open on a window of 1000px or more: the two panels of main side by side */
-  --od-x-col-floor-store: 200px;                       /* least the Store column of /stores/list asks for beside the docked editor: the logo and two lines of a name, never «F / a. / D / e..» (review at 1440 with the Overview open) */
+  --od-x-col-floor-store: 200px;                       /* least the Store column of /stores/list asks for beside the docked editor (): the logo and two lines of a name, never «F / a. / D / e..» (review at 1440 with the Overview open) */
   /* campaign CA-R1 light */
   --od-x-col-floor-campaign-status: 128px;              /* least the Status column of /marketing/campaign asks for beside the panel: the switch and «Paused», or the dot and «Scheduled», never cut mid-word (review r1, P4: «Schedulec» at 1280) */
   --od-x-col-floor-campaign: 200px;                    /* least the Campaign column of /marketing/campaign asks for beside the panel: two lines of a name, never a word cut to «QA-REDESI…» (measured at 1280 with the panel open) */
@@ -245,11 +264,163 @@
   --od-x-addon-card-min: 280px;                         /* narrowest column of the add-on catalog grid (/purchase/addons): three cards across at 1440 with the sidebar, one at 390 */
   /* C22 light */
   --od-x-marker-available: #168A45;                     /* border and pointer of an «available» driver marker: 4.42:1 on white, 3.45:1 on map land #E5E3DF (; --od-success-signal gave 2.02:1 and 1.57:1) */
+  /*  light: the access pages (login, forgot and reset password). The hero panel is ink in both themes, so these have no dark twin. */
+  --od-x-auth-hero-bg: #0B0C0D;                         /* the hero panel and the fill of its route nodes (brand ink, written out: the access scope does not carry --od-ink-950) */
+  --od-x-auth-hero-fg: #FFFFFF;                         /* caption and the current route step */
+  --od-x-auth-hero-muted: rgb(255 255 255 / 0.72);      /* route labels after the first */
+  --od-x-auth-hero-node-border: rgb(255 255 255 / 0.56); /* ring of a route node that is not the current one */
+  --od-x-auth-hero-line: rgb(255 255 255 / 0.28);       /* the line joining two route nodes */
+  --od-x-auth-hero-grid: rgb(255 255 255 / 0.05);       /* the hairlines of the default hero grid */
+  --od-x-auth-hero-halo: rgb(38 109 240 / 0.24);        /* soft ring around the current route node (brand blue) */
+  --od-x-auth-hero-scrim: linear-gradient(180deg, rgb(11 12 13 / 0.62) 0%, rgb(11 12 13 / 0.3) 40%, rgb(11 12 13 / 0.85) 100%); /* ink veil that keeps the caption legible over the project's background image */
+  --od-x-auth-grid-mask: radial-gradient(120% 80% at 30% 45%, #000 0%, transparent 75%); /* fades the hero grid out toward the corners */
+  --od-x-auth-grid-size: 56px;                          /* one cell of the hero grid */
+  --od-x-auth-hero-max: 680px;                          /* widest the hero panel gets (46% of the page from 992px) */
+  --od-x-auth-panel: 400px;                             /* the form column */
+  --od-x-auth-popup-min: 500px;                         /* least height of the access surface inside a popup */
+  --od-x-auth-logo-height: 32px;                        /* project logo in the hero */
+  --od-x-auth-logo-max: 240px;
+  --od-x-auth-logo-mobile-height: 28px;                 /* project logo above the form, below 992px */
+  --od-x-auth-logo-mobile-max: 200px;
+  --od-x-auth-caption-size: clamp(2rem, 3.2vw, 2.75rem); /* hero caption: 32px on a phone, 44px from 1375px */
+  --od-x-auth-caption-leading: 1.08;
+  --od-x-auth-caption-tracking: -0.035em;
+  --od-x-auth-caption-measure: 16ch;
+  --od-x-auth-route-max: 440px;                         /* order → store → driver → customer */
+  --od-x-auth-node: 11px;                               /* route node diameter; the connector starts at its edge */
+  --od-x-auth-node-border: 1.5px;
+  --od-x-auth-icon: 18px;                               /* icon in a field, the password toggle and the buttons */
+  --od-x-auth-toggle: 36px;                             /* password toggle box (44px on a coarse pointer) */
+  --od-x-auth-otp-height: 52px;                         /* one box of the verification code */
+  --od-x-auth-otp-font: 20px;
+  --od-x-auth-notice-text: 12rem;                       /* least width of a success notice's text before its button drops to its own line */
+  /*  light: the WhatsApp facsimile of a campaign message (its width is --od-x-preview-phone) */
+  --od-x-whatsapp-phone-radius: 30px;                   /* the rounded top of that phone */
+  --od-x-whatsapp-header: 51px;                         /* height of its chat header (the project's image) */
+  --od-x-whatsapp-chat: 145px;                          /* height of its chat area, scrolling beyond */
+  --od-x-whatsapp-wallpaper: #EAE1D8;                   /* the beige wallpaper of a WhatsApp chat: it simulates that app, it does not follow the theme */
+  --od-x-whatsapp-bubble-radius: 7.6px;                 /* corner of the message bubble */
+  --od-x-whatsapp-title-size: 10px;                     /* the facsimile's scaled-down type: title ... */
+  --od-x-whatsapp-text-size: 7px;                       /* ... and body */
+  /*  light: the help box of /connect (InfoHelpBox) and the brand colours of the third-party importers */
+  --od-x-help-video-height: 300px;                      /* height of the embedded YouTube player of the help box; a mp4 takes the width and its own ratio */
+  --od-x-help-play: 34px;                               /* the play glyph laid over a mp4 of the help box */
+  --od-x-importer-doordash: #FF3008;                    /* brand colour of DoorDash: the logo tile of its importer, the same in both themes */
+  --od-x-importer-ubereats: #06C167;                    /* brand colour of Uber Eats */
+  --od-x-importer-gloriafood: #F15A24;                  /* brand colour of GloriaFood */
+  /*  light: the A4 invoice of /intelligence/business-payments (BusinessPaymentInvoiceDetail) keeps its own compact type and rhythm, in the same sizes it always had */
+  --od-x-invoice-type-micro: 10px;                      /* period and summary labels, count label and footer of the invoice */
+  --od-x-invoice-type-small: 11px;                      /* tables, fees and totals of the invoice */
+  --od-x-invoice-type-title: 20px;                      /* the invoice title */
+  --od-x-invoice-logo-height: 80px;                     /* tallest the business logo gets in the invoice header */
+  --od-x-invoice-logo-width: 280px;                     /* widest the business logo gets in the invoice header */
+  /*  light */
+  --od-x-legacy-selection-box: 18px;                    /* box of the legacy checkbox and radio (the Product one is --od-x-checkbox-box, 16px) */
+  --od-x-legacy-check-long: 10px;                       /* long arm of the legacy check mark, and the bar of its indeterminate state */
+  --od-x-legacy-check-short: 5px;                       /* short arm of the legacy check mark */
+  --od-x-legacy-switch-width: 25px;                     /* legacy switch track; its checked thumb offset (--od-switch-checked-transform) assumes this width */
+  --od-x-legacy-switch-height: 14px;
+  --od-x-legacy-switch-thumb: 12px;
+  --od-x-toast-min: 200px;                              /* least width of a toast on a phone, and the cap (min()) beside the viewport */
+  --od-x-toast-min-wide: 250px;                         /* the same from 380px */
+  --od-x-toast-max-wide: 520px;                         /* widest a toast gets from 380px */
+  --od-x-log-chrome-offset: 180px;                      /* page chrome above the integration log list (header, tabs, filters) */
+  --od-x-log-related-offset: 54px;                      /* the group-action row above the related events of a log */
+  --od-x-log-table-min: 720px;                          /* least width of the log table before it scrolls sideways */
+  --od-x-shell-sidebar-clearance: 88px;                 /* room under the sidebar content for the footer links and the home indicator */
+  --od-x-shell-logo-width: 150px;                       /* project logo in the shell sidebar header */
+  --od-x-shell-logo-max-height: 100px;
+  --od-x-tracking-badge: 0.04em;                        /* letter spacing of the AI / stage badges of the shell footer */
+  --od-x-space-4-5: 1.25rem;                            /* 20px, the half step between space-4 and space-5 */
+  /*  light: the DoorDash setup guide of /connect/delivery-services */
+  --od-x-setup-guide-height: 400px;                     /* height of the embedded setup-guide frame of a delivery service */
+  /*  light: /connect/whatsapp-bots: the translations editor (a wide dialog with a WhatsApp phone facsimile) and the side panels of a bot (add, settings) */
+  --od-x-whatsapp-editor-width: 1024px;                 /* widest the editor dialog gets (two panes: fields and phone) */
+  --od-x-whatsapp-editor-height: 660px;                 /* its height, capped at 85dvh */
+  --od-x-whatsapp-editor-preview-col: 300px;            /* least width of the phone column beside the fields */
+  --od-x-whatsapp-editor-select: 132px;                 /* the language select of its bar */
+  --od-x-whatsapp-editor-textarea: 94px;                /* a message field: three lines of text and its padding */
+  --od-x-whatsapp-editor-form-max: 620px;               /* stacked on a phone: tallest the form pane gets before it scrolls on its own... */
+  --od-x-whatsapp-editor-fields-max: 480px;             /* ... and tallest its list of fields */
+  --od-x-whatsapp-editor-chrome: 170px;                 /* stacked on a phone: the viewport height the dialog header and bar take */
+  --od-x-whatsapp-editor-phone: 260px;                  /* width of the phone facsimile (the editor's own scale, larger than the campaign one) */
+  --od-x-whatsapp-editor-phone-height: 560px;           /* its height */
+  --od-x-whatsapp-editor-message: calc(var(--od-x-whatsapp-editor-phone) * 0.85); /* width of a message and its reply buttons inside the phone */
+  --od-x-whatsapp-header-bg: #075E54;                   /* WhatsApp: header of the chat; the facsimile simulates that app, so these colours do not follow the theme */
+  --od-x-whatsapp-action: #128C7E;                      /* WhatsApp: reply-button text and the outline of the message being edited */
+  --od-x-whatsapp-bubble-in: #FFFFFF;                   /* WhatsApp: a message the business sends */
+  --od-x-whatsapp-white: #FFFFFF;                       /* WhatsApp: the plain white of the facsimile that is not a message: the header text, the paper of its buttons, the alert glyph and its ring */
+  --od-x-whatsapp-out-bubble: #DCF8C6;                  /* WhatsApp: a message the customer sends */
+  --od-x-whatsapp-ink: #202C33;                         /* WhatsApp: text inside a bubble */
+  --od-x-whatsapp-ink-muted: #54656F;                   /* WhatsApp: system notice and step counter */
+  --od-x-whatsapp-time: #667781;                        /* WhatsApp: time of a message and the empty state */
+  --od-x-whatsapp-pill: rgb(255 255 255 / 0.72);        /* WhatsApp: the system notice laid over the wallpaper */
+  --od-x-whatsapp-panel: 640px;                         /* width of the side panels of a bot (add, settings): their two-column field grids need it; a phone takes the full width */
+  /*  light: the product options panel (list, option detail and its suboption rows), sizes no released token covers */
+  --od-x-extra-panel: 500px;                            /* the option panel beside the list, from 1000px */
+  --od-x-extra-qty-col: 75px;                           /* Min and Max columns of the option panel */
+  --od-x-extra-qty-col-wide: 80px;                      /* the same columns from 450px */
+  --od-x-extra-preselect-min: 50px;                     /* least width of the Preselect cell of a suboption row */
+  --od-x-extra-preselect: 65px;                         /* its width */
+  --od-x-extra-actions: 150px;                          /* actions column of a suboption row */
+  --od-x-extra-input-max: 100px;                        /* widest price or max field of a suboption row */
+  /*  light */
+  --od-x-scroll-lookahead: 120px;                       /* how far before the end of a growing list the next page is asked for (IntersectionObserver rootMargin: a script reads it, so it stays in px) */
+  --od-x-filter-field-min: 220px;                       /* least width of a filter field in a wrapping row of filters (driver store status): it shrinks to the row when narrower */
+  /*  light */
+  --od-x-product-tile: 130px;                           /* one image of the product gallery (square) */
+  --od-x-product-tag-image: 200px;                      /* the image of a product label, in its panel */
+  /*  light: the facsimile of the customer's product page (Stores/ProductDesktopPreview). It simulates the storefront app, not the Dashboard, so it does not follow the theme and these have no dark twin */
+  --od-x-pvw-text: #555555;                             /* its secondary text: suboption name, price, quantity */
+  --od-x-pvw-muted: #CBCBCB;                            /* its disabled controls and the half/whole marks that are not chosen */
+  --od-x-pvw-weight: 300;                               /* the light weight of that secondary text */
+  --od-x-pvw-flag: #A52121;                             /* the «Required» / «Max» flag of an option */
+  --od-x-pvw-flag-soft: #FCF2F2;                        /* the wash behind a suboption list with an error: that flag lightened 58% */
+  --od-x-pvw-warning-bg: #FFA500;                       /* the background of an option with an error */
+  --od-x-pvw-soldout: #B8B8B8;                          /* the grey of a sold out option */
+  --od-x-pvw-modal-max: 500px;                          /* widest the product card gets in the desktop view */
+  --od-x-pvw-phone-width: 325px;                        /* the phone of the mobile view ... */
+  --od-x-pvw-phone-height: 650px;
+  --od-x-pvw-phone-screen: 630px;                       /* ... and the scrolling screen inside it */
+  /*  light: the service detail, the batch image form and the professionals of a product, sizes and colours no released token covers */
+  --od-x-row-image: 38px;                               /* the small picture of a product or a professional in a list row */
+  --od-x-service-image: 200px;                          /* the picture of a service in its detail */
+  --od-x-professional-panel: 500px;                     /* the professional detail beside the list, from 1000px */
+  --od-x-radius-block: 7.6px;                           /* the corner these forms and boards always had (between control and panel); kept exact until they move to Product pieces */
+  --od-x-image-shadow: 0 1px 4px rgb(11 12 13 / 0.1);   /* the soft shadow under a product, service or professional picture (box-shadow, or inside drop-shadow()) */
+  --od-x-image-overlay: rgb(11 12 13 / 0.2);            /* the veil under the «put your image here» hint of a picture */
+  --od-x-spinner-mid: color-mix(in srgb, var(--od-action) 89%, var(--od-text)); /* the batch upload spinner, half a turn: the action colour a little darker (it was a 6% darken of the old blue) */
+  --od-x-spinner-end: color-mix(in srgb, var(--od-action) 95%, var(--od-text)); /* ... and at the end of the turn (3% darken) */
+  /*  light */
+  --od-x-entity-thumb: 40px;                            /* logo or image frame of a row in the business and business-product selectors (was 38px and 40px) */
+  --od-x-entity-select-reserve: 130px;                  /* room the business and site selectors keep under their list for the sticky confirm button */
+  --od-x-entity-select-list-reserve: 180px;             /* the same under the list of the business selector, which also holds the search and the actions */
+  --od-x-city-option-max: 300px;                        /* widest a city name gets in the city selector before it ends in an ellipsis */
+  --od-x-city-placeholder-max: 200px;                   /* widest the placeholder of the city selector gets */
+  --od-x-select-pager-max: 55px;                        /* tallest the pagination strip of the legacy FirstSelect list gets */
+  /*  light */
+  --od-x-duration-none: 0s;                             /* the reduced-motion duration: no transition or animation time */
+  --od-x-crop-canvas-height: 400px;                     /* the image crop canvas of ImageCrop (Shared/UI) */
+  --od-x-spreadsheet-min-width: 900px;                  /* least width of the Handsontable grid before its scrollport scrolls sideways */
+  --od-x-spreadsheet-chrome: 230px;                     /* page chrome above the spreadsheet grid: its max height is the viewport minus this */
+  --od-x-flag-wash: color-mix(in srgb, var(--od-text) 10%, transparent); /* the wash behind a country flag of the phone input: a mix of the text colour, so it reads on light and dark */
+  /*  light */
+  --od-x-spin: 1s;                                      /* one turn of a small spinner (SimpleSpinner) */
+  --od-x-spin-slow: 2s;                                 /* one turn of a large spinner (SpinnerLoader, ProgressRing) */
+  --od-x-modal-action-max: 300px;                       /* widest an action button of the legacy Modal gets */
+  --od-x-empty-image: 300px;                            /* width of the illustration of a not-found page and of the outbound-link (personalization) page */
+  --od-x-alert-min: 300px;                              /* least width of the disabled-feature alert */
+  --od-x-loader-logo-max-width: 320px;                  /* widest the project logo of the full-page loader gets */
+  --od-x-loader-logo-max-height: 150px;                 /* tallest the project logo of the full-page loader gets */
+  --od-x-loader-spinner: 108px;                         /* box of the full-page loader's spinner */
+  --od-x-push-token-table-min: 900px;                   /* least width of the push-token table before its scrollport scrolls sideways */
+  --od-x-pagination-state-min: 140px;                   /* least width of the «page x of y» text of the compact pagination */
 }
 
 [data-ordering-brand][data-od-theme='dark'] {
   --od-x-text-subtle: #989AA0;
-  --od-x-field-border: #75787F;                          /* 4.02:1 on the dark surface */
+  --od-x-text-disabled: var(--od-x-text-subtle);
+  --od-x-field-border: #75787F;                         /* 4.02:1 on the dark surface */
   --od-x-control-border: var(--od-text-subtle);
   --od-x-hover: #1D1E21;
   --od-x-scrim: rgb(0 0 0 / 0.56);

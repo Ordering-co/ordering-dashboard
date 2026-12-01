@@ -1,5 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
+
+// The details open in the Product Sheet, which reads its dialog and scrim tokens (--od-x-sheet) from candidates.css, as the app loads it.
+import '../../../src/brand/candidates.css'
 
 import { AddressFieldsSetting } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/AddressFieldsSetting'
 
@@ -41,7 +44,6 @@ const LocationReceipt = () => {
 }
 
 const AddressSidebarSurface = () => {
-  const outerExclusionRef = useRef(null)
   const [fieldEvents, setFieldEvents] = useState([])
   const [moveDistance, setMoveDistance] = useState(0)
   const [selectedSiteId, setSelectedSiteId] = useState(null)
@@ -53,16 +55,11 @@ const AddressSidebarSurface = () => {
 
   return (
     <main data-testid='address-sidebar-consumer' style={{ boxSizing: 'border-box', minWidth: 0, padding: 24, width: '100%' }}>
-      <h1>Address fields sidebar consumer</h1>
-      <div ref={outerExclusionRef} data-testid='address-outer-exclusion'>
-        <button type='button'>Protected outer target</button>
-      </div>
+      <h1>Address fields sheet consumer</h1>
       <AddressFieldsSetting
-        avoidExpand
         onFieldChange={event => setFieldEvents(current => [...current, event])}
         onSelectedSiteChange={setSelectedSiteId}
         setMoveDistance={setMoveDistance}
-        sidebarSettingContainer={outerExclusionRef}
       />
       <button type='button'>Genuine outside target</button>
       <LocationReceipt />

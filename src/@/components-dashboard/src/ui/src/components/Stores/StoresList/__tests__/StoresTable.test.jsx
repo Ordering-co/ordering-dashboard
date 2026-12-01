@@ -16,8 +16,10 @@ const mockState = vi.hoisted(() => ({
   storeUrl: null,
   emit: vi.fn(),
   formatTime: '24',
+  whiteLabel: false, // `configs.white_label_module`
   language: undefined,
   user: undefined,
+  builder: { status: 'unavailable', sites: [] }, // the Builder sites the admin reads
   saves: [] // redesign stores 3.B: what the page's saver sent, `{ id, changes }`
 }))
 
@@ -27,9 +29,10 @@ vi.mock('../../../../../../index', async () => {
     useLanguage: () => [{ dictionary: {}, language: mockState.language }, (_key, text) => text],
     useUtils: () => [{ optimizeImage: (src) => src }],
     useEvent: () => [{ emit: (...args) => mockState.emit(...args) }],
-    useConfig: () => [{ configs: { format_time: { value: mockState.formatTime } } }],
+    useConfig: () => [{ configs: { format_time: { value: mockState.formatTime }, white_label_module: { value: mockState.whiteLabel } } }],
     // redesign stores 3.B, G1-23: the switches of the list save through one saver for the page (StoreRowControllers)
     useApi: () => [{
+      root: 'https://api.test',
       setAccessToken: () => ({
         businesses: (id) => ({
           save: async (changes) => {
@@ -54,6 +57,7 @@ vi.mock('../../../../../../index', async () => {
     }
   }
 })
+vi.mock('../../../../contexts/BuilderSitesContext', () => ({ useBuilderSites: () => mockState.builder }))
 vi.mock('../../../../hooks/useFeaturedRestriction', () => ({
   useFeaturedRestriction: () => mockState.restricted
 }))
@@ -141,8 +145,10 @@ beforeEach(() => {
   mockState.restricted = false
   mockState.phone = false
   mockState.storeUrl = null
+  mockState.builder = { status: 'unavailable', sites: [] }
   mockState.emit.mockClear()
   mockState.formatTime = '24'
+  mockState.whiteLabel = false
   mockState.language = undefined
   mockState.saves = []
   addQueryToUrl.mockClear()
@@ -456,11 +462,83 @@ describe('StoresTable — the ⋯ menu', () => {
     expect(open).toHaveBeenCalledWith('https://shop.example.com/store/fast-bite', '_blank', 'noopener,noreferrer')
   })
 
+  it('Preview stays in the menu with the white label module on', async () => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    mockState.storeUrl = 'https://shop.example.com'
+    mockState.whiteLabel = true
+    draw()
+    const menu = await openMenu(user, 'Fast Bite')
+    await user.click(within(menu).getByRole('menuitem', { name: 'Preview' }))
+    expect(open).toHaveBeenCalledWith('https://shop.example.com/store/fast-bite', '_blank', 'noopener,noreferrer')
+  })
+
   it('has no Preview without a URL', async () => {
     const user = userEvent.setup()
     draw()
     const menu = await openMenu(user, 'Fast Bite')
     expect(within(menu).queryByRole('menuitem', { name: 'Preview' })).toBeNull()
+  })
+
+  // Preview is the store editor's «Preview ▾» (the Builder sites that show the store), never the project's old website
+  describe('Preview with the Builder', () => {
+    const site = (id, name, url) => ({ id, name, product_type: 'marketplace_website', published: true, url })
+    beforeEach(() => { mockState.user = { level: 0 } })
+    afterEach(() => { mockState.user = undefined })
+
+    it('opens the only site directly', async () => {
+      const user = userEvent.setup()
+      const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+      mockState.storeUrl = 'https://old.example.com'
+      mockState.builder = { status: 'ready', sites: [site(1, 'Main site', 'https://shop.example/')], retry: vi.fn() }
+      draw()
+      const menu = await openMenu(user, 'Fast Bite')
+      await user.click(within(menu).getByRole('menuitem', { name: 'Preview' }))
+      expect(open).toHaveBeenCalledTimes(1)
+      expect(open).toHaveBeenCalledWith('https://shop.example/store/fast-bite', '_blank', 'noopener,noreferrer')
+    })
+
+    it('lists the sites that show the store and opens the chosen one', async () => {
+      const user = userEvent.setup()
+      const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+      mockState.storeUrl = 'https://old.example.com'
+      mockState.builder = { status: 'ready', sites: [site(1, 'Main site', 'https://shop.example/'), site(2, 'Second site', 'https://second.example/')], retry: vi.fn() }
+      draw()
+      const menu = await openMenu(user, 'Fast Bite')
+      await user.click(within(menu).getByRole('menuitem', { name: 'Preview' }))
+      expect(open).not.toHaveBeenCalled()
+      expect(await screen.findByRole('menuitem', { name: /Main site/ })).toBeInTheDocument()
+      act(() => screen.getByRole('menuitem', { name: /Second site/ }).focus())
+      await user.keyboard('{Enter}')
+      expect(open).toHaveBeenCalledTimes(1)
+      expect(open).toHaveBeenCalledWith('https://second.example/store/fast-bite', '_blank', 'noopener,noreferrer')
+    })
+
+    it('says no site shows the store when the project has none', async () => {
+      const user = userEvent.setup()
+      const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+      mockState.storeUrl = 'https://old.example.com'
+      mockState.builder = { status: 'ready', sites: [], retry: vi.fn() }
+      draw()
+      const menu = await openMenu(user, 'Fast Bite')
+      await user.click(within(menu).getByRole('menuitem', { name: 'Preview' }))
+      expect(await screen.findByText('No sites show this store yet')).toBeInTheDocument()
+      expect(open).not.toHaveBeenCalled()
+    })
+
+    it('a store owner reads the sites of a store only when its menu is opened', async () => {
+      const user = userEvent.setup()
+      const fetcher = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ error: false, result: [] }) }))
+      vi.stubGlobal('fetch', fetcher)
+      mockState.user = { level: 2 }
+      draw()
+      await screen.findByText('Fast Bite')
+      expect(fetcher).not.toHaveBeenCalled()
+      await openMenu(user, 'Fast Bite')
+      await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1))
+      expect(String(fetcher.mock.calls[0][0])).toContain('/business/2/builder_sites')
+      vi.unstubAllGlobals()
+    })
   })
 })
 

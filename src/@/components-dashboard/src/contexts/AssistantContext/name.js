@@ -1,4 +1,4 @@
-/** The assistant's product name: a brand, the same in every language */
+/** The assistant's brand, shown as the signature (Powered by Mia): the same in every language */
 export const ASSISTANT_NAME = 'Mia'
 
 /** The release stage shown as a badge next to the name: a label, the same in every language */

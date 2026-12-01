@@ -110,6 +110,7 @@ const headerState = (allRows, getRowId, selectedIds, isSelectable = () => true) 
  *   by `label`) so a keyboard can scroll it.
  * - `scrollLabel` names the scroll region (role=region) and fades the edge that has more to show (`odc-fade-x`, fed by
  *   the overflow edges the scroller already reports). The caller writes the text.
+ * - `openRowOnSpace` opens a focused row with Space in tables without selection.
  * - `column.rowHeader` paints that column's body cell as `<th scope="row">`: the cell that names the record.
  */
 export const DataTable = ({
@@ -123,6 +124,7 @@ export const DataTable = ({
   selection,
   activeRowId,
   onOpenRow,
+  openRowOnSpace = false,
   onClearSelection,
   newRowIds = [],
   loading = false,
@@ -246,6 +248,7 @@ export const DataTable = ({
       case ' ':
         event.preventDefault()
         if (selection && (selection.isSelectable?.(row) ?? true) && !selection.disabledReason?.(row)) selection.onToggle(getRowId(row), row)
+        if (!selection && openRowOnSpace) onOpenRow?.(row)
         break
       default:
     }

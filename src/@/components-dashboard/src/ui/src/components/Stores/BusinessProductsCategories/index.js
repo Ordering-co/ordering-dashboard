@@ -2,15 +2,16 @@ import React, { useRef, useState, useEffect, useMemo } from 'react'
 import { useLanguage } from '../../../../../index'
 import { SingleBusinessSubCateogries } from '../SingleBusinessSubCateogries'
 import { SingleBusinessSubCateogries as SingleBusinessSubCateogriesProductLayout } from '../SingleBusinessSubCateogries/ProductLayout'
-import { LinkButton } from '../../../styles'
-import { Pencil, Search } from 'react-bootstrap-icons'
+import { Button } from '../../Shared/Product'
+import { Pencil, Search } from '../../Shared/Icon'
 import {
   CategoryListContainer,
   HeaderContainer,
   ListContent,
   AddCategoryWrapper,
   SelectedCategoriesWrapper,
-  SearchWrapper
+  SearchWrapper,
+  NoResults
 } from './styles'
 
 export const BusinessProductsCategories = (props) => {
@@ -164,9 +165,9 @@ export const BusinessProductsCategories = (props) => {
                 ))
               )}
               {!businessState?.loading && filteredCategories.length === 0 && searchValue && (
-                <p style={{ padding: '20px', textAlign: 'center', color: '#909BA9' }}>
+                <NoResults>
                   {t('NO_RESULTS_FOUND', 'No results found')}
-                </p>
+                </NoResults>
               )}
             </ListContent>
           </>
@@ -174,12 +175,13 @@ export const BusinessProductsCategories = (props) => {
       </CategoryListContainer>
       {!productLayout && (
         <AddCategoryWrapper>
-          <LinkButton
+          <Button
+            variant='link'
             ref={addButtonRef}
             onClick={() => handleOpenCategoryDetails()}
           >
             {t('ADD_NEW_CATEGORY', 'Add new category')}
-          </LinkButton>
+          </Button>
         </AddCategoryWrapper>
       )}
     </>

@@ -78,7 +78,8 @@ describe('ProductItemAccordion accessibility', () => {
 
     const toggle = screen.getByRole('button', { name: 'Expand Long custom pizza name for operations' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(getComputedStyle(toggle).minWidth).toBe('44px')
+    // the 44px target is the Product IconButton's own (a ::after under 768px or with a coarse pointer)
+    expect(toggle).toHaveAttribute('data-icon-only')
     fireEvent.click(screen.getByText('Long custom pizza name for operations'))
     expect(screen.getByRole('button', { name: 'Collapse Long custom pizza name for operations' })).toHaveAttribute('aria-expanded', 'true')
 

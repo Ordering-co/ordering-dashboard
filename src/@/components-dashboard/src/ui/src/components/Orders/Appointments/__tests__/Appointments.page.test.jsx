@@ -439,12 +439,14 @@ describe('Appointments views, states and first hour', () => {
   it('lets the List view use the width of the page: the calendar minimums are scoped to the month and time views', () => {
     const source = fs.readFileSync(path.resolve(__dirname, '..', 'styles.js'), 'utf8')
     // the minimums live in ONE rule scoped to the views that need them: List has no .rbc-month-view or .rbc-time-view inside
-    expect(source.match(/min-width:\s*728px/g)).toHaveLength(1)
-    expect(source.match(/min-block-size:\s*40rem/g)).toHaveLength(1)
-    expect(source).toMatch(/&:has\(\.rbc-month-view\),\s*&:has\(\.rbc-time-view\)\s*\{[^}]*min-width:\s*728px[^}]*min-block-size:\s*40rem/)
+    // (728px is the 720px dialog token plus a space-2, and 40rem is ten space-8; the thirds are in appointments-responsive.css)
+    expect(source.match(/min-width:\s*calc\(var\(--od-x-dialog-lg\) \+ var\(--od-space-2\)\)/g)).toHaveLength(1)
+    expect(source.match(/min-block-size:\s*calc\(var\(--od-space-8\) \* 10\)/g)).toHaveLength(1)
+    expect(source).toMatch(/&:has\(\.rbc-month-view\),\s*&:has\(\.rbc-time-view\)\s*\{[^}]*min-width:\s*calc\(var\(--od-x-dialog-lg\)[^}]*min-block-size:\s*calc\(var\(--od-space-8\) \* 10\)/)
     // the thirds of the phone are scoped the same way
-    expect(source).not.toMatch(/&\s*\{\s*min-width:\s*calc\(100cqw \* 7 \/ 3\)/)
-    expect(source).toMatch(/&:has\(\.rbc-month-view\)\s*\{\s*min-width:\s*calc\(100cqw \* 7 \/ 3\)/)
+    const responsive = fs.readFileSync(path.resolve(__dirname, '..', 'appointments-responsive.css'), 'utf8')
+    expect(responsive).not.toMatch(/\.rbc-calendar\s*\{\s*min-width:\s*calc\(100cqw \* 7 \/ 3\)/)
+    expect(responsive).toMatch(/\.rbc-calendar:has\(\.rbc-month-view\)\s*\{\s*min-width:\s*calc\(100cqw \* 7 \/ 3\)/)
   })
 
   describe('error', () => {

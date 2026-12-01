@@ -98,3 +98,8 @@ export function createDashboardTheme (sourceTheme, options) {
 export const getOrderingAction = theme => theme.ordering?.actionOverride ?? theme.ordering?.semantic?.action?.default ?? theme.colors?.primary
 
 export const getOrderingTypography = theme => theme?.ordering?.typography
+
+// neither border token clears WCAG 1.4.11's 3:1 against the control surface in both themes
+// (border.strong is ~2.8:1 light, ~2.7:1 dark). ink-500 is the first step of the primitive scale that
+// does, in both (verified against light #FFFFFF and dark #17181A surfaces). Mode-independent on purpose.
+export const orderingBorderEmphasis = tokens.primitive.color.ink['500']

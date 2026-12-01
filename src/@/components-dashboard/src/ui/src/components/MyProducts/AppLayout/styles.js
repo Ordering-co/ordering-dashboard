@@ -135,16 +135,16 @@ export const ButtonWRapper = styled.div`
   justify-content: space-between;
   flex-direction: column;
   padding-top: 15px;
-  button {
-    height: 44px;
+  > button {
+    block-size: var(--od-x-control-height-lg);
     width: 100%;
-    margin-top: 16px;
+    margin-block-start: var(--od-space-4);
   }
 
   @media (min-width: 768px) {
     flex-direction: row;
-    button {
-      width: calc(50% - 10px);
+    > button {
+      width: calc(50% - var(--od-space-2));
     }
   }
 `

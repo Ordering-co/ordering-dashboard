@@ -18,18 +18,13 @@ const ROLE_DEFAULTS = {
 }
 
 // One entry per rule of scripts/brand-system/l8-settings-typography-rules.json
-// (63 rules), in the SAME ORDER as the rules, with the default size of the role
+// (45 rules), in the SAME ORDER as the rules, with the default size of the role
 // the rule assigns (the role is the comment on each line). Entry i pairs with
 // rule i; do not sort this by role.
 //
 // Prefixes: aul = ApiUsageLimits, mcp = McpTokens, scb = SettingsCustomBlocks,
 // sls = SettingsLoyaltyStores.
 const ROLE_SIZES = [
-  ['aul-search-input', '14px'], // control-value
-  ['aul-refresh', '13px'], // control
-  ['aul-notice', '14px'], // content
-  ['aul-empty-title', '18px'], // section-title
-  ['aul-empty-text', '14px'], // content
   ['aul-card-title', '14px'], // content
   ['aul-card-meta', '12px'], // secondary
   ['aul-status-badge', '12px'], // secondary
@@ -40,9 +35,6 @@ const ROLE_SIZES = [
   ['mcp-section-title', '18px'], // section-title
   ['mcp-section-text', '14px'], // content
   ['mcp-section-header-title', '18px'], // section-title
-  ['mcp-section-header-button', '13px'], // control
-  ['mcp-notice', '14px'], // content
-  ['mcp-notice-button', '13px'], // control
   ['mcp-coming-soon-badge', '12px'], // secondary
   ['mcp-coming-soon-title', '18px'], // section-title
   ['mcp-coming-soon-text', '14px'], // content
@@ -52,22 +44,12 @@ const ROLE_SIZES = [
   ['mcp-scope-pill', '12px'], // secondary
   ['mcp-token-facts', '12px'], // secondary
   ['mcp-token-facts-code', '13px'], // identifier
-  ['mcp-inactive-toggle', '13px'], // control
   ['mcp-status-badge', '12px'], // secondary
-  ['mcp-link-action', '13px'], // control
-  ['mcp-empty-title', '18px'], // section-title
-  ['mcp-empty-text', '14px'], // content
-  ['mcp-empty-button', '13px'], // control
-  ['mcp-guide-tab', '13px'], // control
   ['mcp-steps-step', '12px'], // secondary
   ['mcp-steps-title', '14px'], // content
   ['mcp-steps-text', '14px'], // content
   ['mcp-option-label', '12px'], // secondary
-  ['mcp-field-label', '13px'], // control
   ['mcp-field-help', '12px'], // secondary
-  ['mcp-chip', '13px'], // control
-  ['mcp-scope-option-title', '13px'], // control
-  ['mcp-scope-option-text', '12px'], // secondary
   ['mcp-data-notice', '14px'], // content
   ['mcp-data-notice-title', '14px'], // content
   ['mcp-secret-text', '14px'], // content
@@ -95,11 +77,6 @@ const ROLE_SIZES = [
 // control-value both default to 14px) or a 13px one (control and identifier), so
 // the probe test below needs this to move each site by ITS role.
 const SITE_ROLES = [
-  ['aul-search-input', 'control-value'],
-  ['aul-refresh', 'control'],
-  ['aul-notice', 'content'],
-  ['aul-empty-title', 'section-title'],
-  ['aul-empty-text', 'content'],
   ['aul-card-title', 'content'],
   ['aul-card-meta', 'secondary'],
   ['aul-status-badge', 'secondary'],
@@ -110,9 +87,6 @@ const SITE_ROLES = [
   ['mcp-section-title', 'section-title'],
   ['mcp-section-text', 'content'],
   ['mcp-section-header-title', 'section-title'],
-  ['mcp-section-header-button', 'control'],
-  ['mcp-notice', 'content'],
-  ['mcp-notice-button', 'control'],
   ['mcp-coming-soon-badge', 'secondary'],
   ['mcp-coming-soon-title', 'section-title'],
   ['mcp-coming-soon-text', 'content'],
@@ -122,22 +96,12 @@ const SITE_ROLES = [
   ['mcp-scope-pill', 'secondary'],
   ['mcp-token-facts', 'secondary'],
   ['mcp-token-facts-code', 'identifier'],
-  ['mcp-inactive-toggle', 'control'],
   ['mcp-status-badge', 'secondary'],
-  ['mcp-link-action', 'control'],
-  ['mcp-empty-title', 'section-title'],
-  ['mcp-empty-text', 'content'],
-  ['mcp-empty-button', 'control'],
-  ['mcp-guide-tab', 'control'],
   ['mcp-steps-step', 'secondary'],
   ['mcp-steps-title', 'content'],
   ['mcp-steps-text', 'content'],
   ['mcp-option-label', 'secondary'],
-  ['mcp-field-label', 'control'],
   ['mcp-field-help', 'secondary'],
-  ['mcp-chip', 'control'],
-  ['mcp-scope-option-title', 'control'],
-  ['mcp-scope-option-text', 'secondary'],
   ['mcp-data-notice', 'content'],
   ['mcp-data-notice-title', 'content'],
   ['mcp-secret-text', 'content'],
@@ -160,13 +124,17 @@ const SITE_ROLES = [
   ['sls-block-help', 'content']
 ]
 
-// The one declared preservation of the batch: McpTokens `Steps > li > code`,
-// 12.5px. The product renders no such node; the fixture mounts it literally (see
-// the header of l8-settings-styles.jsx) to prove the selector exists and that its
-// literal survives every role moving.
-const PRESERVATIONS = [
-  ['mcp-steps-dead-code', '12.5px']
+// these sites sit on the shared Product Button, whose own size is a token, so they keep their size and no longer
+// follow a role. They are measured at their size only; the ruleset entries went with the literals.
+const TOKEN_SIZES = [
+  ['aul-refresh', '13px'],
+  ['mcp-inactive-toggle', '13px'],
+  ['mcp-link-action', '13px']
 ]
+
+// McpTokens `Steps > li > code` (12.5px, a dead selector the product never rendered) is gone with the tokens, so the
+// batch declares no preservation.
+const PRESERVATIONS = []
 
 // Sites whose rule targets a pseudo-element: toHaveCSS reads the element, not the
 // pseudo, so these are read with getComputedStyle(node, pseudo).
@@ -203,18 +171,18 @@ for (const mode of ['light', 'dark']) {
     await page.goto(batchUrl(`mode=${mode}`))
     const surface = page.getByTestId('l8-settings-styles')
 
-    // Exactly one node per rule and per preservation: 63 + 1.
-    expect(ROLE_SIZES).toHaveLength(63)
-    expect(SITE_ROLES).toHaveLength(63)
-    expect(PRESERVATIONS).toHaveLength(1)
-    for (const [testid] of [...ROLE_SIZES, ...PRESERVATIONS]) {
+    // Exactly one node per rule and per token-sized site.
+    expect(ROLE_SIZES).toHaveLength(45)
+    expect(SITE_ROLES).toHaveLength(45)
+    expect(PRESERVATIONS).toHaveLength(0)
+    for (const [testid] of [...ROLE_SIZES, ...TOKEN_SIZES, ...PRESERVATIONS]) {
       await expect(surface.getByTestId(testid), `${testid} is mounted once`).toHaveCount(1)
     }
 
     for (const [testid, size] of ROLE_SIZES) {
       await expectFontSize(surface, testid, size)
     }
-    for (const [testid, size] of PRESERVATIONS) {
+    for (const [testid, size] of TOKEN_SIZES) {
       await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
     }
 

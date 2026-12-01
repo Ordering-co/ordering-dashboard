@@ -92,7 +92,7 @@ const SuccessNoticeBox = styled(FormNotice)`
 
   /* the text stays beside the icon and shrinks; only the action button drops to its own line when there is no room */
   && .odc-notice-text {
-    flex: 1 1 12rem;
+    flex: 1 1 var(--od-x-auth-notice-text);
     min-inline-size: 0;
   }
 

@@ -19,10 +19,6 @@ vi.mock('../../../../../../index', () => ({
 vi.mock('../../../../contexts/ProjectContext', () => ({
   useProjectState: () => [{}]
 }))
-vi.mock('react-bootstrap', () => ({
-  Dropdown: { Item: ({ children, ...props }) => <button {...props}>{children}</button> }
-}))
-
 import { useOrderTrackingLink } from '..'
 
 const Harness = ({ order }) => {

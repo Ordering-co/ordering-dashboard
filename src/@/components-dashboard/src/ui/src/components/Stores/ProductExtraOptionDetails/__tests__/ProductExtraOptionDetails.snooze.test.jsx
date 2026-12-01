@@ -1,6 +1,7 @@
 /* eslint-disable import/first */
 // redesign bugs F row 25 (S-4 / N-2): the option's Snooze opens in the Product Dialog with a title (it was an untitled
-// legacy Modal at 85 %). The controller, the form, the suboptions, the legacy Modal / Alert / Confirm and the Snooze body are stand-ins.
+// legacy Modal at 85 %). The controller, the form, the suboptions, the image crop and the Snooze body are stand-ins. the
+// header buttons, the menu and the confirmation are the Product ones now; the actions menu and the delete confirmation are covered below.
 import React from 'react'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -15,29 +16,15 @@ vi.mock('~components', () => ({
   DragAndDrop: ({ children }) => children,
   ExamineClick: ({ children }) => children
 }))
-vi.mock('~ui', async () => {
-  const React = await import('react')
-  return {
-    Button: ({ children, onClick }) => React.createElement('button', { type: 'button', onClick }, children)
-  }
-})
-vi.mock('../../../Shared', async () => {
-  const React = await import('react')
-  return {
-    Alert: () => null,
-    Confirm: () => null,
-    ImageCrop: () => null,
-    Modal: ({ open, children }) => open ? React.createElement('div', { 'data-testid': 'legacy-modal' }, children) : null
-  }
-})
+vi.mock('../../../Shared', () => ({ ImageCrop: () => null }))
 vi.mock('../../../../../../components/ProductExtraOptionDetails', () => ({
   ProductExtraOptionDetails: ({ UIComponent, ...props }) => <UIComponent {...props} />
 }))
-vi.mock('../../ProductExtraOptionMetaFields', () => ({ ProductExtraOptionMetaFields: () => null }))
+vi.mock('../../ProductExtraOptionMetaFields', () => ({ ProductExtraOptionMetaFields: () => <div data-testid='option-meta-fields' /> }))
 vi.mock('../../ProductExtraSubOptionMetaFields', () => ({ ProductExtraSubOptionMetaFields: () => null }))
 vi.mock('../../ProductExtraSuboption', () => ({ ProductExtraSuboption: () => null }))
 vi.mock('../../ProductExtraOptionForm', () => ({ ProductExtraOptionForm: () => null }))
-vi.mock('../../ProductOptionExternalId', () => ({ ProductOptionExternalId: () => null }))
+vi.mock('../../ProductOptionExternalId', () => ({ ProductOptionExternalId: () => <div data-testid='external-id' /> }))
 vi.mock('../../SnoozeComponent', () => ({
   SnoozeComponent: (props) => {
     mocks.snoozeProps.push(props)
@@ -49,7 +36,7 @@ import { ProductExtraOptionDetails } from '../index'
 
 const OPTION = { id: 9, name: 'Size', suboptions: [] }
 
-const draw = () => renderWithProviders(
+const draw = (over = {}) => renderWithProviders(
   <ProductExtraOptionDetails
     optionState={{ loading: false, option: OPTION }}
     changesState={{ changes: {} }}
@@ -58,9 +45,15 @@ const draw = () => renderWithProviders(
     handleChangeSettingsChangeState={vi.fn()}
     business={{ id: 3 }}
     extra={{ id: 4 }}
+    {...over}
   />,
   { initialEntries: ['/stores/list'], theme: themeJson }
 )
+
+const pickAction = async (user, name) => {
+  await user.click(screen.getByRole('button', { name: 'More actions' }))
+  await user.click(await screen.findByRole('menuitem', { name }))
+}
 
 afterEach(() => {
   cleanup()
@@ -75,7 +68,6 @@ describe('ProductExtraOptionDetails · Snooze', () => {
     await user.click(screen.getByRole('button', { name: 'Snooze' }))
     const dialog = await screen.findByRole('dialog', { name: 'Snooze' })
     expect(within(dialog).getByTestId('snooze')).toBeTruthy()
-    expect(screen.queryByTestId('legacy-modal')).toBeNull()
     await user.click(within(dialog).getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Snooze' })).toBeNull())
   })
@@ -93,5 +85,54 @@ describe('ProductExtraOptionDetails · Snooze', () => {
     expect(props.formState).toEqual({ changes: { with_half_option: true }, loading: false })
     props.onClose()
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Snooze' })).toBeNull())
+  })
+})
+
+describe('ProductExtraOptionDetails · actions', () => {
+  it('duplicates the option from the actions menu', async () => {
+    const user = userEvent.setup()
+    const handleDuplicateOption = vi.fn()
+    draw({ handleDuplicateOption })
+    await pickAction(user, 'Duplicate')
+    expect(handleDuplicateOption).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks before deleting: Accept runs the same delete, Cancel does not', async () => {
+    const user = userEvent.setup()
+    const handleDeteteOption = vi.fn()
+    draw({ handleDeteteOption })
+    await pickAction(user, 'Delete')
+    const confirm = await screen.findByRole('alertdialog', { name: 'Ordering' })
+    expect(within(confirm).getByText('Are you sure that you want to delete this option?')).toBeTruthy()
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(handleDeteteOption).not.toHaveBeenCalled()
+
+    await pickAction(user, 'Delete')
+    await user.click(within(await screen.findByRole('alertdialog', { name: 'Ordering' })).getByRole('button', { name: 'Accept' }))
+    expect(handleDeteteOption).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+  })
+
+  it('opens the custom fields and the external id in their own dialogs', async () => {
+    const user = userEvent.setup()
+    draw()
+    await pickAction(user, 'Custom Fields')
+    const fields = await screen.findByRole('dialog', { name: 'Custom Fields' })
+    expect(within(fields).getByTestId('option-meta-fields')).toBeTruthy()
+    await user.click(within(fields).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Custom Fields' })).toBeNull())
+
+    await pickAction(user, 'External ID')
+    const external = await screen.findByRole('dialog', { name: 'Product suboption' })
+    expect(within(external).getByTestId('external-id')).toBeTruthy()
+  })
+
+  it('opens the suboption form with «Add suboption»', async () => {
+    const user = userEvent.setup()
+    const setIsAddForm = vi.fn()
+    draw({ setIsAddForm })
+    await user.click(screen.getByRole('button', { name: 'Add suboption' }))
+    expect(setIsAddForm).toHaveBeenCalledWith(true)
   })
 })

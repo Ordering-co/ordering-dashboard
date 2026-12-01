@@ -4,26 +4,26 @@ import {
   useUtils,
   useLanguage
 } from '../../../../../../index'
-import BsCircleFill from '@meronex/icons/bs/BsCircleFill'
-import BsCircleHalf from '@meronex/icons/bs/BsCircleHalf'
-import BsDashCircle from '@meronex/icons/bs/BsDashCircle'
-import BsPlusCircle from '@meronex/icons/bs/BsPlusCircle'
+import { Minus, Plus, Square, SquareCheck } from '../../../Shared/Icon'
+import { IconButton } from '../../../Shared/Product'
 
 import {
   Container,
   SuboptionPrice,
   QuantityControl,
   PositionControl,
+  PositionGlyph,
   IconControl,
   Text,
   SubOptionThumbnail,
   LeftOptionContainer,
   RightOptionContainer
 } from './styles'
-import MdCheckBox from '@meronex/icons/md/MdCheckBox'
-import MdCheckBoxOutlineBlank from '@meronex/icons/md/MdCheckBoxOutlineBlank'
-import RiRadioButtonFill from '@meronex/icons/ri/RiRadioButtonFill'
-import MdRadioButtonUnchecked from '@meronex/icons/md/MdRadioButtonUnchecked'
+
+// Shared/Icon has no half circle: the glyphs are drawn in styles.js. IconButton gives them its own className and size.
+const LeftHalfGlyph = props => <PositionGlyph {...props} data-half='left' aria-hidden='true' />
+const WholeGlyph = props => <PositionGlyph {...props} data-half='whole' aria-hidden='true' />
+const RightHalfGlyph = props => <PositionGlyph {...props} data-half='right' aria-hidden='true' />
 
 const ProductOptionSubOptionUI = (props) => {
   const {
@@ -106,25 +106,13 @@ const ProductOptionSubOptionUI = (props) => {
           aria-pressed={Boolean(state?.selected)}
           onClick={() => handleSuboptionClick()}
         >
-          <IconControl aria-hidden='true'>
+          <IconControl aria-hidden='true' data-selected={state?.selected ? '' : undefined}>
             {((option?.min === 0 && option?.max === 1) || option?.max > 1)
               ? (
-                  state?.selected
-                    ? (
-                <MdCheckBox />
-                      )
-                    : (
-                <MdCheckBoxOutlineBlank disabled />
-                      )
+                  state?.selected ? <SquareCheck /> : <Square />
                 )
               : (
-                  state?.selected
-                    ? (
-                <RiRadioButtonFill />
-                      )
-                    : (
-                <MdRadioButtonUnchecked disabled />
-                      )
+                  <span className='pf-radio' />
                 )}
           </IconControl>
           {suboption.image && suboption.image !== '-' && (
@@ -139,29 +127,21 @@ const ProductOptionSubOptionUI = (props) => {
           <QuantityControl>
             {option?.allow_suboption_quantity && state?.selected && (
               <>
-                <button
-                  type='button'
-                  aria-label={t('DECREMENT_SUBOPTION', 'Decrease quantity')}
+                <IconButton
+                  icon={Minus}
+                  size='sm'
+                  label={t('DECREMENT_SUBOPTION', 'Decrease quantity')}
                   disabled={state.quantity === 0 || isSoldOut}
                   onClick={handleDecrement}
-                >
-                  <BsDashCircle
-                    disabled={state.quantity === 0 || isSoldOut}
-                    aria-hidden='true'
-                  />
-                </button>
-                {state.quantity}
-                <button
-                  type='button'
-                  aria-label={t('INCREMENT_SUBOPTION', 'Increase quantity')}
+                />
+                <span className='pf-qty odc-figure'>{state.quantity}</span>
+                <IconButton
+                  icon={Plus}
+                  size='sm'
+                  label={t('INCREMENT_SUBOPTION', 'Increase quantity')}
                   disabled={disableIncrement || isSoldOut}
                   onClick={handleIncrement}
-                >
-                  <BsPlusCircle
-                    disabled={disableIncrement || isSoldOut}
-                    aria-hidden='true'
-                  />
-                </button>
+                />
               </>
             )}
           </QuantityControl>
@@ -169,45 +149,33 @@ const ProductOptionSubOptionUI = (props) => {
             {
               option?.with_half_option && state?.selected && (
                 <>
-                  <button
-                    type='button'
-                    aria-label={t('LEFT_HALF', 'Left half')}
+                  <IconButton
+                    icon={LeftHalfGlyph}
+                    size='sm'
+                    label={t('LEFT_HALF', 'Left half')}
                     aria-pressed={Boolean(state.selected && state.position === 'left')}
                     onClick={(e) => handlePosition(e, 'left')}
-                  >
-                    <BsCircleHalf
-                      className={['reverse', state.selected && state.position === 'left' ? 'selected' : null].filter(classname => classname).join(' ')}
-                      aria-hidden='true'
-                    />
-                  </button>
-                  <button
-                    type='button'
-                    aria-label={t('WHOLE', 'Whole')}
+                  />
+                  <IconButton
+                    icon={WholeGlyph}
+                    size='sm'
+                    label={t('WHOLE', 'Whole')}
                     aria-pressed={Boolean(state.selected && state.position === 'whole')}
                     onClick={(e) => handlePosition(e, 'whole')}
-                  >
-                    <BsCircleFill
-                      className={[state.selected && state.position === 'whole' ? 'selected' : null].filter(classname => classname).join(' ')}
-                      aria-hidden='true'
-                    />
-                  </button>
-                  <button
-                    type='button'
-                    aria-label={t('RIGHT_HALF', 'Right half')}
+                  />
+                  <IconButton
+                    icon={RightHalfGlyph}
+                    size='sm'
+                    label={t('RIGHT_HALF', 'Right half')}
                     aria-pressed={Boolean(state.selected && state.position === 'right')}
                     onClick={(e) => handlePosition(e, 'right')}
-                  >
-                    <BsCircleHalf
-                      className={[state.selected && state.position === 'right' ? 'selected' : null].filter(classname => classname).join(' ')}
-                      aria-hidden='true'
-                    />
-                  </button>
+                  />
                 </>
               )
             }
           </PositionControl>
         </RightOptionContainer>
-        <SuboptionPrice>
+        <SuboptionPrice className='odc-figure'>
           {price > 0 && (
             <>+ {parsePrice(price)}</>
           )}

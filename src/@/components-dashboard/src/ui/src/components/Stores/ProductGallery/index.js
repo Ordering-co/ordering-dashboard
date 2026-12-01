@@ -5,24 +5,11 @@ import {
   ExamineClick,
   ProductGallery as ProductGalleryController
 } from '../../../../../index'
-import { Image as ImageIcon, PlusCircle, ThreeDotsVertical } from 'react-bootstrap-icons'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { useTheme } from 'styled-components'
+import { CirclePlus, Ellipsis, Image as ImageIcon } from '../../Shared/Icon'
+import { AlertDialog, ConfirmDialog, Dialog, IconButton, Menu, Skeleton, TextField } from '../../Shared/Product'
+import { ImageCrop } from '../../Shared'
 import { bytesConverter } from '../../../utils'
-import { Alert, Confirm, Modal, ImageCrop } from '../../Shared'
-import { IconButton } from '../../../styles'
-
-import {
-  ProdcutGalleryContainer,
-  GalleryImagesContainer,
-  GalleryItem,
-  GalleryImage,
-  UploadImageIconContainer,
-  GalleryItemBottom,
-  DropDownWrapper
-} from './styles'
+import './product-gallery.css'
 
 const ProductGalleryUI = (props) => {
   const {
@@ -36,7 +23,6 @@ const ProductGalleryUI = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [inputRef, setInputRef] = useState(null)
   const inputAddRef = useRef()
 
@@ -115,39 +101,40 @@ const ProductGalleryUI = (props) => {
 
   return (
     <>
-      <ProdcutGalleryContainer>
+      <div className='odc-pgal'>
         <h1>{t('PRODUCT_IMAGES', 'Product images')}</h1>
-        <GalleryImagesContainer>
+        <div className='odc-pgal-grid'>
           {productGalleryState?.loading
             ? (
                 [...Array(5).keys()].map(i => (
-              <GalleryItem key={i}>
-                <GalleryImage>
-                  <Skeleton width={130} height={130} style={{ bordeRadius: '8px' }} />
-                </GalleryImage>
-                <GalleryItemBottom>
-                  <Skeleton width={90} />
-                  <Skeleton width={10} />
-                </GalleryItemBottom>
-              </GalleryItem>
+              <div className='odc-pgal-item' key={i}>
+                <div className='odc-pgal-image'>
+                  <Skeleton block='var(--od-x-product-tile)' />
+                </div>
+                <div className='odc-pgal-bottom'>
+                  <Skeleton size='70%' />
+                  <Skeleton size='10%' />
+                </div>
+              </div>
                 ))
               )
             : (
             <>
               {productGalleryState?.photos.map(photo => (
-                <GalleryItem key={photo.id}>
-                  <GalleryImage
+                <div className='odc-pgal-item' key={photo.id}>
+                  <div
+                    className='odc-pgal-image'
                     onClick={() => handleClickImage(`gallery_image_${photo.id}`)}
                   >
                     <ExamineClick
                       onFiles={files => handleFiles(files, photo.id)}
                       childId={`gallery_image_${photo.id}`}
-                      accept='image/png, image/jpeg, image/jpg'
+                      accept='image/png, image/jpeg, image/jpg, image/webp'
                       disabled={changesState.loading || productGalleryState.loading}
                     >
                       <DragAndDrop
                         onDrop={dataTransfer => handleFiles(dataTransfer.files, photo.id)}
-                        accept='image/png, image/jpeg, image/jpg'
+                        accept='image/png, image/jpeg, image/jpg, image/webp'
                         disabled={changesState.loading || productGalleryState.loading}
                       >
                         {
@@ -155,115 +142,118 @@ const ProductGalleryUI = (props) => {
                             ? (<img src={changesState?.changes?.file} alt='option image' loading='lazy' />)
                             : photo?.file && (<img src={photo?.file} alt='option image' loading='lazy' />)
                         }
-                        <UploadImageIconContainer>
+                        <div className='odc-pgal-upload'>
                           <ImageIcon />
                           <p>{t('DRAG_AND_DROP', 'Drag and drop')}</p>
-                        </UploadImageIconContainer>
+                        </div>
                       </DragAndDrop>
                     </ExamineClick>
-                  </GalleryImage>
-                  <GalleryItemBottom>
-                    <input
-                      name='title'
-                      defaultValue={photo?.title || ''}
-                      onChange={e => handleChangeInput(e, photo.id)}
+                  </div>
+                  <div className='odc-pgal-bottom'>
+                    <div className='odc-pgal-bottom-field'>
+                      <TextField
+                        name='title'
+                        aria-label={t('TITLE', 'Title')}
+                        defaultValue={photo?.title || ''}
+                        onChange={(_value, e) => handleChangeInput(e, photo.id)}
+                      />
+                    </div>
+                    <Menu
+                      icon={Ellipsis}
+                      label={t('MORE_ACTIONS', 'More actions')}
+                      items={[
+                        {
+                          key: 'delete',
+                          label: t('DELETE', 'Delete'),
+                          tone: 'danger',
+                          onSelect: () => handleDeleteClick(photo.id, photo.type)
+                        }
+                      ]}
                     />
-                    <DropDownWrapper>
-                      <DropdownButton
-                        menuAlign={theme?.rtl ? 'left' : 'right'}
-                        title={<ThreeDotsVertical />}
-                        id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                      >
-                        <Dropdown.Item
-                          onClick={() => handleDeleteClick(photo.id, photo.type)}
-                        >
-                          {t('DELETE', 'Delete')}
-                        </Dropdown.Item>
-                      </DropdownButton>
-                    </DropDownWrapper>
-                  </GalleryItemBottom>
-                </GalleryItem>
+                  </div>
+                </div>
               ))}
-              <GalleryItem>
-                <GalleryImage
+              <div className='odc-pgal-item'>
+                <div
+                  className='odc-pgal-image'
                   onClick={() => handleClickImage('gallery_image_add')}
                 >
                   <ExamineClick
                     onFiles={files => handleFiles(files, null)}
                     childId='gallery_image_add'
-                    accept='image/png, image/jpeg, image/jpg'
+                    accept='image/png, image/jpeg, image/jpg, image/webp'
                     disabled={changesState.loading || productGalleryState.loading}
                     childRef={e => setInputRef(e)}
                   >
                     <DragAndDrop
                       onDrop={dataTransfer => handleFiles(dataTransfer.files, null)}
-                      accept='image/png, image/jpeg, image/jpg'
+                      accept='image/png, image/jpeg, image/jpg, image/webp'
                       disabled={changesState.loading || productGalleryState.loading}
                     >
                       {(changesState?.changes?.file && changesState?.itemId === null) && (
                         <img src={changesState?.changes?.file} alt='option image' loading='lazy' />
                       )}
-                      <UploadImageIconContainer>
-                        <PlusCircle />
+                      <div className='odc-pgal-upload'>
+                        <CirclePlus />
                         <p>{t('DRAG_AND_DROP', 'Drag and drop')}</p>
-                      </UploadImageIconContainer>
+                      </div>
                     </DragAndDrop>
                   </ExamineClick>
-                </GalleryImage>
-                <GalleryItemBottom isAdd>
-                  <input
-                    name='title'
-                    ref={inputAddRef}
-                    placeholder={t('TITLE', 'Title')}
-                    onChange={e => handleChangeInput(e, null)}
-                  />
+                </div>
+                <div className='odc-pgal-bottom'>
+                  <div className='odc-pgal-bottom-field'>
+                    <TextField
+                      name='title'
+                      ref={inputAddRef}
+                      aria-label={t('TITLE', 'Title')}
+                      placeholder={t('TITLE', 'Title')}
+                      onChange={(_value, e) => handleChangeInput(e, null)}
+                    />
+                  </div>
                   <IconButton
-                    color='black'
+                    icon={CirclePlus}
+                    label={t('ADD', 'Add')}
                     onClick={() => handleAddGalleryProduct(1)}
                     disabled={changesState.loading || productGalleryState.loading}
-                  >
-                    <PlusCircle />
-                  </IconButton>
-                </GalleryItemBottom>
-              </GalleryItem>
+                  />
+                </div>
+              </div>
             </>
               )}
-        </GalleryImagesContainer>
-      </ProdcutGalleryContainer>
-      <Alert
+        </div>
+      </div>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
-      <Confirm
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        onConfirm={() => confirm.handleOnAccept?.()}
+      >
+        {confirm.content}
+      </ConfirmDialog>
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
+        <Dialog
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
-          className='ordering-img-crop'
+          onOpenChange={() => setCropState({ ...cropState, open: false })}
+          title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
+          size='lg'
         >
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

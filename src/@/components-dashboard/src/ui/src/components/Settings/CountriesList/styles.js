@@ -1,184 +1,25 @@
-import styled, { css } from 'styled-components'
-import { LinkButton } from '../../../styles'
+import styled from 'styled-components'
 
+// every value is a --od-* / --od-x-* token (the literal guard fails on anything else); logical properties, so RTL
+// follows. The table, its checkboxes, switch and menu are Product pieces; this file only places them.
 export const CountriesContainer = styled.div`
-  overflow: auto;
-`
+  display: grid;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
 
-// inside the Settings hub the table gets ~400px at a 1024 window. At 700px the Enable switch and the menu sat
-// 300px past the card (reachable only by an unseen horizontal scroll). The row now fits there; the container still scrolls
-// below its floor (a phone).
-export const CountryWrapper = styled.div`
-  min-width: 320px;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 10px 0;
-
-  ${({ isHeader }) => isHeader
-? css`
-    border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};
-    > div {
-      font-weight: 700;
-    }
-  `
-: css`
-    cursor: pointer;
-    &:hover {
-      background-color: ${props => props.theme.colors.borderColor};
-    }
-    /* the row takes the focus back when the country panel closes (tabIndex -1): the inset ring tells where */
-    &:focus-visible {
-      outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
-      outline-offset: calc(var(--od-focus-ring-width) * -1);
-    }
-  `}
-
-  ${({ active }) => active && css`
-    background-color: ${props => props.theme.colors.lightPrimary};
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
-  `}
-`
-
-export const CheckboxWrapper = styled.div`
-  display: flex;
-  cursor: pointer;
-
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 20px;
-  `
-: css`
-    margin-right: 20px;
-  `}
-  svg {
-    font-size: 24px;
-    color: ${props => props.theme.colors.secundaryLight};
+  /* The actions column takes only the room of its controls */
+  th:last-child,
+  td:last-child {
+    inline-size: 1%;
+    white-space: nowrap;
   }
-
-  ${({ active }) => active && css`
-    svg {
-      color: ${props => props.theme.colors.primary};
-    }
-  `}
 `
 
-export const CountryName = styled.div`
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--od-type-content-size);
-  display: flex;
-  align-items: center;
-`
-
-export const ActionsContainer = styled.div`
-  flex: 0 0 max(12rem, 30%);
-  font-size: var(--od-type-content-size);
+export const ActionsCell = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  box-sizing: border-box;
-
-  ${props => props.theme.colors.rtl
-? css`
-    padding-right: 15px;
-  `
-: css`
-    padding-left: 15px;
-  `}
-
-  ${({ isHeader }) => !isHeader && css`
-    ${props => props.theme.colors.rtl
-? css`
-      border-right: 1px solid ${props => props.theme.colors.borderColor};
-    `
-: css`
-      border-left: 1px solid ${props => props.theme.colors.borderColor};
-    `}
-  `}
-`
-
-export const EnableWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  width: fit-content;
-
-  span {
-    font-size: var(--od-type-control-size);
-    color: ${props => props.theme.colors.headingColor};
-
-    ${props => props.theme?.rtl
-? css`
-      padding-left: 10px;
-    `
-: css`
-      padding-right: 10px;
-    `}
-  }
-`
-
-export const ActionSelectorWrapper = styled.div`
-  ${props => props.theme?.rtl
-? css`
-    margin-right: 20px;
-  `
-: css`
-    margin-left: 20px;
-  `}
-  button {
-    background: transparent !important;
-    border: none;
-    padding: 0px;
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-    }
-
-    &:after {
-      display: none;
-    }
-  }
-
-  .show {
-    button {
-      background: ${props => props.theme.colors.secundary} !important;
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-      }
-      .dropdown-item:last-child {
-        color: #E63757;
-      }
-    }
-  }
-`
-
-// «Add new country» is a native button (it was an anchor with no href: no focus, no keyboard) drawn as the link it was.
-export const AddCountryButton = styled(LinkButton)`
-  background: transparent;
-  border: 0;
-  padding: 0;
+  gap: var(--od-space-4);
 `
 
 export const PagesBottomContainer = styled.div`
@@ -186,6 +27,5 @@ export const PagesBottomContainer = styled.div`
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  row-gap: 10px;
-  margin: 15px 0 38px 0;
+  gap: var(--od-space-3);
 `

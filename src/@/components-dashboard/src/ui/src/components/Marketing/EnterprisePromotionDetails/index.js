@@ -4,13 +4,15 @@ import {
   EnterprisePromotionDetails as EnterprisePromotionDetailsController
 } from '../../../../../index'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
-import { Ellipsis, Maximize2, Minimize2, Trash2, TriangleAlert } from '../../Shared/Icon'
+import { Ellipsis, Maximize2, Minimize2, Store, Trash2, TriangleAlert } from '../../Shared/Icon'
 import {
   AlertDialog,
   Button,
   ConfirmDialog,
+  Dialog,
   EmptyState,
   IconButton,
+  InlineNotice,
   Menu,
   RecordPanel,
   SectionNav,
@@ -21,6 +23,8 @@ import {
 import { SelectBusinesses, SelectSites, SelectUsers, SelectLoyaltyLevels } from '../../Shared'
 import { EnterprisePromotionGeneralDetails } from '../EnterprisePromotionGeneralDetails'
 import { EnterprisePromotionRules } from '../EnterprisePromotionRules'
+import { validatePromotionMinimum, validatePromotionRate } from '../EnterprisePromotionRules/validation'
+import { EnterprisePromotionConditions } from '../EnterprisePromotionConditions'
 import './promotion-panel.css'
 
 // redesign PE-B3 (decisions 5, 9 and 17; decision 35; PE-07, PE-13, PE-14, PE-16, PE-18): the advanced editor of a promotion, a RecordPanel with
@@ -87,8 +91,9 @@ const EnterprisePromotionDetailsUI = (props) => {
     handleChangeItem,
     sitesState,
     handleSelectSite,
-    handleUpdateClick,
-    handleAddPromotion,
+    handleUpdateClick: updatePromotion,
+    handleAddPromotion: addPromotion,
+    handleRemoveKey,
     handleSelectAllSites,
     selectedSitesIds,
     selectedBusinessIds,
@@ -125,6 +130,13 @@ const EnterprisePromotionDetailsUI = (props) => {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteErrors, setDeleteErrors] = useState(null)
+  // redesign (create-flow dead end 5): the condition (Products or Categories) that sent the person to choose businesses, and whether
+  // its dialog is back on screen. The draft lives in the form, so leaving Rules and coming back loses nothing; only «Save» writes.
+  const [resumeCondition, setResumeCondition] = useState(null)
+  const [resumeOpen, setResumeOpen] = useState(false)
+  // The button that sent the person away unmounts with its section, so the focus would fall to <body>: on arrival it moves to «Back to …».
+  const backRef = useRef(null)
+  const focusBackRef = useRef(false)
   const mounted = useRef(true)
   useEffect(() => {
     mounted.current = true
@@ -221,7 +233,38 @@ const EnterprisePromotionDetailsUI = (props) => {
       const isValid = handleCheckDiscountPercentageValidation()
       if (!isValid) return
     }
+    setResumeCondition(null)
+    setResumeOpen(false)
     setSelectedOption(option)
+  }
+
+  // The way out of «Please select a business…» in Products and Categories: straight to the businesses section. An empty list that only the
+  // picker's own mount staged is not something the person configured, so it is dropped (a list the offer already had is kept).
+  const goToBusinessesFor = (condition) => {
+    if (selectedOption === 'rules' && !handleCheckDiscountPercentageValidation()) return
+    const staged = changes[condition]
+    if (Array.isArray(staged) && staged.length === 0 && !record?.[condition]?.length) handleRemoveKey?.(condition)
+    setResumeCondition(condition)
+    setResumeOpen(false)
+    focusBackRef.current = true
+    setSelectedOption('businesses')
+  }
+
+  useEffect(() => {
+    // consumed only once the button exists (a loading or failed body renders none yet)
+    if (!focusBackRef.current || selectedOption !== 'businesses' || !resumeCondition || !backRef.current) return
+    focusBackRef.current = false
+    backRef.current.focus()
+  })
+
+  const backToCondition = () => {
+    setResumeOpen(true)
+    setSelectedOption('rules')
+  }
+
+  const closeResume = () => {
+    setResumeOpen(false)
+    setResumeCondition(null)
   }
 
   const closeRateAlert = () => {
@@ -237,6 +280,28 @@ const EnterprisePromotionDetailsUI = (props) => {
     if (deletingRef.current || actionState.error === deleteErrorRef.current) return
     setSaveAlert({ open: true, content: actionState.error })
   }, [actionState])
+
+  // Every section saves the same draft, including saves from nested Conditions.
+  const saveWithValidRules = (save) => {
+    const conditionType = changes.condition_type ?? record?.condition_type
+    const rateType = changes.rate_type ?? record?.rate_type
+    const minimum = has(changes, 'minimum') ? changes.minimum : record?.minimum
+    const rate = has(changes, 'rate') ? changes.rate : record?.rate
+    const minimumError = conditionType !== 1 && (has(changes, 'minimum') || has(changes, 'condition_type'))
+      ? validatePromotionMinimum(minimum, t)
+      : true
+    const rateError = has(changes, 'rate') || has(changes, 'rate_type')
+      ? validatePromotionRate(rate, rateType, t)
+      : true
+    const errors = [minimumError, rateError].filter(message => message !== true)
+    if (errors.length > 0) {
+      setSaveAlert({ open: true, content: errors })
+      return
+    }
+    return save()
+  }
+  const handleUpdateClick = () => saveWithValidRules(updatePromotion)
+  const handleAddPromotion = () => saveWithValidRules(addPromotion)
 
   // ---- delete (decision 9, PE-07) ----
   const name = changes.name ?? record?.name
@@ -309,6 +374,7 @@ const EnterprisePromotionDetailsUI = (props) => {
 
   // ---- body ----
   const saveDisabled = Object.keys(changes).length === 0 || actionState.loading
+  const resumeTitle = resumeCondition === 'categories' ? t('CATEGORIE_SPECIFIC', 'Categories specific') : t('PRODUCTS_SPECIFIC', 'Product specific')
   let body
   if (failed) {
     const first = (Array.isArray(promotionState.error) ? promotionState.error.flat(Infinity) : [promotionState.error])
@@ -347,6 +413,21 @@ const EnterprisePromotionDetailsUI = (props) => {
             handleUpdateClick={handleUpdateClick}
             handleAddClick={handleAddPromotion}
           />
+        )}
+        {selectedOption === 'businesses' && resumeCondition && (
+          <InlineNotice
+            tone='info'
+            icon={Store}
+            live={false}
+            className='odc-promo-resume'
+            action={(
+              <Button ref={backRef} variant='primary' onClick={backToCondition}>
+                {t('PROMOTION_STORES_BACK_TO_CONDITION', 'Back to _condition_').replace('_condition_', () => resumeTitle)}
+              </Button>
+            )}
+          >
+            {t('PROMOTION_STORES_FOR_CONDITION', 'Choose the businesses for this condition. What you set up is kept.')}
+          </InlineNotice>
         )}
         {selectedOption === 'businesses' && (
           <SelectBusinesses
@@ -392,6 +473,7 @@ const EnterprisePromotionDetailsUI = (props) => {
         {selectedOption === 'rules' && (
           <EnterprisePromotionRules
             {...props}
+            onSelectBusinessesFor={goToBusinessesFor}
             isExpand={expanded}
             handleUpdateClick={handleUpdateClick}
             handleAddPromotion={handleAddPromotion}
@@ -429,6 +511,24 @@ const EnterprisePromotionDetailsUI = (props) => {
       >
         {body}
       </RecordPanel>
+
+      {resumeOpen && (
+        <Dialog
+          open
+          size='lg'
+          title={t('CONDITIONS', 'Conditions')}
+          closeLabel={t('CLOSE', 'Close')}
+          onOpenChange={open => { if (!open) closeResume() }}
+        >
+          <EnterprisePromotionConditions
+            {...props}
+            handleUpdateClick={handleUpdateClick}
+            handleAddPromotion={handleAddPromotion}
+            initialCondition={resumeCondition}
+            onSelectBusinessesFor={goToBusinessesFor}
+          />
+        </Dialog>
+      )}
 
       <ConfirmDialog
         open={deleteOpen}

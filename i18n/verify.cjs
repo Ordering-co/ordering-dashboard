@@ -6,6 +6,7 @@
  *  3. Any supportedLocale is missing or empty for a catalog key
  *     (except runtime_variable_fallback keys: no static EN to translate)
  *  4. A catalog key or a static t() key carries the app prefix (DASHBOARD_): it never reaches the screen
+ *  5. A catalog value differs from the protected glossary (i18n/glossary.json)
  *
  * Orphan keys (in catalog but not in code) are reported as warnings only —
  * they are intentionally kept (no DB delete in this project).
@@ -74,6 +75,19 @@ for (const [key, row] of codeByKey) {
 }
 
 errors.push(...findPrefixedKeys({ catalogKeys: Object.keys(catalog), codeKeys: [...codeByKey.keys()], prefix: config.prefix }))
+
+// Check exact values across the catalog, including glossary keys absent from the code scan.
+const glossary = require('./glossary.json')
+for (const [key, byLocale] of Object.entries(glossary)) {
+  for (const [loc, expected] of Object.entries(byLocale)) {
+    const actual = catalog[key]?.[loc]
+    if (actual !== expected) {
+      errors.push(
+        `glossary mismatch for ${key} (${loc}): catalog=${JSON.stringify(actual)} glossary=${JSON.stringify(expected)} — edit i18n/glossary.json only on purpose`
+      )
+    }
+  }
+}
 
 for (const key of Object.keys(catalog)) {
   if (!codeByKey.has(key)) {

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { PaymentRequestButtonElement, useStripe } from '@stripe/react-stripe-js'
 import { CardForm as CardFormController, useConfig, useLanguage } from '../../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../../Shared/Product'
 import { settleWalletPayment, toStripeAmountCents } from '../../../../utils/stripeWallet'
 import { Container } from './styles'
 export const StripeMethodFormUI = (props) => {
@@ -77,7 +76,7 @@ export const StripeMethodFormUI = (props) => {
             <PaymentRequestButtonElement options={{ paymentRequest }} />
               )
             : (
-            <Skeleton />
+            <Skeleton block='var(--od-x-control-height-lg)' />
               )}
         </>
           )}

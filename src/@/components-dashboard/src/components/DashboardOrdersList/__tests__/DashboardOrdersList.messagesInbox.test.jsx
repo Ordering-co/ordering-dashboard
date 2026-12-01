@@ -220,7 +220,7 @@ describe('DashboardOrdersList · withMessagesOnly (B2-1)', () => {
     expect(new URL(requests[1].url).searchParams.get('page')).toBe('2')
     expect(hasMessagesCondition(requests[1])).toBe(true)
 
-    await act(async () => { stable.events[0].emit('websocket_connected') })
+    await act(async () => { stable.events[0].emit('resync') })
     await waitFor(() => expect(requests).toHaveLength(3))
     expect(hasMessagesCondition(requests[2])).toBe(true)
 

@@ -151,6 +151,21 @@ describe('delivery card · line 1: identity, status and SLA from the server (dec
     expect(heading.textContent).toMatch(/#\s*910001/)
   })
 
+  // an order the demo placed carries its «Test» tag inside the heading, so it is part of the card's name
+  it('tags an order the demo placed with «Test» in the heading, and no other', () => {
+    renderCards([{ ...order, is_test: true }])
+    expect(cardOf().querySelector('h2 .odc-test-tag')).toHaveTextContent('Test')
+    document.body.innerHTML = ''
+    renderCards()
+    expect(cardOf().querySelector('.odc-test-tag')).toBeNull()
+  })
+
+  it('is_test 0 renders no tag and no stray «0» in the heading', () => {
+    renderCards([{ ...order, is_test: 0 }])
+    expect(cardOf().querySelector('.odc-test-tag')).toBeNull()
+    expect(within(cardOf()).queryByText('0')).toBeNull()
+  })
+
   it('keeps the external id when change_order_id is on, as before', () => {
     externalIdConfig = '1'
     try {

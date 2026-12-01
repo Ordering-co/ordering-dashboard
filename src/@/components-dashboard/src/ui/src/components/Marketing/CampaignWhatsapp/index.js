@@ -1,19 +1,8 @@
 import React, { useState, useEffect, useId } from 'react'
 import { useLanguage } from '../../../../../index'
 import { useTheme } from 'styled-components'
-import { Input, TextArea, Button } from '../../../styles'
-import { Alert } from '../../Shared'
-
-import {
-  Container,
-  InputWrapper,
-  WhatsAppPreviewWrapper,
-  ButtonWrapper,
-  WhatsAppPreviewLayout,
-  WhatsAppContentHeader,
-  WhatsAppContent,
-  WhatsAppMessageContent
-} from './styles'
+import { AlertDialog, Button, TextArea, TextField } from '../../Shared/Product'
+import './campaign-whatsapp.css'
 
 export const CampaignWhatsapp = (props) => {
   const {
@@ -89,66 +78,62 @@ export const CampaignWhatsapp = (props) => {
   }, [])
 
   const whatsappPreview = (
-    <WhatsAppPreviewWrapper>
-      <WhatsAppPreviewLayout>
-        <WhatsAppContentHeader bgimage={theme.images.general.whatsappHeader} />
-        <WhatsAppContent>
-          <WhatsAppMessageContent>
-            <h2>{contactState?.changes?.contact_data?.title || ''}</h2>
-            <p>{contactState?.changes?.contact_data?.body || ''}</p>
-          </WhatsAppMessageContent>
-        </WhatsAppContent>
-      </WhatsAppPreviewLayout>
-    </WhatsAppPreviewWrapper>
+    <div className='odc-whatsapp-phone'>
+      <div className='odc-whatsapp-header' style={{ backgroundImage: `url(${theme.images.general.whatsappHeader})` }} />
+      <div className='odc-whatsapp-chat'>
+        <div className='odc-whatsapp-bubble'>
+          <h2>{contactState?.changes?.contact_data?.title || ''}</h2>
+          <p>{contactState?.changes?.contact_data?.body || ''}</p>
+        </div>
+      </div>
+    </div>
   )
 
   // redesign CA-B2 (decision 3): facsimile only, read-only
   if (previewOnly) return whatsappPreview
 
+  // the controller reads `e.target.name` / `e.target.value`: same shape as the other contact editors
+  const handleField = (name) => (value) => handleChangeData({ target: { name, value } })
+
   return (
     <>
-      <Container>
-        <InputWrapper>
-          <label htmlFor={`${fieldId}-title`}>{t('TITLE', 'Title')}</label>
-          <Input
-            name='title'
-            id={`${fieldId}-title`}
-            placeholder={t('TITLE', 'Title')}
-            defaultValue={contactState?.changes?.contact_data?.title || ''}
-            onChange={handleChangeData}
-          />
-        </InputWrapper>
-        <InputWrapper>
-          <label htmlFor={`${fieldId}-body`}>{t('MESSAGES', 'Messages')}</label>
-          <TextArea
-            name='body'
-            id={`${fieldId}-body`}
-            placeholder={t('WRITE_MESSAGE', 'Write a message')}
-            defaultValue={contactState?.changes?.contact_data?.body || ''}
-            onChange={handleChangeData}
-          />
-        </InputWrapper>
+      <div className='odc-whatsapp-form'>
+        <TextField
+          name='title'
+          id={`${fieldId}-title`}
+          label={t('TITLE', 'Title')}
+          placeholder={t('TITLE', 'Title')}
+          defaultValue={contactState?.changes?.contact_data?.title || ''}
+          onChange={handleField('title')}
+        />
+        <TextArea
+          name='body'
+          id={`${fieldId}-body`}
+          label={t('MESSAGES', 'Messages')}
+          placeholder={t('WRITE_MESSAGE', 'Write a message')}
+          defaultValue={contactState?.changes?.contact_data?.body || ''}
+          onChange={handleField('body')}
+        />
         {whatsappPreview}
-      </Container>
+      </div>
       {!hideActions && (
         <>
-          <ButtonWrapper>
+          <div className='odc-whatsapp-actions'>
             <Button
-              color='primary'
+              variant='primary'
               onClick={() => handleSaveWhatsApp()}
               disabled={contactState.loading}
             >
               {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
             </Button>
-          </ButtonWrapper>
-          <Alert
+          </div>
+          <AlertDialog
+            open={alertState.open}
             title={t('CAMPAIGN', 'Campaign')}
             content={alertState.content}
-            acceptText={t('ACCEPT', 'Accept')}
-            open={alertState.open}
+            closeLabel={t('CLOSE', 'Close')}
+            confirmLabel={t('ACCEPT', 'Accept')}
             onClose={() => closeAlert()}
-            onAccept={() => closeAlert()}
-            closeOnBackdrop={false}
           />
         </>
       )}

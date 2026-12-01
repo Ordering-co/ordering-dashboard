@@ -1,0 +1,159 @@
+/* Storefront preview styles. Font distribution notices are in public/assets/fonts/onboarding-preview/OFL.txt. */
+@import url("/assets/fonts/onboarding-preview/font-faces.css");
+
+
+/* The preview shows the customer's light storefront inside the current Dashboard mode. */
+.odc-store-site {
+  container: odc-store-site / inline-size;
+  background: var(--od-white);
+  color: var(--od-ink-950);
+  font-family: 'OD Preview Archivo', var(--od-font-sans);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-store-site .odc-icon {
+  flex: none;
+  inline-size: var(--od-space-3);
+  block-size: var(--od-space-3);
+}
+
+.odc-store-site-header,
+.odc-store-site-order,
+.odc-store-site-account,
+.odc-store-site-business,
+.odc-store-site-meta,
+.odc-store-site-category-bar,
+.odc-store-site-category-bar ul {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-store-site-header {
+  justify-content: space-between;
+  padding: var(--od-space-2) var(--od-space-3);
+  border-block-end: var(--od-x-hairline) solid var(--od-ink-100);
+}
+
+.odc-store-site-order,
+.odc-store-site-meta span,
+.odc-store-site-category-bar {
+  background: var(--od-ink-100);
+  border-radius: var(--od-radius-component);
+  padding: var(--od-x-space-half);
+}
+
+.odc-store-site-order,
+.odc-store-site-category-bar,
+.odc-store-site-category-bar ul {
+  flex-wrap: wrap;
+}
+
+.odc-store-site-order span,
+.odc-store-site-meta span,
+.odc-store-site-category-bar span,
+.odc-store-site-category-bar li,
+.odc-store-site-signup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-space-1);
+  padding: var(--od-space-1) var(--od-space-2);
+  border-radius: var(--od-radius-component);
+  overflow-wrap: anywhere;
+}
+
+.odc-store-site [data-active] {
+  background: color-mix(in srgb, var(--odc-arrival-brand) 12%, var(--od-white));
+  color: var(--od-ink-950);
+}
+
+.odc-store-site-signup {
+  background: var(--odc-arrival-brand);
+  color: var(--odc-arrival-on-brand);
+}
+
+.odc-store-site-body {
+  display: grid;
+  gap: var(--od-space-3);
+  padding: var(--od-space-3);
+}
+
+.odc-store-site-cover {
+  aspect-ratio: 4.2 / 1;
+  overflow: hidden;
+  border-radius: var(--od-radius-panel);
+  background: var(--odc-arrival-brand);
+}
+
+.odc-store-site-cover-photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.odc-store-site-logo {
+  flex: none;
+  inline-size: var(--od-space-7);
+  block-size: var(--od-space-7);
+  padding: var(--od-space-1);
+  border-radius: var(--od-radius-panel);
+  box-shadow: var(--od-shadow-1);
+  object-fit: contain;
+}
+
+.odc-store-site-business p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.odc-store-site-business .odc-arrival-browser-name {
+  font-family: 'OD Preview Montserrat', var(--od-font-sans);
+  font-size: var(--od-x-type-section-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-store-site-meta span {
+  padding-inline: var(--od-space-2);
+}
+
+.odc-store-site-category-bar {
+  padding-inline: var(--od-space-2);
+}
+
+.odc-store-site-category-bar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-store-site-category-bar li {
+  min-inline-size: 0;
+}
+
+.odc-store-site-category-photo {
+  flex: none;
+  inline-size: var(--od-space-5);
+  block-size: var(--od-space-5);
+  border-radius: var(--od-radius-control);
+  object-fit: cover;
+}
+
+@container odc-store-site (max-width: 370px) {
+  .odc-store-site-login {
+    display: none;
+  }
+
+  .odc-store-site-order,
+  .odc-store-site-header {
+    gap: var(--od-space-1);
+  }
+
+  .odc-store-site-order span {
+    gap: var(--od-x-space-half);
+    padding-inline: var(--od-space-1);
+  }
+}

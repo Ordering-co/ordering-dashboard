@@ -1,0 +1,5 @@
+@media (min-width: 768px) {
+  .odc-dialog.connect-plugin-dialog[data-size='lg'] {
+    inline-size: 80vw;
+  }
+}

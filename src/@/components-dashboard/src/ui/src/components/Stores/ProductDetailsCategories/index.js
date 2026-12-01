@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { InfoCircle } from 'react-bootstrap-icons'
 import { BusinessProductsCategories } from '../BusinessProductsCategories'
 import { useLanguage } from '~components'
 import { InlineNotice } from '../../Shared/Product'
-import { TriangleAlert } from '../../Shared/Icon'
+import { Info, TriangleAlert } from '../../Shared/Icon'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 
 import {
@@ -52,7 +51,7 @@ export const ProductDetailsCategories = (props) => {
     <Container>
       <HeaderTitleContainer>
         <InfoWrapper>
-          <InfoCircle />
+          <Info />
           <span>{t('PRODUCT_CATEGORIES_INFO', 'Search and move your products between categories or subcategories')}</span>
         </InfoWrapper>
       </HeaderTitleContainer>

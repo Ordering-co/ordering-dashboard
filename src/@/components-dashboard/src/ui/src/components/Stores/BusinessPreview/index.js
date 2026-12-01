@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
+import { ArrowLeft, Info, MapPin, Menu, Search, ShoppingCart, Star, UserRound } from '../../Shared/Icon'
 import { useLanguage, useSession, useUtils, useConfig } from '../../../../../index'
 import { useTheme } from 'styled-components'
-import { GeoAlt, Cart3, List, PersonFill, StarFill, ArrowLeft, Search } from 'react-bootstrap-icons'
-import BsInfoCircle from '@meronex/icons/bs/BsInfoCircle'
-import { SearchBar, DragScroll } from '../../Shared'
-import { Button } from '../../../styles'
+import { DragScroll } from '../../Shared'
+import { SearchField } from '../../Shared/Product'
+import { Button } from '../../Shared/Product/Button'
 import { useWindowSize } from '../../../hooks/useWindowSize'
+import { useSearchFieldQuery } from '../../../hooks/useSearchFieldQuery'
 
 import {
   Container,
@@ -27,7 +28,6 @@ import {
   BusinessInfo,
   BusinessInfoItem,
   BusinessDetail,
-  WrapperSearch,
   BusinessContainer,
   BusinessContent,
   WrapperBusinessLogo,
@@ -55,6 +55,25 @@ import {
 } from './styles'
 import { getMaxProductAmount } from '../../../../../utils/maxProductAmount'
 
+const BusinessPreviewSearch = () => {
+  const [, t] = useLanguage()
+  const [searchValue, setSearchValue] = useState('')
+  const searchField = useSearchFieldQuery(searchValue, setSearchValue)
+  const searchLabel = t('SEARCH', 'Search')
+
+  return (
+    <SearchField
+      value={searchField.value}
+      onChange={searchField.onChange}
+      onClear={searchField.onClear}
+      inputRef={searchField.inputRef}
+      label={searchLabel}
+      placeholder={searchLabel}
+      clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+    />
+  )
+}
+
 export const BusinessPreview = (props) => {
   const {
     business,
@@ -67,7 +86,6 @@ export const BusinessPreview = (props) => {
   const [{ configs }] = useConfig()
   const { width } = useWindowSize()
   const [{ parsePrice, parseDistance, optimizeImage }] = useUtils()
-  const [searchValue, setSearchValue] = useState('')
   const [selectedCategory, setSelectedCateogry] = useState({ id: 'all' })
   const isWhiteLabel = configs?.white_label_module?.value
   const configTypes = configs?.order_types_allowed?.value?.split('|').map(value => Number(value)) || []
@@ -157,7 +175,7 @@ export const BusinessPreview = (props) => {
                   )}
                   <HeaderInfo>
                     <AddressWrapper>
-                      <GeoAlt />
+                      <MapPin />
                       <span>New York</span>
                     </AddressWrapper>
                     <MomentWrapper>
@@ -168,18 +186,18 @@ export const BusinessPreview = (props) => {
                     </OrderTypeWrapper>
                   </HeaderInfo>
                   <CartWrapper>
-                    <Cart3 />
+                    <ShoppingCart />
                     <span>0</span>
                   </CartWrapper>
                   <UserWrapper>
-                    <List />
+                    <Menu />
                     <div>
                       {sessionState?.user?.photo
                         ? (
                         <img src={sessionState?.user?.photo} />
                           )
                         : (
-                        <PersonFill />
+                        <UserRound />
                           )}
                     </div>
                   </UserWrapper>
@@ -226,7 +244,7 @@ export const BusinessPreview = (props) => {
                           </h5>
                           <span className='dot'>•</span>
                           <div className='review'>
-                            <StarFill className='start' />
+                            <Star className='start' />
                             <p>{business?.reviews?.total}</p>
                           </div>
                         </BusinessDetail>
@@ -238,14 +256,7 @@ export const BusinessPreview = (props) => {
                       </BusinessInfoItem>
                     </BusinessInfo>
                   </BusinessInfoContent>
-                  <WrapperSearch>
-                    <SearchBar
-                      lazyLoad
-                      placeholder={t('SEARCH', 'Search')}
-                      searchValue={searchValue}
-                      onSearch={val => setSearchValue(val)}
-                    />
-                  </WrapperSearch>
+                  <BusinessPreviewSearch />
                 </BusinessInfoContainer>
               )}
               {isMobileView && (
@@ -264,7 +275,7 @@ export const BusinessPreview = (props) => {
                   </BusinessContent>
                 )}
                 <BusinessMoreDetail>
-                  <BsInfoCircle />
+                  <Info />
                 </BusinessMoreDetail>
               </BusinessContainer>
               {isMobileView && (
@@ -310,7 +321,7 @@ export const BusinessPreview = (props) => {
                         </h5>
                         <span className='dot'>•</span>
                         <div className='review'>
-                          <StarFill className='start' />
+                          <Star className='start' />
                           <p>{business?.reviews?.total}</p>
                         </div>
                       </BusinessDetail>
@@ -393,7 +404,7 @@ export const BusinessPreview = (props) => {
                   <BusinessCartContent>
                     <EmptyCart>
                       <div className='empty-content'>
-                        <Cart3 />
+                        <ShoppingCart />
                         <p>{t('ADD_PRODUCTS_IN_YOUR_CART', 'Add products in your cart')}</p>
                       </div>
                       <EmptyBtnWrapper>
@@ -408,7 +419,7 @@ export const BusinessPreview = (props) => {
             {isMobileView && (
               <MobileCartViewWrapper>
                 <span>{parsePrice(0)}</span>
-                <Button color='primary'>{t('VIEW_CART', 'View cart')}</Button>
+                <Button variant='primary'>{t('VIEW_CART', 'View cart')}</Button>
               </MobileCartViewWrapper>
             )}
           </MobileContentMask>

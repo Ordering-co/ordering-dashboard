@@ -5,13 +5,17 @@ import React from 'react'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 
+const session = vi.hoisted(() => ({ user: { level: 0 } }))
 vi.mock('../../../../../../index', () => ({
-  useLanguage: () => [null, (_key, fallback) => fallback]
+  useLanguage: () => [null, (_key, fallback) => fallback],
+  useSession: () => [{ user: session.user }]
 }))
 
 import { DriversGroupBusinesses } from '..'
 
+const NO_STORES = 'There are no stores yet. A group needs at least one store: add a store first.'
 const BUSINESSES = [{ id: 1, name: 'Alpha Bakery' }, { id: 2, name: 'Beta', logo: 'https://example.com/beta.png' }]
 
 const draw = (props = {}) => {
@@ -30,11 +34,14 @@ const draw = (props = {}) => {
     handleChangeBusinessPageSize: vi.fn(),
     ...props
   }
-  const view = render(<DriversGroupBusinesses {...all} />)
+  const view = render(<MemoryRouter><DriversGroupBusinesses {...all} /></MemoryRouter>)
   return { ...view, props: all }
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  session.user = { level: 0 }
+})
 
 describe('DriversGroupBusinesses · Product pieces', () => {
   it('is a group named Businesses, one checkbox per store named by the store, with its initials as the avatar', async () => {
@@ -85,7 +92,56 @@ describe('DriversGroupBusinesses · Product pieces', () => {
     expect(screen.getByRole('status', { name: 'Loading' })).toHaveAttribute('aria-busy', 'true')
     cleanup()
     draw({ businesses: [] })
-    expect(screen.getByText('No stores yet')).toBeInTheDocument()
+    expect(screen.getByText(NO_STORES)).toBeInTheDocument()
+  })
+
+  // the empty list of the tab is not a dead end
+  it('with no stores in the project, says so and links to the store add', () => {
+    draw({ businesses: [] })
+    expect(screen.getByText(NO_STORES)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Add new store' })).toHaveAttribute('href', '/stores/add')
+  })
+
+  it('without the permission to add a store, only explains (a driver manager cannot open /stores/add)', () => {
+    session.user = { level: 5 }
+    draw({ businesses: [] })
+    expect(screen.getByText('No stores yet. Contact your admin.')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('with unsaved changes in the panel the link is not offered (it would drop them), and the notice says to save or discard first', () => {
+    draw({ businesses: [], changesState: { enabled: false } })
+    expect(screen.getByText(`${NO_STORES} Save or discard your changes to add one from here.`)).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('a new group (the add form keeps its draft) still offers the link with changes in it', () => {
+    draw({ businesses: [], driversGroupState: { driversGroup: null }, changesState: { name: 'North' } })
+    expect(screen.getByRole('link', { name: 'Add new store' })).toBeInTheDocument()
+  })
+
+  it('a search that finds nothing says only that nothing matches, with no link, and the field clears it', async () => {
+    const { props } = draw({ businesses: [] })
+    const field = screen.getByRole('searchbox', { name: 'Search stores' })
+    await userEvent.type(field, ' zzz ')
+    // the empty rows answer the search once it is sent (trimmed), not the text being typed
+    expect(await screen.findByText('Nothing matches your search')).toBeInTheDocument()
+    expect(props.searchBusinesses).toHaveBeenLastCalledWith('zzz')
+    expect(screen.queryByText(NO_STORES)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add new store' })).not.toBeInTheDocument()
+  })
+
+  it('clearing the search does not flash «no stores» while the rows are still the empty answer of the old search', async () => {
+    const { props } = draw({ businesses: [] })
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search stores' }), 'zzz')
+    expect(await screen.findByText('Nothing matches your search')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(screen.getByRole('searchbox', { name: 'Search stores' })).toHaveValue('')
+    // rows is still [] (the new answer has not arrived): the old answer stays until the empty search is sent
+    expect(screen.getByText('Nothing matches your search')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add new store' })).not.toBeInTheDocument()
+    await waitFor(() => expect(props.searchBusinesses).toHaveBeenLastCalledWith(''))
+    expect(await screen.findByRole('link', { name: 'Add new store' })).toBeInTheDocument()
   })
 
   it('Save is a disabled Product button without changes', () => {

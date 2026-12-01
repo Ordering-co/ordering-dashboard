@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { ExamineClick, DragAndDrop, useLanguage } from '../../../../../index'
-import { Checkbox, Input, Switch } from '../../../styles'
 import { Select } from '../../../styles/Select/FirstSelect'
-import BiImage from '@meronex/icons/bi/BiImage'
+import { Image as ImageIcon } from '../../Shared/Icon'
+import { AlertDialog, Checkbox, Switch, TextField } from '../../Shared/Product'
 import { useForm, Controller } from 'react-hook-form'
-import { Alert } from '../../Shared'
 
 import {
   OptionContainer,
@@ -22,6 +21,24 @@ import {
   CheckboxWrapper,
   SelectboxGroup
 } from './styles'
+
+// One setting of the option (a checkbox that saves at once): it keeps its own checked state, as the uncontrolled legacy checkbox did.
+const OptionSettingCheckbox = ({ name, checked: initial, onChange, children }) => {
+  const [checked, setChecked] = useState(!!initial)
+  return (
+    <CheckboxWrapper>
+      <Checkbox
+        checked={checked}
+        onCheckedChange={(next) => {
+          setChecked(next)
+          onChange(name, next)
+        }}
+      >
+        {children}
+      </Checkbox>
+    </CheckboxWrapper>
+  )
+}
 
 export const ProductExtraOptionForm = (props) => {
   const {
@@ -97,12 +114,12 @@ export const ProductExtraOptionForm = (props) => {
             <ExamineClick
               onFiles={files => handleOptionFiles(files, optionState?.option.id)}
               childRef={(e) => { optionImageInputRef.current = e }}
-              accept='image/png, image/jpeg, image/jpg'
+              accept='image/png, image/jpeg, image/jpg, image/webp'
               disabled={optionState.loading}
             >
               <DragAndDrop
                 onDrop={dataTransfer => handleOptionFiles(dataTransfer.files, optionState?.option.id)}
-                accept='image/png, image/jpeg, image/jpg'
+                accept='image/png, image/jpeg, image/jpg, image/webp'
                 disabled={optionState.loading}
               >
                 {
@@ -114,7 +131,7 @@ export const ProductExtraOptionForm = (props) => {
                 }
                 <UploadImageIconContainer>
                   <UploadImageIcon>
-                    <BiImage />
+                    <ImageIcon />
                   </UploadImageIcon>
                 </UploadImageIconContainer>
               </DragAndDrop>
@@ -125,18 +142,18 @@ export const ProductExtraOptionForm = (props) => {
       <OptionInfoContainer>
         <OptionContent>
           <InputWrapper primary noMargin>
-            <label>{t('OPTION_NAME', 'Option name')}</label>
             <Controller
               name='name'
               control={control}
               render={({ onChange, value }) => (
-                <Input
+                <TextField
                   name='name'
+                  label={t('OPTION_NAME', 'Option name')}
                   autoComplete='off'
                   value={value}
-                  onChange={(e) => {
-                    onChange(e.target.value)
-                    handleChangeOptionInput(e, optionState.option?.id)
+                  onChange={(next) => {
+                    onChange(next)
+                    handleChangeOptionInput({ target: { name: 'name', value: next } }, optionState.option?.id)
                   }}
                 />
               )}
@@ -148,18 +165,18 @@ export const ProductExtraOptionForm = (props) => {
           </InputWrapper>
           <RightOptionContent>
             <InputWrapper primary>
-              <label>{t('MINIMUM', 'Minimum')}</label>
               <Controller
                 name='min'
                 control={control}
                 render={({ onChange, value }) => (
-                  <Input
+                  <TextField
                     name='min'
+                    label={t('MINIMUM', 'Minimum')}
                     autoComplete='off'
                     value={value}
-                    onChange={(e) => {
-                      onChange(e.target.value)
-                      handleChangeOptionInput(e, optionState.option?.id)
+                    onChange={(next) => {
+                      onChange(next)
+                      handleChangeOptionInput({ target: { name: 'min', value: next } }, optionState.option?.id)
                     }}
                     onKeyPress={(e) => {
                       if (!/^[0-9.]$/.test(e.key)) {
@@ -176,18 +193,18 @@ export const ProductExtraOptionForm = (props) => {
               />
             </InputWrapper>
             <InputWrapper primary isMaxError={isMaxError}>
-              <label>{t('MAX', 'Max')}</label>
               <Controller
                 name='max'
                 control={control}
                 render={({ onChange, value }) => (
-                  <Input
+                  <TextField
                     name='max'
+                    label={t('MAX', 'Max')}
                     value={value}
                     autoComplete='off'
-                    onChange={(e) => {
-                      onChange(e.target.value)
-                      handleChangeOptionInput(e, optionState.option?.id)
+                    onChange={(next) => {
+                      onChange(next)
+                      handleChangeOptionInput({ target: { name: 'max', value: next } }, optionState.option?.id)
                     }}
                     onKeyPress={(e) => {
                       if (!/^[0-9.]$/.test(e.key)) {
@@ -210,8 +227,9 @@ export const ProductExtraOptionForm = (props) => {
                   control={control}
                   render={({ onChange, value }) => (
                     <Switch
+                      label={t('ENABLE', 'Enable')}
                       defaultChecked={optionState.option?.enabled}
-                      onChange={enabled => {
+                      onCheckedChange={enabled => {
                         onChange(enabled)
                         handleChangeOptionEnable(enabled, optionState.option?.id)
                       }}
@@ -224,45 +242,41 @@ export const ProductExtraOptionForm = (props) => {
         </OptionContent>
         <OptionSettings>
           <OptionSettingItem>
-            <CheckboxWrapper>
-              <Checkbox
-                id='with_half_option'
-                defaultChecked={optionState?.option?.with_half_option || false}
-                onClick={(e) => handleOptionSetting('with_half_option', e.target.checked)}
-              />
-              <label htmlFor='with_half_option'>{t('WITH_HALF_PRICE', 'Allow half option & price')}</label>
-            </CheckboxWrapper>
+            <OptionSettingCheckbox
+              name='with_half_option'
+              checked={optionState?.option?.with_half_option}
+              onChange={handleOptionSetting}
+            >
+              {t('WITH_HALF_PRICE', 'Allow half option & price')}
+            </OptionSettingCheckbox>
           </OptionSettingItem>
           <OptionSettingItem>
-            <CheckboxWrapper>
-              <Checkbox
-                id='allow_suboption_quantity'
-                defaultChecked={optionState?.option?.allow_suboption_quantity || false}
-                onClick={(e) => handleOptionSetting('allow_suboption_quantity', e.target.checked)}
-              />
-              <label htmlFor='allow_suboption_quantity'>{t('SUBOPTION_QUANTITY', 'Allow suboptions quantity')}</label>
-            </CheckboxWrapper>
+            <OptionSettingCheckbox
+              name='allow_suboption_quantity'
+              checked={optionState?.option?.allow_suboption_quantity}
+              onChange={handleOptionSetting}
+            >
+              {t('SUBOPTION_QUANTITY', 'Allow suboptions quantity')}
+            </OptionSettingCheckbox>
             {optionState?.option?.allow_suboption_quantity && (
-              <CheckboxWrapper>
-                <Checkbox
-                  id='limit_suboptions_by_max'
-                  defaultChecked={optionState?.option?.limit_suboptions_by_max || false}
-                  onClick={(e) => handleOptionSetting('limit_suboptions_by_max', e.target.checked)}
-                />
-                <label htmlFor='limit_suboptions_by_max'>{t('LIMIT_SUBOPTIONS_BY_MAX', 'Limit suboptions by maximum option')}</label>
-              </CheckboxWrapper>
+              <OptionSettingCheckbox
+                name='limit_suboptions_by_max'
+                checked={optionState?.option?.limit_suboptions_by_max}
+                onChange={handleOptionSetting}
+              >
+                {t('LIMIT_SUBOPTIONS_BY_MAX', 'Limit suboptions by maximum option')}
+              </OptionSettingCheckbox>
             )}
           </OptionSettingItem>
           {conditionalOptions?.length > 0 && (
             <OptionSettingItem>
-              <CheckboxWrapper>
-                <Checkbox
-                  id='conditioned'
-                  defaultChecked={optionState?.option?.conditioned || false}
-                  onClick={(e) => handleOptionSetting('conditioned', e.target.checked)}
-                />
-                <label htmlFor='conditioned'>{t('CONDITIONAL', 'Conditional')}</label>
-              </CheckboxWrapper>
+              <OptionSettingCheckbox
+                name='conditioned'
+                checked={optionState?.option?.conditioned}
+                onChange={handleOptionSetting}
+              >
+                {t('CONDITIONAL', 'Conditional')}
+              </OptionSettingCheckbox>
               {optionState?.option?.conditioned && (
                 <SelectboxGroup>
                   {conditionalOptions.length > 0 && (
@@ -294,15 +308,13 @@ export const ProductExtraOptionForm = (props) => {
         </OptionSettings>
       </OptionInfoContainer>
 
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        width='700px'
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </OptionContainer>
   )

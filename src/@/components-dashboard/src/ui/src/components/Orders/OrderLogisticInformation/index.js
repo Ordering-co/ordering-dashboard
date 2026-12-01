@@ -1,8 +1,7 @@
 import React from 'react'
 import { LogisticInformation as LogisticInformationController, useLanguage, useUtils, useConfig } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Button } from '../../../styles'
+import { Skeleton } from '../../Shared/Product/Feedback'
+import { Button } from '../../Shared/Product/Button'
 import {
   WraaperLogs,
   SkeletonHitory,
@@ -70,17 +69,17 @@ const LogisticInformationUI = (props) => {
   }
 
   return (
-    <>
+    <div aria-busy={!!logisticInformation.loading}>
       {logisticInformation.loading
         ? (
         <>
           {[...Array(3)].map((item, i) => (
             <SkeletonHitory key={i}>
-              <Skeleton width={400} height={40} />
-              <Skeleton width={300} height={40} />
-              <Skeleton width={380} height={40} />
-              <Skeleton width={200} height={40} />
-              <Skeleton width={450} height={40} />
+              <Skeleton size='80%' block='var(--od-x-control-height-lg)' shape='box' />
+              <Skeleton size='65%' block='var(--od-x-control-height-lg)' shape='box' />
+              <Skeleton size='75%' block='var(--od-x-control-height-lg)' shape='box' />
+              <Skeleton size='45%' block='var(--od-x-control-height-lg)' shape='box' />
+              <Skeleton size='85%' block='var(--od-x-control-height-lg)' shape='box' />
             </SkeletonHitory>
           ))}
         </>
@@ -91,8 +90,7 @@ const LogisticInformationUI = (props) => {
             ? (
             <WraaperLogs>
               <Button
-                rectangle
-                color='primary'
+                variant='primary'
                 type='button'
                 onClick={() => getLogistics()}
               >
@@ -182,7 +180,7 @@ const LogisticInformationUI = (props) => {
               )}
         </>
           )}
-    </>
+    </div>
   )
 }
 

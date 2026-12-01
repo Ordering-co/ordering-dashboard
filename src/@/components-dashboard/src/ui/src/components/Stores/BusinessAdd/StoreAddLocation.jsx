@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { GoogleMapsMap, GoogleAutocompleteInput, useConfig, useLanguage } from '../../../../../index'
 import { timezones } from '../../../config/constants'
 import { useGoogleMapsSdk } from '../../../hooks/useGoogleMapsSdk'
+import { useStoreTimezone } from '../../../../../utils/useStoreTimezone'
 import { Button, Field, MapFrame } from '../../Shared/Product'
-import { fetchTimezone, reverseGeocode } from '../BusinessLocation/geo'
+import { reverseGeocode } from '../BusinessLocation/geo'
 import './store-add-location.css'
 
 // redesign stores (lote 2.3-A): the «Location» group of the store add page on Product. It is Store details › Location
@@ -64,6 +65,7 @@ export const StoreAddLocation = (props) => {
   } = props
   const [{ configs }] = useConfig()
   const [, t] = useLanguage()
+  const fetchTimezone = useStoreTimezone()
   const titleId = useId()
   const sdk = useGoogleMapsSdk(apiKey)
   const mapsReady = sdk.status === 'ready'
@@ -95,7 +97,7 @@ export const StoreAddLocation = (props) => {
 
   // ---- time zone of a point -------------------------------------------------------------------------------------------------
   const lookUpTimezone = async (point, ticket) => {
-    const result = await fetchTimezone(point, apiKey)
+    const result = await fetchTimezone(point)
     if (!mounted.current || ticket !== lookup.current) return
     if (result.ok) {
       setTimezoneNotice(null)

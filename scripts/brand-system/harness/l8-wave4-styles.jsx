@@ -1,7 +1,7 @@
 import React from 'react'
-import { ChevronRight } from 'react-bootstrap-icons'
+import { ChevronRight } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
 
-import { Button } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Button } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
 import {
   ProductCategoryHeader,
   ProductCategoryMeta,

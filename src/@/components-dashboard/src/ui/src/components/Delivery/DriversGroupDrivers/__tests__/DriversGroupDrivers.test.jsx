@@ -14,18 +14,11 @@ import { createDashboardTheme } from '~/brand/adapter'
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (_key, fallback) => fallback]
 }))
-// the legacy Modal of the temporary schedule (kept as it is in the panel) is a plain dialog here
-vi.mock('../../../Shared', () => ({
-  Modal: ({ open, title, className, children }) => (open ? <div role='dialog' aria-label={title} className={className}>{children}</div> : null)
-}))
 vi.mock('../../DriverTemporalSchedule', () => ({
   DriverTemporalSchedule: ({ driverSchedule }) => <div data-testid='schedule'>{`schedule of ${driverSchedule?.id}`}</div>
 }))
 
 import { DriversGroupDrivers } from '..'
-
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 
 const driver = (id, name, lastname, extra = {}) => ({ id, name, lastname, email: `${name.toLowerCase()}${id}@example.invalid`, ...extra })
 const FEW = [driver(1, 'Ana', 'Ruiz'), driver(2, 'Beto', 'Soto')]
@@ -131,13 +124,13 @@ describe('DriversGroupDrivers', () => {
     await userEvent.click(temporary)
     expect(handlers.handleSelectDriverTemporary).toHaveBeenCalledWith(1, true, expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:59$/))
     expect(screen.queryByTestId('schedule')).not.toBeInTheDocument()
-    await userEvent.click(within(row).getByRole('button', { name: 'Temporary driver' }))
-    expect(screen.getByTestId('schedule')).toHaveTextContent('schedule of 1')
-    // tanda AG (A3-3): «Temporary schedule» in sentence case, and the dialog drops the legacy title's capitalize
-    expect(screen.getByRole('dialog', { name: 'Temporary schedule' })).toHaveClass('odc-dgd-schedule-dialog')
     // a driver that is not selected has neither
     const other = screen.getByRole('checkbox', { name: 'Beto Soto' }).closest('li')
     expect(within(other).queryByRole('button', { name: 'Temporary driver' })).not.toBeInTheDocument()
+    await userEvent.click(within(row).getByRole('button', { name: 'Temporary driver' }))
+    expect(screen.getByTestId('schedule')).toHaveTextContent('schedule of 1')
+    // the schedule opens in a Product dialog whose title is the sentence-case «Temporary schedule»
+    expect(screen.getByRole('dialog', { name: 'Temporary schedule' })).toHaveClass('odc-dialog')
   })
 
   it('disables the rows while the controller saves', () => {
@@ -156,14 +149,5 @@ describe('DriversGroupDrivers', () => {
   it('does not name the rows as a group of their own without a selection error', () => {
     const { container } = draw()
     expect(container.querySelector('[aria-describedby]')).toBeNull()
-  })
-})
-
-// tanda AG (A3-3): the legacy Modal title has `text-transform: capitalize` (Shared/UI/modal.css, shared by every legacy
-// modal). This dialog undoes it for its own title only, so the sentence-case copy is what is seen.
-describe('DriversGroupDrivers · temporary schedule title', () => {
-  it('keeps the title as written', () => {
-    const css = readFileSync(resolve(__dirname, '../drivers-group-drivers.css'), 'utf8')
-    expect(css).toMatch(/\.odc-dgd-schedule-dialog \.od-modal-title\s*\{[^}]*text-transform:\s*none/)
   })
 })

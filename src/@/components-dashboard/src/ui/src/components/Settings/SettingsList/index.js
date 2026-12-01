@@ -1,9 +1,8 @@
+import { CircleAlert } from '../../Shared/Icon'
 import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage, SettingsList as SettingsListController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Alert, ColorPicker, NotFoundSource } from '../../Shared'
-import { Button } from '../../../styles'
+import { ColorPicker } from '../../Shared'
+import { AlertDialog, Button, EmptyState, Skeleton } from '../../Shared/Product'
 import { SettingsSelectUI } from '../SettingsSelectUI'
 import { SettingsCountryFilter } from '../SettingsCountryFilter'
 import { SettingsImage } from '../SettingsImage'
@@ -26,6 +25,7 @@ import { useSettingsHubForm } from '../SettingsHubForm/SettingsHubFormContext'
 import { useHubFormReport, useSavedNotice } from '../SettingsHubForm/useHubFormReport'
 import { SettingsSaveBar } from '../SettingsHubForm/SettingsSaveBar'
 import { ProductSettingsRow, isNotACountryCode, isNotANumericText } from './ProductSettingsRow'
+import { Checkbox } from '../../../styles/Checkbox'
 import { AccentContrastNote } from './AccentContrastNote'
 import {
   SETTINGS_CUSTOM_BLOCKS,
@@ -464,7 +464,7 @@ export const SettingsListUI = (props) => {
                     <ConfigRow
                       key={`${config.key || config.id || `settings-row-${i}`}:${revision || 0}`}
                       id={getSettingsFocusId(config.key)}
-                      $focused={effectiveFocus === config.key}
+                      data-focused={effectiveFocus === config.key ? '' : undefined}
                     >
                       {
                         config.type === 1 && (
@@ -537,8 +537,7 @@ export const SettingsListUI = (props) => {
                                 <FormGroupWrapper key={j}>
                                   <FormGroupCheck className='checkbox'>
                                     <label>
-                                      <input
-                                        type='checkbox'
+                                      <Checkbox
                                         name={item?.value}
                                         data-id={config?.id}
                                         defaultChecked={config?.value.split('|').includes(item?.value)}
@@ -555,8 +554,7 @@ export const SettingsListUI = (props) => {
                                 <FormGroupWrapper key={j}>
                                   <FormGroupCheck className='checkbox'>
                                     <label>
-                                      <input
-                                        type='checkbox'
+                                      <Checkbox
                                         name={item?.value}
                                         data-id={config?.id}
                                         defaultChecked={config?.value.split('|').includes(item?.value)}
@@ -603,8 +601,7 @@ export const SettingsListUI = (props) => {
                                     <FormGroupWrapper key={j}>
                                       <FormGroupCheck className='checkbox'>
                                         <label>
-                                          <input
-                                            type='checkbox'
+                                          <Checkbox
                                             name={item?.value}
                                             data-id={config?.id}
                                             defaultChecked={parseJsonArray(config?.value).includes(parseInt(item?.value))}
@@ -723,14 +720,15 @@ export const SettingsListUI = (props) => {
         {
           // inside the hub the form stays mounted while it saves (inert, aria-busy), so there is no skeleton
           !product && !settingsState.error && settingsState.loading && (
-            <SkeletonWrapper>
+            <SkeletonWrapper className='odc-root' aria-busy='true'>
+              <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
               {[...Array(6)].map((_, index) => (
                 <div key={`settings-skeleton-${index}`}>
-                  <Skeleton height={20} width={200} />
-                  <Skeleton height={44} />
+                  <Skeleton size='var(--od-x-map-edit)' block='var(--od-space-5)' />
+                  <Skeleton block='var(--od-touch-target-minimum)' />
                 </div>
               ))}
-              <Skeleton width={70} height={44} />
+              <Skeleton size='var(--od-x-sk-meta)' block='var(--od-touch-target-minimum)' />
             </SkeletonWrapper>
           )
         }
@@ -758,10 +756,13 @@ export const SettingsListUI = (props) => {
         }
         {
           !settingsState.loading && settingsState.error && (
-            <NotFoundSource
-              content={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')}
-              btnTitle={t('PROFILE_CATEGORY_REDIRECT', 'Go to Category Description')}
-              onClickButton={onCloseSettingsList}
+            <EmptyState
+              icon={CircleAlert}
+              tone='error'
+              title={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')}
+              action={onCloseSettingsList
+                ? <Button variant='primary' onClick={() => onCloseSettingsList()}>{t('PROFILE_CATEGORY_REDIRECT', 'Go to Category Description')}</Button>
+                : undefined}
             />
           )
         }
@@ -794,7 +795,7 @@ export const SettingsListUI = (props) => {
         !product && hasVisibleChanges && !settingsState.loading && !settingsState.API && (
           <SubmitBtnWrapper>
             <Button
-              color='primary'
+              variant='primary'
               onClick={handleSubmit}
             >
               {t('SAVE', 'Save')}
@@ -803,14 +804,13 @@ export const SettingsListUI = (props) => {
         )
       }
       {!product && (
-        <Alert
+        <AlertDialog
+          open={alertState.open}
           title={t('SETTINGS', 'Settings')}
           content={alertState.content}
-          acceptText={t('ACCEPT', 'Accept')}
-          open={alertState.open}
+          confirmLabel={t('ACCEPT', 'Accept')}
+          closeLabel={t('CLOSE', 'Close')}
           onClose={() => closeAlert()}
-          onAccept={() => closeAlert()}
-          closeOnBackdrop={false}
         />
       )}
     </>

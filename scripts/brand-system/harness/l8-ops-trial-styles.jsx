@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { Button as DgsButton } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Button as DgsButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
 import { Container as DgsContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupSchedule/styles'
 import {
   CheckboxContainer as SfCheckboxContainer,

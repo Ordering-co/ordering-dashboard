@@ -51,7 +51,7 @@
 
 .odc-people-option[aria-disabled='true'] {
   cursor: default;
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
 }
 
 .odc-people-option[aria-disabled='true']:hover { background: none; }

@@ -21,12 +21,6 @@ vi.mock('../../../../contexts/ProjectContext', () => ({
   useProjectState: () => [{}]
 }))
 
-vi.mock('react-bootstrap', () => ({
-  Dropdown: {
-    Item: ({ children, ...props }) => <button {...props}>{children}</button>
-  }
-}))
-
 // The legacy shell and controls stay stubs; the dialog under test is the Product one.
 vi.mock('../../../../styles', () => ({
   Button: ({ children, color, ...props }) => <button {...props}>{children}</button>,

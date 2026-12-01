@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Mail, Phone, Square, SquareCheck, UserRound } from '../../Shared/Icon'
 import { useLanguage, useUtils } from '../../../../../index'
-import FaUserAlt from '@meronex/icons/fa/FaUserAlt'
 
-import { Envelope, Phone, CheckSquareFill, Square } from 'react-bootstrap-icons'
-import { Switch, LinkButton } from '../../../styles'
-import { ConfirmAdmin, Pagination, ColumnAllowSettingPopover } from '../../Shared'
+import { Switch } from '../../../styles'
+import { ConfirmAdmin, ColumnAllowSettingPopover } from '../../Shared'
+import { Button, Pagination, Skeleton } from '../../Shared/Product'
 import { addQueryToUrl } from '../../../utils'
 
 import {
@@ -27,6 +25,8 @@ import {
   AllCheckWrapper
 } from './styles'
 
+const PAGE_SIZES = [10, 25, 50]
+
 export const ProfessionalList = (props) => {
   const {
     userDetailsId,
@@ -44,6 +44,20 @@ export const ProfessionalList = (props) => {
 
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
+
+  const { currentPage, pageSize } = paginationProps
+  const totalPages = Number(paginationProps.totalPages) || 0
+  const itemTotal = Number(paginationProps.totalItems)
+  const knownTotal = paginationProps.totalItems != null && Number.isFinite(itemTotal) && itemTotal > 0 &&
+    (!totalPages || Math.ceil(itemTotal / pageSize) === totalPages)
+    ? itemTotal
+    : undefined
+  // Product needs a bound for the jump field. With only a page count, use it for navigation and show the page status.
+  const paginationTotal = knownTotal ?? (totalPages > 0 ? totalPages * pageSize : undefined)
+  const hasMore = totalPages > 0 ? Number(currentPage) < totalPages : usersList.users.length >= pageSize
+  const pageStatus = (page, pages) => pages > 0
+    ? t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(page)).replace('_total_', String(pages))
+    : `${t('PAGE', 'Page')} ${page}`
 
   const [confirmAdmin, setConfirmAdmin] = useState({ open: false, targetId: undefined, handleOnConfirm: null })
 
@@ -177,7 +191,7 @@ export const ProfessionalList = (props) => {
                       >
                         {(!usersList?.loading && isAllChecked)
                           ? (
-                          <CheckSquareFill />
+                          <SquareCheck />
                             )
                           : (
                           <Square />
@@ -215,32 +229,32 @@ export const ProfessionalList = (props) => {
                       <td>
                         <UserMainInfo>
                           <CheckBoxWrapper>
-                            <Skeleton width={20} height={20} />
+                            <Skeleton size='var(--od-space-5)' block='var(--od-space-5)' shape='box' />
                           </CheckBoxWrapper>
                           <WrapperImage isSkeleton>
-                            <Skeleton width={45} height={45} />
+                            <Skeleton size='var(--od-x-avatar-lg)' block='var(--od-x-avatar-lg)' shape='round' />
                           </WrapperImage>
                           <InfoBlock>
-                            <p className='bold'><Skeleton width={150} /></p>
-                            <p><Skeleton width={100} /></p>
+                            <p className='bold'><Skeleton size='80%' /></p>
+                            <p><Skeleton size='60%' /></p>
                           </InfoBlock>
                         </UserMainInfo>
                       </td>
                     )}
                     {allowColumns?.phone && (
                       <td>
-                        <Skeleton width={100} />
+                        <Skeleton size='60%' />
                       </td>
                     )}
                     {allowColumns?.email && (
                       <td>
                         <UserTypeWrapper>
-                          <Skeleton width={80} />
+                          <Skeleton size='45%' />
                         </UserTypeWrapper>
                       </td>
                     )}
                     <td>
-                      <Skeleton width={20} />
+                      <Skeleton size='var(--od-space-5)' />
                     </td>
                   </tr>
                 </tbody>
@@ -267,7 +281,7 @@ export const ProfessionalList = (props) => {
                           >
                             {selectedUsers.includes(user.id)
                               ? (
-                              <CheckSquareFill />
+                              <SquareCheck />
                                 )
                               : (
                               <Square />
@@ -279,7 +293,7 @@ export const ProfessionalList = (props) => {
                               <Image bgimage={optimizeImage(user?.photo, 'h_50,c_limit')} />
                                 )
                               : (
-                              <FaUserAlt />
+                              <UserRound />
                                 )}
                           </WrapperImage>
                           <InfoBlock>
@@ -297,7 +311,7 @@ export const ProfessionalList = (props) => {
 
                               {!!user?.email_verified && (
                                 <VerifiedItem>
-                                  <Envelope />
+                                  <Mail />
                                   {t('VERIFIED', 'Verified')}
                                 </VerifiedItem>
                               )}
@@ -340,17 +354,31 @@ export const ProfessionalList = (props) => {
           </UsersTable>
         </UserTableWrapper>
         <UsersBottomContainer>
-          <LinkButton onClick={() => handleOpenUserAddForm()}>
+          <Button variant='link' onClick={() => handleOpenUserAddForm()}>
             {t('ADD_NEW_USER', 'Add new user')}
-          </LinkButton>
+          </Button>
           {usersList?.users.length > 0 && (
             <WrapperPagination>
               <Pagination
-                currentPage={paginationProps.currentPage}
-                totalPages={paginationProps.totalPages}
-                handleChangePage={handleChangePage}
-                handleChangePageSize={handleChangePageSize}
-                defaultPageSize={paginationProps?.pageSize}
+                page={Number(currentPage)}
+                pageSize={Number(pageSize)}
+                total={paginationTotal}
+                hasMore={hasMore}
+                itemCount={usersList.users.length}
+                pageSizeOptions={PAGE_SIZES}
+                onPageChange={handleChangePage}
+                onPageSizeChange={handleChangePageSize}
+                showPageInput
+                label={t('PAGINATION', 'Pagination')}
+                previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+                nextLabel={t('NEXT_PAGE', 'Next page')}
+                pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+                pageLabel={t('PAGE', 'Page')}
+                pageOfLabel={(pages) => t('PAGE_OF_TOTAL', 'of _total_').replace('_total_', String(pages))}
+                pageStatusLabel={pageStatus}
+                rangeLabel={(from, to) => (knownTotal == null
+                  ? pageStatus(Number(currentPage), totalPages)
+                  : t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_').replace('_from_', String(from)).replace('_to_', String(to)).replace('_total_', String(knownTotal)))}
               />
             </WrapperPagination>
           )}

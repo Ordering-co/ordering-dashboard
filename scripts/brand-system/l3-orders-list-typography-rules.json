@@ -107,24 +107,6 @@
       "replace": "var(--od-type-control-value-size)"
     },
     {
-      "id": "order-notification-heading-section-title",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderNotification/styles.js",
-      "component": "ModalContainer",
-      "property": "font-size",
-      "match": "20px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "order-notification-copy-content",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderNotification/styles.js",
-      "component": "ModalContainer",
-      "property": "font-size",
-      "match": "16px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
       "id": "order-notification-toast-title-content",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderNotification/styles.js",
@@ -141,15 +123,6 @@
       "property": "font-size",
       "match": "12px",
       "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "order-notification-checkbox-label-control",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderNotification/styles.js",
-      "component": "CheckBoxWrapper",
-      "property": "font-size",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
     },
     {
       "id": "order-status-filter-tab-control",
@@ -352,16 +325,6 @@
       "replace": "var(--od-type-control-size)"
     },
     {
-      "id": "orders-filter-group-root-content",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrdersFilterGroup/styles.js",
-      "component": "WarningMessage",
-      "property": "font-size",
-      "context": "@media (min-width: 768px)",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
       "id": "orders-listing-empty-content",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrdersListing/styles.js",
@@ -389,16 +352,6 @@
       "context": "a",
       "match": "12px",
       "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "orders-listing-info-root-content",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrdersListing/styles.js",
-      "component": "InfoMessage",
-      "property": "font-size",
-      "context": "@media (min-width: 768px)",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
     },
     {
       "id": "orders-manager-selection-identifier",
@@ -678,26 +631,15 @@
   ],
   "preservations": [
     {
-      "id": "order-notification-svg-geometry",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderNotification/styles.js",
-      "component": "CheckBoxWrapper",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "This font-size controls the inherited checkbox SVG geometry, not readable text.",
-      "evidence": "CheckBoxWrapper applies the declaration only inside its svg selector; the adjacent span carries the readable label typography."
-    },
-    {
       "id": "order-status-subfilter-svg-geometry",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrderStatusSubFilter/styles.js",
       "component": "SubFilterContainer",
       "property": "font-size",
       "context": "button > svg",
-      "match": "20px",
+      "match": "var(--od-x-icon-md)",
       "reason": "This font-size controls the inherited button SVG geometry, not readable text.",
-      "evidence": "SubFilterContainer scopes the declaration to button svg while the button declaration separately governs its text size."
+      "evidence": "SubFilterContainer scopes the declaration to button svg while the button declaration separately governs its text size. Re-pointed in: the size now reads var(--od-x-icon-md)."
     },
     {
       "id": "orders-filter-warning-svg-geometry",
@@ -706,20 +648,9 @@
       "component": "WarningMessage",
       "property": "font-size",
       "context": "svg",
-      "match": "20px",
+      "match": "var(--od-x-icon-md)",
       "reason": "This font-size controls the inherited warning SVG geometry, not readable text.",
-      "evidence": "WarningMessage scopes the 20px declaration to svg; its span and link have separate reviewed text declarations."
-    },
-    {
-      "id": "orders-listing-info-svg-geometry",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrdersListing/styles.js",
-      "component": "InfoMessage",
-      "property": "font-size",
-      "context": "svg",
-      "match": "20px",
-      "reason": "This font-size controls the inherited information SVG geometry, not readable text.",
-      "evidence": "InfoMessage scopes the 20px declaration to svg; its span and link have separate reviewed text declarations."
+      "evidence": "WarningMessage scopes the 20px declaration to svg; its span and link have separate reviewed text declarations. Re-pointed in: the size now reads var(--od-x-icon-md)."
     },
     {
       "id": "orders-table-checkbox-svg-geometry",
@@ -728,20 +659,31 @@
       "component": "CheckBox",
       "property": "font-size",
       "context": "svg",
-      "match": "24px",
+      "match": "var(--od-x-icon-lg)",
       "reason": "This font-size controls the inherited checkbox SVG geometry, not readable text.",
-      "evidence": "CheckBox contains the declaration only inside svg and has no readable text sized by this property."
+      "evidence": "CheckBox contains the declaration only inside svg and has no readable text sized by this property. Re-pointed in: the size now reads var(--od-x-icon-lg)."
     },
     {
-      "id": "wizard-orders-stars-svg-geometry",
+      "id": "ordersfiltergroup-warningmessage-media-type-content-size",
       "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/WizardOrders/styles.js",
-      "component": "HelperContent",
+      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrdersFilterGroup/styles.js",
+      "component": "WarningMessage",
       "property": "font-size",
-      "context": "> svg",
-      "match": "30px",
-      "reason": "This font-size controls the inherited decorative stars SVG geometry, not readable text.",
-      "evidence": "HelperContent scopes the 30px declaration to its direct svg child while step and paragraph text use separate declarations."
+      "context": "@media",
+      "match": "var(--od-type-content-size)",
+      "reason": "This declaration already consumes the central content typography role.",
+      "evidence": "The Orders surfaces moved to Design System tokens; this declaration was re-pinned to the current source and checked with verifyMigration."
+    },
+    {
+      "id": "orderslisting-infomessage-media-type-content-size",
+      "kind": "static-declaration",
+      "file": "src/@/components-dashboard/src/ui/src/components/Orders/OrdersListing/styles.js",
+      "component": "InfoMessage",
+      "property": "font-size",
+      "context": "@media",
+      "match": "var(--od-type-content-size)",
+      "reason": "This declaration already consumes the central content typography role.",
+      "evidence": "The Orders surfaces moved to Design System tokens; this declaration was re-pinned to the current source and checked with verifyMigration."
     }
   ]
 }

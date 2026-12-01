@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useWebsocket, useSocketInstance } from '../../contexts/WebsocketContext'
+import { useResync } from '../../utils/useResync'
 import { addDays, resolveTimeZone, todayIn } from '../../utils/timeZone'
 
 const DRIVER_PROPS = ['id', 'enabled', 'available', 'busy', 'driver_groups.id', 'driver_groups.name']
@@ -298,6 +299,11 @@ export const DriverStoreStatus = (props) => {
     fetchBusinesses()
     fetchOrderMetrics()
   }, [fetchDrivers, fetchGroups, fetchBusinesses, fetchOrderMetrics])
+
+  // driver and order changes of a socket gap are lost; the board loads again once
+  useResync(() => {
+    if (!sessionLoading && token) handleReload()
+  })
 
   useEffect(() => {
     if (sessionLoading) return

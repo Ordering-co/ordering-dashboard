@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { DriverTips as DriverTipsController, useUtils, useLanguage, useConfig } from '../../../../../../index'
-import { Button, Input } from '../../../../styles'
+import { Button, TextField } from '../../../Shared/Product'
 
 import {
   DriverTipContainer,
@@ -30,10 +30,10 @@ const DriverTipsUI = (props) => {
   const isFixedPriceType = parseInt(configs?.driver_tip_type?.value, 10) === 1
   const currentTip = customTip ? parseFloat(driverTip || 0) > 0 : (!customTip && !driverTipsOptions.includes(driverTip) && parseFloat(driverTip || 0)) > 0
 
-  const handleChangeDriverTip = (e) => {
-    const tip = Number(e?.target?.value)
+  const handleChangeDriverTip = (nextValue) => {
+    const tip = Number(nextValue)
     if ((isNaN(tip) || tip < 0)) return
-    setvalue(e?.target?.value)
+    setvalue(nextValue)
   }
 
   const placeholderCurrency = !isFixedPriceType
@@ -78,7 +78,7 @@ const DriverTipsUI = (props) => {
         <FormDriverTip>
           {customTip &&
             <WrapperInput>
-              <Input
+              <TextField
                 name='drivertip'
                 type='text'
                 aria-label={t('CUSTOM_TIP', 'Custom')}
@@ -87,8 +87,7 @@ const DriverTipsUI = (props) => {
                 onChange={handleChangeDriverTip}
               />
               <Button
-                borderRadius='8px'
-                color='primary'
+                variant='primary'
                 disabled={parseFloat(value || 0) < 0 || parseFloat(value || 0) === driverTip || value === ''}
                 onClick={() => {
                   handlerChangeOption(value)

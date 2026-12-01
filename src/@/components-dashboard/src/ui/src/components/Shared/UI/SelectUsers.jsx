@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage, UsersList as UsersListController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Pagination } from '../Pagination'
-import { SearchBar } from '../SearchBar'
-import { Button } from '../../../styles/Buttons'
+import { Skeleton } from '../Product/Feedback'
+import { useSearchFieldQuery } from '../../../hooks/useSearchFieldQuery'
+import { PickerPagination, PickerSearchField } from './picker-controls'
+import { Button } from '../Product/Button'
 import {
   UsersContainer,
   SearchBarWrapper,
@@ -52,6 +51,8 @@ const SelectUsersUI = (props) => {
     }
   }
 
+  const searchQuery = useSearchFieldQuery(searchValue, handleSearch)
+
   useEffect(() => {
     setAll(!selectedUserIds?.length)
   }, [selectedUserIds])
@@ -68,21 +69,18 @@ const SelectUsersUI = (props) => {
   return (
     <UsersContainer>
       <SearchBarWrapper>
-        <SearchBar
-          lazyLoad
-          isCustomLayout
+        <PickerSearchField
           placeholder={t('SEARCH', 'Search')}
-          search={searchValue}
-          onSearch={handleSearch}
+          query={searchQuery}
         />
       </SearchBarWrapper>
       {usersList.loading
         ? (
             [...Array(10).keys()].map(i => (
           <UserItem key={i}>
-            <Skeleton width={18} height={18} />
+            <Skeleton size='var(--od-x-legacy-selection-box)' block='var(--od-x-legacy-selection-box)' shape='box' />
             <span className='name'>
-              <Skeleton width={100} />
+              <Skeleton size='calc(var(--od-x-entity-thumb) * 2 + var(--od-x-icon-md))' />
             </span>
           </UserItem>
             ))
@@ -116,20 +114,20 @@ const SelectUsersUI = (props) => {
       {(!all || !!searchValue?.length) &&
         usersList?.users.length > 0 && (
           <WrapperPagination>
-            <Pagination
-              paginationSize={paginationSize}
-              currentPage={paginationProps.currentPage}
-              totalPages={paginationProps.totalPages}
-              handleChangePage={handleChangePage}
-              handleChangePageSize={handleChangePageSize}
+            <PickerPagination
+              page={paginationProps.currentPage}
+              pageSize={paginationSize}
+              pageCount={paginationProps.totalPages}
+              total={paginationProps.totalItems}
+              onPageChange={handleChangePage}
+              onPageSizeChange={handleChangePageSize}
             />
           </WrapperPagination>
       )
       }
 
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         disabled={isDisabled}
         onClick={() => {
           isAddMode ? handleAddPromotion() : handleUpdateClick()

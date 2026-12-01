@@ -6,13 +6,14 @@ const PROBE = { title: '28px', 'section-title': '25px', content: '19px', seconda
 
 // 5.1a, 5.1b, 5.2, 5.3, 5.4 and 5.15b: BusinessInformation, BusinessInfoSettingList, BusinessCategoryInfoSettingList, BusinessEmail, BusinessLocation, BusinessImages, BusinessVideos and BusinessFrontLayout were rewritten on Product; their harness nodes are gone.
 // 5.16: BusinessWhiteLabel was rewritten on Product; its white-label- nodes are gone, so the secondary and section roles have no site left here.
-const CONTROL = ['business-place-dropdown-item', 'business-place-name-label', 'place-group-dropdown-item', 'place-group-name-label', 'place-group-check-label', 'place-group-list-check-label']
+// Stores places: BusinessPlace, BusinessPlaceGroup and BusinessPlaceGroupList were rewritten on Product; their business-place-, place-group- and place-group-list- nodes are gone, so the control role has no site left here.
+const CONTROL = []
 // BusinessCustomFields was rewritten on S/MetaFieldsEditor (5.16, ); its custom-fields- nodes are gone, so the control-value and content roles have no site left here.
 const CONTROL_VALUE = []
 const CONTENT = []
 const SECONDARY = []
 const SECTION = []
-const TITLE = ['business-detail-info-heading', 'business-place-header-title', 'place-group-header-title', 'place-group-list-header-title']
+const TITLE = ['business-detail-info-heading']
 
 const CANONICAL = { control: '13px', 'control-value': '14px', content: '14px', secondary: '12px', 'section-title': '18px', title: '22px' }
 const ROLE_SIZES = [
@@ -24,14 +25,7 @@ const ROLE_SIZES = [
   ...TITLE.map(t => [t, CANONICAL.title])
 ]
 
-const GLYPH_PRESERVATIONS = [
-  ['business-place-action-icon', '20px'],
-  ['place-group-action-icon', '20px'],
-  ['place-group-check-icon', '16px'],
-  ['place-group-item-icon', '16px'],
-  ['place-group-list-check-icon', '16px'],
-  ['place-group-list-item-icon', '16px']
-]
+// The six glyph-preservation checks (business-place-, place-group- and place-group-list- icons) left with their styles.js.
 
 const setRoleSizes = (page, sizes) => page.evaluate(values => {
   for (const [role, value] of Object.entries(values)) document.documentElement.style.setProperty(`--od-type-${role}-size`, value)
@@ -56,19 +50,6 @@ for (const mode of ['light', 'dark']) {
     await page.screenshot({ path: testInfo.outputPath(`stores-b3-${mode}.png`), fullPage: true })
   })
 }
-
-test('the six declared glyph preservations keep their literal size', async ({ page }) => {
-  await page.goto(batchUrl('mode=light'))
-  const surface = page.getByTestId('stores-b3-styles')
-  for (const [testid, size] of GLYPH_PRESERVATIONS) {
-    await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)
-  }
-  await setRoleSizes(page, PROBE)
-  for (const [testid, size] of GLYPH_PRESERVATIONS) {
-    await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)
-  }
-  await restoreRoleSizes(page, ROLES)
-})
 
 test('central roles drive the real stores-b3 styles and restore', async ({ page }, testInfo) => {
   await page.goto(batchUrl('mode=light'))

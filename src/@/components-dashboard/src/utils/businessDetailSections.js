@@ -84,7 +84,6 @@ export const STORE_SECTION_DEFS = [
   { key: 'publishing', group: 'channels', labelKey: 'QR_CODES', label: 'QR Codes' },
   { key: 'sales_channels', group: 'channels', labelKey: 'SALES_CHANNELS_TITLE', label: 'Sales channels' },
   { key: 'google_actions', group: 'channels', labelKey: 'ORDER_WITH_GOOGLE', label: 'Order with Google' },
-  { key: 'layout', group: 'channels', labelKey: 'LAYOUT', label: 'Layout' },
   { key: 'white_label', group: 'channels', labelKey: 'WHITE_LABEL', label: 'White Label' },
   { key: 'webhooks', group: 'integrations', labelKey: 'WEBHOOKS', label: 'Webhooks' },
   { key: 'configs', group: 'integrations', labelKey: 'INTEGRATIONS_SETTINGS', label: 'Integrations settings' },
@@ -236,7 +235,6 @@ export const BUSINESS_PALETTE_SECTIONS = [
   { key: 'sales_channels', labelKey: 'SALES_CHANNELS_TITLE', label: 'Sales channels', aliases: ['canales de venta', 'facebook', 'instagram', 'tiktok', 'google my business', 'redes sociales'] },
   // offered while the project shows Order with Google (`googleActionsVisible`)
   { key: 'google_actions', labelKey: 'ORDER_WITH_GOOGLE', label: 'Order with Google', aliases: ['pedir con google', 'activar en google', 'google actions', 'actions center', 'boton pedir en linea', 'order online'] },
-  { key: 'layout', labelKey: 'LAYOUT', label: 'Layout', aliases: ['diseno', 'plantilla', 'vista', 'food', 'groceries'] },
   { key: 'business_payment_account', labelKey: 'BUSINESS_PAYMENT_ACCOUNT_TITLE', label: 'Business payment account', aliases: ['cuenta de pago', 'cuenta bancaria', 'payouts', 'stripe connect'] },
   { key: 'white_label', labelKey: 'WHITE_LABEL', label: 'White Label', aliases: ['marca blanca', 'sitio propio', 'white label'] },
   { key: 'reservations', labelKey: 'RESERVATIONS', label: 'Reservations', aliases: ['reservas', 'reservaciones', 'mesas'] },

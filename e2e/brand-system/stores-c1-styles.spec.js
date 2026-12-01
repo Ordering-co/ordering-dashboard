@@ -25,14 +25,9 @@ const SECONDARY = [
   'pdc-infowrapper-span'
 ]
 const CONTROL = [
-  'pda-propertyoption-label-first-child',
   'pda-labelcustom-root',
-  'pda-priceperunit-label',
   'pdi-uploadimageicon-span',
   'pdi-inputwrapper-label',
-  'pdi-inventorywrapper-span',
-  'pdi-wrapper-span',
-  'pdi-regularwrapper-span',
   'pdi-colorwrapper-label',
   'pdi-shapewrapper-label',
   'pmd-tab-root'
@@ -41,7 +36,6 @@ const CONTROL_VALUE = [
   'pda-option-root',
   'pda-optioncenter-root',
   'pda-weightwrapper-select',
-  'pda-priceperunit-select',
   'pmf-metaaddcontainer-input-16',
   'pmf-metaaddcontainer-input-14'
 ]
@@ -76,7 +70,19 @@ const GLYPH_PRESERVATIONS = [
 // ProductSummary was deleted as dead code; its 12 role sites (ps-, ROLE_SIZES 37 -> 25), the
 // never-painting ps-rolwrapper-h4-20 node and its two glyph preservations (4 -> 2) went with it.
 
-// The 22 declarations of ProductDesktopPreview. It renders a MINIATURE
+// ProductDetailsAdvanced lost PricePerUnit and ProductDetatilsInformation lost Wrapper (both dead exports);
+// pda-priceperunit-label/-select and pdi-wrapper-span went with them (ROLE_SIZES 25 -> 22).
+
+// the Featured row label is the Product Switch label now (PropertyOption lost label:first-child), so
+// pda-propertyoption-label-first-child left (ROLE_SIZES 22 -> 21).
+
+// IconControl lost its dead svg{} rule (it only ever wraps a native checkbox or radio), so the synthetic
+// pdp-iconcontrol-svg probe left (simulation 22 -> 21).
+
+// the Inventory and Regular price labels are Product Switch labels (ROLE_SIZES 21 -> 19), and the half / whole
+// marks of PositionControl are PositionMark spans, no longer svg (simulation 21 -> 20).
+
+// The 20 declarations of ProductDesktopPreview. It renders a MINIATURE
 // SIMULATION of the product modal the shopper sees, inside a Modal titled
 // 'Preview', with a desktop/mobile toggle and a 325x650 phone frame, and with
 // zero onChange handlers. Applying dashboard roles would destroy the fidelity
@@ -95,12 +101,10 @@ const SIMULATION_PRESERVATIONS = [
   ['pdp-optiontitle-root', '14px'],
   ['pdp-optiontitle-span-not-first-child', '12px'],
   ['pdp-optionflag-root', '12px'],
-  ['pdp-iconcontrol-svg', '25px'],
   ['pdp-suoptiontext-root', '12px'],
   ['pdp-quantitycontrol-root', '12px'],
   ['pdp-quantitycontrol-svg', '16px'],
   ['pdp-positioncontrol-root', '18px'],
-  ['pdp-positioncontrol-svg', '16px'],
   ['pdp-suboptionprice-root', '14px'],
   ['pdp-productactions-div-price', '14px'],
   ['pdp-productactions-button-add', '12px']
@@ -118,7 +122,7 @@ for (const mode of ['light', 'dark']) {
     await page.goto(batchUrl(`mode=${mode}`))
     const surface = page.getByTestId('stores-c1-styles')
 
-    expect(ROLE_SIZES.length, 'every OBSERVABLE migrated site must be asserted').toBe(25)
+    expect(ROLE_SIZES.length, 'every OBSERVABLE migrated site must be asserted').toBe(19)
     for (const [testid, size] of ROLE_SIZES) {
       await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)
     }
@@ -153,7 +157,7 @@ test('no role reaches the ProductDesktopPreview storefront simulation', async ({
   await page.goto(batchUrl('mode=light'))
   const simulation = page.getByTestId('c1-storefront-simulation')
   await expect(simulation).toBeVisible()
-  expect(SIMULATION_PRESERVATIONS.length, 'the whole simulation must be covered').toBe(22)
+  expect(SIMULATION_PRESERVATIONS.length, 'the whole simulation must be covered').toBe(20)
 
   for (const [testid, size] of SIMULATION_PRESERVATIONS) {
     await expect(simulation.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)

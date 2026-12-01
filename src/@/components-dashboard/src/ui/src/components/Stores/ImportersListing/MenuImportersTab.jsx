@@ -65,7 +65,7 @@ export const MenuImportersTab = (props) => {
         {isStoreFixed
           ? (
             <p data-testid='menu-importers-store-name'>
-              {hasStore ? business.name : <Skeleton size='10rem' />}
+              {hasStore ? business.name : <Skeleton size='var(--od-space-10)' />}
             </p>
             )
           : (

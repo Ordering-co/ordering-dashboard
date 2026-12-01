@@ -84,7 +84,9 @@ describe('map marker details', () => {
     expect(screen.getByRole('button')).toHaveAttribute('data-status', state)
 
     expect(stateCss()).toContain(`[data-status='${state}']{--od-marker-status:var(${token});}`)
-    expect(stateCss()).toContain('border:3px solid var(--od-marker-status)')
+    expect(stateCss()).toContain('border-width:calc(var(--od-x-indicator) * 1.5)')
+    expect(stateCss()).toContain('border-style:solid')
+    expect(stateCss()).toContain('border-color:var(--od-marker-status)')
     expect(stateCss()).not.toMatch(/#E63757|#6c757d|#007bff|#28a745|#9D9B9B/i)
   })
 

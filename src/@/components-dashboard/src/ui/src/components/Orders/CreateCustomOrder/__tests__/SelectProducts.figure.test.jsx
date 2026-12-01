@@ -12,7 +12,6 @@ vi.mock('../../../../../../index', () => ({
   useUtils: () => [{ optimizeImage: url => url, parsePrice: value => `$${Number(value ?? 0).toFixed(2)}` }],
   useOrder: () => [{}, { removeProduct: vi.fn() }]
 }))
-vi.mock('../../../Shared', () => ({ Confirm: () => null }))
 vi.mock('../ProductForm', () => ({ ProductForm: () => null }))
 
 import { SelectProducts } from '../SelectProducts'

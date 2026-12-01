@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react'
-import BsCardImage from '@meronex/icons/bs/BsCardImage'
 import {
   DragAndDrop,
   useLanguage,
@@ -7,11 +6,10 @@ import {
 } from '../../../../../index'
 import { bytesConverter } from '../../../utils'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
-import { Alert } from '../../Shared'
-import { Button } from '../../../styles'
+import { AlertDialog, Button } from '../../Shared/Product'
+import { Image as ImageIcon } from '../../Shared/Icon'
 import {
   Container,
-  Title,
   UploadConditions,
   ConditionTitle,
   Conditions,
@@ -52,7 +50,7 @@ const BatchImageFormUI = (props) => {
   const [invalidImages, setInvalidImages] = useState([])
 
   const uploadConditions = [
-    t('BATCH_IMAGE_UPLOAD_CONDITION_1', 'The images must have a valid PNG or JPG format.'),
+    t('BATCH_IMAGE_UPLOAD_WEBP_CONDITION_1', 'The images must have a valid PNG, JPG or WebP format.'),
     t('BATCH_IMAGE_UPLOAD_CONDITION_2', 'The name of the image must be the product ID.'),
     t('BATCH_IMAGE_UPLOAD_CONDITION_3', 'You can see the product ID in the spreadsheet mode.'),
     t('BATCH_IMAGE_UPLOAD_CONDITION_4', 'Don’t close or refresh the page.')
@@ -163,9 +161,7 @@ const BatchImageFormUI = (props) => {
   return (
     <>
       <Container>
-        <Title>
-          <h2>{t('BATCH_UPLOADE_FORM_TITLE', 'Upload images in batch')}</h2>
-        </Title>
+        {/* the Dialog that holds this form already shows the title (an h2 here repeated it) */}
         <UploadConditions>
           <ConditionTitle><b>{t('BATCH_UPLOAD_CONDITION_TITLE', 'Here you can upload multiple product images.')}</b></ConditionTitle>
           <Conditions>
@@ -197,12 +193,12 @@ const BatchImageFormUI = (props) => {
                   }}
                   onChange={(e) => handleImageChange(e)}
                   onClick={e => e.stopPropagation()}
-                  accept='image/png, image/jpeg, image/jpg'
+                  accept='image/png, image/jpeg, image/jpg, image/webp'
                   disabled={formState.loading}
                   id='batch-images'
                   style={{ display: 'none' }}
                 />
-                <DragAndDrop onDrop={dataTransfer => handleFiles(dataTransfer.files)} accept='image/png, image/jpeg, image/jpg' disabled={formState.loading} className='multiple-image-uploader'>
+                <DragAndDrop onDrop={dataTransfer => handleFiles(dataTransfer.files)} accept='image/png, image/jpeg, image/jpg, image/webp' disabled={formState.loading} className='multiple-image-uploader'>
                   {
                     formState.loading
                       ? (
@@ -225,7 +221,7 @@ const BatchImageFormUI = (props) => {
                     <UploadImageIcon>
                       {!formState.loading && formState?.photos.length === 0 && (
                         <>
-                          <BsCardImage />
+                          <ImageIcon />
                           <p>{t('DRAG_AND_DROP', 'Drag and drop')}</p>
                         </>
                       )}
@@ -236,8 +232,7 @@ const BatchImageFormUI = (props) => {
             </ImageInput>
             <Action>
               <Button
-                borderRadius='8px'
-                color='primary'
+                variant='primary'
                 disabled={formState?.photos.length === 0 || formState?.loading}
                 onClick={(e) => handleSubmit(e)}
               >
@@ -263,14 +258,13 @@ const BatchImageFormUI = (props) => {
                 )}
           </ImageIssue>
         </FormContainer>
-        <Alert
+        <AlertDialog
           title={t('UPLOAD_IMAGES_BATCH', 'Upload images in batch')}
           content={alertState.content}
-          acceptText={t('ACCEPT', 'Accept')}
+          closeLabel={t('CLOSE', 'Close')}
+          confirmLabel={t('ACCEPT', 'Accept')}
           open={alertState.open}
           onClose={() => closeAlert()}
-          onAccept={() => closeAlert()}
-          closeOnBackdrop={false}
         />
       </Container>
     </>

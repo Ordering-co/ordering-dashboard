@@ -2,14 +2,15 @@ import React, { useState, useEffect, useContext, useRef } from 'react'
 import moment from 'moment'
 import { useLanguage, useUtils, useConfig } from '../../../../../index'
 import { ConfigFileContext } from '../../../contexts/ConfigFileContext'
-import { Avatar, Button, Pagination, SlaBadge, Skeleton, Status } from '../../Shared/Product' // redesign W1-3 (T1-3-4): product pagination and skeleton, no third-party skeleton
+import { Avatar, Button, Pagination, SlaBadge, Skeleton, Status, TestTag } from '../../Shared/Product' // redesign W1-3 (T1-3-4): product pagination and skeleton, no third-party skeleton
 import { ArrowRight, Phone } from '../../Shared/Icon' // redesign deliveries F2-B1 (decision 4): Lucide only
-import { getOrderEtaMoment, SLA_PARSE_OPTIONS } from '../OrdersTable/orderEta'
+import { getOrderEtaMoment, isRequestedTimeEtaEnabled, SLA_PARSE_OPTIONS } from '../OrdersTable/orderEta'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import { addQueryToUrl, getOrderStatusPrefix as getOrderStatus } from '../../../utils'
 import { getOrderStatusFamily } from '../../../utils/orderStatusFamily' // redesign deliveries F2-B1 (decision 4): the family of the status, as the orders table uses it
 import { useDeliveryBoard } from '../DeliveryDashboard/DeliveryBoardContext' // redesign deliveries F2-B1 (decision 3): canAssign / requestAssign come from the board
 import { OrdersListContainer, WrapperPagination } from './styles'
+import { isTestOrder } from '../../../../../utils/onboardingTestOrder'
 import './delivery-card.css'
 
 // redesign deliveries F2-B1 (DV-08): how long a card that arrived by socket stays highlighted
@@ -49,6 +50,7 @@ export const OrdersCards = (props) => {
   const { width } = useWindowSize()
   const [{ parseDate, optimizeImage }] = useUtils()
   const [configState] = useConfig()
+  const requestedTimeEta = isRequestedTimeEtaEnabled(configState?.configs)
   const [configFile] = useContext(ConfigFileContext)
   const board = useDeliveryBoard() // redesign deliveries F2-B1 (decision 3): outside the board the context is empty and no card offers «Assign»
   const prefixForVariable = configFile.app_internal_name.toUpperCase()
@@ -101,7 +103,7 @@ export const OrdersCards = (props) => {
   const getDelayMinutes = (order) => {
     // targetMin = delivery_datetime  + eta_time - now()
     // redesign W0-4a (T0-13, decision 13): the same reference as the table's SLA timer, in the machine format (data, not painted)
-    const diffTimeAsSeconds = getOrderEtaMoment(order, parseDate, SLA_PARSE_OPTIONS).diff( // redesign tramo A r2 (W0-PA1-04)
+    const diffTimeAsSeconds = getOrderEtaMoment(order, parseDate, SLA_PARSE_OPTIONS, requestedTimeEta).diff( // redesign tramo A r2 (W0-PA1-04)
       moment().utc(), 'seconds')
     return Math.ceil(diffTimeAsSeconds / 60)
   }
@@ -309,6 +311,8 @@ export const OrdersCards = (props) => {
                     {/* the name keeps «Order number» for assistive technology; the eye reads «#» and the figure, isolated for right-to-left */}
                     <span className='odc-sr-only'>{t('INVOICE_ORDER_NO', 'Order number')}</span>{' '}
                     <span aria-hidden='true'>#</span><bdi className='odc-figure'>{orderNumber}</bdi>
+                    {/* an order the demo placed carries its «Test» tag; it is part of the card's name */}
+                    {isTestOrder(order) ? <TestTag label={t('ORDER_TEST_TAG', 'Test')} /> : null}
                   </h2>
                   {/* redesign deliveries R1 (finding 5): at 400px the status text ellipsizes before the figure moves, so it carries its full text in title */}
                   <Status

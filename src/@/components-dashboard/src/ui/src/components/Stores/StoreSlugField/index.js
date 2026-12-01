@@ -21,7 +21,7 @@ import { isValidSlug } from '../BusinessDetails/storeOverviewModel'
 // @param {Function} [props.onSave]         `(slug) => Promise<{ ok, error }>`: draws «Save» and «Saved».
 // @param {string}   [props.hint]           Under the field while the slug is the stored one (the public address).
 // @param {string}   [props.fieldClassName]
-// @param {React.ReactNode} [props.children] Drawn after «Save», before «Saved» (the Overview's preview button).
+// @param {React.ReactNode} [props.children] Drawn after «Save», before «Saved».
 
 const firstMessage = (error) => {
   const message = Array.isArray(error) ? error[0] : error

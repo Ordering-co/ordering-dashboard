@@ -21,9 +21,8 @@ import { PaymentOptionWallet } from '../PaymentOptionWallet'
 import { DriverTips } from '../DriverTips'
 import { CartBill } from '../CartBill'
 
-import { NotFoundSource } from '../../../Shared'
-import { InlineNotice, Button as ProductButton } from '../../../Shared/Product'
-import { Button } from '../../../../styles'
+import { CircleAlert, ShoppingCart } from '../../../Shared/Icon'
+import { Button as ProductButton, EmptyState, InlineNotice } from '../../../Shared/Product'
 
 import { WrapperPlaceOrderButton } from './styles'
 import '../steps.css'
@@ -307,8 +306,9 @@ const CheckoutUI = (props) => {
       {/* Without a host that pins the action (onRegisterPlaceOrder) the button stays here, as before. */}
       {!onRegisterPlaceOrder && placeOrderVisible && (
         <WrapperPlaceOrderButton>
-          <Button
-            color={(!cart?.valid_maximum || (!cart?.valid_minimum && !(cart?.discount_type === 1 && cart?.discount_rate === 100))) ? 'secundary' : 'primary'}
+          <ProductButton
+            variant={(!cart?.valid_maximum || (!cart?.valid_minimum && !(cart?.discount_type === 1 && cart?.discount_rate === 100))) ? 'secondary' : 'primary'}
+            size='lg'
             disabled={isDisablePlaceOrderButton}
             onClick={() => handlePlaceOrder()}
           >
@@ -321,7 +321,7 @@ const CheckoutUI = (props) => {
               `${t('MINIMUN_SUBTOTAL_ORDER', 'Minimum subtotal order:')} ${parsePrice(cart?.minimum)}`
                     )
                   : placing ? t('PLACING', 'Placing') : t('PLACE_ORDER', 'Place Order')}
-          </Button>
+          </ProductButton>
         </WrapperPlaceOrderButton>
       )}
 
@@ -536,18 +536,21 @@ export const Checkout = (props) => {
   return (
     <>
       {!cartUuid && orderState.carts && carts && carts?.length === 0 && (
-        <NotFoundSource
-          content={t('NOT_FOUND_CARTS', 'Sorry, You don\'t seem to have any carts.')}
-          btnTitle={t('SEARCH_REDIRECT', 'Go to Businesses')}
-          onClickButton={handleSearchRedirect}
+        <EmptyState
+          icon={ShoppingCart}
+          titleAs='h1'
+          title={t('NOT_FOUND_CARTS', 'Sorry, You don\'t seem to have any carts.')}
+          action={<ProductButton variant='primary' onClick={handleSearchRedirect}>{t('SEARCH_REDIRECT', 'Go to Businesses')}</ProductButton>}
         />
       )}
 
       {cartUuid && cartState.error && cartState.error?.length > 0 && (
-        <NotFoundSource
-          content={t('ERROR_CART_SELECTED', 'Sorry, the selected cart was not found.')}
-          btnTitle={t('CHECKOUT_REDIRECT', 'Go to Checkout list')}
-          onClickButton={handleCheckoutListRedirect}
+        <EmptyState
+          icon={CircleAlert}
+          tone='error'
+          titleAs='h1'
+          title={t('ERROR_CART_SELECTED', 'Sorry, the selected cart was not found.')}
+          action={<ProductButton variant='primary' onClick={handleCheckoutListRedirect}>{t('CHECKOUT_REDIRECT', 'Go to Checkout list')}</ProductButton>}
         />
       )}
 

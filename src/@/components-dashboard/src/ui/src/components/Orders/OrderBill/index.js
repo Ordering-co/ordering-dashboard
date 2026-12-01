@@ -2,12 +2,14 @@ import React, { useState, useEffect, useId, useRef } from 'react'
 import { useLanguage, useUtils, useConfig } from '../../../../../index'
 import { RefundToWallet } from './RefundToWallet'
 import { summarizeRefunds } from './refundSummary'
+import { getReferralDiscountSplit } from './referralDiscount'
 import { verifyDecimals, getCurrenySymbol } from '../../../utils'
 import { TaxBillRows, FeeBillRows } from '../../Shared'
-import { Button, Input, RadioButton } from '../../../styles'
 import { StatusBadge } from '../../Shared/Product/Status'
 import { Button as ProductButton } from '../../Shared/Product/Button'
 import { ConfirmDialog, Dialog } from '../../Shared/Product/Dialog'
+import { RadioGroup } from '../../Shared/Product/RadioGroup'
+import { TextField } from '../../Shared/Product/Field'
 import { AlertDialog } from '../../Shared/Product/AlertDialog'
 import { RefundErrorDialog } from './RefundErrorDialog'
 import { Wallet } from '../../Shared/Icon'
@@ -17,7 +19,6 @@ import './refund-dialogs.css'
 import {
   OrderBillContainer,
   RefundButtonWrapper,
-  RadioItemContainer,
   RefundAmountWrapper
 } from './styles'
 
@@ -29,17 +30,6 @@ const getTranslationKeyFromLabelName = (value) => {
 const getGatewayHumanLabel = (gateway) => {
   if (typeof gateway !== 'string') return undefined
   return gateway.replace(/_/g, ' ')
-}
-
-const movePluginRefundMode = (event, isRefundAll, setIsRefundAll) => {
-  if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(event.key)) return
-  event.preventDefault()
-  const nextMode = isRefundAll ? 'amount' : 'total'
-  setIsRefundAll(nextMode === 'total')
-  const group = event.currentTarget.closest('[role="radiogroup"]')
-  window.requestAnimationFrame(() => {
-    Array.from(group?.querySelectorAll('[data-refund-mode]') ?? []).find(control => control.dataset.refundMode === nextMode)?.focus()
-  })
 }
 
 export const OrderBill = (props) => {
@@ -57,10 +47,11 @@ export const OrderBill = (props) => {
     variant = 'default'
   } = props
   const isPanel = variant === 'panel'
+  const { referralAmount, otherDiscount } = getReferralDiscountSplit(order)
+  const hasReferralDiscount = referralAmount > 0
 
   const isGiftCardOrder = order?.products?.[0]?.type === 'gift_card'
   const [, t] = useLanguage()
-  const pluginRefundModeLabelId = useId()
   const pluginRefundFormId = useId()
   const pluginRefundFormRef = useRef(null)
   const [{ parsePrice, parseNumber }] = useUtils()
@@ -249,7 +240,7 @@ export const OrderBill = (props) => {
               </td>
             </tr>
           )}
-          {(order?.summary?.discount > 0 ?? order?.discount > 0) && order?.offers?.length === 0 && (
+          {(order?.summary?.discount > 0 ?? order?.discount > 0) && order?.offers?.length === 0 && (!hasReferralDiscount || otherDiscount > 0) && (
             <tr>
               {order?.offer_type === 1
                 ? (
@@ -261,7 +252,13 @@ export const OrderBill = (props) => {
                 : (
                 <td>{t('DISCOUNT', 'Discount')}</td>
                   )}
-              <td className='odc-figure'>- {parsePrice(order?.summary?.discount ?? order?.discount, { currency: getCurrenySymbol(order?.currency) })}</td>
+              <td className='odc-figure'>- {parsePrice(hasReferralDiscount ? otherDiscount : (order?.summary?.discount ?? order?.discount), { currency: getCurrenySymbol(order?.currency) })}</td>
+            </tr>
+          )}
+          {hasReferralDiscount && (
+            <tr>
+              <td>{t('REFERRAL_DISCOUNT', 'Referral discount')}</td>
+              <td className='odc-figure'>- {parsePrice(referralAmount, { currency: getCurrenySymbol(order?.currency) })}</td>
             </tr>
           )}
           {
@@ -495,8 +492,8 @@ export const OrderBill = (props) => {
           {order?.pay_data && (
             <tfoot>
               <tr>
-                <td style={{ paddingTop: 10 }}><b>{order?.paymethod?.gateway === 'braintree' ? t('BRAINTREE_ID', 'BrainTree ID') : t('TRANSACTION_ID', 'Transaction ID')}</b></td>
-                <td style={{ paddingTop: 10 }}>{order?.pay_data}</td>
+                <td style={{ paddingBlockStart: 'var(--od-x-space-2-5)' }}><b>{order?.paymethod?.gateway === 'braintree' ? t('BRAINTREE_ID', 'BrainTree ID') : t('TRANSACTION_ID', 'Transaction ID')}</b></td>
+                <td style={{ paddingBlockStart: 'var(--od-x-space-2-5)' }}>{order?.pay_data}</td>
               </tr>
             </tfoot>
           )}
@@ -600,15 +597,13 @@ export const OrderBill = (props) => {
 
       {!isPanel && canRefundPayment && (
         <RefundButtonWrapper>
-          <Button
-            type='button'
-            color='primary'
-            borderRadius='8px'
+          <ProductButton
+            variant='primary'
             disabled={refundButtonDisabled}
             onClick={onClickRefund}
           >
             {t('REFUND', 'Refund')}
-          </Button>
+          </ProductButton>
         </RefundButtonWrapper>
       )}
 
@@ -653,6 +648,7 @@ export const OrderBill = (props) => {
         size='sm'
         // The focus starts on the chosen way to refund.
         initialFocus={() => pluginRefundFormRef.current?.querySelector('[role="radio"][tabindex="0"]') ?? true}
+        scrimDismissible={false}
         title={t('REFUND_ORDER_TITLE', 'Refund order #_id_').replace('_id_', () => order?.id ?? '')}
         closeLabel={t('CLOSE', 'Close')}
         footer={(
@@ -682,42 +678,18 @@ export const OrderBill = (props) => {
           }}
         >
           {previousRefundNotice && <p className='odc-refund-previous'>{previousRefundNotice}</p>}
-          <p id={pluginRefundModeLabelId}>{t('QUESTION_REFUND_AMOUNT', 'How do you want to refund?')}</p>
-          <div role='radiogroup' aria-labelledby={pluginRefundModeLabelId}>
-            <RadioItemContainer
-              active={isRefundAll}
-            >
-              <RadioButton
-                name='plugin-refund-mode'
-                role='radio'
-                data-refund-mode='total'
-                aria-checked={isRefundAll}
-                checked={isRefundAll}
-                onChange={() => setIsRefundAll(true)}
-                tabIndex={isRefundAll ? 0 : -1}
-                onKeyDown={event => movePluginRefundMode(event, isRefundAll, setIsRefundAll)}
-              />
-              <span>{t('REFUND_ALL', 'Refund all')}</span>
-            </RadioItemContainer>
-            <RadioItemContainer
-              active={!isRefundAll}
-            >
-              <RadioButton
-                name='plugin-refund-mode'
-                role='radio'
-                data-refund-mode='amount'
-                aria-checked={!isRefundAll}
-                checked={!isRefundAll}
-                onChange={() => setIsRefundAll(false)}
-                tabIndex={!isRefundAll ? 0 : -1}
-                onKeyDown={event => movePluginRefundMode(event, isRefundAll, setIsRefundAll)}
-              />
-              <span>{t('REFUND_ONLY_AN_AMOUNT', 'Refund only an amount')}</span>
-            </RadioItemContainer>
-          </div>
+          <RadioGroup
+            label={t('QUESTION_REFUND_AMOUNT', 'How do you want to refund?')}
+            value={isRefundAll ? 'total' : 'amount'}
+            onValueChange={mode => setIsRefundAll(mode === 'total')}
+            options={[
+              { value: 'total', label: t('REFUND_ALL', 'Refund all') },
+              { value: 'amount', label: t('REFUND_ONLY_AN_AMOUNT', 'Refund only an amount') }
+            ]}
+          />
           {!isRefundAll && (
             <RefundAmountWrapper className='odc-refund-amount'>
-              <Input
+              <TextField
                 aria-label={t('AMOUNT', 'Amount')}
                 inputMode='decimal'
                 placeholder={t('AMOUNT', 'Amount')}
@@ -727,7 +699,7 @@ export const OrderBill = (props) => {
                     e.preventDefault()
                   }
                 }}
-                onChange={(e) => setRefundAmount(e.target.value)}
+                onChange={(value) => setRefundAmount(value)}
               />
             </RefundAmountWrapper>
           )}

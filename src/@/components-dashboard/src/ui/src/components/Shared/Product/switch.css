@@ -88,7 +88,7 @@
 
 .odc-switch[data-disabled] { cursor: not-allowed; }
 .odc-switch[data-disabled] .odc-switch-track { opacity: 0.55; }
-.odc-switch-labelled[data-disabled] .odc-switch-text { color: var(--od-x-text-subtle); }
+.odc-switch-labelled[data-disabled] .odc-switch-text { color: var(--od-x-text-disabled); }
 
 /* Touch (C3, decision 12): a centred 44px hit area comes from a pseudo-element; the track is drawn taller (, O-10, below). */
 @media (pointer: coarse), (max-width: 767px) {

@@ -9,55 +9,50 @@ import {
   BetweenVerticalEnd,
   Bold,
   CodeXml,
-  Eraser as EraserIcon,
+  Eraser,
   FoldHorizontal,
   FoldVertical,
-  Highlighter as HighlighterIcon,
-  Image as ImageIcon,
+  Highlighter,
+  Image,
   IndentDecrease,
   IndentIncrease,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
-  Table as TableIcon,
+  Table,
   Trash2,
   Type,
   Underline,
   Video
 } from 'lucide-react'
 
-import { ColorTool, ToolButton, ToolGroup, ToolSelect, ToolbarBar } from './styles'
+import { IconButton } from '../Product'
+import { TOOLBAR_BACKGROUND_COLOR, TOOLBAR_TEXT_COLOR } from '../../../../../utils/richHtmlContent'
+import { ColorTool, ToolGroup, ToolSelect, ToolSelectWrap, ToolbarBar } from './styles'
 
-// The icons take the size of the button's text, as the toolbar is laid out for.
-const sized = (Icon) => function ToolIcon (props) {
-  return <Icon size='1em' aria-hidden='true' {...props} />
-}
-
-const ArrowBarDown = sized(BetweenHorizontalEnd)
-const ArrowBarRight = sized(BetweenVerticalEnd)
-const ArrowsCollapse = sized(FoldVertical)
-const ArrowsCollapseVertical = sized(FoldHorizontal)
-const CameraVideo = sized(Video)
-const CodeSlash = sized(CodeXml)
-const Eraser = sized(EraserIcon)
-const Fonts = sized(Type)
-const Highlighter = sized(HighlighterIcon)
-const Image = sized(ImageIcon)
-const Justify = sized(AlignJustify)
-const Link45deg = sized(LinkIcon)
-const ListOl = sized(ListOrdered)
-const ListUl = sized(List)
-const Table = sized(TableIcon)
-const TextCenter = sized(AlignCenter)
-const TextIndentLeft = sized(IndentIncrease)
-const TextIndentRight = sized(IndentDecrease)
-const TextLeft = sized(AlignLeft)
-const TextRight = sized(AlignRight)
-const Trash3 = sized(Trash2)
-const TypeBold = sized(Bold)
-const TypeItalic = sized(Italic)
-const TypeUnderline = sized(Underline)
+// redesign the icons used to carry their own `size='1em'` (a sized() wrapper) because the plain
+// `ToolButton` did not set one; Product's IconButton sizes its icon itself (`--od-x-icon`), so these are the
+// bare lucide components, aliased to the names the toolbar's bootstrap-icon history used.
+const ArrowBarDown = BetweenHorizontalEnd
+const ArrowBarRight = BetweenVerticalEnd
+const ArrowsCollapse = FoldVertical
+const ArrowsCollapseVertical = FoldHorizontal
+const CameraVideo = Video
+const CodeSlash = CodeXml
+const Fonts = Type
+const Link45deg = LinkIcon
+const ListOl = ListOrdered
+const ListUl = List
+const TextCenter = AlignCenter
+const TextIndentLeft = IndentIncrease
+const TextIndentRight = IndentDecrease
+const TextLeft = AlignLeft
+const TextRight = AlignRight
+const Trash3 = Trash2
+const TypeBold = Bold
+const TypeItalic = Italic
+const TypeUnderline = Underline
 
 const HEADINGS = [1, 2, 3, 4, 5, 6]
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 18, 24, 36]
@@ -95,17 +90,20 @@ const setBlock = (editor, block) => {
   return chain.setParagraph().run()
 }
 
+// redesign Product has no compact toolbar color tool (ColorField wraps the legacy bootstrap picker,
+// by-file, not suitable for a dense formatting bar), so this stays a native `<input type='color'>` with its icon
+// and swatch styled from tokens.
 const ColorPicker = ({ label, Icon, color, disabled, onChange }) => (
   <ColorTool title={label} $disabled={disabled}>
-    <Icon />
+    <Icon className='odc-icon' aria-hidden='true' />
     <span style={{ background: color }} />
     <input type='color' aria-label={label} value={color} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
   </ColorTool>
 )
 
 export const Toolbar = ({ editor, t, codeView, video = true, onToggleCode, onCodeIntent, onInsert }) => {
-  const [textColor, setTextColor] = useState('#000000')
-  const [background, setBackground] = useState('#FFFF00')
+  const [textColor, setTextColor] = useState(TOOLBAR_TEXT_COLOR)
+  const [background, setBackground] = useState(TOOLBAR_BACKGROUND_COLOR)
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => current
@@ -125,32 +123,32 @@ export const Toolbar = ({ editor, t, codeView, video = true, onToggleCode, onCod
   const disabled = codeView || !editor
 
   const tool = (label, Icon, command, pressed) => (
-    <ToolButton
-      type='button'
-      aria-label={label}
-      title={label}
+    <IconButton
+      icon={Icon}
+      label={label}
+      variant='ghost'
       aria-pressed={pressed === undefined ? undefined : !!pressed}
       disabled={disabled}
       onClick={() => command(editor.chain().focus()).run()}
-    >
-      <Icon />
-    </ToolButton>
+    />
   )
 
   return (
     <ToolbarBar role='toolbar' aria-label={t('HTML_EDITOR_TOOLBAR', 'Formatting')}>
       <ToolGroup>
-        <ToolSelect
-          aria-label={t('HTML_EDITOR_TEXT_STYLE', 'Text style')}
-          value={state.block || 'p'}
-          disabled={disabled}
-          onChange={(event) => setBlock(editor, event.target.value)}
-        >
-          <option value='p'>{t('HTML_EDITOR_NORMAL', 'Normal')}</option>
-          {HEADINGS.map(level => <option key={level} value={`h${level}`}>{t('HTML_EDITOR_HEADING', 'Heading _level_').replace('_level_', level)}</option>)}
-          <option value='blockquote'>{t('HTML_EDITOR_QUOTE', 'Quote')}</option>
-          <option value='pre'>{t('HTML_EDITOR_CODE_BLOCK', 'Code')}</option>
-        </ToolSelect>
+        <ToolSelectWrap>
+          <ToolSelect
+            aria-label={t('HTML_EDITOR_TEXT_STYLE', 'Text style')}
+            value={state.block || 'p'}
+            disabled={disabled}
+            onChange={(event) => setBlock(editor, event.target.value)}
+          >
+            <option value='p'>{t('HTML_EDITOR_NORMAL', 'Normal')}</option>
+            {HEADINGS.map(level => <option key={level} value={`h${level}`}>{t('HTML_EDITOR_HEADING', 'Heading _level_').replace('_level_', level)}</option>)}
+            <option value='blockquote'>{t('HTML_EDITOR_QUOTE', 'Quote')}</option>
+            <option value='pre'>{t('HTML_EDITOR_CODE_BLOCK', 'Code')}</option>
+          </ToolSelect>
+        </ToolSelectWrap>
       </ToolGroup>
       <ToolGroup>
         {tool(t('HTML_EDITOR_BOLD', 'Bold'), TypeBold, chain => chain.toggleBold(), state.bold)}
@@ -159,19 +157,21 @@ export const Toolbar = ({ editor, t, codeView, video = true, onToggleCode, onCod
         {tool(t('HTML_EDITOR_CLEAR', 'Clear formatting'), Eraser, chain => chain.unsetAllMarks())}
       </ToolGroup>
       <ToolGroup>
-        <ToolSelect
-          aria-label={t('HTML_EDITOR_FONT_SIZE', 'Font size')}
-          value={state.fontSize || ''}
-          disabled={disabled}
-          onChange={(event) => {
-            const size = event.target.value
-            const chain = editor.chain().focus()
-            return (size ? chain.setFontSize(size) : chain.unsetFontSize()).run()
-          }}
-        >
-          <option value=''>{t('HTML_EDITOR_FONT_SIZE_DEFAULT', 'Size')}</option>
-          {FONT_SIZES.map(size => <option key={size} value={`${size}px`}>{size}</option>)}
-        </ToolSelect>
+        <ToolSelectWrap>
+          <ToolSelect
+            aria-label={t('HTML_EDITOR_FONT_SIZE', 'Font size')}
+            value={state.fontSize || ''}
+            disabled={disabled}
+            onChange={(event) => {
+              const size = event.target.value
+              const chain = editor.chain().focus()
+              return (size ? chain.setFontSize(size) : chain.unsetFontSize()).run()
+            }}
+          >
+            <option value=''>{t('HTML_EDITOR_FONT_SIZE_DEFAULT', 'Size')}</option>
+            {FONT_SIZES.map(size => <option key={size} value={`${size}px`}>{size}</option>)}
+          </ToolSelect>
+        </ToolSelectWrap>
         <ColorPicker
           label={t('HTML_EDITOR_TEXT_COLOR', 'Text color')}
           Icon={Fonts}
@@ -199,7 +199,7 @@ export const Toolbar = ({ editor, t, codeView, video = true, onToggleCode, onCod
         {tool(t('HTML_EDITOR_ALIGN_LEFT', 'Align left'), TextLeft, chain => chain.setTextAlign('left'), state.align === 'left')}
         {tool(t('HTML_EDITOR_ALIGN_CENTER', 'Center'), TextCenter, chain => chain.setTextAlign('center'), state.align === 'center')}
         {tool(t('HTML_EDITOR_ALIGN_RIGHT', 'Align right'), TextRight, chain => chain.setTextAlign('right'), state.align === 'right')}
-        {tool(t('HTML_EDITOR_ALIGN_JUSTIFY', 'Justify'), Justify, chain => chain.setTextAlign('justify'), state.align === 'justify')}
+        {tool(t('HTML_EDITOR_ALIGN_JUSTIFY', 'Justify'), AlignJustify, chain => chain.setTextAlign('justify'), state.align === 'justify')}
         {tool(t('HTML_EDITOR_OUTDENT', 'Decrease indent'), TextIndentRight, chain => indent(chain, editor, -INDENT_STEP))}
         {tool(t('HTML_EDITOR_INDENT', 'Increase indent'), TextIndentLeft, chain => indent(chain, editor, INDENT_STEP))}
       </ToolGroup>
@@ -216,24 +216,22 @@ export const Toolbar = ({ editor, t, codeView, video = true, onToggleCode, onCod
         )}
       </ToolGroup>
       <ToolGroup>
-        <ToolButton type='button' aria-label={t('INSERT_LINK', 'Insert link')} title={t('INSERT_LINK', 'Insert link')} disabled={disabled} onClick={() => onInsert('link')}><Link45deg /></ToolButton>
-        <ToolButton type='button' aria-label={t('INSERT_IMAGE', 'Insert image')} title={t('INSERT_IMAGE', 'Insert image')} disabled={disabled} onClick={() => onInsert('image')}><Image /></ToolButton>
-        {video && <ToolButton type='button' aria-label={t('INSERT_VIDEO', 'Insert video')} title={t('INSERT_VIDEO', 'Insert video')} disabled={disabled} onClick={() => onInsert('video')}><CameraVideo /></ToolButton>}
+        <IconButton icon={Link45deg} label={t('INSERT_LINK', 'Insert link')} variant='ghost' disabled={disabled} onClick={() => onInsert('link')} />
+        <IconButton icon={Image} label={t('INSERT_IMAGE', 'Insert image')} variant='ghost' disabled={disabled} onClick={() => onInsert('image')} />
+        {video && <IconButton icon={CameraVideo} label={t('INSERT_VIDEO', 'Insert video')} variant='ghost' disabled={disabled} onClick={() => onInsert('video')} />}
       </ToolGroup>
       <ToolGroup>
-        <ToolButton
-          type='button'
-          aria-label={t('HTML_EDITOR_CODE_VIEW', 'Edit as HTML')}
-          title={t('HTML_EDITOR_CODE_VIEW', 'Edit as HTML')}
+        <IconButton
+          icon={CodeSlash}
+          label={t('HTML_EDITOR_CODE_VIEW', 'Edit as HTML')}
+          variant='ghost'
           aria-pressed={codeView}
           disabled={!editor}
           // Pointing at or focusing the button starts loading the code editor, so the click rarely has to wait for it.
           onMouseEnter={onCodeIntent}
           onFocus={onCodeIntent}
           onClick={onToggleCode}
-        >
-          <CodeSlash />
-        </ToolButton>
+        />
       </ToolGroup>
     </ToolbarBar>
   )

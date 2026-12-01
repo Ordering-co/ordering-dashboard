@@ -1,0 +1,45 @@
+/*
+ * Breakpoints of the access pages (): login, forgot password and reset password. A width in an @media prelude is a literal
+ * only CSS may hold (the literal guard allows it there), so these rules live here and styles.js hooks them with the `odc-auth-*`
+ * classes its `attrs` add. Each class is doubled to out-rank the styled-components rule of the same element whatever the order the two
+ * sheets are injected in. Values: --od-* and --od-x-* only.
+ */
+
+@media (max-width: 359.98px) {
+  /* At 320px the 24px side padding leaves a 272px panel, narrower than the six 44px OTP boxes need */
+  .odc-auth-form-side.odc-auth-form-side {
+    padding-inline: var(--od-space-4);
+  }
+
+  /* Six 44px boxes need 264px plus five gaps; the 288px panel at 320px only fits gaps of 4.8px or less. The scale has no 4px step, so halve space-2. */
+  .odc-auth-otp.odc-auth-otp .otp-container {
+    gap: calc(var(--od-space-2) / 2);
+  }
+}
+
+@media (min-width: 768px) {
+  .odc-auth-form-side.odc-auth-form-side {
+    padding: var(--od-space-7);
+  }
+
+  .odc-auth-input.odc-auth-input,
+  .odc-auth-phone.odc-auth-phone .PhoneInputInput {
+    font-size: var(--od-font-size-2);
+  }
+}
+
+@media (min-width: 992px) {
+  .odc-auth-hero.odc-auth-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--od-space-7);
+    width: 46%;
+    max-width: var(--od-x-auth-hero-max);
+    padding: var(--od-space-7);
+  }
+
+  .odc-auth-mobile-logo.odc-auth-mobile-logo {
+    display: none;
+  }
+}

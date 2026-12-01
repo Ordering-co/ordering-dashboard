@@ -7,11 +7,14 @@ import { CodeHost } from './styles'
 
 const LANGUAGES = { html, css }
 
+// redesign CodeMirror's theme takes CSS strings, so these read the same tokens as styles.js (CodeHost
+// mirrors the min-height while this chunk loads). No --od-* fits 240px/480px exactly, so they are the control
+// height composed, like the previous commit's insert-image.css (`calc(var(--od-x-control-height) * 3.75)`).
 const theme = EditorView.theme({
-  '&': { fontSize: '13px', backgroundColor: '#FFFFFF' },
+  '&': { fontSize: 'var(--od-x-type-ui-size)', backgroundColor: 'var(--od-bg)' },
   '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'monospace', minHeight: '240px', maxHeight: '480px', overflow: 'auto' },
-  '.cm-content': { padding: '8px 0' }
+  '.cm-scroller': { fontFamily: 'var(--od-font-mono)', minHeight: 'calc(var(--od-x-control-height) * 7.5)', maxHeight: 'calc(var(--od-x-control-height) * 15)', overflow: 'auto' },
+  '.cm-content': { padding: 'var(--od-space-2) 0' }
 })
 
 // CodeMirror is the editor of a single language. It owns its text while it is open: `value` is only the text it starts with, and

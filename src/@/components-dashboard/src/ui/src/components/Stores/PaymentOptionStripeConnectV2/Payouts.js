@@ -1,9 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { useLanguage, useUtils, PayoutsList as PayoutsListController } from '../../../../../index'
-import { Pagination } from '../../Shared'
+import { Pagination, Skeleton } from '../../Shared/Product'
 import {
   PayoutAmount,
   PayoutBadge,
@@ -20,6 +18,9 @@ import {
   PayoutsStack,
   PayoutsPagination
 } from './styles'
+
+const SKELETON_HEIGHT = 'calc(var(--od-x-row-comfortable) * 1.6)'
+const PAGE_SIZES = [10, 25, 50]
 
 const formatAmount = (amount, currency) => {
   if (amount === null || amount === undefined) return '—'
@@ -65,7 +66,7 @@ const PayoutsUI = (props) => {
         {t('PAYOUTS_HELP', 'A part is paid once it is transferred to its Stripe account. When it reaches the bank depends on Stripe.')}
       </PayoutsHelp>
 
-      {payoutsState.loading && <Skeleton height={72} count={3} />}
+      {payoutsState.loading && [0, 1, 2].map(index => <Skeleton key={index} block={SKELETON_HEIGHT} />)}
 
       {!payoutsState.loading && payoutsState.error && (
         <PayoutError role='alert'>{payoutsState.error.join(' ')}</PayoutError>
@@ -136,11 +137,21 @@ const PayoutsUI = (props) => {
       {!payoutsState.loading && !payoutsState.error && paginationProps.totalPages > 1 && (
         <PayoutsPagination>
           <Pagination
-            currentPage={paginationProps.currentPage}
-            totalPages={paginationProps.totalPages}
-            handleChangePage={handleChangePage}
-            defaultPageSize={paginationProps.pageSize}
-            handleChangePageSize={handleChangePageSize}
+            page={paginationProps.currentPage}
+            pageSize={paginationProps.pageSize}
+            total={paginationProps.totalItems ?? paginationProps.totalPages * paginationProps.pageSize}
+            pageSizeOptions={PAGE_SIZES}
+            onPageChange={handleChangePage}
+            onPageSizeChange={size => handleChangePageSize(size)}
+            showPageInput
+            label={t('PAGINATION', 'Pagination')}
+            previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+            nextLabel={t('NEXT_PAGE', 'Next page')}
+            pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+            pageLabel={t('PAGE', 'Page')}
+            pageOfLabel={(pages) => t('PAGE_OF_TOTAL', 'of _total_').replace('_total_', String(pages))}
+            rangeLabel={(from, to, count) => t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_').replace('_from_', String(from)).replace('_to_', String(to)).replace('_total_', String(count))}
+            pageStatusLabel={(current, pages) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(pages))}
           />
         </PayoutsPagination>
       )}

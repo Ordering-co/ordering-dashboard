@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from 'react'
+import { FilterX, Info, ListFilter, Menu as MenuIcon } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
-import { SearchBar, LearnDropDown } from '../../Shared'
-import { List as MenuIcon, InfoCircle, Funnel } from 'react-bootstrap-icons'
-import { IconButton } from '../../../styles'
+import { LearnDropDown } from '../../Shared'
+import { FilterBar, IconButton, SearchField, Tooltip } from '../../Shared/Product'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import MdcFilterOff from '@meronex/icons/mdc/MdcFilterOff'
+import { useSearchFieldQuery } from '../../../hooks/useSearchFieldQuery'
 
 import {
   HeaderContainer,
   HeaderTitleContainer,
   ActionContainer,
-  InfoWrapper,
-  InfoContent
+  InfoWrapper
 } from './styles'
 import { UserFilterGroup } from '../UserFilterGroup'
 
@@ -34,6 +33,9 @@ export const UsersListingHeader = (props) => {
   const [filterApplied, setFilterApplied] = useState(false)
   const [isFilterModal, setIsFilterModal] = useState(false)
 
+  const searchField = useSearchFieldQuery(searchValue, onSearch)
+  const searchLabel = isCustomers ? t('SEARCH_BY_CELLPHONE', 'Search by phone') : t('SEARCH', 'Search')
+
   useEffect(() => {
     if (multiFilterValues) setFilterApplied(Object.keys(multiFilterValues).length > 0)
   }, [multiFilterValues])
@@ -43,12 +45,7 @@ export const UsersListingHeader = (props) => {
       <HeaderContainer>
         <HeaderTitleContainer>
           {isCollapse && (
-            <IconButton
-              color='black'
-              onClick={() => handleMenuCollapse(false)}
-            >
-              <MenuIcon />
-            </IconButton>
+            <IconButton icon={MenuIcon} label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)} />
           )}
           <h1>{title}</h1>
           <LearnDropDown
@@ -56,34 +53,36 @@ export const UsersListingHeader = (props) => {
           />
           {isProfessionals && (
             <InfoWrapper>
-              <IconButton
-                color='primary'
-              >
-                <InfoCircle />
-              </IconButton>
-              <InfoContent>
-                {t('PROFESSIONALS_INFO', 'Create, assign and manage your professionals. Once the professional link his Google account, continue synchronizing your appointments with the professionals user using the Synchronize button inside of the account. Select the stores and configure the schedules for your services.')}
-              </InfoContent>
+              <Tooltip content={t('PROFESSIONALS_INFO', 'Create, assign and manage your professionals. Once the professional link his Google account, continue synchronizing your appointments with the professionals user using the Synchronize button inside of the account. Select the stores and configure the schedules for your services.')}><IconButton icon={Info} label={t('INFORMATION', 'Information')} /></Tooltip>
             </InfoWrapper>
           )}
         </HeaderTitleContainer>
         <ActionContainer>
-          <SearchBar
-            lazyLoad
-            isCustomLayout
-            onSearch={onSearch}
-            search={searchValue}
-            placeholder={isCustomers ? t('SEARCH_BY_CELLPHONE', 'Search by phone') : t('SEARCH', 'Search')}
+          <FilterBar
+            label={t('FILTERS', 'Filters')}
+            flush
+            search={(
+              <SearchField
+                value={searchField.value}
+                onChange={searchField.onChange}
+                onClear={searchField.onClear}
+                inputRef={searchField.inputRef}
+                label={searchLabel}
+                placeholder={searchLabel}
+                clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+              />
+            )}
+            more={multiFilterValues && (
+              <IconButton
+                icon={filterApplied ? ListFilter : FilterX}
+                label={t('FILTER', 'Filter')}
+                onClick={() => setIsFilterModal(true)}
+                name='filter-btn'
+                aria-haspopup='dialog'
+                aria-expanded={isFilterModal}
+              />
+            )}
           />
-          {multiFilterValues && (
-            <IconButton
-              color='black'
-              onClick={() => setIsFilterModal(true)}
-              name='filter-btn'
-            >
-              {filterApplied ? <Funnel /> : <MdcFilterOff />}
-            </IconButton>
-          )}
         </ActionContainer>
       </HeaderContainer>
       {multiFilterValues && (

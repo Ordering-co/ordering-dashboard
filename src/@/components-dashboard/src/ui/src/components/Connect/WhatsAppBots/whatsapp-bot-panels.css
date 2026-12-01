@@ -1,0 +1,28 @@
+/*
+ * The side panels of a WhatsApp bot (add, settings) and the connection section: what a Product Sheet and a Product control need that
+ * the styled-components of styles.js do not say. .
+ */
+
+/* The panel keeps its 640px on a screen (the Sheet is 440px by default); under 768px the Sheet already takes the full width. */
+@media (min-width: 768px) {
+  .odc-sheet.wabot-sheet[data-side] { inline-size: var(--od-x-whatsapp-panel); }
+}
+
+/* PanelBody already pads its content, so the Sheet body adds none. */
+.odc-sheet.wabot-sheet .odc-overlay-body { padding: 0; }
+
+.wabot-warning-icon { flex: none; color: var(--od-warning-functional); }
+
+.wabot-icon-xs { inline-size: var(--od-x-icon-xs); block-size: var(--od-x-icon-xs); }
+
+/* The PIN field beside its Save button: the field takes what the button leaves. */
+.wabot-pin-row { margin-block-start: var(--od-x-space-1-5); }
+.wabot-grow { flex: 1; min-inline-size: 0; }
+
+/* The connection's loading shape: two rows of the card and the button under them. */
+.wabot-connection-skeleton { display: grid; gap: var(--od-space-2); }
+
+/* The two colour fields stack on a phone: side by side the hex text would be left ~30px wide (swatch, field and Clear share each half). */
+@media (max-width: 767px) {
+  .wabot-sheet .wabot-color-pair { grid-template-columns: minmax(0, 1fr); }
+}

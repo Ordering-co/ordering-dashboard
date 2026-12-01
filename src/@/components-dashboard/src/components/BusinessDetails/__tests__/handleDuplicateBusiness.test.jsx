@@ -123,4 +123,10 @@ describe('BusinessDetails controller · propsToFetch', () => {
     expect(mocks.select).toHaveBeenCalled()
     expect(mocks.select.mock.calls[0][0]).toContain('snooze_until')
   })
+
+  // without it in the request a store saved with «Online ordering» off would reopen on
+  it('asks for online_ordering, so a store saved with it off reopens off', () => {
+    draw({ business: undefined })
+    expect(mocks.select.mock.calls[0][0]).toContain('online_ordering')
+  })
 })

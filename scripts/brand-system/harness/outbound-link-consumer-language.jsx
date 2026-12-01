@@ -1,7 +1,7 @@
 export { useLanguage, useOrder, useUtils, useConfig, ProductForm } from './language'
 export { LinkableText } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/LinkableText'
 export { AutoScroll } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/AutoScroll'
-export { Alert } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Confirm'
+export { Alert } from './overlay-fixture-seams'
 export { NotFoundSource } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/NotFoundSource'
 export { scrollTo } from '../../../src/@/components-dashboard/src/ui/src/utils/scrollTo'
 export { ProductIngredient } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/ProductIngredient'

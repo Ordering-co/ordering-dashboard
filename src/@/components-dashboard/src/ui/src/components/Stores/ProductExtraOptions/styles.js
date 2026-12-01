@@ -1,28 +1,24 @@
 import styled, { css } from 'styled-components'
-import { darken } from 'polished'
+
+// The wide layouts (@media) are in product-extra-options.css: a breakpoint cannot be a var().
+// The lengths this panel always had, exact over the scale: 20 = 24 - 4, 30 = 24 + 6, 15 = 16 - 1, 13 = 12 + 1 (inline in the border), 5 = 4 + 1, 8 = 6 + 2.
+const px20 = 'calc(var(--od-space-5) - var(--od-space-1))'
+const px30 = 'calc(var(--od-space-5) + var(--od-x-space-1-5))'
+const px15 = 'calc(var(--od-space-4) - var(--od-x-hairline))'
+const px5 = 'calc(var(--od-space-1) + var(--od-x-hairline))'
+const radius8 = 'calc(var(--od-radius-component) + var(--od-x-space-half))'
 
 export const MainContainer = styled.div`
   overflow: auto;
-  transition: 0.3s;
+  transition: calc(var(--od-duration-fast) * 2.5);
 
   > button {
-    margin: 20px 0;
-  }
-
-  @media (min-width: 1000px) {
-    width: 0;
-    ${props => props.theme?.rtl
-? css`
-      border-right: 1px solid #E9ECEF;
-    `
-: css`
-      border-left: 1px solid #E9ECEF;
-    `}
+    margin: ${px20} 0;
   }
 `
 
 export const OptionsContainer = styled.div`
-  padding: 20px;
+  padding: ${px20};
 `
 
 export const Header = styled.div`
@@ -35,33 +31,14 @@ export const Header = styled.div`
     border: none;
     outline: none;
     font-size: var(--od-type-title-size);
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
     padding: 0;
-    margin: 5px 0;
+    margin: ${px5} 0;
   }
 
   > div {
     display: flex;
     align-items: center;
-    > button {
-      display: none;
-    }
-  }
-
-  @media (min-width: 1000px) {
-    > div {
-      > button {
-        display: block;
-        cursor: pointer;
-        ${props => props.theme?.rtl
-? css`
-          margin-right: 10px;
-        `
-: css`
-          margin-left: 10px;
-        `}
-      }
-    }
   }
 `
 
@@ -69,169 +46,84 @@ export const OptionNameContainer = styled.div`
   flex: 1;
   display: flex;
   align-items: center;
-  width: 70%;
-  margin: 12px 0;
+  inline-size: 70%;
+  margin: var(--od-space-3) 0;
   font-size: var(--od-type-content-size);
   > input {
     flex: 1;
-    height: 32px;
-    width: 32px;
-    padding: 5px;
+    height: var(--od-x-control-height);
+    width: var(--od-x-control-height);
+    padding: ${px5};
     border: none;
     outline: none;
-    background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+    background: ${props => props.theme.colors?.backgroundPage || 'var(--od-bg)'};
+    margin-inline-start: ${px5};
 
     &:focus {
-      border: 1px dashed ${props => props.theme.colors.lightGray};
+      border: var(--od-x-hairline) dashed ${props => props.theme.colors.lightGray};
     }
     &:read-only {
-      background-color: #F8F9FA;
+      background-color: var(--od-surface-subtle);
       cursor: not-allowed;
     }
-    ${props => props.theme?.rtl
-? css`
-      margin-right: 5px;
-    `
-: css`
-      margin-left: 5px;
-    `}
   }
 
-  ${props => props.theme?.rtl
-? css`
-    border-left: 1px solid ${props => props.theme.colors.borderColor};
-    margin-left: 20px;
-  `
-: css`
-    border-right: 1px solid ${props => props.theme.colors.borderColor};
-    margin-right: 20px;
-  `}
+  border-inline-end: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+  margin-inline-end: ${px20};
 
   ${({ isHeader }) => isHeader && css`
     font-size: var(--od-type-secondary-size);
-    font-weight: 700;
-    border-right: none;
-    border-left: none;
+    font-weight: var(--od-font-weight-bold);
+    border-inline-end: none;
   `}
 `
 
 export const OptionImage = styled.div`
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  border-radius: 8px;
+  width: ${px30};
+  height: ${px30};
+  min-width: ${px30};
+  border-radius: ${radius8};
   overflow: hidden;
-  box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--od-shadow-1);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   background: ${props => props.theme.colors.borderColor};
+  margin-inline-end: ${px15};
 
   img {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: ${radius8};
+    block-size: 100%;
     object-fit: cover;
     overflow: hidden;
   }
 
   svg {
-    font-size: 20px;
-    color: #ADB5BD;
-  }
-
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 15px;
-  `
-: css`
-    margin-right: 15px;
-  `}
-
-  @media (min-width: 450px) {
-    width: 38px;
-    height: 38px;
+    inline-size: var(--od-x-icon-md);
+    block-size: var(--od-x-icon-md);
+    color: var(--od-x-text-subtle);
   }
 `
 
-export const ActionSelectorWrapper = styled.div`
-  button {
-    display: flex;
-    background: transparent !important;
-    border: none;
-    padding: 5px;
-    border-radius: 8px;
-
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-      font-size: 20px;
-    }
-
-    &:after {
-      display: none;
-    }
-
-    &:hover {
-      background: ${props => props.theme.colors.secundary} !important;
-    }
-    &:active {
-      background: ${props => props.theme.colors.secundaryDarkContrast} !important;
-    }
-  }
-
-  .show {
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-        padding: 7px 20px;
-        &:active {
-          background: ${props => darken(0.1, props.theme.colors.secundary)} !important;
-        }
-      }
-      .dropdown-item:last-child {
-        color: ${props => props.theme.colors.danger};
-      }
-    }
-  }
-`
 export const AddOptionForm = styled.form`
   display: flex;
   align-items: center;
-  border-top: 13px solid ${props => props.theme.colors.borderColor};
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  border-top: calc(var(--od-space-3) + var(--od-x-hairline)) solid ${props => props.theme.colors.borderColor};
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
 
   > input {
-    width: 75px;
-    height: 32px;
-    padding: 5px;
+    width: var(--od-x-extra-qty-col);
+    height: var(--od-x-control-height);
+    padding: ${px5};
     border: none;
     outline: none;
     font-size: var(--od-type-control-value-size);
-    background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+    background: ${props => props.theme.colors?.backgroundPage || 'var(--od-bg)'};
 
     &:focus {
-      border: 1px dashed ${props => props.theme.colors.lightGray};
-    }
-  }
-
-  @media (min-width: 450px) {
-    > input {
-      width: 80px;
+      border: var(--od-x-hairline) dashed ${props => props.theme.colors.lightGray};
     }
   }
 `
@@ -241,7 +133,7 @@ export const OptionItem = styled.div`
   cursor: pointer;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
 
   ${({ isHeader }) => !isHeader && css`
     cursor: pointer;
@@ -251,71 +143,51 @@ export const OptionItem = styled.div`
   `}
   ${({ active }) => active && css`
     background-color: ${props => props.theme.colors.lightPrimary};
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
+    border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 
   ${({ isDragOver }) => isDragOver && css`
-    border-top: 1px solid ${props => props.theme.colors.primary};
+    border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 
   ${({ isBorderBottom }) => isBorderBottom && css`
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 `
 export const MinimumPurchase = styled.div`
-  min-width: 75px;
+  min-width: var(--od-x-extra-qty-col);
   font-size: var(--od-type-content-size);
   ${({ isHeader }) => isHeader && css`
     font-size: var(--od-type-secondary-size);
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
   `}
-  @media (min-width: 450px) {
-    min-width: 80px;
-  }
 `
 export const MaxPurchase = styled.div`
-  min-width: 75px;
+  min-width: var(--od-x-extra-qty-col);
   font-size: var(--od-type-content-size);
   ${({ isHeader }) => isHeader && css`
     font-size: var(--od-type-secondary-size);
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
   `}
-  @media (min-width: 450px) {
-    min-width: 80px;
-  }
 `
 export const ArrowWrpper = styled.div`
-  width: 30px;
+  width: ${px30};
   display: flex;
   align-items: center;
   justify-content: flex-end;
   svg {
-    font-size: 13px;
+    inline-size: var(--od-x-icon-xs);
+    block-size: var(--od-x-icon-xs);
     color: ${props => props.theme.colors.secundaryLight};
-    margin: 0 5px;
+    margin: 0 ${px5};
   }
 `
 export const DragImageWrapper = styled.div`
   img {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 10px;
-    `
-: css`
-      margin-right: 10px;
-    `}
+    margin-inline-end: var(--od-x-space-2-5);
     &:hover {
       cursor: grab;
-    }
-    @media (min-width: 450px) {
-      ${props => props.theme?.rtl
-? css`
-        margin-left: 20px;
-      `
-: css`
-        margin-right: 20px;
-      `}
     }
   }
 `

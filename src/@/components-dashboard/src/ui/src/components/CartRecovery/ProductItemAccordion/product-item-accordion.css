@@ -1,0 +1,58 @@
+/*
+ * Breakpoints of the cart product accordion (). They live in CSS because the width in an @media prelude is a literal that
+ * only CSS may hold (the literal guard allows it there). Each class is doubled to out-rank the styled-components rule of the same
+ * element whatever the order the two sheets are injected in. Values: --od-* only.
+ */
+
+@media (min-width: 411px) {
+  .odc-pia-accordion.odc-pia-accordion {
+    flex-direction: row;
+  }
+
+  .odc-pia-content-info.odc-pia-content-info {
+    inline-size: 80%;
+  }
+
+  .odc-pia-product-info.odc-pia-product-info {
+    inline-size: 80%;
+  }
+
+  .odc-pia-product-error.odc-pia-product-error {
+    inline-size: 35%;
+  }
+
+  .odc-pia-product-error.odc-pia-product-error span {
+    text-align: right;
+  }
+
+  .odc-pia-actions-delete.odc-pia-actions-delete {
+    display: block;
+  }
+}
+
+@media (min-width: 481px) {
+  .odc-pia-accordion-content.odc-pia-accordion-content {
+    inline-size: 80%;
+  }
+
+  .odc-pia-product-info.odc-pia-product-info {
+    inline-size: 70%;
+  }
+}
+
+/* A fixed size, not a role: the name grows to 18px on a wide screen whatever the content role is.
+ * Not inside ProductInfo: there its own h3 rule won by injection order before , so the row name stays at its role. */
+@media (min-width: 577px) {
+  .odc-pia-content-info.odc-pia-content-info h3:not(.odc-pia-product-info h3) {
+    font-size: var(--od-font-size-4);
+  }
+}
+
+@media (min-width: 768px) {
+  .odc-pia-image.odc-pia-image {
+    max-inline-size: var(--od-space-8);
+    max-block-size: var(--od-space-8);
+    block-size: var(--od-space-8);
+    inline-size: var(--od-space-8);
+  }
+}

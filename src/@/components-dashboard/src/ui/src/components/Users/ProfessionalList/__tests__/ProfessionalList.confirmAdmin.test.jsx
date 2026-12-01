@@ -2,7 +2,8 @@
 // enabling/disabling a level-0 professional goes through ConfirmAdmin (action `user_enabled`,
 // targetId the row's id); the confirmation_token it resolves with travels to handleChangeActiveUser.
 import React from 'react'
-import { act, fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'styled-components'
 import { describe, expect, it, vi } from 'vitest'
 import theme from '~/theme.json'
@@ -21,7 +22,6 @@ vi.mock('../../../Shared', () => ({
     seen.confirmAdmin = props
     return null
   },
-  Pagination: () => null,
   ColumnAllowSettingPopover: () => null
 }))
 
@@ -76,5 +76,33 @@ describe('ProfessionalList · admin (level 0) toggle asks ConfirmAdmin', () => {
 
     act(() => { seen.confirmAdmin.onConfirm('tok-prof-1') })
     expect(props.handleChangeActiveUser).toHaveBeenCalledWith({ id: 2, enabled: false, confirmationToken: 'tok-prof-1' })
+  })
+})
+
+describe('ProfessionalList · pagination', () => {
+  it('uses the page count for a keyboard jump and keeps the page request size', () => {
+    const props = baseProps()
+    props.paginationProps = { currentPage: 2, pageSize: 25, totalPages: 7, from: 26 }
+    renderList(props)
+
+    const nav = screen.getByRole('navigation', { name: 'Pagination' })
+    expect(within(nav).getByText('Page 2 of 7', { selector: '.odc-pagination-range' })).toBeVisible()
+    const page = within(nav).getByRole('textbox', { name: 'Page' })
+    fireEvent.change(page, { target: { value: '99' } })
+    fireEvent.keyDown(page, { key: 'Enter' })
+    expect(props.getUsers).toHaveBeenCalledExactlyOnceWith(7, 10)
+  })
+
+  it('shows a real item range and forwards the size through the existing handler', async () => {
+    const props = baseProps()
+    props.paginationProps = { currentPage: 2, pageSize: 25, totalPages: 3, totalItems: 68, from: 26 }
+    renderList(props)
+
+    const nav = screen.getByRole('navigation', { name: 'Pagination' })
+    expect(within(nav).getByText('Showing 26–50 of 68')).toBeVisible()
+    const user = userEvent.setup()
+    await user.click(within(nav).getByRole('button', { name: 'Items per page 25' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: '10' }))
+    expect(props.getUsers).toHaveBeenCalledExactlyOnceWith(3, 10)
   })
 })

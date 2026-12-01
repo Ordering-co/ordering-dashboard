@@ -188,7 +188,7 @@ describe('index.html autologin boot', () => {
     expect(indexHtml).not.toContain('googletagmanager.com')
     expect(indexHtml).toMatch(/searchParams\.delete\(['"]token['"]\)/)
     expect(indexHtml).toMatch(/searchParams\.delete\(['"]code['"]\)/)
-    expect(stashIdx).toBeLessThan(indexHtml.indexOf('intercomSettings'))
+    expect(indexHtml).not.toMatch(/(?:window\.)?intercomSettings\s*=/)
     expect(indexHtml.slice(0, onesignalIdx)).not.toMatch(/type=["']module["']/)
   })
 })

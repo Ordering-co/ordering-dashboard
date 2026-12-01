@@ -1,10 +1,15 @@
 import styled from 'styled-components'
+import { Tabs } from '../Product'
+
+// redesign every value here is a design token (--od-* / --od-x-*) or a typography role. `ToolButton`,
+// `Notice` and `CodeTabs` are gone: the toolbar buttons, the lost-code notice and the code tabs are Shared/Product's
+// IconButton, InlineNotice and Tabs/TabPanel now; their own CSS lives in Product.
 
 export const EditorShell = styled.div`
   min-width: 0;
-  border: 1px solid ${props => props.invalid ? '#C02642' : '#CED4DA'};
-  border-radius: 8px;
-  background: #FFFFFF;
+  border: var(--od-x-hairline) solid ${props => props.invalid ? 'var(--od-danger-functional)' : 'var(--od-x-field-border)'};
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
   overflow: hidden;
 `
 
@@ -12,70 +17,52 @@ export const ToolbarBar = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  padding: 6px;
-  border-bottom: 1px solid #CED4DA;
-  background: #F8F9FA;
+  gap: var(--od-space-1);
+  padding: var(--od-x-space-1-5);
+  border-bottom: var(--od-x-hairline) solid var(--od-border);
+  background: var(--od-surface-subtle);
 `
 
 export const ToolGroup = styled.span`
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--od-x-space-half);
 
   & + & {
-    padding-left: 4px;
-    border-left: 1px solid #DEE2E6;
+    padding-inline-start: var(--od-space-1);
+    border-inline-start: var(--od-x-hairline) solid var(--od-border);
   }
 `
 
-export const ToolButton = styled.button`
+// The disclosure triangle is a CSS border triangle, not an inline SVG: a data-URI image does not resolve --od-*
+// custom properties, so a token-correct caret can only be drawn as a real DOM node or a border shape.
+export const ToolSelectWrap = styled.span`
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: ${props => props.theme.colors.headingColor};
-  cursor: pointer;
 
-  &:hover:not(:disabled) {
-    background: #E9ECEF;
-  }
-
-  &[aria-pressed='true'] {
-    background: #E9ECEF;
-    color: ${props => props.theme.colors.primary};
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: var(--od-x-space-2-5);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    border-inline: var(--od-space-1) solid transparent;
+    border-block-start: var(--od-space-1) solid var(--od-text);
+    pointer-events: none;
   }
 `
-
-const selectCaret = (color) => encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1.5L6 6.5L11 1.5" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-)
 
 export const ToolSelect = styled.select`
-  height: 32px;
-  padding: 0 10px;
-  padding-${props => props.theme?.rtl ? 'left' : 'right'}: 32px;
-  border: 1px solid #CED4DA;
-  border-radius: 6px;
+  height: var(--od-x-control-height);
+  padding-inline-start: var(--od-x-space-2-5);
+  padding-inline-end: var(--od-space-6);
+  border: var(--od-x-hairline) solid var(--od-x-field-border);
+  border-radius: var(--od-radius-component);
   appearance: none;
-  background-color: #FFFFFF;
-  background-image: url("data:image/svg+xml,${props => selectCaret(props.theme.colors.headingColor || '#1a1a1a')}");
-  background-repeat: no-repeat;
-  background-position: ${props => props.theme?.rtl ? 'left' : 'right'} 12px center;
-  background-size: 10px 7px;
-  color: ${props => props.theme.colors.headingColor};
+  background: var(--od-bg);
+  color: var(--od-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--od-x-type-ui-size);
   cursor: pointer;
 
   &::-ms-expand {
@@ -94,30 +81,30 @@ export const ColorTool = styled.label`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  width: 32px;
-  height: 32px;
+  gap: var(--od-x-space-half);
+  width: var(--od-x-control-height);
+  height: var(--od-x-control-height);
   margin: 0;
-  border-radius: 6px;
-  color: ${props => props.theme.colors.headingColor};
+  border-radius: var(--od-radius-component);
+  color: var(--od-text);
   cursor: pointer;
   opacity: ${props => props.$disabled ? 0.4 : 1};
 
   &:hover {
-    background: ${props => props.$disabled ? 'transparent' : '#E9ECEF'};
+    background: ${props => props.$disabled ? 'transparent' : 'var(--od-x-hover)'};
   }
 
   > span {
-    width: 16px;
-    height: 3px;
-    border-radius: 2px;
+    width: var(--od-x-checkbox-box);
+    height: calc(var(--od-x-hairline) * 3);
+    border-radius: var(--od-x-indicator);
   }
 
   input {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    block-size: 100%;
     padding: 0;
     border: 0;
     opacity: 0;
@@ -125,49 +112,40 @@ export const ColorTool = styled.label`
   }
 `
 
-export const Notice = styled.p`
-  margin: 0;
-  padding: 8px 14px;
-  border-bottom: 1px solid #CED4DA;
-  background: #FFF8E6;
-  color: #5E6B7D;
-  font-size: 12px;
-`
-
 export const VisualArea = styled.div`
   .ProseMirror {
-    min-height: 200px;
-    max-height: 480px;
+    min-height: calc(var(--od-x-control-height) * 6.25);
+    max-height: calc(var(--od-x-control-height) * 15);
     overflow-y: auto;
-    padding: 12px 14px;
+    padding: var(--od-space-3) var(--od-x-space-3-5);
     outline: none;
-    color: ${props => props.theme.colors.headingColor};
-    font-size: 14px;
-    line-height: 1.5;
+    color: var(--od-text);
+    font-size: var(--od-x-type-body-size);
+    line-height: var(--od-x-leading-body);
 
     p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table {
-      margin: 0 0 8px;
+      margin: 0 0 var(--od-space-2);
     }
 
     ul, ol {
-      padding-left: 24px;
+      padding-inline-start: var(--od-space-6);
     }
 
     blockquote {
-      padding-left: 12px;
-      border-left: 3px solid #DEE2E6;
-      color: #5E6B7D;
+      padding-inline-start: var(--od-space-3);
+      border-inline-start: calc(var(--od-x-hairline) * 3) solid var(--od-border);
+      color: var(--od-x-text-subtle);
     }
 
     pre {
-      padding: 8px 12px;
-      border-radius: 6px;
-      background: #F8F9FA;
-      font-family: monospace;
+      padding: var(--od-space-2) var(--od-space-3);
+      border-radius: var(--od-radius-component);
+      background: var(--od-surface-subtle);
+      font-family: var(--od-font-mono);
     }
 
     img, iframe {
-      max-width: 100%;
+      max-inline-size: 100%;
     }
 
     img {
@@ -175,21 +153,21 @@ export const VisualArea = styled.div`
     }
 
     table {
-      width: 100%;
+      inline-size: 100%;
       border-collapse: collapse;
     }
 
     td, th {
-      padding: 6px 8px;
-      border: 1px solid #CED4DA;
+      padding: var(--od-x-space-1-5) var(--od-space-2);
+      border: var(--od-x-hairline) solid var(--od-border);
       vertical-align: top;
     }
 
     p.is-editor-empty::before {
       content: attr(data-placeholder);
-      float: ${props => props.theme?.rtl ? 'right' : 'left'};
+      float: inline-start;
       height: 0;
-      color: #909BA9;
+      color: var(--od-x-text-subtle);
       pointer-events: none;
     }
 
@@ -198,7 +176,7 @@ export const VisualArea = styled.div`
     }
 
     .selectedCell {
-      background: #E9ECEF;
+      background: var(--od-x-selected);
     }
   }
 `
@@ -206,69 +184,45 @@ export const VisualArea = styled.div`
 export const CodeArea = styled.textarea`
   display: block;
   box-sizing: border-box;
-  width: 100%;
-  min-height: 200px;
-  padding: 12px 14px;
+  inline-size: 100%;
+  min-height: calc(var(--od-x-control-height) * 6.25);
+  padding: var(--od-space-3) var(--od-x-space-3-5);
   border: 0;
   outline: none;
   resize: vertical;
-  background: #FFFFFF;
-  color: ${props => props.theme.colors.headingColor};
-  font-family: monospace;
-  font-size: 13px;
-`
-
-export const CodeTabs = styled.div`
-  display: flex;
-  gap: 4px;
-  padding: 6px 10px 0;
-  border-bottom: 1px solid #CED4DA;
-  background: #F8F9FA;
-
-  button {
-    padding: 6px 14px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    color: #5E6B7D;
-    font-size: 13px;
-    cursor: pointer;
-
-    &[aria-selected='true'] {
-      border-bottom-color: ${props => props.theme?.colors?.primary || '#2C7BE5'};
-      color: ${props => props.theme.colors.headingColor};
-      font-weight: 600;
-    }
-
-    &:focus-visible {
-      outline: 2px solid ${props => props.theme?.colors?.primary || '#2C7BE5'};
-      outline-offset: -2px;
-    }
-  }
+  background: var(--od-bg);
+  color: var(--od-text);
+  font-family: var(--od-font-mono);
+  font-size: var(--od-x-type-ui-size);
 `
 
 // The same box stands in for the editor while its chunk loads, so the shell keeps its height and the page doesn't jump.
 export const CodeHost = styled.div`
-  min-height: 240px;
+  min-height: calc(var(--od-x-control-height) * 7.5);
 
   .cm-editor {
-    min-height: 240px;
+    min-height: calc(var(--od-x-control-height) * 7.5);
   }
 `
 
 export const PreviewFrame = styled.iframe`
   display: block;
-  width: 100%;
-  height: 360px;
+  inline-size: 100%;
+  height: calc(var(--od-x-control-height) * 11.25);
   border: 0;
-  background: #FFFFFF;
+  background: var(--od-bg);
 `
 
 export const TabHint = styled.p`
   margin: 0;
-  padding: 8px 14px;
-  border-top: 1px solid #CED4DA;
-  background: #F8F9FA;
-  color: #5E6B7D;
-  font-size: 12px;
+  padding: var(--od-space-2) var(--od-x-space-3-5);
+  border-top: var(--od-x-hairline) solid var(--od-border);
+  background: var(--od-surface-subtle);
+  color: var(--od-x-text-subtle);
+  font-size: var(--od-x-type-caption-size);
+`
+
+// Tabs asks its host for room around the list (its focus ring and the tabs' negative inline margin); the shell clips overflow.
+export const CodeTabs = styled(Tabs)`
+  padding: var(--od-x-space-1-5) var(--od-x-space-2-5) 0;
 `

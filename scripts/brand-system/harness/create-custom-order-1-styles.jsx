@@ -38,10 +38,7 @@ import {
   WrapperTips
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/DriverTips/styles'
 import { Container as MapContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/Map/styles'
-import {
-  Option as OrderTypeOption,
-  SelectWrapper
-} from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/OrderTypeSelector/styles'
+import { Option as OrderTypeOption } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/OrderTypeSelector/styles'
 import {
   ErrorText as CashErrorText,
   FormCash,
@@ -53,7 +50,12 @@ import {
   Container as SquareContainer,
   PaymentSquareContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/PaymentOptionSquare/styles'
-import { Button, Input } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Button } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
+import { Input } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Input'
+// the cash amount is a Product TextField and the gift card action a Product Button in the wizard
+import { Button as ProductButton, TextField } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product'
+import '../../../src/brand/candidates.css'
+import '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/steps.css'
 
 export const CreateCustomOrder1StylesFixture = () => {
   const [tip, setTip] = useState(10)
@@ -85,10 +87,13 @@ export const CreateCustomOrder1StylesFixture = () => {
       </section>
 
       <section data-testid='order-type-family' aria-label='Order type'>
-        <SelectWrapper>
-          <p data-testid='order-type-title'>How will you delivery type?</p>
-          <div className='select' data-testid='order-type-value'>Delivery</div>
-        </SelectWrapper>
+        {/* The step draws a heading and a select (steps.css); the old SelectWrapper no longer exists. */}
+        <div className='odc-steps'>
+          <h4 className='odc-steps-heading' data-testid='order-type-title'>Delivery type</h4>
+          <select className='odc-steps-select' aria-label='Delivery type' data-testid='order-type-value' defaultValue='delivery'>
+            <option value='delivery'>Delivery</option>
+          </select>
+        </div>
         <OrderTypeOption><span data-testid='order-type-option'>Curbside</span></OrderTypeOption>
         <MapContainer data-testid='map-surface' role='region' aria-label='Delivery map' />
       </section>
@@ -137,7 +142,7 @@ export const CreateCustomOrder1StylesFixture = () => {
             </tbody>
           </table>
           <CouponContainer>
-            <Input aria-label='Discount coupon' defaultValue='WELCOME' />
+            <Input compatibility='legacy' aria-label='Discount coupon' defaultValue='WELCOME' />
             <Button color='primary' type='button'>Apply</Button>
           </CouponContainer>
           {/* The total table keeps the upstream #loyalty compatibility selector,
@@ -168,8 +173,7 @@ export const CreateCustomOrder1StylesFixture = () => {
         <PaymentCashContainer>
           <FormCash>
             <CashWrapperInput>
-              <label htmlFor='fixture-cash' data-testid='cash-label'>Don&apos;t have exact amount?</label>
-              <Input id='fixture-cash' defaultValue='150.00' />
+              <TextField id='fixture-cash' label="Don't have exact amount?" defaultValue='150.00' />
             </CashWrapperInput>
             <CashErrorText role='alert' data-testid='cash-error'>This value must be greater than order total</CashErrorText>
           </FormCash>
@@ -177,7 +181,7 @@ export const CreateCustomOrder1StylesFixture = () => {
         <PaymentSquareContainer>
           <SquareContainer>
             <form>
-              <button type='button' id='gift-card-button' data-testid='square-action'>Pay with Gift Card</button>
+              <ProductButton id='gift-card-button' type='button' size='lg' data-testid='square-action'>Pay with Gift Card</ProductButton>
             </form>
           </SquareContainer>
         </PaymentSquareContainer>
@@ -196,7 +200,7 @@ export const CreateCustomOrder1StylesFixture = () => {
         </FormStripe>
         <CustomCardForm>
           <CustomCardInputs>
-            <Input aria-label='Card number' defaultValue='4242 4242 4242 4242' />
+            <Input compatibility='legacy' aria-label='Card number' defaultValue='4242 4242 4242 4242' />
           </CustomCardInputs>
         </CustomCardForm>
       </section>

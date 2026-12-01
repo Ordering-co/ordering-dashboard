@@ -393,7 +393,9 @@ describe('OrdersFilterBar', () => {
       renderBar({ configs: { filter_order_options: { value: 'external_id' } } })
       await user.click(screen.getByRole('button', { name: 'External ID' }))
       fireEvent.change(await screen.findByLabelText('External ID', { selector: 'input' }), { target: { value: 'X-9' } })
-      expect(controller.handleChangeExternalId).toHaveBeenCalledWith({ target: { value: 'X-9' } })
+      // the Product SearchField keeps the old SearchBar's 750 ms wait before it sends
+      expect(controller.handleChangeExternalId).not.toHaveBeenCalled()
+      await waitFor(() => expect(controller.handleChangeExternalId).toHaveBeenCalledWith({ target: { value: 'X-9' } }), { timeout: 2000 })
     })
 
     it('shows the selected driver in the pill', () => {

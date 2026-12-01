@@ -1,46 +1,48 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
 export const SettingsSelectContainer = styled.div`
-  margin-bottom: 30px;
+  margin-bottom: var(--od-space-6);
 `
 
 export const SelectHeader = styled.div`
-  margin-bottom: 5px;
+  margin-bottom: var(--od-space-1);
 
   label {
     font-size: var(--od-type-control-size);
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
+    font-weight: var(--od-font-weight-semibold);
+    color: var(--od-text);
     margin: 0;
   }
   p {
-    margin-top: 10px;
-    margin-bottom: 0px;
+    margin-top: var(--od-x-space-2-5);
+    margin-bottom: 0;
     font-size: var(--od-type-content-size);
   }
 `
 
 export const SelectContent = styled.div`
   p {
-    font-size: 14px;
-    color: #748194;
+    font-size: var(--od-type-content-size);
+    color: var(--od-text-muted);
   }
 
   .select {
     border: none;
-    width: 100%;
-    line-height: 26px;
+    inline-size: 100%;
+    line-height: var(--od-x-leading-body);
     padding: 0;
 
     > div:first-child {
-      padding: 8px 15px;
-      border-radius: 7.6px;
-      border: 1px solid ${props => props.theme.colors.borderColor};
+      padding: var(--od-space-2) var(--od-space-4);
+      border-radius: var(--od-radius-component);
+      border-width: var(--od-x-hairline);
+      border-style: solid;
+      border-color: var(--od-border);
       font-size: var(--od-type-control-value-size);
     }
 
     .list {
-      max-height: 300px;
+      max-height: var(--od-x-select-list-max);
       overflow: auto;
     }
   }
@@ -49,31 +51,26 @@ export const SelectContent = styled.div`
 export const Option = styled.div`
   display: flex;
   align-items: center;
-  column-gap: 10px;
+  column-gap: var(--od-x-space-2-5);
   font-size: var(--od-type-control-value-size);
-  line-height: 2;
-  font-weight: 500;
+  min-block-size: var(--od-x-control-height-sm);
+  line-height: var(--od-x-leading-body);
+  font-weight: var(--od-font-weight-medium);
 `
 
 export const OptionsError = styled.span`
   font-size: var(--od-type-secondary-size);
-  color: #d83520;
+  color: var(--od-danger-functional);
 `
+// the custom row holds a Product field: its frame is a div, so the absolutely placed box is the input itself
 export const InputWrapper = styled.div`
-  height: 26px;
+  height: var(--od-x-control-height-sm);
 
-  > input {
+  .odc-field-input {
     position: absolute;
     top: 0;
-    height: 42px;
-    width: calc(100% - 40px);
-    border: none;
-    ${props => props.theme?.rtl
-? css`
-      right: 0px;
-    `
-: css`
-      left: 0px;
-    `}
+    height: var(--od-x-control-height-lg);
+    width: calc(100% - var(--od-space-6));
+    inset-inline-start: 0;
   }
 `

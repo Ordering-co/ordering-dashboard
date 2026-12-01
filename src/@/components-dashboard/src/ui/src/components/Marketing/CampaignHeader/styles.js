@@ -130,10 +130,8 @@ export const WrapperSearch = styled.div`
   align-items: center;
   margin-top: 10px;
 
-  input {
-    background: ${props => props.theme.colors.secundary};
-    border: none !important;
-  }
+  flex-wrap: wrap;
+  row-gap: var(--od-space-2);
 
   > button {
     height: 41px;

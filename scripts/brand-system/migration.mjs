@@ -1209,6 +1209,11 @@ const semanticColorExpression = expression => {
   return new RegExp(`^(?:(?:\\d*\\.?\\d+(?:px|rem|em)\\s+(?:solid|dashed|dotted|double)\\s+)?${governedVariable})$`, 'i').test(value)
 }
 
+const tokenizedHairlineBorder = ({ property, expression, context }) => {
+  if (context === '<dynamic>' || !/^border(?:-|$)/.test(property) || property.endsWith('-color')) return false
+  return /^var\(--od-x-hairline\)\s+solid\s+var\(--od-[a-z0-9-]+\)$/.test(unwrapStaticString(expression).trim())
+}
+
 const primitiveRecipeValue = node => ['StringLiteral', 'NumericLiteral', 'BooleanLiteral', 'NullLiteral'].includes(node?.type)
 const flatRecipeMap = node => node?.type === 'ObjectExpression' && node.properties.every(property => property.type === 'ObjectProperty' && !property.computed && primitiveRecipeValue(property.value))
 const supportedRecipeInitializer = node => ['ArrowFunctionExpression', 'FunctionExpression'].includes(node?.type) || primitiveRecipeValue(node) || flatRecipeMap(node)
@@ -1430,6 +1435,7 @@ const analyzePilotGuardFile = ({ file, source, ruleset }) => {
           const key = `${candidate.component}\0${candidate.property}\0${candidate.expression}\0${candidate.context}`
           const exception = exceptions.get(key)
           if (!exception) {
+            if (tokenizedHairlineBorder(candidate)) continue
             skips.push({ file, rule: rule.id, component: candidate.component, property: candidate.property, expression: candidate.expression, context: candidate.context, reason: 'ungoverned-color' })
             continue
           }

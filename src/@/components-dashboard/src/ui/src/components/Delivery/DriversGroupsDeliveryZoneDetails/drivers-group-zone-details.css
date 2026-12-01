@@ -1,0 +1,78 @@
+/*
+ * redesign  (/delivery/drivers-groups): the detail of a delivery zone (title, ⋯ menu, the one «Information» tab). Values come from
+ * --od-* (release) and --od-x-* (src/brand/candidates.css) only; logical properties only, so right-to-left needs no second rule.
+ * Component classes use the `dzd-` prefix.
+ */
+
+.dzd-container {
+  inline-size: 100%;
+  padding: var(--od-space-5);
+  box-sizing: border-box;
+}
+
+.dzd-container > .odc-btn {
+  margin-block: var(--od-space-4);
+}
+
+.dzd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline-end: var(--od-space-6);
+}
+
+.dzd-header h1 {
+  font-size: var(--od-type-title-size);
+  font-weight: var(--od-font-weight-bold);
+  color: var(--od-text);
+  margin-block-end: 0;
+}
+
+.dzd-tabs {
+  inline-size: 100%;
+  display: flex;
+  border-block-end: var(--od-stroke) solid var(--od-border);
+  margin-block: var(--od-space-4) var(--od-space-5);
+}
+
+.dzd-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--od-type-control-size);
+  text-align: inherit;
+  padding-block: var(--od-x-space-2-5);
+  padding-inline: 0;
+  min-inline-size: var(--od-x-target-coarse);
+  min-block-size: var(--od-x-target-coarse);
+  cursor: pointer;
+  color: var(--od-text-muted);
+  white-space: nowrap;
+  position: relative;
+  margin-inline-end: var(--od-space-5);
+}
+
+.dzd-tab[aria-selected='true'] {
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-medium);
+}
+
+.dzd-tab[aria-selected='true']::after {
+  content: '';
+  background: var(--od-text);
+  block-size: var(--od-x-hairline);
+  position: absolute;
+  inline-size: 100%;
+  inset-block-end: calc(var(--od-x-hairline) * -1);
+  inset-inline-start: 0;
+}
+
+.dzd-tab:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+}
+
+.dzd-panel {
+  inline-size: 100%;
+}

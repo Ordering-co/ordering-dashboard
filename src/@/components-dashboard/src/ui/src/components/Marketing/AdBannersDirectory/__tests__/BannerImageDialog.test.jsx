@@ -268,9 +268,9 @@ describe('BannerImageDialog · the image field', () => {
     expect(group).toHaveTextContent('300 x 300 · up to 2 MB')
   })
 
-  it('keeps today\'s chooser filter and takes drops', () => {
+  it('accepts WebP in the chooser and preserves drop validation', () => {
     draw()
-    expect(fileInput()).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg')
+    expect(fileInput()).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg, image/webp')
     const group = screen.getByRole('group', { name: /^Image/ })
     const two = [png(), png()]
     fireEvent.drop(group, { dataTransfer: { files: two } })

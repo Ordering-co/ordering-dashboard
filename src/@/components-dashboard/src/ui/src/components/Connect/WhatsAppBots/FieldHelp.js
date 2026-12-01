@@ -1,8 +1,9 @@
 import React from 'react'
-import { OverlayTrigger, Popover } from 'react-bootstrap'
-import { QuestionCircle } from 'react-bootstrap-icons'
+
 import { useLanguage } from '../../../../../index'
-import { HelpButton } from './styles'
+import { IconButton } from '../../Shared/Product'
+import { HelpPopover } from '../../Shared/Product/FilterPopover'
+import { CircleHelp } from '../../Shared/Icon'
 
 export const FieldHelp = ({ label, text }) => {
   const [, t] = useLanguage()
@@ -10,19 +11,11 @@ export const FieldHelp = ({ label, text }) => {
   const helpLabel = t('WHATSAPP_FIELD_HELP', 'Help for _field_').replace('_field_', label)
 
   return (
-    <OverlayTrigger
-      trigger='click'
-      placement='bottom'
-      rootClose
-      overlay={
-        <Popover id={`whatsapp-help-${label.replace(/\s+/g, '-').toLowerCase()}`}>
-          <Popover.Content>{text}</Popover.Content>
-        </Popover>
-      }
+    <HelpPopover
+      label={helpLabel}
+      trigger={<IconButton icon={CircleHelp} label={helpLabel} size='sm' />}
     >
-      <HelpButton type='button' aria-label={helpLabel}>
-        <QuestionCircle size={14} aria-hidden='true' />
-      </HelpButton>
-    </OverlayTrigger>
+      {text}
+    </HelpPopover>
   )
 }

@@ -1,27 +1,26 @@
 import styled, { css } from 'styled-components'
+import './product-main-details.css' // the padding under a media query (the literal guard keeps breakpoints out of the templates)
 
-export const Container = styled.div`
-  height: 100%;
+export const Container = styled.div.attrs({ className: 'od-product-main-details' })`
+  block-size: 100%;
   overflow-x: hidden;
 
   > h1 {
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin: 0px;
+    font-weight: var(--od-font-weight-bold);
+    margin: 0;
   }
 
   ${({ maxLimit }) => maxLimit && css`
-    max-width: 500px;
+    max-inline-size: calc(50 * var(--od-x-space-2-5));
   `}
 
-  @media (min-width: 1000px) {
-    padding: 20px;
-  }
+  /* from 1000px it takes a 20px padding (product-main-details.css) */
 `
 export const TabsConatiner = styled.div`
-  width: 100%;
-  margin: 20px 0;
-  border-bottom: 1px solid #E9ECEF;
+  inline-size: 100%;
+  margin: calc(2 * var(--od-x-space-2-5)) 0;
+  border-bottom: var(--od-x-hairline) solid var(--od-border);
 `
 export const Tab = styled.div`
   appearance: none;
@@ -30,36 +29,37 @@ export const Tab = styled.div`
   font-family: inherit;
   text-align: inherit;
   user-select: none;
-  padding: 10px 0px;
+  padding: var(--od-x-space-2-5) 0;
   cursor: pointer;
   color: ${props => props.theme.colors?.headingColor};
   font-size: var(--od-type-control-size);
   white-space: nowrap;
   ${props => props.theme?.rtl
 ? css`
-    margin-left: 30px;
+    margin-left: calc(3 * var(--od-x-space-2-5));
   `
 : css`
-    margin-right: 30px;
+    margin-right: calc(3 * var(--od-x-space-2-5));
   `}
 
   ${({ active }) => active && css`
-    border-bottom: 2px solid;
-    font-weight: 500;
+    border-bottom-width: var(--od-x-space-half);
+    border-bottom-style: solid; /* no colour: it is the text colour, as it was */
+    font-weight: var(--od-font-weight-medium);
   `}
 
   ${({ active }) => !active && css`
-    color: #909BA9;
+    color: var(--od-x-text-subtle);
   `}
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
-    border-radius: ${props => props.theme?.ordering?.radius?.control ?? '4px'};
+    outline: var(--od-focus-ring-width) solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
+    outline-offset: var(--od-focus-ring-offset);
+    border-radius: ${props => props.theme?.ordering?.radius?.control ?? 'var(--od-radius-control)'};
   }
 
   @media (pointer: coarse) {
-    min-height: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
-    min-width: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
+    min-height: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? 'var(--od-touch-target-minimum)'};
+    min-width: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? 'var(--od-touch-target-minimum)'};
   }
 `

@@ -106,16 +106,6 @@
    "replace": "var(--od-type-title-size)"
   },
   {
-   "id": "d3-batchimageform-title-h2-24px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BatchImageForm/styles.js",
-   "component": "Title",
-   "property": "font-size",
-   "context": "@media (min-width: 768px) > h2",
-   "match": "24px",
-   "replace": "var(--od-type-title-size)"
-  },
-  {
    "id": "d3-batchimageform-conditiontitle-root-14px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BatchImageForm/styles.js",
@@ -126,16 +116,6 @@
    "replace": "var(--od-type-content-size)"
   },
   {
-   "id": "d3-batchimageform-conditiontitle-root-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BatchImageForm/styles.js",
-   "component": "ConditionTitle",
-   "property": "font-size",
-   "context": "@media (min-width: 768px)",
-   "match": "16px",
-   "replace": "var(--od-type-content-size)"
-  },
-  {
    "id": "d3-batchimageform-conditions-li-14px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BatchImageForm/styles.js",
@@ -143,16 +123,6 @@
    "property": "font-size",
    "context": "li",
    "match": "14px",
-   "replace": "var(--od-type-content-size)"
-  },
-  {
-   "id": "d3-batchimageform-conditions-li-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BatchImageForm/styles.js",
-   "component": "Conditions",
-   "property": "font-size",
-   "context": "@media (min-width: 768px) > li",
-   "match": "16px",
    "replace": "var(--od-type-content-size)"
   },
   {
@@ -176,16 +146,6 @@
    "replace": "var(--od-type-content-size)"
   },
   {
-   "id": "d3-wizardbusiness-turtorialendcontainier-h1-20px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/WizardBusiness/styles.js",
-   "component": "TurtorialEndContainier",
-   "property": "font-size",
-   "context": "> h1",
-   "match": "20px",
-   "replace": "var(--od-type-title-size)"
-  },
-  {
    "id": "d3-wizardbusiness-firststorecontainer-h1-20px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/WizardBusiness/styles.js",
@@ -193,7 +153,7 @@
    "property": "font-size",
    "context": "> h1",
    "match": "20px",
-   "replace": "var(--od-type-title-size)"
+   "replace": "var(--od-x-type-title-size)"
   },
   {
    "id": "d3-wizardbusiness-firststorecontainer-p-14px",

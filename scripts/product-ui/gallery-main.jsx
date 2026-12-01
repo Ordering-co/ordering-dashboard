@@ -1748,6 +1748,7 @@ const App = () => (
         <P.SlaBadge level='late' label='Delayed · 12 min' />
         <P.Count value={3} attention srLabel='3 pending orders' />
         <P.Count value={744} srLabel='744 orders' />
+        <P.TestTag label='Test' />
       </div>
     </Section>
 
@@ -1853,6 +1854,14 @@ const App = () => (
 
     <Section id='filterbar' title='FilterBar idle' flush><FilterDemo /></Section>
     <Section id='filterbar-active' title='FilterBar with active filters' flush><FilterDemo active /></Section>
+    <Section id='help-popover' title='Contextual help'>
+      <P.HelpPopover
+        label='Help for External ID'
+        trigger={<P.IconButton icon={Info} label='Help for External ID' size='sm' />}
+      >
+        Use the ID from the system that manages this record.
+      </P.HelpPopover>
+    </Section>
 
     <Section id='fa-overflow' fit title='FilterBar and Tabs that do not fit fade at the edge they continue past; flush bar'>
       {/* 480px on a phone (767px viewport): the phone layout keeps the pills on a row of their own that scrolls and fades; «+N» is not drawn there. */}

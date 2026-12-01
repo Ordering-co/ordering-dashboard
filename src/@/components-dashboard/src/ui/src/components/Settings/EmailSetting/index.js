@@ -3,14 +3,14 @@ import { useLanguage, SettingsList as SettingsListController } from '../../../..
 
 import { emailSettingsOptionsValues } from './utils'
 import { getOrderStatusPrefix as getOrderStatus } from '../../../utils'
-import { Button, DefaultSelect } from '../../../styles'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { applySettingsConfigCopy, getSettingsFocusId, isSettingsConfigVisible } from '../../../../../utils/settingsCustomSections'
 import { useSettingsHubForm } from '../SettingsHubForm/SettingsHubFormContext' // redesign settings D
 import { useHubFormReport, useSavedNotice } from '../SettingsHubForm/useHubFormReport'
 import { SettingsSaveBar } from '../SettingsHubForm/SettingsSaveBar'
 
-import { Alert } from '../../Shared'
+import { AlertDialog, Button, Select } from '../../Shared/Product'
+import { Checkbox } from '../../../styles/Checkbox'
 import {
   EmailSettingsContainer,
   SelectWrapper
@@ -161,8 +161,7 @@ const EmailSettingUI = (props) => {
           <FormGroupWrapper key={j}>
             <FormGroupCheck className='checkbox'>
               <label>
-                <input
-                  type='checkbox'
+                <Checkbox
                   name={item?.value}
                   data-id={config?.id}
                   defaultChecked={config?.value.split('|').includes(item?.value)}
@@ -181,11 +180,12 @@ const EmailSettingUI = (props) => {
   const renderForm = () => (
     <>
       <SelectWrapper>
-        <DefaultSelect
+        <Select
+          label={t('SELECT_ONE', 'Select One')}
           placeholder={t('SELECT_ONE', 'Select One')}
-          defaultValue={selectedType}
+          value={selectedType}
           options={emailSettingsValues}
-          onChange={val => setSelectedType(val)}
+          onValueChange={val => setSelectedType(val)}
         />
       </SelectWrapper>
       {selectedType === 'superadmin' && renderLevel(superAdmin, 'superadmin')}
@@ -218,7 +218,7 @@ const EmailSettingUI = (props) => {
           : renderForm()}
         {!product && settingsState?.changes?.length > 0 && (
             <SubmitBtnWrapper>
-              <Button color='primary' onClick={handleClickUpdate}>{t('SAVE', 'Save')}</Button>
+              <Button variant='primary' onClick={handleClickUpdate}>{t('SAVE', 'Save')}</Button>
             </SubmitBtnWrapper>
         )}
       </EmailSettingsContainer>
@@ -234,14 +234,13 @@ const EmailSettingUI = (props) => {
         />
       )}
       {!product && (
-        <Alert
+        <AlertDialog
+          open={alertState.open}
           title={t('SETTINGS', 'Settings')}
           content={alertState.content}
-          acceptText={t('ACCEPT', 'Accept')}
-          open={alertState.open}
+          closeLabel={t('CLOSE', 'Close')}
+          confirmLabel={t('ACCEPT', 'Accept')}
           onClose={() => closeAlert()}
-          onAccept={() => closeAlert()}
-          closeOnBackdrop={false}
         />
       )}
     </>

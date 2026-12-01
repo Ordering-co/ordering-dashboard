@@ -1,0 +1,5 @@
+/* The canvas Google paints the «Driver route by order» map on (DriverRouteMap.js): it fills the frame it sits in. */
+.odc-bi-route-canvas {
+  inline-size: 100%;
+  block-size: 100%;
+}

@@ -1,0 +1,219 @@
+/*
+ * Settings › Developers (): the cards of the integrations (a grid, or one column inside the hub), their sections, and the
+ * panel that opens from a card. Values come from --od-* / --od-x-* only; logical properties only. The controls are the Product ones.
+ * (styles.js stays on disk for the brand-system harness and mutedTextContrast; this screen no longer imports it.)
+ */
+.odc-int {
+  flex: 1;
+  box-sizing: border-box;
+  padding-block: var(--od-space-5);
+  padding-inline: var(--od-space-2);
+  max-block-size: 100vh;
+  overflow: auto;
+}
+
+.odc-int[data-embedded] {
+  padding: 0;
+  max-block-size: none;
+  overflow: visible;
+}
+
+.odc-int-head {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  margin-block-end: var(--od-space-5);
+}
+
+.odc-int-head h1 {
+  flex: 1;
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-type-title-size);
+  font-weight: var(--od-font-weight-bold);
+  line-height: var(--od-x-leading-title);
+  text-align: center;
+}
+
+.odc-int-tabs {
+  display: flex;
+  justify-content: center;
+}
+
+.odc-int-groups {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--od-space-7);
+}
+
+.odc-int[data-embedded] .odc-int-groups { margin-block-start: 0; }
+
+.odc-int-section h2 {
+  margin-block: 0;
+  margin-inline: var(--od-space-5) 0;
+  color: var(--od-text);
+  font-size: var(--od-type-section-title-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-int-partner {
+  margin-block-start: var(--od-space-3);
+  margin-inline-start: var(--od-space-5);
+}
+
+.odc-int-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--od-x-addon-card-min), 1fr));
+  gap: var(--od-space-2);
+  margin-block: var(--od-space-5) var(--od-space-6);
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-int-list[data-stack] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--od-x-space-half);
+  margin: 0;
+}
+
+.odc-int-item {
+  position: relative;
+  display: flex;
+  gap: var(--od-space-3);
+  padding: var(--od-space-3);
+  border-radius: var(--od-radius-component);
+  cursor: pointer;
+}
+
+.odc-int-item:hover { background: var(--od-x-hover); }
+
+.odc-int-item[data-stack] {
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--od-space-3);
+  padding-inline: var(--od-space-1);
+  border-radius: 0;
+}
+
+.odc-int-item[data-stack] > .odc-icon {
+  flex: none;
+  color: var(--od-x-text-subtle);
+}
+
+.odc-int-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--od-space-6) * 2);
+  block-size: calc(var(--od-space-6) * 2);
+  overflow: hidden;
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface-subtle);
+  color: var(--od-text-muted);
+}
+
+.odc-int-icon svg {
+  inline-size: var(--od-x-icon-lg);
+  block-size: var(--od-x-icon-lg);
+}
+
+.odc-int-icon img {
+  inline-size: 100%;
+  max-inline-size: 90%;
+}
+
+.odc-int-icon[data-compact] {
+  inline-size: calc(var(--od-space-6) + var(--od-x-space-1-5));
+  block-size: calc(var(--od-space-6) + var(--od-x-space-1-5));
+}
+
+.odc-int-icon[data-compact] svg {
+  inline-size: var(--od-x-icon);
+  block-size: var(--od-x-icon);
+}
+
+.odc-int-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.odc-int-name {
+  margin-block: 0 var(--od-x-space-1-5);
+  margin-inline: 0;
+  color: var(--od-text);
+  font-size: var(--od-type-control-size);
+  font-weight: var(--od-font-weight-medium);
+}
+
+.odc-int-text p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  overflow: hidden;
+  color: var(--od-x-text-subtle);
+  font-size: var(--od-type-secondary-size);
+}
+
+.odc-int-list[data-stack] .odc-int-name { margin-block-end: var(--od-x-space-half); }
+
+.odc-int-list[data-stack] .odc-int-text p {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+/* The title is the native button of the card; its ::after covers the whole card, so a click anywhere on it, and the focus ring, belong to the button. */
+.odc-int-name button {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.odc-int-name button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.odc-int-name button:focus-visible { outline: none; }
+
+.odc-int-name button:focus-visible::after {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-x-focus-inset);
+}
+
+/* Loading cards keep the final layout */
+.odc-int-text .odc-skeleton { display: block; }
+.odc-int-text .odc-skeleton + .odc-skeleton { margin-block-start: var(--od-x-space-1-5); }
+
+/* ── The panel that opens from a card ── */
+.odc-sheet.odc-int-sheet[data-side] {
+  inline-size: min(var(--od-x-dialog-lg), 100vw);
+}
+
+/* A flex child of the panel: without it a wide table stretches the panel past the phone */
+.odc-int-panel { min-inline-size: 0; }
+
+/* The partner form (HubSpot) keeps the room it needs while it loads */
+.odc-int-form {
+  position: relative;
+  min-block-size: var(--od-x-addon-card-min);
+}
+
+.odc-int-form-loading {
+  display: grid;
+  gap: var(--od-space-3);
+}

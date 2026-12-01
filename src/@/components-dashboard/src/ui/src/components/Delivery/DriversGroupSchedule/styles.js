@@ -1,16 +1,10 @@
 import styled, { css } from 'styled-components'
 
+// The Save button sits in its own wrapper (see index.js), so the old sticky `> button` rule no longer applies.
 export const Container = styled.form`
-  min-height: calc(100% - 130px);
-  padding-bottom: 20px;
+  padding-bottom: var(--od-space-4);
   ${({ disabled }) => disabled && css`
     opacity: 0.7;
     pointer-events: none;
   `}
-  > button {
-    position: sticky;
-    top: 100%;
-    height: 42px;
-    margin-top: 20px;
-  }
 `

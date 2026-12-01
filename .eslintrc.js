@@ -1,4 +1,6 @@
 module.exports = {
+  // Stops ESLint from merging configs of parent folders (e.g. in nested git worktrees)
+  root: true,
   env: {
     browser: true,
     es2021: true,

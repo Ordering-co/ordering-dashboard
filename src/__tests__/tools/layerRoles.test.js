@@ -23,7 +23,6 @@ const MIGRATED = [
   'language-selector.css',
   'modal.css',
   'phone-input.css',
-  'range-calendar.css',
   'spinner-loader.css',
   'spreadsheet.css'
 ]
@@ -59,8 +58,9 @@ describe('layer roles — Shared/UI and ThemeContext', () => {
 
   it('keeps the same numbers it had: raised + n only orders siblings, sticky is 100, chrome is 1000', () => {
     expect(read(`${UI}/image-crop.css`)).toMatch(/z-index: calc\(var\(--od-x-layer-raised\) \+ 19\);/)
-    // more-sidebar.css went with the dead Shared/MoreSidebarLayout; range-calendar.css holds the sticky role now
-    expect(read(`${UI}/range-calendar.css`)).toMatch(/z-index: var\(--od-x-layer-sticky\);/)
+    // more-sidebar.css went with the dead Shared/MoreSidebarLayout; range-calendar.css held the sticky role until it
+    // went too (dead RangeCalendar); spinner-loader.css holds it now (its primary overlay is fixed above the page).
+    expect(read(`${UI}/spinner-loader.css`)).toMatch(/z-index: var\(--od-x-layer-sticky\);/)
     expect(read(`${UI}/disabled-feature-alert.css`)).toMatch(/z-index: var\(--od-x-layer-chrome\);/)
   })
 

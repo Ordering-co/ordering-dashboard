@@ -2,14 +2,13 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, ProductExtras as ProductExtrasController } from '../../../../../index'
 import { useWindowSize } from '../../../hooks/useWindowSize'
-import { Button, Checkbox, IconButton, Input, LinkButton } from '../../../styles'
-import { Alert, Confirm, Modal } from '../../Shared'
-import { Button as ProductButton, Dialog } from '../../Shared/Product'
+import { AlertDialog, Button, Checkbox, Dialog, IconButton, TextField } from '../../Shared/Product'
 import { ProductExtraOptions } from '../ProductExtraOptions'
-import { ChevronRight, Pencil } from 'react-bootstrap-icons'
+import { ChevronRight, Pencil } from '../../Shared/Icon'
 import { useTheme } from 'styled-components'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
 import { SnoozeComponent } from '../SnoozeComponent'
+import './product-extras.css'
 
 import {
   MainContainer,
@@ -22,9 +21,7 @@ import {
   ExtraAddForm,
   AddButtonWrapper,
   DragImageWrapper,
-  OptionNameWrapper,
-  ExtraOptionEditContainer,
-  FormControl
+  OptionNameWrapper
 } from './styles'
 
 const ProductExtrasUI = (props) => {
@@ -54,7 +51,6 @@ const ProductExtrasUI = (props) => {
   const { width } = useWindowSize()
   const conatinerRef = useRef(null)
   const [alertState, setAlertState] = useState({ open: false, content: [] })
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
 
   const [openExtraDetails, setOpenExtraDetails] = useState(false)
   const [openExtraEdit, setOpenExtraEdit] = useState(false)
@@ -67,6 +63,9 @@ const ProductExtrasUI = (props) => {
   const [isProductExtraSnooze, setProductExtraSnooze] = useState(false)
 
   const extraInputRef = useRef()
+  // the dialog keeps the name while it fades out, after the selection is cleared
+  const editedNameRef = useRef('')
+  if (extraSelected) editedNameRef.current = extraSelected.name
 
   const handleOpenExtraDetails = (e, extra, isInitialRender) => {
     if (e?.target?.closest('.extra-checkbox') || e?.target?.closest('.draggable-dots')) return
@@ -167,12 +166,11 @@ const ProductExtrasUI = (props) => {
 
   return (
     <MainContainer>
-      <ProductExtrasContainer>
+      <ProductExtrasContainer className='product-extras-list'>
         <Header>
           <h1>{t('PRODUCT_OPTIONS', 'Product options')}</h1>
           <Button
-            borderRadius='8px'
-            color='lightPrimary'
+            size='lg'
             onClick={() => handleOpenAddForm()}
           >
             {t('ADD_PRODUCT_OPTION', 'Add product option')}
@@ -204,17 +202,16 @@ const ProductExtrasUI = (props) => {
                 className='extra-checkbox'
               >
                 <Checkbox
+                  label={extra.name}
                   checked={extraIds.includes(extra.id) ?? false}
-                  onChange={e => handleExtraState(extra.id, e.target.checked)}
+                  onCheckedChange={checked => handleExtraState(extra.id, checked)}
                 />
               </CheckboxContainer>
               <MoreContainer>
                 <OptionNameWrapper>
                   <span className='name'>{extra.name}</span>
                   {/* redesign bugs F row 25 (S-5): the pencil gets a name, «Edit <option>» (the key MenuEditor already uses) */}
-                  <IconButton aria-label={`${t('EDIT', 'Edit')} ${extra.name}`} onClick={(e) => handleOpenEdit(e, extra)}>
-                    <Pencil />
-                  </IconButton>
+                  <IconButton icon={Pencil} label={`${t('EDIT', 'Edit')} ${extra.name}`} size='sm' onClick={(e) => handleOpenEdit(e, extra)} />
                 </OptionNameWrapper>
                 <Details>
                   <ChevronRight />
@@ -239,21 +236,22 @@ const ProductExtrasUI = (props) => {
               autoComplete='off'
               readOnly={extrasState?.loading}
             />
-            <ProductButton
+            <Button
               type='submit'
               variant='primary'
               disabled={!newExtraName.trim() || extrasState?.loading}
             >
               {t('ADD', 'Add')}
-            </ProductButton>
+            </Button>
           </ExtraAddForm>
         )}
         <AddButtonWrapper>
-          <LinkButton
+          <Button
+            variant='link'
             onClick={() => handleOpenAddForm()}
           >
             {t('ADD_PRODUCT_OPTION', 'Add product option')}
-          </LinkButton>
+          </Button>
         </AddButtonWrapper>
       </ProductExtrasContainer>
       {width >= 1000
@@ -277,11 +275,12 @@ const ProductExtrasUI = (props) => {
         : (
         <>
           {openExtraDetails && (
-            <Modal
-              width='80%'
+            <Dialog
               open={openExtraDetails}
-              onClose={() => handleCloseExtraDetails()}
-              padding='20px 0 0 0'
+              onOpenChange={(next) => { if (!next) handleCloseExtraDetails() }}
+              size='lg'
+              title={t('PRODUCT_OPTION', 'Product option')}
+              closeLabel={t('CLOSE', 'Close')}
             >
               <ProductExtraOptions
                 open={openExtraDetails}
@@ -294,41 +293,37 @@ const ProductExtrasUI = (props) => {
                 extrasState={extrasState}
                 setExtrasState={setExtrasState}
               />
-            </Modal>
+            </Dialog>
           )}
         </>
           )}
-      {openExtraEdit && (
-        <Modal
-          width='760px'
-          open={openExtraEdit}
-          onClose={() => handleCloseEdit()}
-          padding='20px'
-        >
-          <ExtraOptionEditContainer>
-            <h2>{t('PRODUCT_OPTION', 'Product option')}</h2>
-            <FormControl>
-              <label>{t('NAME', 'Name')}</label>
-              <Input
-                placeholder={t('NAME', 'Name')}
-                defaultValue={extraSelected?.name}
-                ref={extraInputRef}
-              />
-            </FormControl>
-            <div className='buttons-container'>
-              <Button
-                className='snooze'
-                color='lightGreen'
-                borderRadius='8px'
-                onClick={() => setProductExtraSnooze(true)}
-              >
-                {t('SNOOZE', 'Snooze')}
-              </Button>
-              <Button color='primary' onClick={() => handleChangeExtra(extraSelected?.id, { name: extraInputRef?.current?.value })}>{t('SAVE', 'Save')}</Button>
-            </div>
-          </ExtraOptionEditContainer>
-        </Modal>
-      )}
+      <Dialog
+        open={openExtraEdit}
+        onOpenChange={(next) => { if (!next) handleCloseEdit() }}
+        size='lg'
+        title={t('PRODUCT_OPTION', 'Product option')}
+        closeLabel={t('CLOSE', 'Close')}
+        footer={(
+          <>
+            <Button onClick={() => setProductExtraSnooze(true)}>
+              {t('SNOOZE', 'Snooze')}
+            </Button>
+            <Button
+              variant='primary'
+              onClick={() => handleChangeExtra(extraSelected?.id, { name: extraInputRef?.current?.value })}
+            >
+              {t('SAVE', 'Save')}
+            </Button>
+          </>
+        )}
+      >
+        <TextField
+          label={t('NAME', 'Name')}
+          placeholder={t('NAME', 'Name')}
+          defaultValue={editedNameRef.current}
+          ref={extraInputRef}
+        />
+      </Dialog>
       {/* redesign bugs F row 25 (S-4): the Product Dialog with a title, like the store's Snooze (it was an untitled legacy Modal) */}
       <Dialog
         open={isProductExtraSnooze}
@@ -346,24 +341,13 @@ const ProductExtrasUI = (props) => {
           onClose={() => setProductExtraSnooze(false)}
         />
       </Dialog>
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
-      />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
       />
     </MainContainer>
   )

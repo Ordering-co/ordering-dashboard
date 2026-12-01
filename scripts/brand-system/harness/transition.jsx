@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
-import { Button, Select } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI'
+import { darken } from 'polished'
+import { Select } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Select'
 import { RecipientSelect } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/RecipientSelect'
 import { SchoolModuleToggle } from '../../../src/@/components-dashboard/src/ui/src/components/Schools/SchoolModuleToggle'
 import { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
-import { Button as LegacyButton } from '../../../src/@/components-dashboard/src/ui/src/styles/Buttons'
-import { Input as LegacyInput } from '../../../src/@/components-dashboard/src/ui/src/styles/Inputs'
-import { DangerOutlineButton } from '../../../src/@/components-dashboard/src/ui/src/components/MyProducts/OrderingWebsite/styles'
+import { Button } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
+import { Input } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Input'
 import { CommentButton } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/ReviewCustomer/styles'
 import { useTheme } from '../../../src/@/components-dashboard/src/ui/src/contexts/ThemeContext'
 import { createOrderingTheme } from '../../../src/brand/adapter'
@@ -24,10 +24,31 @@ const options = [
   ...Array.from({ length: 12 }, (_, index) => ({ value: `long-${index}`, content: `Long option ${index + 1} — A deliberately long translated description that stays readable and scrollable on narrow screens` }))
 ]
 // the legacy styled(Button) extension of the deleted Connect/ImportersPanel, kept as a local fixture
-const LogsDeleteButton = styled(LegacyButton)`
+const LogsDeleteButton = styled(Button)`
   min-height: 36px;
   padding: 0 14px;
   flex-shrink: 0;
+`
+// MyProducts/OrderingWebsite moved to Product and no longer exports its extension of the legacy Button; the same
+// extension stays here as a fixture so the shared Button is still measured against a real consumer-style extension.
+const dangerColor = props => props.theme.colors.danger500 || props.theme.colors.danger || '#dc3545'
+const DangerOutlineButton = styled(Button)`
+  && {
+    background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+    color: ${dangerColor};
+    border-color: ${dangerColor};
+
+    &:hover {
+      background: ${props => darken(0.07, dangerColor(props))};
+      color: #fff;
+    }
+
+    &:active {
+      background: ${props => darken(0.12, dangerColor(props))};
+      border-color: ${props => darken(0.12, dangerColor(props))};
+      color: #fff;
+    }
+  }
 `
 const ExtendedButton = styled(Button).attrs({ title: 'From fixture attrs' })`letter-spacing: 1px;`
 const SelectorContainer = styled.div`${Button} { text-decoration: underline; }`
@@ -90,7 +111,7 @@ export const TransitionFixture = () => {
         <section data-testid='button-contract' style={cell}>
           <h2 style={{ fontSize: 18 }}>Formulario y extensión</h2>
           <form onSubmit={event => { event.preventDefault(); setSubmitEvents(value => value + 1) }}>
-            <label>Fixture required value<input aria-label='Fixture required value' required style={{ maxWidth: '100%' }} /></label>
+            <label>Fixture required value<Input required style={{ maxWidth: '100%' }} /></label>
             <Button color='primary'>Submit fixture</Button>
           </form>
           <output data-testid='submit-events'>{submitEvents}</output>
@@ -101,11 +122,11 @@ export const TransitionFixture = () => {
       </div>
       <section data-testid='legacy-sibling' style={{ marginTop: 24 }}>
         <h2 style={{ fontSize: 18 }}>Controles existentes para comparar</h2>
-        <p>Fachadas compartidas reales y campo existente para comprobar compatibilidad.</p>
-        <LegacyButton data-testid='legacy-button' color='primary'>Existing action</LegacyButton>
-        <LegacyInput data-testid='legacy-input' placeholder='Existing field' />
-        <LogsDeleteButton data-testid='legacy-logs'>Delete logs</LogsDeleteButton>
-        <DangerOutlineButton data-testid='legacy-danger'>Existing danger action</DangerOutlineButton>
+        <p>Botones y campo compartidos para comprobar compatibilidad.</p>
+        <Button compatibility='legacy' data-testid='legacy-button' color='primary'>Existing action</Button>
+        <Input data-testid='legacy-input' placeholder='Existing field' />
+        <LogsDeleteButton compatibility='legacy' data-testid='legacy-logs'>Delete logs</LogsDeleteButton>
+        <DangerOutlineButton compatibility='legacy' data-testid='legacy-danger'>Existing danger action</DangerOutlineButton>
         <CommentButton data-testid='legacy-comment'>Existing comment</CommentButton>
       </section>
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title='Existing modal host' width='600px'>

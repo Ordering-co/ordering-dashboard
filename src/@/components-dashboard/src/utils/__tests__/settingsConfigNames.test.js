@@ -112,6 +112,17 @@ describe('SETTINGS_CONFIG_NAMES (owner decision 32 A)', () => {
     expect(catalog.SETTINGS_NAME_MIN_DISTANCE_DRIVER_RADIO_HELP.es).toContain('estado del pedido')
   })
 
+  // the two start-of-order settings say where each one applies, in every locale
+  it('names store_entry_order_type and tells it apart from default_order_type', () => {
+    expect(SETTINGS_CONFIG_NAMES.store_entry_order_type.label).toBe('Order type when opening a store')
+    expect(SETTINGS_CONFIG_NAMES.store_entry_order_type.help).toBe('The order type customers start with when they open a store directly: a One store site or a link to a store page.')
+    expect(SETTINGS_CONFIG_NAMES.default_order_type.help).toBe('The order type customers start with on the marketplace home and while browsing.')
+    expect(catalog.SETTINGS_NAME_STORE_ENTRY_ORDER_TYPE_HELP.es).toContain('One store')
+    expect(catalog.SETTINGS_NAME_DEFAULT_ORDER_TYPE_HELP.es).not.toBe(catalog.SETTINGS_NAME_STORE_ENTRY_ORDER_TYPE_HELP.es)
+    const shown = applySettingsConfigCopy({ id: 2, key: 'store_entry_order_type', name: 'Store Entry Order Type', description: 'x', type: 2, value: 'pickup' }, t)
+    expect([shown.name, shown.value, shown.key]).toEqual(['Order type when opening a store', 'pickup', 'store_entry_order_type'])
+  })
+
   it('keeps the effect help where the hub already has one', () => {
     const shown = applySettingsConfigCopy({ key: 'assign_driver_enabled', name: 'Enable Admin to Assign Drivers', description: 'x' }, t)
     expect(shown.description).toBe(SETTINGS_CONFIG_EFFECT.assign_driver_enabled.help)

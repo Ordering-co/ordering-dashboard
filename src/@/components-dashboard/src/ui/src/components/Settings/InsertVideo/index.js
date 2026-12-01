@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button, Input } from '../../../styles'
+import { Button } from '../../Shared/Product/Button'
+import { TextField } from '../../Shared/Product/Field'
 import { formatUrlVideo } from '../../../utils'
 
 import {
@@ -33,15 +34,14 @@ export const InsertVideo = (props) => {
     <InsertLinkContainer>
       <h1>{t('INSERT_VIDEO', 'Insert video')}</h1>
       <WrapperInput>
-        <label>{t('VIDEO_URL', 'Video url')}</label>
-        <Input
+        <TextField
+          label={t('VIDEO_URL', 'Video url')}
           name='text'
-          onChange={e => setVideoUrl(e.target.value)}
+          onChange={setVideoUrl}
         />
       </WrapperInput>
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         onClick={() => handleInsertClick()}
       >
         {t('INSERT', 'Insert')}

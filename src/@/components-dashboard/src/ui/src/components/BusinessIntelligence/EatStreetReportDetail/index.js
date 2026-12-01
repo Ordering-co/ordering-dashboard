@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { useLanguage, useSession, useApi } from '../../../../../index'
+import { RESPONSIVE_CSS } from '../../../../../utils/eatStreetReportContent'
 import { CircleAlert, Download as DownloadIcon } from '../../Shared/Icon'
 import { Button, EmptyState, Skeleton } from '../../Shared/Product'
 import '../BusinessPaymentReports/panels.css'
@@ -12,7 +13,6 @@ import {
 
 const EXT_REPORTS_BASE = 'https://eatstreet-payment-reports.plugins.orderingplus.com'
 const RESPONSIVE_STYLE_ID = '__responsive_override'
-const RESPONSIVE_CSS = 'body,html{width:100%!important;max-width:100%!important;margin:0;padding:0}table{width:100%!important;table-layout:auto!important}td,th{word-break:break-word}'
 const EXPAND_THRESHOLD = 600
 
 export const EatStreetReportDetail = ({ reportId }) => {

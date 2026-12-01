@@ -27,7 +27,8 @@ export const GeneralForm = (props) => {
     changesState,
     handleChangesState,
     handleChangeType,
-    fieldErrors
+    fieldErrors,
+    assignableDriverId
   } = props
 
   const [, t] = useLanguage()
@@ -133,14 +134,20 @@ export const GeneralForm = (props) => {
         </InputWrapper>
       )}
       <InputWrapper>
-        <label>{t('TYPE', 'Type')}</label>
-        <DefaultSelect
-          isSecondIcon
-          placeholder={t('SELECT_TYPE', 'Select type')}
-          options={typeOptions}
-          defaultValue={changesState?.type}
-          onChange={val => handleChangeType(val)}
-        />
+        {assignableDriverId != null
+          ? <TextField label={t('TYPE', 'Type')} value={typeOptions[0].content} readOnly />
+          : (
+            <>
+              <label>{t('TYPE', 'Type')}</label>
+              <DefaultSelect
+                isSecondIcon
+                placeholder={t('SELECT_TYPE', 'Select type')}
+                options={typeOptions}
+                defaultValue={changesState?.type}
+                onChange={val => handleChangeType(val)}
+              />
+            </>
+            )}
       </InputWrapper>
 
       {/* (main #490): with no drivers (or no driver companies) loaded, a notice with the way to add them replaces the empty list */}

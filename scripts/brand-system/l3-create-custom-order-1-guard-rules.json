@@ -26,15 +26,6 @@
         "exceptions": [
           {
             "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "jsx-prop",
             "property": "color-block",
             "match": "cardFormProps /* binding-sha256:c94d51220c706198f255d6d575a8f4d2d8c9afeb1680fbad0631e4732a534f9c */",
             "context": "JSXSpreadAttribute",
@@ -62,107 +53,188 @@
         ],
         "exceptions": [
           {
-            "component": "ErrorMessage",
+            "component": "fieldWithLabel",
+            "property": "font-size",
+            "match": "var(--od-x-type-ui-size)",
+            "context": "label",
+            "count": 1,
+            "reason": "This font-size reads a Design System token instead of a literal size but is not one of the central typography roles; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "FormStripe",
             "property": "font",
-            "match": "props => props.theme?.rtl && css`\n    margin: 10px 10px 0px 0px\n  `",
+            "match": "fieldBox",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "FormStripe",
+            "property": "font",
+            "match": "focusRing",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "CardExpiryField",
+            "property": "font",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "CardCvcField",
+            "property": "font",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "CardZipcodeField",
+            "property": "font",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "CardNumberField",
+            "property": "font",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "FormRow",
+            "property": "font",
+            "match": "fieldBox",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "ErrorMessage",
+            "property": "font-size",
+            "match": "var(--od-x-type-ui-size)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This font-size reads a Design System token instead of a literal size but is not one of the central typography roles; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "ZipcodeField",
+            "property": "font",
+            "match": "focusRing",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "ErrorMessage",
+            "component": "fieldBox",
+            "property": "border",
+            "match": "var(--od-x-hairline) solid var(--od-x-field-border)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "focusRing",
+            "property": "outline",
+            "match": "var(--od-focus-ring-width) solid var(--od-focus-ring-color)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "FormStripe",
             "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n    margin: 10px 10px 0px 0px\n  `",
+            "match": "fieldBox",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "FormRow",
-            "property": "background",
-            "match": "white",
-            "context": "input",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "FormRow",
-            "property": "box-shadow",
-            "match": "rgba(50, 50, 93, 0.14902) 0px 1px 3px,\n      rgba(0, 0, 0, 0.0196078) 0px 1px 0px",
-            "context": "input",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "FormRow",
-            "property": "color",
-            "match": "#424770",
-            "context": "input",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "FormRow",
-            "property": "color",
-            "match": "#aab7c4",
-            "context": "input::placeholder",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
             "component": "FormStripe",
-            "property": "background",
-            "match": "white",
-            "context": ".StripeElement,\n  .StripeElementIdeal",
+            "property": "color-block",
+            "match": "focusRing",
+            "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
-            "component": "FormStripe",
-            "property": "box-shadow",
-            "match": "rgba(50, 50, 93, 0.14902) 0px 1px 3px,\n      rgba(0, 0, 0, 0.0196078) 0px 1px 0px",
-            "context": ".StripeElement,\n  .StripeElementIdeal",
+            "component": "CardExpiryField",
+            "property": "color-block",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
-            "component": "FormStripe",
-            "property": "box-shadow",
-            "match": "rgba(50, 50, 93, 0.109804) 0px 4px 6px,\n      rgba(0, 0, 0, 0.0784314) 0px 1px 3px",
-            "context": ".StripeElement--focus,\n  .StripeElementIdeal--focus",
+            "component": "CardCvcField",
+            "property": "color-block",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "CardZipcodeField",
+            "property": "color-block",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "CardNumberField",
+            "property": "color-block",
+            "match": "fieldWithLabel",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "FormRow",
+            "property": "color-block",
+            "match": "fieldBox",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
             "component": "ZipcodeField",
-            "property": "box-shadow",
-            "match": "rgba(50, 50, 93, 0.109804) 0px 4px 6px,\n      rgba(0, 0, 0, 0.0784314) 0px 1px 3px",
-            "context": "&:focus-visible",
+            "property": "color-block",
+            "match": "focusRing",
+            "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "ZipcodeField",
-            "property": "color",
-            "match": "'#fce883'",
-            "context": "&:-webkit-autofill",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact interpolation spreads a css fragment declared in the same module; the fragment declarations are classified where they are declared and any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -206,17 +278,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -258,17 +320,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "theme.colors.primary",
-            "context": "JSXAttribute",
-            "count": 6,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -286,37 +338,27 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "CartBillContainer",
-            "property": "font",
-            "match": "props => props.theme?.rtl && css`\n        text-align: left;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
             "component": "CartBillContainer",
-            "property": "border-top",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
+            "property": "border-block-start",
+            "match": "var(--od-x-hairline) solid var(--od-border)",
+            "context": "table.total",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
-            "component": "CartBillContainer",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n        text-align: left;\n      `",
-            "context": "<dynamic>",
+            "component": "IconContainer",
+            "property": "outline",
+            "match": "var(--od-focus-ring-width) solid var(--od-focus-ring-color)",
+            "context": "> button:focus-visible",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -340,15 +382,6 @@
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "(!cart?.valid_maximum || (!cart?.valid_minimum && !(cart?.discount_type === 1 && cart?.discount_rate === 100))) ? 'secundary' : 'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
           {
             "component": "jsx-prop",
             "property": "color-block",
@@ -378,44 +411,44 @@
         ],
         "exceptions": [
           {
-            "component": "WarningMessage",
+            "component": "Flag",
             "property": "font",
-            "match": "props => props.theme?.rtl && css`\n        right: 0;\n        left: initial;\n    `",
+            "match": "minWidth(381)",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact breakpoint media-query interpolation (a utils/breakpoints constant or helper call) carries no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
-            "component": "WarningMessage",
-            "property": "font-size",
-            "match": "30px",
-            "context": "svg",
+            "component": "WrapperPlaceOrderButton",
+            "property": "font",
+            "match": "minWidth(1200)",
+            "context": "<dynamic>",
             "count": 1,
-            "reason": "Icon glyph geometry, not readable text; the size is paired with the icon box and any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact breakpoint media-query interpolation (a utils/breakpoints constant or helper call) carries no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "WarningMessage",
+            "component": "Flag",
             "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n        right: 0;\n        left: initial;\n    `",
+            "match": "minWidth(381)",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact breakpoint media-query interpolation carries no color; any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
-            "component": "WarningText",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
+            "component": "WrapperPlaceOrderButton",
+            "property": "color-block",
+            "match": "minWidth(1200)",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact breakpoint media-query interpolation carries no color; any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -439,15 +472,6 @@
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
           {
             "component": "jsx-prop",
             "property": "color-block",
@@ -475,30 +499,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "CouponContainer",
-            "property": "font",
-            "match": "props => props.theme?.rtl && css`\n      margin-right: 5px;\n      margin-left: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "CouponContainer",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n      margin-right: 5px;\n      margin-left: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -547,82 +551,18 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "DetailsContainer",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 40px;\n    `\n: css`\n      margin-right: 40px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
-          },
-          {
-            "component": "RaidoButton",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 13px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
-          },
-          {
-            "component": "RaidoButton",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Icon glyph geometry, not readable text; the size is paired with the icon box and any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "DetailsContainer",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 40px;\n    `\n: css`\n      margin-right: 40px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "FormControl",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
             "component": "RaidoButton",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
+            "property": "outline",
+            "match": "var(--od-focus-ring-width) solid var(--od-focus-ring-color)",
+            "context": "&:focus-visible",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "RaidoButton",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryLight",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "RaidoButton",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 13px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -646,15 +586,6 @@
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
           {
             "component": "jsx-prop",
             "property": "color-block",
@@ -684,62 +615,44 @@
         ],
         "exceptions": [
           {
-            "component": "DriverTipLabel",
+            "component": "WrapperInput",
             "property": "font",
-            "match": "props => props.theme?.rtl && css`\n    margin-left: 20px;\n    margin-right: 0;\n  `",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact breakpoint media-query interpolation (a utils/breakpoints constant or helper call) carries no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "DriverTipLabel",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n    margin-left: 20px;\n    margin-right: 0;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DriverTipMessage",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "TipCard",
-            "property": "background-color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
             "component": "TipCard",
             "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
+            "match": "var(--od-x-hairline) solid var(--od-border)",
+            "context": "<root>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
             "component": "TipCard",
-            "property": "color",
-            "match": "props => props.theme.colors.primaryContrast",
+            "property": "outline",
+            "match": "var(--od-focus-ring-width) solid var(--od-focus-ring-color)",
+            "context": "&:focus-visible",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "WrapperInput",
+            "property": "color-block",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact breakpoint media-query interpolation carries no color; any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -835,17 +748,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "SelectWrapper",
-            "property": "background",
-            "match": "props => props.theme.colors.secundary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -915,30 +818,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "FormCash",
-            "property": "font",
-            "match": "props => props.theme?.rtl && css`\n        margin-left: 20px;\n        margin-right: 0;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The create-custom-order-1 typography inventory pins expression, context and cardinality while readable sizes use central roles."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "FormCash",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n        margin-left: 20px;\n        margin-right: 0;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1023,15 +906,6 @@
         "exceptions": [
           {
             "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "jsx-prop",
             "property": "color-block",
             "match": "paymentPaypalProps /* binding-sha256:f7427b03745d6657fdad4812a592b26add5b7f45703ae224060f1c08c47a08c6 */",
             "context": "JSXSpreadAttribute",
@@ -1101,17 +975,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'lightPrimary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The create-custom-order-1 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
+        "exceptions": []
       }
     }
   ]

@@ -5,15 +5,15 @@ import {
 } from '../../../../../index'
 import { useForm, Controller } from 'react-hook-form'
 import { useWindowSize } from '../../../hooks/useWindowSize'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { PlusCircle, XLg, ThreeDots, Image as ImageIcon, ChevronRight } from 'react-bootstrap-icons'
 import { useTheme } from 'styled-components'
 import { bytesConverter } from '../../../utils'
-import { Alert, Confirm, Modal, ImageCrop } from '../../Shared'
-import { IconButton } from '../../../styles'
+import { ImageCrop } from '../../Shared'
+import { AlertDialog, ConfirmDialog, Dialog, IconButton, Menu } from '../../Shared/Product'
+import { CirclePlus, X, Ellipsis, Image as ImageIcon, ChevronRight } from '../../Shared/Icon'
 import { ProductExtraMetaFields } from '../ProductExtraMetaFields'
 import { ProductExtraOptionDetails } from '../ProductExtraOptionDetails'
 import { ProductOptionExternalId } from '../ProductOptionExternalId'
+import './product-extra-options.css'
 
 import {
   MainContainer,
@@ -21,7 +21,6 @@ import {
   Header,
   OptionNameContainer,
   OptionImage,
-  ActionSelectorWrapper,
   AddOptionForm,
   OptionsList,
   OptionItem,
@@ -166,7 +165,7 @@ const ProductExtraOptionsUI = (props) => {
       if (width < 1000) {
         document.getElementById('extra_options').style.width = '100%'
       } else {
-        document.getElementById('extra_options').style.width = '500px'
+        document.getElementById('extra_options').style.width = 'var(--od-x-extra-panel)'
       }
     }
   }, [width])
@@ -175,6 +174,12 @@ const ProductExtraOptionsUI = (props) => {
     if (!open) return
     actionSidebar(true)
   }, [open])
+
+  const closeOptionDetails = () => {
+    setOpenModal({ ...openModal, edit: false })
+    setCurOption(false)
+    setIsMaxError(false)
+  }
 
   const handleDeleteExtraClick = () => {
     setConfirm({
@@ -219,7 +224,7 @@ const ProductExtraOptionsUI = (props) => {
   }, [extraState?.extra?.external_id])
 
   return (
-    <MainContainer id='extra_options'>
+    <MainContainer id='extra_options' className='product-extra-options'>
       <OptionsContainer>
         <Header>
           <input
@@ -229,49 +234,30 @@ const ProductExtraOptionsUI = (props) => {
             onChange={(e) => onChangeExtraName(e)}
           />
           <div>
-            <ActionSelectorWrapper>
-              <DropdownButton
-                className='product_actions'
-                menuAlign={theme?.rtl ? 'left' : 'right'}
-                title={<ThreeDots />}
-                id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-              >
-                <Dropdown.Item
-                  onClick={() => setOpenModal({ ...openModal, metaField: true })}
-                >
-                  {t('CUSTOM_FIELDS', 'Custom Fields')}
-                </Dropdown.Item>
-                <Dropdown.Item
-                  onClick={handleDuplicateExtra}
-                >
-                  {t('DUPLICATE', 'Duplicate')}
-                </Dropdown.Item>
-                <Dropdown.Item
-                  onClick={() => setOpenModal({ ...openModal, externalId: true })}
-                >
-                  {t('EXTERNAL_ID', 'External ID')}
-                </Dropdown.Item>
-                <Dropdown.Item
-                  onClick={() => handleDeleteExtraClick()}
-                >
-                  {t('DELETE', 'Delete')}
-                </Dropdown.Item>
-              </DropdownButton>
-            </ActionSelectorWrapper>
+            <Menu
+              icon={Ellipsis}
+              label={t('MORE_ACTIONS', 'More actions')}
+              items={[
+                { key: 'custom-fields', label: t('CUSTOM_FIELDS', 'Custom Fields'), onSelect: () => setOpenModal({ ...openModal, metaField: true }) },
+                { key: 'duplicate', label: t('DUPLICATE', 'Duplicate'), onSelect: handleDuplicateExtra },
+                { key: 'external-id', label: t('EXTERNAL_ID', 'External ID'), onSelect: () => setOpenModal({ ...openModal, externalId: true }) },
+                { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: () => handleDeleteExtraClick() }
+              ]}
+            />
             <IconButton
-              color='black'
+              icon={X}
+              label={t('CLOSE', 'Close')}
+              className='pxo-close'
               onClick={() => onClose()}
-            >
-              <XLg />
-            </IconButton>
+            />
           </div>
         </Header>
 
         <OptionsList>
           <OptionItem isHeader>
             <OptionNameContainer isHeader>{t('NAME', 'Name')}</OptionNameContainer>
-            <MinimumPurchase isHeader>{t('MINIMUM', 'Min')}</MinimumPurchase>
-            <MaxPurchase isHeader>{t('MAX', 'Max')}</MaxPurchase>
+            <MinimumPurchase className='pxo-qty' isHeader>{t('MINIMUM', 'Min')}</MinimumPurchase>
+            <MaxPurchase className='pxo-qty' isHeader>{t('MAX', 'Max')}</MaxPurchase>
             <ArrowWrpper />
           </OptionItem>
           {extraState.extra?.options && extraState.extra?.options.sort((a, b) => a.rank - b.rank).map((option, index) => {
@@ -289,7 +275,7 @@ const ProductExtraOptionsUI = (props) => {
                 className='draggable-option'
               >
                 <OptionNameContainer>
-                  <DragImageWrapper>
+                  <DragImageWrapper className='pxo-drag'>
                     <img
                       src={theme.images.icons?.sixDots}
                       alt='six dots'
@@ -297,7 +283,7 @@ const ProductExtraOptionsUI = (props) => {
                       onDragStart={e => handleDragStart(e, option)}
                     />
                   </DragImageWrapper>
-                  <OptionImage>
+                  <OptionImage className='pxo-option-image'>
                     {option?.image
                       ? (
                       <img src={option?.image} alt='option image' loading='lazy' />
@@ -308,8 +294,8 @@ const ProductExtraOptionsUI = (props) => {
                   </OptionImage>
                   <span>{option.name}</span>
                 </OptionNameContainer>
-                <MinimumPurchase>{option?.min}</MinimumPurchase>
-                <MaxPurchase>{option?.max}</MaxPurchase>
+                <MinimumPurchase className='pxo-qty'>{option?.min}</MinimumPurchase>
+                <MaxPurchase className='pxo-qty'>{option?.max}</MaxPurchase>
                 <ArrowWrpper>
                   <ChevronRight />
                 </ArrowWrpper>
@@ -319,6 +305,7 @@ const ProductExtraOptionsUI = (props) => {
         </OptionsList>
 
         <AddOptionForm
+          className='pxo-add-form'
           onSubmit={handleSubmit(onSubmit)}
         >
           <OptionNameContainer>
@@ -390,42 +377,41 @@ const ProductExtraOptionsUI = (props) => {
             }}
           />
           <IconButton
+            icon={CirclePlus}
+            label={t('ADD', 'Add')}
             type='submit'
             style={{ visibility: 'hidden' }}
-          >
-            <PlusCircle />
-          </IconButton>
+          />
         </AddOptionForm>
       </OptionsContainer>
 
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
-      <Confirm
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
       {openModal?.edit && (
-        <Modal
-          width='70%'
+        <Dialog
           open={openModal?.edit}
-          onClose={() => {
-            setOpenModal({ ...openModal, edit: false })
-            setCurOption(false)
-            setIsMaxError(false)
-          }}
+          onOpenChange={(next) => { if (!next) closeOptionDetails() }}
+          size='lg'
+          className='pxo-wide-dialog'
+          title={t('PRODUCT_OPTION', 'Product option')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ProductExtraOptionDetails
             business={business}
@@ -435,61 +421,59 @@ const ProductExtraOptionsUI = (props) => {
             handleOptionFiles={handleFiles}
             handleChangeOptionInput={handleChangeInput}
             handleChangeOptionEnable={handleChangeOptionEnable}
-            onClose={() => {
-              setOpenModal({ ...openModal, edit: false })
-              setCurOption(false)
-              setIsMaxError(false)
-            }}
+            onClose={closeOptionDetails}
             handleUpdateBusinessState={handleUpdateBusinessState}
             handleSucccessDeleteOption={handleSucccessDeleteOption}
             isMaxError={isMaxError}
             parentExtraState={extraState}
             setParentExtraState={setExtraState}
           />
-        </Modal>
+        </Dialog>
       )}
       {openModal?.metaField && (
-        <Modal
-          width='70%'
+        <Dialog
           open={openModal?.metaField}
-          onClose={() => setOpenModal({ ...openModal, metaField: false })}
+          onOpenChange={(next) => { if (!next) setOpenModal({ ...openModal, metaField: false }) }}
+          size='lg'
+          className='pxo-wide-dialog'
+          title={t('CUSTOM_FIELDS', 'Custom Fields')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ProductExtraMetaFields
             businessId={business.id}
             extraId={extraState.extra.id}
           />
-        </Modal>
+        </Dialog>
       )}
       {openModal?.externalId && (
-        <Modal
-          width='70%'
-          title={t('PRODUCT_EXTRA', 'Product extra')}
+        <Dialog
           open={openModal?.externalId}
-          onClose={() => setOpenModal({ ...openModal, externalId: false })}
+          onOpenChange={(next) => { if (!next) setOpenModal({ ...openModal, externalId: false }) }}
+          size='md'
+          title={t('PRODUCT_EXTRA', 'Product extra')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ProductOptionExternalId
             value={externalId}
             handleChange={setExternalId}
             handleUpdate={handleUpdateExternalId}
           />
-        </Modal>
+        </Dialog>
       )}
-      {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
-          open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
-          className='ordering-image-crop'
-        >
+      <Dialog
+        open={!!cropState?.open}
+        onOpenChange={(next) => { if (!next) setCropState({ ...cropState, open: false }) }}
+        size='lg'
+        title={t('IMAGE_CROP', 'Image crop')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        {cropState?.open && (
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
-      )}
+        )}
+      </Dialog>
     </MainContainer>
   )
 }

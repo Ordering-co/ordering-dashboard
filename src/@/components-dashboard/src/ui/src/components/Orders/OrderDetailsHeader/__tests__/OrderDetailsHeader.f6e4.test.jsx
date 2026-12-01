@@ -16,7 +16,7 @@ vi.mock('../../../../../../index', () => ({
   useUtils: () => [{ parsePrice: value => `$${value}`, parseDate: value => `date(${value})` }]
 }))
 vi.mock('react-to-print', () => ({ useReactToPrint: () => vi.fn() }))
-vi.mock('../../../Shared', () => ({ ConfirmAdmin: () => null }))
+vi.mock('../../../Shared/ConfirmAdmin', () => ({ ConfirmAdmin: () => null }))
 vi.mock('../../OrderTrackingLink', () => ({ useOrderTrackingLink: () => ({ menuItems: [], dialog: null }) }))
 
 import { OrderDetailsHeader } from '..'

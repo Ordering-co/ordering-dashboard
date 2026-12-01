@@ -12,7 +12,7 @@ const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'con
 // the rewrite lands: that is what makes this table a specification and not a
 // recording of the present.
 //
-// Column 3 is the role the site takes, or 'preserve' for a literal that stays.
+// Column 3 is the role the site takes, 'preserve' for a literal that stays, or 'token' for a site whose size is a token.
 //
 // Lot 5.9: removed w4-gateway-status-p, w4-gateway-status-a and
 // w4-install-action (PaymentOptionGlobal and BusinessPaymentMethods moved to
@@ -39,13 +39,15 @@ const DECIDED = [
   ['w4-warning-banner', '14px', 'content'],
   ['w4-tracking-option', '14px', 'control-value'],
   ['w4-tracking-option-small', '12px', 'secondary'],
-  ['w4-image-actions-button', '13px', 'control'],
+  // `ImageActions button` is gone (the row only spaces its button now); the shared Button keeps its own 13px, so the
+  // site is measured at its size and no longer follows a role.
+  ['w4-image-actions-button', '13px', 'token'],
   ['w4-ai-badge', '12px', 'secondary'],
   ['w4-integration-chevron', '18px', 'preserve'],
   ['w4-integration-compact-icon', '16px', 'preserve']
 ]
 
-const ROLE_SITES = DECIDED.filter(([, , role]) => role !== 'preserve')
+const ROLE_SITES = DECIDED.filter(([, , role]) => role !== 'preserve' && role !== 'token')
 const PRESERVATIONS = DECIDED.filter(([, , role]) => role === 'preserve')
 
 const setRoleSizes = (page, sizes) => page.evaluate(values => {

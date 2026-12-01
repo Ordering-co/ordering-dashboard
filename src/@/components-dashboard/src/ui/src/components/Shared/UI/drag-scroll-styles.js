@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 
-import { IconButton } from '../../../styles/Buttons'
+import { IconButton } from '../Product/Button'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './drag-scroll.css'
 
@@ -31,7 +31,10 @@ export const ScrollBoxContainer = styled.div.attrs({
 export const ArrowButton = styled(IconButton).withConfig({
   shouldForwardProp: prop => prop !== 'isRight'
 }).attrs(props => ({
-  className: 'od-drag-scroll-arrow',
+  // DragScroll supplies a Shared/Icon element and a translated aria-label.
+  icon: props.children.type,
+  label: props['aria-label'],
+  className: 'od-ui od-icon-button od-drag-scroll-arrow',
   'data-scroll-action': props['data-scroll-action'] || (props.isRight ? 'right' : 'left')
 }))`
   ${props => entitySelectorStyle(props.theme)}

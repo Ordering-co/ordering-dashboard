@@ -194,7 +194,8 @@ const BuilderWebThemesUI = (props) => {
         </header>
         {themes.length
           ? themes.map(renderTheme)
-          : <p className='odc-bt-empty'>{byKind(kind, t('BUILDER_THEMES_EMPTY', 'This website has no saved themes yet. Create one to change how it looks.'), t('BUILDER_APP_THEMES_EMPTY', 'This app has no saved themes yet. Create one to change how it looks.'))}</p>}
+          // main (updated): a new site creates and activates a default theme, so this shows only for a website/app with none at all (an older one not yet backfilled, or a type with no schema) — never from deleting one, since the active theme can't be deleted (api-core ProductThemeController::delete()) — and the website or app still has a look and its settings still apply
+          : <p className='odc-bt-empty'>{byKind(kind, t('BUILDER_THEMES_EMPTY_DEFAULT', 'This website uses the default look, and its Website settings still apply. Create a theme to customize the look.'), t('BUILDER_APP_THEMES_EMPTY_DEFAULT', 'This app uses the default look. Create a theme to customize it.'))}</p>}
       </section>
 
       <InlineNotice tone='info' icon={Info} live={false} className='odc-bt-notice'>

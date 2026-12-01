@@ -1,6 +1,6 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
-import { Button, IconButton } from './Button'
+import { Button, IconButton } from '../Product/Button'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './chat-contact.css'
 
@@ -102,7 +102,7 @@ export const InfoContainer = styled.div`
   }
 `
 
-export const AssignedOrdersCount = styled(Button).attrs({ className: 'od-chat-orders-action', type: 'button' })`
+export const AssignedOrdersCount = styled(Button).attrs({ className: 'od-chat-orders-action', variant: 'link' })`
   font-size: 14px;
   cursor: pointer;
   color: var(--od-entity-selector-action-content);
@@ -119,8 +119,7 @@ export const WrapperPagination = styled.div`
   margin-top: 20px;
 `
 
-export const PageButton = styled(IconButton).attrs({ className: 'od-chat-page-action', type: 'button' })`
-  outline: none;
+export const PageButton = styled(IconButton).attrs({ className: 'od-chat-page-action', variant: 'secondary', size: 'sm' })`
   border: 1px solid var(--od-entity-selector-border);
   border-radius: 100%;
   background: transparent;

@@ -13,7 +13,14 @@ export const customerName = (user, t) => userFullName(user) || t('CUSTOMERS_NO_N
 // `type` is 'cash' or 'credit_point'; the wallet object, or null
 export const walletOf = (user, type) => (Array.isArray(user?.wallets) ? user.wallets.find(wallet => wallet?.type === type) : null) ?? null
 
-// main (): the cash and points wallets stay on in every project, whatever its add-ons, as CustomerDetails
-// does (`enabled: true`; docs/SETTINGS.md › Addon sections are universal). The callers keep passing `configs`.
+// The existing customers table includes its cash column independently of the profile's wallet settings.
 export const isCashWalletOn = () => true
-export const isPointsWalletOn = () => true
+
+export const getCustomerWalletAvailability = (configs, walletConfigReady) => {
+  if (!walletConfigReady) return null
+  const enabled = configs?.cash_wallet?.value === true && configs?.wallet_enabled?.value === '1'
+  return {
+    cash: enabled && configs?.wallet_cash_enabled?.value === '1',
+    points: enabled && configs?.wallet_credit_point_enabled?.value === '1'
+  }
+}

@@ -9,3 +9,7 @@ Quality commands are listed in setup.md. Keep the license scope and source prove
 Plugin pages use the launch and postMessage contracts documented in [docs/PLUGIN_PAGES.md](docs/PLUGIN_PAGES.md). Read that guide before changing plugin page behavior.
 
 Builder theme and website settings follow [docs/THEMING.md](docs/THEMING.md). Read that guide before changing the schema editor or theme API contracts.
+
+For UI changes, follow the Dashboard UI guidance in [AGENTS.md](AGENTS.md).
+Use the [redesign playbook](docs/REDESIGN_PLAYBOOK.md) for Product components,
+semantic tokens, route ownership and design checks.

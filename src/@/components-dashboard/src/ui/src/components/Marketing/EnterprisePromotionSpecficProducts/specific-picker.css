@@ -1,0 +1,76 @@
+/*
+ * redesign  · The product and category conditions of an enterprise promotion (M/EnterprisePromotionSpecficProducts and
+ * M/EnterprisePromotionSpecficCategory, which imports this file too so it never lacks its own rules).
+ * Values: --od-* and --od-x-* only. Logical properties only (C17). Class prefix odc-promo-pick-.
+ * The title is the dialog's. With no business on the offer the picker shows an empty state with the way out (the businesses section).
+ */
+.odc-promo-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+}
+
+/* Room for the dropdowns of the pickers, as main's fixed height gave them: only when the pickers are there (they come with their label, the empty
+   state does not) and not on the phone, where the dialog scrolls and a forced height only leaves blank space. */
+@media (min-width: 768px) {
+  .odc-promo-pick:has(.odc-promo-pick-label) {
+    min-block-size: calc(var(--od-x-control-height) * 15);
+  }
+}
+
+.odc-promo-pick-label {
+  margin: 0;
+  font-size: var(--od-type-control-size);
+  line-height: var(--od-x-leading-body);
+}
+
+/* A business in the select: its logo and its name over its city */
+.odc-promo-pick-option {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.odc-promo-pick-logo {
+  flex: none;
+  inline-size: var(--od-x-avatar-lg);
+  block-size: var(--od-x-avatar-lg);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  object-fit: cover;
+}
+
+.odc-promo-pick-name {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-inline-size: calc(var(--od-x-control-height) * 6);
+  overflow: hidden;
+  color: var(--od-text-muted);
+  font-size: var(--od-type-secondary-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.odc-promo-pick-name b {
+  color: var(--od-text);
+  font-size: var(--od-type-control-value-size);
+  font-weight: var(--od-font-weight-regular);
+}
+
+/* Done stays at the foot of the dialog while the lists scroll */
+.odc-promo-pick-foot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--od-x-layer-raised);
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: auto;
+  padding-block: var(--od-space-3);
+  background: var(--od-surface);
+}

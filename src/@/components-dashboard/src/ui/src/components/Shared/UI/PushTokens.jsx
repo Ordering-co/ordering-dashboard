@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react'
 import { useLanguage, useUtils } from '../../../../../index'
-import { Pagination } from '../Pagination'
+import { Pagination } from '../Product/Pagination'
 import { Container, Table, TableWrapper, WrapperPagination } from './push-token-styles'
 
 export const PushTokens = (props) => {
@@ -72,10 +72,18 @@ export const PushTokens = (props) => {
       {sortedTokens?.length > 0 && (
         <WrapperPagination>
           <Pagination
-            isHidePagecontrol
-            currentPage={currentPage}
-            totalPages={Math.ceil(sortedTokens.length / numberPerPage)}
-            handleChangePage={handleChangePage}
+            page={currentPage}
+            pageSize={numberPerPage}
+            total={sortedTokens.length}
+            onPageChange={handleChangePage}
+            showPageInput
+            label={t('PAGINATION', 'Pagination')}
+            previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+            nextLabel={t('NEXT_PAGE', 'Next page')}
+            pageLabel={t('PAGE', 'Page')}
+            pageOfLabel={pages => t('PAGE_OF_TOTAL', 'of _total_').replace('_total_', String(pages))}
+            rangeLabel={() => sortedTokens.length > numberPerPage ? null : `${t('PAGE', 'Page')} ${currentPage}`}
+            pageStatusLabel={(current, pages) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(pages))}
           />
         </WrapperPagination>
       )}

@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, SitesAuthSettings as SitesAuthSettingsController } from '../../../../../index'
-import { Alert } from '../../Shared'
-import { ConfirmDialog, IconButton, SelectField, Skeleton } from '../../Shared/Product'
+import { AlertDialog, ConfirmDialog, IconButton, SelectField, Skeleton } from '../../Shared/Product'
 import { Maximize2, Minimize2 } from '../../Shared/Icon'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { useSettingsHubForm } from '../SettingsHubForm/SettingsHubFormContext' // n.1 (D-56 a)
@@ -193,7 +192,7 @@ const SitesAuthSettingsUI = (props) => {
 
   const expandSideBar = () => {
     const element = document.getElementById('sideSlider')
-    if (isExpand) element.style.width = '500px'
+    if (isExpand) element.style.width = 'var(--od-x-store-panel)'
     else element.style.width = 'var(--app-width, 100vw)'
     setIsExpand(prev => !prev)
   }
@@ -310,14 +309,13 @@ const SitesAuthSettingsUI = (props) => {
           </ConfirmDialog>
         </>
       )}
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('SETTINGS', 'Settings')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

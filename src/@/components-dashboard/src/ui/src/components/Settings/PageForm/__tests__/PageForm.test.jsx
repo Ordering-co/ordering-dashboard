@@ -20,7 +20,16 @@ vi.mock('../../../Shared/RichHtmlEditor', () => ({
   )
 }))
 vi.mock('../../../MyProducts/AdvancedSettings/ImageBox', () => ({
-  ImageBox: ({ photo }) => <div data-testid='seo-image' data-photo={photo ?? ''} />
+  ImageBox: ({ photo, extensionFile, mimeTypeAccept, handleChangePhoto }) => (
+    <input
+      type='file'
+      data-testid='seo-image'
+      data-photo={photo ?? ''}
+      data-formats={extensionFile}
+      accept={mimeTypeAccept}
+      onChange={event => handleChangePhoto(event.target.files[0])}
+    />
+  )
 }))
 
 import { PageForm } from '../index'
@@ -191,6 +200,19 @@ describe('Settings › Website pages › page editor on Product', () => {
     expect(screen.getByRole('textbox', { name: 'Content' })).toHaveAttribute('placeholder', 'Start writing your page…')
     await user.type(screen.getByRole('textbox', { name: 'Content' }), '!')
     expect(handleChangeFormState).toHaveBeenLastCalledWith('body', '<p>Hi</p>!')
+  })
+
+  it('accepts WebP and sends it in the multipart SEO image field', async () => {
+    const user = userEvent.setup()
+    const { handleSavePage } = renderForm({ allowAutoUpload: true })
+    const input = screen.getByTestId('seo-image')
+    const file = new File(['fixture'], 'preview.webp', { type: 'image/webp' })
+
+    expect(input.accept.split(', ')).toContain(file.type)
+    expect(input.dataset.formats.split(', ')).toContain('webp')
+    await user.upload(input, file)
+    expect(handleSavePage).toHaveBeenCalledOnce()
+    expect(handleSavePage.mock.calls[0][0].get('seo_image_file')).toBe(file)
   })
 
   it('opening a page does not mark the form as changed', () => {

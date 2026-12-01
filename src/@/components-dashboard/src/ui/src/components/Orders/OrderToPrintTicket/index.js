@@ -15,6 +15,7 @@ import {
 import { useUtils, useLanguage, useConfig } from '../../../../../index'
 import { getTicketExcludedIngredientLines } from './getTicketExcludedIngredientLines'
 import { showTicketSection } from './ticketSections'
+import { getReferralDiscountSplit } from '../OrderBill/referralDiscount'
 import { PrintContainer, PrintTextContainer, ProductComments, ProdcutCommentsContainer, Products, InfoContainer, InsideInfo2, InsideInfo, PrintProductsContainer, PrintProducts } from './styles'
 
 const getTranslationKeyFromLabelName = (value) => {
@@ -30,6 +31,8 @@ export const OrderToPrintTicket = forwardRef((props, ref) => {
   } = props
 
   const showSection = (key) => showTicketSection(sections, key)
+  const { referralAmount, otherDiscount } = getReferralDiscountSplit(order)
+  const hasReferralDiscount = referralAmount > 0
 
   const [, t] = useLanguage()
   const [{ configs }] = useConfig()
@@ -243,7 +246,7 @@ export const OrderToPrintTicket = forwardRef((props, ref) => {
         </InsideInfo2>
       </InfoContainer>
 
-      {(order?.summary?.discount > 0 ?? order?.discount > 0) && order?.offers?.length === 0 && (
+      {(order?.summary?.discount > 0 ?? order?.discount > 0) && order?.offers?.length === 0 && (!hasReferralDiscount || otherDiscount > 0) && (
         <InfoContainer>
           {order?.offer_type === 1
             ? <InsideInfo>
@@ -251,7 +254,14 @@ export const OrderToPrintTicket = forwardRef((props, ref) => {
                 {`(${verifyDecimals(order?.offer_rate, parsePrice)}%)`}
               </InsideInfo>
             : <InsideInfo>{t('DISCOUNT', 'Discount')}</InsideInfo>}
-          <InsideInfo2>- {parsePrice(order?.summary?.discount ?? order?.discount, { currency: getCurrenySymbol(order?.currency) })}</InsideInfo2>
+          <InsideInfo2>- {parsePrice(hasReferralDiscount ? otherDiscount : (order?.summary?.discount ?? order?.discount), { currency: getCurrenySymbol(order?.currency) })}</InsideInfo2>
+        </InfoContainer>
+      )}
+
+      {hasReferralDiscount && (
+        <InfoContainer>
+          <InsideInfo>{t('REFERRAL_DISCOUNT', 'Referral discount')}</InsideInfo>
+          <InsideInfo2>- {parsePrice(referralAmount, { currency: getCurrenySymbol(order?.currency) })}</InsideInfo2>
         </InfoContainer>
       )}
 

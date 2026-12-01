@@ -4,12 +4,12 @@ import { useLanguage, useEvent, DashboardBusinessList as BusinessListController,
 import { getStorageItem, setStorageItem, removeQueryToUrl, addQueryToUrl } from '../../../utils'
 import { LISTING_SEARCH_PARAM, sanitizeListingSearch } from '../../../../../utils/commandPaletteHandoff'
 import { canRegisterStores } from '../../../../../utils/storeAdd'
-import { Button, Dialog } from '../../Shared/Product'
+import { Button, Dialog, EmptyState } from '../../Shared/Product'
+import { Store } from '../../Shared/Icon'
 import { useIsPhone } from '../../Shared/Product/useIsPhone'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { useListingSearchSeed } from '../../../hooks/useListingSearchSeed'
-import { useTheme } from 'styled-components'
 
 import { StoresHeader } from '../StoresList/StoresHeader'
 import { StoresFilters } from '../StoresList/StoresFilters'
@@ -80,7 +80,6 @@ const BusinessesListingUI = (props) => {
   const location = useLocation()
   const history = useHistory()
   const query = new URLSearchParams(location.search)
-  const theme = useTheme()
   const [, t] = useLanguage()
   const [events] = useEvent()
   const [{ configs }] = useConfig()
@@ -457,7 +456,7 @@ const BusinessesListingUI = (props) => {
         business={detailsBusiness}
         handleSucessUpdateBusiness={handleTutorialUpdateBusiness}
       />
-      {/* redesign the «no stores» dialog on Product, same condition, same picture and same action */}
+      {/* redesign the «no stores» dialog on Product, same condition and action */}
       <Dialog
         open={isNoBusinessesModal && noBusinesses && !businessList?.error}
         onOpenChange={(open) => { if (!open) setNoBusinessesModal(false) }}
@@ -468,7 +467,7 @@ const BusinessesListingUI = (props) => {
           ? <Button variant='primary' onClick={() => { setNoBusinessesModal(false); handleGotToAdd() }}>{t('ADD_NEW_STORE', 'Add new store')}</Button>
           : null}
       >
-        <img className='odc-stores-empty-picture' src={theme.images.dummies.noBusinesses} alt='' />
+        <EmptyState icon={Store} title={t('NO_STORES_TO_SHOW', 'No stores to show')} />
       </Dialog>
     </>
   )

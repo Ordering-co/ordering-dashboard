@@ -9,7 +9,7 @@ import {
   getCardType
 } from './cardUtils'
 import { useForm } from 'react-hook-form'
-import { Button, Input } from '../../../../styles'
+import { Button, TextField } from '../../../Shared/Product'
 import { FormContainer, InputContainer } from './styles'
 
 export const CardFormCustom = (props) => {
@@ -81,16 +81,14 @@ export const CardFormCustom = (props) => {
         onSubmit={formMethods.handleSubmit(onSubmit)}
       >
         <InputContainer>
-          <Input
+          <TextField
             type='tel'
             name='number'
-            aria-label={t('CARD_NUMBER', 'Card number')}
-            placeholder={t('CARD_NUMBER', 'Card number')}
+            label={t('CARD_NUMBER', 'Card number')}
             inputMode='numeric'
-            onChange={handleInputChange}
+            onChange={(_, event) => handleInputChange(event)}
             onFocus={handleInputFocus}
             pattern='[\d| ]{16,22}'
-            format={formatCreditCardNumber}
             maxLength={19}
             ref={
               formMethods.register({
@@ -98,63 +96,58 @@ export const CardFormCustom = (props) => {
                 pattern: /^[\d| ]{16,22}$/i
               })
             }
-            isError={formMethods.errors.number}
+            invalid={!!formMethods.errors.number}
           />
         </InputContainer>
         <InputContainer>
-          <Input
+          <TextField
             type='text'
             name='name'
-            aria-label={t('NAME', 'Name')}
-            placeholder={t('NAME', 'Name')}
-            onChange={handleInputChange}
+            label={t('NAME', 'Name')}
+            onChange={(_, event) => handleInputChange(event)}
             onFocus={handleInputFocus}
             ref={
               formMethods.register({
                 required: t('NAME_REQUIRED', 'Name is required')
               })
             }
-            isError={formMethods.errors.name}
+            invalid={!!formMethods.errors.name}
           />
         </InputContainer>
         <InputContainer>
-          <Input
+          <TextField
             type='text'
             name='expiry'
             pattern='\d\d/\d\d'
-            aria-label={t('EXPIRY', 'Expiry')}
-            placeholder={t('EXPIRY', 'Expiry')}
-            onChange={handleInputChange}
+            label={t('EXPIRY', 'Expiry')}
+            onChange={(_, event) => handleInputChange(event)}
             onFocus={handleInputFocus}
-            format={formatExpirationDate}
             ref={
               formMethods.register({
                 required: t('EXPIRY_DATE_REQUIRED', 'Expiry date required')
               })
             }
-            isError={formMethods.errors.expiry}
+            invalid={!!formMethods.errors.expiry}
           />
-          <Input
+          <TextField
             type='text'
             name='cvc'
-            aria-label={t('CVC', 'CVC')}
-            placeholder={t('CVC', 'CVC')}
             pattern='\d{3,4}'
-            onChange={handleInputChange}
+            label={t('CVC', 'CVC')}
+            onChange={(_, event) => handleInputChange(event)}
             onFocus={handleInputFocus}
-            format={formatCVC}
             ref={
               formMethods.register({
                 required: t('CVC_REQUIRED', 'CVC is required')
               })
             }
-            isError={formMethods.errors.cvc}
+            invalid={!!formMethods.errors.cvc}
           />
         </InputContainer>
         <Button
-          borderRadius='8px'
           type='submit'
-          color='primary'
+          variant='primary'
+          size='lg'
           disabled={Object.keys(formMethods.errors)?.length > 0}
         >
           {t('SAVE', 'Save')}

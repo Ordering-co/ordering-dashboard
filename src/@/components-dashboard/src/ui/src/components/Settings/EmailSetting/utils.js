@@ -1,21 +1,7 @@
-import React from 'react'
-import {
-  Option
-} from './styles'
-
 export const emailSettingsOptionsValues = (t) => {
   return [
-    {
-      value: 'superadmin',
-      content: <Option>{t('ADMINISTRATOR', 'Administrator')}</Option>
-    },
-    {
-      value: 'business',
-      content: <Option>{t('BUSINESS', 'Business')}</Option>
-    },
-    {
-      value: 'customer',
-      content: <Option>{t('CUSTOMER', 'Customer')}</Option>
-    }
+    { value: 'superadmin', label: t('ADMINISTRATOR', 'Administrator') },
+    { value: 'business', label: t('BUSINESS', 'Business') },
+    { value: 'customer', label: t('CUSTOMER', 'Customer') }
   ]
 }

@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 
 import { useLanguage, useSession, useUtils } from '../../../../../index'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
-import { getIntegrationSetupAction, getIntegrationSetupStatus, getIntegrationSetupWarning } from '../../../../../utils/integrationSetupStatus'
+import { getIntegrationSetupAction, getIntegrationSetupStatus } from '../../../../../utils/integrationSetupStatus'
 import { useShowPluginPage } from '../../../hooks/usePluginPage'
 import {
   Avatar,
@@ -17,8 +17,7 @@ import { useIsPhone } from '../../Shared/Product/useIsPhone'
 import { Search, Store, TriangleAlert } from '../../Shared/Icon'
 import { connectKind } from './connectKinds'
 import { PluginFrameDialog } from './PluginFrameDialog'
-import { SetupWarning } from './SetupWarning'
-import { isPluginLinkRestricted, linkedIntegrations, posSummary } from './posMenuModel'
+import { cardPluginNotice, isPluginLinkRestricted, linkedIntegrations, pluginIssue, posSummary } from './posMenuModel'
 import './pos-menu-table.css'
 
 // redesign PM-B (decisions D1, D2, D6): the store table of /connect/pos-menu as a Product DataTable, and RecordCards under
@@ -27,6 +26,8 @@ import './pos-menu-table.css'
 // city), Status, the Disabled reason of the Inactive tab, Business and Status that can be hidden, and the three empty messages.
 
 const SKELETON_ROWS = 10 // inventory C6: 10 list rows
+// The width of the table under which «Last change» leaves it (as the columns of /connect/order-with-google): beside the store panel
+const CHANGED_MIN_WIDTH = 720
 // ID is a fixed column and POS is always visible (D2); Business and Status can be hidden, as in `main` (C7). The columns and the
 // fixed ones of a kind come from connectKinds (redesign SC-B, sales channels fix only ID and have Sales channels, not Status)
 const defaultColumns = (columns) => columns.map(id => ({ id, visible: true }))
@@ -71,9 +72,15 @@ const PosLogo = ({ src }) => {
  * @param {string}   [props.kind]               `'pos'` (default) or `'sales_channel'`, see connectKinds: columns, cells and labels.
  * @param {Function} [props.onReload]           `()`: reads the list again after a plugin page the row opened closes (main #394).
  *
- * main #394, the list of main in this table: under the state of a POS its reason (setup_message) and the date it was
- * reported, a warning when its plugin cannot serve it, and one action per row only when something needs fixing: «Reconnect» (failed)
- * or «Continue setup» (pending). It opens the plugin's setup page (links.launch first, PluginFrameDialog) without opening the panel.
+ * main #394, the list of main in this table: under the state of a POS its reason (setup_message), and «Reconnect»
+ * (failed) or «Continue setup» (pending), which open the plugin's setup page (links.launch first, PluginFrameDialog) without opening
+ * the panel.
+ *
+ * Usability review of /connect/pos-menu (as /connect/order-with-google): every row of a POS list says its next step. A store with no
+ * POS has «Connect POS» (the panel, on its list of POS); a POS whose plugin an administrator can enable or install again has «Fix»
+ * (the panel, on the card that does it); any other row has «Open». Why a plugin cannot serve its POS is written under the state (it
+ * was a tooltip), and when the state was reported has its own column, «Last change» (how long ago, the date on hover), which a narrow
+ * table drops: it then goes back under the state. `onOpenBusiness(business, section)`: `section` is `'integration'` for «Connect POS» and «Fix».
  */
 export const PosMenuTable = ({
   businesses,
@@ -91,7 +98,7 @@ export const PosMenuTable = ({
   onReload
 }) => {
   const [, t] = useLanguage()
-  const [{ optimizeImage, parseDate }] = useUtils()
+  const [{ optimizeImage, parseDate, getTimeAgo }] = useUtils()
   const [{ user }] = useSession()
   const [frame, setFrame] = useState({ open: false, url: null })
   const [frameStoreId, setFrameStoreId] = useState(null) // the store whose page is open (its messages must be about it)
@@ -104,6 +111,8 @@ export const PosMenuTable = ({
   const showColumnManager = columnManager !== false
   const showCardStatus = cardStatus !== false
   const [columns, setColumns] = useState(() => defaultColumns(kindColumns)) // local and not saved, as in `main` (C7)
+  // the columns the table dropped for its width: without «Last change» the date goes back under the state
+  const [widthHidden, setWidthHidden] = useState([])
 
   const rows = businesses || []
   const isLoading = Boolean(loading)
@@ -181,27 +190,46 @@ export const PosMenuTable = ({
 
   // redesign PM-01: the status is the real one; no POS is quiet text. (main #390, owner decision D1 = C): the state
   // and its words are main's (posMenuModel.linkSetupState), never the raw setup_status
-  const statusCell = (business) => {
+  // Why the plugin of a connected POS cannot serve it, in words under the state. Null when it can, and when the catalog entry says
+  // nothing of its plugin (review r1, )
+  const pluginReason = (summary) => {
+    switch (pluginIssue(summary.integration, summary.link)) {
+      case 'uninstalled': return t('POS_MENU_REASON_PLUGIN_UNINSTALLED', 'The plugin was uninstalled.')
+      case 'failed': return t('INTEGRATION_PLUGIN_INSTALL_FAILED_WARNING', 'The plugin of this integration did not finish installing.')
+      case 'installing': return t('INTEGRATION_PLUGIN_INSTALLING_WARNING', 'The plugin of this integration is still finishing its install.')
+      case 'disabled': return t('INTEGRATION_PLUGIN_DISABLED_WARNING', 'The plugin of this integration is disabled.')
+      default: return null
+    }
+  }
+
+  const changedAt = (business) => posSummary(business, integrations).link?.setup_status_updated_at || null
+
+  // `dated`: how long ago goes under the state (a phone card, and a table too narrow for «Last change»), as the column says it
+  const statusCell = (business, { dated = false } = {}) => {
     const summary = posSummary(business, integrations)
     if (summary.family == null) {
       return <span className='odc-pm-muted'>{t(summary.statusKey, summary.statusDefault)}</span>
     }
     const { message } = getIntegrationSetupStatus(summary.link, t)
-    const date = summary.link?.setup_status_updated_at ? parseDate(summary.link.setup_status_updated_at) : null
+    const reason = pluginReason(summary)
+    const changed = dated ? changedAt(business) : null
     return (
       <span className='odc-pm-status'>
-        <span className='odc-pm-status-line'>
-          <Status family={summary.family} label={t(summary.statusKey, summary.statusDefault)} wrap />
-          {/* review r1: only a catalog entry that carries its plugin says the plugin's state */}
-          <SetupWarning warning={summary.integration?.plugin ? getIntegrationSetupWarning(summary.link, summary.integration, t) : null} />
-        </span>
+        <Status family={summary.family} label={t(summary.statusKey, summary.statusDefault)} wrap />
+        {reason && <span className='odc-pm-sub'>{reason}</span>}
         {message && <span className='odc-pm-sub' dir='auto'>{message}</span>}
-        {date && <span className='odc-pm-sub odc-figure'>{date}</span>}
+        {changed && <span className='odc-pm-sub' title={parseDate(changed)}>{getTimeAgo(changed)}</span>}
       </span>
     )
   }
 
-  // main #394: the one action of a row, only to fix a failed or pending connection, never a Calendly setup for a non-administrator
+  // «Last change»: how long ago the state was reported, with the date on hover
+  const changedCell = (business) => {
+    const raw = changedAt(business)
+    if (!raw) return <span className='odc-pm-dash' aria-hidden='true'>—</span>
+    return <span className='odc-pm-changed' title={parseDate(raw)}>{getTimeAgo(raw)}</span>
+  }
+
   const fixAction = (business) => {
     if (isSalesChannel || isImporter) return null
     const summary = posSummary(business, integrations)
@@ -217,12 +245,32 @@ export const PosMenuTable = ({
       }
     }
   }
+  // The next step of a row: what fixes its POS, else what connects one, else the store itself
+  const rowAction = (business) => {
+    if (isSalesChannel || isImporter) return null
+    const fix = fixAction(business)
+    if (fix) return { kind: 'setup', ...fix }
+    const summary = posSummary(business, integrations)
+    if (!summary.link) {
+      return { kind: 'connect', label: t('POS_MENU_CONNECT_POS_ACTION', 'Connect POS'), open: () => onOpenBusiness?.(business, 'integration') }
+    }
+    // «Fix» only for whoever the card gives the fix to (an administrator enables or installs a plugin)
+    if (cardPluginNotice({ link: summary.link, integration: summary.integration, isAdmin: user?.level === 0 })?.action) {
+      return { kind: 'fix', label: t('POS_MENU_FIX', 'Fix'), open: () => onOpenBusiness?.(business, 'integration') }
+    }
+    return { kind: 'open', label: t('OPEN', 'Open'), open: () => onOpenBusiness?.(business) }
+  }
+  const actionButton = (business, action) => (
+    <Button size='sm' aria-label={`${action.label} · ${business.name}`} onClick={action.open}>{action.label}</Button>
+  )
   const actionCell = (business) => {
-    const action = fixAction(business)
-    if (!action) return null
-    return (
-      <Button size='sm' aria-label={`${action.label} · ${business.name}`} onClick={action.open}>{action.label}</Button>
-    )
+    const action = rowAction(business)
+    return action ? actionButton(business, action) : null
+  }
+  // A card opens its store by itself (its name is the link): «Open» under it would say it twice
+  const cardAction = (business) => {
+    const action = rowAction(business)
+    return action && action.kind !== 'open' ? actionButton(business, action) : undefined
   }
 
   const idCell = (business) => <bdi dir='ltr' className='odc-figure'>{business.id}</bdi>
@@ -233,6 +281,7 @@ export const PosMenuTable = ({
     // `POS` already exists in the dictionary as «Pos»: this header is the acronym
     pos: t('POS_MENU_COLUMN_POS', 'POS'),
     status: t('STATUS', 'Status'),
+    changed: t('POS_MENU_LAST_CHANGE', 'Last change'),
     sales_channels: t('SALES_CHANNELS_TITLE', 'Sales channels')
   }
 
@@ -240,7 +289,8 @@ export const PosMenuTable = ({
     id: { header: labels.id, locked: false, skeleton: { lines: 1 }, cell: idCell },
     business: { header: labels.business, rowHeader: true, wrap: true, skeleton: { lines: 2, lead: 'business' }, cell: storeCell },
     pos: { header: labels.pos, wrap: true, skeleton: { lines: 1 }, cell: isSalesChannel ? business => linkedCell(business, 'pos') : posCell },
-    status: { header: labels.status, skeleton: { lines: 1, lead: 'dot' }, cell: statusCell },
+    status: { header: labels.status, skeleton: { lines: 1, lead: 'dot' }, cell: business => statusCell(business, { dated: widthHidden.includes('changed') }) },
+    changed: { header: labels.changed, hideBelow: CHANGED_MIN_WIDTH, skeleton: { lines: 1 }, cell: changedCell },
     sales_channels: { header: labels.sales_channels, wrap: true, skeleton: { lines: 1 }, cell: business => linkedCell(business, 'sales_channel') }
   }
   // redesign IM-A: the table of an importers page does not talk about POS
@@ -268,7 +318,7 @@ export const PosMenuTable = ({
       return (
         <EmptyState
           icon={Search}
-          title={fill(t('CONNECT_BUSINESS_SEARCH_NO_RESULTS', 'No businesses found for "{{term}}". Try another name, email, or phone.'), '{{term}}', term)}
+          title={fill(t('CONNECT_BUSINESS_SEARCH_NO_RESULTS', 'No businesses found for "{{term}}". Try another name, ID, email, or phone.'), '{{term}}', term)}
           action={<Button onClick={() => onClearSearch?.()}>{t('CLEAR_SEARCH', 'Clear search')}</Button>}
         />
       )
@@ -321,7 +371,7 @@ export const PosMenuTable = ({
         href: hrefFor(business.id),
         label: fill(t('POS_MENU_OPEN_STORE', 'Open _name_'), '_name_', business.name),
         title: <span className='odc-pm-name' dir='auto'>{business.name}</span>,
-        status: isSalesChannel || !showCardStatus ? undefined : statusCell(business),
+        status: isSalesChannel || !showCardStatus ? undefined : statusCell(business, { dated: true }),
         from: (
           <span className='odc-pm-store'>
             <Avatar kind='business' name={business.name || ''} src={logoOf(business)} />
@@ -330,8 +380,8 @@ export const PosMenuTable = ({
         ),
         active: openId != null && openId === business.id,
         onOpen: () => onOpenBusiness?.(business),
-        // main #394: the fix action of the row, under the card (it never opens the store)
-        actions: actionCell(business) || undefined
+        // main #394: the action of the row, under the card («Open» is the card itself)
+        actions: cardAction(business)
       }
     }
     return (
@@ -368,9 +418,9 @@ export const PosMenuTable = ({
             : <span className='odc-pm-dash' aria-hidden='true'>—</span>)
         }]
       : []),
-    // main #394: one action per row, only when a POS connection needs fixing (no column for sales channels nor importers)
-    ...(!isSalesChannel && !isImporter && rows.some(business => fixAction(business))
-      ? [{ id: 'fixAction', header: t('ACTIONS', 'Actions'), skeleton: { lines: 1 }, cell: actionCell }]
+    // every row of a POS list has its next step (no column for sales channels nor importers)
+    ...(!isSalesChannel && !isImporter
+      ? [{ id: 'fixAction', header: t('ACTIONS', 'Actions'), locked: true, skeleton: { lines: 1 }, cell: actionCell }]
       : [])
   ]
 
@@ -400,6 +450,7 @@ export const PosMenuTable = ({
           getRowId={business => business.id}
           activeRowId={openId}
           onOpenRow={business => onOpenBusiness?.(business)}
+          onWidthHiddenChange={setWidthHidden}
           loading={isLoading}
           loadingLabel={loadingLabel}
           skeletonRows={SKELETON_ROWS}

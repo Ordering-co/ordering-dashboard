@@ -1,92 +1,76 @@
 import styled from 'styled-components'
 
 export const GroupOrdersContainer = styled.div`
-  width: 100%;
-  padding: 20px;
+  inline-size: 100%;
+  padding: var(--od-space-5);
 
   h1 {
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin-bottom: 15px;
+    font-weight: var(--od-font-weight-bold);
+    margin-bottom: var(--od-space-4);
   }
 `
 
 export const FieldWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: 35px;
+  margin-bottom: var(--od-space-6);
   border: none;
   padding: 0;
   min-width: 0;
 
-  > label,
   > legend {
     font-size: var(--od-type-control-size);
-    margin-bottom: 12px;
+    margin-bottom: var(--od-space-3);
     padding: 0;
     float: none;
-    width: auto;
+    inline-size: auto;
   }
 `
 
-export const UseMapsApiCheckboxContainer = styled.div`
-  display: flex;
+// The hint under the «Use maps api» checkbox; its link cannot live inside the checkbox's own label.
+export const MapsApiDescriptionContainer = styled.p`
+  margin: var(--od-space-1) 0 0;
+  font-size: var(--od-type-secondary-size);
+  color: var(--od-text-muted);
 
-  > input {
-    margin-top: 5px;
-  }
-`
-
-export const MapsApiDescriptionContainer = styled.div`
-  margin-inline-start: 10px;
-
-  label {
-    margin: 0px;
-    font-size: var(--od-type-control-size);
-    display: block;
-  }
-
-  p {
-    margin: 0px;
-    font-size: var(--od-type-secondary-size);
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
-
-    a {
-      color: ${props => props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors.primary};
-      margin: 0 7px;
-      white-space: nowrap;
-    }
+  a {
+    color: var(--od-action-content);
+    margin: 0 var(--od-x-space-2-5);
+    white-space: nowrap;
   }
 `
 
 export const MaxTimeInputsContainer = styled.div`
   display: flex;
   align-items: center;
-  input {
-    width: 75px;
+
+  > .odc-field {
+    inline-size: var(--od-space-9);
   }
 
   strong {
-    margin: 0 20px;
+    margin: 0 var(--od-space-4);
   }
 `
 
 export const IconImage = styled.div`
   -webkit-mask: url(${({ url }) => url}) no-repeat center;
   mask: url(${({ url }) => url}) no-repeat center;
-  width: 92px;
-  height: 24px;
-  background-color: ${props => props.theme?.ordering?.semantic?.text?.subtle ?? props.theme.colors.secundaryLight};
+  flex: none;
+  inline-size: var(--od-space-9);
+  block-size: var(--od-x-icon-lg);
+  background-color: var(--od-text-subtle);
 `
 
 export const MaxTimeBusinessInputContainer = styled.div`
   display: flex;
   align-items: center;
+  gap: var(--od-space-4);
 
-  > input {
+  > .odc-field {
     flex: 1;
-    min-width: 0;
-    margin-inline-start: 25px;
+    min-inline-size: 0;
   }
 `
 
@@ -94,8 +78,5 @@ export const FieldRowContainer = styled.div`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-
-  > div:first-child {
-    margin-inline-end: 25px;
-  }
+  gap: var(--od-space-4);
 `

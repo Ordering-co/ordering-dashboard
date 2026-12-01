@@ -126,16 +126,6 @@
    "replace": "var(--od-type-control-size)"
   },
   {
-   "id": "b5-businessproductaddform-skipbutton-root-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductAddForm/styles.js",
-   "component": "SkipButton",
-   "property": "font-size",
-   "context": "<root>",
-   "match": "14px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
    "id": "b5-businessproductaddform-timeblock-select-14px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductAddForm/styles.js",
@@ -156,16 +146,6 @@
    "replace": "var(--od-type-secondary-size)"
   },
   {
-   "id": "b5-businessproductlist-wrappernotfound-root-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductList/styles.js",
-   "component": "WrapperNotFound",
-   "property": "font-size",
-   "context": "<root>",
-   "match": "16px",
-   "replace": "var(--od-type-content-size)"
-  },
-  {
    "id": "b5-businessproductscategories-headercontainer-h1-14px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategories/styles.js",
@@ -174,26 +154,6 @@
    "context": "h1",
    "match": "14px",
    "replace": "var(--od-type-section-title-size)"
-  },
-  {
-   "id": "b5-businessproductscategories-categoryenablewrapper-span-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategories/styles.js",
-   "component": "CategoryEnableWrapper",
-   "property": "font-size",
-   "context": "span",
-   "match": "14px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
-   "id": "b5-businessproductscategories-categoryenablewrapper-span-12px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategories/styles.js",
-   "component": "CategoryEnableWrapper",
-   "property": "font-size",
-   "context": "span",
-   "match": "12px",
-   "replace": "var(--od-type-secondary-size)"
   },
   {
    "id": "b5-businessproductscategories-selectedcategorieswrapper-p-14px",
@@ -246,36 +206,6 @@
    "replace": "var(--od-type-control-value-size)"
   },
   {
-   "id": "b5-businessproductscategoydetails-parentcategoryselectwrapper-label-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyDetails/styles.js",
-   "component": "ParentCategorySelectWrapper",
-   "property": "font-size",
-   "context": "label",
-   "match": "14px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
-   "id": "b5-businessproductscategoydetails-option-root-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyDetails/styles.js",
-   "component": "Option",
-   "property": "font-size",
-   "context": "<root>",
-   "match": "14px",
-   "replace": "var(--od-type-control-value-size)"
-  },
-  {
-   "id": "b5-businessproductscategoydetails-actionselectorwrapper-div-div-dropdown-item-12px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyDetails/styles.js",
-   "component": "ActionSelectorWrapper",
-   "property": "font-size",
-   "context": "> div > > div > .dropdown-item",
-   "match": "12px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
    "id": "b5-businessproductscategoyinfo-businessenablewrapper-span-20px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
@@ -296,16 +226,6 @@
    "replace": "var(--od-type-control-size)"
   },
   {
-   "id": "b5-businessproductscategoyinfo-categorynamewrapper-input-textarea-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
-   "component": "CategoryNameWrapper",
-   "property": "font-size",
-   "context": "input, textarea",
-   "match": "14px",
-   "replace": "var(--od-type-control-value-size)"
-  },
-  {
    "id": "b5-businessproductscategoyinfo-parentcategoryselectwrapper-label-14px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
@@ -324,36 +244,6 @@
    "context": "<root>",
    "match": "14px",
    "replace": "var(--od-type-control-value-size)"
-  },
-  {
-   "id": "b5-businessproductscategoyinfo-actionselectorwrapper-div-div-dropdown-item-12px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
-   "component": "ActionSelectorWrapper",
-   "property": "font-size",
-   "context": "> div > > div > .dropdown-item",
-   "match": "12px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
-   "id": "b5-businessproductscategoyinfo-infoconatiner-h1-20px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
-   "component": "InfoConatiner",
-   "property": "font-size",
-   "context": "h1",
-   "match": "20px",
-   "replace": "var(--od-type-title-size)"
-  },
-  {
-   "id": "b5-businessproductscategoyinfo-skipbutton-root-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
-   "component": "SkipButton",
-   "property": "font-size",
-   "context": "<root>",
-   "match": "14px",
-   "replace": "var(--od-type-control-size)"
   },
   {
    "id": "b5-businessproductscategoyinfo-switchwrapper-span-16px",
@@ -498,17 +388,6 @@
  ],
  "preservations": [
   {
-   "id": "b5-pres-businessmenucategorytreenode-checkboxwrapper-svg-18px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessMenuCategoryTreeNode/styles.js",
-   "component": "CheckboxWrapper",
-   "property": "font-size",
-   "context": "svg",
-   "match": "18px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "The b5-business-menu typography inventory pins this declaration to an icon-only node: the element contains an icon and no text node."
-  },
-  {
    "id": "b5-pres-businessmenucustomfields-header-media-svg-24px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessMenuCustomFields/styles.js",
@@ -527,50 +406,6 @@
    "property": "font-size",
    "context": ".meta_value > svg",
    "match": "20px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "The b5-business-menu typography inventory pins this declaration to an icon-only node: the element contains an icon and no text node."
-  },
-  {
-   "id": "b5-pres-businessproductscategories-searchwrapper-svg-18px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategories/styles.js",
-   "component": "SearchWrapper",
-   "property": "font-size",
-   "context": "svg",
-   "match": "18px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "The b5-business-menu typography inventory pins this declaration to an icon-only node: the element contains an icon and no text node."
-  },
-  {
-   "id": "b5-pres-businessproductscategoydetails-actionselectorwrapper-button-svg-20px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyDetails/styles.js",
-   "component": "ActionSelectorWrapper",
-   "property": "font-size",
-   "context": "button > svg",
-   "match": "20px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "The b5-business-menu typography inventory pins this declaration to an icon-only node: the element contains an icon and no text node."
-  },
-  {
-   "id": "b5-pres-businessproductscategoyinfo-actionselectorwrapper-button-svg-20px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
-   "component": "ActionSelectorWrapper",
-   "property": "font-size",
-   "context": "button > svg",
-   "match": "20px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "The b5-business-menu typography inventory pins this declaration to an icon-only node: the element contains an icon and no text node."
-  },
-  {
-   "id": "b5-pres-businessproductscategoyinfo-shapeboxwrapper-svg-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyInfo/styles.js",
-   "component": "ShapeBoxWrapper",
-   "property": "font-size",
-   "context": "svg",
-   "match": "16px",
    "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
    "evidence": "The b5-business-menu typography inventory pins this declaration to an icon-only node: the element contains an icon and no text node."
   },
@@ -617,17 +452,6 @@
    "match": "13px",
    "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
    "evidence": "The b5-business-menu typography inventory pins this declaration to an icon-only node: the element contains an icon and no text node."
-  },
-  {
-   "id": "l4-b5-business-menu-typography-pres-closing-checkboxwrapper-font-size-inherit",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessMenuCategoryTreeNode/styles.js",
-   "component": "CheckboxWrapper",
-   "property": "font-size",
-   "context": "<root>",
-   "match": "inherit",
-   "reason": "This is an `inherit` value set as part of a native button reset: it declares no size of its own and exists so the control keeps the surrounding typography instead of the user agent's.",
-   "evidence": "Cierre 2026-10 (Parte 1, ola 1.4). `inherit` is part of a native button reset: it declares no size of its own and keeps the surrounding typography instead of the user agent's."
   },
   {
    "id": "l4-b5-business-menu-typography-pres-closing-accordiontoggle-font-size-inherit",

@@ -1,0 +1,3130 @@
+{
+  "_comment": "Schema 1.23.0: Screen designs with twenty-four groups (access, store page, home page of Full Website, order page, checkout, profile, address list, wallet, promotions, my orders, messages, saved cards, sessions, favorites, search, verification, new password, help, content pages and home), the component properties used in their tests (including Product window and the Required badge), and the store header’s hidden closed notice. Tests add these excerpts to themeNodesFixture.json with withScreens(). The groups, the landing component and the home_hero template are copied verbatim from product schema 1.23.0 (reviewed behavior for the landing group and component, plus the order page, checkout, profile, address list and home groups merged from main). reviewed behavior: the wallet and promotions groups and components are copied verbatim from the same schema. reviewed behavior: the my orders and messages groups and components are copied verbatim from the same schema. reviewed behavior: the saved cards and sessions groups and components are copied verbatim from the same schema. reviewed behavior: the favorites and search groups and components are copied verbatim from the same schema. reviewed behavior: the access group and its auth_page component are copied verbatim from the same schema. reviewed behavior: the verification and new password groups and their components are copied verbatim from the same schema (reset_password is the whole component, with its banner values). reviewed behavior: the help and content pages groups and components (with the contact properties of the help page) are copied verbatim from the same schema; schema 1.23.0 already labels the help group with BUILDER_THEME_SCREENS_HELP_PAGE. reviewed behavior: applies_when is the block site.$extensions[\"co.ordering.applies_when\"] of the same schema, and the home group is renamed Ordering home; withScreens({ appliesWhen: true }) adds the block to a schema.",
+  "version": "1.23.0",
+  "applies_when": {
+    "version": 1,
+    "groups": {
+      "screens.product_modal": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.account_invite": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.access": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.business_listing": {
+        "site.mode": [
+          "marketplace",
+          "franchise"
+        ],
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.store_page": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.landing": {
+        "site.mode": [
+          "single_store",
+          "franchise"
+        ],
+        "site.experience": [
+          "full_website"
+        ],
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.order_details": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.checkout": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.profile": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.address_list": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.wallets": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.promotions": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.orders_page": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.messages_page": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.saved_cards": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.sessions": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.favorites": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.business_search": {
+        "site.mode": [
+          "marketplace",
+          "franchise"
+        ],
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.user_verification": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.reset_password": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.help": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.cms_page": {
+        "site.tracking_only": [
+          false
+        ]
+      },
+      "screens.home": {
+        "site.mode": [
+          "marketplace",
+          "franchise"
+        ],
+        "site.tracking_only": [
+          false
+        ]
+      }
+    }
+  },
+  "section": {
+    "key": "screens",
+    "parent": "website",
+    "label": {
+      "key": "BUILDER_THEME_SECTION_SCREENS",
+      "default": "Screen designs"
+    },
+    "info": {
+      "key": "BUILDER_THEME_SCREENS_HELP",
+      "default": "How some screens of your website look and behave. Each one starts on the option the website has today until you choose another."
+    },
+    "groups": [
+      {
+        "key": "product_modal",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_PRODUCT",
+          "default": "Product window"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_PRODUCT_HELP",
+          "default": "Opens when a customer taps a product."
+        },
+        "paths": [
+          "components.product_modal.base.layout",
+          "components.product_modal.base.missing_choices"
+        ]
+      },
+      {
+        "key": "header",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_HEADER",
+          "default": "Header"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_HEADER_HELP",
+          "default": "The bar with your logo, the address and the cart."
+        },
+        "paths": [
+          "components.header.base.scroll_behavior"
+        ]
+      },
+      {
+        "key": "account_invite",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_INVITE",
+          "default": "Account invitation"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_INVITE_HELP",
+          "default": "Shown to guests after they order, and when they open My orders or Profile."
+        },
+        "paths": [
+          "components.account_invite.base.flow"
+        ]
+      },
+      {
+        "key": "access",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_ACCESS",
+          "default": "Access"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_ACCESS_HELP",
+          "default": "How customers sign in and create an account."
+        },
+        "paths": [
+          "components.auth_page.base.template"
+        ]
+      },
+      {
+        "key": "business_listing",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_LISTING",
+          "default": "Store list"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_LISTING_HELP",
+          "default": "The page that lists your stores once a customer gives an address."
+        },
+        "paths": [
+          "components.business_listing_page.base.layout",
+          "components.business_listing_page.base.closed_stores",
+          "components.business_listing_page.base.filters",
+          "components.business_listing_page.base.showcase_featured_badge"
+        ]
+      },
+      {
+        "key": "store_page",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_STORE",
+          "default": "Store page"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_STORE_HELP",
+          "default": "The page of a store with its menu."
+        },
+        "paths": [
+          "components.store_page.base.template"
+        ]
+      },
+      {
+        "key": "landing",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_LANDING",
+          "default": "Home page"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_LANDING_HELP",
+          "default": "The home page of a Full Website, the one customers see first."
+        },
+        "paths": [
+          "components.landing.base.template",
+          "components.landing.base.order_bar",
+          "components.landing.base.classic_title_size",
+          "components.landing.base.classic_section_space",
+          "components.landing.base.menu_title_size",
+          "components.landing.base.menu_hero_media",
+          "components.landing.base.menu_dishes_per_category",
+          "components.landing.base.magazine_display_size",
+          "components.landing.base.magazine_letter_spacing",
+          "components.landing.base.magazine_dish_ticker",
+          "components.landing.base.show_name_with_logo"
+        ]
+      },
+      {
+        "key": "order_details",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_ORDER",
+          "default": "Order page"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_ORDER_HELP",
+          "default": "What customers see after they place an order and when they open it."
+        },
+        "paths": [
+          "components.order_details.base.template"
+        ]
+      },
+      {
+        "key": "checkout",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_CHECKOUT",
+          "default": "Checkout"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_CHECKOUT_HELP",
+          "default": "How customers enter their details, choose a time and pay."
+        },
+        "paths": [
+          "components.checkout.base.template"
+        ]
+      },
+      {
+        "key": "profile",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_PROFILE",
+          "default": "Profile"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_PROFILE_HELP",
+          "default": "How customers see and edit their account."
+        },
+        "paths": [
+          "components.profile.base.template"
+        ]
+      },
+      {
+        "key": "address_list",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST",
+          "default": "Addresses"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST_HELP",
+          "default": "How customers see and manage their saved addresses."
+        },
+        "paths": [
+          "components.address_list.base.template"
+        ]
+      },
+      {
+        "key": "wallets",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_WALLETS",
+          "default": "Wallet"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_WALLETS_HELP",
+          "default": "How customers see their balance, points, movements and gift cards."
+        },
+        "paths": [
+          "components.wallets.base.template"
+        ]
+      },
+      {
+        "key": "promotions",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_PROMOTIONS",
+          "default": "Promotions"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_PROMOTIONS_HELP",
+          "default": "How customers browse the offers and coupons they can use."
+        },
+        "paths": [
+          "components.promotions.base.template"
+        ]
+      },
+      {
+        "key": "orders_page",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_ORDERS",
+          "default": "My orders"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_ORDERS_HELP",
+          "default": "How customers follow their orders and order again."
+        },
+        "paths": [
+          "components.orders_page.base.template"
+        ]
+      },
+      {
+        "key": "messages_page",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_MESSAGES",
+          "default": "Messages"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_MESSAGES_HELP",
+          "default": "How customers talk to the store and the driver about an order."
+        },
+        "paths": [
+          "components.messages_page.base.template"
+        ]
+      },
+      {
+        "key": "saved_cards",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_SAVED_CARDS",
+          "default": "Saved cards"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_SAVED_CARDS_HELP",
+          "default": "How customers see and remove the cards they saved to pay."
+        },
+        "paths": [
+          "components.saved_cards.base.template"
+        ]
+      },
+      {
+        "key": "sessions",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_SESSIONS",
+          "default": "Sessions"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_SESSIONS_HELP",
+          "default": "How customers see the devices where their account is open and sign them out."
+        },
+        "paths": [
+          "components.sessions.base.template"
+        ]
+      },
+      {
+        "key": "favorites",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_FAVORITES",
+          "default": "Favorites"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_FAVORITES_HELP",
+          "default": "How customers see the stores, dishes and orders they saved."
+        },
+        "paths": [
+          "components.favorites.base.template"
+        ]
+      },
+      {
+        "key": "business_search",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH",
+          "default": "Search"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH_HELP",
+          "default": "How customers search for stores and dishes."
+        },
+        "paths": [
+          "components.business_search.base.template"
+        ]
+      },
+      {
+        "key": "user_verification",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION",
+          "default": "Verification"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION_HELP",
+          "default": "How customers confirm their email or phone with a code before they order."
+        },
+        "paths": [
+          "components.user_verification.base.template"
+        ]
+      },
+      {
+        "key": "reset_password",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD",
+          "default": "New password"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD_HELP",
+          "default": "How customers choose a new password from the link in their email."
+        },
+        "paths": [
+          "components.reset_password.base.template"
+        ]
+      },
+      {
+        "key": "help",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_HELP_PAGE",
+          "default": "Help"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_HELP_HELP",
+          "default": "How customers find answers and reach the store when they need help."
+        },
+        "paths": [
+          "components.help.base.template",
+          "components.help.base.contact_phone",
+          "components.help.base.contact_email",
+          "components.help.base.contact_hours"
+        ]
+      },
+      {
+        "key": "cms_page",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_CMS_PAGE",
+          "default": "Content pages"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_CMS_PAGE_HELP",
+          "default": "How the pages written in the content manager, such as terms and privacy, are laid out."
+        },
+        "paths": [
+          "components.cms_page.base.template"
+        ]
+      },
+      {
+        "key": "home",
+        "label": {
+          "key": "BUILDER_THEME_SCREENS_HOME",
+          "default": "Ordering home"
+        },
+        "info": {
+          "key": "BUILDER_THEME_SCREENS_HOME_HELP",
+          "default": "Where customers enter their address and see how the stores appear."
+        },
+        "paths": [
+          "components.home_hero.base.template"
+        ]
+      }
+    ],
+    "reset": [
+      "components.product_modal.base.layout",
+      "components.product_modal.base.missing_choices",
+      "components.header.base.scroll_behavior",
+      "components.account_invite.base.flow",
+      "components.auth_page.base.template",
+      "components.business_listing_page.base.layout",
+      "components.business_listing_page.base.closed_stores",
+      "components.business_listing_page.base.filters",
+      "components.business_listing_page.base.showcase_featured_badge",
+      "components.store_page.base.template",
+      "components.landing.base.template",
+      "components.landing.base.order_bar",
+      "components.landing.base.classic_title_size",
+      "components.landing.base.classic_section_space",
+      "components.landing.base.menu_title_size",
+      "components.landing.base.menu_hero_media",
+      "components.landing.base.menu_dishes_per_category",
+      "components.landing.base.magazine_display_size",
+      "components.landing.base.magazine_letter_spacing",
+      "components.landing.base.magazine_dish_ticker",
+      "components.order_details.base.template",
+      "components.checkout.base.template",
+      "components.profile.base.template",
+      "components.address_list.base.template",
+      "components.wallets.base.template",
+      "components.promotions.base.template",
+      "components.orders_page.base.template",
+      "components.messages_page.base.template",
+      "components.saved_cards.base.template",
+      "components.sessions.base.template",
+      "components.favorites.base.template",
+      "components.business_search.base.template",
+      "components.user_verification.base.template",
+      "components.reset_password.base.template",
+      "components.help.base.template",
+      "components.cms_page.base.template",
+      "components.home_hero.base.template"
+    ],
+    "layout": "cards"
+  },
+  "components": {
+    "product_modal": {
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_PRODUCT_MODAL",
+            "default": "Product window"
+          },
+          "group": "parts",
+          "order": 18,
+          "groups": [
+            {
+              "key": "window",
+              "label": {
+                "key": "BUILDER_THEME_PRODUCT_MODAL_WINDOW",
+                "default": "Window"
+              },
+              "paths": [
+                "components.product_modal.base.header_background"
+              ],
+              "part": "base",
+              "placement": "after"
+            }
+          ]
+        }
+      },
+      "base": {
+        "layout": {
+          "$type": "option",
+          "$value": "card",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "card",
+                "showcase",
+                "sheet",
+                "steps"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT",
+                "default": "Design"
+              },
+              "control": "cards",
+              "order": 1,
+              "options": [
+                {
+                  "value": "card",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_CARD",
+                    "default": "Product card"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_CARD_HELP",
+                    "default": "Photo above the product details and choices in one column."
+                  },
+                  "drawing": "ProductModalLayout:card"
+                },
+                {
+                  "value": "showcase",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_SHOWCASE",
+                    "default": "Product showcase"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_SHOWCASE_HELP",
+                    "default": "Full-height photo beside the choices on computers, and a photo band on phones."
+                  },
+                  "drawing": "ProductModalLayout:showcase"
+                },
+                {
+                  "value": "sheet",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_SHEET",
+                    "default": "Sheet and two columns"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_SHEET_HELP",
+                    "default": "A sheet from the bottom on phones; picture and choices side by side on computers."
+                  },
+                  "drawing": "ProductModalLayout:sheet"
+                },
+                {
+                  "value": "steps",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_STEPS",
+                    "default": "Side panel, step by step"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_LAYOUT_STEPS_HELP",
+                    "default": "One group of choices at a time, with its progress on top."
+                  },
+                  "drawing": "ProductModalLayout:steps"
+                }
+              ]
+            }
+          }
+        },
+        "missing_choices": {
+          "$type": "option",
+          "$value": "jump",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "jump",
+                "guide"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_PRODUCT_MISSING",
+                "default": "Add button while choices are missing"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_PRODUCT_MISSING_HELP",
+                "default": "When a required choice is still empty."
+              },
+              "control": "cards",
+              "order": 2,
+              "options": [
+                {
+                  "value": "jump",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_MISSING_JUMP",
+                    "default": "Add to cart, then show what’s missing"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_MISSING_JUMP_HELP",
+                    "default": "The button takes the customer to the missing choice."
+                  },
+                  "drawing": "ProductModalMissing:jump"
+                },
+                {
+                  "value": "guide",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_MISSING_GUIDE",
+                    "default": "Name the next choice"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PRODUCT_MISSING_GUIDE_HELP",
+                    "default": "The button reads “Choose Sauce” until nothing is missing."
+                  },
+                  "drawing": "ProductModalMissing:guide"
+                }
+              ]
+            }
+          }
+        },
+        "header_background": {
+          "$type": "color",
+          "$value": "{color.surface_alt}",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "color",
+              "group": "window",
+              "order": 2,
+              "visible_if": {
+                "path": "components.product_modal.base.layout",
+                "op": "in",
+                "value": [
+                  "sheet",
+                  "steps"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "slots": {
+        "navigation": {
+          "$type": "slot",
+          "$value": {
+            "component": "tabs",
+            "size": "md",
+            "variant": "underline"
+          },
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SLOT_NAVIGATION",
+                "default": "Navigation"
+              },
+              "info": {
+                "key": "BUILDER_THEME_PRODUCT_MODAL_NAVIGATION_SIZE_INFO",
+                "default": "Sets the size of the group tabs or chips."
+              },
+              "order": 1,
+              "control": "cards",
+              "fields": {
+                "size": {
+                  "label": {
+                    "key": "BUILDER_THEME_SIZE",
+                    "default": "Size"
+                  },
+                  "control": "select",
+                  "options": [
+                    {
+                      "value": "sm",
+                      "label": {
+                        "key": "BUILDER_THEME_LEVEL_SM",
+                        "default": "Small"
+                      }
+                    },
+                    {
+                      "value": "md",
+                      "label": {
+                        "key": "BUILDER_THEME_LEVEL_MD",
+                        "default": "Medium"
+                      }
+                    },
+                    {
+                      "value": "lg",
+                      "label": {
+                        "key": "BUILDER_THEME_LEVEL_LG",
+                        "default": "Large"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "scope": {
+        "tabs": {
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_COMPONENT_TABS",
+                "default": "Tabs"
+              },
+              "visible_if": {
+                "path": "components.product_modal.base.layout",
+                "op": "in",
+                "value": [
+                  "card",
+                  "showcase"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "header": {
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_HEADER",
+            "default": "Header"
+          }
+        }
+      },
+      "base": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.surface}",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "color",
+              "label": {
+                "key": "BUILDER_THEME_PROP_BACKGROUND",
+                "default": "Background"
+              }
+            }
+          }
+        },
+        "scroll_behavior": {
+          "$type": "option",
+          "$value": "fixed",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "fixed",
+                "reveal"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_HEADER_SCROLL",
+                "default": "When customers scroll"
+              },
+              "control": "cards",
+              "group": "header",
+              "order": 1,
+              "options": [
+                {
+                  "value": "fixed",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_HEADER_SCROLL_FIXED",
+                    "default": "Stays on top"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_HEADER_SCROLL_FIXED_HELP",
+                    "default": "The cart and the address are always one tap away."
+                  },
+                  "drawing": "HeaderScroll:fixed"
+                },
+                {
+                  "value": "reveal",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_HEADER_SCROLL_REVEAL",
+                    "default": "Moves away and comes back"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_HEADER_SCROLL_REVEAL_HELP",
+                    "default": "Hides while scrolling down and returns when scrolling up."
+                  },
+                  "drawing": "HeaderScroll:reveal"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "account_invite": {
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_ACCOUNT_INVITE",
+            "default": "Account invitation"
+          }
+        }
+      },
+      "base": {
+        "flow": {
+          "$type": "option",
+          "$value": "signup_form",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "signup_form",
+                "in_window"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_INVITE_FLOW",
+                "default": "How guests create the account"
+              },
+              "control": "cards",
+              "group": "account_invite",
+              "order": 1,
+              "options": [
+                {
+                  "value": "signup_form",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_INVITE_FLOW_SIGNUP_FORM",
+                    "default": "Invite and open sign-up"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_INVITE_FLOW_SIGNUP_FORM_HELP",
+                    "default": "Opens the sign-up form with their order details filled in."
+                  },
+                  "drawing": "AccountInvite:signup_form"
+                },
+                {
+                  "value": "in_window",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_INVITE_FLOW_IN_WINDOW",
+                    "default": "Create it in the window"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_INVITE_FLOW_IN_WINDOW_HELP",
+                    "default": "They only add a password."
+                  },
+                  "drawing": "AccountInvite:in_window"
+                }
+              ],
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_INVITE_FLOW_HELP",
+                "default": "Stores that ask for more sign-up details always use the sign-up form."
+              }
+            }
+          }
+        }
+      }
+    },
+    "auth_page": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "page",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "page"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_ACCESS_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_ACCESS_TEMPLATE_HELP",
+                "default": "Both options sign in and create the account with the same methods. The access page is also the link emails and other pages use."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ACCESS_TEMPLATE_CLASSIC",
+                    "default": "Window"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ACCESS_TEMPLATE_CLASSIC_HELP",
+                    "default": "Sign in and sign up open in a window over the page that asked for them."
+                  },
+                  "drawing": "AuthPage:classic"
+                },
+                {
+                  "value": "page",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ACCESS_TEMPLATE_PAGE",
+                    "default": "Access page"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ACCESS_TEMPLATE_PAGE_HELP",
+                    "default": "A page of its own with one step at a time: social buttons, then the email or phone, and the store and order they come from."
+                  },
+                  "drawing": "AuthPage:page"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_AUTH_PAGE",
+            "default": "Access"
+          }
+        }
+      }
+    },
+    "store_page": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "menu_index",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "menu_index",
+                "classic",
+                "showcase",
+                "menu_index_no_cart"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_HELP",
+                "default": "Stores with a grocery layout keep it."
+              },
+              "control": "cards",
+              "order": 1,
+              "options": [
+                {
+                  "value": "menu_index",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_MENU_INDEX",
+                    "default": "Direct menu"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_MENU_INDEX_HELP",
+                    "default": "A short cover, the search and the categories always at hand, and dishes in rows with a quick add."
+                  },
+                  "drawing": "StorePage:menu_index"
+                },
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_CLASSIC",
+                    "default": "Cover and tabs"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_CLASSIC_HELP",
+                    "default": "A full-width cover and the categories as tabs under the header."
+                  },
+                  "drawing": "StorePage:classic"
+                },
+                {
+                  "value": "showcase",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_SHOWCASE",
+                    "default": "Visual showcase"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_SHOWCASE_HELP",
+                    "default": "A large cover with the store name on it and a grid of big photos."
+                  },
+                  "drawing": "StorePage:showcase"
+                },
+                {
+                  "value": "menu_index_no_cart",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_MENU_INDEX_NO_CART",
+                    "default": "Direct menu, no cart column"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_TEMPLATE_MENU_INDEX_NO_CART_HELP",
+                    "default": "Same as Direct menu, with the cart in a drawer instead of a column."
+                  },
+                  "drawing": "StorePage:menu_index_no_cart"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_STORE_PAGE",
+            "default": "Store page"
+          }
+        }
+      }
+    },
+    "business_listing_page": {
+      "base": {
+        "rows": {
+          "$type": "layout",
+          "$value": 4,
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                3,
+                4
+              ]
+            },
+            "co.ordering.editor": {
+              "control": "select",
+              "options": [
+                {
+                  "value": 3
+                },
+                {
+                  "value": 4
+                }
+              ],
+              "order": 5
+            }
+          }
+        },
+        "layout": {
+          "$type": "option",
+          "$value": "list",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "list",
+                "grid",
+                "showcase"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_LISTING_LAYOUT",
+                "default": "How stores are shown"
+              },
+              "control": "cards",
+              "order": 1,
+              "options": [
+                {
+                  "value": "list",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_LAYOUT_LIST",
+                    "default": "Comparison list"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_LAYOUT_LIST_HELP",
+                    "default": "Compact rows with each store’s logo, delivery time, fee and rating, to compare at a glance."
+                  },
+                  "drawing": "BusinessListing:list"
+                },
+                {
+                  "value": "grid",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_LAYOUT_GRID",
+                    "default": "Refined grid"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_LAYOUT_GRID_HELP",
+                    "default": "Store cards with their cover photo and logo, opening and delivery details on each card."
+                  },
+                  "drawing": "BusinessListing:grid"
+                },
+                {
+                  "value": "showcase",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_LAYOUT_SHOWCASE",
+                    "default": "Featured showcase"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_LAYOUT_SHOWCASE_HELP",
+                    "default": "Featured stores show some of their dishes on top; the other stores follow in a list."
+                  },
+                  "drawing": "BusinessListing:showcase"
+                }
+              ]
+            }
+          }
+        },
+        "closed_stores": {
+          "$type": "option",
+          "$value": "last",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "last",
+                "mixed"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_LISTING_CLOSED",
+                "default": "Closed stores"
+              },
+              "control": "select",
+              "order": 2,
+              "options": [
+                {
+                  "value": "last",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_CLOSED_LAST",
+                    "default": "At the end"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_CLOSED_LAST_HELP",
+                    "default": "Show stores that are closed after stores that are open."
+                  }
+                },
+                {
+                  "value": "mixed",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_CLOSED_MIXED",
+                    "default": "Mixed with open stores"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_CLOSED_MIXED_HELP",
+                    "default": "Keep the order returned by search."
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "filters": {
+          "$type": "option",
+          "$value": "inline",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "inline",
+                "sheet"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_LISTING_FILTERS",
+                "default": "Filter shortcuts"
+              },
+              "control": "select",
+              "order": 3,
+              "options": [
+                {
+                  "value": "inline",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_FILTERS_INLINE",
+                    "default": "Inline"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_FILTERS_INLINE_HELP",
+                    "default": "Show the filter shortcuts beside the search."
+                  }
+                },
+                {
+                  "value": "sheet",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_FILTERS_SHEET",
+                    "default": "In a sheet"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LISTING_FILTERS_SHEET_HELP",
+                    "default": "Open the filter shortcuts from a single Filters button."
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "showcase_featured_badge": {
+          "$type": "boolean",
+          "$value": true,
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_LISTING_FEATURED_BADGE",
+                "default": "Showcase featured badge"
+              },
+              "control": "toggle",
+              "order": 4,
+              "visible_if": {
+                "path": "components.business_listing_page.base.layout",
+                "op": "eq",
+                "value": "showcase"
+              }
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_BUSINESS_LISTING_PAGE",
+            "default": "Store list page"
+          },
+          "group": "parts",
+          "order": 10
+        }
+      }
+    },
+    "business_header": {
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_BUSINESS_HEADER",
+            "default": "Store header"
+          },
+          "group": "parts",
+          "order": 13,
+          "groups": [
+            {
+              "key": "pieces",
+              "label": {
+                "key": "BUILDER_THEME_PIECES",
+                "default": "Pieces"
+              },
+              "info": {
+                "key": "BUILDER_THEME_PIECES_HELP",
+                "default": "Each piece is always the same component: pick its size and style among that component’s. A dash means the piece doesn’t have that choice."
+              },
+              "paths": [
+                "components.business_header.slots.action",
+                "components.business_header.slots.social",
+                "components.business_header.slots.back"
+              ],
+              "part": "slots",
+              "placement": "before"
+            },
+            {
+              "key": "cover",
+              "label": {
+                "key": "BUILDER_THEME_BUSINESS_HEADER_COVER",
+                "default": "Cover"
+              },
+              "paths": [
+                "components.business_header.base.overlay",
+                "components.business_header.base.overlay_when",
+                "components.business_header.base.closed_text",
+                "components.business_header.base.closed_color",
+                "components.business_header.base.cover_height"
+              ],
+              "part": "base",
+              "placement": "after"
+            },
+            {
+              "key": "logo",
+              "label": {
+                "key": "BUILDER_THEME_BUSINESS_HEADER_LOGO",
+                "default": "Logo"
+              },
+              "paths": [
+                "components.business_header.base.logo_shadow",
+                "components.business_header.base.logo_size"
+              ],
+              "part": "base",
+              "placement": "after"
+            },
+            {
+              "key": "texts",
+              "label": {
+                "key": "BUILDER_THEME_BUSINESS_HEADER_TEXTS",
+                "default": "Name and details"
+              },
+              "paths": [
+                "components.business_header.base.details_separators",
+                "components.business_header.base.actions_gap",
+                "components.business_header.base.name",
+                "components.business_header.base.name_color",
+                "components.business_header.base.city",
+                "components.business_header.base.city_color",
+                "components.business_header.base.address",
+                "components.business_header.base.address_color",
+                "components.business_header.base.description",
+                "components.business_header.base.description_color",
+                "components.business_header.base.description_lines"
+              ],
+              "part": "base",
+              "placement": "after"
+            }
+          ]
+        }
+      },
+      "base": {
+        "overlay": {
+          "$type": "color",
+          "$value": "rgba(0,0,0,0.5)",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "color",
+              "alpha": true,
+              "group": "cover",
+              "order": 1
+            }
+          }
+        },
+        "closed_text": {
+          "$type": "typography",
+          "$value": "{typography.display}",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "level",
+              "group": "cover",
+              "order": 3,
+              "custom": true,
+              "info": {
+                "key": "BUILDER_THEME_BUSINESS_HEADER_CLOSED_UNDER_NAME_INFO",
+                "default": "The closed notice goes under the name and uses the theme's text."
+              },
+              "hidden": true
+            }
+          }
+        },
+        "closed_color": {
+          "$type": "color",
+          "$value": "{color.on_overlay}",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "color",
+              "group": "cover",
+              "order": 4,
+              "info": {
+                "key": "BUILDER_THEME_BUSINESS_HEADER_CLOSED_UNDER_NAME_INFO",
+                "default": "The closed notice goes under the name and uses the theme's text."
+              },
+              "hidden": true
+            }
+          }
+        }
+      }
+    },
+    "product_option": {
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_PRODUCT_OPTION",
+            "default": "Product option"
+          }
+        }
+      },
+      "slots": {
+        "required": {
+          "$type": "slot",
+          "$value": {
+            "component": "badge",
+            "variant": "neutral"
+          },
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SLOT_REQUIRED",
+                "default": "Required"
+              },
+              "order": 1,
+              "control": "cards",
+              "fields": {
+                "variant": {
+                  "label": {
+                    "key": "BUILDER_THEME_STYLE",
+                    "default": "Style"
+                  },
+                  "control": "select",
+                  "options": [
+                    {
+                      "value": "primary",
+                      "label": {
+                        "key": "BUILDER_THEME_VARIANT_PRIMARY",
+                        "default": "Primary"
+                      }
+                    },
+                    {
+                      "value": "neutral",
+                      "label": {
+                        "key": "BUILDER_THEME_VARIANT_NEUTRAL",
+                        "default": "Neutral"
+                      }
+                    },
+                    {
+                      "value": "inverse",
+                      "label": {
+                        "key": "BUILDER_THEME_VARIANT_INVERSE",
+                        "default": "Inverse"
+                      }
+                    },
+                    {
+                      "value": "warning",
+                      "label": {
+                        "key": "BUILDER_THEME_VARIANT_WARNING",
+                        "default": "Warning"
+                      }
+                    },
+                    {
+                      "value": "danger",
+                      "label": {
+                        "key": "BUILDER_THEME_VARIANT_DANGER",
+                        "default": "Danger"
+                      }
+                    },
+                    {
+                      "value": "success",
+                      "label": {
+                        "key": "BUILDER_THEME_VARIANT_SUCCESS",
+                        "default": "Success"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "order_details": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "receipt",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "receipt",
+                "classic",
+                "live"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE_HELP",
+                "default": "Every option shows the same order. What changes is what comes first."
+              },
+              "control": "cards",
+              "order": 1,
+              "options": [
+                {
+                  "value": "receipt",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE_RECEIPT",
+                    "default": "Status and receipt"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE_RECEIPT_HELP",
+                    "default": "The status on top, a timeline with the time of each step, the customer’s details and a receipt with photos."
+                  },
+                  "drawing": "OrderDetails:receipt"
+                },
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE_CLASSIC",
+                    "default": "Classic cards"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE_CLASSIC_HELP",
+                    "default": "Stacked cards with a four-step progress bar and buttons with text."
+                  },
+                  "drawing": "OrderDetails:classic"
+                },
+                {
+                  "value": "live",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE_LIVE",
+                    "default": "Live tracking"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ORDER_TEMPLATE_LIVE_HELP",
+                    "default": "A map with the route behind, and a sheet with the status and the customer’s name."
+                  },
+                  "drawing": "OrderDetails:live"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_ORDER_DETAILS",
+            "default": "Order details"
+          }
+        }
+      }
+    },
+    "checkout": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "classic",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "single_page",
+                "steps"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE_HELP",
+                "default": "Every option asks for the same details. What changes is how many screens it takes."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE_CLASSIC",
+                    "default": "Two steps"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s checkout: your details first, then payment, with the amount on the button."
+                  },
+                  "drawing": "Checkout:classic"
+                },
+                {
+                  "value": "single_page",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE_SINGLE_PAGE",
+                    "default": "One page"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE_SINGLE_PAGE_HELP",
+                    "default": "When, who and how to pay on one page, with Place order and the amount always in view."
+                  },
+                  "drawing": "Checkout:single_page"
+                },
+                {
+                  "value": "steps",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE_STEPS",
+                    "default": "Guided steps"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_CHECKOUT_TEMPLATE_STEPS_HELP",
+                    "default": "One question per screen and a review with Change on every line."
+                  },
+                  "drawing": "Checkout:steps"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_CHECKOUT",
+            "default": "Checkout"
+          }
+        }
+      }
+    },
+    "profile": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "record",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "record"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_PROFILE_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_PROFILE_TEMPLATE_HELP",
+                "default": "Both options edit the same details. What changes is how the account is laid out."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PROFILE_TEMPLATE_CLASSIC",
+                    "default": "One form"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PROFILE_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s profile, refined: labels on every field, one Save button and the account tabs on top."
+                  },
+                  "drawing": "Profile:classic"
+                },
+                {
+                  "value": "record",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PROFILE_TEMPLATE_RECORD",
+                    "default": "Account sheet"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PROFILE_TEMPLATE_RECORD_HELP",
+                    "default": "The whole account on one page: each detail is a row you change in place, and what is missing to order is shown on top."
+                  },
+                  "drawing": "Profile:record"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_PROFILE",
+            "default": "Profile"
+          }
+        }
+      }
+    },
+    "address_list": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "classic",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "map_list"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST_TEMPLATE_HELP",
+                "default": "Both options add, edit and delete addresses the same way. Where the list opens is set in Address list."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST_TEMPLATE_CLASSIC",
+                    "default": "List"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s list, refined: choose with the circle, Edit and Delete in words, and the map only when adding or editing."
+                  },
+                  "drawing": "AddressList:classic"
+                },
+                {
+                  "value": "map_list",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST_TEMPLATE_MAP_LIST",
+                    "default": "Map and list"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ADDRESS_LIST_TEMPLATE_MAP_LIST_HELP",
+                    "default": "A map beside the list with a pin for each address; add and edit in the same column. Without a Google Maps key it shows the list only."
+                  },
+                  "drawing": "AddressList:map_list"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_ADDRESS_LIST",
+            "default": "Address list"
+          }
+        }
+      }
+    },
+    "wallets": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "single_page",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "single_page"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_WALLETS_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_WALLETS_TEMPLATE_HELP",
+                "default": "Both options show the same balances, movements and gift cards. What changes is how they are laid out."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_WALLETS_TEMPLATE_CLASSIC",
+                    "default": "Tabs"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_WALLETS_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s wallet, refined: one tab for each wallet, always visible, and the gift card in a view of its own."
+                  },
+                  "drawing": "Wallets:classic"
+                },
+                {
+                  "value": "single_page",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_WALLETS_TEMPLATE_SINGLE_PAGE",
+                    "default": "All in one page"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_WALLETS_TEMPLATE_SINGLE_PAGE_HELP",
+                    "default": "Everything on one page: the balances on top choose the movements below, and the gift cards sit beside them."
+                  },
+                  "drawing": "Wallets:single_page"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_WALLETS",
+            "default": "Wallet"
+          }
+        }
+      }
+    },
+    "promotions": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "coupon",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "coupon"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_PROMOTIONS_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_PROMOTIONS_TEMPLATE_HELP",
+                "default": "Both options show the same offers and copy the same codes. What changes is how each offer looks."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PROMOTIONS_TEMPLATE_CLASSIC",
+                    "default": "Offer cards"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PROMOTIONS_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s list, refined: each card starts with what the offer is worth, then its name, when it ends and a button to copy the code."
+                  },
+                  "drawing": "Promotions:classic"
+                },
+                {
+                  "value": "coupon",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_PROMOTIONS_TEMPLATE_COUPON",
+                    "default": "Coupons"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_PROMOTIONS_TEMPLATE_COUPON_HELP",
+                    "default": "Each offer is a coupon with its value on the stub. With a cart, the offers that fit it can be applied in place."
+                  },
+                  "drawing": "Promotions:coupon"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_PROMOTIONS",
+            "default": "Promotions"
+          }
+        }
+      }
+    },
+    "orders_page": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "timeline",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "timeline"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_ORDERS_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_ORDERS_TEMPLATE_HELP",
+                "default": "Both options show current and past orders, reorder and reviews."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ORDERS_TEMPLATE_CLASSIC",
+                    "default": "Tabs and cards"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ORDERS_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s list, refined: cards by group with the status, the dishes and Reorder in words, and tabs with counts."
+                  },
+                  "drawing": "MyOrders:classic"
+                },
+                {
+                  "value": "timeline",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_ORDERS_TEMPLATE_TIMELINE",
+                    "default": "Now and history"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_ORDERS_TEMPLATE_TIMELINE_HELP",
+                    "default": "Orders in progress on top with their steps, then Order again and a searchable history filtered by store."
+                  },
+                  "drawing": "MyOrders:timeline"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_ORDERS_PAGE",
+            "default": "Orders page"
+          }
+        }
+      }
+    },
+    "messages_page": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "context",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "context"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_MESSAGES_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_MESSAGES_TEMPLATE_HELP",
+                "default": "Both options open, send and read messages the same way."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_MESSAGES_TEMPLATE_CLASSIC",
+                    "default": "Inbox"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_MESSAGES_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s inbox, refined: each order is a row with the time of its last message and its unread count, and the store and the driver are two choices inside the chat."
+                  },
+                  "drawing": "Messages:classic"
+                },
+                {
+                  "value": "context",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_MESSAGES_TEMPLATE_CONTEXT",
+                    "default": "Chat with the order"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_MESSAGES_TEMPLATE_CONTEXT_HELP",
+                    "default": "Each person is a row, and the chat keeps the order in view."
+                  },
+                  "drawing": "Messages:context"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_MESSAGES_PAGE",
+            "default": "Messages page"
+          }
+        }
+      }
+    },
+    "saved_cards": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "list",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "list",
+                "wallet"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_SAVED_CARDS_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_SAVED_CARDS_TEMPLATE_HELP",
+                "default": "Both options add and remove cards the same way. What changes is how each card is recognized and where it is removed."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "list",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_SAVED_CARDS_TEMPLATE_LIST",
+                    "default": "Clear list"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_SAVED_CARDS_TEMPLATE_LIST_HELP",
+                    "default": "Today’s list, refined: each card with its brand drawn, last 4 digits and expiry when the gateway gives it, and Remove in words."
+                  },
+                  "drawing": "SavedCards:list"
+                },
+                {
+                  "value": "wallet",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_SAVED_CARDS_TEMPLATE_WALLET",
+                    "default": "Wallet"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_SAVED_CARDS_TEMPLATE_WALLET_HELP",
+                    "default": "Each card drawn as a card; tap one to see its details and remove it, and an expired card is flagged on top."
+                  },
+                  "drawing": "SavedCards:wallet"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_SAVED_CARDS",
+            "default": "Saved cards"
+          }
+        }
+      }
+    },
+    "sessions": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "device",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "list",
+                "device"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_SESSIONS_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_SESSIONS_TEMPLATE_HELP",
+                "default": "Both options close one session, the others or all of them. What changes is how the devices are grouped and where each one is confirmed."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "list",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_SESSIONS_TEMPLATE_LIST",
+                    "default": "Clear list"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_SESSIONS_TEMPLATE_LIST_HELP",
+                    "default": "Today’s list, refined: this device first, Sign out in words, and Sign out the others as the main action."
+                  },
+                  "drawing": "Sessions:list"
+                },
+                {
+                  "value": "device",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_SESSIONS_TEMPLATE_DEVICE",
+                    "default": "This device and the others"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_SESSIONS_TEMPLATE_DEVICE_HELP",
+                    "default": "This device in its own card, the other devices grouped by when they signed in, and a help for devices you do not recognize."
+                  },
+                  "drawing": "Sessions:device"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_SESSIONS",
+            "default": "Sessions"
+          }
+        }
+      }
+    },
+    "favorites": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "sections",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "sections"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_FAVORITES_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_FAVORITES_TEMPLATE_HELP",
+                "default": "Both options show the same favorites. What changes is how they are grouped."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FAVORITES_TEMPLATE_CLASSIC",
+                    "default": "Tabs"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_FAVORITES_TEMPLATE_CLASSIC_HELP",
+                    "default": "One tab for each kind of favorite, with its count. A kind with nothing saved has no tab."
+                  },
+                  "drawing": "Favorites:classic"
+                },
+                {
+                  "value": "sections",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FAVORITES_TEMPLATE_SECTIONS",
+                    "default": "One page"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_FAVORITES_TEMPLATE_SECTIONS_HELP",
+                    "default": "Orders to repeat, stores and dishes in sections on one page, each with its count and See all. On computers an index sits on the left."
+                  },
+                  "drawing": "Favorites:sections"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_FAVORITES",
+            "default": "Favorites page"
+          }
+        }
+      }
+    },
+    "business_search": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "dishes",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "dishes"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH_TEMPLATE_HELP",
+                "default": "Both options search the same stores and dishes, with the same filters and map."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH_TEMPLATE_CLASSIC",
+                    "default": "Stores with dishes"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH_TEMPLATE_CLASSIC_HELP",
+                    "default": "Each store once, with the dishes that match shown under it. Filter chips show their value."
+                  },
+                  "drawing": "BusinessSearch:classic"
+                },
+                {
+                  "value": "dishes",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH_TEMPLATE_DISHES",
+                    "default": "Dishes and stores"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_BUSINESS_SEARCH_TEMPLATE_DISHES_HELP",
+                    "default": "A grid of dishes from every store, then the stores in rows, with All, Dishes and Stores chips. On computers the filters sit on the left."
+                  },
+                  "drawing": "BusinessSearch:dishes"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_BUSINESS_SEARCH",
+            "default": "Business search"
+          }
+        }
+      }
+    },
+    "user_verification": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "checklist",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "checklist"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION_TEMPLATE_HELP",
+                "default": "Both options verify the same things with the same codes. What changes is how the page shows what is missing."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION_TEMPLATE_CLASSIC",
+                    "default": "Code boxes"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s page, refined: one column with a box for each digit, where the code goes, when it expires and when it can be sent again."
+                  },
+                  "drawing": "UserVerification:classic"
+                },
+                {
+                  "value": "checklist",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION_TEMPLATE_CHECKLIST",
+                    "default": "Checklist"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_USER_VERIFICATION_TEMPLATE_CHECKLIST_HELP",
+                    "default": "What the site asks for as a list with the state of each item, the order the customer returns to beside it, and one field for the code."
+                  },
+                  "drawing": "UserVerification:checklist"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_USER_VERIFICATION",
+            "default": "Verification page"
+          }
+        }
+      }
+    },
+    "reset_password": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "link_check",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "link_check"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD_TEMPLATE_HELP",
+                "default": "Both options save the same new password. What changes is when the customer learns the link expired."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD_TEMPLATE_CLASSIC",
+                    "default": "Form"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD_TEMPLATE_CLASSIC_HELP",
+                    "default": "Today’s page, refined: the banner and form as you set them, the 8-character rule in view, and an expired link answered where the form was."
+                  },
+                  "drawing": "ResetPassword:classic"
+                },
+                {
+                  "value": "link_check",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD_TEMPLATE_LINK_CHECK",
+                    "default": "Link check first"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_RESET_PASSWORD_TEMPLATE_LINK_CHECK_HELP",
+                    "default": "Checks the link on arrival, so an expired one is said before anything is typed. It does not use the banner and sections set for this page."
+                  },
+                  "drawing": "ResetPassword:link_check"
+                }
+              ]
+            }
+          }
+        },
+        "background": {
+          "$type": "color",
+          "$value": "{color.primary}",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "color",
+              "order": 1
+            }
+          }
+        },
+        "color": {
+          "$type": "color",
+          "$value": "{color.on_primary}",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "color",
+              "order": 3
+            }
+          }
+        },
+        "text": {
+          "$type": "typography",
+          "$value": "{typography.h4}",
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "level",
+              "order": 2,
+              "custom": true
+            }
+          }
+        }
+      },
+      "platforms": {
+        "mobile_web": {
+          "text": {
+            "$type": "typography",
+            "$value": "{typography.body}",
+            "$extensions": {
+              "co.ordering.editor": {
+                "control": "level",
+                "order": 1,
+                "custom": true
+              }
+            }
+          },
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_PLATFORM_MOBILE_WEB",
+                "default": "On phones"
+              },
+              "info": {
+                "key": "BUILDER_THEME_PLATFORM_MOBILE_WEB_HELP",
+                "default": "On small screens these replace Base’s values. Each starts at its own value for phones, whatever Base has."
+              }
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_RESET_PASSWORD",
+            "default": "Reset password page"
+          },
+          "group": "parts",
+          "order": 31
+        }
+      }
+    },
+    "help": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "center",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "topics",
+                "center"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_HELP_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_HELP_TEMPLATE_HELP",
+                "default": "Both options show the same topics, last order and contact. What changes is how they are laid out."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "topics",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_HELP_TEMPLATE_TOPICS",
+                    "default": "Topic list"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_HELP_TEMPLATE_TOPICS_HELP",
+                    "default": "A list of topics, each with a line that says what is inside. A topic opens on its own page, so Back returns to the list."
+                  },
+                  "drawing": "Help:topics"
+                },
+                {
+                  "value": "center",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_HELP_TEMPLATE_CENTER",
+                    "default": "Help center"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_HELP_TEMPLATE_CENTER_HELP",
+                    "default": "One page with a search, the last order first, the topics that open in place and the contact. On computers an index sits on the left."
+                  },
+                  "drawing": "Help:center"
+                }
+              ]
+            }
+          }
+        },
+        "contact_phone": {
+          "$type": "string",
+          "$value": "",
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_HELP_CONTACT_PHONE",
+                "default": "Support phone"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_HELP_CONTACT_PHONE_HELP",
+                "default": "The number customers call. It shows in the Contact section of the Help page, which hides when the phone, the email and the hours are all empty."
+              },
+              "control": "text",
+              "order": 1
+            },
+            "co.ordering": {
+              "max_length": 40
+            }
+          }
+        },
+        "contact_email": {
+          "$type": "string",
+          "$value": "",
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_HELP_CONTACT_EMAIL",
+                "default": "Support email"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_HELP_CONTACT_EMAIL_HELP",
+                "default": "The address customers write to. It shows in the Contact section of the Help page."
+              },
+              "control": "text",
+              "order": 2
+            },
+            "co.ordering": {
+              "max_length": 80
+            }
+          }
+        },
+        "contact_hours": {
+          "$type": "string",
+          "$value": "",
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_HELP_CONTACT_HOURS",
+                "default": "Support hours"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_HELP_CONTACT_HOURS_HELP",
+                "default": "When support answers, for example Mon to Fri, 9:00 to 18:00. It shows in the Contact section of the Help page."
+              },
+              "control": "text",
+              "order": 3
+            },
+            "co.ordering": {
+              "max_length": 80
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_HELP",
+            "default": "Help page"
+          },
+          "group": "parts",
+          "order": 43
+        }
+      }
+    },
+    "cms_page": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "document",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "reading",
+                "document"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_CMS_PAGE_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_CMS_PAGE_TEMPLATE_HELP",
+                "default": "Both options show the same text. What changes is the frame around it."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "reading",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_CMS_PAGE_TEMPLATE_READING",
+                    "default": "Clean reading"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_CMS_PAGE_TEMPLATE_READING_HELP",
+                    "default": "A single column with the title and the date. Good for short pages."
+                  },
+                  "drawing": "CmsPage:reading"
+                },
+                {
+                  "value": "document",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_CMS_PAGE_TEMPLATE_DOCUMENT",
+                    "default": "Document with index"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_CMS_PAGE_TEMPLATE_DOCUMENT_HELP",
+                    "default": "Breadcrumbs, title, reading time and an index of the sections, with a way out to help at the end."
+                  },
+                  "drawing": "CmsPage:document"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_CMS_PAGE",
+            "default": "Content page"
+          },
+          "group": "parts",
+          "order": 44
+        }
+      }
+    },
+    "home_hero": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "nearby",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "hero",
+                "nearby",
+                "explore"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE_HELP",
+                "default": "Every option starts the order from the same address. What changes is what customers see first."
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "hero",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE_HERO",
+                    "default": "Banner"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE_HERO_HELP",
+                    "default": "Your banner photo with the address field and a button to see the stores, and the store types below."
+                  },
+                  "drawing": "HomeHero:hero"
+                },
+                {
+                  "value": "nearby",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE_NEARBY",
+                    "default": "Stores nearby"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE_NEARBY_HELP",
+                    "default": "A compact band with the address, and the stores near the visitor before they type anything."
+                  },
+                  "drawing": "HomeHero:nearby"
+                },
+                {
+                  "value": "explore",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE_EXPLORE",
+                    "default": "Explore"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_HOME_TEMPLATE_EXPLORE_HELP",
+                    "default": "Large store types with photos and dishes from featured stores; each type opens the filtered list."
+                  },
+                  "drawing": "HomeHero:explore"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_HOME_HERO",
+            "default": "Home banner"
+          }
+        }
+      }
+    },
+    "landing": {
+      "base": {
+        "template": {
+          "$type": "option",
+          "$value": "menu",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "classic",
+                "menu",
+                "magazine"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE",
+                "default": "Layout"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE_HELP",
+                "default": "Applies to Full Website home pages of one store or a franchise."
+              },
+              "control": "cards",
+              "order": 1,
+              "options": [
+                {
+                  "value": "classic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE_CLASSIC",
+                    "default": "Refined showcase"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE_CLASSIC_HELP",
+                    "default": "A showcase of the restaurant: a big photo with its status, eight featured dishes, its story, photos and reviews, and where to find it, with a way to order on every screen."
+                  },
+                  "drawing": "Landing:classic"
+                },
+                {
+                  "value": "menu",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE_MENU",
+                    "default": "The menu first"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE_MENU_HELP",
+                    "default": "The menu opens the page: what there is, what it costs and how to order, on the first screen."
+                  },
+                  "drawing": "Landing:menu"
+                },
+                {
+                  "value": "magazine",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE_MAGAZINE",
+                    "default": "Restaurant magazine"
+                  },
+                  "info": {
+                    "key": "BUILDER_THEME_SCREENS_LANDING_TEMPLATE_MAGAZINE_HELP",
+                    "default": "The home page as a magazine of the restaurant: the name at full width, four dishes on the cover and the menu as a printed card."
+                  },
+                  "drawing": "Landing:magazine"
+                }
+              ]
+            }
+          }
+        },
+        "order_bar": {
+          "$type": "boolean",
+          "$value": true,
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_LANDING_ORDER_BAR",
+                "default": "Order bar on phones"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_ORDER_BAR_HELP",
+                "default": "A bar fixed at the bottom of the screen on phones, with whether the store is open and a button to start the order. On the home page it replaces the bottom navigation."
+              },
+              "control": "toggle",
+              "order": 2
+            }
+          }
+        },
+        "classic_title_size": {
+          "$type": "number",
+          "$value": 80,
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "range",
+              "min": 40,
+              "max": 160,
+              "step": 1,
+              "unit": "px",
+              "order": 3,
+              "label": {
+                "key": "BUILDER_THEME_LANDING_CLASSIC_TITLE_SIZE",
+                "default": "Name size"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_CLASSIC_TITLE_SIZE_HELP",
+                "default": "The size of the restaurant name at the top of the home page."
+              },
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "classic"
+              }
+            }
+          }
+        },
+        "classic_section_space": {
+          "$type": "number",
+          "$value": 104,
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "range",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "unit": "px",
+              "order": 4,
+              "label": {
+                "key": "BUILDER_THEME_LANDING_CLASSIC_SECTION_SPACE",
+                "default": "Space between sections"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_CLASSIC_SECTION_SPACE_HELP",
+                "default": "The vertical space around each section of the home page."
+              },
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "classic"
+              }
+            }
+          }
+        },
+        "menu_title_size": {
+          "$type": "number",
+          "$value": 64,
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "range",
+              "min": 32,
+              "max": 120,
+              "step": 1,
+              "unit": "px",
+              "order": 5,
+              "label": {
+                "key": "BUILDER_THEME_LANDING_MENU_TITLE_SIZE",
+                "default": "Name size"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_MENU_TITLE_SIZE_HELP",
+                "default": "The size of the restaurant name at the top of the home page."
+              },
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "menu"
+              }
+            }
+          }
+        },
+        "menu_hero_media": {
+          "$type": "option",
+          "$value": "menu_board",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "menu_board",
+                "header_photo"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_LANDING_MENU_HERO_MEDIA",
+                "default": "Beside the name"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_MENU_HERO_MEDIA_HELP",
+                "default": "What goes next to the name at the top: a board with dishes and their prices, or the store’s header photo."
+              },
+              "control": "segmented",
+              "order": 6,
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "menu"
+              },
+              "options": [
+                {
+                  "value": "menu_board",
+                  "label": {
+                    "key": "BUILDER_THEME_LANDING_MENU_HERO_MEDIA_MENU_BOARD",
+                    "default": "Dishes with prices"
+                  }
+                },
+                {
+                  "value": "header_photo",
+                  "label": {
+                    "key": "BUILDER_THEME_LANDING_MENU_HERO_MEDIA_HEADER_PHOTO",
+                    "default": "Header photo"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "menu_dishes_per_category": {
+          "$type": "number",
+          "$value": 6,
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "range",
+              "min": 3,
+              "max": 12,
+              "step": 1,
+              "order": 7,
+              "label": {
+                "key": "BUILDER_THEME_LANDING_MENU_DISHES_PER_CATEGORY",
+                "default": "Dishes per category"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_MENU_DISHES_PER_CATEGORY_HELP",
+                "default": "How many dishes each category of the menu shows before “See all”."
+              },
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "menu"
+              }
+            }
+          }
+        },
+        "magazine_display_size": {
+          "$type": "number",
+          "$value": 180,
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "range",
+              "min": 80,
+              "max": 320,
+              "step": 1,
+              "unit": "px",
+              "order": 8,
+              "label": {
+                "key": "BUILDER_THEME_LANDING_MAGAZINE_DISPLAY_SIZE",
+                "default": "Largest name size"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_MAGAZINE_DISPLAY_SIZE_HELP",
+                "default": "The largest size of the name at the top of the page. It gets smaller on narrower screens so the name always fits the width."
+              },
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "magazine"
+              }
+            }
+          }
+        },
+        "magazine_letter_spacing": {
+          "$type": "number",
+          "$value": 3,
+          "$extensions": {
+            "co.ordering.editor": {
+              "control": "range",
+              "min": 0,
+              "max": 10,
+              "step": 0.5,
+              "order": 9,
+              "label": {
+                "key": "BUILDER_THEME_LANDING_MAGAZINE_LETTER_SPACING",
+                "default": "Title letter spacing"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_MAGAZINE_LETTER_SPACING_HELP",
+                "default": "How tightly the letters of the big titles sit together: 0 is the font’s own spacing and a higher number draws the letters closer."
+              },
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "magazine"
+              }
+            }
+          }
+        },
+        "magazine_dish_ticker": {
+          "$type": "boolean",
+          "$value": true,
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_LANDING_MAGAZINE_DISH_TICKER",
+                "default": "Moving dish strip"
+              },
+              "info": {
+                "key": "BUILDER_THEME_LANDING_MAGAZINE_DISH_TICKER_HELP",
+                "default": "A strip with the names of dishes that slides across the top. It stays still when the visitor asks for less motion."
+              },
+              "control": "toggle",
+              "order": 10,
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "eq",
+                "value": "magazine"
+              }
+            }
+          }
+        },
+        "show_name_with_logo": {
+          "$type": "boolean",
+          "$value": true,
+          "$extensions": {
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_LANDING_SHOW_NAME_WITH_LOGO",
+                "default": "Show name next to logo"
+              },
+              "control": "toggle",
+              "order": 13,
+              "visible_if": {
+                "path": "components.landing.base.template",
+                "op": "in",
+                "value": [
+                  "classic",
+                  "menu"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "platforms": {
+        "mobile_web": {
+          "classic_title_size": {
+            "$type": "number",
+            "$value": 44,
+            "$extensions": {
+              "co.ordering.editor": {
+                "control": "range",
+                "min": 24,
+                "max": 96,
+                "step": 1,
+                "unit": "px",
+                "order": 3,
+                "visible_if": {
+                  "path": "components.landing.base.template",
+                  "op": "eq",
+                  "value": "classic"
+                }
+              }
+            }
+          },
+          "classic_section_space": {
+            "$type": "number",
+            "$value": 64,
+            "$extensions": {
+              "co.ordering.editor": {
+                "control": "range",
+                "min": 24,
+                "max": 120,
+                "step": 1,
+                "unit": "px",
+                "order": 4,
+                "visible_if": {
+                  "path": "components.landing.base.template",
+                  "op": "eq",
+                  "value": "classic"
+                }
+              }
+            }
+          },
+          "menu_title_size": {
+            "$type": "number",
+            "$value": 40,
+            "$extensions": {
+              "co.ordering.editor": {
+                "control": "range",
+                "min": 24,
+                "max": 80,
+                "step": 1,
+                "unit": "px",
+                "order": 5,
+                "visible_if": {
+                  "path": "components.landing.base.template",
+                  "op": "eq",
+                  "value": "menu"
+                }
+              }
+            }
+          }
+        }
+      },
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_COMPONENT_LANDING",
+            "default": "Home page"
+          }
+        }
+      }
+    }
+  },
+  "component_paths": [
+    "components.product_modal",
+    "components.product_option",
+    "components.header",
+    "components.account_invite",
+    "components.business_listing_page",
+    "components.business_header"
+  ]
+}

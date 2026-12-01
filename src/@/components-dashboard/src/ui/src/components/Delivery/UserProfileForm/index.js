@@ -19,7 +19,7 @@ import './user-profile-form.css'
 // The checks of main stay (type, 2 MB) and their messages show under the avatar, not in an alert. Drag and drop keeps working
 // through the same checks and the same crop.
 
-const ACCEPT = 'image/png, image/jpeg, image/jpg'
+const ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 const MAXIMUM_KILOBYTES = 2048
 
 const UserProfileFormUI = (props) => {
@@ -109,7 +109,7 @@ const UserProfileFormUI = (props) => {
               {t('USER_FORM_CHANGE_PHOTO', 'Change photo')}
             </Button>
             <p id={hintId} className='odc-uf-photo-hint'>
-              {t('USER_FORM_PHOTO_HINT', 'JPG or PNG, up to 2 MB. Saved when you choose it.')}
+              {t('USER_FORM_PHOTO_HINT', 'JPG, PNG or WebP, up to 2 MB. Saved when you choose it.')}
             </p>
           </div>
         </div>
@@ -137,6 +137,7 @@ const UserProfileFormUI = (props) => {
       <Dialog
         open={crop.open}
         onOpenChange={closeCrop}
+        scrimDismissible={false}
         title={t('IMAGE_CROP', 'Image crop')}
         closeLabel={t('CLOSE', 'Close')}
         size='lg'

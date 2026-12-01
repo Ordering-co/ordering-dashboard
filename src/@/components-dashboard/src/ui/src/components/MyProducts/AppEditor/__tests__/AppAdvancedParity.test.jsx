@@ -49,6 +49,17 @@ vi.mock('../../../../styles', () => ({
   }
 }))
 vi.mock('../../../Shared', () => ({ Alert: () => null, Modal: () => null }))
+// the title of the order-types menu is a Product TextField now: the same probe, through its onChange(value)
+vi.mock('../../../Shared/Product', async (importOriginal) => {
+  const React = await import('react')
+  return {
+    ...(await importOriginal()),
+    TextField: ({ onChange }) => {
+      React.useEffect(() => { onChange('__probe__') }, [])
+      return null
+    }
+  }
+})
 vi.mock('../../UploadAudio', () => ({ UploadAudio: () => null }))
 
 import { AdvancedSettings } from '../../AdvancedSettings'

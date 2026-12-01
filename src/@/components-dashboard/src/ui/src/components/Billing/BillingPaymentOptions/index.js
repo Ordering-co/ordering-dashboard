@@ -328,6 +328,7 @@ export const BillingPaymentOptionsUI = (props) => {
         : t('BILLING_PAY_OVERDUE_DESCRIPTION', 'Your account is past due. Pay the outstanding invoice to keep it active.')}
       closeLabel={t('CLOSE', 'Close')}
       initialFocus={cancelRef}
+      scrimDismissible={false}
       dismissible={!paying}
       // redesign (row 51 R1-1): Escape and Cancel were already off during the charge; the X goes off with them
       closeDisabled={paying}

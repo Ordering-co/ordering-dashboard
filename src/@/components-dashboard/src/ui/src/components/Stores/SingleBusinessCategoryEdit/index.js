@@ -4,8 +4,8 @@ import {
   useUtils,
   SingleBusinessCategory as SingleBusinessCategoryController
 } from '../../../../../index'
-import { Alert, ColumnAllowSettingPopover } from '../../Shared'
-import { Button, IconButton, SegmentedControl, Skeleton } from '../../Shared/Product'
+import { ColumnAllowSettingPopover } from '../../Shared'
+import { AlertDialog, Button, IconButton, SegmentedControl, Skeleton } from '../../Shared/Product'
 import { Image as ImageIcon, Pencil } from '../../Shared/Icon'
 import '../BusinessProductList/catalog-products.css'
 
@@ -129,14 +129,13 @@ export const SingleBusinessCategoryUI = (props) => {
         )}
       </div>
 
-      <Alert
+      <AlertDialog
         title={t('CATEGORY', 'Category')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

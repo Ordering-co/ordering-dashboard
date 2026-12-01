@@ -9,6 +9,8 @@ import { useToast, ToastType } from '../../contexts/ToastContext'
 import { useUtils } from '../../contexts/UtilsContext'
 import { useConfig } from '../../contexts/ConfigContext'
 import { isOrderStatusRegressionError } from '../../utils'
+import { useResync } from '../../utils/useResync'
+import { useAutoRetry } from '../../utils/useAutoRetry'
 
 export const OrderDetails = (props) => {
   const {
@@ -174,7 +176,7 @@ export const OrderDetails = (props) => {
   /**
    * Method to get order from API
    */
-  const getOrder = async (_orderId = orderId, callbacks) => {
+  const getOrder = async (_orderId = orderId, callbacks, { keepShown = false } = {}) => {
     const options = {}
     if (hashKey) {
       options.headers = {
@@ -188,9 +190,10 @@ export const OrderDetails = (props) => {
     }
     try {
       // a new request forgets the error of the last one (Try again shows the loading state, then the order).
+      // a refresh (catch-up, automatic retry) keeps the order on screen instead of the skeleton
       setOrderState({
         ...orderState,
-        loading: true,
+        loading: !(keepShown && orderState.order),
         error: null
       })
       let functionFetch
@@ -222,6 +225,17 @@ export const OrderDetails = (props) => {
       })
     }
   }
+
+  // getOrder only sets `error` when no answer came (network, timeout, 5xx), so it is retried by itself
+  const refreshOrder = () => {
+    if (!props.order) getOrder(orderId, null, { keepShown: true })
+  }
+  useAutoRetry({ failed: !orderState.loading && !!orderState.error, loading: orderState.loading, retry: refreshOrder })
+  useResync(() => {
+    refreshOrder()
+    if (!isDisableLoadMessages) loadMessages()
+  })
+
   /**
    * Method to change order status from API
    * @param {object} order orders id and new status
@@ -602,7 +616,7 @@ export const OrderDetails = (props) => {
         <UIComponent
           {...props}
           order={orderState}
-          handleRetryOrder={() => getOrder()}
+          handleRetryOrder={() => getOrder(orderId, null, { keepShown: true })}
           customerInfoState={customerInfoState}
           handleChangeCustomerInfoState={handleChangeCustomerInfoState}
           messageErrors={messageErrors}

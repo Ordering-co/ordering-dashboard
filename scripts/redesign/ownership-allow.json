@@ -1,0 +1,54 @@
+[
+  {
+    "dir": "src/@/components-dashboard/src/ui/src/components/AiAgentsUpgradeModal",
+    "reason": "global modal rendered from LegacyPlanUpgradeContext.jsx and Shared/UI/SidebarMenu.jsx (shell chrome), not mounted by a <Route>; no family claims it"
+  },
+  {
+    "dir": "src/@/components-dashboard/src/ui/src/components/DocsConnectionConsent",
+    "reason": "rendered once from src/App.js outside every <Route> (UIComponent={DocsConnectionConsent}); no family claims it"
+  },
+  {
+    "dir": "src/pages/CallCenterApp",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/CallCenterApp (the live component is UI/MyProducts/CallCenterApp)"
+  },
+  {
+    "dir": "src/pages/Cms",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/Cms (the live component is UI/Settings/Cms)"
+  },
+  {
+    "dir": "src/pages/CustomProject",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/CustomProject (the live component is UI/MyProducts/CustomProject)"
+  },
+  {
+    "dir": "src/pages/IntegrationsList",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/IntegrationsList"
+  },
+  {
+    "dir": "src/pages/KioskApp",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/KioskApp (the live component is UI/MyProducts/KioskApp)"
+  },
+  {
+    "dir": "src/pages/LanguageManager",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/LanguageManager (the live component is UI/Settings/LanguageManager)"
+  },
+  {
+    "dir": "src/pages/OrderingWidgets",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/OrderingWidgets (the live component is UI/MyProducts/OrderingWidgets)"
+  },
+  {
+    "dir": "src/pages/PlacesList",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/PlacesList"
+  },
+  {
+    "dir": "src/pages/PosApp",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/PosApp (the live component is UI/MyProducts/PosApp)"
+  },
+  {
+    "dir": "src/pages/PurchasedProductsList",
+    "reason": "orphan page wrapper: no route in src/App.js imports pages/PurchasedProductsList (the live component is UI/Downloads/PurchasedProductsList)"
+  },
+  {
+    "dir": "src/pages/StoreOnboarding",
+    "reason": "used by src/components/StoreOnboardingGate, which wraps the whole app outside any <Route>; families.json ownership is keyed on src/App.js routes"
+  }
+]

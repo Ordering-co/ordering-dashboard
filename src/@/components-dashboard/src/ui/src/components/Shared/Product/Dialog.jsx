@@ -96,6 +96,8 @@ const portalClass = 'odc-root odc-overlay-portal'
  * `title` and `closeLabel` are required (the dialog's name and the close button's
  * name); the wrapper has no text of its own. `dismissible={false}` turns off
  * Escape and outside press, for flows that must finish; the close button stays.
+ * OPT-IN `scrimDismissible={false}` turns off only the scrim click, for a form that keeps Escape and
+ * must not lose what was typed to a stray click; `dismissible={false}` still wins.
  * Focus starts on `initialFocus` or the first tabbable element, is trapped, and
  * returns to the opener. The page behind is inert.
  *
@@ -113,6 +115,7 @@ export const Dialog = ({
   footer,
   initialFocus,
   dismissible = true,
+  scrimDismissible = true,
   closeDisabled = false,
   className,
   children,
@@ -149,7 +152,7 @@ export const Dialog = ({
         <DialogPrimitive.Backdrop
           className='odc-overlay-backdrop'
           onClick={() => {
-            if (layer.isActive && dismissible && !closeDisabled) onOpenChange?.(false)
+            if (layer.isActive && dismissible && scrimDismissible && !closeDisabled) onOpenChange?.(false)
           }}
         />
         <DialogPrimitive.Popup
@@ -189,6 +192,8 @@ export const Dialog = ({
  *
  * Base UI's AlertDialog is always modal and never dismisses on an outside press,
  * so the scrim click is handled here, and only while this is the topmost layer.
+ * Use `scrimDismissible={false}` to keep the confirmation open on a scrim click
+ * while still allowing Escape when idle.
  *
  * redesign stores 2.A (decision 4): an OPT-IN middle action for a three-way question («Keep editing · Save ·
  * Discard»). With `extraLabel` a plain (secondary) button sits between Cancel and the confirm action and calls `onExtra`; while
@@ -206,6 +211,7 @@ export const ConfirmDialog = ({
   closeLabel,
   tone = 'danger',
   busy = false,
+  scrimDismissible = true,
   confirmDisabled = false,
   extraLabel,
   onExtra,
@@ -214,6 +220,8 @@ export const ConfirmDialog = ({
   onCancel,
   size = 'sm',
   className,
+  returnFocus,
+  preferReturnFocus = false,
   ...props
 }) => {
   for (const [name, value] of Object.entries({ title, confirmLabel, cancelLabel, closeLabel })) {
@@ -221,7 +229,7 @@ export const ConfirmDialog = ({
   }
   const dir = useProductDir()
   const cancelRef = useRef(null)
-  const { layer, popupRef, lastFocusedRef, portalStyle, finalFocus, onOpenChangeComplete } = useOverlayLayer(open)
+  const { layer, popupRef, lastFocusedRef, portalStyle, finalFocus, finalFocusWith, onOpenChangeComplete } = useOverlayLayer(open)
 
   const hasExtra = extraLabel != null
   const extraBusy = hasExtra && busy && busyAction === 'extra'
@@ -252,7 +260,7 @@ export const ConfirmDialog = ({
         <AlertDialogPrimitive.Backdrop
           className='odc-overlay-backdrop'
           onClick={() => {
-            if (layer.isActive) cancel()
+            if (layer.isActive && scrimDismissible) cancel()
           }}
         />
         <AlertDialogPrimitive.Popup
@@ -261,7 +269,7 @@ export const ConfirmDialog = ({
           data-size={size}
           dir={dir}
           initialFocus={layer.isActive ? cancelRef : false}
-          finalFocus={finalFocus}
+          finalFocus={returnFocus ? () => finalFocusWith(returnFocus, preferReturnFocus) : finalFocus}
           onFocusCapture={event => { lastFocusedRef.current = event.target }}
           {...props}
         >

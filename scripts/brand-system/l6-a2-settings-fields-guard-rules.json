@@ -32,15 +32,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }
         ]
       }
@@ -62,15 +53,6 @@
         ],
         "exceptions": [
           {
-            "component": "FieldContainer",
-            "property": "font",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "SiteItem",
             "property": "font-size",
             "match": "inherit",
@@ -78,102 +60,11 @@
             "count": 1,
             "reason": "This declaration declares no size of its own: it is the `font-size: inherit` of an accessibility conversion's reset, and the value `inherit` is precisely what does the work. A `<button>` does NOT inherit its container's font size; it adopts the user agent's. Without this line the converted node detaches from the size its parent has just received from the system, which is Z3 of the deferred wave, open against EVERY conversion L5 made. Replacing `inherit` with a role would detach it again, this time by pinning it to an absolute.",
             "evidence": "SiteItem de AddressFieldsSetting pasa de `styled.div` a `styled.button.attrs({ type: 'button' })`. Sus dos hijos —el `span` y el `svg`— declaran su propio tamano, asi que hoy nada de su texto depende de este `inherit`; se anade igualmente para que el nodo convertido siga colgando del tamano de su contenedor y no del agente de usuario, que es lo que separa esta conversion de las de L5."
-          },
-          {
-            "component": "SiteItem",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    color: ${props => props.theme.colors.headingColor};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;\n    background-color: ${props => props.theme.colors.lightPrimary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
           }
         ]
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "FieldContainer",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FieldContainer",
-            "property": "color-block",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "background-color",
-            "match": "props => props.theme.colors.lightPrimary",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-top",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    color: ${props => props.theme.colors.headingColor};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;\n    background-color: ${props => props.theme.colors.lightPrimary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SitesWrapper",
-            "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -203,15 +94,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }
         ]
       }
@@ -233,15 +115,6 @@
         ],
         "exceptions": [
           {
-            "component": "FieldContainer",
-            "property": "font",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "SiteItem",
             "property": "font-size",
             "match": "inherit",
@@ -249,102 +122,11 @@
             "count": 1,
             "reason": "This declaration declares no size of its own: it is the `font-size: inherit` of an accessibility conversion's reset, and the value `inherit` is precisely what does the work. A `<button>` does NOT inherit its container's font size; it adopts the user agent's. Without this line the converted node detaches from the size its parent has just received from the system, which is Z3 of the deferred wave, open against EVERY conversion L5 made. Replacing `inherit` with a role would detach it again, this time by pinning it to an absolute.",
             "evidence": "SiteItem de CardFieldsSetting pasa de `styled.div` a `styled.button.attrs({ type: 'button' })`. Sus dos hijos —el `span` y el `svg`— declaran su propio tamano, asi que hoy nada de su texto depende de este `inherit`; se anade igualmente para que el nodo convertido siga colgando del tamano de su contenedor y no del agente de usuario, que es lo que separa esta conversion de las de L5."
-          },
-          {
-            "component": "SiteItem",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    color: ${props => props.theme.colors.headingColor};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;\n    background-color: ${props => props.theme.colors.lightPrimary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
           }
         ]
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "FieldContainer",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FieldContainer",
-            "property": "color-block",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "background-color",
-            "match": "props => props.theme.colors.lightPrimary",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-top",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    color: ${props => props.theme.colors.headingColor};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;\n    background-color: ${props => props.theme.colors.lightPrimary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SitesWrapper",
-            "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -374,15 +156,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }
         ]
       }
@@ -404,24 +177,6 @@
         ],
         "exceptions": [
           {
-            "component": "CheckoutFieldsDetailsContainer",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 40px;\n    `\n: css`\n      margin-right: 40px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "FieldContainer",
-            "property": "font",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "SiteItem",
             "property": "font-size",
             "match": "inherit",
@@ -429,111 +184,11 @@
             "count": 1,
             "reason": "This declaration declares no size of its own: it is the `font-size: inherit` of an accessibility conversion's reset, and the value `inherit` is precisely what does the work. A `<button>` does NOT inherit its container's font size; it adopts the user agent's. Without this line the converted node detaches from the size its parent has just received from the system, which is Z3 of the deferred wave, open against EVERY conversion L5 made. Replacing `inherit` with a role would detach it again, this time by pinning it to an absolute.",
             "evidence": "SiteItem de CheckoutFieldsSetting pasa de `styled.div` a `styled.button.attrs({ type: 'button' })`. Sus dos hijos —el `span` y el `svg`— declaran su propio tamano, asi que hoy nada de su texto depende de este `inherit`; se anade igualmente para que el nodo convertido siga colgando del tamano de su contenedor y no del agente de usuario, que es lo que separa esta conversion de las de L5."
-          },
-          {
-            "component": "SiteItem",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    color: ${props => props.theme.colors.headingColor};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;\n    background-color: ${props => props.theme.colors.lightPrimary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
           }
         ]
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "CheckoutFieldsDetailsContainer",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 40px;\n    `\n: css`\n      margin-right: 40px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FieldContainer",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FieldContainer",
-            "property": "color-block",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "background-color",
-            "match": "props => props.theme.colors.lightPrimary",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "border-top",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    color: ${props => props.theme.colors.headingColor};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;\n    background-color: ${props => props.theme.colors.lightPrimary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SiteItem",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SitesWrapper",
-            "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -551,102 +206,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "Container",
-            "property": "font",
-            "match": "({ $embedded }) => !$embedded && css`\n    @media (min-width: 576px) {\n      padding: 0px 20px;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of the merged source: this one declares no literal font-size. It carries layout or state composition only."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "ErrorText",
-            "property": "color",
-            "match": "props => props.theme.colors?.danger || '#e74c3c'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "GlobalBadge",
-            "property": "background",
-            "match": "props => props.theme.colors?.primary ? `${props.theme.colors.primary}18` : '#4393F518'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "GlobalBadge",
-            "property": "color",
-            "match": "props => props.theme.colors?.primary || '#4393F5'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "HelpText",
-            "property": "color",
-            "match": "props => props.theme.colors?.secundaryContrast || '#909BA9'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Label",
-            "property": "color",
-            "match": "props => props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Title",
-            "property": "color",
-            "match": "props => props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Container",
-            "property": "color-block",
-            "match": "({ $embedded }) => !$embedded && css`\n    @media (min-width: 576px) {\n      padding: 0px 20px;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "Pinned as found in the merged source after the merge of main; the expression is main's and no existing colour is rewritten."
-          },
-          {
-            "component": "EmptyHelp",
-            "property": "color",
-            "match": "props => props.theme.colors?.secundaryContrast || '#909BA9'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "Pinned as found in the merged source after the merge of main; the expression is main's and no existing colour is rewritten."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -685,471 +248,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "ActionsContainer",
-            "property": "font",
-            "match": "({ isHeader }) => !isHeader && css`\n    ${props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `}\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionsContainer",
-            "property": "font",
-            "match": "props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionsContainer",
-            "property": "font",
-            "match": "props => props.theme.colors.rtl\n? css`\n    padding-right: 15px;\n  `\n: css`\n    padding-left: 15px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-right: 20px;\n  `\n: css`\n    margin-left: 20px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "font-size",
-            "match": "24px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'.",
-            "evidence": "CheckboxWrapper svg: el glifo RiCheckboxFill/RiCheckboxBlankLine de la casilla de zona."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    svg {\n      color: ${props => props.theme.colors.primary};\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 20px;\n  `\n: css`\n    margin-right: 20px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CityName",
-            "property": "font",
-            "match": "({ isHeader }) => !isHeader && css`\n    height: 40px;\n    display: flex;\n    align-items: center;\n    ${props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `}\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CityName",
-            "property": "font",
-            "match": "props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CityName",
-            "property": "font",
-            "match": "props => props.theme.colors.rtl\n? css`\n    padding-right: 15px;\n  `\n: css`\n    padding-left: 15px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CountryName",
-            "property": "font",
-            "match": "({ isHeader }) => !isHeader && css`\n    height: 40px;\n    display: flex;\n    align-items: center;\n    ${props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `}\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CountryName",
-            "property": "font",
-            "match": "props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CountryName",
-            "property": "font",
-            "match": "props => props.theme.colors.rtl\n? css`\n    padding-right: 15px;\n  `\n: css`\n    padding-left: 15px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    background-color: ${props => props.theme.colors.lightPrimary};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "font",
-            "match": "({ isHeader }) => isHeader\n? css`\n    border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};\n    > div {\n      font-weight: 700;\n    }\n  `\n: css`\n    cursor: pointer;\n    &:hover {\n      background-color: ${props => props.theme.colors.borderColor};\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "EnableWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      padding-left: 10px;\n    `\n: css`\n      padding-right: 10px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "ActionsContainer",
-            "property": "border-left",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionsContainer",
-            "property": "border-right",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionsContainer",
-            "property": "color-block",
-            "match": "({ isHeader }) => !isHeader && css`\n    ${props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `}\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionsContainer",
-            "property": "color-block",
-            "match": "props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionsContainer",
-            "property": "color-block",
-            "match": "props => props.theme.colors.rtl\n? css`\n    padding-right: 15px;\n  `\n: css`\n    padding-left: 15px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "background",
-            "match": "props => props.theme.colors.secundary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-            "context": ".show > >div",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-right: 20px;\n  `\n: css`\n    margin-left: 20px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "color",
-            "match": "#E63757",
-            "context": "> div > > div > .dropdown-item:last-child",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    svg {\n      color: ${props => props.theme.colors.primary};\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 20px;\n  `\n: css`\n    margin-right: 20px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryLight",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CityName",
-            "property": "border-left",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CityName",
-            "property": "border-right",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CityName",
-            "property": "color-block",
-            "match": "({ isHeader }) => !isHeader && css`\n    height: 40px;\n    display: flex;\n    align-items: center;\n    ${props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `}\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CityName",
-            "property": "color-block",
-            "match": "props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CityName",
-            "property": "color-block",
-            "match": "props => props.theme.colors.rtl\n? css`\n    padding-right: 15px;\n  `\n: css`\n    padding-left: 15px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CountryName",
-            "property": "border-left",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CountryName",
-            "property": "border-right",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CountryName",
-            "property": "color-block",
-            "match": "({ isHeader }) => !isHeader && css`\n    height: 40px;\n    display: flex;\n    align-items: center;\n    ${props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `}\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CountryName",
-            "property": "color-block",
-            "match": "props => props.theme.colors.rtl\n? css`\n      border-right: 1px solid ${props => props.theme.colors.borderColor};\n    `\n: css`\n      border-left: 1px solid ${props => props.theme.colors.borderColor};\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CountryName",
-            "property": "color-block",
-            "match": "props => props.theme.colors.rtl\n? css`\n    padding-right: 15px;\n  `\n: css`\n    padding-left: 15px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "background-color",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "background-color",
-            "match": "props => props.theme.colors.lightPrimary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.secundaryLight",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "border-top",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    background-color: ${props => props.theme.colors.lightPrimary};\n    border-top: 1px solid ${props => props.theme.colors.primary};\n    border-bottom: 1px solid ${props => props.theme.colors.primary};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropdownOptionWrapper",
-            "property": "color-block",
-            "match": "({ isHeader }) => isHeader\n? css`\n    border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};\n    > div {\n      font-weight: 700;\n    }\n  `\n: css`\n    cursor: pointer;\n    &:hover {\n      background-color: ${props => props.theme.colors.borderColor};\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "EnableWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      padding-left: 10px;\n    `\n: css`\n      padding-right: 10px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "EnableWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1179,15 +281,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }
         ]
       }
@@ -1207,75 +300,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "ToggleItemWrapper",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    background: ${props => props.theme?.colors.borderColor};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "AccordionTitle",
-            "property": "border-bottom",
-            "match": "props => props.theme?.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "AccordionTitle",
-            "property": "color",
-            "match": "props => props.theme?.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "background-color",
-            "match": "props => props.theme.colors.secundary",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "background-color",
-            "match": "#f2f5f7",
-            "context": "> div > .list > .list-wrapper > > div > &:hover",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ToggleItemWrapper",
-            "property": "background",
-            "match": "props => props.theme?.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ToggleItemWrapper",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    background: ${props => props.theme?.colors.borderColor};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1302,15 +330,6 @@
             "property": "color-block",
             "match": "guestCheckoutFieldsSettingProps /* binding-sha256:ec457d33fa226329e6c7a47e17f103f7c9edbb89dfce695ef41a40d6d29007b5 */",
             "context": "JSXSpreadAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
@@ -1346,34 +365,7 @@
           {
             "component": "FieldContainer",
             "property": "font",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InfoContent",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n    left: initial;\n    right: 0px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InfoWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: -8px;\n    margin-right: 8px;\n  `\n: css`\n    margin-right: -8px;\n    margin-left: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "TitleWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 40px;\n  `\n: css`\n    margin-right: 40px;\n  `",
+            "match": "({ isHeader }) => isHeader && css`\n    border-block-end-width: var(--od-x-hairline);\n    border-block-end-style: solid;\n    border-block-end-color: var(--od-border);\n    margin-block-end: var(--od-space-4);\n    > div {\n      font-weight: var(--od-font-weight-bold);\n      font-size: var(--od-type-control-size);\n    }\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1394,89 +386,8 @@
           },
           {
             "component": "FieldContainer",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FieldContainer",
             "property": "color-block",
-            "match": "({ isHeader }) => isHeader && css`\n    border-bottom: 1px solid ${props => props.theme.colors.borderColor};\n    margin-bottom: 15px;\n    > div {\n      font-weight: 700;\n      font-size: var(--od-type-control-size);\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
-            "property": "background",
-            "match": "props => props.theme.colors.backgroundInfo",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
-            "property": "border",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n    left: initial;\n    right: 0px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: -8px;\n    margin-right: 8px;\n  `\n: css`\n    margin-right: -8px;\n    margin-left: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "background-color",
-            "match": "props => props.theme.colors.secundary",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "background-color",
-            "match": "#f2f5f7",
-            "context": "> div > .list > .list-wrapper > > div > &:hover",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TitleWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 40px;\n  `\n: css`\n    margin-right: 40px;\n  `",
+            "match": "({ isHeader }) => isHeader && css`\n    border-block-end-width: var(--od-x-hairline);\n    border-block-end-style: solid;\n    border-block-end-color: var(--od-border);\n    margin-block-end: var(--od-space-4);\n    > div {\n      font-weight: var(--od-font-weight-bold);\n      font-size: var(--od-type-control-size);\n    }\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1503,17 +414,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1629,17 +530,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1690,15 +581,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 3,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }
         ]
       }
@@ -1722,69 +604,24 @@
           {
             "component": "ToggleItemWrapper",
             "property": "font",
-            "match": "({ active }) => active && css`\n    background: ${props => props.theme?.colors.borderColor};\n  `",
+            "match": "({ active }) => active && css`\n    background: var(--od-surface-subtle);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
             "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ToggleItemWrapper",
-            "property": "font",
-            "match": "brandFocusRing",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Cierre 2026-10 (Parte 1, ola 1.4). The interpolation ${brandFocusRing} is a closed helper of ui/src/styles (touchTarget.js / glyphButton.js) for the brand focus ring, coarse-pointer hit area or glyph overlay. It declares no readable-text size and no colour of its own outside the focus token."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "AccordionTitle",
-            "property": "border-bottom",
-            "match": "props => props.theme?.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "AccordionTitle",
-            "property": "color",
-            "match": "props => props.theme?.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ToggleItemWrapper",
-            "property": "background",
-            "match": "props => props.theme?.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
             "component": "ToggleItemWrapper",
             "property": "color-block",
-            "match": "({ active }) => active && css`\n    background: ${props => props.theme?.colors.borderColor};\n  `",
+            "match": "({ active }) => active && css`\n    background: var(--od-surface-subtle);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ToggleItemWrapper",
-            "property": "color-block",
-            "match": "brandFocusRing",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "Cierre 2026-10 (Parte 1, ola 1.4). The interpolation ${brandFocusRing} is a closed helper of ui/src/styles (touchTarget.js / glyphButton.js) for the brand focus ring, coarse-pointer hit area or glyph overlay. It declares no readable-text size and no colour of its own outside the focus token."
           }
         ]
       }
@@ -1835,282 +672,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "ButtonGroupWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n        margin-right: 14px;\n      `\n: css`\n        margin-left: 14px;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CameraWrapper",
-            "property": "font-size",
-            "match": "18px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'.",
-            "evidence": "CameraWrapper svg: el glifo de camara del selector de imagen."
-          },
-          {
-            "component": "CameraWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    left: 8px;\n  `\n: css`\n    right: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "Header",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InputGroup",
-            "property": "font",
-            "match": "({ isAddMode }) => isAddMode && css`\n      > div {\n        width: 100%;\n      }\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InputWrapper",
-            "property": "font",
-            "match": "({ isFullWidth }) => isFullWidth && css`\n    width: calc(100% - 10px);\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "SEOImage",
-            "property": "font",
-            "match": "({ isEdit }) => !isEdit && css`\n    pointer-event: none;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "UploadImageIconContainer",
-            "property": "font",
-            "match": "({ isImage }) => isImage && css`\n    opacity: 0.2;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "UploadImageIconContainer",
-            "property": "font",
-            "match": "({ small }) => small\n? css`\n    padding: 4px;\n  `\n: css`\n    padding: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "UploadImageIcon",
-            "property": "font",
-            "match": "({ small }) => small\n? css`\n      width: 25px;\n      height: 25px;\n    `\n: css`\n      width: 40px;\n      height: 35px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a2-settings-fields: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "WrapperEditor",
-            "property": "font-size",
-            "match": "36px",
-            "context": ".note-editor > .note-dropdown-menu > h1",
-            "count": 1,
-            "reason": "Este font-size pertenece a la tipografia interna de un widget de TERCEROS —el editor Summernote—, no a la pantalla. Migrarlo ataria el estilo propio del widget a la escala del producto, que es lo contrario de lo que la escala gobierna.",
-            "evidence": "WrapperEditor .note-editor > .note-dropdown-menu > h1: el menu del editor Summernote."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "ButtonGroupWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n        margin-right: 14px;\n      `\n: css`\n        margin-left: 14px;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CameraWrapper",
-            "property": "background",
-            "match": "props => props.theme.colors?.backgroundPage || '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CameraWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    left: 8px;\n  `\n: css`\n    right: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CameraWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryContrast",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Header",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InputGroup",
-            "property": "color-block",
-            "match": "({ isAddMode }) => isAddMode && css`\n      > div {\n        width: 100%;\n      }\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InputWrapper",
-            "property": "color-block",
-            "match": "({ isFullWidth }) => isFullWidth && css`\n    width: calc(100% - 10px);\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SEOImage",
-            "property": "color-block",
-            "match": "({ isEdit }) => !isEdit && css`\n    pointer-event: none;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "UploadImageIcon",
-            "property": "color-block",
-            "match": "({ small }) => small\n? css`\n      width: 25px;\n      height: 25px;\n    `\n: css`\n      width: 40px;\n      height: 35px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "UploadImageIcon",
-            "property": "color",
-            "match": "#ADB5BD",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "UploadImageIcon",
-            "property": "color",
-            "match": "#CED4DA",
-            "context": "svg",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "UploadImageIconContainer",
-            "property": "background-color",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "UploadImageIconContainer",
-            "property": "color-block",
-            "match": "({ isImage }) => isImage && css`\n    opacity: 0.2;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "UploadImageIconContainer",
-            "property": "color-block",
-            "match": "({ small }) => small\n? css`\n    padding: 4px;\n  `\n: css`\n    padding: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "WrapperEditor",
-            "property": "background-color",
-            "match": "props => props.theme.colors.secundaryDarkContrast",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "WrapperEditor",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "WrapperEditor",
-            "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "WrapperEditor",
-            "property": "color",
-            "match": "#000",
-            "context": ".note-editor > .note-dropdown-menu > a",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "WrapperShortDescription",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a2-settings-fields semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     }
   ]

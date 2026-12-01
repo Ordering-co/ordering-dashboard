@@ -1,14 +1,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, useAssistant } from '../../../../index'
-import { ASSISTANT_NAME, ASSISTANT_STAGE } from '../../../../contexts/AssistantContext/name'
+import { ASSISTANT_STAGE } from '../../../../contexts/AssistantContext/name'
 import { ASSISTANT_DOCK_MIN_WIDTH, ASSISTANT_PANEL_WIDTH, setAssistantLauncherSpace, setAssistantOffset } from '../../utils/assistantDock'
 import { setAssistantIntercomHidden } from '../../utils/assistantIntercom'
 import { useAssistantViewport } from '../../hooks/useAssistantViewport'
 import { useLegacyPlanUpgrade } from '../../contexts/LegacyPlanUpgradeContext'
 import { useInfoShare } from '../../contexts/InfoShareContext'
-import { Button, ConfirmDialog, IconButton, Menu as ActionMenu, useProductDir } from '../Shared/Product'
-import { Ellipsis, Maximize2, Menu, MessageSquare, Minimize2, Plus, Trash2, X } from '../Shared/Icon'
+import { Button, ConfirmDialog, IconButton, Menu as ActionMenu, Tooltip, useProductDir } from '../Shared/Product'
+import { Ellipsis, Maximize2, Menu, Minimize2, Plus, Sparkles, Trash2, X } from '../Shared/Icon'
 import { AssistantChat, ASSISTANT_ROUTE } from './AssistantChat'
 import './assistant.css'
 
@@ -27,7 +27,7 @@ const useWindowWidth = () => {
   return width
 }
 
-// redesign AS-B (D3): the stage is a neutral pill, like the one beside «Mia» in the menu
+// redesign AS-B (D3): the stage is a neutral pill, like the one beside «Ask AI» in the menu
 const StagePill = () => <span className='odc-as-stage'>{ASSISTANT_STAGE}</span>
 
 // redesign J5 row 49 (assistant P-1, ): «Delete conversation» in a ⋯ of the header, only when there is a conversation, with a
@@ -115,7 +115,7 @@ const AssistantHeader = ({ page }) => {
     window.requestAnimationFrame(() => frame?.querySelector('.odc-as-composer textarea')?.focus())
   }
 
-  const title = conversation?.title || ASSISTANT_NAME
+  const title = conversation?.title || t('ASSISTANT_TITLE', 'AI assistant')
   const newLabel = t('ASSISTANT_NEW_CONVERSATION', 'New conversation')
   const isNewDisabled = items.length === 0 && !streaming && !loadingConversation && !conversation
 
@@ -127,7 +127,7 @@ const AssistantHeader = ({ page }) => {
     return (
       <div ref={headRef} className='odc-root odc-as-head' data-page=''>
         {isCollapse && <IconButton icon={Menu} label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)} />}
-        <MessageSquare className='odc-icon odc-as-head-icon' />
+        <Sparkles className='odc-icon odc-as-head-icon' />
         <h1 className='odc-as-title'>
           <span className='odc-as-title-text' title={title}>{title}</span>
           <StagePill />
@@ -145,7 +145,7 @@ const AssistantHeader = ({ page }) => {
   const closeLabel = t('ASSISTANT_CLOSE', 'Close assistant')
   return (
     <div ref={headRef} className='odc-root odc-as-head' data-panel=''>
-      <MessageSquare className='odc-icon odc-as-head-icon' />
+      <Sparkles className='odc-icon odc-as-head-icon' />
       <h2 className='odc-as-title'>
         <span className='odc-as-title-text' title={title}>{title}</span>
         <StagePill />
@@ -207,7 +207,7 @@ const useAssistantPanelFocus = ({ visible, isOpen, canShow, panelRef, launcherRe
       target?.focus({ preventScroll: true })
       return
     }
-    // Closed on purpose (✕, Esc, ⌘J, «Mia» in the menu), not hidden by going to the full page
+    // Closed on purpose (✕, Esc, ⌘J, «Ask AI» in the menu), not hidden by going to the full page
     if (isOpen) return
     const lost = !document.activeElement || document.activeElement === document.body
     if (lost) {
@@ -232,6 +232,8 @@ const LAUNCHER_GAP = 12
  * panel's (`launcherRef`) to give the focus back to on closing.
  */
 const AssistantLauncher = React.forwardRef(({ onOpen }, launcherRef) => {
+  const [, t] = useLanguage()
+  const label = t('ASSISTANT_LAUNCHER_LABEL', 'Ask AI')
   const ref = useRef(null)
   const setRefs = (node) => {
     ref.current = node
@@ -250,22 +252,25 @@ const AssistantLauncher = React.forwardRef(({ onOpen }, launcherRef) => {
       window.removeEventListener('resize', measure)
       setAssistantLauncherSpace(0)
     }
-  }, [])
+    // the label comes from the dictionary, which may load after mount and widen the button
+  }, [label])
 
   return (
-    <button
-      ref={setRefs}
-      type='button'
-      className='odc-root odc-as-launcher'
-      onClick={onOpen}
-      aria-label={ASSISTANT_NAME}
-      aria-expanded={false}
-      aria-controls='assistant_panel'
-    >
-      <MessageSquare className='odc-icon' />
-      {/* redesign J5 row 50 (assistant P-2): hidden under 768px (assistant.css); the button keeps its name «Mia» */}
-      <span className='odc-as-launcher-label'>{ASSISTANT_NAME}</span>
-    </button>
+    <Tooltip content={t('ASSISTANT_LAUNCHER_HINT', 'AI assistant for your Dashboard')} side='top'>
+      <button
+        ref={setRefs}
+        type='button'
+        className='odc-root odc-as-launcher'
+        onClick={onOpen}
+        aria-label={label}
+        aria-expanded={false}
+        aria-controls='assistant_panel'
+      >
+        <Sparkles className='odc-icon' />
+        {/* redesign J5 row 50 (assistant P-2): hidden under 768px (assistant.css); the button keeps its name «Ask AI» */}
+        <span className='odc-as-launcher-label'>{label}</span>
+      </button>
+    </Tooltip>
   )
 })
 
@@ -278,6 +283,7 @@ AssistantLauncher.displayName = 'AssistantLauncher'
  * on /assistant, which shows the same conversation full width.
  */
 export const AssistantPanel = () => {
+  const [, t] = useLanguage()
   const { isAllowed, isAvailable, isOpen, setOpen, status } = useAssistant()
   const { upgradeRequired, requestUpgrade } = useLegacyPlanUpgrade()
   const location = useLocation()
@@ -335,7 +341,7 @@ export const AssistantPanel = () => {
       className='odc-root odc-as-panel'
       dir={dir}
       data-floating={docked ? undefined : ''}
-      aria-label={ASSISTANT_NAME}
+      aria-label={t('ASSISTANT_TITLE', 'AI assistant')}
       id='assistant_panel'
       style={{ '--odc-as-panel-width': `${ASSISTANT_PANEL_WIDTH}px` }}
     >

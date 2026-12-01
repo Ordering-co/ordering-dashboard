@@ -1,10 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { ArrowClockwise } from 'react-bootstrap-icons'
 
 import { useLanguage, useApi, useSession } from '../../../../../index'
-import { SearchBar } from '../../Shared'
+import { Button, EmptyState, InlineNotice, SearchField, Skeleton } from '../../Shared/Product'
+import { RotateCw } from '../../Shared/Icon'
 import {
   USAGE_LIMITS_MANUAL_COOLDOWN_MS,
   formatUsageDuration,
@@ -23,11 +21,9 @@ import {
   Container,
   CooldownBar,
   CooldownCount,
-  EmptyState,
   FooterMeta,
   LimitCard,
   LimitList,
-  Notice,
   Percent,
   ProgressFill,
   ProgressTrack,
@@ -219,7 +215,7 @@ export const ApiUsageLimits = () => {
             <CardTitle>{title} · {windowLabel}</CardTitle>
             {!!meta && <CardMeta>{meta}</CardMeta>}
           </div>
-          <StatusBadge $status={status}>
+          <StatusBadge data-status={status}>
             {statusLabel}
           </StatusBadge>
         </CardHeader>
@@ -230,7 +226,7 @@ export const ApiUsageLimits = () => {
           aria-valuemax={100}
           aria-valuenow={hasUsage ? pct : undefined}
         >
-          {hasUsage && <ProgressFill $pct={pct} $status={status} />}
+          {hasUsage && <ProgressFill $pct={pct} data-status={status} />}
         </ProgressTrack>
         <CardFooter>
           <UsageText>
@@ -266,9 +262,18 @@ export const ApiUsageLimits = () => {
 
   if (state.loading) {
     return (
-      <Container>
-        <Skeleton height={32} width={200} />
-        <Skeleton height={96} count={2} style={{ marginBottom: 12 }} />
+      <Container aria-busy='true'>
+        <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+        <Skeleton size='30%' block='var(--od-x-control-height)' />
+        <LimitList aria-hidden='true'>
+          {[0, 1].map(index => (
+            <LimitCard key={index}>
+              <Skeleton size='50%' />
+              <Skeleton block='var(--od-x-dot-lg)' />
+              <Skeleton size='35%' />
+            </LimitCard>
+          ))}
+        </LimitList>
       </Container>
     )
   }
@@ -291,23 +296,25 @@ export const ApiUsageLimits = () => {
       <Toolbar>
         {limits.length > 0 && (
           <SearchWrapper>
-            <SearchBar
-              search={search}
-              onSearch={setSearch}
+            <SearchField
+              value={search}
+              onChange={setSearch}
+              label={t('API_USAGE_SEARCH', 'Search limits')}
               placeholder={t('API_USAGE_SEARCH', 'Search limits')}
+              clearLabel={t('CLEAR_SEARCH', 'Clear search')}
             />
           </SearchWrapper>
         )}
         <ToolbarActions>
           <RefreshButton
-            type='button'
+            variant='secondary'
+            icon={RotateCw}
             onClick={handleManualRefresh}
             disabled={state.refreshing || isCoolingDown}
             title={isCoolingDown && !state.refreshing
               ? t('API_USAGE_REFRESH_AVAILABLE_IN', 'You can refresh again in _seconds_ s').replace('_seconds_', cooldownSeconds)
               : undefined}
           >
-            <ArrowClockwise />
             {state.refreshing ? t('API_USAGE_REFRESHING', 'Refreshing') : t('REFRESH', 'Refresh')}
             {isCoolingDown && !state.refreshing && (
               <CooldownCount aria-hidden='true'>{cooldownSeconds} {durationUnits.s}</CooldownCount>
@@ -324,26 +331,27 @@ export const ApiUsageLimits = () => {
         </ToolbarActions>
       </Toolbar>
 
-      {!!state.error && <Notice $tone='danger' role='alert'>{state.error}</Notice>}
+      {!!state.error && <InlineNotice tone='danger' role='alert'>{state.error}</InlineNotice>}
 
       {state.result?.degraded && (
-        <Notice role='status'>
+        <InlineNotice tone='warning'>
           {t('API_USAGE_DEGRADED', 'Usage data is not available right now. The limits are shown without their current usage.')}
-        </Notice>
+        </InlineNotice>
       )}
 
       {state.result && limits.length === 0 && (
-        <EmptyState>
-          <h3>{t('API_USAGE_EMPTY', 'This project has no active usage limits.')}</h3>
-          <p>{t('API_USAGE_EMPTY_HELP', 'When a limit applies to this project, it shows here with its current usage.')}</p>
-        </EmptyState>
+        <EmptyState
+          title={t('API_USAGE_EMPTY', 'This project has no active usage limits.')}
+          description={t('API_USAGE_EMPTY_HELP', 'When a limit applies to this project, it shows here with its current usage.')}
+        />
       )}
 
       {limits.length > 0 && visibleLimits.length === 0 && (
-        <EmptyState>
-          <h3>{t('API_USAGE_SEARCH_EMPTY', 'No limits match your search.')}</h3>
-          <p>{t('API_USAGE_SEARCH_EMPTY_HELP', 'Try another word, like an endpoint, a resource or a status.')}</p>
-        </EmptyState>
+        <EmptyState
+          title={t('API_USAGE_SEARCH_EMPTY', 'No limits match your search.')}
+          description={t('API_USAGE_SEARCH_EMPTY_HELP', 'Try another word, like an endpoint, a resource or a status.')}
+          action={<Button variant='secondary' onClick={() => setSearch('')}>{t('CLEAR_SEARCH', 'Clear search')}</Button>}
+        />
       )}
 
       {visibleLimits.length > 0 && (

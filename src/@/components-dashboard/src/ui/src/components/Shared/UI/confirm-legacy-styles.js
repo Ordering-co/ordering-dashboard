@@ -16,8 +16,8 @@ export const confirmLegacyStyle = theme => {
     'focus-width': roles.focusWidth,
     'focus-offset': roles.focusOffset,
     'touch-target': roles.touchTarget,
-    'radius-panel': theme?.ordering?.radius?.panel ?? '10px',
-    'icon-size': theme?.ordering?.component?.density?.iconSize ?? '16px'
+    'radius-panel': theme?.ordering?.radius?.panel ?? 'var(--od-radius-panel)',
+    'icon-size': theme?.ordering?.component?.density?.iconSize ?? 'var(--od-icon-size)'
   })
 }
 
@@ -42,11 +42,11 @@ export const PopupActions = styled.div.attrs({
   button:first-child {
     ${props => props.theme?.rtl
 ? css`
-      margin-left: 25px;
+      margin-left: var(--od-space-5);
       margin-right: 0;
     `
 : css`
-      margin-right: 25px;
+      margin-right: var(--od-space-5);
     `}
   }
 
@@ -78,7 +78,7 @@ export const PopupContent = styled.div.attrs({
     text-align: right;
 
     ul {
-      padding-right: 30px;
+      padding-right: calc(var(--od-space-6) - var(--od-x-space-half));
       padding-left: 0;
     }
   `}

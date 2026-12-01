@@ -1,9 +1,13 @@
 // redesign 5.1 copy: labels in sentence case (C14), approved with the catalog sync on 2026-10-06.
 import { test, expect, fixtureUrl } from './fixtures'
 import { tokens, variables } from '../../src/brand/ordering.tokens.generated'
+import { expectTouchTarget } from '../touch-target'
 
 const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(part => parseInt(part, 16)).join(', ')})`
 const searchInput = page => page.getByPlaceholder('External ID', { exact: true })
+// the input is a Product SearchField, a native type=search inside a hairline frame (.odc-search) that draws the
+// background and the focus ring, so those two are read from the frame, not from the input.
+const searchFrame = input => input.locator('xpath=..')
 // redesign 5.2: the external-id input no longer sits inline in the header. It is the picker
 // of the "External ID" filter pill (FilterPopover), so every check opens the pill first.
 const externalIdPill = page => page.getByRole('button', { name: /^External ID/ })
@@ -24,20 +28,20 @@ const openExternalId = async page => {
   return searchInput(page)
 }
 
-test('OrdersHeaderFilterGroup keeps its native custom Input and external scalar-to-event debounce', async ({ page }) => {
+test('OrdersHeaderFilterGroup keeps its native search Input and external scalar-to-event debounce', async ({ page }) => {
   await page.goto(fixtureUrl('surface=search-bar-consumer&mode=light'))
   // redesign 5.2: closed, the filter is only its pill; the input is not in the page.
   await expect(searchInput(page)).toHaveCount(0)
   const input = await openExternalId(page)
   await expect(input).toBeVisible()
-  await expect(input).toHaveAttribute('data-slot', 'input')
-  await expect(input).toHaveAttribute('type', 'text')
-  await expect(input).toHaveAttribute('name', 'search')
+  // Product SearchField is a native type=search named by its label; the legacy data-slot, type=text and name=search are gone.
+  await expect(page.getByRole('searchbox', { name: 'External ID', exact: true })).toHaveCount(1)
+  await expect(input).toHaveAttribute('type', 'search')
   await expect(input).toHaveAttribute('autocomplete', 'off')
   expect(await input.evaluate(element => element.tagName)).toBe('INPUT')
   expect(await input.evaluate(element => element.closest('form') === null)).toBe(true)
-  await expect(page.locator('.external_id')).toHaveCount(1)
-  await expect(page.locator('.external_id > svg')).toHaveCount(0)
+  await expect(page.locator('.odc-search')).toHaveCount(1)
+  await expect(page.locator('.external_id')).toHaveCount(0)
 
   await input.fill('ORDER-EXT-900')
   await expect(input).toHaveValue('ORDER-EXT-900')
@@ -54,7 +58,8 @@ test('OrdersHeaderFilterGroup keeps its native custom Input and external scalar-
   await clear.click()
   await expect(input).toHaveValue('')
   await expect(input).toBeFocused()
-  await expect(page.getByTestId('orders-header-filter-value')).toContainText('"externalId":""')
+  // clear sends '' at once: well inside the 750 ms debounce
+  await expect(page.getByTestId('orders-header-filter-value')).toContainText('"externalId":""', { timeout: 500 })
   await expect(externalIdPill(page)).not.toContainText('ORDER-EXT-900')
 })
 
@@ -68,7 +73,7 @@ test('a truthy external filter is reflected in the SearchBar DOM value when the 
   await expect(page.getByTestId('orders-header-filter-events')).toContainText('"externalId":"REMOTE-42"')
   await expect(externalIdPill(page)).toContainText('REMOTE-42')
   const input = await openExternalId(page)
-  // Main (804768e2, ): an external search is shown in the input unless the user is typing in it.
+  // Main (): an external search is shown in the input unless the user is typing in it.
   await expect(input).toHaveValue('REMOTE-42')
   // redesign 5.2: the old `not.toBeFocused()` is gone on purpose. The popover moves focus into its
   // input when it opens (Base UI), so "mounted, holding the value, unfocused" no longer exists; the
@@ -82,11 +87,15 @@ for (const mode of ['light', 'dark']) {
     const input = await openExternalId(page)
     // redesign 5.2: the legacy header wrapper pinned this input to 47px; in the filter-bar popover
     // it is the governed control height (--od-control-height, 32px on a fine pointer).
+    // the governed height, the background and the focus ring belong to the SearchField frame; the input fills it.
+    const frame = searchFrame(input)
+    await expect(frame).toHaveCSS('height', variables.root['--od-control-height'])
     await expect(input).toHaveCSS('height', variables.root['--od-control-height'])
-    await expect(input).toHaveCSS('background-color', rgb(tokens.theme[mode].semantic.surface.default))
+    // the frame paints --od-bg (the page background role), where the legacy input painted surface.default
+    await expect(frame).toHaveCSS('background-color', rgb(tokens.theme[mode].semantic.background))
     await input.focus()
-    await expect(input).toHaveCSS('outline-width', tokens.component.focusRing.width)
-    await expect(input).toHaveCSS('outline-offset', tokens.component.focusRing.offset)
+    await expect(frame).toHaveCSS('outline-width', tokens.component.focusRing.width)
+    await expect(frame).toHaveCSS('outline-offset', tokens.component.focusRing.offset)
     await input.fill('Visible search')
     await expect(page.getByTestId('orders-header-filter-value')).toContainText('Visible search')
     // redesign 5.2: the evidence frame is the popover that holds the input.
@@ -103,8 +112,8 @@ test('OrdersHeaderFilterGroup keeps canonical focus while retaining the tenant a
   await page.goto(fixtureUrl('surface=search-bar-consumer&mode=light&tenant=%23123456'))
   const input = await openExternalId(page)
   await input.focus()
-  await expect(input).toHaveCSS('outline-color', rgb(tokens.theme.light.semantic.action.focus))
-  expect(await input.evaluate(element => getComputedStyle(element).getPropertyValue('--od-field-action').trim())).toBe('#123456')
+  // the focus ring is the canonical one on the frame; Product fields no longer carry the legacy --od-field-action, so the tenant action color does not tint it.
+  await expect(searchFrame(input)).toHaveCSS('outline-color', rgb(tokens.theme.light.semantic.action.focus))
 })
 
 test.describe('OrdersHeaderFilterGroup at 320px RTL', () => {
@@ -128,13 +137,14 @@ test.describe('OrdersHeaderFilterGroup at 320px RTL', () => {
     await page.waitForTimeout(800)
     const clear = page.getByRole('button', { name: 'Clear search', exact: true })
     // redesign 5.2: the old header wrapper pinned the inset to 8px; the shared SearchBar's own inset
-    // is 15px. What must hold is that it stays inside the input at the inline end (asserted below).
-    expect(parseFloat(await clear.evaluate(element => getComputedStyle(element).left))).toBeLessThanOrEqual(15)
+    // is 15px. What must hold is that it stays inside the field at the inline end (asserted below).
+    // the Product X is a flex sibling of the input inside the frame (no absolute inset), SEEN at 32px with a 44x44 touch
+    // area (decision 12), so the area is hit-tested and the box must sit inside the frame.
     const clearBox = await clear.boundingBox()
-    expect(clearBox.width).toBeGreaterThanOrEqual(44)
-    expect(clearBox.height).toBeGreaterThanOrEqual(44)
-    expect(clearBox.x).toBeGreaterThanOrEqual(box.x)
-    expect(clearBox.x + clearBox.width).toBeLessThanOrEqual(box.x + box.width)
+    const frameBox = await searchFrame(input).boundingBox()
+    await expectTouchTarget(clear, { label: 'Clear search' })
+    expect(clearBox.x).toBeGreaterThanOrEqual(frameBox.x)
+    expect(clearBox.x + clearBox.width).toBeLessThanOrEqual(frameBox.x + frameBox.width)
     const inlineEndGeometry = await input.evaluate((element, clearElement) => {
       const inputBox = element.getBoundingClientRect()
       const clearBox = clearElement.getBoundingClientRect()

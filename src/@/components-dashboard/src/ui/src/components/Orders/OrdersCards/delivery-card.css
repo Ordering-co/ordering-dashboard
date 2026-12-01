@@ -233,3 +233,6 @@
 /* loading: the same three lines, so the card does not jump when the orders arrive */
 .odc-dcard[data-skeleton] .odc-dcard-line { min-block-size: var(--od-x-avatar); }
 .odc-dcard[data-skeleton] .odc-dcard-l1 { min-block-size: var(--od-x-badge-height); }
+
+/* : the «Test» tag beside the number of a demo order */
+.odc-dcard-id .odc-test-tag { margin-inline-start: var(--od-space-2); vertical-align: middle; }

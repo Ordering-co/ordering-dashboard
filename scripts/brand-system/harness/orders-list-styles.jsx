@@ -1,9 +1,11 @@
-import React from 'react'
+import React, { useState } from 'react'
+import '../../../src/brand/candidates.css'
+import { Button, Dialog } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product'
 import { SquareCheck } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
 import { DriverName, DriverText } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/AdminsSelector/styles'
 import { OptionCategory, OptionName } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/BusinessesSelector/styles'
 import { Option as SLAOption } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrdersDashboardSLAControls/styles'
-import { CheckBoxWrapper, ModalContainer, ToastWrapper } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderNotification/styles'
+import { ToastWrapper } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderNotification/styles'
 import { Tab as StatusTab } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderStatusFilterBar/styles'
 import { SubFilterContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderStatusSubFilter/styles'
 import { Option as StatusTypeOption } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderStatusTypeSelector/styles'
@@ -34,6 +36,19 @@ import {
   ReviewsProgressContent
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/ReviewCustomer/styles'
 import { DateWrapper, StatusItemWrapper, WebsocketStatusDot } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/WebsocketStatus/styles'
+
+// the new-orders list of OrderNotification is a Product Dialog (its title was the h1 of the old modal)
+const NewOrdersDialog = () => {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant='secondary' onClick={() => setOpen(true)}>Show new orders</Button>
+      <Dialog open={open} onOpenChange={setOpen} size='md' title='New orders received' closeLabel='Close'>
+        <ul className='odc-new-orders'><li>Order <span className='odc-mono'>#910001</span></li></ul>
+      </Dialog>
+    </>
+  )
+}
 
 export const OrdersListStylesFixture = () => (
   <main data-testid='orders-list-styles' style={{ maxWidth: 760, minWidth: 0, padding: 24 }}>
@@ -80,11 +95,11 @@ export const OrdersListStylesFixture = () => (
       <OptionName>Business Alpha</OptionName><OptionCategory>Restaurant</OptionCategory>
       <SLAOption>At risk</SLAOption><StatusTypeOption>Delivery</StatusTypeOption><HeaderFilterOption>Today</HeaderFilterOption>
     </section>
-    <ModalContainer data-testid='family-notification'>
-      <h1>New order</h1><p><span>Order 910001</span> requires attention.</p>
+    {/* The sound notice is an InlineNotice and the new-orders list a Product Dialog (order-notification.css); only the toast keeps a styled export. */}
+    <section data-testid='family-notification'>
+      <NewOrdersDialog />
       <ToastWrapper><div><span>Synthetic Store Alpha</span><span>Pickup order</span></div></ToastWrapper>
-      <CheckBoxWrapper aria-pressed='true' isChecked><SquareCheck /><span>Keep sound enabled</span></CheckBoxWrapper>
-    </ModalContainer>
+    </section>
     <section data-testid='family-export' style={{ position: 'relative', minHeight: 150 }}>
       <PopoverContainer style={{ position: 'relative', insetInlineEnd: 'auto' }}><ExportItem>Export visible orders</ExportItem></PopoverContainer>
       <ExportCSVResult><h1>Export ready</h1></ExportCSVResult>

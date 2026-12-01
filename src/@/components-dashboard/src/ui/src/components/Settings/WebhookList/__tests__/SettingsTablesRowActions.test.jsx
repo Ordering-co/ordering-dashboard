@@ -5,6 +5,7 @@
 // touch area and an id of its own. The controllers are stand-ins that mount their UIComponent with fixed props.
 import React from 'react'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'styled-components'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -41,7 +42,6 @@ const webhooks = [
   { id: 11, url: 'https://shop.example.test/hooks/orders', hook: 'orders_update', delay: 0 },
   { id: 12, url: 'https://shop.example.test/hooks/drivers', hook: 'drivers_update', delay: 0 }
 ]
-const toggles = (container) => [...container.querySelectorAll('.dropdown-toggle')]
 const styleOf = (node) => window.getComputedStyle(node)
 
 describe('WebhookList table', () => {
@@ -66,44 +66,65 @@ describe('WebhookList table', () => {
     expect(within(region).getByRole('table')).toBeInTheDocument()
   })
 
-  it('names every three-dots button after its row, with its own id and a 44x44 area', () => {
-    const { container } = renderWith(<WebhookList />)
-    const buttons = toggles(container)
-    expect(buttons).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Actions for https://shop.example.test/hooks/orders' })).toBe(buttons[0])
-    expect(screen.getByRole('button', { name: 'Actions for https://shop.example.test/hooks/drivers' })).toBe(buttons[1])
+  it('names every three-dots button after its row, with its own id', () => {
+    renderWith(<WebhookList />)
+    const buttons = [
+      screen.getByRole('button', { name: 'Actions for https://shop.example.test/hooks/orders' }),
+      screen.getByRole('button', { name: 'Actions for https://shop.example.test/hooks/drivers' })
+    ]
     expect(new Set(buttons.map(button => button.id)).size).toBe(2)
-    buttons.forEach(button => {
-      expect(styleOf(button).minWidth).toBe('44px')
-      expect(styleOf(button).minHeight).toBe('44px')
-    })
+  })
+
+  it('asks before deleting a webhook and deletes it only once confirmed', async () => {
+    const handleDeleteWebhook = vi.fn()
+    runtime.props = { ...runtime.props, handleDeleteWebhook }
+    renderWith(<WebhookList />)
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for https://shop.example.test/hooks/drivers' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    expect(handleDeleteWebhook).not.toHaveBeenCalled()
+    expect(await screen.findByText('Are you sure to delete this webhook?')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Accept' }))
+    expect(handleDeleteWebhook).toHaveBeenCalledWith(12)
   })
 })
 
 // Owner decision 25 B: the row is named after its key's ending, or its position for a short key (never the key)
 describe('ApiKeysList table', () => {
-  it('names every three-dots button after its row, with its own id and a 44x44 area', () => {
+  it('names every three-dots button after its row, with its own id', () => {
     runtime.props = {
       apiKeysList: { loading: false, keys: [{ id: 1, key: 'key-alpha' }, { id: 2, key: 'key-beta' }] },
       actionState: {},
       handleDeleteApiKey: noop,
       handleAddApiKey: noop
     }
-    const { container } = renderWith(<ApiKeysList />)
-    const buttons = toggles(container)
-    expect(buttons).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Actions for API key 1' })).toBe(buttons[0])
-    expect(screen.getByRole('button', { name: 'Actions for API key 2' })).toBe(buttons[1])
+    renderWith(<ApiKeysList />)
+    const buttons = [
+      screen.getByRole('button', { name: 'Actions for API key 1' }),
+      screen.getByRole('button', { name: 'Actions for API key 2' })
+    ]
     expect(new Set(buttons.map(button => button.id)).size).toBe(2)
-    buttons.forEach(button => {
-      expect(styleOf(button).minWidth).toBe('44px')
-      expect(styleOf(button).minHeight).toBe('44px')
-    })
+  })
+
+  it('asks before deleting an API key and deletes it only once confirmed', async () => {
+    const handleDeleteApiKey = vi.fn()
+    runtime.props = {
+      apiKeysList: { loading: false, keys: [{ id: 1, key: 'key-alpha' }, { id: 2, key: 'key-beta' }] },
+      actionState: {},
+      handleDeleteApiKey,
+      handleAddApiKey: noop
+    }
+    renderWith(<ApiKeysList />)
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for API key 2' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    expect(handleDeleteApiKey).not.toHaveBeenCalled()
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))
+    expect(handleDeleteApiKey).toHaveBeenCalledWith(2)
   })
 })
 
 describe('PluginList table', () => {
-  it('names every three-dots button after its row, with its own id and a 44x44 area', () => {
+  // the row menu is the Product Menu (an IconButton named after its row; its 44px area is the coarse-pointer rule of the piece)
+  it('names every three-dots button after its row, with its own id', () => {
     runtime.props = {
       pluginListState: {
         loading: false,
@@ -122,15 +143,37 @@ describe('PluginList table', () => {
       handleUpdatePlugin: noop,
       handleInstallSysPlugin: noop
     }
-    const { container } = renderWith(<PluginList />)
-    const buttons = toggles(container)
-    expect(buttons).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Actions for Stripe sync' })).toBe(buttons[0])
-    expect(screen.getByRole('button', { name: 'Actions for Mailer' })).toBe(buttons[1])
+    renderWith(<PluginList />)
+    const buttons = [
+      screen.getByRole('button', { name: 'Actions for Stripe sync' }),
+      screen.getByRole('button', { name: 'Actions for Mailer' })
+    ]
+    expect(screen.getAllByRole('button', { name: /^Actions for / })).toHaveLength(2)
     expect(new Set(buttons.map(button => button.id)).size).toBe(2)
-    buttons.forEach(button => {
-      expect(styleOf(button).minWidth).toBe('44px')
-      expect(styleOf(button).minHeight).toBe('44px')
-    })
+    buttons.forEach(button => expect(button).toHaveClass('odc-btn'))
+  })
+})
+
+// inside a Sheet that already titles the panel, `hideHeader` drops the repeated heading and keeps the Add button.
+describe('hideHeader (the host Sheet titles the panel)', () => {
+  it.each([
+    ['Webhooks', 'Webhooks', 'Add webhook', () => <WebhookList />, () => <WebhookList hideHeader />, () => ({
+      webhookListState: { loading: false, webhooks }, isAddMode: false, setIsAddMode: noop, handleAddNewWebhook: noop, handleChangeAddState: noop, handleDeleteWebhook: noop, changesState: {}, actionState: {}
+    })],
+    ['Api Keys', 'Api Keys', 'Add API Key', () => <ApiKeysList />, () => <ApiKeysList hideHeader />, () => ({
+      apiKeysList: { loading: false, keys: [{ id: 1, key: 'key-alpha' }] }, actionState: {}, handleDeleteApiKey: noop, handleAddApiKey: noop
+    })],
+    ['Plugins', 'Plugins', 'Add plugin', () => <PluginList />, () => <PluginList hideHeader />, () => ({
+      pluginListState: { loading: false, plugins: [], sysPlugins: [] }, isAddMode: false, setIsAddMode: noop, setNewUrl: noop, handleAddNewPlugin: noop, actionState: {}, handleDeletePlugin: noop, handleUpdatePlugin: noop, handleInstallSysPlugin: noop
+    })]
+  ])('%s keeps its own heading by default and drops it with hideHeader', (_name, _title, add, plain, embedded, props) => {
+    runtime.props = props()
+    const view = renderWith(plain())
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+    view.unmount()
+
+    renderWith(embedded())
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: add }).length).toBeGreaterThan(0)
   })
 })

@@ -9,14 +9,14 @@ export const ExportContainer = styled.div`
 
 export const PopoverContainer = styled.div`
   position: absolute;
-  margin-top: 5px;
-  padding: 5px 0;
-  background: ${props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'};
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[2] ?? '0 6px 12px rgba(0,0,0,.175)'};
-  border-radius: ${props => props.theme?.ordering?.radius?.component ?? '0px'};
+  margin-top: var(--od-space-1);
+  padding: var(--od-space-1) 0;
+  background: var(--od-surface);
+  box-shadow: var(--od-x-pop-shadow);
+  border-radius: var(--od-radius-component);
   z-index: calc(var(--od-x-layer-notice) - 10);
 
-  inset-inline-end: 14px;
+  inset-inline-end: var(--od-x-space-3-5);
 
   ${({ disabled }) => disabled && css`
     pointer-events: none;
@@ -24,11 +24,11 @@ export const PopoverContainer = styled.div`
 `
 
 export const Item = styled.div`
-  padding: 3px 20px;
+  padding: var(--od-x-space-half) var(--od-x-page-gutter);
   white-space: nowrap;
   cursor: pointer;
   &:hover {
-    background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? '#F2F2F2'};
+    background-color: var(--od-surface-subtle);
   }
 `
 
@@ -39,56 +39,56 @@ export const ExportCSVResult = styled.div`
 
   h1 {
     font-size: var(--od-type-title-size);
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+    color: var(--od-text);
   }
 
   button {
-    width: 100%;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    margin-top: 20px;
+    inline-size: 100%;
+    padding-top: var(--od-space-1);
+    padding-bottom: var(--od-space-1);
+    margin-top: var(--od-x-page-gutter);
   }
 `
 
 export const ErrorMessage = styled.p`
   text-align: center;
-  margin: 5px 0;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+  margin: var(--od-space-1) 0;
+  color: var(--od-text);
 `
 
 export const TabsSelectContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: 100%;
+  inline-size: 100%;
 
   h1 {
     font-size: var(--od-type-title-size);
     text-align: center;
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+    color: var(--od-text);
   }
 
   button {
-    width: 100%;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    margin-top: 20px;
+    inline-size: 100%;
+    padding-top: var(--od-space-1);
+    padding-bottom: var(--od-space-1);
+    margin-top: var(--od-x-page-gutter);
   }
 `
 
 export const TabsList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 10px;
+  gap: var(--od-space-3);
+  margin-top: var(--od-x-space-2-5);
 `
 
 export const TabItem = styled.label`
   display: flex;
   align-items: center;
   cursor: pointer;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+  color: var(--od-text);
 
   input {
-    margin-inline-end: 10px;
+    margin-inline-end: var(--od-x-space-2-5);
   }
 `

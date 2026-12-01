@@ -38,7 +38,9 @@ export const Container = styled.div.attrs({
 
   ${props => props.theme?.rtl && css`
     .PhoneInputCountrySelectArrow {
-      margin-right: 0.35em;
+      /* od-space-1 (4px): at the field's default 14px font-size, 0.35em is ~4.9px; the nearest
+         token is visually equivalent next to this vendor icon ( report) */
+      margin-right: var(--od-space-1);
     }
   `}
 `

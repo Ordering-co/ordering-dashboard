@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 
 import { BuilderSiteSettings as BuilderSiteSettingsController, ToastType, useLanguage, useToast } from '../../../../../index'
 import { CircleAlert, Settings } from '../../Shared/Icon'
-import { Button, EmptyState, InlineNotice, Skeleton } from '../../Shared/Product'
+import { Button, EmptyState, Skeleton } from '../../Shared/Product'
 import { SiteSettingsEditor } from '../ThemeSchemaEditor'
 import './builder-site.css'
 
@@ -10,7 +10,7 @@ import './builder-site.css'
 // controller, states, texts, toast and beforeunload guard (main has no in-app leave guard on this tab).
 
 const BuilderWebSiteSettingsUI = (props) => {
-  const { schemaState, reloadSchema, hasEdits, save, hasActiveTheme, onGoToTheme } = props
+  const { schemaState, reloadSchema, hasEdits, save } = props
   const [, t] = useLanguage()
   const [, { showToast }] = useToast()
   const { schema, format } = schemaState
@@ -69,22 +69,7 @@ const BuilderWebSiteSettingsUI = (props) => {
     }
   }
 
-  return (
-    <>
-      {/* main without an active theme the website reads none of these settings */}
-      {hasActiveTheme === false && (
-        <InlineNotice
-          tone='warning'
-          className='odc-bs-no-theme'
-          action={onGoToTheme && <Button variant='secondary' onClick={onGoToTheme}>{t('BUILDER_SITE_GO_TO_THEME', 'Go to Theme')}</Button>}
-        >
-          <strong>{t('BUILDER_SITE_NO_ACTIVE_THEME_TITLE', 'Your website doesn’t use these settings yet')}</strong>{' '}
-          {t('BUILDER_SITE_NO_ACTIVE_THEME', 'It has no active theme. Its type, store or franchise and these settings apply once you create a theme and activate it.')}
-        </InlineNotice>
-      )}
-      <SiteSettingsEditor schema={schema} format={format} site={site} />
-    </>
-  )
+  return <SiteSettingsEditor schema={schema} format={format} site={site} />
 }
 
 /** What a Builder website shows whatever its theme: its scope, name, own HTML and code. */

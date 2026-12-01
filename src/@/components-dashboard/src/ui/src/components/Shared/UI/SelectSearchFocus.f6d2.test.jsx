@@ -3,21 +3,25 @@
 // typing filters at once, ArrowDown goes to the first option and ArrowUp from the first option comes back; Esc closes
 // only the list. Without a search field, typing jumps to the row that starts with those letters (C18 type-ahead).
 import React, { useState } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'styled-components'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import theme from '~/theme.json'
 import { createDashboardTheme } from '~/brand/adapter'
 
-vi.mock('../../../../../index', () => ({
-  useLanguage: () => [null, (_key, fallback) => fallback],
-  useSession: () => [{ user: null }]
-}))
+vi.mock('../../../../../index', () => {
+  const session = { user: null }
+  return {
+    useLanguage: () => [null, (_key, fallback) => fallback],
+    useSession: () => [session]
+  }
+})
 
 import { FirstSelect } from './FirstSelect'
 import { MultiSelect } from './MultiSelect'
+import { LegacySelect } from './LegacySelect'
 import { SelectSurfaceContext } from './selectPlacement'
 
 const names = ['Alba', 'Bruno', 'Berta', 'Pizza One', 'Pizza Two', 'Carla']
@@ -136,5 +140,163 @@ describe.each(['first', 'multi'])('%s select without a search field (Q3-06, type
     // the focus is on a row (the selected one or the first); typing «b» moves among Bruno / Berta
     await user.keyboard('b')
     expect(['Bruno', 'Berta']).toContain(label(document.activeElement))
+  })
+})
+
+describe.each([
+  ['LegacySelect', LegacySelect, 2],
+  ['MultiSelect', MultiSelect, [2]]
+])('%s with a Product page-size menu', (_name, Select, value) => {
+  const renderPicker = () => {
+    const handleChangePageSize = vi.fn()
+    render(
+      <ThemeProvider theme={createDashboardTheme(theme)}>
+        <Select
+          options={all}
+          defaultValue={value}
+          onChange={vi.fn()}
+          pagination={{ currentPage: 1, pageSize: 10, totalPages: 3 }}
+          handleChangePage={vi.fn()}
+          handleChangePageSize={handleChangePageSize}
+        />
+      </ThemeProvider>
+    )
+    return handleChangePageSize
+  }
+
+  it('keeps the picker open while choosing a page size with the pointer', async () => {
+    const user = userEvent.setup()
+    const changeSize = renderPicker()
+    await user.click(screen.getByRole('button', { name: 'Bruno' }))
+    const pager = screen.getByRole('navigation', { name: 'Pagination' })
+    const sizeTrigger = within(pager).getByRole('button', { name: 'Items per page 10' })
+    await user.click(sizeTrigger)
+    const menu = await screen.findByRole('menu')
+    expect(pager).not.toContainElement(menu)
+    await user.click(within(menu).getByRole('menuitemradio', { name: '25' }))
+    expect(changeSize.mock.calls).toEqual([[25]])
+    expect(pager).toBeVisible()
+    await waitFor(() => expect(sizeTrigger).toHaveFocus())
+  })
+
+  it('chooses a page size with the keyboard and leaves focus inside the picker', async () => {
+    const user = userEvent.setup()
+    const changeSize = renderPicker()
+    await user.click(screen.getByRole('button', { name: 'Bruno' }))
+    const pager = screen.getByRole('navigation', { name: 'Pagination' })
+    const sizeTrigger = within(pager).getByRole('button', { name: 'Items per page 10' })
+    sizeTrigger.focus()
+    await user.keyboard('{Enter}')
+    const menu = await screen.findByRole('menu')
+    const size = within(menu).getByRole('menuitemradio', { name: '25' })
+    await user.keyboard('{Home}{ArrowDown}')
+    expect(size).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(changeSize.mock.calls).toEqual([[25]])
+    expect(pager).toBeVisible()
+    await waitFor(() => expect(sizeTrigger).toHaveFocus())
+  })
+
+  it('dismisses the menu first with Escape, then closes the picker and restores trigger focus', async () => {
+    const user = userEvent.setup()
+    renderPicker()
+    const opener = screen.getByRole('button', { name: 'Bruno' })
+    await user.click(opener)
+    const pager = screen.getByRole('navigation', { name: 'Pagination' })
+    const sizeTrigger = within(pager).getByRole('button', { name: 'Items per page 10' })
+    sizeTrigger.focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('menu')).toBeVisible()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    expect(pager).toBeVisible()
+    await waitFor(() => expect(sizeTrigger).toHaveFocus())
+    await user.keyboard('{Escape}')
+    expect(pager).not.toBeVisible()
+    expect(opener).toHaveFocus()
+  })
+})
+
+describe.each([
+  ['FirstSelect', FirstSelect, 2],
+  ['LegacySelect', LegacySelect, 2],
+  ['MultiSelect', MultiSelect, [2]]
+])('%s with debounced search', (name, Select, defaultValue) => {
+  afterEach(() => vi.useRealTimers())
+
+  const renderPicker = handleSearch => {
+    const SearchHarness = () => {
+      const [search, setSearch] = useState('')
+      return (
+        <Select
+          options={all}
+          defaultValue={defaultValue}
+          onChange={vi.fn()}
+          isShowSearchBar
+          searchValue={search}
+          handleChangeSearch={value => {
+            setSearch(value)
+            handleSearch(value)
+          }}
+        />
+      )
+    }
+    return render(
+      <ThemeProvider theme={createDashboardTheme(theme)}>
+        <SearchHarness />
+      </ThemeProvider>
+    )
+  }
+
+  it.each(['before', 'after'])('commits the draft when the picker reopens %s the 750 ms timer', async reopen => {
+    vi.useFakeTimers()
+    const handleSearch = vi.fn()
+    renderPicker(handleSearch)
+    const opener = screen.getByRole('button', { name: 'Bruno' })
+    await act(async () => { fireEvent.click(opener) })
+    const search = screen.getByRole('searchbox')
+    await act(async () => {
+      search.focus()
+      fireEvent.change(search, { target: { value: 'pi' } })
+    })
+    await act(async () => { vi.advanceTimersByTime(750) })
+    expect(handleSearch).toHaveBeenLastCalledWith('pi')
+    handleSearch.mockClear()
+
+    await act(async () => {
+      fireEvent.change(search, { target: { value: 'pizza' } })
+      vi.advanceTimersByTime(200)
+      fireEvent.keyDown(search, { key: 'Escape' })
+    })
+    expect(opener).toHaveFocus()
+    expect(screen.queryByRole('searchbox')).toBeNull()
+
+    const closeCalls = name === 'MultiSelect' ? [['']] : []
+    expect(handleSearch.mock.calls).toEqual(closeCalls)
+    await act(async () => { vi.advanceTimersByTime(549) })
+    if (reopen === 'before') {
+      await act(async () => { fireEvent.click(opener) })
+      const reopenedValue = { FirstSelect: 'pi', LegacySelect: 'pizza', MultiSelect: '' }[name]
+      expect(screen.getByRole('searchbox')).toHaveValue(reopenedValue)
+    }
+    expect(handleSearch.mock.calls).toEqual(closeCalls)
+
+    await act(async () => { vi.advanceTimersByTime(1) })
+    expect(handleSearch.mock.calls).toEqual([...closeCalls, ['pizza']])
+    if (reopen === 'after') await act(async () => { fireEvent.click(opener) })
+    expect(screen.getByRole('searchbox')).toHaveValue('pizza')
+  })
+
+  it('cancels a queued draft when the picker owner unmounts', () => {
+    vi.useFakeTimers()
+    const handleSearch = vi.fn()
+    const { unmount } = renderPicker(handleSearch)
+    fireEvent.click(screen.getByRole('button', { name: 'Bruno' }))
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'pizza' } })
+    fireEvent.keyDown(search, { key: 'Escape' })
+    unmount()
+    act(() => vi.advanceTimersByTime(750))
+    expect(handleSearch).not.toHaveBeenCalledWith('pizza')
   })
 })

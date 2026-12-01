@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
 import HubspotForm from 'react-hubspot-form'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { useLocation, useHistory } from 'react-router-dom'
-import { List as MenuIcon, PuzzleFill, Display, KeyFill, ChevronRight, Robot } from 'react-bootstrap-icons'
 import { useLanguage, useSession } from '../../../../../index'
 import { MCP_ALLOWED_LEVELS } from '../../../../../components/McpTokens'
-import { Button, IconButton } from '../../../styles'
+import { Button, Dialog, IconButton, Sheet, Skeleton, Tabs } from '../../Shared/Product'
+import { LockKeyhole, Menu as MenuIcon, Monitor, Plug, Workflow } from '../../Shared/Icon'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { SideBar, Modal } from '../../Shared'
 import { PluginList } from '../PluginList'
 import { WebhookList } from '../WebhookList'
 import { ApiKeysList } from '../ApiKeysList'
@@ -22,45 +19,9 @@ import { useWindowSize } from '../../../hooks/useWindowSize'
 import { buildSettingsPath } from '../../../../../utils/settingsRedirects'
 import { PickerExpress } from '../PickerExpress'
 import { PaymentGateway } from './PaymentGateway'
+import { IntegrationCard } from './IntegrationCard'
 import { Analytics } from './Analytics'
-import {
-  IntegrationsContainer,
-  Header,
-  SettingItemContainer,
-  IconWrapper,
-  SettingItemContent,
-  CategorySection,
-  CategorGroup,
-  SettingList,
-  SpecialPartnerWrapper,
-  CloseButtonWrapper,
-  PanelContent,
-  HubspotFormWrapper,
-  TabWrapper,
-  Tabs,
-  Tab
-} from './styles'
-
-// The id the SideBar of each panel gets, to move the focus into it.
-const PANEL_IDS = {
-  plugins: 'plugins-integrations',
-  webhooks: 'webhooks-integrations',
-  apiKeys: 'apikeys-integrations',
-  mcpTokens: 'mcp-tokens-integrations'
-}
-
-// The title of the panel, or its first control. The title gets a tabindex only to take the focus, not to join the tab order.
-const focusPanel = (panelId) => {
-  const panel = document.getElementById(panelId)
-  if (!panel) return
-  const heading = panel.querySelector('h1, h2')
-  if (heading) {
-    heading.setAttribute('tabindex', '-1')
-    heading.focus({ preventScroll: true })
-    return
-  }
-  panel.querySelector('button, a[href], input, select, textarea')?.focus()
-}
+import './integration-listing.css'
 
 export const IntegrationListing = (props) => {
   const {
@@ -73,8 +34,6 @@ export const IntegrationListing = (props) => {
   const query = new URLSearchParams(search)
   const theme = useTheme()
   const { width } = useWindowSize()
-  // the room the panels keep for the SideBar's buttons (the expand button is drawn from 577px)
-  const panelReserve = width > 576 ? 'expand' : 'close'
   const history = useHistory()
   const [{ isCollapse }, { handleMenuCollapse }] = useInfoShare()
   const [showOption, setShowOption] = useState(null)
@@ -82,8 +41,6 @@ export const IntegrationListing = (props) => {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [selectedTab, setSelectedTab] = useState(2)
   const cardRefs = useRef({})
-  const openedFromCard = useRef(false)
-  const previousOption = useRef(null)
 
   const deliveryPlatformList = [
     { key: 'doordash', title: t('CONNECT_WITH_DOORDASH', 'Connect with Doordash'), icon: <img src={theme.images.general.doordash} />, description: t('CONNECT_DOORDASH_DESCRIPTION', 'Send orders directly to your driver in Doordash and keep customers happy with their deliveries.') },
@@ -92,10 +49,10 @@ export const IntegrationListing = (props) => {
   ]
 
   const orderingDevelopers = [
-    { key: 'plugins', title: t('PLUGINS', 'Plugins'), icon: <PuzzleFill />, description: t('PLUGIN_DESCRIPTION', 'This functionality serves to extend the Ordering API functionalities to anything you want without any restriction.') },
-    { key: 'webhooks', title: t('WEBHOOKS', 'Webhooks'), icon: <Display />, description: t('WEBHOOK_DESCRIPTION', 'Unlike business webhooks, global webhooks listen to the events of the entire project.') },
-    { key: 'apiKeys', title: t('KEYS', 'Api Keys'), icon: <KeyFill />, description: t('APIKEYS_DESCRIPTION', 'These keys serve to obtain a direct connection to the API without the need for authentication.') },
-    MCP_ALLOWED_LEVELS.includes(user?.level) && { key: 'mcpTokens', title: t('MCP_TITLE', 'MCP (Claude Code & Codex)'), icon: <Robot />, description: t('MCP_TILE_DESCRIPTION', 'Connect Claude Code or Codex to this project with your own MCP key.') }
+    { key: 'plugins', title: t('PLUGINS', 'Plugins'), icon: <Plug />, description: t('PLUGIN_DESCRIPTION', 'This functionality serves to extend the Ordering API functionalities to anything you want without any restriction.') },
+    { key: 'webhooks', title: t('WEBHOOKS', 'Webhooks'), icon: <Monitor />, description: t('WEBHOOK_DESCRIPTION', 'Unlike business webhooks, global webhooks listen to the events of the entire project.') },
+    { key: 'apiKeys', title: t('KEYS', 'Api Keys'), icon: <LockKeyhole />, description: t('APIKEYS_DESCRIPTION', 'These keys serve to obtain a direct connection to the API without the need for authentication.') },
+    MCP_ALLOWED_LEVELS.includes(user?.level) && { key: 'mcpTokens', title: t('MCP_TITLE', 'MCP (Claude Code & Codex)'), icon: <Workflow />, description: t('MCP_TILE_DESCRIPTION', 'Connect Claude Code or Codex to this project with your own MCP key.') }
   ].filter(Boolean)
 
   const tabList = [
@@ -134,7 +91,6 @@ export const IntegrationListing = (props) => {
   }
 
   const handleOpenSetting = (id) => {
-    openedFromCard.current = true
     onBasicSettingsRedirect({ id })
     setShowOption(id)
   }
@@ -148,28 +104,14 @@ export const IntegrationListing = (props) => {
     setShowOption(settingId || null)
   }, [settingId])
 
-  // a panel opened from its card takes the focus, and closing it (Escape or the close button) gives it back to the card.
-  useEffect(() => {
-    const previous = previousOption.current
-    previousOption.current = showOption
-    if (showOption) {
-      if (openedFromCard.current && PANEL_IDS[showOption]) focusPanel(PANEL_IDS[showOption])
-      openedFromCard.current = false
-    } else if (previous) {
-      cardRefs.current[previous]?.focus()
-    }
-  }, [showOption])
-
   const FormLoading = () => {
     return (
-      <div>
-        <div>
-          <Skeleton height={20} width={300} style={{ marginBottom: 20 }} />
-        </div>
+      <div className='odc-int-form-loading'>
+        <Skeleton size='40%' />
         {[...Array(4).keys()].map(key => (
           <React.Fragment key={key}>
-            <Skeleton height={15} width={300} style={{ marginBottom: 10 }} />
-            <Skeleton height={35} style={{ marginBottom: 30 }} />
+            <Skeleton size='40%' />
+            <Skeleton block='var(--od-x-control-height)' />
           </React.Fragment>
         ))}
       </div>
@@ -177,92 +119,91 @@ export const IntegrationListing = (props) => {
   }
 
   const renderSettingItem = (item, key) => (
-    <SettingItemContainer
+    <IntegrationCard
       key={key}
-      $stack={avoidExpand}
-      onClick={() => handleOpenSetting(item.key)}
-    >
-      <IconWrapper $compact={avoidExpand}>
-        {item?.icon}
-      </IconWrapper>
-      <SettingItemContent $stack={avoidExpand}>
-        <h5>
-          <button
-            type='button'
-            ref={node => { cardRefs.current[item.key] = node }}
-            aria-describedby={`integration-description-${item.key}`}
-          >
-            {item?.title}
-          </button>
-        </h5>
-        <p id={`integration-description-${item.key}`}>{item?.description}</p>
-      </SettingItemContent>
-      {avoidExpand && <ChevronRight />}
-    </SettingItemContainer>
+      stack={avoidExpand}
+      compact={avoidExpand}
+      icon={item?.icon}
+      title={item?.title}
+      description={item?.description}
+      buttonRef={node => { cardRefs.current[item.key] = node }}
+      onOpen={() => handleOpenSetting(item.key)}
+    />
   )
+
+  // a panel is a Product Sheet: the focus enters it when it opens and, closing it (Escape or the close button), goes back to its card.
+  const renderPanel = (key, title, content) => (
+    <Sheet
+      open={showOption === key}
+      scrimDismissible={key !== 'plugins' && key !== 'webhooks'}
+      title={title}
+      closeLabel={t('CLOSE', 'Close')}
+      className='odc-int-sheet'
+      returnFocus={() => cardRefs.current[key]}
+      onOpenChange={next => { if (!next) handleCloseSettings() }}
+    >
+      <div className='odc-int-panel'>{content}</div>
+    </Sheet>
+  )
+
+  const closeForm = () => {
+    setIsSubmitted(false)
+    setShowForm(false)
+  }
 
   return (
     <>
-      <IntegrationsContainer $embedded={avoidExpand}>
+      <div className='odc-root odc-int' data-embedded={avoidExpand ? '' : undefined}>
         {!avoidExpand && (
-          <Header>
+          <div className='odc-int-head'>
             {isCollapse && (
               <IconButton
-                aria-label={t('MENU', 'Menu')}
-                color='black'
+                icon={MenuIcon}
+                label={t('MENU', 'Menu')}
                 onClick={() => handleMenuCollapse(false)}
-              >
-                <MenuIcon />
-              </IconButton>
+              />
             )}
             <h1>{t('DEVELOPERS', 'Developers')}</h1>
-          </Header>
+          </div>
         )}
-        {width > 768 && tabList?.filter((tab) => tab.enabled).length > 1 && (
-          <TabWrapper>
-            <Tabs>
-              {tabList.map(tab => (
-                tab.enabled && (
-                  <Tab
-                    key={tab.key}
-                    active={tab.key === selectedTab}
-                    onClick={() => setSelectedTab(tab.key)}
-                  >
-                    {tab.name}
-                  </Tab>
-                )
-              ))}
-            </Tabs>
-          </TabWrapper>
+        {width > 768 && tabListLength > 1 && (
+          <div className='odc-int-tabs'>
+            <Tabs
+              label={t('DEVELOPERS', 'Developers')}
+              value={selectedTab}
+              onValueChange={setSelectedTab}
+              items={tabList.filter(tab => tab.enabled).map(tab => ({ value: tab.key, label: tab.name }))}
+            />
+          </div>
         )}
-        <CategorGroup $embedded={avoidExpand}>
-          <CategorySection style={{ order: selectedTab === 2 ? 1 : selectedTab }}>
+        <div className='odc-int-groups'>
+          <section className='odc-int-section' style={{ order: selectedTab === 2 ? 1 : selectedTab }}>
             {!avoidExpand && (
               <h2>{t('ORDERING_DEVELOPERS', 'Ordering developers')}</h2>
             )}
-            <SettingList $stack={avoidExpand}>
+            <ul className='odc-int-list' data-stack={avoidExpand ? '' : undefined}>
               {orderingDevelopers.map((item, i) => renderSettingItem(item, i))}
-            </SettingList>
-          </CategorySection>
+            </ul>
+          </section>
           {tabListLength > 1 && (
             <>
-              <CategorySection style={{ order: selectedTab === 3 ? 1 : selectedTab }}>
+              <section className='odc-int-section' style={{ order: selectedTab === 3 ? 1 : selectedTab }}>
                 <h2>{t('DELIVERY_PLATFORM', 'Delivery Platform')}</h2>
-                <SpecialPartnerWrapper>
+                <div className='odc-int-partner'>
                   <Button
-                    color='primary'
+                    variant='primary'
                     onClick={() => setShowForm(true)}
                   >
                     {t('LOOKING_FOR_SPECIFIC_PARTNER', 'Looking for a specific partner?')}
                   </Button>
-                </SpecialPartnerWrapper>
-                <SettingList $stack={avoidExpand}>
+                </div>
+                <ul className='odc-int-list' data-stack={avoidExpand ? '' : undefined}>
                   {deliveryPlatformList.map((item, i) => renderSettingItem(item, i))}
-                </SettingList>
-              </CategorySection>
-              <CategorySection style={{ order: selectedTab === 4 ? 1 : selectedTab }}>
+                </ul>
+              </section>
+              <section className='odc-int-section' style={{ order: selectedTab === 4 ? 1 : selectedTab }}>
                 <h2>{t('POS_INTEGRATIONS', 'POS Integrations')}</h2>
-                <SettingList $stack={avoidExpand}>
+                <ul className='odc-int-list' data-stack={avoidExpand ? '' : undefined}>
                   {renderSettingItem({
                     key: 'deliverect',
                     title: t('DELIVERECT', 'Deliverect'),
@@ -275,8 +216,8 @@ export const IntegrationListing = (props) => {
                     icon: <img src={theme.images.general.ItsaCheckmateLogo} />,
                     description: t('ITSACHECKMATE_SUB_HEADER', 'Take control of all your Ordering Platform Menus in one place!')
                   }, 'itsacheckmate')}
-                </SettingList>
-              </CategorySection>
+                </ul>
+              </section>
               <div style={{ order: selectedTab === 5 ? 1 : selectedTab }}>
                 <PaymentGateway
                   showOption={showOption}
@@ -293,65 +234,16 @@ export const IntegrationListing = (props) => {
               </div>
             </>
           )}
-        </CategorGroup>
-      </IntegrationsContainer>
+        </div>
+      </div>
 
-      {showOption === 'plugins' && (
-        <SideBar
-          sidebarId='plugins-integrations'
-          defaultSideBarWidth={600}
-          open={showOption === 'plugins'}
-          onClose={() => handleCloseSettings()}
-          showExpandIcon
-        >
-          <PanelContent $reserve={panelReserve}>
-            <PluginList />
-          </PanelContent>
-        </SideBar>
-      )}
+      {renderPanel('plugins', t('PLUGINS', 'Plugins'), <PluginList hideHeader />)}
 
-      {showOption === 'webhooks' && (
-        <SideBar
-          sidebarId='webhooks-integrations'
-          defaultSideBarWidth={768}
-          open={showOption === 'webhooks'}
-          onClose={() => handleCloseSettings()}
-          showExpandIcon
-        >
-          <PanelContent $reserve={panelReserve}>
-            <WebhookList />
-          </PanelContent>
-        </SideBar>
-      )}
+      {renderPanel('webhooks', t('WEBHOOKS', 'Webhooks'), <WebhookList hideHeader />)}
 
-      {showOption === 'apiKeys' && (
-        <SideBar
-          sidebarId='apikeys-integrations'
-          defaultSideBarWidth={700}
-          open={showOption === 'apiKeys'}
-          onClose={() => handleCloseSettings()}
-          showExpandIcon
-        >
-          <PanelContent $reserve={panelReserve}>
-            <ApiKeysList />
-          </PanelContent>
-        </SideBar>
-      )}
+      {renderPanel('apiKeys', t('KEYS', 'Api Keys'), <ApiKeysList hideHeader />)}
 
-      {showOption === 'mcpTokens' && (
-        <SideBar
-          sidebarId='mcp-tokens-integrations'
-          defaultSideBarWidth={760}
-          open={showOption === 'mcpTokens'}
-          onClose={() => handleCloseSettings()}
-          showExpandIcon
-        >
-          {/* its header already keeps 65px for the close button, so only the expand button needs room */}
-          <PanelContent $reserve={panelReserve === 'expand' ? 'expand' : undefined}>
-            <McpTokens />
-          </PanelContent>
-        </SideBar>
-      )}
+      {renderPanel('mcpTokens', t('MCP_TITLE', 'MCP (Claude Code & Codex)'), <McpTokens hideHeader />)}
 
       {showOption === 'doordash' && <DoordashConnect onClose={() => handleCloseSettings()} />}
 
@@ -364,17 +256,19 @@ export const IntegrationListing = (props) => {
       {showOption === 'itsacheckmate' && <ItsaCheckmate onClose={() => handleCloseSettings()} />}
 
       {showForm && (
-        <Modal
-          width='769px'
-          padding='30px'
-          title={t('LOOKING_FOR_SPECIFIC_PARTNER', 'Looking for a specific partner?')}
+        <Dialog
           open={showForm}
-          onClose={() => {
-            setIsSubmitted(false)
-            setShowForm(false)
-          }}
+          size='lg'
+          title={t('LOOKING_FOR_SPECIFIC_PARTNER', 'Looking for a specific partner?')}
+          closeLabel={t('CLOSE', 'Close')}
+          onOpenChange={next => { if (!next) closeForm() }}
+          footer={isSubmitted && (
+            <Button variant='primary' onClick={closeForm}>
+              {t('CLOSE', 'Close')}
+            </Button>
+          )}
         >
-          <HubspotFormWrapper>
+          <div className='odc-int-form'>
             <HubspotForm
               region='na1'
               portalId='6130635'
@@ -382,21 +276,8 @@ export const IntegrationListing = (props) => {
               onFormSubmitted={() => setIsSubmitted(true)}
               loading={<FormLoading />}
             />
-            {isSubmitted && (
-              <CloseButtonWrapper>
-                <Button
-                  color='primary'
-                  onClick={() => {
-                    setIsSubmitted(false)
-                    setShowForm(false)
-                  }}
-                >
-                  {t('CLOSE', 'Close')}
-                </Button>
-              </CloseButtonWrapper>
-            )}
-          </HubspotFormWrapper>
-        </Modal>
+          </div>
+        </Dialog>
       )}
     </>
   )

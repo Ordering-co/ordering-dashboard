@@ -2,19 +2,11 @@ import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../../../../../index'
 import { useWindowSize } from '../../../hooks/useWindowSize'
-import { Button, LinkButton } from '../../../styles'
 import { ProductIngredientDetails } from '../ProductIngredientDetails'
-import { Modal } from '../../Shared'
-import { ChevronRight } from 'react-bootstrap-icons'
+import { ChevronRight } from '../../Shared/Icon'
+import { Button, Dialog } from '../../Shared/Product'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
-
-import {
-  MainContainer,
-  IngredientContainer,
-  Header,
-  IngredientOption,
-  AddIngredientButtonWrapper
-} from './styles'
+import './product-ingredient.css'
 
 export const ProductIngredient = (props) => {
   const {
@@ -53,39 +45,38 @@ export const ProductIngredient = (props) => {
   }, [])
 
   return (
-    <MainContainer>
-      <IngredientContainer>
-        <Header>
+    <div className='odc-ping'>
+      <div className='odc-ping-list'>
+        <div className='odc-ping-head'>
           <h1>{t('INGREDIENTS', 'Ingredients')} / {t('PROPERTIES', 'Properties')}</h1>
           <Button
-            borderRadius='8px'
-            color='lightPrimary'
+            className='odc-ping-add'
             onClick={() => handleOpenIngredient(null, true)}
           >
             {t('ADD_INGREDIENT', 'Add ingredient')}
           </Button>
-        </Header>
+        </div>
         {product?.ingredients && product?.ingredients.map(ingredient => (
-          <IngredientOption
-            as='button'
+          <button
+            className='odc-ping-option'
             type='button'
             key={ingredient.id}
-            active={ingredient.id === currentIngredient?.id}
             aria-pressed={ingredient.id === currentIngredient?.id}
             onClick={() => handleOpenIngredient(ingredient)}
           >
             <span>{ingredient?.name}</span>
             <ChevronRight />
-          </IngredientOption>
+          </button>
         ))}
-        <AddIngredientButtonWrapper>
-          <LinkButton
+        <div className='odc-ping-new'>
+          <Button
+            variant='link'
             onClick={() => handleOpenIngredient(null, true)}
           >
             {t('ADD_INGREDIENT', 'Add ingredient')}
-          </LinkButton>
-        </AddIngredientButtonWrapper>
-      </IngredientContainer>
+          </Button>
+        </div>
+      </div>
 
       {width >= 1000
         ? (openDetails && (
@@ -95,18 +86,21 @@ export const ProductIngredient = (props) => {
               onClose={() => handleCloseDetails()}
             />
           ))
-        : (openDetails && <Modal
-            width='80%'
-            open={openDetails}
-            onClose={() => handleCloseDetails()}
-            hideCloseDefault
-          >
-            <ProductIngredientDetails
-              {...props}
-              ingredient={currentIngredient}
-              onClose={() => handleCloseDetails()}
-            />
-          </Modal>)}
-    </MainContainer>
+        : (openDetails && (
+            <Dialog
+              open={openDetails}
+              onOpenChange={() => handleCloseDetails()}
+              title={currentIngredient?.name ?? t('ADD_INGREDIENT', 'Add ingredient')}
+              closeLabel={t('CLOSE', 'Close')}
+            >
+              <ProductIngredientDetails
+                {...props}
+                embedded
+                ingredient={currentIngredient}
+                onClose={() => handleCloseDetails()}
+              />
+            </Dialog>
+          ))}
+    </div>
   )
 }

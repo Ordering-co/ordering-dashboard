@@ -7,7 +7,7 @@
   width: 100%;
   min-width: 0;
   height: 100%;
-  padding: 20px;
+  padding: var(--od-x-space-4-5);
   color: var(--od-entity-selector-text);
   font-family: var(--od-entity-selector-font);
   font-size: var(--od-entity-selector-font-size);
@@ -15,17 +15,17 @@
 
 .od-ui:where(.od-personalization) h1 {
   width: 100%;
-  margin: 0 0 30px;
+  margin: 0 0 var(--od-space-6);
   color: var(--od-entity-selector-text);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--od-x-type-title-size);
+  font-weight: var(--od-font-weight-bold);
 }
 
 .od-ui:where(.od-personalization) p {
   width: 100%;
   margin-inline: 0;
   color: var(--od-entity-selector-text);
-  font-size: 14px;
+  font-size: var(--od-x-type-body-size);
   overflow-wrap: anywhere;
 }
 
@@ -33,12 +33,12 @@
 .od-ui:where(.od-linkable-text) .od-outbound-link {
   color: var(--od-entity-selector-text);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-decoration-thickness: var(--od-x-hairline);
+  text-underline-offset: var(--od-x-space-half);
 }
 
 .od-ui:where(.od-personalization) p .od-outbound-link {
-  margin-inline-start: 10px;
+  margin-inline-start: var(--od-x-space-2-5);
 }
 
 .od-ui:where(.od-personalization) .od-outbound-link:focus-visible,
@@ -46,14 +46,6 @@
   border-radius: var(--od-entity-selector-radius);
   outline: var(--od-entity-selector-focus-width) solid var(--od-entity-selector-focus);
   outline-offset: var(--od-entity-selector-focus-offset);
-}
-
-.od-ui:where(.od-personalization) img {
-  display: block;
-  width: 300px;
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
 }
 
 .od-ui:where(.od-personalization-actions) {
@@ -78,7 +70,7 @@
 
 @media (max-width: 390px) {
   .od-ui:where(.od-personalization) {
-    padding: 16px;
+    padding: var(--od-space-4);
   }
 }
 
@@ -90,8 +82,8 @@
     max-width: 100%;
     min-height: var(--od-entity-selector-touch-target);
     min-width: var(--od-entity-selector-touch-target);
-    padding-block: 12px;
-    line-height: 20px;
+    padding-block: var(--od-space-3);
+    line-height: var(--od-x-leading-body);
     vertical-align: middle;
     overflow-wrap: anywhere;
   }
@@ -100,6 +92,6 @@
 @media (prefers-reduced-motion: reduce) {
   .od-ui:where(.od-personalization) .od-outbound-link,
   .od-ui:where(.od-linkable-text) .od-outbound-link {
-    transition-duration: 0s;
+    transition: none;
   }
 }

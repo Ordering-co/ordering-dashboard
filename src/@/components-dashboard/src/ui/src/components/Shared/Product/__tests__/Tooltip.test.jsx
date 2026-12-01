@@ -63,6 +63,18 @@ describe('Tooltip: popup', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Sep 15, 2026 12:00')
   })
 
+  it('does not open on press, unless closeOnClick is false', async () => {
+    const user = userEvent.setup()
+    const { unmount } = setup({}, <button type='button'>Copy</button>)
+    await user.click(screen.getByRole('button', { name: 'Copy' }))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    unmount()
+
+    setup({ closeOnClick: false }, <button type='button'>Details</button>)
+    await user.click(screen.getByRole('button', { name: 'Details' }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Sep 15, 2026 12:00')
+  })
+
   it('closes with Escape and leaves the focus on the trigger', async () => {
     const user = userEvent.setup()
     setup()

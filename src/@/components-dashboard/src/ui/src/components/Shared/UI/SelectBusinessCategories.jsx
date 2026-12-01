@@ -3,10 +3,8 @@ import {
   useApi,
   BusinessProductsListing as BusinessProductsListingController
 } from '../../../../../index'
-import { ChevronDown as GoTriangleDown } from '../Icon'
 import { Checkbox } from '../../../styles/Checkbox'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../Product/Feedback'
 
 import {
   Container,
@@ -76,13 +74,11 @@ const CategoryTreeNode = (props) => {
           margin={20 * index}
         >
           <AccordionToggle
-            type='button'
+            label={category.name}
             aria-controls={contentId}
             aria-expanded={isExpanded}
             aria-labelledby={labelId}
-          >
-            <GoTriangleDown className='accordion__icon' />
-          </AccordionToggle>
+          />
           <div className='od-selection-tree-selection'>
             <Checkbox
               ref={categoryRef}
@@ -103,7 +99,7 @@ const CategoryTreeNode = (props) => {
         data-state={isExpanded ? 'open' : 'closed'}
         inert={isExpanded ? undefined : ''}
         style={{
-          maxHeight: !setActive && '0px'
+          maxHeight: !setActive && 0
         }}
       >
         <div className='od-selection-tree-content-inner'>
@@ -138,9 +134,9 @@ const SelectBusinessCategoriesUI = (props) => {
         <>
           {[...Array(10).keys()].map(i => (
             <SkeletonWrapper key={i}>
-              <Skeleton width={16} height={16} />
-              <Skeleton width={16} height={16} />
-              <Skeleton width={120} height={20} />
+              <Skeleton size='var(--od-x-icon)' block='var(--od-x-icon)' shape='box' />
+              <Skeleton size='var(--od-x-icon)' block='var(--od-x-icon)' shape='box' />
+              <Skeleton size='calc(var(--od-x-entity-thumb) * 3)' block='var(--od-x-icon-md)' />
             </SkeletonWrapper>
           ))}
         </>

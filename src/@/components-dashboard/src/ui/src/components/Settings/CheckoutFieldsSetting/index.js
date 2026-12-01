@@ -1,14 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import React, { useState, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { ChevronRight } from '../../Shared/Icon'
-import { ArrowsAngleContract, ArrowsAngleExpand } from 'react-bootstrap-icons'
+import { AlertDialog, Sheet, Skeleton, Switch } from '../../Shared/Product'
 import { useLanguage, CheckoutFieldsSetting as CheckoutFieldsSettingController } from '../../../../../index'
-import { IconButton } from '../../../styles'
-import { Switch } from '../../Shared/Product/Switch'
-import { useWindowSize } from '../../../hooks/useWindowSize'
-import { SideBar, Alert } from '../../Shared'
 import { getCodeNames } from '../../../utils'
 import { validationFieldLabel } from '../../../utils/validationFieldLabel'
 
@@ -29,19 +23,13 @@ const CheckoutFieldsSettingUI = (props) => {
     setMoveDistance,
     selectedSiteId,
     setSelectedSiteId,
-    actionState,
-    avoidExpand,
-    sidebarSettingContainer
+    actionState
   } = props
 
   const [, t] = useLanguage()
-  const { width } = useWindowSize()
   const history = useHistory()
-  const container = useRef(null)
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const query = new URLSearchParams(useLocation().search)
-
-  const [isExpand, setIsExpand] = useState(false)
 
   // the panel says which channel it is, and each switch which field and column it is
   const selectedSite = (sitesState?.sites || []).find(site => site.id === selectedSiteId)
@@ -60,13 +48,6 @@ const CheckoutFieldsSettingUI = (props) => {
       const category = query.get('category')
       history.replace(`${location.pathname}?category=${category}&site=${siteId}`)
     }
-  }
-
-  const expandSideBar = () => {
-    const element = document.getElementById('sideSlider')
-    if (isExpand) element.style.width = '500px'
-    else element.style.width = 'var(--app-width, 100vw)'
-    setIsExpand(prev => !prev)
   }
 
   const handleCloseDetails = () => {
@@ -89,32 +70,24 @@ const CheckoutFieldsSettingUI = (props) => {
       <SitesListContainer>
         <Header>
           <h1>{t('CART_CUSTOMER_FIELDS', 'Cart and customer fields')}</h1>
-          {!avoidExpand && width > 576 && !selectedSiteId && (
-            <IconButton
-              color='black'
-              aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
-              onClick={expandSideBar}
-            >
-              {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-            </IconButton>
-          )}
         </Header>
         {sitesState.loading
           ? (
-          <SitesWrapper>
+          <SitesWrapper aria-busy='true'>
+            <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
             {[...Array(5).keys()].map(i => (
-              <SiteItem key={i}>
-                <Skeleton width={100} height={14} />
+              <SiteItem key={i} disabled>
+                <Skeleton size='40%' />
               </SiteItem>
             ))}
           </SitesWrapper>
             )
           : (
-          <SitesWrapper ref={container}>
+          <SitesWrapper>
             {sitesState.sites.map(site => (
               <SiteItem
                 key={site.id}
-                active={site.id === selectedSiteId}
+                data-active={site.id === selectedSiteId ? '' : undefined}
                 onClick={() => handleOpenSiteSettingDetails(site.id)}
               >
                 <span>{getCodeNames(site.code, t)}</span>
@@ -124,48 +97,44 @@ const CheckoutFieldsSettingUI = (props) => {
           </SitesWrapper>
             )}
       </SitesListContainer>
-      {selectedSiteId && (
-        <SideBar
-          isBorderShow
-          isCloseOutsideClick
-          containerRef={container}
-          sidebarSettingContainer={sidebarSettingContainer}
-          open={selectedSiteId}
-          onClose={() => handleCloseDetails()}
-        >
-          <CheckoutFieldsDetailsContainer>
-            <h1>{panelTitle}</h1>
-            <FieldContainer isHeader>
-              <div className='name'>{t('FIELD', 'Field')}</div>
-              <div className='required'>{t('REQUIRED', 'Required')}</div>
-              <div className='status'>{t('STATE', 'Status')}</div>
-            </FieldContainer>
-            {(actionState?.loading && actionState?.isPost)
-              ? (
-                  [...Array(10).keys()].map(i => (
-                <FieldContainer key={i}>
-                  <div className='name'><Skeleton width={120} /></div>
-                  <div className='required'>
-                    <Skeleton width={30} style={{ borderRadius: 20 }} />
-                  </div>
-                  <div className='status'>
-                    <Skeleton width={30} style={{ borderRadius: 20 }} />
-                  </div>
-                </FieldContainer>
-                  ))
-                )
-              : (
-              <>
-                {checkoutFieldsState.fields
-                  .filter(item => item?.site_id === parseInt(selectedSiteId))
-                  .sort((a, b) => {
-                    const indexA = orderValidationFields.indexOf(a?.validation_field.code)
-                    const indexB = orderValidationFields.indexOf(b?.validation_field.code)
-                    return indexA - indexB
-                  })
-                  .map(field => {
-                    const fieldName = validationFieldLabel(t, field?.validation_field)
-                    return (
+      <Sheet
+        open={Boolean(selectedSiteId)}
+        onOpenChange={(next) => { if (!next) handleCloseDetails() }}
+        title={panelTitle}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        <CheckoutFieldsDetailsContainer>
+          <FieldContainer data-header>
+            <div className='name'>{t('FIELD', 'Field')}</div>
+            <div className='required'>{t('REQUIRED', 'Required')}</div>
+            <div className='status'>{t('STATE', 'Status')}</div>
+          </FieldContainer>
+          {(actionState?.loading && actionState?.isPost)
+            ? (
+                [...Array(10).keys()].map(i => (
+              <FieldContainer key={i}>
+                <div className='name'><Skeleton size='40%' /></div>
+                <div className='required'>
+                  <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
+                </div>
+                <div className='status'>
+                  <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
+                </div>
+              </FieldContainer>
+                ))
+              )
+            : (
+            <>
+              {(checkoutFieldsState?.fields || [])
+                .filter(item => item?.site_id === parseInt(selectedSiteId))
+                .sort((a, b) => {
+                  const indexA = orderValidationFields.indexOf(a?.validation_field.code)
+                  const indexB = orderValidationFields.indexOf(b?.validation_field.code)
+                  return indexA - indexB
+                })
+                .map(field => {
+                  const fieldName = validationFieldLabel(t, field?.validation_field)
+                  return (
                     <FieldContainer key={field.id}>
                       <div className='name'>{fieldName}</div>
                       <div className='required'>
@@ -185,21 +154,19 @@ const CheckoutFieldsSettingUI = (props) => {
                         />
                       </div>
                     </FieldContainer>
-                    )
-                  })}
-              </>
-                )}
-          </CheckoutFieldsDetailsContainer>
-        </SideBar>
-      )}
-      <Alert
+                  )
+                })}
+            </>
+              )}
+        </CheckoutFieldsDetailsContainer>
+      </Sheet>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

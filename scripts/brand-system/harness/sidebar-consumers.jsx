@@ -1,12 +1,37 @@
 import React, { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { Confirm } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Confirm'
-import { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
-import { SideBar } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SideBar'
+import { Confirm, Modal } from './overlay-fixture-seams'
+import { Sheet } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Sheet'
+import { IconButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Button'
+import { Maximize2, Minimize2 } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
 // Shared/MoreSidebarLayout was deleted as dead code; its fixture section (more-sidebar-host, 3 controls, 3 state hooks) went with it.
 // bugs H the legacy layers read the --od-x-layer-* roles, loaded app-wide by src/index.js; as in the app
 import '../../../src/brand/candidates.css'
+
+const FixtureSheet = ({ open, title, id, onClose, onCloseWizard, expand, scrimDismissible = false, children }) => {
+  const [expanded, setExpanded] = useState(false)
+  const Glyph = expanded ? Minimize2 : Maximize2
+  return (
+    <Sheet open={open} title={title} closeLabel='Close' onOpenChange={(value, details) => {
+      if (!scrimDismissible && details?.reason === 'outside-press') {
+        details.cancel()
+        return
+      }
+      if (value) return
+      onCloseWizard?.()
+      onClose()
+    }}
+    >
+      <div id={id} style={{ inlineSize: expanded ? '100%' : undefined }}>
+        {expand && (
+          <IconButton label={expanded ? 'Minimize' : 'Expand'} aria-pressed={expanded} onClick={() => setExpanded(value => !value)} icon={Glyph} />
+        )}
+        {children}
+      </div>
+    </Sheet>
+  )
+}
 
 const PanelContent = ({ label, onOpenConfirm }) => (
   <section aria-label={label} style={{ boxSizing: 'border-box', minWidth: 0, padding: 24, paddingTop: 76 }}>
@@ -41,7 +66,7 @@ export const SidebarConsumersFixture = () => {
 
   const record = (kind, id, open) => {
     const element = id ? document.getElementById(id) : null
-    setEvents(current => [...current, { kind, id, open, width: element?.style.width || '' }])
+    setEvents(current => [...current, { kind, id, open, width: element?.style.inlineSize || '' }])
   }
   const resetPrimary = (open, closeOutside) => {
     setPrimaryKey(current => current + 1)
@@ -70,44 +95,38 @@ export const SidebarConsumersFixture = () => {
         <button type='button' onClick={() => setCustomOpen(true)}>Open custom sidebar</button>
         <button type='button' onClick={() => {
           const sidebar = document.getElementById('sidebar-primary')
-          if (sidebar) sidebar.style.width = '620px'
+          if (sidebar) sidebar.style.inlineSize = 'var(--od-x-dialog-width-lg)'
         }}>Write primary width 620</button>
         <button type='button' ref={sidebarSettingContainer}>Setting container exclusion</button>
         <button type='button' data-testid='outside-sidebar'>Outside sidebar target</button>
       </section>
 
       {primaryMounted && (
-        <SideBar
+        <FixtureSheet
           key={primaryKey}
           open={primaryOpen}
+          scrimDismissible={outsideEnabled}
           onClose={closePrimary}
-          handleCloseWizard={() => record('primary-wizard-close', 'sidebar-primary', primaryOpen)}
-          isCloseOutsideClick={outsideEnabled}
-          containerRef={containerRef}
-          sidebarSettingContainer={sidebarSettingContainer}
-          showExpandIcon
-          sidebarId='sidebar-primary'
+          onCloseWizard={() => record('primary-wizard-close', 'sidebar-primary', primaryOpen)}
+          expand
+          title='Primary sidebar content' id='sidebar-primary'
         >
           <PanelContent label='Primary sidebar content' onOpenConfirm={() => setConfirmOpen(true)} />
-        </SideBar>
+        </FixtureSheet>
       )}
 
       {customOpen && (
-        <SideBar
+        <FixtureSheet
         open={customOpen}
         onClose={() => {
           record('custom-close', 'sidebar-custom', customOpen)
           setCustomOpen(false)
         }}
-        defaultSideBarWidth={640}
-        moveDistance={36}
-        noAnimation
-        isBorderShow
-        showExpandIcon
-        sidebarId='sidebar-custom'
+        expand
+        title='Custom sidebar content' id='sidebar-custom'
       >
         <PanelContent label='Custom sidebar content' />
-      </SideBar>
+      </FixtureSheet>
 
       )}
 
@@ -124,20 +143,20 @@ export const SidebarConsumersFixture = () => {
         }}>Open sidebar and modal</button>
       </section>
       {layerOneMounted && (
-        <SideBar
+        <FixtureSheet
           open={layerOneOpen}
           onClose={() => {
             record('layer-one-close', 'sidebar-layer-one', layerOneOpen)
             setLayerOneOpen(false)
             setLayerOneMounted(false)
           }}
-          sidebarId='sidebar-layer-one'
+          title='First layered sidebar' id='sidebar-layer-one'
         >
           <PanelContent label='First layered sidebar' />
-        </SideBar>
+        </FixtureSheet>
       )}
       {layerTwoMounted && (
-        <SideBar
+        <FixtureSheet
           open={layerTwoOpen}
           onClose={() => {
             record('layer-two-close', 'sidebar-layer-two', layerTwoOpen)
@@ -148,25 +167,23 @@ export const SidebarConsumersFixture = () => {
             if (synchronousClose) flushSync(close)
             else close()
           }}
-          sidebarId='sidebar-layer-two'
+          title='Second layered sidebar' id='sidebar-layer-two'
         >
           <PanelContent label='Second layered sidebar' />
-        </SideBar>
+        </FixtureSheet>
       )}
       {modalSidebarMounted && (
-        <SideBar
+        <FixtureSheet
           open={modalSidebarOpen}
-          isCloseOutsideClick
-          containerRef={modalLayerOpener}
           onClose={() => {
             record('modal-sidebar-close', 'sidebar-modal-parent', modalSidebarOpen)
             setModalSidebarOpen(false)
             setModalSidebarMounted(false)
           }}
-          sidebarId='sidebar-modal-parent'
+          title='Sidebar below modal' id='sidebar-modal-parent'
         >
           <PanelContent label='Sidebar beneath modal' />
-        </SideBar>
+        </FixtureSheet>
       )}
       <Modal
         open={modalLayerOpen}

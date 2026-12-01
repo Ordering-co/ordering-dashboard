@@ -2,14 +2,13 @@ import React, { useContext, useEffect, useId, useLayoutEffect, useRef, useState 
 import { useTheme } from 'styled-components'
 import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible'
 
-import { Button } from '../../../styles/Buttons'
 import { Check, ChevronDown, Square, SquareCheck, X } from '../Icon'
-import { Pagination } from '../Pagination'
-import { SearchBar } from '../SearchBar'
-import { Button as ProductButton, IconButton as ProductIconButton } from '../Product/Button'
+import { Button, IconButton } from '../Product/Button'
 import { SearchField } from '../Product/FilterBar'
 import { useLanguage } from '../../../../../index'
+import { useSearchFieldQuery } from '../../../hooks/useSearchFieldQuery'
 import { SelectFieldLabelContext } from './FirstSelect'
+import { isPickerPageSizeMenuEvent, PickerPagination, PickerSearchField } from './picker-controls'
 import { CheckBox, PaginationWrapper, TextFormatted, multiSelectStyle } from './multi-select-styles'
 import { PLACEMENT_MODES, chooseFloating, useSelectSurface } from './selectPlacement'
 import { createTypeahead, focusOption, focusSearch, navigateOptions, typeaheadFromField } from './selectKeyboard'
@@ -84,7 +83,6 @@ export const MultiSelect = (props) => {
     isShowSearchBar,
     searchBarIsNotLazyLoad,
     searchBarPlaceholder,
-    searchBarIsCustomLayout,
     searchValue,
     handleChangeSearch,
     useTextStyle,
@@ -117,6 +115,26 @@ export const MultiSelect = (props) => {
   // and no pager, and implies `placement='auto'`: it flips up without room and never leaves its clipping parent.
   const surface = useSelectSurface(props)
   const fit = !!surface.fitTrigger
+  const pendingSearch = useRef(null)
+  const retainedSeed = pendingSearch.current?.keepOnEscape && !searchValue
+    ? pendingSearch.current.seed
+    : searchValue
+  const searchQuery = useSearchFieldQuery(retainedSeed, next => {
+    pendingSearch.current = null
+    handleChangeSearch?.(next)
+  }, searchBarIsNotLazyLoad ? 0 : undefined, open, searchValue ?? '')
+
+  useEffect(() => {
+    const pending = pendingSearch.current
+    if (pending && retainedSeed !== pending.seed) pendingSearch.current = null
+  }, [retainedSeed])
+
+  const handleSearchDraft = next => {
+    if (!searchBarIsNotLazyLoad && !pendingSearch.current?.keepOnEscape) {
+      pendingSearch.current = { seed: searchValue }
+    }
+    searchQuery.onChange(next)
+  }
   const placementMode = PLACEMENT_MODES.includes(surface.placement) ? surface.placement : (fit ? 'auto' : null)
   const [side, setSide] = useState(null)
   const [measureKey, setMeasureKey] = useState(0)
@@ -190,7 +208,7 @@ export const MultiSelect = (props) => {
   }
 
   const handleClickOutside = event => {
-    if (!open || isLoading) return
+    if (!open || isLoading || isPickerPageSizeMenuEvent(dropdownReference.current, event.target)) return
     const outsideDropdown = !dropdownReference.current?.contains(event.target)
     const outsideDropdownMenu = !(fieldElement.current || referenceElement.current)?.contains(event.target)
     if (!outsideDropdown || !outsideDropdownMenu) return
@@ -199,7 +217,9 @@ export const MultiSelect = (props) => {
   }
 
   const handleKeyDown = event => {
-    if (event.key !== 'Escape' || !open || isLoading) return
+    if (event.key !== 'Escape' || !open || isLoading || isPickerPageSizeMenuEvent(dropdownReference.current, event.target)) return
+    // Closing clears the controller's search. Keep that reset from cancelling a queued draft.
+    if (pendingSearch.current) pendingSearch.current.keepOnEscape = true
     event.preventDefault()
     event.stopPropagation()
     setOpen(false)
@@ -409,7 +429,7 @@ export const MultiSelect = (props) => {
   const normalizedPosition = open && options && !fit ? (optionsPosition ?? 'right').toLowerCase() : undefined
   const panelStyle = {
     ...rootStyle,
-    '--od-multi-select-dropdown-min-width': dropdownMinWidth || '330px'
+    '--od-multi-select-dropdown-min-width': dropdownMinWidth || 'var(--od-x-multi-select-min)'
   }
   const innerStyle = {
     ...(props.optionInnerMargin !== undefined && !fit ? { margin: props.optionInnerMargin } : {}),
@@ -443,11 +463,8 @@ export const MultiSelect = (props) => {
                 />
                 )
               : (
-                <SearchBar
-                  lazyLoad={!searchBarIsNotLazyLoad}
-                  isCustomLayout={searchBarIsCustomLayout}
-                  search={searchValue}
-                  onSearch={handleChangeSearch}
+                <PickerSearchField
+                  query={{ ...searchQuery, onChange: handleSearchDraft }}
                   placeholder={searchBarPlaceholder || ''}
                 />
                 )}
@@ -499,26 +516,26 @@ export const MultiSelect = (props) => {
         </div>
         {!fit && pagination && handleChangePageSize && handleChangePage && (
           <PaginationWrapper>
-            <Pagination
-              currentPage={pagination?.currentPage}
-              totalPages={pagination?.totalPages}
-              handleChangePage={handlePagination}
-              handleChangePageSize={handleChangePageSize}
-              defaultPageSize={pagination?.pageSize}
-              isHidePagecontrol={isHidePagecontrol}
+            <PickerPagination
+              page={pagination.currentPage}
+              pageSize={pagination.pageSize}
+              pageCount={pagination.totalPages}
+              total={pagination.totalItems}
+              onPageChange={handlePagination}
+              onPageSizeChange={isHidePagecontrol ? undefined : handleChangePageSize}
             />
           </PaginationWrapper>
         )}
         {fit && (
           <div className='od-multi-select-footer'>
-            <ProductButton
+            <Button
               variant='link'
               size='sm'
               disabled={selectedOptions.length === 0 || !!clearQueue}
               onClick={handleClear}
             >
               {t('CLEAR', 'Clear')}
-            </ProductButton>
+            </Button>
           </div>
         )}
       </div>
@@ -586,7 +603,7 @@ export const MultiSelect = (props) => {
                   {selectedOption.showOnSelected || selectedOption.content}
                 </span>
                 {selectedOption.value !== 'default' && (
-                  <ProductIconButton
+                  <IconButton
                     ref={node => {
                       if (node) removeButtons.current.set(selectedOption.value, node)
                       else removeButtons.current.delete(selectedOption.value)
@@ -658,17 +675,14 @@ export const MultiSelect = (props) => {
                         {selectedOption.showOnSelected || selectedOption.content}
                       </span>
                       {selectedOption?.value !== 'default' && (
-                        <Button
-                          circle
-                          outline
-                          color='primary'
+                        <IconButton
+                          icon={X}
+                          variant='secondary'
                           type='reset'
                           className='od-multi-select-remove remove_option'
-                          aria-label={`${t('REMOVE', 'Remove')} ${selectedOption.name || (typeof selectedOption.content === 'string' ? selectedOption.content : selectedOption.value)}`}
+                          label={`${t('REMOVE', 'Remove')} ${selectedOption.name || (typeof selectedOption.content === 'string' ? selectedOption.content : selectedOption.value)}`}
                           onClick={() => handleSelectOption(selectedOption)}
-                        >
-                          <X />
-                        </Button>
+                        />
                       )}
                     </div>
                     )}

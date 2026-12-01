@@ -1,16 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../Shared/Product/Feedback'
 import {
   useLanguage,
   DragAndDrop,
   ExamineClick
 } from '../../../../../index'
-import { Button, Input } from '../../../styles'
-import { XLg } from 'react-bootstrap-icons'
-import BiImage from '@meronex/icons/bi/BiImage'
+import { Button } from '../../Shared/Product/Button'
+import { TextField } from '../../Shared/Product/Field'
+import { X, Image as ImageIcon } from '../../Shared/Icon'
 import { bytesConverter } from '../../../utils'
-import { Alert, Confirm } from '../../Shared'
+import { ConfirmDialog, Dialog } from '../../Shared/Product/Dialog'
 
 import {
   InsertImageContainer,
@@ -41,7 +40,9 @@ export const InsertImage = (props) => {
   const [imageUrl, setImageUrl] = useState(null)
   const imageInputRef = useRef(null)
   const [alertState, setAlertState] = useState({ open: false, content: [] })
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
+  const [confirm, setConfirm] = useState({ open: false, content: null })
+  const [isConfirming, setIsConfirming] = useState(false)
+  const confirmingRef = useRef(false)
   const [altText, setAltText] = useState('')
 
   const handleInsertClick = () => {
@@ -77,10 +78,7 @@ export const InsertImage = (props) => {
       setConfirm({
         open: true,
         content: t('QUESTION_ADD_GALLERY_IMAGE', 'Are you sure that you want to add this gallery image?'),
-        handleOnAccept: () => {
-          setConfirm({ ...confirm, open: false })
-          handleInsertImage(files[0])
-        }
+        file: files[0]
       })
     }
   }
@@ -89,11 +87,27 @@ export const InsertImage = (props) => {
     setConfirm({
       open: true,
       content: t('QUESTION_DELETE_GALLERY_ITEM', 'Are you sure that you want to delete this image?'),
-      handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
-        handleDeleteImage(imageId)
-      }
+      imageId
     })
+  }
+
+  const closeConfirm = () => setConfirm(prev => ({ ...prev, open: false }))
+
+  const handleConfirm = async () => {
+    if (confirmingRef.current || !confirm.open) return
+    confirmingRef.current = true
+    setIsConfirming(true)
+    try {
+      if (confirm.file) {
+        await handleInsertImage(confirm.file)
+      } else {
+        await handleDeleteImage(confirm.imageId)
+      }
+    } finally {
+      confirmingRef.current = false
+      setIsConfirming(false)
+      closeConfirm()
+    }
   }
 
   useEffect(() => {
@@ -104,31 +118,30 @@ export const InsertImage = (props) => {
     <InsertImageContainer>
       <h1>{t('INSERT_IMAGE', 'Insert image')}</h1>
       <WrapperInput>
-        <label>{t('IMAGE_URL', 'Image URL')}</label>
-        <Input
+        <TextField
+          label={t('IMAGE_URL', 'Image URL')}
           value={imageUrl || ''}
-          onChange={e => setImageUrl(e.target.value)}
+          onChange={setImageUrl}
         />
       </WrapperInput>
       <WrapperInput>
-        <label>{t('ALT_TEXT', 'Alt text')}</label>
-        <Input
-          value={insertImageState.alt}
-          onChange={(e) => setAltText(e.target.value)}
+        <TextField
+          label={t('ALT_TEXT', 'Alt text')}
+          value={altText}
+          onChange={setAltText}
           placeholder={t('ENTER_ALT_TEXT', 'Enter alt text')}
         />
       </WrapperInput>
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         onClick={() => handleInsertClick()}
       >
         {t('INSERT', 'Insert')}
       </Button>
-      <NewImage>
+      <NewImage aria-busy={!!insertImageState.loading}>
         <Image onClick={() => handleClickImage()} isImage={insertImageState?.change?.soucre}>
-          <ExamineClick onFiles={handleFiles} childRef={(e) => { imageInputRef.current = e }} accept='image/png, image/jpeg, image/jpg' disabled={insertImageState.loading}>
-            <DragAndDrop onDrop={dataTransfer => handleFiles(dataTransfer.files)} accept='image/png, image/jpeg, image/jpg' disabled={insertImageState.loading}>
+          <ExamineClick onFiles={handleFiles} childRef={(e) => { imageInputRef.current = e }} accept='image/png, image/jpeg, image/jpg, image/webp' disabled={insertImageState.loading}>
+            <DragAndDrop onDrop={dataTransfer => handleFiles(dataTransfer.files)} accept='image/png, image/jpeg, image/jpg, image/webp' disabled={insertImageState.loading}>
               {
                 insertImageState.loading
                   ? (<SkeletonWrapper><Skeleton /></SkeletonWrapper>)
@@ -136,7 +149,7 @@ export const InsertImage = (props) => {
               }
               <UploadImageIconContainer>
                 <UploadImageIcon>
-                  <BiImage />
+                  <ImageIcon />
                   <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
                 </UploadImageIcon>
               </UploadImageIconContainer>
@@ -153,31 +166,44 @@ export const InsertImage = (props) => {
             <CloseButton
               onClick={() => onDeleteClick(image.id)}
             >
-              <XLg />
+              <X />
             </CloseButton>
             <img src={image?.source} alt='' />
           </WrapperImage>
         ))}
       </ImageListContainer>
-      <Alert
-        title={t('WEB_APPNAME', 'ORDERING')}
-        content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <Dialog
         open={alertState.open}
-        onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
+        title={t('WEB_APPNAME', 'ORDERING')}
+        closeLabel={t('CLOSE', 'Close')}
+        size='sm'
+        scrimDismissible={false}
+        role='alertdialog'
+        description={(
+          <ul>
+            {alertState.content.map((message, index) => <li key={index}>{message}</li>)}
+          </ul>
+        )}
+        onOpenChange={next => { if (!next) setAlertState({ open: false, content: [] }) }}
+        footer={
+          <Button variant='primary' onClick={() => setAlertState({ open: false, content: [] })}>{t('ACCEPT', 'Accept')}</Button>
+        }
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        title={t('WEB_APPNAME', 'Ordering')}
+        closeLabel={t('CLOSE', 'Close')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        size='sm'
+        tone={confirm.file ? 'primary' : 'danger'}
+        busy={isConfirming}
+        scrimDismissible={false}
+        onCancel={closeConfirm}
+        onConfirm={handleConfirm}
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </InsertImageContainer>
   )
 }

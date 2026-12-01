@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { RecordCircleFill, Circle } from 'react-bootstrap-icons'
+import { RadioGroup } from '../../Shared/Product'
 import { Select } from '../../../styles/Select/FirstSelect'
 import {
   FormControl,
   Option,
-  SelectWrapper,
-  FontWeightListWrapper,
-  FontWeightItem
+  SelectWrapper
 } from './styles'
 
 export const FontStyleGroup = (props) => {
@@ -65,17 +63,12 @@ export const FontStyleGroup = (props) => {
         </SelectWrapper>
       </FormControl>
       <FormControl>
-        <label>
-          {isBody ? t('FONT_SPECIAL_WEIGHTS', 'Font special weights') : t('FONT_PRIMARY_WEIGHTS', 'Font primary weights')}
-        </label>
-        <FontWeightListWrapper>
-          {fontWeightList.map(weight => (
-            <FontWeightItem key={weight.value} onClick={() => handleChangeWeights(weight?.value)}>
-              {weights?.includes(weight.value) ? <RecordCircleFill className='active' /> : <Circle />}
-              <span>{weight.name}</span>
-            </FontWeightItem>
-          ))}
-        </FontWeightListWrapper>
+        <RadioGroup
+          label={isBody ? t('FONT_SPECIAL_WEIGHTS', 'Font special weights') : t('FONT_PRIMARY_WEIGHTS', 'Font primary weights')}
+          options={fontWeightList.map(weight => ({ value: weight.value, label: weight.name }))}
+          value={weights?.[0] ?? ''}
+          onValueChange={handleChangeWeights}
+        />
       </FormControl>
     </>
   )

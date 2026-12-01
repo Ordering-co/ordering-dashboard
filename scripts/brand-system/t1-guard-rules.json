@@ -224,32 +224,12 @@
       }
     },
     {
-      "id": "l2-action-legacy-boundary",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/styles/Buttons/index.js",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": []
-      }
-    },
-    {
       "id": "l2-fields-css",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/fields.css",
       "forbidTailwindBase": true,
       "tailwindCssPolicy": {
         "prefix": "od-"
-      }
-    },
-    {
-      "id": "l2-fields-legacy-boundary",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/styles/Inputs/index.js",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": []
       }
     },
     {
@@ -669,113 +649,6 @@
       }
     },
     {
-      "id": "l2-search-bar-owner",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/SearchBar.jsx",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": [
-          "close"
-        ]
-      },
-      "dynamicClassNames": [
-        {
-          "match": "customClass || ''",
-          "reason": "Exact existing caller customClass forwarding.",
-          "evidence": "L2c-G SearchBar native input/debounce/form contracts and actual OrdersHeaderFilterGroup consumer; baseline e7bed62."
-        }
-      ]
-    },
-    {
-      "id": "l2-search-bar-css",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/search-bar.css",
-      "forbidTailwindBase": true,
-      "tailwindCssPolicy": {
-        "prefix": "od-",
-        "selectorContracts": [
-          {
-            "scope": ".od-ui:where(.od-search-bar)",
-            "selector": ".od-ui:where(.od-search-bar) > svg, .od-ui:where(.od-search-bar) > button.close",
-            "classes": [
-              "close"
-            ],
-            "reason": "Exact legacy close descendant hook preserves styled/Bootstrap and real parent cascade only under the owned SearchBar.",
-            "evidence": "L2c-G SearchBar native input/debounce/form contracts and actual OrdersHeaderFilterGroup consumer; baseline e7bed62."
-          },
-          {
-            "scope": ".od-ui:where(.od-search-bar)",
-            "selector": ".od-ui:where(.od-search-bar) > button.close",
-            "classes": [
-              "close"
-            ],
-            "reason": "Exact legacy close descendant hook preserves styled/Bootstrap and real parent cascade only under the owned SearchBar.",
-            "evidence": "L2c-G SearchBar native input/debounce/form contracts and actual OrdersHeaderFilterGroup consumer; baseline e7bed62."
-          },
-          {
-            "scope": ".od-ui:where(.od-search-bar)",
-            "selector": ".od-ui:where(.od-search-bar) > button.close:hover, .od-ui:where(.od-search-bar) > button.close:focus",
-            "classes": [
-              "close"
-            ],
-            "reason": "Exact legacy close descendant hook preserves styled/Bootstrap and real parent cascade only under the owned SearchBar.",
-            "evidence": "L2c-G SearchBar native input/debounce/form contracts and actual OrdersHeaderFilterGroup consumer; baseline e7bed62."
-          },
-          {
-            "scope": ".od-ui:where(.od-search-bar)",
-            "selector": ".od-ui:where(.od-search-bar) > button.close:focus-visible",
-            "classes": [
-              "close"
-            ],
-            "reason": "Exact legacy close descendant hook preserves styled/Bootstrap and real parent cascade only under the owned SearchBar.",
-            "evidence": "L2c-G SearchBar native input/debounce/form contracts and actual OrdersHeaderFilterGroup consumer; baseline e7bed62."
-          },
-          {
-            "scope": ".od-ui:where(.od-search-bar)",
-            "selector": ".od-ui:where(.od-search-bar) > button.close svg",
-            "classes": [
-              "close"
-            ],
-            "reason": "Exact legacy close descendant hook preserves styled/Bootstrap and real parent cascade only under the owned SearchBar.",
-            "evidence": "L2c-G SearchBar native input/debounce/form contracts and actual OrdersHeaderFilterGroup consumer; baseline e7bed62."
-          }
-        ]
-      }
-    },
-    {
-      "id": "l2-search-bar-facade",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/SearchBar/index.js",
-      "allowedBaseUiSources": []
-    },
-    {
-      "id": "l2-search-bar-styled-facade",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/SearchBar/styles.js",
-      "allowedBaseUiSources": []
-    },
-    {
-      "id": "l2-pagination-owner",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/Pagination.jsx",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": []
-      }
-    },
-    {
-      "id": "l2-pagination-styles",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/pagination-styles.js",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": []
-      }
-    },
-    {
       "id": "l2-compact-pagination-owner",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/PaginationButton.jsx",
@@ -786,35 +659,6 @@
       }
     },
     {
-      "id": "l2-pagination-css",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/pagination.css",
-      "forbidTailwindBase": true,
-      "tailwindCssPolicy": {
-        "prefix": "od-",
-        "selectorContracts": [
-          {
-            "scope": ".od-ui:where(.od-pagination-size)",
-            "selector": ".od-ui:where(.od-pagination-size) .select",
-            "classes": [
-              "select"
-            ],
-            "reason": "Exact existing page-size Select descendant styling under the owned pagination scope.",
-            "evidence": "L2c-H original PageSizeContainer borderStrong/padding contract and native Select/pagination tests."
-          },
-          {
-            "scope": ".od-ui:where(.od-pagination-size)",
-            "selector": ".od-ui:where(.od-pagination-size) .select > div:first-child",
-            "classes": [
-              "select"
-            ],
-            "reason": "Exact existing page-size Select descendant styling under the owned pagination scope.",
-            "evidence": "L2c-H original PageSizeContainer borderStrong/padding contract and native Select/pagination tests."
-          }
-        ]
-      }
-    },
-    {
       "id": "l2-compact-pagination-css",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/pagination-button.css",
@@ -822,18 +666,6 @@
       "tailwindCssPolicy": {
         "prefix": "od-"
       }
-    },
-    {
-      "id": "l2-pagination-index-facade",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/Pagination/index.js",
-      "allowedBaseUiSources": []
-    },
-    {
-      "id": "l2-pagination-styles-facade",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/Pagination/styles.js",
-      "allowedBaseUiSources": []
     },
     {
       "id": "l2-paginationbutton-index-facade",
@@ -1335,48 +1167,6 @@
       "id": "l2-learn-drop-down-style-facade",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/LearnDropDown/styles.js",
-      "allowedBaseUiSources": []
-    },
-    {
-      "id": "l2-range-calendar-owner",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/RangeCalendar.jsx",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": [
-          "ordering-calendar-btn"
-        ]
-      }
-    },
-    {
-      "id": "l2-range-calendar-styles",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/range-calendar-styles.js",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": [
-          "ordering-calendar-btn"
-        ]
-      }
-    },
-    {
-      "id": "l2-range-calendar-css",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/range-calendar.css",
-      "forbidTailwindBase": true
-    },
-    {
-      "id": "l2-range-calendar-facade",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/RangeCalendar/index.js",
-      "allowedBaseUiSources": []
-    },
-    {
-      "id": "l2-range-calendar-style-facade",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/RangeCalendar/styles.js",
       "allowedBaseUiSources": []
     },
     {
@@ -2214,21 +2004,9 @@
       "allowedBaseUiSources": []
     },
     {
-      "id": "l2-html-editor-4",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/HtmlEditor/InsertLink/styles.js",
-      "allowedBaseUiSources": []
-    },
-    {
       "id": "l2-html-editor-5",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/HtmlEditor/InsertImage/index.js",
-      "allowedBaseUiSources": []
-    },
-    {
-      "id": "l2-html-editor-6",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/HtmlEditor/InsertImage/styles.js",
       "allowedBaseUiSources": []
     },
     {
@@ -2238,25 +2016,9 @@
       "allowedBaseUiSources": []
     },
     {
-      "id": "l2-html-editor-8",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/HtmlEditor/InsertVideo/styles.js",
-      "allowedBaseUiSources": []
-    },
-    {
       "id": "l2-html-editor-12",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertLink.jsx",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": []
-      }
-    },
-    {
-      "id": "l2-html-editor-13",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/insert-link-styles.js",
       "allowedBaseUiSources": [],
       "classNamePolicy": {
         "prefix": "od-",
@@ -2280,16 +2042,6 @@
       }
     },
     {
-      "id": "l2-html-editor-16",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/insert-image-styles.js",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": []
-      }
-    },
-    {
       "id": "l2-html-editor-17",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/insert-image.css",
@@ -2304,22 +2056,6 @@
         "prefix": "od-",
         "allow": []
       }
-    },
-    {
-      "id": "l2-html-editor-19",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/insert-video-styles.js",
-      "allowedBaseUiSources": [],
-      "classNamePolicy": {
-        "prefix": "od-",
-        "allow": []
-      }
-    },
-    {
-      "id": "l2-html-editor-20",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/insert-video.css",
-      "forbidTailwindBase": true
     },
     {
       "id": "l2-html-editor-22",

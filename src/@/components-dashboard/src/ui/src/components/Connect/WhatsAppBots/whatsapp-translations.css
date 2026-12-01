@@ -1,0 +1,87 @@
+/*
+ * : the translations editor of /connect/whatsapp-bots inside P/Dialog. Values come from --od-* (release) and
+ * --od-x-* (src/brand/candidates.css) only; the literal guard fails on anything else.
+ * The base look of each piece is in WhatsAppBotTranslations.styles.js. This file holds the dialog frame and the @media rules
+ * (a px breakpoint cannot be a variable, so it cannot sit in a styled template). The `.odc-wat` ancestor keeps these rules
+ * above the single-class rules of the styled pieces they adjust.
+ */
+
+/* The dialog: as tall as the editor needs, the body hands all its room to the two panes */
+.odc-dialog.odc-wat-dialog {
+  block-size: min(var(--od-x-whatsapp-editor-height), 85dvh);
+}
+
+.odc-wat-dialog .odc-overlay-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .odc-dialog.odc-wat-dialog[data-size] {
+    inline-size: min(var(--od-x-whatsapp-editor-width), calc(100vw - 2 * var(--od-x-viewport-gap)));
+    max-inline-size: none;
+  }
+}
+
+/* The loading ghosts: the radius of the field or message they stand for */
+.odc-wat .odc-wat-skel-field {
+  border-radius: var(--od-radius-component);
+}
+
+.odc-wat .odc-wat-skel-bubble {
+  border-radius: var(--od-radius-control) var(--od-radius-panel) var(--od-radius-panel) var(--od-radius-panel);
+}
+
+.odc-wat .odc-wat-skel-action {
+  border-radius: var(--od-x-whatsapp-bubble-radius);
+}
+
+@media (max-width: 900px) {
+  .odc-wat .odc-wat-skel-pair,
+  .odc-wat .odc-wat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The two panes stack: the form first, the phone below, the whole body scrolls */
+@media (max-width: 760px) {
+  .odc-wat .odc-wat-content {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .odc-wat .odc-wat-form {
+    flex: none;
+    block-size: auto;
+    max-block-size: min(var(--od-x-whatsapp-editor-form-max), calc(100dvh - var(--od-x-whatsapp-editor-chrome)));
+    border-inline-end: 0;
+  }
+
+  .odc-wat .odc-wat-scroll {
+    flex: none;
+    max-block-size: var(--od-x-whatsapp-editor-fields-max);
+  }
+
+  .odc-wat .odc-wat-preview {
+    flex: none;
+    min-block-size: calc(var(--od-x-whatsapp-editor-phone-height) + 2 * var(--od-space-5));
+  }
+}
+
+@media (max-width: 480px) {
+  .odc-wat .odc-wat-bar {
+    gap: var(--od-space-2);
+    padding: var(--od-space-3);
+  }
+
+  .odc-wat .odc-wat-brand {
+    max-inline-size: 45%;
+  }
+
+  .odc-wat .odc-wat-bar select {
+    font-size: var(--od-x-type-ui-size);
+  }
+}

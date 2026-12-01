@@ -2,7 +2,7 @@ import { PaymentOptionStripe, useLanguage, useSession } from '../../../../../../
 import React, { useEffect, useState } from 'react'
 import { CardFormCustom } from '../CardFormCustom'
 import { PaymentOptionStripeUI } from '../PaymentOptionStripe'
-import { Modal } from '../../../Shared'
+import { Button, Dialog } from '../../../Shared/Product'
 import { AddNewCard } from '../PaymentOptionStripe/styles'
 
 const PaymentOptionCardUI = (props) => {
@@ -44,17 +44,20 @@ const PaymentOptionCardUI = (props) => {
 
       {token && !cardsList.loading && (!cardSelected || !paymethodsWithoutSaveCards.includes(gateway)) && (
         <AddNewCard>
-          <button type='button' onClick={() => setAddCardOpen(true)}>{t('ADD_NEW_CARD', 'Add new card')}</button>
+          <Button variant='link' onClick={() => setAddCardOpen(true)}>{t('ADD_NEW_CARD', 'Add new card')}</Button>
         </AddNewCard>
       )}
       {addCardOpen && (
-        <Modal
+        <Dialog
           open={addCardOpen}
-          onClose={() => setAddCardOpen(false)}
+          onOpenChange={(next) => { if (!next) setAddCardOpen(false) }}
+          size='sm'
+          scrimDismissible={false}
           title={t('ADD_NEW_CARD', 'Add new card')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <CardFormCustom handleNewCard={handleNewCard} setAddCardOpen={setAddCardOpen} />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

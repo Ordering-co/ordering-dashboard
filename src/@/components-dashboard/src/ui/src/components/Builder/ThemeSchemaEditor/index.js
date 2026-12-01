@@ -1,12 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
 
 import { useLanguage } from '../../../../../index'
 import { RadioGroup, SearchField, Tabs } from '../../Shared/Product'
 import { EditorErrorBoundary } from './EditorErrorBoundary'
 import { Changed, GroupCard, SchemaGroup, touchesPath } from './SchemaGroup'
-import { childKeys, componentGroupsOf, componentsOfGroup, editorOf, formatText, getAt, isHidden, isNode, isPlacedElsewhere, joinPath, labelOf, pageGroupsOf, pagesOfGroup, splitPath, storedErrorsOf } from './schemaNodes'
+import { FRANCHISE_HOME, appliesTo, childKeys, componentGroupsOf, componentsOfGroup, editorOf, formatText, franchiseHomeNotice, getAt, isHidden, isNode, isPlacedElsewhere, joinPath, labelOf, meets, pageGroupsOf, pagesOfGroup, platformPathsOf, resolvedAt, splitPath, storedErrorsOf, withFranchiseHome, withPlatformLabels, withStoreSelectorRecommendation } from './schemaNodes'
 import { isSiteSection } from './SiteSettings'
 import './theme-editor.css'
+
+const PaletteSamples = lazy(() => import('./PaletteSamples'))
+
+/** The schema's light/dark switch (`both`, `light`, `dark`): the section that edits it shows the palette in both. */
+const APPEARANCE_PATH = 'components.theme.base.appearance'
 
 export { SchemaGroup, GroupCard, NodeField, readNode } from './SchemaGroup'
 export { CONTROLS } from './controls'
@@ -34,6 +39,13 @@ const isListSection = (schema, section) => {
     return item !== undefined && !isNode(item)
   })
 }
+
+/** The paths a section of cards shows in its own groups (not hidden, not shown in pages or components), so a component's Base doesn't repeat them. */
+const shownInSections = (schema) => (schema?.editor?.sections || [])
+  .filter(section => !isListSection(schema, section))
+  .flatMap(section => (section.groups || []).filter(group => !group.hidden && !isPlacedElsewhere(schema, group)))
+  .flatMap(group => group.paths || [])
+  .flatMap(path => [path, ...platformPathsOf(schema, path)])
 
 /** Undeclared, a tab joins Colors and styles, and takes no cards per option in these parts. */
 const PART_SOURCES = { colors: ['colors', 'appearances'] }
@@ -74,7 +86,17 @@ const ComponentParts = ({ ctx, path, mount }) => {
   const partsMeta = schema?.editor?.parts || []
   // A tab shows when the component has one of its parts; inside a group, only those `nested` (not Inside)
   const nested = (part) => part.nested ?? part.key !== 'scope'
-  const parts = partsMeta.filter(part => sourcesOf(part).some(source => childKeys(item).includes(source)) && !(mount && !nested(part)))
+  const scopeNames = childKeys(item?.scope).filter(name => {
+    const node = item.scope[name]
+    return getAt(schema, ['components', name]) && !isHidden(node) && meets(ctx, editorOf(node).visible_if)
+  })
+  // Inside needs a visible component. Other parts with all children hidden show no tab.
+  const shown = (source) => {
+    if (source === 'scope') return scopeNames.length > 0
+    const children = childKeys(item?.[source])
+    return childKeys(item).includes(source) && !(children.length && children.every(key => isHidden(item[source][key])))
+  }
+  const parts = partsMeta.filter(part => sourcesOf(part).some(shown) && !(mount && !nested(part)))
   const [picked, setPicked] = useState(null)
   const [choice, setChoice] = useState(null)
   const [inner, setInner] = useState(null)
@@ -98,11 +120,10 @@ const ComponentParts = ({ ctx, path, mount }) => {
 
   const content = () => {
     const partPath = [...keys, part]
-    // What the component's cards show stays out of the plain rows
-    const exclude = new Set(cards.flatMap(card => card.paths || []))
+    // What the component's cards, or a section's (Screen designs), show stays out of the plain rows
+    const exclude = new Set([...cards.flatMap(card => card.paths || []), ...shownInSections(schema)])
     if (part === 'scope') {
-      const names = childKeys(getAt(schema, partPath)).filter(name => getAt(schema, ['components', name]))
-      const name = names.includes(inner) ? inner : names[0]
+      const name = scopeNames.includes(inner) ? inner : scopeNames[0]
       if (!name) return null
       return (
         <>
@@ -112,7 +133,7 @@ const ComponentParts = ({ ctx, path, mount }) => {
             orientation='horizontal'
             value={name}
             onValueChange={setInner}
-            options={names.map(item => ({
+            options={scopeNames.map(item => ({
               value: item,
               label: <>{formatText(t, labelOf(schema, ['components', item]), { fallback: item })}{touchesPath(ctx, [...partPath, item]) && <> <Changed t={t} /></>}</>
             }))}
@@ -281,15 +302,23 @@ const ComponentShows = ({ ctx, path }) => {
  * When all it has is under a root a platform can change, it has a tab per
  * platform, as pages do.
  */
+const DARK_IMAGES = 'dark_images'
+
+const showsDarkImages = (ctx) => !getAt(ctx.schema, APPEARANCE_PATH) || resolvedAt(ctx, APPEARANCE_PATH) !== 'light'
+
 const CardsSection = ({ ctx, section }) => {
   const { t, schema } = ctx
   const [screen, setScreen] = useState('base')
-  const groups = (section.groups || []).filter(group => !isPlacedElsewhere(schema, group))
+  // A group the website doesn't have (`co.ordering.applies_when`) isn't shown; its values stay as they are
+  const groups = (section.groups || []).filter(group => !isPlacedElsewhere(schema, group) && appliesTo(schema, ctx.site, section.key, group.key) && (group.key !== DARK_IMAGES || showsDarkImages(ctx)))
   const paths = groups.flatMap(group => group.paths || [])
   const roots = [...new Set(paths.map(path => splitPath(path)[0]))]
   const screened = platformsOf(schema).length > 0 && roots.length === 1 && PLATFORM_ROOTS.includes(roots[0])
   const platform = screened && platformsOf(schema).includes(screen) ? screen : 'base'
-  const screenCtx = onPlatform(ctx, platform, roots)
+  // A value a platform has of its own (the Home page's name size on phones) goes right after its base one
+  const phonePaths = paths.flatMap(path => platformPathsOf(schema, path))
+  const screenCtx = { ...onPlatform(ctx, platform, roots), schema: withPlatformLabels(schema, phonePaths) }
+  const withPhones = (group) => (phonePaths.length ? { ...group, paths: (group.paths || []).flatMap(path => [path, ...platformPathsOf(schema, path)]) } : group)
   return (
     <>
       {screened && (
@@ -302,7 +331,14 @@ const CardsSection = ({ ctx, section }) => {
         />
       )}
       {platform !== 'base' && platformHelp(t)}
-      {groups.map(group => <GroupCard key={group.key} ctx={screenCtx} group={group} />)}
+      {paths.includes(APPEARANCE_PATH) && getAt(schema, APPEARANCE_PATH) && (
+        <EditorErrorBoundary t={t}>
+          <Suspense fallback={null}>
+            <PaletteSamples ctx={ctx} />
+          </Suspense>
+        </EditorErrorBoundary>
+      )}
+      {groups.map(group => <GroupCard key={group.key} ctx={screenCtx} group={withPhones(group)} />)}
     </>
   )
 }
@@ -327,7 +363,7 @@ const NavEntry = ({ href, onSelect, children, ...props }) => {
 const listGroups = (schema, section) => (section.groups || []).filter(group => !group.hidden).map(group => ({
   ...group,
   paths: (group.paths || []).filter(path => getAt(schema, path) !== undefined && !isHidden(getAt(schema, path)))
-}))
+})).filter(group => group.paths.length)
 
 /** Whether the theme changes a component or a page, with the groups of other sections it shows, on any screen. */
 const touchesItem = (ctx, path) => {
@@ -409,39 +445,49 @@ const ListSection = ({ ctx, section, selected, onSelect, itemHref }) => {
  * value of a group a page or a component shows (`pages`, `components`) is
  * that one's, and a card's switch (`toggle`) is where that card is.
  */
-export const locatePath = (schema, sections, path) => {
+export const locatePath = (schema, sections, path, site) => {
   const keys = splitPath(path)
   const target = keys[0] === 'platforms' && ['components', 'pages', ...PLATFORM_ROOTS].includes(keys[2]) ? joinPath(keys.slice(2)) : joinPath(keys)
+  let match
+  // A card that owns a field (Screen designs) takes precedence over a list
+  // entry for its containing component, which leaves that field out of Base.
   for (const section of sections) {
     for (const group of section.groups || []) {
-      const hit = [...(group.paths || []), ...(group.toggle?.path ? [group.toggle.path] : [])].find(item => target === item || target.startsWith(`${item}.`))
-      if (!hit) continue
-      // A group a page or a component shows is in that one
-      const [page] = pagesOfGroup(schema, group)
-      const [component] = componentsOfGroup(schema, group)
-      const placed = page ? `pages.${page}` : component ? `components.${component}` : null
-      const inPlace = placed && locatePath(schema, sections, placed)
-      if (inPlace) return inPlace
-      return { section: section.key, item: isListSection(schema, section) ? hit : null }
+      if (group.hidden) continue
+      const paths = [...(group.paths || []), ...(group.toggle?.path ? [group.toggle.path] : [])]
+      for (const hit of paths) {
+        if ((target === hit || target.startsWith(`${hit}.`)) && (!match || hit.length > match.hit.length)) {
+          match = { section, group, hit }
+        }
+      }
     }
   }
-  return null
+  // Its home is a group the website doesn't have (`site`): nowhere shows it, not even the component's Base
+  if (!match || !appliesTo(schema, site, match.section.key, match.group.key)) return null
+  const { section, group, hit } = match
+  // A group a page or a component shows is in that one.
+  const [page] = pagesOfGroup(schema, group)
+  const [component] = componentsOfGroup(schema, group)
+  const placed = page ? `pages.${page}` : component ? `components.${component}` : null
+  const inPlace = placed && placed !== target && locatePath(schema, sections, placed, site)
+  return inPlace || { section: section.key, item: isListSection(schema, section) ? hit : null }
 }
 
 /**
  * Whether the theme editor shows a path of the theme (a value the API names
- * in `errors` or `invalid`): a section's group has it, and neither it nor a
- * group above it is hidden. A path inside a value (a text style's `size`) is
- * its node's.
+ * in `errors` or `invalid`): a section's group has it, and it and its parent
+ * groups are visible for the current theme values. A path inside a value
+ * (a text style's `size`) is its node's.
  */
-export const showsPath = (schema, path) => {
+export const showsPath = (ctx, path) => {
+  const { schema } = ctx
   const sections = (schema?.editor?.sections || []).filter(item => !isSiteSection(item))
-  if (!locatePath(schema, sections, path)) return false
+  if (!locatePath(schema, sections, path, ctx.site)) return false
   const keys = splitPath(path)
   const target = keys[0] === 'platforms' && ['components', 'pages', ...PLATFORM_ROOTS].includes(keys[2]) ? splitPath(joinPath(keys.slice(2))) : keys
   for (let length = 1; length <= target.length; length++) {
     const item = getAt(schema, target.slice(0, length))
-    if (item === undefined || isHidden(item)) return false
+    if (item === undefined || isHidden(item) || !meets(ctx, editorOf(item).visible_if)) return false
     if (isNode(item)) return true
   }
   return true
@@ -470,10 +516,12 @@ const startOf = (schema, sections, start) => {
  * section, the component or page open, and whether the section is a list.
  * `start` (`{ section, item }`) is where it opens, and `linkTo` gives the
  * address of each one, so the nav's entries are links. `kind` (`web` or
- * `app`, the product's): what its texts say of the product.
+ * `app`, the product's): what its texts say of the product. `franchiseStores`
+ * (`{ total }`, the website's franchise's number of stores) marks the store
+ * selector's suggested layout «Recommended».
  */
 export const ThemeSchemaEditor = (props) => {
-  const { schema, format, current, edits, fieldErrors, invalid, setValue, resolved, sources, aliases, uploadImage, editorAction, focus, onLocationChange, start, linkTo, kind = 'web' } = props
+  const { schema, format, current, edits, fieldErrors, invalid, setValue, resolved, sources, aliases, resolutionFromSaved, resolutionError, uploadImage, editorAction, focus, onLocationChange, start, linkTo, kind = 'web', site, franchiseStores } = props
   const [, t] = useLanguage()
   const sections = (schema?.editor?.sections || []).filter(item => !isSiteSection(item))
   const parents = schema?.editor?.section_groups || []
@@ -481,14 +529,15 @@ export const ThemeSchemaEditor = (props) => {
   const [items, setItems] = useState(() => startOf(schema, sections, start).items)
   const sectionKey = sections.some(item => item.key === own) ? own : sections[0]?.key
   const section = sections.find(item => item.key === sectionKey)
-  const ctx = { schema, format, current, edits, fieldErrors: fieldErrors || {}, storedErrors: storedErrorsOf(invalid, edits), setValue, resolved, sources, aliases, uploadImage, editorAction, t, kind }
+  const shaped = withFranchiseHome(withStoreSelectorRecommendation(schema, franchiseStores?.total, t), site)
+  const ctx = { schema: shaped, fieldNotice: (path) => (path === FRANCHISE_HOME ? franchiseHomeNotice(site, shaped, t) : null), format, current, edits, fieldErrors: fieldErrors || {}, storedErrors: storedErrorsOf(invalid, edits), setValue, resolved, sources, aliases, resolutionFromSaved, resolutionError, uploadImage, editorAction, t, kind, site }
   const navGroups = parents.length
     ? parents.map(parent => ({ ...parent, sections: sections.filter(item => item.parent === parent.key) })).concat([{ key: null, sections: sections.filter(item => !parents.some(parent => parent.key === item.parent)) }])
     : [{ key: null, sections }]
 
   // A path to show (the first value the API refused): its section, and its component or page
   useEffect(() => {
-    const found = focus && locatePath(schema, sections, focus)
+    const found = focus && locatePath(schema, sections, focus, site)
     if (!found) return
     setOwn(found.section)
     if (found.item) setItems(prev => ({ ...prev, [found.section]: found.item }))

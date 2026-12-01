@@ -24,6 +24,7 @@ import { NotNetworkConnectivity } from '~ui/src/components/NotNetworkConnectivit
 import { useOnlineStatus } from '~ui/src/hooks/useOnlineStatus'
 import { useWindowSize } from '~ui/src/hooks/useWindowSize'
 import { useProjectState } from '~ui/src/contexts/ProjectContext'
+import { BuilderSitesProvider } from '~ui/src/contexts/BuilderSitesContext'
 import { SidebarMenu } from '~ui/src/components/SidebarMenu'
 import { Layout } from '~ui/src/components/Layout'
 import { Banners, BannerStack, LegacyDashboardNotice, PhoneNotice } from '~ui/src/components/Banners'
@@ -101,6 +102,7 @@ const Support = lazy(() => lazyWithReload(() => import('./pages/Support')).then(
 const AdvancedReports = lazy(() => lazyWithReload(() => import('./pages/AdvancedReports')).then(m => ({ default: m.AdvancedReports })))
 const EnterprisePromotionList = lazy(() => lazyWithReload(() => import('./pages/EnterprisePromotionList')).then(m => ({ default: m.EnterprisePromotionList })))
 const CampaignListing = lazy(() => lazyWithReload(() => import('./pages/CampaignListing')).then(m => ({ default: m.CampaignListing })))
+const Referrals = lazy(() => lazyWithReload(() => import('./pages/Referrals')).then(m => ({ default: m.Referrals })))
 const OpenCarts = lazy(() => lazyWithReload(() => import('./pages/OpenCarts')).then(m => ({ default: m.OpenCarts })))
 const RecoveryActionListing = lazy(() => lazyWithReload(() => import('./pages/RecoveryActionListing')).then(m => ({ default: m.RecoveryActionListing })))
 const OrderingProducts = lazy(() => lazyWithReload(() => import('./pages/OrderingProducts')).then(m => ({ default: m.OrderingProducts })))
@@ -423,9 +425,12 @@ const DashboardApp = () => {
       favicon = document.createElement('link')
       favicon.id = 'favicon'
       favicon.rel = 'icon'
-      favicon.type = 'image/png'
       document.head.appendChild(favicon)
     }
+
+    // A configured favicon can be WebP. Let the browser read its content type.
+    if (configs?.dashboard_favicon?.value) favicon.removeAttribute('type')
+    else favicon.type = 'image/png'
 
     if (favicon.getAttribute('href') !== faviconHref) {
       favicon.setAttribute('href', faviconHref)
@@ -463,6 +468,7 @@ const DashboardApp = () => {
             )}
             {/* In normal flow (not in the sticky BannerStack) so it never covers a modal. */}
             {auth && <TrialExtensionBanner />}
+            <BuilderSitesProvider enabled={!!auth}>
             <Layout>
               {auth && (
                 <SidebarMenu billingUrl={settings?.billing_url} setShowBillingPayment={setShowBillingPayment} />
@@ -686,6 +692,9 @@ const DashboardApp = () => {
                     <ProtectedRoute path='/marketing/ad-banners' allowedLevels={[0]}>
                       <AdBannersList />
                     </ProtectedRoute>
+                    <ProtectedRoute path='/marketing/referrals' allowedLevels={[0]}>
+                      <Referrals />
+                    </ProtectedRoute>
                     <ProtectedRoute path='/stores/markups' allowedLevels={[0]}>
                       <Markups />
                     </ProtectedRoute>
@@ -829,6 +838,7 @@ const DashboardApp = () => {
               </OfflineRouteGate>
               </ShellMain>
             </Layout>
+            </BuilderSitesProvider>
             {auth && <AssistantPanel />}
             {/* redesign BM-C (D1, C-4): the legacy Modal is gone; the dialog is a Product Dialog and gives the focus back itself (it is unmounted in the render that closes it) */}
             {isShowBillingPayment?.open && !projectStatus.loading && (

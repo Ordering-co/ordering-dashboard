@@ -1,4 +1,5 @@
-import { getOrderingAction, getOrderingTypography } from '~/brand/adapter'
+import { getOrderingAction, getOrderingTypography, orderingBorderEmphasis } from '~/brand/adapter'
+import { tenantAccentPaint } from '~/utils/bootTheme'
 
 const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value || {}, key)
 
@@ -18,12 +19,20 @@ export const resolveFieldTheme = theme => {
   const typography = getOrderingTypography(theme)
   const fontFamily = primaryFont?.family || (primaryFont?.name ? `'${primaryFont.name}', sans-serif` : font?.family?.sans ?? 'inherit')
 
+  const actionForeground = customAction
+    ? theme?.colors?.primaryContrast ?? semantic?.action?.foreground ?? '#FFF'
+    : semantic?.action?.foreground ?? theme?.colors?.primaryContrast ?? '#FFF'
+
   return {
     action,
     actionContent: customAction ? action : semantic?.action?.content ?? action,
-    actionForeground: customAction
-      ? theme?.colors?.primaryContrast ?? semantic?.action?.foreground ?? '#FFF'
-      : semantic?.action?.foreground ?? theme?.colors?.primaryContrast ?? '#FFF',
+    actionForeground,
+    // b (decision 42, ): a tenant action color can be dark enough that its own
+    // primaryContrast (actionForeground above) makes a checked box's mark unreadable. Selection controls
+    // (checkbox, radio, switch) reuse the same fix the primary button already has: paint the fill with
+    // tenantAccentPaint's AA-safe shade and always draw the mark in white, never the raw tenant color.
+    selectionFill: customAction ? tenantAccentPaint(action).background : action,
+    selectionForeground: customAction ? (semantic?.action?.foreground ?? '#FFFFFF') : actionForeground,
     focus: semantic?.action?.focus ?? action,
     surface: semantic?.surface?.default ?? theme?.colors?.backgroundPage ?? '#FFF',
     surfaceSubtle: semantic?.surface?.subtle ?? theme?.colors?.secundary ?? '#F8F9FA',
@@ -32,6 +41,8 @@ export const resolveFieldTheme = theme => {
     textSubtle: semantic?.text?.subtle ?? theme?.colors?.disabled ?? '#B1BCCC',
     border: semantic?.border?.default ?? theme?.colors?.borderColor ?? '#DEE2E6',
     borderStrong: semantic?.border?.strong ?? theme?.colors?.disabled ?? '#B1BCCC',
+    // the unchecked checkbox border reads this, not borderStrong (see adapter.js).
+    borderEmphasis: orderingBorderEmphasis,
     danger: semantic?.state?.danger?.functional ?? theme?.colors?.danger ?? '#E63757',
     secondaryContent: semantic?.text?.muted ?? theme?.colors?.secundary ?? '#F8F9FA',
     secondaryBorder: semantic?.border?.strong ?? theme?.colors?.secundary ?? '#F8F9FA',

@@ -271,6 +271,7 @@ const ImageDialogUI = (props) => {
   return (
     <>
       <Dialog
+        scrimDismissible={false}
         open
         size='lg'
         title={image ? t('AD_BANNERS_EDIT_IMAGE_TITLE', 'Edit image') : t('AD_BANNERS_ADD_IMAGE', 'Add image')}

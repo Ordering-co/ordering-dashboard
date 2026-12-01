@@ -14,9 +14,7 @@ vi.mock('../../../../../../index', () => ({
   ExamineClick: ({ children, childRef }) => <div><input type='file' hidden ref={childRef} />{children}</div>
 }))
 vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  ImageCrop: () => null,
-  Modal: () => null
+  ImageCrop: ({ photo }) => <div data-testid='image-crop'>{photo}</div>
 }))
 vi.mock('../../../Shared/UI/FirstSelect', () => ({ FirstSelect: () => null }))
 vi.mock('../../../Shared/UI/ColorPicker', () => ({

@@ -6,7 +6,7 @@ import { createDashboardTheme } from '../../../src/brand/adapter'
 import { mergeThemePrimary } from '../../../src/utils/bootTheme'
 import { useTheme as useDashboardTheme } from '../../../src/@/components-dashboard/src/ui/src/contexts/ThemeContext'
 import { InputPhoneNumber } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/InputPhoneNumber'
-import { FormController } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/ConfirmAdmin/styles'
+import { Field } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Field'
 
 const session = [{
   auth: true,
@@ -109,13 +109,13 @@ export const PhoneInputConsumersFixture = () => {
 
       <section data-testid='confirm-admin-phone-consumer'>
         <h2>Confirm administrator phone</h2>
-        <FormController>
+        <Field label='Confirm administrator phone'>
           <InputPhoneNumber
             user={session[0].user}
             value={nationalValue}
             setValue={capture('national', setNationalValue)}
           />
-        </FormController>
+        </Field>
       </section>
 
       <section data-testid='disabled-phone-consumer'>

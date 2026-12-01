@@ -62,7 +62,7 @@ const CompanySelectorUI = (props) => {
           ? <span>{orderView ? t('NO_COMPANY', 'No Company') : t('SELECT_COMPANY', 'Select company')}</span>
           : (
           <Option
-            padding={orderView ? padding : '0px'}
+            padding={orderView ? padding : '0'}
           >
             {orderView
               ? (
@@ -192,8 +192,8 @@ const CompanySelectorUI = (props) => {
             placeholder={Placeholder}
             ariaLabel={t('COMPANY', 'Company')}
             options={companyssMultiOptionList}
-            optionInnerMargin='10px'
-            optionInnerMaxHeight='150px'
+            optionInnerMargin='var(--od-x-space-2-5)'
+            optionInnerMaxHeight='calc(var(--od-space-5) * 6)'
             onChange={(company) => handleChangeCompany(company)}
             isShowSearchBar
             searchBarIsCustomLayout
@@ -207,8 +207,8 @@ const CompanySelectorUI = (props) => {
             defaultValue='default'
             ariaLabel={t('COMPANY', 'Company')}
             options={companysLoading}
-            optionInnerMargin='10px'
-            optionInnerMaxHeight='150px'
+            optionInnerMargin='var(--od-x-space-2-5)'
+            optionInnerMaxHeight='calc(var(--od-space-5) * 6)'
             className='driver-select'
             isShowSearchBar
             searchBarIsCustomLayout
@@ -228,7 +228,7 @@ const CompanySelectorUI = (props) => {
   const pickerProps = {
     defaultValue: defaultOption || 'default',
     options: companysOptionList,
-    optionInnerMaxHeight: '200px',
+    optionInnerMaxHeight: 'calc(var(--od-space-6) * 6)',
     onChange: (companyId) => changeCompany(companyId),
     isShowSearchBar: true,
     searchBarPlaceholder: t('SEARCH', 'Search'),

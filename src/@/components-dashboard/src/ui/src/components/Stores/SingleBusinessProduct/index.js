@@ -1,6 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react'
-import LegacySkeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import {
   useUtils,
   useLanguage,
@@ -21,7 +19,7 @@ import '../BusinessProductList/catalog-products.css'
 // drawn as a card on a phone. The spreadsheet view keeps its skeleton and its rows as they were.
 
 const COLUMN_IDS = ['products', 'description', 'price', 'cost_price', 'tax', 'fee']
-const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg'
+const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 const MAX_IMAGE_KB = 2048
 
 const firstMessage = (error) => (Array.isArray(error) ? error : [error])
@@ -36,27 +34,27 @@ const SheetRow = ({ isSkeleton, product, productFormState }) => {
       <tr>
         <td>
           <InfoBlock>
-            <p><LegacySkeleton width={40} height={20} /></p>
+            <p><Skeleton size='calc(4 * var(--od-x-space-2-5))' block='calc(2 * var(--od-x-space-2-5))' /></p>
           </InfoBlock>
         </td>
         <td>
           <InfoBlock>
-            <p><LegacySkeleton width={80} height={15} /></p>
+            <p><Skeleton size='calc(8 * var(--od-x-space-2-5))' block='calc(1.5 * var(--od-x-space-2-5))' /></p>
           </InfoBlock>
         </td>
         <td>
           <InfoBlock className='description'>
-            <p><LegacySkeleton width={100} height={15} /></p>
+            <p><Skeleton size='calc(10 * var(--od-x-space-2-5))' block='calc(1.5 * var(--od-x-space-2-5))' /></p>
           </InfoBlock>
         </td>
         <td>
-          <LegacySkeleton width={80} height={15} />
+          <Skeleton size='calc(8 * var(--od-x-space-2-5))' block='calc(1.5 * var(--od-x-space-2-5))' />
         </td>
         <td>
-          <LegacySkeleton width={20} height={20} />
+          <Skeleton size='calc(2 * var(--od-x-space-2-5))' block='calc(2 * var(--od-x-space-2-5))' />
         </td>
         <td>
-          <LegacySkeleton width={80} height={15} />
+          <Skeleton size='calc(8 * var(--od-x-space-2-5))' block='calc(1.5 * var(--od-x-space-2-5))' />
         </td>
       </tr>
     </SingleListBusinessContainer>

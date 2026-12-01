@@ -1,30 +1,30 @@
 .od-ui:where(.od-not-found-source) {
   @apply od-box-border od-flex od-flex-col od-items-center od-justify-center;
   width: 50%;
-  height: calc(100vh - 65px);
+  height: calc(100vh - var(--od-space-8));
   margin: 0 auto;
   color: var(--od-not-found-text);
   font-family: var(--od-not-found-font);
 }
 
 .od-ui:where(.od-not-found-source) h1 {
-  margin: 10px 0;
+  margin: var(--od-x-space-2-5) 0;
   color: var(--od-not-found-muted);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1.15;
+  font-size: var(--od-x-type-title-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-line-heading);
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 .od-ui:where(.od-not-found-source-image) {
-  width: min(300px, 100%);
-  max-width: 300px;
+  width: min(var(--od-x-empty-image), 100%);
+  max-width: var(--od-x-empty-image);
 }
 
 .od-ui:where(.od-not-found-source-image) img {
   display: block;
-  width: 300px;
+  width: var(--od-x-empty-image);
   max-width: 100%;
   height: auto;
 }
@@ -34,5 +34,5 @@
 }
 
 @media (max-width: 360px) {
-  .od-ui:where(.od-not-found-source) h1 { font-size: 20px; }
+  .od-ui:where(.od-not-found-source) h1 { font-size: var(--od-x-type-section-size); }
 }

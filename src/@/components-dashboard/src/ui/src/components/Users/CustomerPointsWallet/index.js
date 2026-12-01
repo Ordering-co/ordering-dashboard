@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react'
+import { AlertDialog, Button, Skeleton, TextArea, TextField } from '../../Shared/Product'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, UserWallet as UserWalletController } from '../../../../../index'
 import { useTheme } from 'styled-components'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { CustomerWalletEvents } from '../CustomerWalletEvents'
-import { Button, Input, TextArea } from '../../../styles'
-import { Alert } from '../../Shared'
 import { addQueryToUrl } from '../../../utils'
 
 import {
@@ -118,14 +115,14 @@ const CustomerPointsWalletUI = (props) => {
             <>
               <PointsWalletContainer>
                 <PointsWrapper>
-                  <h2><Skeleton width={70} height={20} /></h2>
-                  <p><Skeleton width={30} height={15} /></p>
+                  <h2><Skeleton size='40%' block='var(--od-space-5)' /></h2>
+                  <p><Skeleton size='var(--od-x-control-height)' block='var(--od-x-icon)' /></p>
                 </PointsWrapper>
                 <LoyaltyLevel>
-                  <h2><Skeleton width={70} height={20} /></h2>
+                  <h2><Skeleton size='40%' block='var(--od-space-5)' /></h2>
                   <LoyaltyLevelContent>
-                    <Skeleton height={150} style={{ width: '100%' }} />
-                    <h3><Skeleton width={100} height={23} /></h3>
+                    <Skeleton block='calc(4 * var(--od-x-control-height-lg))' />
+                    <h3><Skeleton size='60%' block='var(--od-space-6)' /></h3>
                   </LoyaltyLevelContent>
                 </LoyaltyLevel>
               </PointsWalletContainer>
@@ -151,8 +148,8 @@ const CustomerPointsWalletUI = (props) => {
                 <SectionContainer>
                   <p>{t('ADD_WALLET_MONEY', 'Add wallet money')}</p>
                   <FormController>
-                    <label>{t('INDICATE_THE_AMOUNT_TO_ADD', 'Indicate the amount to add')}</label>
-                    <Input
+                    <TextField
+                      label={t('INDICATE_THE_AMOUNT_TO_ADD', 'Indicate the amount to add')}
                       type='number'
                       name='amount'
                       placeholder={t('POINTS', 'Points')}
@@ -162,22 +159,21 @@ const CustomerPointsWalletUI = (props) => {
                         }
                       }}
                       value={addWalletState?.amount || ''}
-                      onChange={(e) => handleChangeInput(e, true)}
+                      onChange={(_, event) => handleChangeInput(event, true)}
                     />
                   </FormController>
                   <FormController>
-                    <label>{t('COMMENT', 'Comment')}</label>
                     <TextArea
+                      label={t('COMMENT', 'Comment')}
                       name='description'
                       rows={3}
                       value={addWalletState?.description || ''}
-                      onChange={(e) => handleChangeInput(e, true)}
+                      onChange={(_, event) => handleChangeInput(event, true)}
                       placeholder={t('WRITE_SHORT_COMMENT', 'Write a short comment')}
                     />
                   </FormController>
                   <Button
-                    borderRadius='8px'
-                    color='primary'
+                    variant='primary'
                     onClick={() => onAddWalletMoney()}
                     disabled={actionState.loading || Object.keys(addWalletState).length === 0}
                   >
@@ -187,13 +183,13 @@ const CustomerPointsWalletUI = (props) => {
                 <SectionContainer>
                   <p>{t('REDUCE_WALLET_MONEY', 'Reduce wallet money')}</p>
                   <FormController>
-                    <label>{t('INDICATE_THE_AMOUNT_TO_REDUCE', 'Indicate the amount to reduce')}</label>
-                    <Input
+                    <TextField
+                      label={t('INDICATE_THE_AMOUNT_TO_REDUCE', 'Indicate the amount to reduce')}
                       type='number'
                       name='amount'
                       placeholder={t('POINTS', 'Points')}
                       value={reduceWalletState?.amount || ''}
-                      onChange={e => handleChangeInput(e, false)}
+                      onChange={(_, event) => handleChangeInput(event, false)}
                       onKeyPress={(e) => {
                         if (!/^[0-9.]$/.test(e.key)) {
                           e.preventDefault()
@@ -202,18 +198,17 @@ const CustomerPointsWalletUI = (props) => {
                     />
                   </FormController>
                   <FormController>
-                    <label>{t('COMMENT', 'Comment')}</label>
                     <TextArea
+                      label={t('COMMENT', 'Comment')}
                       rows={3}
                       name='description'
                       value={reduceWalletState?.description || ''}
-                      onChange={e => handleChangeInput(e, false)}
+                      onChange={(_, event) => handleChangeInput(event, false)}
                       placeholder={t('WRITE_SHORT_COMMENT', 'Write a short comment')}
                     />
                   </FormController>
                   <Button
-                    borderRadius='8px'
-                    color='black'
+                    variant='secondary'
                     onClick={() => onReduceWalletMoney()}
                     disabled={actionState.loading || Object.keys(reduceWalletState).length === 0}
                   >
@@ -228,15 +223,13 @@ const CustomerPointsWalletUI = (props) => {
       {showOption === 'history' && (
         <CustomerWalletEvents {...props} />
       )}
-      <Alert
-        width='800px'
+      <AlertDialog
         title={t('LOGIN')}
         content={alertState.content}
-        acceptText={t('ACCEPT')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </Container>
   )

@@ -1,14 +1,18 @@
 import { expect, test } from './fixtures'
 
 // Generated from scripts/brand-system/l4-c2-product-extras-suboptions-typography-rules.json.
+// ProductExtras lost ExtraOptionEditContainer and FormControl, ProductExtraOptions and
+// ProductExtraSuboption lost ActionSelectorWrapper; their rows and glyphs went with them
+// (ROLE_SIZES 37 -> 33, GLYPH_PRESERVATIONS 14 -> 12).
+// (2): the option details header has no h1, its action menu is the Product Menu, the option, extra and suboption labels are
+// Product field and checkbox labels, and every glyph is a Shared/Icon sized by inline-size and block-size (no literal font-size left), so
+// peod-header-h1, the dropdown item, the peof and pes labels and the whole glyph and ternary-icon test left (ROLE_SIZES 33 -> 28).
 const batchUrl = (query = '') => `/scripts/brand-system/harness/stores-c2.html?${query}`
 const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'control-value', 'identifier']
 const PROBE = { title: '28px', 'section-title': '25px', content: '19px', secondary: '16px', control: '17px', 'control-value': '18px', identifier: '21px' }
 
 const TITLE = [
   'pex-header-h1',
-  'pex-extraoptioneditcontainer-h2',
-  'peod-header-h1',
   'peo-header-input',
   'pemf-metatitle-root',
   'peomf-metatitle-root',
@@ -36,16 +40,9 @@ const SECONDARY = [
   'peo-maxpurchase-root-12'
 ]
 const CONTROL = [
-  'pex-formcontrol-label',
-  'peod-actionselectorwrapper-div-div-dropdown-item',
   'peod-inputwrapper-label',
-  'peof-inputwrapper-label',
   'peof-enablewrapper-span',
-  'peof-checkboxwrapper-label',
-  'peo-actionselectorwrapper-div-div-dropdown-item',
-  'pes-inputwrapper-label',
-  'pes-enablewrapper-span',
-  'pes-actionselectorwrapper-div-div-dropdown-item'
+  'pes-enablewrapper-span'
 ]
 const CONTROL_VALUE = [
   'pemf-metaaddcontainer-input',
@@ -71,34 +68,6 @@ const PROBED = new Map([
   ...CONTROL_VALUE.map(t => [t, PROBE['control-value']])
 ])
 
-const GLYPH_PRESERVATIONS = [
-  ['pemf-metacontainer-meta-value-svg', '20px'],
-  ['peomf-metacontainer-meta-value-svg', '20px'],
-  ['pesmf-metacontainer-meta-value-svg', '20px'],
-  ['pex-morecontainer-svg', '20px'],
-  ['pex-optionnamewrapper-button-svg', '14px'],
-  ['pex-details-svg', '13px'],
-  ['peod-actionselectorwrapper-button-svg', '20px'],
-  ['peod-actionscontainer-svg', '16px'],
-  ['peof-actionscontainer-svg', '16px'],
-  ['peo-optionimage-svg', '20px'],
-  ['peo-actionselectorwrapper-button-svg', '20px'],
-  ['peo-arrowwrpper-svg', '13px'],
-  ['pes-actionscontainer-svg', '16px'],
-  ['pes-actionselectorwrapper-button-svg', '20px']
-]
-
-// The three UploadImageIcon icons size themselves inside a ternary on the
-// `small` prop, which the engine cannot classify, so they are preserved. The
-// fixture mounts BOTH branches so both stay observable: 32px without the prop
-// and 16px with it. In ProductExtraOptionForm the small branch is dead in the
-// product; in the other two it is live.
-const TERNARY_ICONS = [
-  'peod-uploadimageicon-dyn',
-  'peof-uploadimageicon-dyn',
-  'pes-uploadimageicon-dyn'
-]
-
 const setRoleSizes = (page, sizes) => page.evaluate(values => {
   for (const [role, value] of Object.entries(values)) document.documentElement.style.setProperty(`--od-type-${role}-size`, value)
 }, sizes)
@@ -110,38 +79,13 @@ for (const mode of ['light', 'dark']) {
   test(`stores-c2 keeps governed typography in ${mode}`, async ({ page }, testInfo) => {
     await page.goto(batchUrl(`mode=${mode}`))
     const surface = page.getByTestId('stores-c2-styles')
-    expect(ROLE_SIZES.length, 'every migrated site must be asserted').toBe(37)
+    expect(ROLE_SIZES.length, 'every migrated site must be asserted').toBe(28)
     for (const [testid, size] of ROLE_SIZES) {
       await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)
     }
     await page.screenshot({ path: testInfo.outputPath(`stores-c2-${mode}.png`), fullPage: true })
   })
 }
-
-test('the declared preservations keep their literal size', async ({ page }) => {
-  await page.goto(batchUrl('mode=light'))
-  const surface = page.getByTestId('stores-c2-styles')
-  expect(GLYPH_PRESERVATIONS.length + TERNARY_ICONS.length).toBe(17)
-
-  for (const [testid, size] of GLYPH_PRESERVATIONS) {
-    await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)
-  }
-  // Both branches of every ternary icon.
-  for (const testid of TERNARY_ICONS) {
-    await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', '32px')
-    await expect(surface.getByTestId(`${testid}-small`).first(), `${testid}-small`).toHaveCSS('font-size', '16px')
-  }
-
-  await setRoleSizes(page, PROBE)
-  for (const [testid, size] of GLYPH_PRESERVATIONS) {
-    await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)
-  }
-  for (const testid of TERNARY_ICONS) {
-    await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', '32px')
-    await expect(surface.getByTestId(`${testid}-small`).first(), `${testid}-small`).toHaveCSS('font-size', '16px')
-  }
-  await restoreRoleSizes(page, ROLES)
-})
 
 test('central roles drive the real stores-c2 styles and restore', async ({ page }, testInfo) => {
   await page.goto(batchUrl('mode=light'))

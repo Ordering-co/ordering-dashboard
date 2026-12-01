@@ -19,15 +19,15 @@
 
 .od-ui:where(.od-modal-actions) {
   @apply od-flex od-justify-around;
-  margin: 30px 0 0;
+  margin: var(--od-space-6) 0 0;
 }
 
 .od-ui:where(.od-modal-actions) button {
   width: 100%;
-  max-width: 300px;
-  height: 60px;
-  margin-top: 10px;
-  border-radius: 32px;
+  max-width: var(--od-x-modal-action-max);
+  height: var(--od-space-8);
+  margin-top: var(--od-x-space-2-5);
+  border-radius: var(--od-radius-round);
   opacity: 1;
 }
 
@@ -37,28 +37,28 @@
 
 .od-ui:where(.od-modal-title) {
   @apply od-flex-1;
-  margin: 0 0 20px;
+  margin: 0 0 var(--od-x-space-4-5);
   color: var(--od-modal-text);
   font-family: var(--od-modal-font);
-  font-size: 30px;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-size: var(--od-font-size-6);
+  font-weight: var(--od-font-weight-medium);
+  letter-spacing: normal;
   text-align: left;
   text-transform: capitalize;
   opacity: 1;
 }
 
 .od-ui:where(.od-modal-order-types) {
-  margin-right: 15px;
+  margin-right: var(--od-space-4);
 }
 
 .od-ui:where(.od-modal-icon) {
   @apply od-absolute;
-  right: 20px;
-  top: 20px;
+  right: var(--od-x-space-4-5);
+  top: var(--od-x-space-4-5);
   z-index: var(--od-x-layer-raised);
   color: var(--od-modal-text);
-  font-size: 30px;
+  font-size: var(--od-font-size-6);
   cursor: pointer;
 }
 

@@ -23,11 +23,6 @@ vi.mock('../../../../utils', () => ({
   learnOptionsValues: () => []
 }))
 
-vi.mock('../../../../styles', () => ({
-  IconButton: ({ children, onClick }) => <button type='button' onClick={onClick}>{children}</button>,
-  Button: ({ children, onClick }) => <button type='button' onClick={onClick}>{children}</button>
-}))
-
 import { AppLayout } from '../index'
 
 const APP_STORE = 'https://apps.apple.com/us/app/customer-app-2-0/id1607414555'

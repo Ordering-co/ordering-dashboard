@@ -5,11 +5,12 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { JourneyProductPicker, JourneyProductPickerUI } from './JourneyProductPicker'
 
-const controllerState = vi.hoisted(() => ({ props: null, ordering: {}, handleChangeSearch: null }))
+const controllerState = vi.hoisted(() => ({ props: null, ordering: {}, handleChangeSearch: null, mounts: 0 }))
 
 vi.mock('../../../../../index', () => ({
   BusinessProductsListing: props => {
     controllerState.props = props
+    React.useEffect(() => { controllerState.mounts += 1 }, [])
     const Component = props.UIComponent
     return (
       <Component
@@ -20,6 +21,8 @@ vi.mock('../../../../../index', () => ({
         selectedProductsIds={props.selectedProductsIds}
         setSelectedProductsIds={props.setSelectedProductsIds}
         handleChangeSearch={controllerState.handleChangeSearch || vi.fn()}
+        businessSlug={props.businessSlug}
+        onReload={props.onReload}
       />
     )
   },
@@ -116,6 +119,7 @@ describe('JourneyProductPickerUI', () => {
     controllerState.ordering = {}
     controllerState.props = null
     controllerState.handleChangeSearch = null
+    controllerState.mounts = 0
     vi.useRealTimers()
     vi.clearAllMocks()
   })
@@ -305,9 +309,14 @@ describe('JourneyProductPickerUI', () => {
 
     expect(picker.container.textContent).toContain('Pizzas')
     expect(picker.container.textContent).toContain('Loading...')
-    expect(picker.container.querySelector('input[aria-label="Select all products in Pizzas"]').disabled).toBe(true)
+    // the shared od-checkbox, disabled state included.
+    const categoryCheckbox = picker.container.querySelector('input[aria-label="Select all products in Pizzas"]')
+    expect(categoryCheckbox).toHaveClass('od-checkbox')
+    expect(categoryCheckbox.disabled).toBe(true)
     act(() => picker.container.querySelector('button[aria-label="Expand Pizzas"]').click())
-    expect(picker.container.querySelector('input[aria-label="Select Pepperoni pizza"]').disabled).toBe(false)
+    const productCheckbox = picker.container.querySelector('input[aria-label="Select Pepperoni pizza"]')
+    expect(productCheckbox).toHaveClass('od-checkbox')
+    expect(productCheckbox.disabled).toBe(false)
     expect(getPageProducts).not.toHaveBeenCalled()
     act(() => picker.root.unmount())
   })
@@ -674,6 +683,69 @@ describe('JourneyProductPickerUI', () => {
     })
 
     expect(container.textContent).toContain('No products found.')
+    act(() => root.unmount())
+  })
+
+  // (dead end 6): the empty state tells a store without products from a search without results, and each has a way out.
+  test('a store without products offers its catalog in a new tab and a reload, keeping this tab as it is', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const onReload = vi.fn()
+    const setSelectedProductsIds = vi.fn()
+    const { container, root } = renderPicker({
+      businessSlug: 'pizza boston',
+      businessState: { loading: false, business: { id: 10, categories: [] } },
+      onReload,
+      setSelectedProductsIds
+    })
+    const button = label => [...container.querySelectorAll('button')].find(item => item.textContent === label)
+
+    expect(container.textContent).toContain('No products found.')
+    expect(container.textContent).toContain('This store has no products yet.')
+    expect(button('Clear search')).toBeUndefined()
+    act(() => button('Open store catalog').click())
+    expect(open).toHaveBeenCalledWith('/stores/products/pizza%20boston', '_blank', 'noopener,noreferrer')
+    act(() => button('Reload').click())
+    expect(onReload).toHaveBeenCalledTimes(1)
+    expect(setSelectedProductsIds).not.toHaveBeenCalled()
+    open.mockRestore()
+    act(() => root.unmount())
+  })
+
+  test('reload remounts the controller so the store catalog is fetched again', () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    act(() => {
+      root.render(
+        <ThemeProvider theme={theme}>
+          <JourneyProductPicker businessId={10} businessSlug='pizza-boston' selectedProductsIds={{}} setSelectedProductsIds={vi.fn()} />
+        </ThemeProvider>
+      )
+    })
+    expect(controllerState.mounts).toBe(1)
+    act(() => [...container.querySelectorAll('button')].find(item => item.textContent === 'Reload').click())
+    expect(controllerState.mounts).toBe(2)
+    act(() => root.unmount())
+  })
+
+  test('a search without results offers to clear the search instead of the catalog', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const setSearchValue = vi.fn()
+    const { container, root } = renderPicker({ businessSlug: 'pizza-boston', businessState: catalogState, setSearchValue })
+    const button = label => [...container.querySelectorAll('button')].find(item => item.textContent === label)
+    const search = container.querySelector('input[type="search"]')
+
+    setInputValue(search, 'zzz')
+    expect(container.textContent).toContain('No products found.')
+    expect(button('Open store catalog')).toBeUndefined()
+    act(() => button('Clear search').click())
+    expect(search.value).toBe('')
+    expect(search).toHaveFocus()
+    expect(setSearchValue).toHaveBeenCalledWith('')
+    expect(container.textContent).toContain('Pizzas')
+    expect(container.textContent).not.toContain('No products found.')
+    expect(open).not.toHaveBeenCalled()
+    open.mockRestore()
     act(() => root.unmount())
   })
 

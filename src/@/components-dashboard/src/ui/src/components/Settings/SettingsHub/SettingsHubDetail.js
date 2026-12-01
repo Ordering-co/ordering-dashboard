@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useLanguage } from '../../../../../index'
-import { NotFoundSource } from '../../Shared'
-import { IconButton } from '../../Shared/Product'
+import { IconButton, EmptyState } from '../../Shared/Product'
 import { Info } from '../../Shared/Icon'
 import { EmailSetting } from '../EmailSetting'
 import { NotificationSetting } from '../NotificationSetting'
@@ -16,6 +15,7 @@ import { CustomOrder } from '../CustomOrder'
 import { Cms } from '../Cms'
 import { GuestCheckoutFieldsSetting } from '../GuestCheckoutFieldsSetting'
 import { CheckoutFieldsSetting } from '../CheckoutFieldsSetting'
+import { SiteFieldsScopeNote } from '../CheckoutFieldsSetting/SiteFieldsScopeNote'
 import { AddressFieldsSetting } from '../AddressFieldsSetting'
 import { CardFieldsSetting } from '../CardFieldsSetting'
 import { LanguageManager } from '../LanguageManager'
@@ -23,6 +23,10 @@ import { SitesAuthSettings } from '../SitesAuthSettings'
 import { MultiCountrySettings } from '../MultiCountrySettings'
 import { InfoHelpBox } from '../InfoHelpBox'
 import { ApiUsageLimits } from '../ApiUsageLimits'
+import { StoreVisibility } from '../StoreVisibility'
+import { SettingsModules } from '../SettingsModules'
+import { useAppliesIn } from '../SettingsList/useAppliesIn'
+import { getVisibleSettingsConfigs } from '../../../../../utils/settingsCustomSections'
 import { SettingsHubFormContext } from '../SettingsHubForm/SettingsHubFormContext'
 
 import './settings-hub.css'
@@ -32,12 +36,16 @@ const SPECIAL_SCREENS = {
   places: () => <PlaceListing avoidExpand />,
   developers: () => <IntegrationListing avoidExpand />,
   api_usage: () => <ApiUsageLimits />,
+  store_visibility: () => <StoreVisibility />,
+  modules: SettingsModules,
   custom_order: () => <CustomOrder hideHeader />,
   pages: () => <Cms avoidExpand />,
   checkout_fields: () => <GuestCheckoutFieldsSetting disableGuestColumns />,
-  // (AC): the three lists are one stack that spaces them with a token; each list carries no padding of its own
+  // (AC): the three lists are one stack that spaces them with a token; each list carries no padding of its own.
+  // the note on top says what the screen controls (not the checkout) and links to where the checkout fields are
   user_information: () => (
     <div className='odc-hub-fields-stack'>
+      <SiteFieldsScopeNote />
       <CheckoutFieldsSetting avoidExpand />
       <AddressFieldsSetting avoidExpand />
       <CardFieldsSetting />
@@ -67,13 +75,14 @@ const SectionContent = ({ section, groupLabel, focus, focusHeading }) => {
   const category = section.category
   const hasVideo = !!category?.video
   const SpecialScreen = section.type === 'screen' ? SPECIAL_SCREENS[section.key] : null
+  // the line that explains «Applies in» shows only when a row of this section has one
+  const getAppliesIn = useAppliesIn()
+  const hasAppliesIn = !SpecialScreen && (getVisibleSettingsConfigs(category?.configs || []) || []).some(config => getAppliesIn(config?.key))
 
   const renderCategory = () => {
     if (!category) {
       return (
-        <NotFoundSource
-          content={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')}
-        />
+        <EmptyState icon={Info} title={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')} />
       )
     }
     if (category.key === 'email_configs') {
@@ -101,9 +110,7 @@ const SectionContent = ({ section, groupLabel, focus, focusHeading }) => {
       )
     }
     return (
-      <NotFoundSource
-        content={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')}
-      />
+      <EmptyState icon={Info} title={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')} />
     )
   }
 
@@ -122,6 +129,11 @@ const SectionContent = ({ section, groupLabel, focus, focusHeading }) => {
           )}
         </div>
         {!!description && <p className='odc-hub-detail-desc'>{description}</p>}
+        {hasAppliesIn && (
+          <p className='odc-hub-detail-desc odc-hub-applies-note'>
+            {t('SETTING_SUPPORT_SECTION_NOTE', 'These settings belong to the project. Each website or app declares whether it follows them.')}
+          </p>
+        )}
       </div>
       <div className='odc-hub-detail-body'>
         {SpecialScreen ? <SpecialScreen /> : renderCategory()}

@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest'
 // publishes the offset its padding needs as `--odc-bar-end`, and ONE rule in store-editor.css hands it to every bar under the editor.
 const read = (...parts) => readFileSync(path.resolve(__dirname, ...parts), 'utf8')
 const EDITOR_CSS = read('../store-editor.css').replace(/\/\*[\s\S]*?\*\//g, '')
+// the frame of InfoConatiner lives in CSS (its breakpoint is a literal that only an @media prelude may hold); the styled component carries its class
+const INFO_CSS = read('../../BusinessDetail/info-frame.css').replace(/\/\*[\s\S]*?\*\//g, '')
 const INFO_STYLES = read('../../BusinessDetail/styles.js')
 
 const squash = text => text.replace(/\s+/g, ' ')
@@ -55,12 +57,12 @@ describe('store editor — the sticky save bar reaches the foot of its scroller 
   })
 
   it('the styled InfoConatiner (the scroller from 1000px) gives back the padding it adds, and resets the offset below it', () => {
-    const container = INFO_STYLES.match(/export const InfoConatiner = styled\.div`([\s\S]*?)`/)[1]
-    const wide = container.match(/@media \(min-width: 1000px\) \{([\s\S]*?)\n\s{2}\}/)[1]
+    expect(INFO_STYLES).toMatch(/export const InfoConatiner = styled\.div\.attrs\(\{ className: 'odc-sd-info' \}\)/)
     // below 1000px it has no padding of its own: the editor's offset must not reach the bars inside it (it would push them out of the box)
-    expect(squash(container)).toMatch(/--odc-bar-end:\s*0;/)
-    expect(squash(wide)).toMatch(/--odc-info-pad:\s*20px/)
-    expect(squash(wide)).toMatch(/padding:\s*var\(--odc-info-pad\)/)
-    expect(squash(wide)).toMatch(/--odc-bar-end:\s*calc\(var\(--odc-info-pad\) \* -1\)/)
+    expect(ruleBody(INFO_CSS, '.odc-sd-info')).toMatch(/--odc-bar-end:\s*0;/)
+    const wide = ruleBody(mediaBlock(INFO_CSS, '(min-width: 1000px)'), '.odc-sd-info')
+    expect(wide).toMatch(/--odc-info-pad:\s*var\(--od-space-5\)/)
+    expect(wide).toMatch(/padding:\s*var\(--odc-info-pad\)/)
+    expect(wide).toMatch(/--odc-bar-end:\s*calc\(var\(--odc-info-pad\) \* -1\)/)
   })
 })

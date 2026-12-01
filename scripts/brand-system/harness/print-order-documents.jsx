@@ -1,5 +1,8 @@
 import React from 'react'
 
+// the printed title and the ticket width read --od-x-type-title-size and --od-x-dialog-sm, which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
+
 import { OrderToPrint } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderToPrint'
 import { OrderToPrintTicket } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderToPrintTicket'
 

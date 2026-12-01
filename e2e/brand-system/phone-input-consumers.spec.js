@@ -43,7 +43,7 @@ test('real InputPhoneNumber preserves controlled international/national display 
   await expect(input(disabled)).toBeDisabled()
   await expect(country(disabled)).toBeDisabled()
   // Direct styled-facade consumers must load their own presentation rules.
-  await expect(input(national)).toHaveCSS('height', '43px')
+  await expect(input(national)).toHaveCSS('height', '44px')
   await expect(national.locator('.PhoneInputCountry')).toHaveCSS('padding-left', '8px')
 
   await input(international).clear()

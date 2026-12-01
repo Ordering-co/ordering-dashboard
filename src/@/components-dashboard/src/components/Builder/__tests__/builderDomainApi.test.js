@@ -59,4 +59,28 @@ describe('builderApi own domain', () => {
     expect(response.errorCodes).toEqual(['domain.cname_missing'])
     expect(response.cnameTarget).toBe('cname.my-sites.app')
   })
+
+  it('sends transfer only when asked', async () => {
+    await saveBuilderProductDomain(ordering, 'tok', 43, 'shop.example.com')
+    expect(JSON.parse(lastCall().options.body)).toEqual({ domain: 'shop.example.com' })
+    await saveBuilderProductDomain(ordering, 'tok', 43, 'shop.example.com', true)
+    expect(JSON.parse(lastCall().options.body)).toEqual({ domain: 'shop.example.com', transfer: true })
+  })
+
+  it('passes on which website holds the domain and the TXT record', async () => {
+    global.fetch = vi.fn(async () => ({
+      ok: false,
+      status: 409,
+      json: async () => ({ error: true, result: ['held'], error_codes: ['domain.held_by_site'], held_by: { site_id: 34, name: 'Leavenworth Food Delivery' } })
+    }))
+    let response = await saveBuilderProductDomain(ordering, 'tok', 43, 'shop.example.com')
+    expect(response.heldBy).toEqual({ siteId: 34, name: 'Leavenworth Food Delivery' })
+    expect(response.txt).toBeNull()
+
+    const txt = { name: '_ordering-verify.shop.example.com', value: 'abc' }
+    global.fetch = vi.fn(async () => ({ ok: false, status: 409, json: async () => ({ error: true, result: ['x'], error_codes: ['domain.held_by_other_project'], txt }) }))
+    response = await saveBuilderProductDomain(ordering, 'tok', 43, 'shop.example.com')
+    expect(response.txt).toEqual(txt)
+    expect(response.heldBy).toBeNull()
+  })
 })

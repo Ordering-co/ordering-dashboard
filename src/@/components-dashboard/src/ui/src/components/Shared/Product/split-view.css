@@ -39,7 +39,11 @@
 }
 
 /* ── List: always mounted; hidden (and inert, set by the component) in the panel view ── */
+/* `position: relative` makes each scroller the containing block of what it holds: a visually hidden text (`.odc-sr-only`, absolute)
+   with no positioned parent inside, as Pagination's «Page 1 of 1» at the foot of a long list, otherwise sits at the bottom of the
+   list's content, out of reach of its overflow, and makes the whole document scroll (pos-menu with 50 stores per page). */
 .odc-split-list {
+  position: relative;
   grid-column: 1;
   grid-row: 1;
   min-inline-size: 0;
@@ -54,6 +58,7 @@
 /* ── Inline panel: its own scroll, a hairline at its start ── */
 .odc-split-panel {
   --odc-slide-in: var(--odc-slide);
+  position: relative;
   grid-column: 2;
   grid-row: 1;
   min-inline-size: 0;

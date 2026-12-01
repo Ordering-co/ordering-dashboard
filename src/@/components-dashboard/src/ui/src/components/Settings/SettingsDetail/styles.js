@@ -1,54 +1,55 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
-import { glyphButtonReset, overlayGlyphButton } from '../../../styles/glyphButton'
+import './settings-detail.css'
+import { glyphButtonReset } from '../../../styles/glyphButton'
 
-export const Container = styled.div`
+// The side and driver-orders states are data attributes (the theme's rtl, not the document dir, decides the side): static rules, no dynamic CSS.
+export const Container = styled.div.attrs(props => ({
+  className: 'odc-settings-detail',
+  'data-rtl': props.theme?.rtl ? '' : undefined,
+  'data-driver-orders': props.isDriverOrders ? '' : undefined
+}))`
   display: flex;
   width: 0;
   position: fixed;
-  box-shadow: -4px 0px 7px #ccc;
-
-  ${({ isDriverOrders }) => isDriverOrders && css`
-    position: absolute;
-    box-shadow: none;
-
-    ${props => props.theme?.rtl
-? css`
-      border-right: 1px solid #CCC;
-    `
-: css`
-      border-left: 1px solid #CCC;
-    `}
-  `}
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+  background: var(--od-bg);
   height: calc(var(--vh, 1vh) * 100);
-  top: 0px;
+  top: 0;
   z-index: calc(var(--od-x-layer-chrome) + 1);
   overflow-x: hidden;
-  transition: 0.3s;
+  transition: var(--od-duration-slow);
 
-  ${props => props.theme?.rtl
-? css`
-    left: var(--assistant-offset, 0px);
-    `
-: css`
-    right: var(--assistant-offset, 0px);
-  `}
-  @media print {
-    box-shadow: none;
+  &:not([data-rtl]) {
+    right: var(--assistant-offset, 0);
+  }
+
+  &[data-rtl] {
+    left: var(--assistant-offset, 0);
+  }
+
+  &[data-driver-orders] {
+    position: absolute;
+  }
+
+  &[data-driver-orders]:not([data-rtl]) {
+    border-left-width: var(--od-x-hairline);
+    border-left-style: solid;
+    border-left-color: var(--od-border);
+  }
+
+  &[data-driver-orders][data-rtl] {
+    border-right-width: var(--od-x-hairline);
+    border-right-style: solid;
+    border-right-color: var(--od-border);
   }
 `
 
-export const DescriptionContent = styled.div`
-  padding: 26px 20px;
+export const DescriptionContent = styled.div.attrs({ className: 'odc-settings-detail-content' })`
+  padding: var(--od-space-5) var(--od-space-4);
   box-sizing: border-box;
-  width: 100%;
+  inline-size: 100%;
   overflow-x: hidden;
   position: relative;
-
-  @media (min-width: 768px) {
-    padding: 26px 40px;
-  }
 `
 
 export const DescriptionHeader = styled.div`
@@ -57,146 +58,149 @@ export const DescriptionHeader = styled.div`
   align-items: center;
 `
 
-export const HeaderIcons = styled.div`
+export const HeaderIcons = styled.div.attrs(props => ({ 'data-rtl': props.theme?.rtl ? '' : undefined }))`
   display: flex;
   position: absolute;
-  top: 25px;
-  right: 20px;
+  top: var(--od-space-5);
+  right: var(--od-space-5);
 
-  > button:first-child {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 8px;
-    `
-: css`
-      margin-right: 8px;
-    `}
+  &:not([data-rtl]) > button:first-child {
+    margin-right: var(--od-space-2);
+  }
+
+  &[data-rtl] > button:first-child {
+    margin-left: var(--od-space-2);
   }
 `
 
 export const Content = styled.div`
   button.all-setting {
-    height: 44px;
     user-select: none;
-    margin-top: 36px;
-    span {
-      font-weight: 600;
-      font-size: var(--od-type-control-size);
-    }
+    margin-top: var(--od-space-6);
+
     svg {
-      margin-left: 5px;
-      transition: 0.2s linear;
-      ${props => props.theme.rtl && css`
-        margin-right: 5px;
-        margin-left: 0px;
-      `}
+      transition: transform var(--od-duration-base) linear;
     }
     &:hover {
       svg {
-        transform: translateX(3px);
+        transform: translateX(var(--od-x-space-half));
       }
     }
   }
 `
 
-export const CategoryName = styled.div`
+export const CategoryName = styled.div.attrs(props => ({ 'data-rtl': props.theme?.rtl ? '' : undefined }))`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-right: 25px;
-  ${props => props.theme.rtl && css`
+  margin-right: var(--od-space-5);
+
+  &[data-rtl] {
     margin-right: 0;
-    margin-left: 25px;
-  `}
+    margin-left: var(--od-space-5);
+  }
 
   p {
-    font-weight: bold;
+    font-weight: var(--od-font-weight-bold);
     font-size: var(--od-type-section-title-size);
-    margin-bottom: 6px;
-    width: 90%;
+    margin-bottom: var(--od-x-space-1-5);
+    inline-size: 90%;
   }
 `
 
-export const CategoryExtraContent = styled.div`
+export const CategoryExtraContent = styled.div.attrs(props => ({ 'data-rtl': props.theme?.rtl ? '' : undefined }))`
   position: relative;
-  padding: 26px 26px 60px 26px;
+  padding: var(--od-space-5) var(--od-space-5) var(--od-space-8) var(--od-space-5);
   box-sizing: border-box;
-  width: 100%;
+  inline-size: 100%;
   overflow: auto;
 
-  ${props => props.theme?.rtl
-? css`
-    border-right: 1px solid #E9ECEF;
-  `
-: css`
-    border-left: 1px solid #E9ECEF;
-  `}
+  &:not([data-rtl]) {
+    border-left-width: var(--od-x-hairline);
+    border-left-style: solid;
+    border-left-color: var(--od-border);
+  }
+
+  &[data-rtl] {
+    border-right-width: var(--od-x-hairline);
+    border-right-style: solid;
+    border-right-color: var(--od-border);
+  }
 
   > button {
     z-index: var(--od-x-layer-sticky);
     position: absolute;
-    top: 25px;
-    ${props => props.theme?.rtl
-? css`
-      left: 20px;
-    `
-: css`
-      right: 20px;
-    `}
+    top: var(--od-space-5);
+  }
+
+  &:not([data-rtl]) > button {
+    right: var(--od-space-5);
+  }
+
+  &[data-rtl] > button {
+    left: var(--od-space-5);
   }
 `
 
-export const Description = styled.p`
-  margin-top: 40px;
+export const Description = styled.p.attrs({ className: 'odc-settings-detail-description' })`
+  margin-top: var(--od-space-6);
   font-size: var(--od-type-content-size);
-  margin-bottom: 0px;
+  margin-bottom: 0;
   text-align: justify;
-
-  @media (min-width: 768px) {
-    text-align: initial;
-  }
 `
 
-export const VideoContainer = styled.div`
+export const VideoContainer = styled.div.attrs({ className: 'odc-settings-detail-video' })`
   position: relative;
-  margin-top: 48px;
-  height: 300px;
-  background: #E9ECEF;
-  border-radius: 7.6px;
-  width: 100%;
-  height: 100%;
+  margin-top: var(--od-space-7);
+  background: var(--od-surface-subtle);
+  border-radius: var(--od-radius-component);
+  inline-size: 100%;
+  block-size: 100%;
   overflow: hidden;
   video {
     object-fit: cover;
-    height: 100%;
-    background: #E9ECEF;
+    block-size: 100%;
+    background: var(--od-surface-subtle);
   }
 
   ${glyphButtonReset}
-  ${overlayGlyphButton({ top: '45%', left: '45%', glyphSize: '34px' })}
 
   svg {
-    color: #748194;
-    font-size: 34px;
+    color: var(--od-text-muted);
+    width: var(--od-space-6);
+    height: var(--od-space-6);
   }
 `
 
 export const MoreInfo = styled.span`
   cursor: pointer;
   user-select: none;
-  color: ${props => props.theme.colors?.primary};
+  color: var(--od-action-content);
   text-decoration: underline;
-  margin-top: 40px;
+  margin-top: var(--od-space-6);
   font-size: var(--od-type-content-size);
 `
 
 export const IframeWrapper = styled.div`
-  width: 100%;
-  height: 100%;
-  padding-top: 35px;
+  inline-size: 100%;
+  block-size: 100%;
+  padding-top: var(--od-space-6);
+`
+
+// the dialog body has no height of its own: the frame gets the viewport share the legacy modal gave it (90vh)
+export const DialogFrame = styled.div`
+  block-size: 70vh;
+
+  > div {
+    padding-top: 0;
+  }
 `
 
 export const SubCategoryWrapper = styled.div`
 `
 
-export const SkeletonWrapper = styled.div``
+export const SkeletonWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+`

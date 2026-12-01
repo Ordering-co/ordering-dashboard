@@ -1,7 +1,7 @@
 import React, { useId, useLayoutEffect, useRef, useEffect } from 'react'
 import { Copy as MdcContentCopy, Square as RiCheckboxBlankLine, SquareCheck as RiCheckboxFill } from '../Icon'
 import { useLanguage } from '../../../../../index'
-import { Button } from '../../../styles/Buttons'
+import { Button } from '../Product/Button'
 
 import {
   CopyTimesContainer,
@@ -113,12 +113,11 @@ export const ScheduleCopyTimes = (props) => {
         aria-controls={open ? popupId : undefined}
         aria-expanded={open}
         aria-haspopup='dialog'
-        aria-label={label || t('COPY_TIMES_TO', 'Copy times to')}
+        label={label || t('COPY_TIMES_TO', 'Copy times to')}
+        icon={MdcContentCopy}
         disabled={disabled}
         onClick={() => props.onClick(daysOfWeekIndex)}
-      >
-        <MdcContentCopy aria-hidden='true' />
-      </HeaderItem>
+      />
       {open && (
         <PopoverBody
           id={popupId}
@@ -158,7 +157,7 @@ export const ScheduleCopyTimes = (props) => {
           </PopoverList>
           <Button
             type='button'
-            color='primary'
+            variant='primary'
             onClick={() => {
               handleApplyScheduleCopyTimes(daysOfWeekIndex)
               props.onClose && props.onClose()

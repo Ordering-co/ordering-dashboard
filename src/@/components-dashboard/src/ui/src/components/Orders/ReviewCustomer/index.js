@@ -109,6 +109,7 @@ const ReviewCustomerUI = (props) => {
         onOpenChange={(next) => { if (!next) onClose?.() }}
         size='md'
         initialFocus={firstMarkRef}
+        scrimDismissible={false}
         title={t('REVIEW_CUSTOMER', 'Review customer')}
         closeLabel={t('CLOSE', 'Close')}
         footer={(

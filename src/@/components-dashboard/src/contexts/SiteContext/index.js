@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext, createContext } from 'react'
 import { useSession } from '../SessionContext'
 import { useApi } from '../ApiContext'
 import { useConfig } from '../ConfigContext'
+import { GET_TIMEOUT_MS } from '../../sdk/lib/classes/Ordering'
 
 export const SiteContext = createContext()
 
@@ -19,6 +20,7 @@ export const SiteProvider = ({ children }) => {
       setSiteState({ ...siteState, loading: true })
       const requestOptions = {
         method: 'GET',
+        signal: AbortSignal.timeout(GET_TIMEOUT_MS), // never a load without an end
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session?.token}`

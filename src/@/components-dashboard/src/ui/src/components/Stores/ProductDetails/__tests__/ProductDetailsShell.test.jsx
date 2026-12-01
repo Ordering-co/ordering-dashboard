@@ -30,7 +30,6 @@ vi.mock('../../ProductDesktopPreview', () => ({ ProductDesktopPreview: () => nul
 vi.mock('../../../Shared', async () => {
   const { createElement } = await import('react')
   return {
-    Modal: () => null,
     ProgressRing: () => createElement('div', { 'data-testid': 'ring' })
   }
 })

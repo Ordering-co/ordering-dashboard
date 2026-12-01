@@ -1,0 +1,75 @@
+/*
+ * redesign  · Product › label panel: the delete menu, the label's image (click or drop to change it) and its name.
+ * The title and the close button belong to the Sheet that holds it. Values: --od-* and --od-x-* only. Logical properties.
+ */
+
+.odc-ptag {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--od-space-4);
+  font-family: var(--od-font-sans);
+  color: var(--od-text);
+}
+
+.odc-ptag-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--od-space-4);
+}
+
+.odc-ptag-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-6);
+  min-block-size: calc(100% - 2 * var(--od-space-6));
+}
+
+.odc-ptag-image {
+  position: relative;
+  inline-size: var(--od-x-product-tag-image);
+  block-size: var(--od-x-product-tag-image);
+  border-radius: var(--od-radius-panel);
+  overflow: hidden;
+  cursor: grab;
+  box-shadow: var(--od-shadow-1);
+}
+
+.odc-ptag-image img,
+.odc-ptag-image div {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--od-radius-panel);
+  overflow: hidden;
+}
+
+.odc-ptag-image img {
+  object-fit: cover;
+}
+
+.odc-ptag-upload {
+  position: absolute;
+  inset-block-start: 0;
+  padding: var(--od-space-2);
+  background: color-mix(in srgb, var(--od-text) 20%, transparent);
+}
+
+.odc-ptag-upload-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: var(--od-text-inverse);
+  border: var(--od-x-hairline) dashed var(--od-text-inverse);
+}
+
+.odc-ptag-upload-icon svg {
+  inline-size: calc(2 * var(--od-x-icon-lg));
+  block-size: calc(2 * var(--od-x-icon-lg));
+}
+
+.odc-ptag-save {
+  position: sticky;
+  inset-block-start: 100%;
+  inline-size: 100%;
+}

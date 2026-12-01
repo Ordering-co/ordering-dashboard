@@ -43,33 +43,6 @@
         ],
         "exceptions": [
           {
-            "component": "ActionBlock",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n      pointer-events: none;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "StarContent",
             "property": "font-size",
             "match": "14px",
@@ -82,42 +55,6 @@
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n      pointer-events: none;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "props => props.theme?.colors.disabled",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "#212121",
-            "context": "svg",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
           {
             "component": "Container",
             "property": "box-shadow",
@@ -202,92 +139,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n      pointer-events: none;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "props => props.theme?.rtl && css`\n        margin-right: 15px;\n        margin-left: 0;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n      pointer-events: none;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n        margin-right: 15px;\n        margin-left: 0;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "props => props.theme?.colors.disabled",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "#212121",
-            "context": "svg",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
           {
             "component": "ChartFooterContainer",
             "property": "color",
@@ -345,17 +200,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -540,74 +385,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n      pointer-events: none;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n      pointer-events: none;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "props => props.theme?.colors.disabled",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "#212121",
-            "context": "svg",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
           {
             "component": "Container",
             "property": "box-shadow",
@@ -808,92 +589,10 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "props => props.theme?.rtl && css`\n        margin-right: 15px;\n        margin-left: 0;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl && css`\n        margin-right: 15px;\n        margin-left: 0;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "props => props.theme?.colors.disabled",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "#212121",
-            "context": "svg",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
           {
             "component": "ChartHeaderContainer",
             "property": "color",
@@ -953,33 +652,6 @@
         ],
         "exceptions": [
           {
-            "component": "ActionBlock",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "ActionBlock svg: los glifos de expandir y descargar de la tarjeta."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "font",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of b2-analytics-charts: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "PercentContainer",
             "property": "font",
             "match": "({ percent }) => percent < 30 && css`\n    color: ${props => props.theme.colors.danger};\n  `",
@@ -1028,42 +700,6 @@
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "({ disabled }) => disabled && css`\n    svg {\n      color: ${props => props.theme?.colors.disabled};\n      cursor: not-allowed;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color-block",
-            "match": "glyphButtonReset",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "props => props.theme?.colors.disabled",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionBlock",
-            "property": "color",
-            "match": "#212121",
-            "context": "svg",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b2-analytics-charts semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
           {
             "component": "AnalyticsTopOrdersHeader",
             "property": "color",

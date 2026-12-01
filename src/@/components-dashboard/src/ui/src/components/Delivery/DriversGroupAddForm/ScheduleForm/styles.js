@@ -6,58 +6,46 @@ export const HeaderWrapper = styled.div`
   flex-wrap: wrap;
 
   h2 {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-section-title-size);
-    line-height: 24px;
-    margin: 0 0 29px 0;
-    ${props => props.theme?.rtl
-? css`
-      padding-left: 16px;
-    `
-: css`
-      padding-right: 16px;
-    `}
+    line-height: var(--od-x-leading-title);
+    margin: 0 0 var(--od-space-5) 0;
+    padding-inline-end: var(--od-space-4);
   }
 `
 
 export const CheckboxContainer = styled.div`
   display: flex;
   align-items: center;
-  margin: 0 0 29px 0;
+  margin: 0 0 var(--od-space-5) 0;
 
   p {
     font-size: var(--od-type-control-size);
-    margin: 0px;
-    ${props => props.theme?.rtl
-? css`
-      padding-right: 10px;
-    `
-: css`
-      padding-left: 10px;
-    `}
+    margin: 0;
+    padding-inline-start: var(--od-space-2);
   }
 `
 
 export const Description = styled.p`
   font-size: var(--od-type-secondary-size);
-  margin: 0 0 25px 0;
-  color: ${props => props.theme.colors.lightGray};
+  margin: 0 0 var(--od-space-5) 0;
+  color: var(--od-text-muted);
 `
 
 export const InputWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: 35px;
+  margin-bottom: var(--od-space-5);
 
   label {
     font-size: var(--od-type-control-size);
   }
 
   .select {
-    padding-top: 4px;
-    padding-bottom: 4px;
+    padding-top: var(--od-space-1);
+    padding-bottom: var(--od-space-1);
     border: none;
-    background-color: ${props => props.theme.colors.secundary};
+    background-color: var(--od-surface-subtle);
     font-size: var(--od-type-control-value-size);
 
     ${({ isTimezone }) => isTimezone && css`

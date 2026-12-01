@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../../../../index'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
-import { SearchBar } from '../../Shared'
-import { Button, Checkbox, SaveBar } from '../../Shared/Product'
+import { Button, Checkbox, SaveBar, SearchField } from '../../Shared/Product'
 import './business-menu-channels.css'
 
 // redesign stores 5.5a (S7, G3-15, G3-17): the sites of a menu. The search ignores case; saving is the P/SaveBar of the
@@ -113,11 +112,12 @@ export const BusinessMenuChannels = (props) => {
 
   return (
     <div className='odc-bmc' tabIndex={-1}>
-      <SearchBar
+      <SearchField
+        value={searchValue}
+        onChange={val => setSearchValue(val)}
+        label={t('SEARCH', 'Search')}
         placeholder={t('SEARCH', 'Search')}
-        isCustomLayout
-        search={searchValue}
-        onSearch={val => setSearchValue(val)}
+        clearLabel={t('CLEAR_SEARCH', 'Clear search')}
       />
       <div className='odc-bmc-bulk'>
         <Button onClick={selectAll}>{t('SELECT_ALL', 'Select all')}</Button>

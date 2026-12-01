@@ -1,7 +1,7 @@
 .od-ui:where(.od-switch) {
   @apply od-relative od-inline-block;
-  width: 25px;
-  height: 14px;
+  width: var(--od-x-legacy-switch-width);
+  height: var(--od-x-legacy-switch-height);
   margin-bottom: 0;
   font-family: var(--od-field-font);
 }
@@ -21,8 +21,10 @@
   cursor: pointer;
 }
 
+/* : selection-fill/selection-foreground, same as checkbox.css, so a dark tenant action
+   color never leaves the track or thumb unreadable (fieldsTheme.js, set here through orderingFieldStyle). */
 .od-ui:where(.od-switch) input:checked + span {
-  background-color: var(--od-field-action);
+  background-color: var(--od-field-selection-fill);
   box-shadow: none;
 }
 
@@ -33,7 +35,7 @@
 
 .od-ui:where(.od-switch) input:checked + span::before {
   transform: var(--od-switch-checked-transform);
-  background-color: var(--od-field-action-foreground);
+  background-color: var(--od-field-selection-foreground);
   box-shadow: none;
 }
 
@@ -45,23 +47,23 @@
   right: 0;
   bottom: 0;
   background-color: var(--od-switch-thumb-own-surface-subtle);
-  box-shadow: inset 0 0 0 1px var(--od-switch-thumb-own-border-strong);
+  box-shadow: inset 0 0 0 var(--od-stroke) var(--od-switch-thumb-own-border-strong);
   transition:
     background-color var(--od-switch-thumb-own-duration) var(--od-switch-thumb-own-easing),
     box-shadow var(--od-switch-thumb-own-duration) var(--od-switch-thumb-own-easing);
-  border-radius: 15px;
+  border-radius: var(--od-radius-round);
 }
 
 .od-switch-thumb::before {
   position: absolute;
   content: "";
-  height: 12px;
-  width: 12px;
+  height: var(--od-x-legacy-switch-thumb);
+  width: var(--od-x-legacy-switch-thumb);
   left: var(--od-switch-thumb-own-left);
   right: var(--od-switch-thumb-own-right);
-  bottom: 1px;
+  bottom: var(--od-stroke);
   background-color: var(--od-switch-thumb-own-surface);
-  box-shadow: 0 0 0 1px var(--od-switch-thumb-own-border-strong);
+  box-shadow: 0 0 0 var(--od-stroke) var(--od-switch-thumb-own-border-strong);
   transition:
     transform var(--od-switch-thumb-own-duration) var(--od-switch-thumb-own-easing),
     background-color var(--od-switch-thumb-own-duration) var(--od-switch-thumb-own-easing);
@@ -75,8 +77,8 @@
   }
 
   .od-switch-thumb {
-    width: 25px;
-    height: 14px;
+    width: var(--od-x-legacy-switch-width);
+    height: var(--od-x-legacy-switch-height);
     top: 50%;
     left: 50%;
     right: auto;
@@ -89,6 +91,6 @@
   .od-switch-thumb,
   .od-switch-thumb::before {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

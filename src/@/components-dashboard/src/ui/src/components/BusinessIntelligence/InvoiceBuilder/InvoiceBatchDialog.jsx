@@ -118,6 +118,7 @@ export const InvoiceBatchDialog = ({ open, onOpenChange, kind, party, batch, mak
 
   return (
     <Dialog
+      scrimDismissible={false}
       open={open}
       onOpenChange={onOpenChange}
       size='lg'

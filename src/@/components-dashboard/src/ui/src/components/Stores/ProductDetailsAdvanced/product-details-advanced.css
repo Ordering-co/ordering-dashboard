@@ -1,0 +1,17 @@
+/* : the FieldRow rules of ProductDetailsAdvanced under a media query. A breakpoint is a length a styled-components template
+   cannot hold (the literal guard), so they live here, next to styles.js, which imports it. Each selector repeats the stable classes set by
+   .attrs in styles.js so it outranks the rule it overrides in the template whichever sheet loads last; they are the same rules that used
+   to be nested under it. */
+@media (min-width: 576px) {
+  .od-pda-row.od-pda-row {
+    flex-direction: row;
+  }
+
+  .od-pda-row.od-pda-row > div {
+    inline-size: 48%;
+  }
+
+  .od-pda-row.od-pda-row.od-pda-row-full > div {
+    inline-size: 100%;
+  }
+}

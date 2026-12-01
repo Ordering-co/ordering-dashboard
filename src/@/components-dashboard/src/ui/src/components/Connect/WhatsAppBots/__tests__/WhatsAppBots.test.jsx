@@ -41,14 +41,14 @@ describe('WhatsApp bots list switch', () => {
   it('toggles enabled only and shows the error without a delete control', async () => {
     renderWithProviders(<WhatsAppBots />, { theme })
 
-    const disable = await screen.findByRole('checkbox', { name: 'Disable' })
+    const disable = await screen.findByRole('switch', { name: 'Disable' })
     await waitFor(() => expect(disable).toBeChecked())
     expect(screen.queryByRole('button', { name: /delete/i })).toBeNull()
 
     fetchMock.mockImplementationOnce(() => respond({ error: false, result: { id: 4, enabled: false } }))
     fireEvent.click(disable)
 
-    const enable = await screen.findByRole('checkbox', { name: 'Enable' })
+    const enable = await screen.findByRole('switch', { name: 'Enable' })
     await waitFor(() => expect(enable).not.toBeChecked())
     const saveCall = fetchMock.mock.calls.find(([, options]) => options?.method === 'PUT')
     expect(saveCall[0]).toBe('https://api.test/v400/en/demo/ai/agents/4')
@@ -58,7 +58,7 @@ describe('WhatsApp bots list switch', () => {
     fireEvent.click(enable)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The bot could not be updated.')
-    expect(screen.getByRole('checkbox', { name: 'Enable' })).toBeTruthy()
+    expect(screen.getByRole('switch', { name: 'Enable' })).toBeTruthy()
   })
 
   it('opens the test chat from the list without putting the session token in the link', async () => {
@@ -102,7 +102,7 @@ describe('WhatsApp bots list switch', () => {
       : respond(list))
     renderWithProviders(<WhatsAppBots />, { theme })
     await screen.findByText('WhatsApp bot #8')
-    const [savingSwitch] = screen.getAllByRole('checkbox')
+    const [savingSwitch] = screen.getAllByRole('switch')
     await waitFor(() => expect(savingSwitch).toBeChecked())
 
     let release
@@ -118,12 +118,38 @@ describe('WhatsApp bots list switch', () => {
     })
     fireEvent.click(savingSwitch)
 
-    await waitFor(() => expect(screen.getAllByRole('checkbox')[0]).toBeDisabled())
-    expect(screen.getAllByRole('checkbox')[1]).toBeEnabled()
+    await waitFor(() => expect(screen.getAllByRole('switch')[0]).toBeDisabled())
+    expect(screen.getAllByRole('switch')[1]).toBeEnabled()
 
     release()
-    await waitFor(() => expect(screen.getAllByRole('checkbox')[0]).toBeEnabled())
-    expect(screen.getAllByRole('checkbox')[1]).toBeEnabled()
+    await waitFor(() => expect(screen.getAllByRole('switch')[0]).toBeEnabled())
+    expect(screen.getAllByRole('switch')[1]).toBeEnabled()
+  })
+
+  it('opens the panel from a row and pages through the API', async () => {
+    const list = (page) => ({
+      error: false,
+      result: [bot],
+      pagination: { current_page: page, page_size: 10, total_pages: 2, total: 12 }
+    })
+    fetchMock.mockImplementation((url) => String(url).includes('/franchises')
+      ? respond({ error: false, result: [{ id: 67, name: 'Pizza Hat', logo: null }] })
+      : respond(list(Number(new URL(String(url)).searchParams.get('page')))))
+    renderWithProviders(<WhatsAppBots />, { theme })
+
+    expect(await screen.findByRole('switch', { name: 'Disable' })).toBeTruthy()
+    expect(await screen.findByText(/Showing/)).toHaveTextContent('Showing 1–10 of 12')
+    expect(document.getElementById('whatsapp_bot_settings')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await waitFor(() => {
+      const pages = fetchMock.mock.calls.map(([url]) => new URL(String(url)).searchParams.get('page')).filter(Boolean)
+      expect(pages).toContain('2')
+    })
+
+    fireEvent.click((await screen.findByRole('switch', { name: 'Disable' })).closest('tr'))
+    await waitFor(() => expect(document.getElementById('whatsapp_bot_settings')).toBeTruthy())
+    window.history.replaceState(null, '', window.location.pathname)
   })
 
   it('hides the settings panel when it is closed after loading with ?id=', async () => {
@@ -141,5 +167,35 @@ describe('WhatsApp bots list switch', () => {
     await waitFor(() => {
       expect(document.getElementById('whatsapp_bot_settings')).toBeNull()
     })
+  })
+
+  it('offers the add action in the empty state, with the same handler as the header', async () => {
+    fetchMock.mockImplementation((url) => String(url).includes('/franchises')
+      ? respond({ error: false, result: [{ id: 67, name: 'Pizza Hat', logo: null }] })
+      : respond({ error: false, result: [], pagination: { current_page: 1, page_size: 10, total_pages: 1, total: 0 } }))
+    renderWithProviders(<WhatsAppBots />, { theme })
+
+    await screen.findByText('There are no WhatsApp bots yet.')
+    const adds = screen.getAllByRole('button', { name: 'Add WhatsApp bot' })
+    expect(adds).toHaveLength(2)
+    fireEvent.click(adds[1])
+    await waitFor(() => expect(document.getElementById('whatsapp_bot_create')).toBeTruthy())
+  })
+
+  it('draws cards on a phone, with the switch and the test button working as in the table', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+    renderWithProviders(<WhatsAppBots />, { theme })
+
+    const disable = await screen.findByRole('switch', { name: 'Disable' })
+    expect(document.querySelector('table')).toBeNull()
+    expect(disable.closest('.odc-order-card')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Test WhatsApp Agent' }).closest('.odc-order-card')).toBeTruthy()
+
+    fetchMock.mockImplementationOnce(() => respond({ error: false, result: { id: 4, enabled: false } }))
+    fireEvent.click(disable)
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Enable' })).not.toBeChecked())
+    const saveCall = fetchMock.mock.calls.find(([, options]) => options?.method === 'PUT')
+    expect(saveCall[0]).toBe('https://api.test/v400/en/demo/ai/agents/4')
+    expect(JSON.parse(saveCall[1].body)).toEqual({ enabled: false })
   })
 })

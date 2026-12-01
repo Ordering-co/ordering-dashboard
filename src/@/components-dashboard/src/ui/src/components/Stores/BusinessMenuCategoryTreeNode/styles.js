@@ -7,7 +7,7 @@ export const AccordionSection = styled.div`
 
 const AccordionStyled = styled.div`
   cursor: pointer;
-  transition: background-color 0.6s ease;
+  transition: background-color calc(var(--od-duration-slow) + var(--od-duration-base)) ease;
 
   .rotate {
     transform: rotate(180deg);
@@ -15,15 +15,11 @@ const AccordionStyled = styled.div`
 
   .accordion__icon {
     margin-left: auto;
-    transition: transform 0.6s ease;
+    transition: transform calc(var(--od-duration-slow) + var(--od-duration-base)) ease;
     ${props => props.theme?.rtl && css`
       margin-right: auto;
       margin-left: initial;
     `}
-  }
-
-  @media (min-width: 411px){
-    flex-direction: row;
   }
 
 `
@@ -44,33 +40,33 @@ export const AccordionItem = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0;
+  padding: var(--od-x-space-1-5) 0;
 
   > div {
     display: flex;
     align-items: center;
 
-    span {
+    > span {
       font-size: var(--od-type-control-size);
-      font-weight: 600;
-      margin: 0 12px;
+      font-weight: var(--od-font-weight-semibold);
+      margin: 0 var(--od-space-3);
     }
   }
 
   ${({ isProduct }) => isProduct && css`
     > div {
-      span {
-        font-weight: 400;
+      > span {
+        font-weight: var(--od-font-weight-regular);
       }
     }
   `}
 
   ${props => props.theme?.rtl
 ? css`
-    margin-right: ${({ margin }) => `${margin}px` || '0px'};
+    margin-right: calc(${({ level }) => level} * (var(--od-space-4) + var(--od-space-1)));
   `
 : css`
-    margin-left: ${({ margin }) => `${margin}px` || '0px'};
+    margin-left: calc(${({ level }) => level} * (var(--od-space-4) + var(--od-space-1)));
   `}
 `
 
@@ -98,29 +94,6 @@ export const AccordionToggle = styled.button.attrs({ type: 'button' })`
 
 export const AccordionContent = styled.div`
   overflow: hidden;
-  transition: max-height 0.6s ease;
-  width: 100%;
-`
-export const CheckboxWrapper = styled.div`
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  ${brandFocusRing}
-  ${coarseHitArea}
-  svg {
-    font-size: 18px;
-    color: ${props => props.theme.colors.disabled};
-
-    ${({ active }) => active && css`
-      color: ${props => props.theme.colors.primary};
-    `}
-  }
+  transition: max-height calc(var(--od-duration-slow) + var(--od-duration-base)) ease;
+  inline-size: 100%;
 `

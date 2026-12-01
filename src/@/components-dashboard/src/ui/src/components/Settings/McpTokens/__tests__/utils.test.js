@@ -39,6 +39,7 @@ describe('expiration', () => {
     expect(clampMcpExpirationDays('0', 365)).toBeNull()
     expect(clampMcpExpirationDays('366', 365)).toBeNull()
     expect(clampMcpExpirationDays('2.5', 365)).toBeNull()
+    expect(clampMcpExpirationDays('0x10', 365)).toBeNull()
     expect(clampMcpExpirationDays('', 365)).toBeNull()
   })
 })

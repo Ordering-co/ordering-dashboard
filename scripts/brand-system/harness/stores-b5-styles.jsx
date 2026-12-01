@@ -1,11 +1,13 @@
 import React, { useId, useState } from 'react'
+import { Checkbox } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Checkbox'
+// the tokenised styles read the --od-x-* candidates, which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
 
 import {
   Accordion as TreeNodeAccordion,
   AccordionContent as TreeNodeAccordionContent,
   AccordionItem as TreeNodeAccordionItem,
-  AccordionToggle as TreeNodeAccordionToggle,
-  CheckboxWrapper as TreeNodeCheckboxWrapper
+  AccordionToggle as TreeNodeAccordionToggle
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BusinessMenuCategoryTreeNode/styles'
 import {
   Header as CustomFieldsHeader,
@@ -21,34 +23,25 @@ import {
   SelectWrapper as AddFormSelectWrapper,
   UploadImageIcon as AddFormUploadImageIcon,
   InputWrapper as AddFormInputWrapper,
-  SkipButton as AddFormSkipButton,
   TimeBlock as AddFormTimeBlock
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductAddForm/styles'
 import {
-  BusinessProductListTable as ProductListTable,
-  WrapperNotFound as ProductListWrapperNotFound
+  BusinessProductListTable as ProductListTable
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductList/styles'
 import {
   HeaderContainer as CategoriesHeaderContainer,
-  CategoryEnableWrapper as CategoriesCategoryEnableWrapper,
   SelectedCategoriesWrapper as CategoriesSelectedCategoriesWrapper,
   SearchWrapper as CategoriesSearchWrapper
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategories/styles'
 import {
   BusinessEnableWrapper as CatDetailsBusinessEnableWrapper,
-  CategoryNameWrapper as CatDetailsCategoryNameWrapper,
-  ParentCategorySelectWrapper as CatDetailsParentCategorySelectWrapper,
-  Option as CatDetailsOption,
-  ActionSelectorWrapper as CatDetailsActionSelectorWrapper
+  CategoryNameWrapper as CatDetailsCategoryNameWrapper
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BusinessProductsCategoyDetails/styles'
 import {
   BusinessEnableWrapper as CatInfoBusinessEnableWrapper,
   CategoryNameWrapper as CatInfoCategoryNameWrapper,
   ParentCategorySelectWrapper as CatInfoParentCategorySelectWrapper,
   Option as CatInfoOption,
-  ActionSelectorWrapper as CatInfoActionSelectorWrapper,
-  InfoConatiner as CatInfoInfoConatiner,
-  SkipButton as CatInfoSkipButton,
   SwitchWrapper as CatInfoSwitchWrapper,
   ColorWrapper as CatInfoColorWrapper,
   ShapeWrapper as CatInfoShapeWrapper,
@@ -85,6 +78,7 @@ import {
 //
 // BusinessMenuChannels/styles.js and BusinessMenuOptions/styles.js were deleted as dead code; channels-*, menu-options-* rows (ROLE_SIZES 51 -> 47, glyphs 12 -> 10) went with them.
 // BusinessMenu/styles.js was deleted as dead code; menu-tab row (ROLE_SIZES 47 -> 46) went with it.
+// the stores/products UI folders moved to tokens and Product and dropped CheckboxWrapper (TreeNode), SkipButton (AddForm, CategoyInfo), WrapperNotFound (ProductList), CategoryEnableWrapper (Categories), ParentCategorySelectWrapper, Option and ActionSelectorWrapper (CategoyDetails), ActionSelectorWrapper and InfoConatiner (CategoyInfo); their rows and glyphs (ROLE_SIZES 46 -> 38) went with them.
 //
 // Ten source `styles.js` files are mounted below, 60 font-size
 // declarations total. Several export names collide across these files
@@ -101,12 +95,6 @@ import {
 //   <span>{category.name}</span></div>…</AccordionItem>`, the wrapping
 //   `div` a direct child and the `span` its child (a genuine descendant of
 //   `AccordionItem`, matching the real combinator), mounted the same way.
-// - BusinessMenuCategoryTreeNode/styles.js's `CheckboxWrapper`
-//   (`svg { font-size: 18px }`) is rendered in index.js as
-//   `<CheckboxWrapper as='button' type='button' role='checkbox'
-//   aria-checked aria-label onClick={…}>` for the category (tri-state,
-//   `mixed` here) and for each product, mounted the same way with its
-//   `aria-hidden` status icon as a genuine direct child.
 // - BusinessMenuCustomFields/styles.js's `Header` rule is `> svg {
 //   display: none; @media (min-width: 1000px) { display: block; font-size:
 //   24px } }` (a direct-child combinator): index.js's only `<Header>` usage
@@ -161,10 +149,6 @@ import {
 // - BusinessProductAddForm/styles.js's `InputWrapper` rule is a bare
 //   descendant `label { font-size: 14px }`: index.js renders the label as a
 //   direct child (alongside `Input`), mounted the same way.
-// - BusinessProductAddForm/styles.js's `SkipButton` declares font-size on
-//   itself; it is a `styled.div` with a real `onClick` in index.js
-//   (`<SkipButton onClick={() => handleTutorialSkip()}>{t('TUTORIAL_SKIP',
-//   'Skip')}</SkipButton>`), kept as a plain `div`, unconverted.
 // - BusinessProductAddForm/styles.js's `TimeBlock` rule is a direct-child
 //   `> select { font-size: 14px; … }`: index.js renders
 //   `<TimeBlock><select>…</select><span>:</span><select>…</select>
@@ -175,19 +159,9 @@ import {
 //   `thead`, but the only `<th>`s in the real markup live in
 //   `<thead><tr><th>…</th>…</tr></thead>`), mounted with that same
 //   `table > thead > tr > th` nesting, one representative `th`.
-// - BusinessProductList/styles.js's `WrapperNotFound` declares font-size on
-//   itself; mounted as a standalone leaf with its real text.
 // - BusinessProductsCategories/styles.js's `HeaderContainer` rule is a bare
 //   descendant `h1 { font-size: 14px; … }`: index.js renders the h1 as a
 //   direct child, mounted the same way.
-// - BusinessProductsCategories/styles.js's `CategoryEnableWrapper`
-//   (`span { font-size: 14px; …; font-size: 12px; … }` — two physical
-//   `font-size` declarations on the same `span` rule; the second wins the
-//   cascade, 12px) is DEAD: exported but never imported by its own
-//   index.js (a same-named, unrelated export exists in
-//   `SingleBusinessCategoryEdit/styles.js`, out of this batch). Mounted
-//   here literally with one `span` child covering both declarations, for
-//   declaration verification only.
 // - BusinessProductsCategories/styles.js's `SelectedCategoriesWrapper` rule
 //   is a bare descendant `p { font-size: 14px }`: it is a `styled.div` with
 //   a real `onClick` in index.js (`<SelectedCategoriesWrapper onClick={()
@@ -209,24 +183,6 @@ import {
 //   (bare descendants): index.js renders `<CategoryNameWrapper>
 //   <label>…</label><Input …/></CategoryNameWrapper>`, both genuine direct
 //   children, mounted with a plain `<input>` standing in for `Input`.
-// - BusinessProductsCategoyDetails/styles.js's `ParentCategorySelectWrapper`
-//   and `Option` are exported but NEVER imported by this file's own
-//   index.js (its import list stops at `ActionSelectorWrapper`) — both
-//   DEAD, distinct from the identically-shaped, live exports of the same
-//   names in `BusinessProductsCategoyInfo/styles.js`. Mounted here
-//   literally (label as a direct child of the wrapper; `Option` as a
-//   standalone leaf) for declaration verification only.
-// - BusinessProductsCategoyDetails/styles.js's `ActionSelectorWrapper` carries
-//   `button { … svg { font-size: 20px } }` and `> div { > div {
-//   .dropdown-item { font-size: 12px } } }`. index.js renders a real
-//   `react-bootstrap` `DropdownButton` (`<DropdownButton
-//   title={<ThreeDots/>}>` / `<Dropdown.Item>`) whose toggle resolves to a
-//   real `<button>` containing the icon directly as a child, and whose menu
-//   item resolves to a real item element two direct-child divs deep — the
-//   same mechanism documented for stores-b3/b4's Dropdown-based action
-//   menus. Mounted here with a plain `<button>` standing in for the toggle
-//   (icon as its direct child) and a plain `div > div > div.dropdown-item`
-//   standing in for the menu shape.
 // - BusinessProductsCategoyInfo/styles.js's `BusinessEnableWrapper` rule is
 //   a bare descendant `span { font-size: 20px; … }`, but this file's ONLY
 //   call site (the "add as subcategory" branch) renders
@@ -251,18 +207,6 @@ import {
 //   itself; index.js uses it as inline `content` for select options
 //   (`content: <Option>{category?.name}</Option>`), mounted as a leaf —
 //   live here (unlike BusinessProductsCategoyDetails).
-// - BusinessProductsCategoyInfo/styles.js's `ActionSelectorWrapper` is the
-//   same DropdownButton/Dropdown.Item shape as above, confirmed against
-//   this file's own index.js. Mounted the same way.
-// - BusinessProductsCategoyInfo/styles.js's `InfoConatiner` rule is a bare
-//   descendant `h1 { font-size: 20px; … }`. This export is DEAD: never
-//   imported by this file's own index.js (a same-named, unrelated export
-//   exists in `BusinessDetail/styles.js`, out of this batch). Mounted here
-//   literally with a direct-child `h1` for declaration verification only.
-// - BusinessProductsCategoyInfo/styles.js's `SkipButton` declares font-size
-//   on itself; it is a `styled.div` with a real `onClick` in index.js
-//   (`<SkipButton onClick={() => handleTutorialSkip()}>{t('TUTORIAL_SKIP',
-//   'Skip')}</SkipButton>`), kept as a plain `div`, unconverted.
 // - BusinessProductsCategoyInfo/styles.js's `SwitchWrapper` rule is a
 //   direct-child `> span { font-size: 16px; … }`: index.js renders
 //   `<SwitchWrapper><span>{t('RIBBON', 'Ribbon')}</span><Switch …/>
@@ -350,21 +294,18 @@ import {
 //   <ChevronRight/></ProductItem>`), kept as a plain `div`, unconverted,
 //   both the span and the icon genuine direct children.
 // Mirrors BusinessMenuCategoryTreeNode/index.js for one category with one product, with
-// the real styled components: the row is an `Accordion` whose click toggles, the category
-// checkbox and the chevron expander are siblings, and the products live in an
-// `AccordionContent` that is clipped with max-height 0 and `inert` while collapsed.
-const TreeNodeFixture = ({ open = false, category, product, categoryState, productChecked = false, ids }) => {
+// the real styled components: the row is an `Accordion` whose click toggles, the chevron
+// expander is a native button, and the products live in an `AccordionContent` that is
+// clipped with max-height 0 and `inert` while collapsed. The rows use Product Checkbox.
+const TreeNodeFixture = ({ open = false, category, product, ids }) => {
   const contentId = useId()
   const [active, setActive] = useState(open)
-  const glyph = <svg data-testid={ids.categoryIcon} viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' fill='none' stroke='currentColor' /></svg>
   return (
     <>
       <TreeNodeAccordion onClick={() => setActive(v => !v)}>
         <TreeNodeAccordionItem margin={0}>
           <div>
-            <TreeNodeCheckboxWrapper as='button' type='button' role='checkbox' aria-checked={categoryState} aria-label={category} onClick={() => {}} data-testid={ids.category}>
-              {glyph}
-            </TreeNodeCheckboxWrapper>
+            <Checkbox label={`${category} selection`} checked={open ? true : 'mixed'} onCheckedChange={() => {}} />
             <span data-testid={ids.name}>{category}</span>
           </div>
           <TreeNodeAccordionToggle aria-expanded={active} aria-controls={contentId} aria-label={category} data-testid={ids.toggle}>
@@ -375,9 +316,7 @@ const TreeNodeFixture = ({ open = false, category, product, categoryState, produ
       <TreeNodeAccordionContent id={contentId} inert={active ? undefined : ''} style={{ maxHeight: !active && '0px' }} data-testid={ids.content}>
         <TreeNodeAccordionItem margin={20} isProduct>
           <div>
-            <TreeNodeCheckboxWrapper as='button' type='button' role='checkbox' aria-checked={productChecked} aria-label={product} active={productChecked} onClick={() => {}} data-testid={ids.product}>
-              <svg data-testid={ids.productIcon} viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M4 8l3 3 5-6' fill='none' stroke='currentColor' /></svg>
-            </TreeNodeCheckboxWrapper>
+            <Checkbox label={`${product} selection`} checked onCheckedChange={() => {}} />
             <span data-testid={ids.productName}>{product}</span>
           </div>
         </TreeNodeAccordionItem>
@@ -395,9 +334,7 @@ export const StoresB5StylesFixture = () => {
           open
           category='Sandwiches'
           product='Club sandwich'
-          categoryState='mixed'
-          productChecked
-          ids={{ category: 'tree-category-checkbox', categoryIcon: 'tree-checkbox-icon', name: 'tree-item-name', toggle: 'tree-category-toggle', toggleIcon: 'tree-toggle-icon', content: 'tree-content', product: 'tree-product-checkbox', productIcon: 'tree-product-checkbox-icon', productName: 'tree-product-name' }}
+          ids={{ name: 'tree-item-name', toggle: 'tree-category-toggle', toggleIcon: 'tree-toggle-icon', content: 'tree-content', productName: 'tree-product-name' }}
         />
       </section>
 
@@ -452,8 +389,6 @@ export const StoresB5StylesFixture = () => {
           <label data-testid='add-form-input-label'>Custom duration</label>
         </AddFormInputWrapper>
 
-        <AddFormSkipButton as='button' type='button' onClick={() => {}} data-testid='add-form-skip-button'>Skip</AddFormSkipButton>
-
         <AddFormTimeBlock>
           <select data-testid='add-form-time-select'><option>10</option></select>
           <span>:</span>
@@ -470,8 +405,6 @@ export const StoresB5StylesFixture = () => {
             </tr>
           </thead>
         </ProductListTable>
-
-        <ProductListWrapperNotFound data-testid='product-list-not-found'>No products found</ProductListWrapperNotFound>
       </section>
 
       <section data-testid='business-products-categories-group' aria-label='Product categories'>
@@ -479,20 +412,11 @@ export const StoresB5StylesFixture = () => {
           <h1 data-testid='categories-header-title'>Business category</h1>
         </CategoriesHeaderContainer>
 
-        {/* Dead: CategoryEnableWrapper is exported but never imported by
-            this component's own index.js. The rule declares font-size
-            twice on the same span (14px then 12px); the second wins.
-            Mounted once to verify both declarations resolve. */}
-        <CategoriesCategoryEnableWrapper>
-          <span data-testid='categories-enable-text'>Enabled</span>
-        </CategoriesCategoryEnableWrapper>
-
         <CategoriesSelectedCategoriesWrapper onClick={() => {}}>
           <p data-testid='categories-selected-text'>Drinks</p>
         </CategoriesSelectedCategoriesWrapper>
 
         <CategoriesSearchWrapper>
-          <svg data-testid='categories-search-icon' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><circle cx='7' cy='7' r='5' fill='none' stroke='currentColor' /></svg>
           <input type='text' placeholder='Search' data-testid='categories-search-input' />
         </CategoriesSearchWrapper>
       </section>
@@ -507,36 +431,11 @@ export const StoresB5StylesFixture = () => {
           <input data-testid='cat-details-name-input' />
         </CatDetailsCategoryNameWrapper>
 
-        {/* Dead: ParentCategorySelectWrapper is exported but never imported
-            by BusinessProductsCategoyDetails/index.js (distinct from the
-            live, identically-named export in BusinessProductsCategoyInfo).
-            Mounted literally to verify the declaration resolves. */}
-        <CatDetailsParentCategorySelectWrapper>
-          <label data-testid='cat-details-parent-label'>Parent category</label>
-        </CatDetailsParentCategorySelectWrapper>
-
-        {/* Dead: Option is exported but never imported by
-            BusinessProductsCategoyDetails/index.js (distinct from the live,
-            identically-named export in BusinessProductsCategoyInfo).
-            Mounted literally to verify the declaration resolves. */}
-        <CatDetailsOption data-testid='cat-details-option'>Drinks</CatDetailsOption>
-
-        <CatDetailsActionSelectorWrapper>
-          <button type='button'>
-            <svg data-testid='cat-details-action-icon' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><circle cx='8' cy='2' r='1' fill='currentColor' /><circle cx='8' cy='8' r='1' fill='currentColor' /><circle cx='8' cy='14' r='1' fill='currentColor' /></svg>
-          </button>
-          <div>
-            <div>
-              <div className='dropdown-item' data-testid='cat-details-dropdown-item'>Delete</div>
-            </div>
-          </div>
-        </CatDetailsActionSelectorWrapper>
       </section>
 
       <section data-testid='business-products-category-info-group' aria-label='Category info'>
         <CatInfoCategoryNameWrapper>
           <label data-testid='cat-info-name-label'>Category name</label>
-          <input data-testid='cat-info-name-input' />
         </CatInfoCategoryNameWrapper>
 
         <CatInfoParentCategorySelectWrapper>
@@ -544,28 +443,6 @@ export const StoresB5StylesFixture = () => {
         </CatInfoParentCategorySelectWrapper>
 
         <CatInfoOption data-testid='cat-info-option'>Drinks</CatInfoOption>
-
-        <CatInfoActionSelectorWrapper>
-          <button type='button'>
-            <svg data-testid='cat-info-action-icon' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><circle cx='8' cy='2' r='1' fill='currentColor' /><circle cx='8' cy='8' r='1' fill='currentColor' /><circle cx='8' cy='14' r='1' fill='currentColor' /></svg>
-          </button>
-          <div>
-            <div>
-              <div className='dropdown-item' data-testid='cat-info-dropdown-item'>Delete</div>
-            </div>
-          </div>
-        </CatInfoActionSelectorWrapper>
-
-        {/* Dead: InfoConatiner is exported but never imported by
-            BusinessProductsCategoyInfo/index.js (distinct from the live,
-            identically-named export in Stores/BusinessDetail/styles.js,
-            out of this batch). Mounted literally to verify the declaration
-            resolves. */}
-        <CatInfoInfoConatiner>
-          <h1 data-testid='cat-info-heading'>Category</h1>
-        </CatInfoInfoConatiner>
-
-        <CatInfoSkipButton as='button' type='button' onClick={() => {}} data-testid='cat-info-skip-button'>Skip</CatInfoSkipButton>
 
         <CatInfoSwitchWrapper>
           <span data-testid='cat-info-ribbon-switch-text'>Ribbon</span>
@@ -670,8 +547,7 @@ export const StoresB5StylesFixture = () => {
         <TreeNodeFixture
           category='Desserts'
           product='Brownie'
-          categoryState={false}
-          ids={{ category: 'tree-collapsed-category-checkbox', toggle: 'tree-collapsed-toggle', content: 'tree-collapsed-content', product: 'tree-collapsed-product-checkbox' }}
+          ids={{ toggle: 'tree-collapsed-toggle', content: 'tree-collapsed-content' }}
         />
       </section>
     </main>

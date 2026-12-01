@@ -1,0 +1,351 @@
+/*
+ * : layout of the boot loader (redesign of AppBootLoader, previously styled-components in
+ * styles.js). Values are --od-* (release) and --od-x-* (candidates, src/brand/candidates.css) only; the
+ * literal guard (scripts/redesign/ui-literal-guard.mjs) governs this file. Breakpoints inside @media stay
+ * literal px (var() cannot go there). Logical properties only (RTL), as every other redesigned CSS file.
+ *
+ * Every size here is the SAME token the real page it stands in for uses for that role, read directly from
+ * that page's own CSS (not reused by numeric coincidence):
+ *  - Home header, guide card and metrics: Home/HomePage/home.css, blocks.css, Shared/Product/metric.css.
+ *  - Sidebar: Shared/SideBar/sidebar.css (SidebarNav, the real nav SidebarMenu renders).
+ *  - A generic shell route (/orders, /stores…): Shared/Product/page-header.css's own row height and gutter.
+ *  - WhatsApp bots: Connect/WhatsAppBots/index.js and styles.js predate the design system (px of their own,
+ *     migrates them); the boot keeps their row shape with Product spacing, control and badge tokens.
+ */
+
+.odc-boot-shell {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--od-bg);
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+  font-size: var(--od-font-size-product-ui);
+  font-weight: var(--od-font-weight-regular);
+  line-height: var(--od-line-body);
+}
+
+/* Same visually-hidden technique as Shared/Product/page-header.css's [data-collapse-label]. */
+.odc-boot-sr-only {
+  position: absolute;
+  inline-size: var(--od-x-hairline);
+  block-size: var(--od-x-hairline);
+  margin: calc(var(--od-x-hairline) * -1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Sidebar (shape of Shared/SideBar/SidebarNav.jsx + sidebar.css, expanded mode only) ── */
+.odc-boot-sidebar {
+  display: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  /* F6d (Q2-09): the real sidebar's own width, so the columns do not move when it arrives. */
+  inline-size: var(--od-x-sidebar);
+}
+
+@media (min-width: 768px) {
+  .odc-boot-sidebar {
+    display: flex;
+  }
+}
+
+@media (max-width: 767px) {
+  .odc-boot-sidebar {
+    display: none;
+  }
+}
+
+.odc-boot-sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  block-size: 100%;
+  min-block-size: 0;
+  inline-size: 100%;
+  background: var(--od-bg);
+  border-inline-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-boot-sidebar-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--od-space-2);
+  block-size: calc(var(--od-x-control-height-lg) + var(--od-space-4));
+  padding-inline: var(--od-space-4) var(--od-space-3);
+}
+
+.odc-boot-sidebar-tools {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding-block-end: var(--od-space-2);
+  padding-inline: var(--od-space-3);
+}
+
+.odc-boot-sidebar-scroll {
+  flex: 1;
+  min-block-size: 0;
+  padding-block: var(--od-space-1) var(--od-space-4);
+  padding-inline: var(--od-space-3);
+}
+
+.odc-boot-sidebar-group + .odc-boot-sidebar-group {
+  margin-block-start: var(--od-space-4);
+}
+
+.odc-boot-sidebar-label {
+  display: flex;
+  align-items: center;
+  block-size: var(--od-x-target-fine);
+  padding-inline: var(--od-space-2);
+}
+
+.odc-boot-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--od-x-space-2-5);
+  min-block-size: var(--od-sidebar-item-height);
+  padding-inline: var(--od-space-2);
+}
+
+.odc-boot-sidebar-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  padding-block: var(--od-space-2);
+  padding-inline: var(--od-space-3);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-boot-sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: var(--od-x-space-2-5);
+  padding-block: var(--od-x-space-1-5);
+  padding-inline: var(--od-space-2);
+}
+
+/* ── Main content ── */
+.odc-boot-main {
+  flex: 1;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+/* A route whose family has no boot-level skeleton of its own (see resolveBootScreen): only a
+   title-row placeholder, at the generic page header's own row height and gutter. */
+.odc-boot-page {
+  padding: var(--od-x-page-gutter);
+}
+
+@media (max-width: 767px) {
+  .odc-boot-page {
+    padding: var(--od-x-page-gutter-mobile);
+  }
+}
+
+.odc-boot-header {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--od-x-control-height);
+  margin-block-end: var(--od-space-3);
+}
+
+/* ── Home (shape of Home/HomePage: home.css, blocks.css, Shared/Product/metric.css) ── */
+.odc-boot-home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-5);
+  padding: var(--od-space-6);
+}
+
+@media (max-width: 767px) {
+  .odc-boot-home {
+    padding: var(--od-space-4);
+    gap: var(--od-space-4);
+  }
+}
+
+/* home.css's own .odc-home-header is a 3-row grid (lead/meta/notice); its row-gap still reserves room before
+   the notice row even with no notice to show (measured: 63px real against 55px without this). */
+.odc-boot-home-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  margin-block-end: var(--od-space-2);
+}
+
+.odc-boot-home-block {
+  padding: var(--od-space-4);
+  background: var(--od-surface);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+}
+
+.odc-boot-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+}
+
+.odc-boot-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+}
+
+/* blocks.css's own .odc-guide-progress-skeleton: one line of the progress text, at its real role (ui-size). */
+.odc-boot-guide-progress {
+  min-block-size: calc(var(--od-x-type-ui-size) * var(--od-x-leading-ui));
+}
+
+.odc-boot-guide-bar {
+  block-size: var(--od-x-space-1-5);
+  overflow: hidden;
+  border-radius: var(--od-radius-round);
+  background: var(--od-border);
+}
+
+.odc-boot-guide-steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.odc-boot-guide-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--od-space-3);
+  padding-block: var(--od-space-3);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+/* blocks.css's own --odc-guide-text-height: a step's two text lines (body + caption, at --od-x-leading-ui), so the
+   skeleton step and the real step are the same box. */
+.odc-boot-guide-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-x-space-half);
+  min-block-size: calc(var(--od-x-type-body-size) * var(--od-x-leading-ui) + var(--od-x-space-half) + var(--od-x-type-caption-size) * var(--od-x-leading-ui));
+  min-inline-size: 0;
+}
+
+.odc-boot-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--od-space-3);
+}
+
+@media (min-width: 1024px) {
+  .odc-boot-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.odc-boot-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-1);
+  padding: var(--od-space-4);
+  background: var(--od-surface);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+}
+
+/* Phone (< 768): a step's action drops under its text, the same break blocks.css's own .odc-guide-step makes. */
+@media (max-width: 767px) {
+  .odc-boot-metric {
+    padding: var(--od-space-3);
+  }
+
+  .odc-boot-guide-step {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .odc-boot-guide-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* ── Connect/WhatsAppBots (shape of index.js + styles.js, not yet on the design system) ── */
+.odc-boot-whatsapp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-5);
+}
+
+.odc-boot-whatsapp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--od-space-4);
+}
+
+.odc-boot-whatsapp-heading {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--od-x-space-2-5);
+  /* the lines are % of this column: it needs a width of its own, or they collapse to 0 */
+  min-inline-size: 50%;
+}
+
+.odc-boot-whatsapp-actions {
+  display: flex;
+  gap: var(--od-space-2);
+}
+
+.odc-boot-whatsapp-table-scroll {
+  overflow-x: auto;
+}
+
+.odc-boot-whatsapp-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.odc-boot-whatsapp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--od-space-4);
+  /* td's own real padding-block (styles.js: `padding: 14px 16px 14px 0`) */
+  padding-block: var(--od-x-space-3-5);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-boot-whatsapp-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-boot-whatsapp-copy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--od-x-space-half);
+  min-inline-size: 0;
+}
+
+.odc-boot-whatsapp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-space-2);
+}
+
+/* Phone: the identity and the status keep their room; the number and the toggle step out, as the earlier boot did */
+@media (max-width: 767px) {
+  .odc-boot-whatsapp-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .odc-boot-whatsapp-row > :nth-child(2),
+  .odc-boot-whatsapp-row > :nth-child(3) { display: none; }
+}

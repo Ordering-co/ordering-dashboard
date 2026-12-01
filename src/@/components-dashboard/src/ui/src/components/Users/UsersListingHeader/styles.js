@@ -58,31 +58,23 @@ export const HeaderTitleContainer = styled.div`
 `
 
 export const ActionContainer = styled.div`
-  display: flex;
-  align-items: center;
-  margin-top: 15px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin-block-start: var(--od-space-4);
 
-  > *:not(:last-child) {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 10px;
-    `
-: css`
-      margin-right: 10px;
-    `}
+  > .odc-filterbar > .odc-filterbar-main {
+    padding-block: 0;
+    row-gap: 0;
   }
 
-  input {
-    background: ${props => props.theme.colors.secundary};
-    border: none;
-  }
-
-  button {
-    height: 43px;
+  .odc-filterbar-more > button {
+    min-inline-size: var(--od-x-target-coarse);
+    min-block-size: var(--od-x-target-coarse);
   }
 
   @media (min-width: 768px) {
-    margin-top: 0px;
+    inline-size: calc(var(--od-x-search) + var(--od-x-target-coarse) + var(--od-space-2));
+    margin-block-start: 0;
   }
 `
 export const InfoWrapper = styled.div`
@@ -97,52 +89,4 @@ export const InfoWrapper = styled.div`
     margin-left: 8px;
   `}
 
-  > button {
-    height: 25px;
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-  }
-  &:hover > div {
-    visibility: visible;
-    opacity: 1;
-  }
-`
-
-export const InfoContent = styled.div`
-  position: absolute;
-  top: 100%;
-  z-index: calc(var(--od-x-layer-chrome) - 1);
-  background: ${props => props.theme.colors.backgroundInfo};
-  border: 1px solid ${props => props.theme.colors.primary};
-  box-sizing: border-box;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-  border-radius: 7.6px;
-  padding: 8px 12px;
-  font-size: var(--od-type-secondary-size);
-  line-height: 18px;
-  min-width: 150px;
-  transition: all 0.3s linear;
-  visibility: hidden;
-  opacity: 0;
-  right: 0px;
-  ${props => props.theme.rtl && css`
-    left: 0px;
-    right: initial;
-  `}
-
-  @media (min-width: 576px) {
-    min-width: 350px;
-    padding: 12px 15px;
-    left: 0px;
-    ${props => props.theme.rtl && css`
-      right: 0px;
-      left: initial;
-    `}
-  }
-
-  @media (min-width: 993px) {
-    min-width: 535px;
-  }
 `

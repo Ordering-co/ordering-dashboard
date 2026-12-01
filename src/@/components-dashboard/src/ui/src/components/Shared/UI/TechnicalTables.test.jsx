@@ -10,7 +10,6 @@ import { createDashboardTheme } from '~/brand/adapter'
 
 const runtime = vi.hoisted(() => ({
   controllerProps: null,
-  paginationProps: [],
   parseDate: vi.fn((value, options) => `${value}:${String(options.utc)}`)
 }))
 
@@ -23,36 +22,10 @@ vi.mock('../../../../../index', () => ({
   useUtils: () => [{ parseDate: runtime.parseDate }]
 }))
 
-vi.mock('react-loading-skeleton', () => ({
-  default: props => <span data-testid='skeleton' data-count={props.count} />
-}))
-
 vi.mock('react-syntax-highlighter', () => ({
   default: ({ children, language, style }) => (
     <pre data-testid='syntax' data-language={language} data-palette={style?.hljs?.background || 'palette'}>{children}</pre>
   )
-}))
-
-// IntegrationLogs imports Modal and Pagination by file, like PushTokens.
-vi.mock('../Modal', () => ({
-  Modal: ({ children, onClose, open, title }) => open && (
-    <div role='dialog' aria-label={title}>
-      <button type='button' onClick={onClose}>Close modal</button>
-      {children}
-    </div>
-  )
-}))
-
-vi.mock('../Pagination', () => ({
-  Pagination: props => {
-    runtime.paginationProps.push(props)
-    return (
-      <div data-testid='pagination'>
-        <button type='button' onClick={() => props.handleChangePage(2)}>Page 2</button>
-        {props.handleChangePageSize && <button type='button' onClick={() => props.handleChangePageSize(25)}>Size 25</button>}
-      </div>
-    )
-  }
 }))
 
 import { IntegrationLogs, IntegrationLogsUI } from './IntegrationLogs'
@@ -87,7 +60,6 @@ const integrationProps = overrides => ({
 
 beforeEach(() => {
   runtime.controllerProps = null
-  runtime.paginationProps = []
   runtime.parseDate.mockClear()
 })
 
@@ -105,13 +77,25 @@ describe('L2d-C14 IntegrationLogs', () => {
     expect(screen.getByText('Model ID')).toBeInTheDocument()
     expect(runtime.parseDate).toHaveBeenCalledWith(baseLog.created_at, { utc: true })
 
-    await user.click(screen.getByRole('button', { name: 'Page 2' }))
-    await user.click(screen.getByRole('button', { name: 'Size 25' }))
-    expect(props.getLogs).toHaveBeenNthCalledWith(1, 2, 10)
-    expect(props.getLogs).toHaveBeenNthCalledWith(2, 1, 25)
+    const pager = screen.getByRole('navigation', { name: 'Pagination' })
+    expect(within(pager).queryByText('Items per page')).not.toBeInTheDocument()
+    await user.click(within(pager).getByRole('button', { name: 'Next page' }))
+    const jump = within(pager).getByRole('textbox', { name: 'Page' })
+    fireEvent.change(jump, { target: { value: '99' } })
+    fireEvent.keyDown(jump, { key: 'Enter' })
+    expect(props.getLogs.mock.calls).toEqual([[2, 10], [3, 10]])
 
     renderWithTheme(<IntegrationLogs marker='wired' />)
     expect(runtime.controllerProps).toMatchObject({ marker: 'wired', UIComponent: IntegrationLogsUI })
+  })
+
+  it('clears the active group when the button label is clicked', async () => {
+    const user = userEvent.setup()
+    const props = integrationProps({ relatedGroupEvent: 'related-9' })
+    renderWithTheme(<IntegrationLogsUI {...props} />)
+    const button = screen.getByRole('button', { name: 'Group : related-9' })
+    await user.click(within(button).getByText('Group : related-9'))
+    expect(props.setRelatedGroupEvent.mock.calls).toEqual([['']])
   })
 
   it('preserves empty last-page fallback branches', async () => {
@@ -140,7 +124,7 @@ describe('L2d-C14 IntegrationLogs', () => {
     expect(props.setSelectedLogState).toHaveBeenCalledWith({ ...props.selectedLogState, log: baseLog })
     expect(props.setSelectedLogState).toHaveBeenCalledOnce()
 
-    await user.click(screen.getByRole('button', { name: 'Close modal' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
     props.setSelectedLogState.mockClear()
     const action = screen.getByRole('button', { name: 'View details: order.updated' })
     action.focus()
@@ -251,11 +235,11 @@ describe('L2d-C14 PushTokens', () => {
     expect(root.querySelectorAll('[data-slot="push-token-row"]')).toHaveLength(10)
     expect(within(root.querySelector('[data-slot="push-token-row"]')).getByText('fake-token-12')).toBeInTheDocument()
     expect(pushTokens.map(token => token.id)).toEqual(originalOrder)
-    expect(runtime.paginationProps.at(-1).totalPages).toBe(2)
+    expect(screen.getByText('of 2')).toBeInTheDocument()
     expect(runtime.parseDate).toHaveBeenCalledWith('created-12', { utc: false })
     expect(runtime.parseDate).toHaveBeenCalledWith('updated-12', { utc: false })
 
-    await user.click(screen.getByRole('button', { name: 'Page 2' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(root.querySelectorAll('[data-slot="push-token-row"]')).toHaveLength(2)
     expect(root).toHaveTextContent('<img src=x onerror=alert(1)>')
     expect(root.querySelector('img')).not.toBeInTheDocument()
@@ -265,7 +249,7 @@ describe('L2d-C14 PushTokens', () => {
     const user = userEvent.setup()
     const firstTokens = makeTokens(12)
     const rendered = renderWithTheme(<PushTokens userId={1} pushTokens={firstTokens} />)
-    await user.click(screen.getByRole('button', { name: 'Page 2' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(document.querySelectorAll('[data-slot="push-token-row"]')).toHaveLength(2)
 
     const nextTokens = makeTokens(13)
@@ -278,6 +262,6 @@ describe('L2d-C14 PushTokens', () => {
   it('shows the original empty copy and no pagination', () => {
     renderWithTheme(<PushTokens userId={1} pushTokens={[]} />)
     expect(screen.getByText('No data')).toBeInTheDocument()
-    expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
   })
 })

@@ -1,15 +1,38 @@
 import React, { useState, useEffect } from 'react'
+import { AlertDialog, Button, Skeleton, TextArea, TextField } from '../../Shared/Product'
 import { useLanguage, useUtils } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Button, Input, TextArea } from '../../../styles'
-import { Alert } from '../../Shared'
 
 import {
   WalletBalaceContainer,
   SectionContainer,
   FormController
 } from './styles'
+
+const canonicalWalletAmount = (value) => value.replace(',', '.').replace(/\.$/, '')
+
+const WalletAmountField = ({ label, placeholder, value, onChange }) => {
+  const [draft, setDraft] = useState(null)
+
+  const changeAmount = (next) => {
+    if (!/^\d*(?:[.,]\d*)?$/.test(next)) return
+    // Keep the typed separator visible, including when it trails the digits.
+    const amount = canonicalWalletAmount(next)
+    setDraft(next === amount ? null : next)
+    if (amount !== value) onChange({ target: { name: 'amount', value: amount } })
+  }
+
+  return (
+    <TextField
+      label={label}
+      className='odc-figure'
+      inputMode='decimal'
+      name='amount'
+      placeholder={placeholder}
+      value={draft !== null && canonicalWalletAmount(draft) === value ? draft : value}
+      onChange={changeAmount}
+    />
+  )
+}
 
 export const CustomerCashWalletDetails = (props) => {
   const {
@@ -62,7 +85,7 @@ export const CustomerCashWalletDetails = (props) => {
         <span>
           {walletState.loading
             ? (
-              <Skeleton height={24} width={100} />
+              <Skeleton block='var(--od-space-6)' size='60%' />
               )
             : (
                 walletState.wallet?.balance > 0 ? parsePrice(walletState.wallet?.balance) : `- ${parsePrice(walletState.wallet?.balance * -1)}`
@@ -73,33 +96,25 @@ export const CustomerCashWalletDetails = (props) => {
       <SectionContainer>
         <p>{t('ADD_WALLET_MONEY', 'Add wallet money')}</p>
         <FormController>
-          <label>{t('INDICATE_THE_AMOUNT_TO_ADD', 'Indicate the amount to add')}</label>
-          <Input
-            type='number'
-            name='amount'
+          <WalletAmountField
+            label={t('INDICATE_THE_AMOUNT_TO_ADD', 'Indicate the amount to add')}
             placeholder={`${parsePrice(0)}`}
-            onKeyPress={(e) => {
-              if (!/^[0-9.]$/.test(e.key)) {
-                e.preventDefault()
-              }
-            }}
             value={addWalletState?.amount || ''}
-            onChange={(e) => handleChangeInput(e, true)}
+            onChange={event => handleChangeInput(event, true)}
           />
         </FormController>
         <FormController>
-          <label>{t('COMMENT', 'Comment')}</label>
           <TextArea
+            label={t('COMMENT', 'Comment')}
             name='description'
             rows={3}
             value={addWalletState?.description || ''}
-            onChange={(e) => handleChangeInput(e, true)}
+            onChange={(_, event) => handleChangeInput(event, true)}
             placeholder={t('WRITE_SHORT_COMMENT', 'Write a short comment')}
           />
         </FormController>
         <Button
-          borderRadius='8px'
-          color='primary'
+          variant='primary'
           onClick={() => onAddWalletMoney()}
           disabled={actionState.loading || Object.keys(addWalletState).length === 0}
         >
@@ -109,48 +124,38 @@ export const CustomerCashWalletDetails = (props) => {
       <SectionContainer>
         <p>{t('REDUCE_WALLET_MONEY', 'Reduce wallet money')}</p>
         <FormController>
-          <label>{t('INDICATE_THE_AMOUNT_TO_REDUCE', 'Indicate the amount to reduce')}</label>
-          <Input
-            type='number'
-            name='amount'
+          <WalletAmountField
+            label={t('INDICATE_THE_AMOUNT_TO_REDUCE', 'Indicate the amount to reduce')}
             placeholder={`${parsePrice(0)}`}
             value={reduceWalletState?.amount || ''}
-            onChange={e => handleChangeInput(e, false)}
-            onKeyPress={(e) => {
-              if (!/^[0-9.]$/.test(e.key)) {
-                e.preventDefault()
-              }
-            }}
+            onChange={event => handleChangeInput(event, false)}
           />
         </FormController>
         <FormController>
-          <label>{t('COMMENT', 'Comment')}</label>
           <TextArea
+            label={t('COMMENT', 'Comment')}
             rows={3}
             name='description'
             value={reduceWalletState?.description || ''}
-            onChange={e => handleChangeInput(e, false)}
+            onChange={(_, event) => handleChangeInput(event, false)}
             placeholder={t('WRITE_SHORT_COMMENT', 'Write a short comment')}
           />
         </FormController>
         <Button
-          borderRadius='8px'
-          color='black'
+          variant='secondary'
           onClick={() => onReduceWalletMoney()}
           disabled={actionState.loading || Object.keys(reduceWalletState).length === 0}
         >
           {t('REDUCE', 'Reduce')}
         </Button>
       </SectionContainer>
-      <Alert
-        width='800px'
+      <AlertDialog
         title={t('LOGIN')}
         content={alertState.content}
-        acceptText={t('ACCEPT')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

@@ -1,10 +1,8 @@
 import React from 'react'
 import { PaymentOptionSquare as PaymentOptionSquareController, useLanguage } from '../../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Alert, SpinnerLoader } from '../../../Shared'
-import { Tabs, Tab, Button } from '../../../../styles'
-import { Container, Spinner, PaymentSquareContainer } from './styles'
+import { SpinnerLoader } from '../../../Shared'
+import { AlertDialog, Button, Skeleton, Tabs } from '../../../Shared/Product'
+import { Container, Loading, Spinner, PaymentSquareContainer } from './styles'
 
 const PaymentOptionSquareUI = (props) => {
   const {
@@ -27,69 +25,62 @@ const PaymentOptionSquareUI = (props) => {
     })
   }
 
+  const loadingRows = (
+    <Loading aria-busy='true'>
+      <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+      {[...Array(3).keys()].map(i => (
+        <Skeleton key={i} block='var(--od-space-7)' />
+      ))}
+    </Loading>
+  )
+
   return (
     <PaymentSquareContainer>
-      {isLoading && (
-        [...Array(3).keys()].map(i => (
-          <div key={i}>
-            <Skeleton height={50} />
-          </div>
-        ))
-      )}
+      {isLoading && loadingRows}
       {!isLoading && (
         <>
-          <Tabs>
-            {paymentMethods.map(method => (
-              <Tab key={method?.value} disabled={methodSelected === method?.value} active={methodSelected === method?.value} onClick={() => handleChangeMethodSelected(method?.value)}>
-                {method?.name}
-              </Tab>
-            ))}
-          </Tabs>
-          {isLoadingMethod && methodSelected && (
-            [...Array(3).keys()].map(i => (
-              <div key={i}>
-                <Skeleton height={50} />
-              </div>
-            ))
-          )}
+          <Tabs
+            label={t('PAYMENT_METHODS', 'Payment methods')}
+            value={methodSelected ?? ''}
+            onValueChange={handleChangeMethodSelected}
+            items={paymentMethods.map(method => ({ value: method?.value, label: method?.name }))}
+          />
+          {isLoadingMethod && methodSelected && loadingRows}
           <Container isLoading={isLoadingMethod || isLoadingPlace}>
             {methodSelected === 'card_payments' && (
               <>
                 <div id='card-container' />
-                <Button borderRadius='8px' color='primary' id='card-button' type='button'>
+                <Button variant='primary' size='lg' id='card-button' type='button'>
                   {t('ACCEPT', 'Accept')}
                 </Button>
               </>
             )}
             {methodSelected === 'ach_bank_transfer' && (
-              <Button borderRadius='8px' color='primary' id='ach-button' type='button'>
+              <Button variant='primary' size='lg' id='ach-button' type='button'>
                 {t('PAY_WITH_BANK_ACCOUNT', 'Pay with Bank Account')}
               </Button>
             )}
             {methodSelected === 'gift_cards' && (
               <form>
                 <div id='gift-card-container' />
-                <button id='gift-card-button' type='button'>{t('PAY_WITH_GIFT_CARD', 'Pay with Gift Card')}</button>
+                <Button id='gift-card-button' type='button' size='lg'>{t('PAY_WITH_GIFT_CARD', 'Pay with Gift Card')}</Button>
               </form>
             )}
             {isLoadingPlace && (
               <Spinner>
-                <SpinnerLoader
-                  style={{ height: 100 }}
-                />
+                <SpinnerLoader />
               </Spinner>
             )}
           </Container>
         </>
       )}
-      <Alert
+      <AlertDialog
         title={t('SQUARE_ERROR', 'Square Error')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </PaymentSquareContainer>
   )

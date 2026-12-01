@@ -1,6 +1,6 @@
 /* eslint-disable import/first */
 import React from 'react'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
@@ -10,8 +10,6 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (key, fallback) => fallback || key],
   useUtils: () => [{ parseDate: value => `date:${value}` }]
 }))
-
-vi.mock('../../../Shared', () => ({ Pagination: () => null }))
 
 // tanda P: getAttributeName takes the caller's `t` (it no longer calls the hook); the mock translates only with it
 vi.mock('../../../../utils', () => ({
@@ -63,5 +61,36 @@ describe('DriversAdvancedLogs event text', () => {
     )
     expect(screen.getByText('Dashboard turn off gps')).toBeInTheDocument()
     expect(screen.queryByText('DASHBOARD_TURN_OFF_GPS')).toBeNull()
+  })
+})
+
+// the foot is P/Pagination; a page change asks the controller for that page at a size of 10, and it only shows with logs
+describe('DriversAdvancedLogs pagination', () => {
+  const logs = [{ id: 6, event: 'updated', data: '{}', created_at: '2030-05-06' }]
+
+  it('asks for the next page at a size of 10', () => {
+    const getDriversAdvancedLogs = vi.fn()
+    renderWithProviders(
+      <DriversAdvancedLogsUI
+        logsList={{ loading: false, error: null, logs }}
+        paginationProps={{ currentPage: 1, totalPages: 3, totalItems: 25, from: 1 }}
+        getDriversAdvancedLogs={getDriversAdvancedLogs}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(getDriversAdvancedLogs).toHaveBeenCalledTimes(1)
+    expect(getDriversAdvancedLogs).toHaveBeenCalledWith(2, 10)
+  })
+
+  it('shows no pagination and says «No data» without logs', () => {
+    renderWithProviders(
+      <DriversAdvancedLogsUI
+        logsList={{ loading: false, error: null, logs: [] }}
+        paginationProps={{ currentPage: 1, totalPages: 1, totalItems: 0, from: 0 }}
+        getDriversAdvancedLogs={vi.fn()}
+      />
+    )
+    expect(screen.getByText('No data')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull()
   })
 })

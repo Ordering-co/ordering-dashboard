@@ -1,17 +1,17 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 import { brandFocusOutline } from '../../../styles/touchTarget'
 
 export const BlocksStack = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  margin: 20px 0 8px;
+  gap: var(--od-space-6);
+  margin: var(--od-space-5) 0 var(--od-space-2);
 `
 
 export const Block = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--od-space-3);
 `
 
 export const BlockHeader = styled.div``
@@ -19,50 +19,59 @@ export const BlockHeader = styled.div``
 export const BlockTitle = styled.h3`
   margin: 0;
   font-size: var(--od-type-section-title-size);
-  font-weight: 600;
-  line-height: 20px;
-  color: ${props => props.theme.colors.headingColor};
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text);
 `
 
 export const BlockHelp = styled.p`
-  margin: 4px 0 0;
+  margin: var(--od-space-1) 0 0;
   font-size: var(--od-type-content-size);
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text-muted);
 `
 
 export const Field = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--od-x-space-1-5);
 
-  ${({ $focused }) => $focused && css`
-    box-shadow: inset 3px 0 0 ${props => props.theme.colors.primary};
-    padding-left: 12px;
-  `}
+  &[data-focused] {
+    /* the start mark drawn as a border (the engine only reads a colour as a lone token): the padding gives the border back, so the content stays 12px in */
+    border-left-width: var(--od-x-indicator);
+    border-left-style: solid;
+    border-left-color: var(--od-action);
+    padding-left: calc(var(--od-space-3) - var(--od-x-indicator));
+  }
 `
 
 export const FieldLabel = styled.label`
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   font-size: var(--od-type-control-size);
-  color: ${props => props.theme.colors.headingColor};
+  color: var(--od-text);
 `
 
 export const FieldHelp = styled.p`
   margin: 0;
   font-size: var(--od-type-secondary-size);
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text-muted);
 `
 
 export const FieldControl = styled.input`
   font-size: var(--od-type-control-value-size);
-  height: 44px;
-  border: 1px solid ${({ $invalid, theme }) => $invalid ? '#E63757' : '#DEE2E6'};
+  height: var(--od-touch-target-minimum);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
   box-sizing: border-box;
-  border-radius: 7.6px;
-  padding: 0 12px;
-  width: 100%;
+  border-radius: var(--od-radius-component);
+  padding: 0 var(--od-space-3);
+  inline-size: 100%;
+
+  &[data-invalid] {
+    border-color: var(--od-danger-functional);
+  }
 
   ${brandFocusOutline}
 `
@@ -70,86 +79,93 @@ export const FieldControl = styled.input`
 export const FieldError = styled.p`
   margin: 0;
   font-size: var(--od-type-secondary-size);
-  line-height: 16px;
-  color: #E63757;
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-danger-functional);
 `
 
 export const FieldSelect = styled.select`
   font-size: var(--od-type-control-value-size);
-  height: 44px;
-  border: 1px solid #DEE2E6;
+  height: var(--od-touch-target-minimum);
+  border: var(--od-x-hairline) solid var(--od-border);
   box-sizing: border-box;
-  border-radius: 7.6px;
-  padding: 0 12px;
-  width: 100%;
-  background: ${props => props.theme.colors.backgroundPage};
-  color: ${props => props.theme.colors.headingColor};
+  border-radius: var(--od-radius-component);
+  padding: 0 var(--od-space-3);
+  inline-size: 100%;
+  background: var(--od-bg);
+  color: var(--od-text);
 
   ${brandFocusOutline}
 `
 
 export const PreviewList = styled.ul`
   margin: 0;
-  padding: 12px 14px;
+  padding: var(--od-space-3) var(--od-x-space-3-5);
   list-style: none;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-  background: ${props => props.theme.colors.secundary};
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface-subtle);
 `
 
 export const PreviewItem = styled.li`
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--od-space-3);
   font-size: var(--od-type-content-size);
-  line-height: 20px;
-  color: ${props => props.theme.colors.headingColor};
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text);
 
   & + & {
-    margin-top: 4px;
+    margin-top: var(--od-space-1);
   }
 
   span:last-child {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   }
 `
 
 export const ToggleRow = styled.label`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--od-x-space-2-5);
   font-size: var(--od-type-control-size);
-  color: ${props => props.theme.colors.headingColor};
+  color: var(--od-text);
 
-  input {
-    width: 16px;
-    height: 16px;
+  /* : the shared od-checkbox draws its own box. */
+  input:not(.od-checkbox) {
+    width: var(--od-x-checkbox-box);
+    height: var(--od-x-checkbox-box);
   }
 `
 
 export const CompactTable = styled.div`
   overflow-x: auto;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
 `
 
 export const Table = styled.table`
-  width: 100%;
+  inline-size: 100%;
   border-collapse: collapse;
   font-size: var(--od-type-content-size);
 
   th, td {
-    padding: 10px 12px;
-    text-align: left;
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+    padding: var(--od-x-space-2-5) var(--od-space-3);
+    text-align: start;
+    border-bottom-width: var(--od-x-hairline);
+    border-bottom-style: solid;
+    border-bottom-color: var(--od-border);
     vertical-align: middle;
   }
 
   th {
     font-size: var(--od-type-secondary-size);
-    font-weight: 600;
-    color: ${props => props.theme.colors.lightGray};
-    background: ${props => props.theme.colors.secundary};
+    font-weight: var(--od-font-weight-semibold);
+    color: var(--od-text-subtle);
+    background: var(--od-surface-subtle);
   }
 
   tr:last-child td {
@@ -160,12 +176,12 @@ export const Table = styled.table`
   input[type='number'],
   input[type='password'],
   select {
-    width: 100%;
-    min-width: 88px;
-    height: 36px;
-    border: 1px solid #DEE2E6;
-    border-radius: 6px;
-    padding: 0 8px;
+    inline-size: 100%;
+    min-inline-size: var(--od-x-select-min);
+    height: var(--od-x-tab-height-sm);
+    border: var(--od-x-hairline) solid var(--od-border);
+    border-radius: var(--od-radius-component);
+    padding: 0 var(--od-space-2);
     font-size: var(--od-type-control-value-size);
 
     ${brandFocusOutline}
@@ -173,6 +189,6 @@ export const Table = styled.table`
 `
 
 export const LoyaltySection = styled.section`
-  margin-top: 28px;
-  padding-top: 8px;
+  margin-top: var(--od-space-6);
+  padding-top: var(--od-space-2);
 `

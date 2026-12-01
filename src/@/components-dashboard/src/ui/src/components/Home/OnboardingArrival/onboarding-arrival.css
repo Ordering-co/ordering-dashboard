@@ -1,0 +1,695 @@
+/*
+ * Home arrival screen of a project that comes from the website onboarding (, restaurant).
+ * The cards are Home's own (`.odc-home-block`, `.odc-guide` in ../HomePage/blocks.css); this file owns the header, the
+ * grid, the storefront mock and Live orders.
+ * Values come from --od-* and --od-x-* only (the literal guard governs this file); logical properties only (RTL).
+ * Layout follows the width of the screen itself (container query), not the window, because the sidebar takes a part of it.
+ */
+
+.odc-arrival,
+.odc-arrival-pending {
+  min-inline-size: 0;
+}
+
+/* P/InlineNotice carries the filter bar's page gutter; inside a card it takes the card's own width */
+.odc-arrival .odc-notice,
+.odc-arrival-pending .odc-notice {
+  margin: 0;
+}
+
+.odc-arrival-pending:focus,
+.odc-arrival-pending:focus-visible,
+.odc-arrival-menu-update:focus,
+.odc-arrival-menu-update:focus-visible {
+  outline: 0;
+}
+
+.odc-arrival {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-5);
+  container-type: inline-size;
+  container-name: odc-arrival;
+}
+
+/* ── Header ── */
+.odc-arrival-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--od-space-3) var(--od-space-4);
+  min-inline-size: 0;
+}
+
+.odc-arrival-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-arrival-subtitle,
+.odc-arrival-text {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+  overflow-wrap: anywhere;
+}
+
+.odc-arrival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--od-space-2);
+}
+
+.odc-arrival-share-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-arrival-share-status:empty {
+  display: none;
+}
+
+.odc-arrival-share-status:focus,
+.odc-arrival-share-status:focus-visible {
+  outline: 0;
+}
+
+/* : «Demo link: Revoke and create a new one · Add a password» under the private note */
+.odc-arrival-demo-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-3);
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-arrival-dialog-text,
+.odc-arrival-dialog-error {
+  margin: 0;
+}
+
+.odc-arrival-dialog-note {
+  margin-block-start: var(--od-space-3);
+}
+
+.odc-arrival-dialog-error {
+  margin-block-start: var(--od-space-3);
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-arrival-url {
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@container odc-arrival (max-width: 700px) {
+  .odc-arrival-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .odc-arrival-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ── Menu pending notice ── */
+.odc-arrival-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+  padding: var(--od-space-4);
+  border: var(--od-x-hairline) solid var(--od-warning-signal);
+  border-radius: var(--od-radius-component);
+  background: var(--od-warning-soft);
+  color: var(--od-text);
+}
+
+.odc-arrival-notice-icon.odc-icon {
+  inline-size: var(--od-x-icon-md);
+  block-size: var(--od-x-icon-md);
+  margin-block-start: var(--od-x-space-half);
+}
+
+.odc-arrival-notice-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-x-space-half);
+  min-inline-size: 0;
+}
+
+.odc-arrival-notice-title {
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-arrival-notice .odc-arrival-text {
+  color: var(--od-text);
+}
+
+/* Late menu (contract v1.1): the same notice, in the color of what it says */
+.odc-arrival-notice[data-tone='info'] {
+  border-color: var(--od-x-info-signal);
+  background: var(--od-x-info-soft);
+}
+
+.odc-arrival-notice[data-tone='success'] {
+  border-color: var(--od-success-signal);
+  background: var(--od-success-soft);
+}
+
+.odc-arrival-notice[data-tone] {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.odc-arrival-notice[data-tone] .odc-arrival-notice-icon.odc-icon {
+  margin-block-start: 0;
+}
+
+.odc-arrival-notice[data-tone] .odc-arrival-notice-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.odc-arrival-notice-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-arrival-notice-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--od-space-2);
+}
+
+.odc-arrival-spin {
+  animation: odc-spin var(--od-duration-slow) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odc-arrival-spin {
+    animation: none;
+  }
+}
+
+/* ── Grid: test order and Live orders, then the checklist and the demo ── */
+.odc-arrival-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--od-space-4);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+/* wide: the test order spans two rows on the left; Live orders and Your demo stack on the right, so neither leaves a gap under
+   Live orders, and the checklist sits right under the test order. The DOM order (and the one column below) is unchanged. */
+@container odc-arrival (min-width: 900px) {
+  .odc-arrival-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'test live'
+      'test demo'
+      'check demo';
+  }
+
+  .odc-arrival-grid > [data-slot='arrival-test-order'] { grid-area: test; }
+  .odc-arrival-grid > [data-slot='arrival-live-orders'] { grid-area: live; }
+  .odc-arrival-grid > [data-slot='arrival-demo'] { grid-area: demo; }
+  .odc-arrival-grid > [data-slot='arrival-checklist'] { grid-area: check; }
+}
+
+.odc-arrival-grid > * {
+  min-inline-size: 0;
+}
+
+.odc-arrival-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+}
+
+.odc-arrival-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-2) var(--od-space-3);
+}
+
+.odc-arrival-card [tabindex='-1']:focus {
+  outline: 0;
+}
+
+/* ── Test order: the storefront mock and its steps ── */
+.odc-arrival-test-order {
+  container-type: inline-size;
+  container-name: odc-test-order;
+}
+
+.odc-arrival-test-layout {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--od-x-control-height) * 8)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--od-space-4);
+}
+
+/* a phone, or a narrow card: the mock goes above the steps */
+@container odc-test-order (max-width: 560px) {
+  .odc-arrival-test-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.odc-arrival-phone {
+  --odc-arrival-brand: var(--od-x-tenant-action, var(--od-action));
+  --odc-arrival-on-brand: var(--od-white);
+
+  min-inline-size: 0;
+  max-inline-size: calc(var(--od-x-control-height) * 8);
+  overflow: hidden;
+  border: var(--od-space-2) solid var(--od-ink-900);
+  border-radius: calc(var(--od-radius-panel) * 2);
+  background: var(--od-surface);
+  color: var(--od-text);
+}
+
+.odc-arrival-phone[data-on='dark'] {
+  --odc-arrival-on-brand: var(--od-ink-950);
+}
+
+.odc-arrival-phone-head {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  padding: var(--od-space-3);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-arrival-logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--od-x-avatar-lg);
+  block-size: var(--od-x-avatar-lg);
+  border-radius: var(--od-radius-round);
+  background: var(--odc-arrival-brand);
+  color: var(--odc-arrival-on-brand);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-bold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-arrival-phone-name {
+  min-inline-size: 0;
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.odc-arrival-menu {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--od-space-1) var(--od-space-3);
+  list-style: none;
+}
+
+.odc-arrival-item {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  min-block-size: var(--od-x-row-comfortable);
+  padding-block: var(--od-space-2);
+}
+
+.odc-arrival-item + .odc-arrival-item {
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-arrival-item-empty {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-arrival-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--od-x-space-half);
+  min-inline-size: 0;
+}
+
+.odc-arrival-item-name {
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.odc-arrival-item-price,
+.odc-arrival-qty {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* the add button keeps the brand on its edge; its text stays the text color, so any brand color reads */
+.odc-arrival-phone .odc-btn[data-size='sm']:not(:disabled) {
+  border-color: var(--odc-arrival-brand);
+}
+
+.odc-arrival-cartbar.odc-btn {
+  justify-content: space-between;
+  gap: var(--od-space-2);
+  inline-size: calc(100% - var(--od-space-4));
+  block-size: auto;
+  min-block-size: var(--od-x-control-height);
+  margin: var(--od-space-2);
+  padding-block: var(--od-space-1);
+  white-space: normal;
+  text-align: start;
+}
+
+.odc-arrival-phone .odc-arrival-cartbar.odc-btn:not(:disabled),
+.odc-arrival-phone .odc-arrival-cartbar.odc-btn:not(:disabled):hover {
+  border-color: var(--odc-arrival-brand);
+  background: var(--odc-arrival-brand);
+  color: var(--odc-arrival-on-brand);
+}
+
+.odc-arrival-phone .odc-arrival-cartbar.odc-btn:not(:disabled):hover {
+  filter: brightness(0.94);
+}
+
+.odc-arrival-test-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-arrival-test-side > * {
+  max-inline-size: 100%;
+}
+
+.odc-arrival-test-side .odc-arrival-text:empty {
+  display: none;
+}
+
+.odc-arrival-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: odc-arrival-step;
+}
+
+.odc-arrival-steps > li {
+  display: flex;
+  gap: var(--od-space-2);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+  counter-increment: odc-arrival-step;
+}
+
+.odc-arrival-steps > li::before {
+  content: counter(odc-arrival-step) '.';
+  flex: none;
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-semibold);
+}
+
+/* ── Live orders ── */
+.odc-arrival-orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-arrival-order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--od-x-space-1-5) var(--od-space-3);
+  padding: var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+}
+
+/* a narrow card (a phone, or the second column at about 1000px): the order reads as a stack, so the number and its tag keep one line */
+[data-slot='arrival-live-orders'] {
+  container-type: inline-size;
+  container-name: odc-live;
+}
+
+@container odc-live (max-width: 420px) {
+  .odc-arrival-order {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+.odc-arrival-order-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-arrival-order-meta {
+  min-inline-size: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.odc-arrival-order-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* the shared empty state is a page-sized block; inside a card it needs a card's padding, not a page's */
+.odc-arrival-card .odc-state {
+  padding-block: var(--od-space-5);
+}
+
+/* ── Checklist: Home's guide look with one-line rows ── */
+.odc-arrival-checklist .odc-guide-text {
+  min-block-size: 0;
+}
+
+/* a one-line row keeps its action at the end on a phone (the guide drops it under the text because its rows have two lines) */
+@media (max-width: 767px) {
+  .odc-arrival-checklist .odc-guide-step {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .odc-arrival-checklist .odc-guide-action {
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
+.odc-arrival-checklist .odc-guide-mark[data-waiting] {
+  border-style: dashed;
+  border-color: var(--od-warning-signal);
+}
+
+/* ── Your demo ── */
+.odc-arrival-demo-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--od-space-3);
+  padding: var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+}
+
+.odc-arrival-demo-icon.odc-icon {
+  inline-size: var(--od-x-icon-md);
+  block-size: var(--od-x-icon-md);
+  color: var(--od-text-muted);
+}
+
+.odc-arrival-demo-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-x-space-half);
+  min-inline-size: 0;
+}
+
+.odc-arrival-demo-name {
+  color: var(--od-text);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* ── Your website: the featured block above the demo order (a browser window with the store in its brand color) ── */
+.odc-arrival-website {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--od-space-4);
+  border-color: var(--od-action);
+}
+
+.odc-arrival-website-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-arrival-website-title {
+  font-size: var(--od-x-type-section-size);
+  font-weight: var(--od-font-weight-bold);
+}
+
+@container odc-arrival (min-width: 700px) {
+  .odc-arrival-website {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--od-space-5);
+  }
+}
+
+.odc-arrival-browser {
+  --odc-arrival-brand: var(--od-x-tenant-action, var(--od-action));
+  --odc-arrival-on-brand: var(--od-white);
+
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface);
+}
+
+.odc-arrival-browser[data-on='dark'] {
+  --odc-arrival-on-brand: var(--od-ink-950);
+}
+
+.odc-arrival-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+  padding: var(--od-space-2) var(--od-space-3);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-arrival-browser-dots {
+  display: inline-flex;
+  flex: none;
+  gap: var(--od-space-1);
+}
+
+.odc-arrival-browser-dots i {
+  inline-size: var(--od-space-2);
+  block-size: var(--od-space-2);
+  border-radius: var(--od-radius-round);
+  background: var(--od-border);
+}
+
+.odc-arrival-browser-url {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--od-x-space-half) var(--od-space-3);
+  overflow: hidden;
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-round);
+  color: var(--od-text);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.odc-arrival-browser-url[data-empty] {
+  min-block-size: calc(var(--od-x-type-caption-size) * var(--od-x-leading-ui));
+  border-style: dashed;
+}
+
+.odc-arrival-browser-page {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+}
+
+.odc-arrival-browser-note {
+  margin: 0;
+  padding: var(--od-space-2) var(--od-space-3);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+/* the page is 1280 × 800 and is scaled to the frame in JS; it is a picture, not a place to click */
+.odc-arrival-browser-frame {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border: 0;
+  transform-origin: top left;
+  pointer-events: none;
+  background: var(--od-white);
+}
+
+/* ── Preparing ── */
+.odc-arrival-applying .odc-guide-bar {
+  flex: none;
+}
+
+@container odc-arrival (max-width: 480px) {
+  .odc-arrival-demo-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .odc-arrival-demo-row > .odc-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

@@ -1,5 +1,7 @@
 import React from 'react'
 
+import '../../../src/brand/candidates.css'
+
 import {
   CategoryEnableWrapper as SbceCategoryEnableWrapper,
   ActionSelectorWrapper as SbceActionSelectorWrapper
@@ -22,7 +24,6 @@ import {
   ImageIssue as BifImageIssue
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BatchImageForm/styles'
 import {
-  TurtorialEndContainier as WbTurtorialEndContainier,
   FirstStoreContainer as WbFirstStoreContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/WizardBusiness/styles'
 
@@ -44,13 +45,13 @@ import {
 //   SingleBusinessSubCateogries           -> Sbsc* -> sbsc-* (1 row)
 //   SingleBusinessSubCateogries/ProductLayout -> Sbpl* -> sbpl-* (1 row)
 //   BatchImageForm                        -> Bif*  -> bif-*  (8 rows)
-//   WizardBusiness                        -> Wb*   -> wb-*   (3 rows)
-// Table total: 25 rows. THREE of those rows are the "media variant" half of
+//   WizardBusiness                        -> Wb*   -> wb-*   (2 rows; TurtorialEndContainier gone, )
+// Table total: 24 rows. THREE of those rows are the "media variant" half of
 // a responsive pair (see below) and get NO data-testid of their own — the
 // base variant's node is the same DOM node at both widths. So this fixture
-// mounts 22 distinct data-testid attributes for the table's 25 rows, plus
+// mounts 21 distinct data-testid attributes for the table's 24 rows, plus
 // one extra synthetic-sibling testid for the sbce duplicate-declaration
-// case documented below (23 attributes total on the page).
+// case documented below (22 attributes total on the page).
 //
 // Lot 3.C: ImporterForm, ImporterJobForm, ImportersList and
 // ImportersListing moved to Product wrappers and plain CSS and have no
@@ -261,25 +262,18 @@ export const StoresD3StylesFixture = () => {
           </BifImageIssue>
         </div>
 
-        {/* WizardBusiness/styles.js — 3 nodes, all genuine (real nesting
-            confirmed in WizardBusiness/index.js): `<TurtorialEndContainier>
-            <h1>{t('NEW_STORE', …)}</h1><FirstStoreContainer><img .../><h1>
+        {/* WizardBusiness/styles.js — 2 nodes, both genuine (real nesting
+            confirmed in WizardBusiness/index.js): `<FirstStoreContainer><img .../><h1>
             {t('CONGRATULATIONS', …)}</h1><p>{t('FIRST_STORE_IS_REDAY', …)}
-            </p><Button>…</Button></FirstStoreContainer>
-            </TurtorialEndContainier>` — both `h1`s are direct children of
-            their own wrapper (TurtorialEndContainier's own h1 is its first
-            child; FirstStoreContainer nests as TurtorialEndContainier's
-            second child and its own h1/p are its own direct children). */}
+            </p><Button>…</Button></FirstStoreContainer>` — its h1 and p are its own
+            direct children. TurtorialEndContainier no longer exists. */}
         <div data-testid='wb-group' aria-label='Wizard business tutorial end'>
-          <WbTurtorialEndContainier>
-            <h1 data-testid='wb-turtorialendcontainier-h1'>New store</h1>
-            <WbFirstStoreContainer>
-              <img src='' alt='' />
-              <h1 data-testid='wb-firststorecontainer-h1'>Congratulations!</h1>
-              <p data-testid='wb-firststorecontainer-p'>Your first store is ready.</p>
-              <button type='button'>Go to store list</button>
-            </WbFirstStoreContainer>
-          </WbTurtorialEndContainier>
+          <WbFirstStoreContainer>
+            <img src='' alt='' />
+            <h1 data-testid='wb-firststorecontainer-h1'>Congratulations!</h1>
+            <p data-testid='wb-firststorecontainer-p'>Your first store is ready.</p>
+            <button type='button'>Go to store list</button>
+          </WbFirstStoreContainer>
         </div>
 
       </section>

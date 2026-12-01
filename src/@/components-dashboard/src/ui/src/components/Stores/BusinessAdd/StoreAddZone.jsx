@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useLanguage, BusinessZoneGoogleMaps } from '../../../../../index'
 import { useGoogleMapsSdk } from '../../../hooks/useGoogleMapsSdk'
 import { Button, Field, MapFrame, NumberField, SegmentedControl, TextField } from '../../Shared/Product'
@@ -9,13 +9,19 @@ import './store-add-zone.css'
 // zone `{ name, type, minimum, price, data }` and decides what is wrong with it (`problems`); this piece draws it and reports each edit
 // through `onZoneChange` (a value, or an updater that receives the previous zone). Parity with main: a zone starts as a polygon (type 2),
 // a change of type empties the shape, the shape of the map goes to `data` as the map reports it (a circle `{ center, radio }`, a polygon
-// `[{ lat, lng }]`), a distance is `{ distance, unit }`, and moving the pin of the store empties the shape. The group title
+// `[{ lat, lng }]`), and moving the pin of the store empties the shape. The group title
 // («Orders and payments») belongs to the page. G5-28: the old card opened from a div with onClick; «Add a delivery zone» is a button.
+// «Distance from store» (type 5) is not created by the API any more: that option is a circle centered on the store (`type: 1`,
+// `circle_center: 'business'`, `data: { center, radio }` with the radius in km). The center is the pin of the store (api-core matches
+// from the store's own location, so it is only a placeholder) and follows the pin when it moves.
 
-const ZONE_TYPE = { CIRCLE: 1, POLYGON: 2, EVERYWHERE: 4, DISTANCE_BASED: 5 }
+const ZONE_TYPE = { CIRCLE: 1, POLYGON: 2, EVERYWHERE: 4 }
+// what the segmented control holds for a circle centered on the store (the others hold their zone type)
+const STORE_CIRCLE = 'store'
 // the amounts are typed with decimals and without a thousands separator (main kept the text as it was typed)
 const DECIMALS = { useGrouping: false, maximumFractionDigits: 4 }
-const WHOLE = { useGrouping: false, maximumFractionDigits: 0 }
+// how long typing a radius waits before the circle on the map is drawn again
+const MAP_REFRESH_MS = 400
 
 const googleMapsControls = {
   defaultZoom: 8,
@@ -31,22 +37,35 @@ const googleMapsControls = {
   defaultPosition: { lat: 40.77473399999999, lng: -73.9653844 }
 }
 
-// colours of the shapes drawn on the map (a map overlay, not an interface surface): as they were
-const fillStyle = {
-  fillColor: '#2C7BE5',
-  strokeColor: '#03459E',
+const ignoreShape = () => {}
+
+// The map paints on a canvas: it cannot read `var()`, so the shapes get the resolved value of the token of the theme on screen (the
+// same ones as the zone form of a store: BusinessDeliveryZoneInformation), read from :root, where the ThemeContext writes the --od-*.
+// The old hex values (#2C7BE5, #03459E, #008000) had no exact token: the shapes now take --od-action, --od-blue-800 and --od-green-700.
+const SHAPE_TOKENS = { fill: '--od-action', stroke: '--od-blue-800', existing: '--od-green-700' }
+
+const readShapeColors = () => {
+  const style = window.getComputedStyle(document.documentElement)
+  const read = (token) => style.getPropertyValue(token).trim() || undefined
+  return { fill: read(SHAPE_TOKENS.fill), stroke: read(SHAPE_TOKENS.stroke), existing: read(SHAPE_TOKENS.existing) }
+}
+
+// the shapes drawn on the map (a map overlay, not an interface surface)
+const buildFillStyle = ({ fill, stroke }) => ({
+  fillColor: fill,
+  strokeColor: stroke,
   fillOpacity: 0.2,
   strokeWeight: 2,
   editable: true
-}
+})
 
-const greenFillStyle = {
-  fillColor: '#008000',
+const buildGreenFillStyle = ({ existing }) => ({
+  fillColor: existing,
   fillOpacity: 0.3,
-  strokeColor: '#008000',
+  strokeColor: existing,
   strokeOpacity: 0.8,
   strokeWeight: 2
-}
+})
 
 const isBlank = (value) => value == null || String(value).trim() === ''
 
@@ -60,6 +79,13 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 const sameData = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
+// the center of a circle around the store: its pin, or where the map opens while it has none (the API needs a valid center)
+const centerOf = (location) => {
+  const lat = toNumber(location?.lat)
+  const lng = toNumber(location?.lng)
+  return lat != null && lng != null ? { lat, lng } : { ...googleMapsControls.defaultPosition }
+}
+
 const locationKey = (location) => (location && location.lat != null && location.lng != null ? `${location.lat},${location.lng}` : '')
 
 export const StoreAddZone = (props) => {
@@ -72,26 +98,41 @@ export const StoreAddZone = (props) => {
     deliveryAllowed = false,
     apiKey,
     location,
-    currency = '',
-    distanceUnit
+    currency = ''
   } = props
 
   const [, t] = useLanguage()
   const [clearState, setClearState] = useState(false)
   const type = Number(zone?.type || ZONE_TYPE.POLYGON)
   const hasMap = !!zone && type !== ZONE_TYPE.EVERYWHERE
+  const isStoreCircle = type === ZONE_TYPE.CIRCLE && zone?.circle_center === 'business'
+  const radius = toNumber(zone?.data?.radio)
+  // the radius the map draws: it follows what is typed a moment later, as a circle that is drawn again for every digit would flicker
+  const [mapRadius, setMapRadius] = useState(radius)
+  useEffect(() => {
+    const timer = setTimeout(() => setMapRadius(radius), MAP_REFRESH_MS)
+    return () => clearTimeout(timer)
+  }, [radius])
   // the Google SDK is loaded by the shared hook, and only a zone with a shape (or a radius) draws on a map
   const sdk = useGoogleMapsSdk(deliveryAllowed && hasMap ? apiKey : undefined)
+  const shapeColors = useMemo(readShapeColors, [sdk.status])
+  const fillStyle = useMemo(() => buildFillStyle(shapeColors), [shapeColors])
+  const greenFillStyle = useMemo(() => buildGreenFillStyle(shapeColors), [shapeColors])
 
   const edit = (patch) => onZoneChange?.(prev => ({ ...(prev ?? zone), ...patch }))
 
-  // Moving the pin of the store empties the shape (main did, on every change of location); the first draw does not.
+  // Moving the pin of the store empties the shape (main did, on every change of location); the first draw does not. A circle centered on
+  // the store has no shape of its own to lose: its center follows the pin and its radius stays.
   const pin = locationKey(location)
   const seenPin = useRef(pin)
   useEffect(() => {
     if (seenPin.current === pin) return
     seenPin.current = pin
     if (!zone || zone.data == null) return
+    if (isStoreCircle) {
+      onZoneChange?.(prev => (prev ? { ...prev, data: { ...prev.data, center: centerOf(location) } } : prev))
+      return
+    }
     setClearState(true)
     onZoneChange?.(prev => (prev ? { ...prev, data: null } : prev))
   }, [pin])
@@ -134,32 +175,37 @@ export const StoreAddZone = (props) => {
     type: shown('zoneType') ? t('STORE_ADD_ZONE_TYPE_REQUIRED', 'Choose a type of zone') : undefined,
     minimum: shown('zoneMinimum') ? amountError : undefined,
     price: shown('zonePrice') ? amountError : undefined,
-    distance: shown('zoneDistance') ? t('STORE_ADD_ZONE_DISTANCE_INVALID', 'Enter a distance from 1 to 99') : undefined,
+    radius: shown('zoneRadius') ? t('ZONE_RADIUS_REQUIRED', 'Enter a radius greater than 0.') : undefined,
     geometry: shown('zoneGeometry') ? t('STORE_ADD_ZONE_GEOMETRY_REQUIRED', 'Draw the delivery area on the map') : undefined
   }
 
-  const unit = isBlank(distanceUnit) ? t('KM', 'km') : String(distanceUnit)
-  const radiusUnit = type === ZONE_TYPE.DISTANCE_BASED ? unit : t('KM', 'km')
+  const km = t('KM', 'km')
   const amountHint = isBlank(currency) ? undefined : t('STORE_ADD_ZONE_AMOUNT_IN', 'Amount in _currency_').split('_currency_').join(currency)
   const typeOptions = [
     { value: ZONE_TYPE.CIRCLE, label: t('CIRCLE', 'Circle') },
     { value: ZONE_TYPE.POLYGON, label: t('POLYGON', 'Polygon') },
     { value: ZONE_TYPE.EVERYWHERE, label: t('EVERYWHERE', 'Everywhere') },
-    { value: ZONE_TYPE.DISTANCE_BASED, label: t('DISTANCE_BASED', 'Distance based') }
+    { value: STORE_CIRCLE, label: t('DISTANCE_FROM_STORE', 'Distance from store') }
   ]
+  const kind = isStoreCircle ? STORE_CIRCLE : type
 
   // the text of the window of the map: «Radius 5 km», translated; nothing for a polygon
   const shape = zone.data
   const infoContentString = type === ZONE_TYPE.POLYGON
     ? ''
-    : `<div style="white-space: nowrap"><span>${escapeHtml(t('RADIUS', 'Radius'))}</span> ${escapeHtml(shape?.radio || shape?.distance || 0)} <span>${escapeHtml(radiusUnit)}</span></div>`
+    : `<div style="white-space: nowrap"><span>${escapeHtml(t('RADIUS', 'Radius'))}</span> ${escapeHtml(shape?.radio || 0)} <span>${escapeHtml(km)}</span></div>`
 
   const handleChangeType = (next) => {
-    const nextType = Number(next)
-    if (nextType === type) return
+    if (next === kind || String(next) === String(kind)) return
     setClearState(true)
-    edit({ type: nextType, data: null })
+    if (next === STORE_CIRCLE) {
+      edit({ type: ZONE_TYPE.CIRCLE, circle_center: 'business', data: { center: centerOf(location), radio: null } })
+    } else {
+      edit({ type: Number(next), data: null, ...(zone.circle_center != null ? { circle_center: undefined } : {}) })
+    }
   }
+
+  const changeRadius = (next) => edit({ data: { center: zone.data?.center ?? centerOf(location), radio: next } })
 
   // what the map reports (its shape, or null when it clears); the same shape again is not a change
   const handleMapData = (data) => {
@@ -215,7 +261,7 @@ export const StoreAddZone = (props) => {
           <fieldset className='odc-sadd-zone-type' disabled={disabled}>
             <SegmentedControl
               label={t('TYPE', 'Type')}
-              value={type}
+              value={kind}
               onValueChange={handleChangeType}
               options={typeOptions}
             />
@@ -225,19 +271,19 @@ export const StoreAddZone = (props) => {
           {amount('minimum', 'minimum', t('MINIMUN_PURCHASED', 'Minimum purchase'))}
           {amount('price', 'price', t('DELIVERY_FEE', 'Delivery fee'))}
         </div>
-        {type === ZONE_TYPE.DISTANCE_BASED && (
+        {isStoreCircle && (
           <div className='odc-sadd-zone-row'>
             <NumberField
-              label={`${t('DISTANCE_FROM_STORE', 'Distance from store')} (${unit})`}
+              label={`${t('DISTANCE_FROM_STORE', 'Distance from store')} (${km})`}
               required
               requiredLabel={requiredLabel}
-              error={errors.distance}
+              error={errors.radius}
               disabled={disabled}
-              name='distance'
-              placeholder='1 - 99'
-              format={WHOLE}
-              value={toNumber(zone.data?.distance)}
-              onChange={next => edit({ data: next == null ? null : { distance: String(next), unit: distanceUnit } })}
+              name='radius'
+              min={0}
+              format={DECIMALS}
+              value={radius}
+              onChange={changeRadius}
             />
           </div>
         )}
@@ -256,14 +302,14 @@ export const StoreAddZone = (props) => {
               >
                 {sdk.status === 'ready' && (
                   <div className='odc-sadd-zone-stage'>
-                    {type !== ZONE_TYPE.DISTANCE_BASED && !disabled && (
+                    {!isStoreCircle && !disabled && (
                       <Button onClick={handleClearShape}>
                         {t('DRIVERS_GROUPS_CLEAR_SHAPE', 'Clear shape')}
                       </Button>
                     )}
                     <BusinessZoneGoogleMaps
-                      key={sdk.generation}
-                      distance={zone.data?.distance}
+                      // a circle centered on the store is drawn again where the pin is, and at the radius typed
+                      key={isStoreCircle ? `${sdk.generation}:${pin}:${mapRadius}` : sdk.generation}
                       // in BusinessZoneGoogleMaps the prop `disabled` means «editable» (it drives the shapes and the drawing tools)
                       disabled={!disabled}
                       apiKey={apiKey}
@@ -271,9 +317,9 @@ export const StoreAddZone = (props) => {
                       location={location || undefined}
                       clearState={clearState}
                       setClearState={setClearState}
-                      type={type}
-                      data={zone.data}
-                      handleData={handleMapData}
+                      type={isStoreCircle ? 5 : type}
+                      data={isStoreCircle ? (mapRadius > 0 ? { distance: mapRadius, unit: 'km' } : null) : zone.data}
+                      handleData={isStoreCircle ? ignoreShape : handleMapData}
                       fillStyle={fillStyle}
                       infoContentString={infoContentString}
                       greenFillStyle={greenFillStyle}
@@ -282,7 +328,7 @@ export const StoreAddZone = (props) => {
                 )}
               </MapFrame>
             </div>
-            {errors.geometry && type !== ZONE_TYPE.DISTANCE_BASED && (
+            {errors.geometry && !isStoreCircle && (
               <p className='odc-sadd-zone-error' role='alert'>
                 <CircleAlert className='odc-icon odc-sadd-zone-error-icon' aria-hidden='true' />
                 <span>{errors.geometry}</span>

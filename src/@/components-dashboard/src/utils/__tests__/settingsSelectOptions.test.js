@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   SETTINGS_INVERTED_VALUE_KEYS,
+  SETTINGS_ORDER_TYPE_SELECT_KEYS,
   getSettingsSelectOptions,
   getSettingsSwitchModel,
   toggleSettingsJsonArrayValue,
@@ -64,6 +65,21 @@ describe('getSettingsSelectOptions', () => {
       options: [{ text: 'delivery', value: 'delivery' }, { text: 'catering_delivery', value: 'catering_delivery' }, { text: 'reservation', value: 'reservation' }, { text: 'unknown', value: 'unknown' }]
     })
     expect(getSettingsSelectOptions({ config: orderTypes, t }).map(option => option.value)).toEqual(['delivery', 'catering_delivery', 'reservation'])
+  })
+
+  // store_entry_order_type has the same options as default_order_type, filtered the same way
+  it('lists store_entry_order_type next to default_order_type as an order-type select', () => {
+    expect(SETTINGS_ORDER_TYPE_SELECT_KEYS).toContain('store_entry_order_type')
+  })
+
+  it('filters store_entry_order_type like default_order_type', () => {
+    const texts = ['delivery', 'pickup', 'eatin', 'curbside', 'drivethru', 'seatdelivery', 'catering_delivery', 'catering_pickup', 'reservation']
+    const options = [...texts, 'unknown'].map(value => ({ text: value, value }))
+    const entry = getSettingsSelectOptions({ config: config({ key: 'store_entry_order_type', value: 'pickup', options }), t })
+    const standard = getSettingsSelectOptions({ config: config({ key: 'default_order_type', value: 'pickup', options }), t })
+    expect(entry.map(option => option.value)).toEqual(texts)
+    expect(entry).toEqual(standard)
+    expect(entry.find(option => option.value === 'catering_pickup').label).toBe('Catering pickup')
   })
 
   it('keeps a currency code in capitals, and capitalizes the other options as before', () => {
@@ -133,6 +149,7 @@ describe('getSettingsSwitchModel (strict rule)', () => {
     expect(getSettingsSwitchModel({ config: config({ customizable: true }) })).toBeNull()
     expect(getSettingsSwitchModel({ config: config({ key: 'business_signup_enabled_default' }), invertValues: true })).toBeNull()
     expect(getSettingsSwitchModel({ config: config({ key: 'default_order_type' }) })).toBeNull()
+    expect(getSettingsSwitchModel({ config: config({ key: 'store_entry_order_type' }) })).toBeNull()
     expect(getSettingsSwitchModel({ config: config({ key: 'country_autocomplete' }) })).toBeNull()
   })
 

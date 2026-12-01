@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: whatsapp-bot-without-brands
+expected_outcome: |
+  A design in design.md that keeps the bot form usable, creates the brand in place in a dialog on top of the panel reusing the existing brand form (Stores/BusinessBrandGENDetail, POST /franchises), selects the new brand, keeps the draft, returns focus, adds a Create brand row to the picker, covers permission, discard and states, and plans tests with the real form plus a browser check at 1440 and 390 px.

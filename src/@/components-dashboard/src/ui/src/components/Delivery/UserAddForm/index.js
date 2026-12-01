@@ -45,7 +45,7 @@ import './user-add-form.css'
 // opt-in title (`showTitle`) and the driver groups as a checklist.
 
 const FIT_TRIGGER = { fitTrigger: true } // the C18 select as wide as its field
-const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg'
+const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 const DIGITS_ONLY = /\D/g
 
 /** The C18 select tied to the label of its `P/Field` (the trigger is a `div[role=button]`, which a `<label for>` cannot point at). */
@@ -272,7 +272,7 @@ const UserAddFormUI = (props) => {
               <Button ref={photoButtonRef} icon={ImageIcon} disabled={formState?.loading} onClick={() => fileRef.current?.click()}>
                 {t('USER_FORM_ADD_PHOTO', 'Add photo')}
               </Button>
-              <p className='odc-uf-hint'>{t('USER_FORM_ADD_PHOTO_HINT', 'JPG or PNG, up to 2 MB.')}</p>
+              <p className='odc-uf-hint'>{t('USER_FORM_ADD_PHOTO_HINT', 'JPG, PNG or WebP, up to 2 MB.')}</p>
               {photoError && <p className='odc-uf-photo-error' role='alert'>{photoError}</p>}
             </div>
             <input
@@ -408,6 +408,7 @@ const UserAddFormUI = (props) => {
       <Dialog
         open={cropState.open}
         onOpenChange={closeCrop}
+        scrimDismissible={false}
         title={t('IMAGE_CROP', 'Image crop')}
         closeLabel={t('CLOSE', 'Close')}
         size='lg'

@@ -44,8 +44,9 @@ export const GuestCheckoutFieldsSetting = (props) => {
    * @param {Number} fieldId selected field id
    * @param {Number} orderTypeId order type id
    * @param {Object} changes changes
+   * @param {Object} meta optional, `message` is the translated text of the success toast
    */
-  const handleChangeCheckoutFieldSetting = async (fieldId, orderTypeId, changes) => {
+  const handleChangeCheckoutFieldSetting = async (fieldId, orderTypeId, changes, meta) => {
     try {
       showToast(ToastType.Info, t('LOADING', 'Loading'))
       setActionState({ ...actionState, loading: true })
@@ -61,7 +62,7 @@ export const GuestCheckoutFieldsSetting = (props) => {
       const content = await response.json()
       if (!content.error) {
         setActionState({ loading: false, error: null })
-        showToast(ToastType.Success, t('FIELD_SAVED', 'Field saved'))
+        showToast(ToastType.Success, meta?.message || t('FIELD_SAVED', 'Field saved'))
         const fields = checkoutFieldsState.fields.map(field => {
           if (field.order_type_id === orderTypeId && field.validation_field_id === fieldId) {
             return {

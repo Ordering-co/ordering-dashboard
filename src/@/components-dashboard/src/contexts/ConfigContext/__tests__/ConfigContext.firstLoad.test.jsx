@@ -1,7 +1,7 @@
 /* eslint-disable import/first */
-import React from 'react'
+import React, { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 const mocks = vi.hoisted(() => ({
   languageLoading: true,
@@ -35,8 +35,10 @@ vi.mock('../../SessionContext', () => ({
 
 import { ConfigProvider, useConfig } from '../index'
 
-const Probe = () => {
-  const [state] = useConfig()
+const Probe = ({ onConfigStateChange, onRefreshAvailable }) => {
+  const [state, { refreshConfigs }] = useConfig()
+  useEffect(() => { onConfigStateChange?.() }, [state, onConfigStateChange])
+  useEffect(() => { onRefreshAvailable?.(refreshConfigs) }, [onRefreshAvailable, refreshConfigs])
   return (
     <div>
       <span data-testid='loading'>{String(state.loading)}</span>
@@ -45,6 +47,8 @@ const Probe = () => {
       </span>
       <span data-testid='keys'>{Object.keys(state.configs || {}).join(',')}</span>
       <span data-testid='fetchedWithToken'>{String(Boolean(state.fetchedWithToken))}</span>
+      <span data-testid='authenticatedConfigReady'>{String(state.authenticatedConfigReady)}</span>
+      <button type='button' onClick={refreshConfigs}>Refresh configuration</button>
     </div>
   )
 }
@@ -202,6 +206,7 @@ describe('ConfigProvider first_load hydrate', () => {
 
     expect(screen.getByTestId('loading').textContent).toBe('false')
     expect(screen.getByTestId('fetchedWithToken').textContent).toBe('false')
+    expect(screen.getByTestId('authenticatedConfigReady')).toHaveTextContent('false')
 
     resolveConfigs({ content: { error: false, result: { white_label_module: { value: '1' } } } })
 
@@ -209,6 +214,7 @@ describe('ConfigProvider first_load hydrate', () => {
       expect(screen.getByTestId('fetchedWithToken').textContent).toBe('true')
     })
     expect(screen.getByTestId('keys').textContent).toContain('white_label_module')
+    expect(screen.getByTestId('authenticatedConfigReady')).toHaveTextContent('true')
   })
 
   it('drops fetchedWithToken when the session token changes until the new request succeeds', async () => {
@@ -290,5 +296,85 @@ describe('ConfigProvider first_load hydrate', () => {
       expect(screen.getByTestId('loading').textContent).toBe('false')
     })
     expect(screen.getByTestId('fetchedWithToken').textContent).toBe('false')
+  })
+
+  it('withdraws authenticated readiness on failed refresh and restores it on retry', async () => {
+    mocks.languageLoading = false
+    mocks.token = 'session-token'
+    renderProvider()
+    const readiness = screen.getByTestId('authenticatedConfigReady')
+    await waitFor(() => expect(readiness).toHaveTextContent('true'))
+
+    mocks.configsGet.mockResolvedValueOnce({ content: { error: true, result: 'boom' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh configuration' }))
+    await waitFor(() => expect(readiness).toHaveTextContent('false'))
+    expect(screen.getByTestId('primary')).toHaveTextContent('#00AA88')
+    expect(screen.getByTestId('fetchedWithToken')).toHaveTextContent('true')
+
+    mocks.configsGet.mockRejectedValueOnce(new Error('offline'))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Refresh configuration' })))
+    expect(readiness).toHaveTextContent('false')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh configuration' }))
+    await waitFor(() => expect(readiness).toHaveTextContent('true'))
+  })
+
+  it('does not use a previous project’s successful configuration while the new project loads or fails', async () => {
+    mocks.languageLoading = false
+    mocks.token = 'same-session-token'
+    const { rerender } = renderProvider()
+    const readiness = screen.getByTestId('authenticatedConfigReady')
+    await waitFor(() => expect(readiness).toHaveTextContent('true'))
+
+    let resolveNext
+    mocks.project = 'next-project'
+    mocks.configsGet.mockImplementationOnce(() => new Promise(resolve => { resolveNext = resolve }))
+    rerender(<ConfigProvider><Probe /></ConfigProvider>)
+    expect(readiness).toHaveTextContent('false')
+    await act(async () => resolveNext({ content: { error: true, result: 'boom' } }))
+    expect(readiness).toHaveTextContent('false')
+  })
+
+  it('does not rerun an existing consumer effect when the provider rerenders without a config change', async () => {
+    mocks.languageLoading = false
+    mocks.token = 'same-session-token'
+    const onConfigStateChange = vi.fn()
+    const content = () => <ConfigProvider><Probe onConfigStateChange={onConfigStateChange} /></ConfigProvider>
+    const { rerender } = render(content())
+    await waitFor(() => expect(screen.getByTestId('authenticatedConfigReady')).toHaveTextContent('true'))
+    onConfigStateChange.mockClear()
+    const requests = mocks.configsGet.mock.calls.length
+
+    rerender(content())
+
+    expect(onConfigStateChange).not.toHaveBeenCalled()
+    expect(mocks.configsGet).toHaveBeenCalledTimes(requests)
+  })
+
+  it('ignores a refresh retained by another session even when invoked after the new request', async () => {
+    mocks.languageLoading = false
+    mocks.token = 'token-a'
+    let currentRefresh
+    const onRefreshAvailable = (callback) => { currentRefresh = callback }
+    const content = () => <ConfigProvider><Probe onRefreshAvailable={onRefreshAvailable} /></ConfigProvider>
+    const { rerender } = render(content())
+    const readiness = screen.getByTestId('authenticatedConfigReady')
+    await waitFor(() => expect(readiness).toHaveTextContent('true'))
+    const oldRefresh = currentRefresh
+
+    mocks.token = 'token-b'
+    mocks.configsGet.mockResolvedValueOnce({
+      content: { error: false, result: { dashboard_buttons_colors: { value: '#224466' } } }
+    })
+    rerender(content())
+    await waitFor(() => expect(screen.getByTestId('primary')).toHaveTextContent('#224466'))
+    expect(readiness).toHaveTextContent('true')
+    const requests = mocks.configsGet.mock.calls.length
+
+    await act(async () => oldRefresh())
+
+    expect(mocks.configsGet).toHaveBeenCalledTimes(requests)
+    expect(screen.getByTestId('primary')).toHaveTextContent('#224466')
+    expect(readiness).toHaveTextContent('true')
   })
 })

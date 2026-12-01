@@ -10,21 +10,13 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, fallback) => fallback],
   useConfig: () => [{ configs: {} }],
   useSession: () => [{ user: state.user }],
+  useApi: () => [{ project: 'acme' }],
   DriversGroupDetails: ({ UIComponent, ...props }) => <UIComponent {...props} />
-}))
-
-vi.mock('../../../Shared', () => ({
-  Alert: ({ open, content }) => open
-    ? <div role='alert'>{[].concat(content).map(message => <p key={message}>{message}</p>)}</div>
-    : null
 }))
 
 vi.mock('../../../../styles', async () => {
   const ReactModule = await vi.importActual('react')
   return {
-    Button: ({ children, type, onClick, disabled }) => (
-      <button type={type} onClick={onClick} disabled={disabled}>{children}</button>
-    ),
     Input: ReactModule.forwardRef(({ name, defaultValue, onChange, placeholder }, ref) => (
       <input ref={ref} name={name} defaultValue={defaultValue} onChange={onChange} placeholder={placeholder} />
     )),

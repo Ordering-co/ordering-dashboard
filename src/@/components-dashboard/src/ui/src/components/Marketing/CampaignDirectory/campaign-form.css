@@ -56,19 +56,20 @@
   line-height: var(--od-x-leading-ui);
 }
 
-/* ── Rules ── */
+/* ── Rules: a bar of filter chips, each opening a popover where the rule is a sentence ── */
 .odc-campaign-rules {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--od-space-3);
+  gap: var(--od-space-2);
   min-inline-size: 0;
 }
 
-.odc-campaign-rules-list {
+.odc-campaign-filters {
   display: flex;
-  flex-direction: column;
-  gap: var(--od-space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2);
   inline-size: 100%;
   min-inline-size: 0;
   margin: 0;
@@ -76,44 +77,164 @@
   list-style: none;
 }
 
-.odc-campaign-rule-body {
+/* A chip: its pill (the editor) and its remove button, side by side */
+.odc-campaign-chip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-x-hairline);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* What the API refused: the pill keeps its shape and takes the danger border */
+.odc-campaign-chip-item[data-invalid] .odc-pill {
+  border-color: var(--od-danger-functional);
+}
+
+.odc-campaign-filters-add {
+  display: inline-flex;
+}
+
+/* The popover of a rule: wide enough for a sentence, never wider than the window (a min-width beats the popover's max-width, so it is capped) */
+.odc-campaign-rule-popup {
+  min-inline-size: min(var(--od-x-multi-select-min), calc(100vw - var(--od-x-viewport-gap) * 2));
+  padding: var(--od-space-3);
+}
+
+.odc-campaign-rule-popup-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--od-space-2);
+  gap: var(--od-space-3);
   min-inline-size: 0;
-  padding: var(--od-space-3);
-  border: var(--od-x-hairline) solid var(--od-border);
-  border-radius: var(--od-radius-component);
 }
 
-.odc-campaign-rule-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--od-space-2);
-  inline-size: 100%;
-}
-
-.odc-campaign-rule-name {
-  color: var(--od-text);
-  font-size: var(--od-x-type-ui-size);
-  font-weight: var(--od-font-weight-medium);
-  line-height: var(--od-x-leading-ui);
-}
-
-/* What a row lacks: a plain line, muted (it is not an error yet); the same-day range IS one */
-.odc-campaign-rule-note,
-.odc-campaign-rules-refusal {
+.odc-campaign-rule-lead {
   margin: 0;
   color: var(--od-text-muted);
   font-size: var(--od-x-type-caption-size);
   line-height: var(--od-x-leading-ui);
 }
 
-.odc-campaign-rule-note[data-tone='error'],
-.odc-campaign-rules-refusal {
+/* The rule as a sentence: words and controls on one line that wraps */
+.odc-campaign-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.odc-campaign-sentence-text {
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-sentence-number {
+  inline-size: var(--od-x-select-min);
+}
+
+.odc-campaign-window {
+  padding-block-start: var(--od-space-2);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+/* What a rule still needs, or a note about what it counts: a plain muted line; an error is the one thing that is colored */
+.odc-campaign-rule-note,
+.odc-campaign-rule-hint {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-rule-note[data-tone='error'] {
   color: var(--od-danger-functional);
+}
+
+.odc-campaign-rule-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-2);
+  inline-size: 100%;
+  padding-block-start: var(--od-space-2);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+/* What the API refused about a part of the form, under it */
+.odc-campaign-field-error {
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-field-error p {
+  margin: 0;
+}
+
+/* ── Businesses: a row that opens into a segmented control and a searchable list ── */
+.odc-campaign-biz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+  padding-block-start: var(--od-space-3);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-campaign-biz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2);
+}
+
+.odc-campaign-biz-title {
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-biz-value {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-biz-editor,
+.odc-campaign-biz-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-campaign-biz-list {
+  display: flex;
+  flex-direction: column;
+  max-block-size: var(--od-x-select-list-max);
+  overflow: auto;
+}
+
+.odc-campaign-biz-name {
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-biz-status {
+  min-block-size: calc(var(--od-x-type-ui-size) * var(--od-x-leading-ui));
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-biz-done {
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* ── The reach: «Reaches N customers». It keeps its line while it counts, so the section does not jump ── */
@@ -128,6 +249,19 @@
 }
 
 .odc-campaign-reach .odc-figure {
+  color: var(--od-text);
+}
+
+/* The audience in one sentence, under the count, and the note when nobody matches */
+.odc-campaign-summary,
+.odc-campaign-reach-note {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-reach-note {
   color: var(--od-text);
 }
 

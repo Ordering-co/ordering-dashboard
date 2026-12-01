@@ -24,7 +24,7 @@ const getGreeting = (t, name, now = new Date()) => {
  * the date and the project status, «Visit my Website» and, when the account is past due, the notice of `main` with its days.
  * Without a project status there is neither badge nor website button, as in `main`.
  */
-export const HomeHeader = ({ user, projectStatus, isCollapse, onShowMenu, onVisitWebsite }) => {
+export const HomeHeader = ({ user, projectStatus, isCollapse, onShowMenu, onVisitWebsite, websiteAction, websitePreviewLoading }) => {
   const [, t] = useLanguage()
   const [{ parseDate }] = useUtils()
 
@@ -67,7 +67,7 @@ export const HomeHeader = ({ user, projectStatus, isCollapse, onShowMenu, onVisi
       </div>
       {/* redesign home R1 (Q-02): while the status loads the row of the action is already there. The ghost is the button itself, hidden, so its width and height
           are the real ones in any language; a skeleton lies over it */}
-      {loading && Number(user?.level) !== 2 && (
+      {onVisitWebsite && loading && Number(user?.level) !== 2 && (
         <div className='odc-home-header-action' data-loading='' aria-hidden='true'>
           <Button iconEnd={ExternalLink} disabled tabIndex={-1} aria-hidden='true'>
             {t('VISIT_MY_WEBSITE_LINK', 'Visit my website')}
@@ -75,13 +75,14 @@ export const HomeHeader = ({ user, projectStatus, isCollapse, onShowMenu, onVisi
           <Skeleton className='odc-home-header-action-ghost' size='100%' block='100%' />
         </div>
       )}
-      {!loading && currentStatus && Number(user?.level) !== 2 && (
+      {onVisitWebsite && !loading && currentStatus && Number(user?.level) !== 2 && (
         <div className='odc-home-header-action'>
-          <Button iconEnd={ExternalLink} disabled={!projectStatus?.websiteProduct} onClick={onVisitWebsite}>
+          <Button iconEnd={ExternalLink} disabled={!projectStatus?.websiteProduct || websitePreviewLoading} onClick={onVisitWebsite}>
             {t('VISIT_MY_WEBSITE_LINK', 'Visit my website')}
           </Button>
         </div>
       )}
+      {websiteAction && <div className='odc-home-header-action'>{websiteAction}</div>}
       {pastDue && (
         <div className='odc-home-header-notice'>
           <InlineNotice tone='warning'>{notice}</InlineNotice>

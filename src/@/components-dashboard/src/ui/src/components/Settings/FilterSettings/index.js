@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { List as MenuIcon, GearFill } from 'react-bootstrap-icons'
+import { Skeleton } from '../../Shared/Product/Feedback'
+import { Menu as MenuIcon, Settings } from '../../Shared/Icon'
 import { useLanguage, useEvent, Settings as SettingsController } from '../../../../../index'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { IconButton } from '../../../styles'
+import { IconButton } from '../../Shared/Product/Button'
 import { SettingsDetail } from '../SettingsDetail'
 import { SettingsList } from '../SettingsList'
 
@@ -136,12 +135,10 @@ const FilterSettingsUI = (props) => {
                   <HeaderTitleContainer>
                     {isCollapse && (
                       <IconButton
-                        color='black'
-                        aria-label={t('MENU', 'Menu')}
+                        icon={MenuIcon}
+                        label={t('MENU', 'Menu')}
                         onClick={() => handleMenuCollapse(false)}
-                      >
-                        <MenuIcon />
-                      </IconButton>
+                      />
                     )}
                     <h1>{title ?? t('CONFIG', 'Config')}
                     </h1>
@@ -149,7 +146,7 @@ const FilterSettingsUI = (props) => {
                       learnOptions={learnOptions}
                     />
                   </HeaderTitleContainer>
-                  <CategoryContainer>
+                  <CategoryContainer aria-busy={!!categoryList?.loading}>
                     {!categoryList?.loading && (
                       <>
                         {categoryList?.categories?.filter(item => (allowOptions.includes(item.key) || allowOptions.length === 0)).map(setting => (
@@ -158,7 +155,7 @@ const FilterSettingsUI = (props) => {
                             onClick={() => handleOpenSetting(setting)}
                           >
                             <IconWrapper>
-                              {setting?.image ? <img src={setting?.image} /> : <GearFill />}
+                              {setting?.image ? <img src={setting?.image} /> : <Settings />}
                             </IconWrapper>
                             <LoyaltyItemContent>
                               <h5>{setting?.name}</h5>
@@ -176,11 +173,11 @@ const FilterSettingsUI = (props) => {
                             key={i}
                           >
                             <IconWrapper>
-                              <Skeleton width={24} height={24} />
+                              <Skeleton size='var(--od-x-avatar)' block='var(--od-x-avatar)' shape='box' />
                             </IconWrapper>
                             <LoyaltyItemContent>
-                              <h5><Skeleton height={18} width={120} /></h5>
-                              <p><Skeleton height={13} count={2} /></p>
+                              <h5><Skeleton size='var(--od-x-sk-meta)' block='var(--od-space-4)' /></h5>
+                              <p><Skeleton block='var(--od-x-skeleton-line)' /> <Skeleton block='var(--od-x-skeleton-line)' /></p>
                             </LoyaltyItemContent>
                           </LoyaltyItemWrapper>
                         ))}
@@ -202,7 +199,7 @@ const FilterSettingsUI = (props) => {
                     onClick={() => handleOpenSetting(setting)}
                   >
                     <IconWrapper>
-                      {setting?.image ? <img src={setting?.image} /> : <GearFill />}
+                      {setting?.image ? <img src={setting?.image} /> : <Settings />}
                     </IconWrapper>
                     <LoyaltyItemContent>
                       <h5>{setting?.name}</h5>
@@ -220,11 +217,11 @@ const FilterSettingsUI = (props) => {
                     key={i}
                   >
                     <IconWrapper>
-                      <Skeleton width={24} height={24} />
+                      <Skeleton size='var(--od-x-avatar)' block='var(--od-x-avatar)' shape='box' />
                     </IconWrapper>
                     <LoyaltyItemContent>
-                      <h5><Skeleton height={18} width={120} /></h5>
-                      <p><Skeleton height={13} count={2} /></p>
+                      <h5><Skeleton size='var(--od-x-sk-meta)' block='var(--od-space-4)' /></h5>
+                      <p><Skeleton block='var(--od-x-skeleton-line)' /> <Skeleton block='var(--od-x-skeleton-line)' /></p>
                     </LoyaltyItemContent>
                   </LoyaltyItemWrapper>
                 ))}

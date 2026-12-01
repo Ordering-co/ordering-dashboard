@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Button, Skeleton } from '../../Shared/Product'
 import { useConfig, useLanguage, GoogleMapsMap } from '../../../../../index'
 import { useTheme } from 'styled-components'
 import {
@@ -6,9 +7,6 @@ import {
   WrapperMap,
   HeatMapToggleWrap
 } from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Button } from '../../../styles'
 
 export const AnalyticsMap = (props) => {
   const {
@@ -51,10 +49,10 @@ export const AnalyticsMap = (props) => {
   }, [locationList])
 
   return (
-    <Container>
+    <Container aria-busy={locationList?.loading}>
       {locationList?.loading
         ? (
-        <Skeleton height={320} />
+        <Skeleton shape='box' block='var(--od-x-map-height)' />
           )
         : (
         <WrapperMap>
@@ -73,8 +71,7 @@ export const AnalyticsMap = (props) => {
                 />
                 <HeatMapToggleWrap>
                   <Button
-                    borderRadius='7.6px'
-                    color='primary'
+                    variant='primary'
                     disabled={locationList.loading || validLocations.length === 0}
                     onClick={() => setIsHeat(!isHeat)}
                   >

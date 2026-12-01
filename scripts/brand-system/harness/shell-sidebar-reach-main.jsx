@@ -16,7 +16,7 @@ import { ProjectContext } from '../../../src/@/components-dashboard/src/ui/src/c
 import { Layout } from '../../../src/@/components-dashboard/src/ui/src/components/Layout'
 import { SidebarMenu } from '../../../src/@/components-dashboard/src/ui/src/components/SidebarMenu'
 import { HeaderItem, PopoverBody, PopoverList } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/column-allow-setting-popover-styles'
-import { IconButton } from '../../../src/@/components-dashboard/src/ui/src/styles/Buttons'
+import { IconButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Button'
 import { Columns3 as LayoutThreeColumns } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
 import { OrdersListContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrdersManager/styles'
 import { OrdersContainer, Table } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrdersTable/styles'
@@ -38,9 +38,7 @@ const dashboardFixtureTheme = createDashboardTheme(fixtureTheme, { mode })
 const ColumnsTrigger = () => (
   <div className='od-ui od-column-allow-popover' data-slot='column-allow-setting-popover' style={{ overflow: 'hidden' }}>
     <HeaderItem>
-      <IconButton type='button' color='black' aria-label='Manage columns' aria-expanded='false'>
-        <LayoutThreeColumns />
-      </IconButton>
+      <IconButton type='button' variant='ghost' label='Manage columns' aria-expanded='false' icon={LayoutThreeColumns} />
     </HeaderItem>
     <PopoverBody role='group' aria-label='Manage columns' style={{ display: 'none', minWidth: '100px', transform: 'translate3d(0px, 0px, 0px)' }}>
       <PopoverList />

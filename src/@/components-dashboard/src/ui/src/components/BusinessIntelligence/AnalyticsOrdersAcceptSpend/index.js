@@ -1,6 +1,7 @@
 import React from 'react'
+import { Skeleton } from '../../Shared/Product'
+import { Clock as GiAlarmClock } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
-import GiAlarmClock from '@meronex/icons/gi/GiAlarmClock'
 import {
   Container,
   OrdersAcceptSpendHeader,
@@ -10,8 +11,6 @@ import {
   ReviewBlock,
   EmptyContent
 } from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { convertHMS } from '../../../utils'
 import { GraphLoadingMessage } from '../GraphLoadingMessage'
 
@@ -23,7 +22,7 @@ export const AnalyticsOrdersAcceptSpend = (props) => {
   const [, t] = useLanguage()
 
   return (
-    <Container>
+    <Container aria-busy={dataList?.loading}>
       <OrdersAcceptSpendHeader>
         <p>{t('ORDER_ACCEPT_SPEND', 'TIME SPENT TO ACCEPT ORDER')}</p>
       </OrdersAcceptSpendHeader>
@@ -32,12 +31,12 @@ export const AnalyticsOrdersAcceptSpend = (props) => {
           ? (
           <OrdersAcceptSpendContent>
             <TimeContentWrapper>
-              <Skeleton width={70} height={40} />
-              <Skeleton width={70} height={20} />
+              <Skeleton size='var(--od-x-sk-total)' block='var(--od-x-control-height-lg)' />
+              <Skeleton size='var(--od-x-sk-total)' block='var(--od-space-5)' />
             </TimeContentWrapper>
             <ReviewContentWrapper>
-              <Skeleton width={80} height={80} />
-              <Skeleton width={60} height={20} />
+              <Skeleton shape='box' size='var(--od-x-sk-foot-jump)' block='calc(var(--od-space-10) * 2)' />
+              <Skeleton size='var(--od-x-sk-sla)' block='var(--od-space-5)' />
             </ReviewContentWrapper>
             <GraphLoadingMessage />
           </OrdersAcceptSpendContent>

@@ -17,7 +17,7 @@ vi.mock('~components', () => ({
 // the cropper has its own tests: this stand-in hands back a fixed crop
 vi.mock('../../../Shared/UI/ImageCrop', () => ({
   ImageCrop: (props) => (
-    <button type='button' onClick={() => { props.handleChangePhoto('data:image/png;base64,CROPPED'); props.onClose && props.onClose() }}>
+    <button type='button' onClick={() => { props.handleChangePhoto(props.photo?.startsWith('data:image/webp;') ? props.photo : 'data:image/png;base64,CROPPED'); props.onClose && props.onClose() }}>
       Crop
     </button>
   )
@@ -80,7 +80,7 @@ describe('Add a store › Images', () => {
   it('crops the logo and hands it to changeFields as `logo`', async () => {
     const user = userEvent.setup()
     const { changeFields } = setup()
-    expect(screen.getByText('512 × 512 px · PNG, JPG')).toBeTruthy()
+    expect(screen.getByText('512 × 512 px · PNG, JPG, WebP')).toBeTruthy()
     await act(async () => {
       fireEvent.change(fieldInput('Business logo'), { target: { files: [file('logo.png')] } })
     })
@@ -92,7 +92,7 @@ describe('Add a store › Images', () => {
   it('crops the homepage background and hands it to changeFields as `header`', async () => {
     const user = userEvent.setup()
     const { changeFields } = setup()
-    expect(screen.getByText('1350 × 400 px · PNG, JPG')).toBeTruthy()
+    expect(screen.getByText('1350 × 400 px · PNG, JPG, WebP')).toBeTruthy()
     await act(async () => {
       fireEvent.change(fieldInput('Homepage background'), { target: { files: [file('bg.png')] } })
     })
@@ -141,7 +141,7 @@ describe('Add a store › Images', () => {
     expect(button.tagName).toBe('BUTTON')
     const input = screen.getByTestId('store-add-photos-input')
     expect(input.multiple).toBe(true)
-    expect(input.getAttribute('accept')).toBe('image/png, image/jpeg, image/jpg')
+    expect(input.getAttribute('accept')).toBe('image/png, image/jpeg, image/jpg, image/webp')
     const click = vi.spyOn(input, 'click')
     await user.click(button)
     expect(click).toHaveBeenCalled()
@@ -233,5 +233,20 @@ describe('Add a store › Images', () => {
     })
     await settle()
     expect(onGalleryChange).not.toHaveBeenCalled()
+  })
+})
+
+describe('Add store · WebP logo and background', () => {
+  it.each([['Business logo', 'logo', 'picker'], ['Homepage background', 'header', 'drop']])('%s accepts WebP through %s', async (label, key, method) => {
+    const { changeFields } = setup()
+    const group = screen.getByRole('group', { name: label })
+    const input = group.querySelector('input[type="file"]')
+    expect(input.accept).toContain('image/webp')
+    const image = file('logo.webp', { type: 'image/webp' })
+    if (method === 'picker') fireEvent.change(input, { target: { files: [image] } })
+    else fireEvent.drop(group.querySelector('.odc-image-field-preview'), { dataTransfer: { files: [image], types: ['Files'] } })
+    await settle()
+    await userEvent.click(screen.getByRole('button', { name: 'Crop' }))
+    expect(changeFields).toHaveBeenCalledWith({ [key]: 'data:image/webp;base64,logo.webp' })
   })
 })

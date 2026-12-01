@@ -557,6 +557,14 @@
     "robots": "noindex, nofollow",
     "canonicalUrl": ""
   },
+  "referrals": {
+    "title": "Referral program",
+    "titleKey": "REFERRAL_PROGRAM",
+    "description": "",
+    "keywords": "",
+    "robots": "noindex, nofollow",
+    "canonicalUrl": ""
+  },
   "campaign": {
     "title": "Campaign",
     "titleKey": "CAMPAIGN",

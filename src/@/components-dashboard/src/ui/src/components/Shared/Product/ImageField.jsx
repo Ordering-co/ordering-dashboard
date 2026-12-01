@@ -4,6 +4,7 @@ import { Image, Trash2 } from '../Icon'
 import { ImageCrop } from '../UI/ImageCrop'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { Skeleton } from './Feedback'
 import { cx } from './classNames'
 import { LegacyFieldFrame, describedByIds, requireFrame, useFrameIds } from './legacyField'
 import './product.css'
@@ -28,7 +29,8 @@ import './legacy-fields.css'
  * visible word differs, the accessible name must contain it (WCAG 2.5.3).
  *
  * `validateFile(file)` is the consumer's hook for what the legacy screens checked before cropping (type, size):
- * returning `false` stops the flow. `value` is controlled: the preview shows what the parent passes back.
+ * returning `false` stops the flow. Optional async `prepareFile(file)` transforms it before FileReader;
+ * `prepareFileError` names a preparation failure in the existing error slot. `value` is controlled: the preview shows what the parent passes back.
  *
  * redesign stores 5.1a (G2-26): OPT-IN `droppable`. A file dropped anywhere on the field (preview, label, buttons,
  * hint) goes through the same flow as a picked one (validateFile, then the crop), and the browser never opens it instead; several
@@ -42,6 +44,18 @@ import './legacy-fields.css'
  *
  * AB-S01: `aspectRatio` (width / height, a positive number) also shapes the preview box, not only the crop: it keeps that
  * proportion inside the old 4:3 footprint's height and twice its width. Without a usable ratio the box is the old 4:3 one.
+ *
+ * three OPT-IN additions, defaults unchanged. `previewRatio` shapes ONLY the preview box, through the same
+ * `data-ratio` / `--odc-image-ratio` mechanism as `aspectRatio` above (it falls back to `aspectRatio` when absent); it never
+ * reaches `ImageCrop`, so a consumer that wants free cropping with a shaped preview passes `previewRatio` alone. `previewFit`
+ * ('contain' default, 'cover') is the preview `<img>`'s `object-fit`. The preview also marks itself `data-loading` /
+ * `aria-busy='true'`, with a token shimmer (`Skeleton`, reduced-motion aware), while a non-empty `value` has not yet fired
+ * `load` or `error`, or while a picked/dropped file is being read by `FileReader`; it resets whenever `value` changes.
+ * `brokenText` (optional): the message shown in the frame's one error slot when the current `value` is broken, under `error`
+ * and the drop error; a `FileReader` read error reuses it the same way. Fixed in legacy-fields.css: the preview was
+ * `display: grid` with an implicit `auto` row, so a percentage `block-size` on the image could not resolve against it — the
+ * row grew to the image's own content height (a square logo became as tall as it is wide) and `overflow: hidden` cut the rest.
+ * The row (and column) are now `minmax(0, 1fr)`, a definite track `object-fit: contain` can actually fill, for every consumer.
  */
 
 const noop = () => {}
@@ -68,12 +82,17 @@ export const ImageField = React.forwardRef(function ProductImageField ({
   removeText,
   onChange,
   onRemove,
-  accept = 'image/png, image/jpeg, image/jpg',
+  accept = 'image/png, image/jpeg, image/jpg, image/webp',
   validateFile,
+  prepareFile,
+  prepareFileError,
   cropTitle,
   closeLabel,
   aspectRatio,
   showAspectRatioBox,
+  previewRatio,
+  previewFit = 'contain',
+  brokenText,
   useCloudinaryUrl,
   themeId,
   resolveThemeId,
@@ -89,25 +108,52 @@ export const ImageField = React.forwardRef(function ProductImageField ({
   if (crop && closeLabel == null) throw new Error('ImageField needs a closeLabel')
   if (onRemove && removeLabel == null) throw new Error('ImageField needs a removeLabel')
   if (droppable && tooManyFilesText == null) throw new Error('ImageField needs a tooManyFilesText')
+  if (prepareFile && prepareFileError == null) throw new Error('ImageField needs a prepareFileError')
 
   const ids = useFrameIds()
   const fileRef = useRef(null)
   const changeRef = useRef(null)
+  const readSequence = useRef(0)
   const [cropState, setCropState] = useState({ open: false, photo: null })
   const closeCrop = () => setCropState(current => ({ ...current, open: false }))
 
   const [dropError, setDropError] = useState(null)
   const [dragging, setDragging] = useState(false)
+  // a picked/dropped file is "loading" while FileReader reads it, until the crop opens (or onChange, with crop={false})
+  const [reading, setReading] = useState(false)
 
-  const read = (file) => {
+  const read = async (file) => {
+    const sequence = ++readSequence.current
     setDropError(null)
+    setReading(false)
     if (!file || validateFile?.(file) === false) return
+    setReading(true)
+    let prepared = file
+    if (prepareFile) {
+      try {
+        prepared = await prepareFile(file)
+        if (!(prepared instanceof window.Blob)) throw new Error('image.prepare_failed')
+      } catch {
+        if (sequence !== readSequence.current) return
+        setReading(false)
+        setDropError(prepareFileError)
+        return
+      }
+    }
+    if (sequence !== readSequence.current) return
     const reader = new window.FileReader()
     reader.onload = () => {
+      if (sequence !== readSequence.current) return
+      setReading(false)
       if (crop) setCropState({ open: true, photo: reader.result })
       else onChange?.(reader.result)
     }
-    reader.readAsDataURL(file)
+    reader.onerror = () => {
+      if (sequence !== readSequence.current) return
+      setReading(false)
+      if (brokenText != null) setDropError(brokenText)
+    }
+    reader.readAsDataURL(prepared)
   }
 
   const pick = (event) => {
@@ -130,6 +176,8 @@ export const ImageField = React.forwardRef(function ProductImageField ({
           const files = event.dataTransfer?.files || []
           changeRef.current?.focus({ preventScroll: true })
           if (files.length > 1) {
+            readSequence.current++
+            setReading(false)
             setDropError(tooManyFilesText)
             return
           }
@@ -138,13 +186,18 @@ export const ImageField = React.forwardRef(function ProductImageField ({
       }
     : {}
 
-  const shownError = hasErrorText(error) ? error : dropError
   const hasValue = value != null && value !== ''
   // redesign bugs F row 35: remember which value failed to load; a new value is tried again, the stored one is never touched
   const [failedValue, setFailedValue] = useState(null)
   useEffect(() => { setFailedValue(null) }, [value])
   const broken = hasValue && failedValue === value
-  const ratio = usableRatio(aspectRatio)
+  // a shown value is "loading" until it fires `load` (or `error`, which makes it `broken` instead); reset on a new value
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => { setLoaded(false) }, [value])
+  const loading = reading || (hasValue && !broken && !loaded)
+  // brokenText is the field error for a broken value, under `error` and the drop error (too many files / read failure)
+  const shownError = hasErrorText(error) ? error : dropError ?? (broken && brokenText != null ? brokenText : null)
+  const ratio = usableRatio(previewRatio) ?? usableRatio(aspectRatio)
   const describedBy = describedByIds(ids, { hint, error: shownError })
 
   return (
@@ -169,11 +222,23 @@ export const ImageField = React.forwardRef(function ProductImageField ({
         <div
           className='odc-image-field-preview'
           data-ratio={ratio ? '' : undefined}
+          data-loading={loading ? '' : undefined}
+          aria-busy={loading ? 'true' : undefined}
           style={ratio ? { '--odc-image-ratio': ratio } : undefined}
         >
           {hasValue && !broken
-            ? <img className='odc-image-field-img' src={value} alt={previewAlt} onError={() => setFailedValue(value)} />
+            ? (
+              <img
+                className='odc-image-field-img'
+                data-fit={previewFit === 'cover' ? 'cover' : undefined}
+                src={value}
+                alt={previewAlt}
+                onLoad={() => setLoaded(true)}
+                onError={() => setFailedValue(value)}
+              />
+              )
             : <Image className='odc-icon odc-image-field-empty' aria-hidden='true' data-broken={broken ? '' : undefined} />}
+          {loading && <Skeleton shape='box' size='100%' block='100%' />}
         </div>
         <div className='odc-image-field-actions'>
           <Button

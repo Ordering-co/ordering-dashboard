@@ -1,7 +1,8 @@
-import React, { createContext, useState, useContext, useEffect, useRef } from 'react'
+import React, { createContext, useState, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useApi } from '../ApiContext'
 import { useSession } from '../SessionContext'
 import { useLanguage } from '../LanguageContext'
+import { useAutoRetry } from '../../utils/useAutoRetry'
 import { readFirstLoadConfigsForProject } from '~/utils/bootTheme'
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
@@ -32,14 +33,20 @@ export const ConfigProvider = ({ children, settings }) => {
   const [{ token }] = useSession()
   const requestSeq = useRef(0)
   const sessionStamp = `${token ?? ''}\0${ordering?.project ?? ''}`
-  const [appliedSessionStamp, setAppliedSessionStamp] = useState(sessionStamp)
+  const [configSession, setConfigSession] = useState(() => ({ stamp: sessionStamp }))
+  const activeConfigSession = useRef(configSession)
 
   // A token or project change must not keep the previous session's `fetchedWithToken`.
   // Otherwise a white-label project looks eligible while its own authenticated configs load.
-  if (appliedSessionStamp !== sessionStamp) {
-    setAppliedSessionStamp(sessionStamp)
+  if (configSession.stamp !== sessionStamp) {
+    setConfigSession({ stamp: sessionStamp })
     setState(prev => prev.fetchedWithToken ? { ...prev, fetchedWithToken: false } : prev)
   }
+
+  useLayoutEffect(() => {
+    activeConfigSession.current = configSession
+    return () => { activeConfigSession.current = null }
+  }, [configSession])
 
   const customConfigs = {
     max_days_preorder: {
@@ -77,21 +84,25 @@ export const ConfigProvider = ({ children, settings }) => {
   }
 
   const refreshConfigs = async () => {
+    if (activeConfigSession.current !== configSession) return
     const seq = ++requestSeq.current
     const requestToken = token
+    const isCurrent = () => activeConfigSession.current === configSession && seq === requestSeq.current
     try {
       setState(prev => {
-        if (seq !== requestSeq.current) return prev
-        if (prev.loading || Object.keys(prev.configs).length > 0) return prev
-        return { ...prev, loading: true }
+        if (!isCurrent()) return prev
+        if (prev.loading || Object.keys(prev.configs).length > 0) return prev.failed ? { ...prev, failed: false } : prev
+        return { ...prev, loading: true, failed: false }
       })
       const { content: { error, result } } = token
         ? await ordering.setAccessToken(token).configs().asDictionary().get()
         : await ordering.configs().asDictionary().get()
+      if (!isCurrent()) return
       let data = null
       if (!result?.default_country_code?.value) {
         try {
-          const response = await fetch('https://ipapi.co/json/')
+          // only a hint for the country; a lookup that hangs must not hold the configs (and the app) back
+          const response = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(5000) })
           data = await response.json()
         } catch (error) {
           data = null
@@ -107,7 +118,7 @@ export const ConfigProvider = ({ children, settings }) => {
         }
       }
       setState(prevState => {
-        if (seq !== requestSeq.current) return prevState
+        if (!isCurrent()) return prevState
         return {
           ...prevState,
           loading: false,
@@ -116,15 +127,21 @@ export const ConfigProvider = ({ children, settings }) => {
           // `white_label_module` are not reliable until then. A newer token/project request
           // invalidates this one so a late response cannot mark the next session as ready.
           fetchedWithToken: Boolean(prevState.fetchedWithToken || (requestToken && !error)),
+          authenticatedConfigSession: requestToken && !error && result && typeof result === 'object' && !Array.isArray(result)
+            ? configSession
+            : null,
           configs: error
             ? (Object.keys(prevState.configs).length > 0 ? prevState.configs : {})
             : requestToken ? configsResult : { ...prevState.configs, ...configsResult }
         }
       })
     } catch (err) {
-      setState(prev => seq === requestSeq.current ? { ...prev, loading: false } : prev)
+      // `failed`: no answer at all (network, timeout, 5xx), not an API error: useAutoRetry asks again
+      setState(prev => isCurrent() ? { ...prev, loading: false, failed: true, authenticatedConfigSession: null } : prev)
     }
   }
+
+  useAutoRetry({ failed: !!state.failed && !state.loading, loading: state.loading, retry: refreshConfigs })
 
   const functions = {
     refreshConfigs
@@ -145,8 +162,13 @@ export const ConfigProvider = ({ children, settings }) => {
     }
   }, [languageState.loading, ordering?.project, token])
 
+  const configState = useMemo(() => {
+    const { authenticatedConfigSession, ...publicState } = state
+    return { ...publicState, authenticatedConfigReady: authenticatedConfigSession === configSession }
+  }, [state, configSession])
+
   return (
-    <ConfigContext.Provider value={[state, functions]}>
+    <ConfigContext.Provider value={[configState, functions]}>
       {children}
     </ConfigContext.Provider>
   )

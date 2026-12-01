@@ -118,7 +118,8 @@ describe('Ordering Modal L2 contract', () => {
     expect(getComputedStyle(inner).getPropertyValue('--od-modal-inner-surface')).toBe('#17181a')
     expect(getComputedStyle(title).getPropertyValue('--od-modal-text')).toBe('#ffffff')
     expect(getComputedStyle(title).getPropertyValue('--od-modal-font')).toBe('Tenant Dark Sans')
-    expect(title).toHaveStyle({ textAlign: 'right', paddingRight: '10px', paddingLeft: '0px' })
+    // paddingRight is var(--od-x-space-2-5) (10px, same computed value as before); jsdom doesn't resolve var() in toHaveStyle.
+    expect(title).toHaveStyle({ textAlign: 'right', paddingRight: 'var(--od-x-space-2-5)', paddingLeft: '0px' })
     expect(close).toHaveAttribute('type', 'button')
     expect(close.querySelector('svg')).toHaveClass('lucide-x')
 

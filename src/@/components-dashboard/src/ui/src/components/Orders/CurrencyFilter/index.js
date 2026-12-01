@@ -79,7 +79,7 @@ export const CurrencyFilter = (props) => {
       defaultValue={filterValues.currency}
       options={countryTypes}
       onChange={(code) => handleChangeCurrency(code)}
-      optionInnerMaxHeight='200px'
+      optionInnerMaxHeight='calc(var(--od-space-6) * 6)'
       isShowSearchBar
       searchBarIsCustomLayout
       searchBarIsNotLazyLoad

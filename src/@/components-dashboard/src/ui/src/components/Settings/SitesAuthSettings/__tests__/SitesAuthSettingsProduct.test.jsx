@@ -27,7 +27,7 @@ vi.mock('../../../../../../contexts/ToastContext', () => ({
   ToastType: { Info: 'info', Success: 'success', Error: 'error' }
 }))
 vi.mock('../../../../../../contexts/LanguageContext', () => ({ useLanguage: () => [{ dictionary: {} }, translate] }))
-vi.mock('../../../Shared', () => ({ Alert: () => null, NotFoundSource: ({ content }) => <div>{content}</div> }))
+vi.mock('../../../Shared', () => ({ NotFoundSource: ({ content }) => <div>{content}</div> }))
 
 import { SettingsHubFormContext } from '../../SettingsHubForm/SettingsHubFormContext'
 import { SitesAuthSettings } from '../index'
@@ -104,7 +104,7 @@ describe('Sales channels with Product pieces', () => {
     await userEvent.click(expand)
     expect(slider.style.width).toBe('var(--app-width, 100vw)')
     await userEvent.click(screen.getByRole('button', { name: 'Collapse' }))
-    expect(slider.style.width).toBe('500px')
+    expect(slider.style.width).toBe('var(--od-x-store-panel)')
   })
 
   it('draws no expand button once a site is open', async () => {

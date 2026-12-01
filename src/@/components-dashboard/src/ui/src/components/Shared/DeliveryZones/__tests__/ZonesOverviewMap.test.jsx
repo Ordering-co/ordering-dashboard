@@ -53,7 +53,7 @@ const polygonZone = {
 }
 const legacyZone = { id: 3, name: 'Legacy', type: 3, enabled: true, data: {} }
 const everywhereZone = { id: 4, name: 'All', type: 4, enabled: true, data: {} }
-const distanceZone = { id: 5, name: 'Near', type: 5, enabled: true, data: { distance: '3', unit: 'km' } }
+const distanceZone = { id: 5, name: 'Near', type: 1, circle_center: 'business', enabled: true, data: { center: { lat: 0, lng: 0 }, radio: 3 } }
 const stores = [
   { id: 10, name: 'North', location: { lat: 41, lng: -73, zoom: 12 } },
   { id: 11, name: 'South', location: { lat: 40, lng: -74, zoom: 10 } },
@@ -125,7 +125,7 @@ describe('ZonesOverviewMap', () => {
     })
   })
 
-  it('draws a circle around each store for a distance-based zone and nothing for types 3 and 4', () => {
+  it('draws a circle around each store for a circle centered on each store and nothing for types 3 and 4', () => {
     mount({ zones: [legacyZone, everywhereZone, distanceZone] })
     expect(made.circles.map(circle => [circle.options.center, circle.options.radius])).toEqual([
       [{ lat: 41, lng: -73 }, 3000],

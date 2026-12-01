@@ -59,6 +59,7 @@ export const PluginFrameDialog = ({ frame, businessId, onClose, onReload }) => {
       open={open}
       onOpenChange={(next) => { if (!next) close() }}
       size='lg'
+      scrimDismissible={false}
       title={title}
       closeLabel={t('CLOSE', 'Close')}
       className='psp-frame-dialog'

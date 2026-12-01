@@ -46,11 +46,6 @@ vi.mock('../../../../styles', () => ({
   })
 }))
 
-vi.mock('react-bootstrap', () => ({
-  OverlayTrigger: ({ children }) => children,
-  Tooltip: ({ children }) => <span>{children}</span>
-}))
-
 vi.mock('../../Logistics', () => ({ Logistics: () => null }))
 vi.mock('../../OrderLogisticInformation', () => ({ OrderLogisticInformation: () => null }))
 

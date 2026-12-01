@@ -2,7 +2,7 @@ import React from 'react'
 import { useApi, useLanguage } from '~components'
 import { parseJsonObject } from '../../../../../../utils/safeJsonParse'
 
-const FRAME_STYLE = { width: '100%', height: '400px' }
+const FRAME_STYLE = { width: '100%', height: 'var(--od-x-setup-guide-height)' }
 
 // the guide address comes from the API, so it is only drawn when it is an https address on the same origin as the plugin
 // root. Anything else (another host, javascript:) draws nothing, and so does a path with quotes, angle brackets or spaces, which a real guide never has.

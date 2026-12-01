@@ -22,77 +22,68 @@
   }
 }
 
-/* ── Counters ── */
-.odc-gap-counts {
+/* ── The «Google state» pill ── */
+.odc-gap-state-filter {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--od-space-2);
+  min-inline-size: 14rem;
+}
+
+/* ── The picker that activates a store ── */
+.odc-gap-picker {
+  display: grid;
   gap: var(--od-space-3);
+}
+
+.odc-gap-picker-list {
+  display: grid;
+  gap: var(--od-space-1);
+  max-block-size: 22rem;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
 }
 
-@media (min-width: 1024px) {
-  .odc-gap-counts {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-.odc-gap-count {
-  display: grid;
-  gap: var(--od-space-1);
-  box-sizing: border-box;
+.odc-gap-picker-row {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
   inline-size: 100%;
-  block-size: 100%;
-  padding: var(--od-space-3) var(--od-space-4);
-  border: var(--od-x-hairline) solid var(--od-border);
+  padding: var(--od-space-2) var(--od-space-3);
+  border: 0;
   border-radius: var(--od-radius-component);
-  background: var(--od-bg);
+  background: transparent;
   color: var(--od-text);
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
 
-.odc-gap-count:hover {
-  border-color: var(--od-border-strong);
+.odc-gap-picker-row:hover {
+  background: var(--od-x-hover, var(--od-bg-subtle));
 }
 
-.odc-gap-count:focus-visible {
+.odc-gap-picker-row:focus-visible {
   outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
   outline-offset: var(--od-focus-ring-offset);
 }
 
-.odc-gap-count[aria-pressed='true'] {
-  border-color: var(--od-action);
-  background: var(--od-x-selected);
-}
-
-.odc-gap-count-label {
+.odc-gap-picker-more {
+  min-block-size: var(--od-space-6, 1.5rem);
+  padding: var(--od-space-2) var(--od-space-3);
   color: var(--od-text-muted);
   font-size: var(--od-x-type-caption-size);
 }
 
-.odc-gap-count-value {
-  font-size: var(--od-x-type-title-size);
-  font-weight: var(--od-font-weight-semibold);
-  line-height: var(--od-x-leading-title);
-}
-
-/* ── Tabs and search (as /connect/pos-menu) ── */
-.odc-gap-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--od-space-3);
-  min-inline-size: 0;
-}
-
-.odc-gap-search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--od-space-2);
-  min-inline-size: 0;
+.odc-gap-previously {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  padding: 2px var(--od-space-2);
+  border-radius: 999px;
+  background: var(--od-bg-subtle);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
 }
 
 /* ── Cells: the store as /connect/pos-menu draws it (logo, name, city) ── */

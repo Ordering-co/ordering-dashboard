@@ -18,9 +18,6 @@ vi.mock('../../../../../../index', () => ({
 }))
 
 vi.mock('../../../Shared', () => ({
-  Alert: ({ content, open }) => open
-    ? <div role='alert'>{(Array.isArray(content) ? content : [content]).filter(Boolean).join(' ')}</div>
-    : null,
   ColorPicker: () => null,
   NotFoundSource: () => null
 }))
@@ -102,13 +99,13 @@ describe('SettingsListUI numeric rules', () => {
   it.each(['0', '-1', '1', '30'])('accepts %s as the default preorder window (the help says 0 or -1 turns scheduling off)', async (value) => {
     const handleClickUpdate = await renderAndSaveChange(preorderDays(value))
     expect(handleClickUpdate).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   it.each(['-2', 'abc', '', '1.5'])('refuses %j as the default preorder window, naming the field as the screen does', async (value) => {
     const handleClickUpdate = await renderAndSaveChange(preorderDays(value))
     expect(handleClickUpdate).not.toHaveBeenCalled()
-    const alert = await screen.findByRole('alert')
+    const alert = await screen.findByRole('alertdialog')
     expect(alert).toHaveTextContent('Default preorder window (days) must be a whole number, -1 or greater.')
     expect(alert).not.toHaveTextContent('bigger than zero')
     expect(alert).not.toHaveTextContent('Maximum preorder days')
@@ -118,7 +115,7 @@ describe('SettingsListUI numeric rules', () => {
   it.each(['abc', '5x'])('refuses %j in a numeric expiry field', async (value) => {
     const refused = await renderAndSaveChange(expiry(value))
     expect(refused).not.toHaveBeenCalled()
-    expect(await screen.findByRole('alert')).toHaveTextContent('The Set expiry for shared order details must be a number.') // (decision 32 A)
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('The Set expiry for shared order details must be a number.') // (decision 32 A)
   })
 
   it('saves a number in a numeric expiry field', async () => {
@@ -139,12 +136,12 @@ describe('SettingsListUI default country of phone numbers', () => {
   it.each(['+1', '1', 'ca', 'Canada'])('refuses %j, saying what goes in the field', async (value) => {
     const handleClickUpdate = await renderAndSaveChange(country(value))
     expect(handleClickUpdate).not.toHaveBeenCalled()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Use a two-letter country code in capital letters, like US, CA or MX. A dialing prefix like +1 does not work.')
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Use a two-letter country code in capital letters, like US, CA or MX. A dialing prefix like +1 does not work.')
   })
 
   it.each(['US', 'CA', ''])('saves %j', async (value) => {
     const handleClickUpdate = await renderAndSaveChange(country(value))
     expect(handleClickUpdate).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 })

@@ -1,5 +1,6 @@
-import React, { createContext, useState, useContext, useEffect } from 'react'
+import React, { createContext, useState, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useApi } from '../ApiContext'
+import { useAutoRetry } from '../../utils/useAutoRetry'
 
 /**
  * Create LanguageContext
@@ -7,138 +8,132 @@ import { useApi } from '../ApiContext'
  */
 export const LanguageContext = createContext()
 
-/**
- * Custom provider to languages manager
- * This provider has a reducer for manage languages state
- * @param {props} props
- */
+const initialLanguageState = { loading: true, dictionary: {}, languageList: [] }
+const toLanguage = ({ id, code, rtl }) => ({ id, code, rtl })
+
 export const LanguageProvider = ({ children, strategy, settings }) => {
-  const [state, setState] = useState({
-    loading: true,
-    dictionary: {},
-    languageList: []
-  })
-
-  /**
-   * Load language from localstorage and set state or load default language
-   */
-  const setLanguageFromLocalStorage = async () => {
-    const language = await strategy.getItem('language', true)
-    if (language) {
-      setState(prevState => ({ ...prevState, language }))
-      apiHelper.setLanguage(language?.code)
-    }
-  }
-
   const [ordering, apiHelper] = useApi()
+  const { project, url, version, language: apiLanguage } = ordering
+  const appInternalName = settings?.app_internal_name ?? null
+  const scope = useMemo(() => ({}), [project, url, version, appInternalName])
+  const [snapshot, setSnapshot] = useState(() => ({ scope, state: initialLanguageState }))
+  const state = snapshot.scope === scope ? snapshot.state : initialLanguageState
+  const updateState = update => {
+    setSnapshot(prev => ({ scope, state: update(prev.scope === scope ? prev.state : initialLanguageState) }))
+  }
+  const activeProject = useRef(null)
+  const activeTranslations = useRef(null)
+
+  useLayoutEffect(() => {
+    activeProject.current = { scope, selection: 0 }
+    return () => { activeProject.current = null }
+  }, [scope])
+
+  useLayoutEffect(() => {
+    activeTranslations.current = { scope, apiLanguage, sequence: 0 }
+    return () => { activeTranslations.current = null }
+  }, [scope, apiLanguage])
 
   const refreshTranslations = async () => {
+    const request = activeTranslations.current
+    if (!project || !state.language || request?.scope !== scope || request.apiLanguage !== state.language.code) return
+    const sequence = ++request.sequence
+    const isCurrent = () => activeTranslations.current === request && request.sequence === sequence
+
     try {
-      !state.loading && setState({ ...state, loading: true })
-      let params = {}
-      const conditons = []
-      const appInternalName = settings?.app_internal_name ?? null
-      if (appInternalName) {
-        conditons.push({
-          attribute: 'product',
-          value: appInternalName
-        })
-        params = {
-          ...params,
-          version: 'v2'
-        }
-      }
-      const { content: { error, result } } = await ordering.translations().parameters(params).where(conditons).asDictionary().get()
-      setState(prevState => ({
-        ...prevState,
-        loading: false,
-        dictionary: error ? {} : result
-      }))
+      updateState(prev => ({ ...prev, loading: true, translationsFailed: false }))
+      const params = appInternalName ? { version: 'v2' } : {}
+      const conditions = appInternalName ? [{ attribute: 'product', value: appInternalName }] : []
+      const { content: { error, result } } = await ordering.translations().parameters(params).where(conditions).asDictionary().get()
+      if (isCurrent()) updateState(prev => ({ ...prev, loading: false, dictionary: error ? {} : result }))
     } catch (err) {
-      setState(prevState => ({ ...prevState, loading: false }))
+      // no answer at all (network, timeout, 5xx): useAutoRetry asks again, an API error does not
+      if (isCurrent()) updateState(prev => ({ ...prev, loading: false, translationsFailed: true }))
     }
   }
 
-  // `fromSelector` is still accepted (the account selector passes it) but no longer changes anything.
-  const setLanguage = async (language, fromSelector) => {
-    if (!language || language.id === state.language?.id) return
+  useAutoRetry({ failed: !!state.translationsFailed && !state.loading, loading: state.loading, retry: refreshTranslations })
+
+  // Account selection is a browser preference. Settings owns the project default.
+  const setLanguage = async (language) => {
+    const request = activeProject.current
+    if (!language || request?.scope !== scope || (language.id === state.language?.id && language.code === state.language?.code)) return
+    const sequence = ++request.selection
+    const isCurrent = () => activeProject.current === request && request.selection === sequence
+
     try {
-      // redesign (D4, M-02): the account selector changes only this user's language; the project default is set in Settings › Languages.
       const { content: { error, result } } = await ordering.languages().where([{ attribute: 'id', value: language.id }]).get()
+      if (!isCurrent()) return
 
       if (!error) {
         if (!result?.[0]) return
-        const defaultLanguage = { id: result[0].id, code: result[0].code, rtl: result[0].rtl }
-        await strategy.setItem('language', defaultLanguage, true)
-        const _languageList = state.languageList.filter(_language => {
-          if (_language.id === language.id) {
-            Object.assign(_language, language)
-          }
-          return true
-        })
-        setState({ ...state, language: defaultLanguage, languageList: _languageList })
-        apiHelper.setLanguage(language?.code)
+        const selected = toLanguage(result[0])
+        await strategy.setItem('language', selected, true)
+        if (!isCurrent()) return
+        apiHelper.setProjectLanguage(selected.code)
+        updateState(prev => ({
+          ...prev,
+          language: selected,
+          languageList: prev.languageList.map(row => row.id === selected.id ? { ...row, ...result[0] } : row)
+        }))
       }
     } catch (err) {
-      setState({ ...state, loading: false })
+      if (!isCurrent()) return
+      updateState(prev => ({ ...prev, loading: false }))
     }
 
     location.reload()
   }
 
-  const refreshLanguages = async () => {
-    try {
-      setState({ ...state, loading: true })
-      const { content: { error, result } } = await ordering.languages().get()
-      if (!error) {
-        const language = await strategy.getItem('language', true)
-        const localLanguage = language ? result.find(_language => _language.id === language.id) : { enabled: false }
-        const _defaultLanguage = (language && localLanguage.enabled) ? language : result.find(language => language.default)
-        const defaultLanguage = { id: _defaultLanguage.id, code: _defaultLanguage.code, rtl: _defaultLanguage.rtl }
-        await strategy.setItem('language', defaultLanguage, true)
-        apiHelper.setLanguage(defaultLanguage?.code)
-        setState(prevState => ({
-          ...prevState,
-          loading: false,
-          language: defaultLanguage,
-          languageList: result
-        }))
+  useEffect(() => {
+    if (!project) return
+    const request = activeProject.current
+    const selection = request.selection
+    const isCurrent = () => activeProject.current === request && request.selection === selection
+
+    const refreshLanguages = async () => {
+      try {
+        const { content: { error, result } } = await ordering.languages().get()
+        if (!isCurrent()) return
+        const languageList = !error && Array.isArray(result) ? result : []
+        const stored = languageList.length ? await strategy.getItem('language', true) : null
+        if (!isCurrent()) return
+
+        // ID and code must both match before restoring a shared browser preference.
+        const match = stored && languageList.find(row => row.enabled && row.id === stored.id && row.code === stored.code)
+        const selected = match || languageList.find(row => row.default) || languageList[0]
+        const language = selected ? toLanguage(selected) : undefined
+
+        if (language) await strategy.setItem('language', language, true)
+        if (!isCurrent()) return
+        apiHelper.setProjectLanguage(language?.code)
+        updateState(prev => ({ ...prev, loading: false, language, languageList }))
+      } catch (err) {
+        if (isCurrent()) updateState(prev => ({ ...prev, loading: false }))
       }
-    } catch (err) {
-      setState({ ...state, loading: false })
     }
-  }
+
+    refreshLanguages()
+  }, [scope])
 
   const updateLanguageListState = (updatedLanguage) => {
+    if (activeProject.current?.scope !== scope) return
     // The API keeps a single default language: when one becomes the default, the rest stop being it.
-    setState(prevState => ({
-      ...prevState,
-      languageList: (prevState.languageList || []).map(language => {
+    updateState(prev => ({
+      ...prev,
+      languageList: prev.languageList.map(language => {
         if (language.id === updatedLanguage.id) return { ...language, ...updatedLanguage }
         return updatedLanguage.default === true ? { ...language, default: false } : language
       })
     }))
   }
 
-  /**
-   * Refresh translation when change language from ordering
-   */
   useEffect(() => {
-    if (!ordering?.project) return
-    if (state.language?.code && state.language?.code === ordering.language) {
-      refreshTranslations()
-    }
-  }, [state.language?.code, ordering?.project, ordering.language])
-
-  useEffect(() => {
-    setLanguageFromLocalStorage()
-    if (!ordering?.project) return
-    refreshLanguages()
-  }, [ordering?.language, ordering?.project])
+    if (state.language?.code === apiLanguage) refreshTranslations()
+  }, [scope, state.language?.code, apiLanguage])
 
   const t = (key, fallback = null) => {
     let originalKey = key
-    const appInternalName = settings?.app_internal_name ?? null
     if (appInternalName !== null) {
       const prefix = `${appInternalName.toUpperCase()}_`
       if (!key?.startsWith?.(prefix)) {

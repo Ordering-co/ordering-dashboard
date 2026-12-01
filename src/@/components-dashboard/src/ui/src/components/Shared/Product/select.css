@@ -67,7 +67,7 @@
 .odc-select-trigger[data-disabled] {
   border-color: var(--od-border);
   background: var(--od-surface-subtle);
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 
@@ -79,7 +79,7 @@
 
 /* A disabled option stays in the list (it is an option that exists) and says it cannot be chosen by more than its colour. */
 .odc-select-option:disabled {
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 

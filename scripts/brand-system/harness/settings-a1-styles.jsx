@@ -1,6 +1,8 @@
 import React from 'react'
+// the migrated rows size their text with --od-x-type-* tokens, which the app loads with candidates.css.
+import '../../../src/brand/candidates.css'
 
-import { Button } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Button } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
 
 import {
   CategoryName as AsCategoryName,
@@ -18,8 +20,6 @@ import {
   LoyaltyItemContent as FsLoyaltyItemContent
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/FilterSettings/styles'
 import {
-  CategoryName as IhbCategoryName,
-  Description as IhbDescription,
   VideoContainer as IhbVideoContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/InfoHelpBox/styles'
 import {
@@ -109,10 +109,6 @@ export const SettingsA1StylesFixture = () => (
     <FsInfoContent data-testid='fs-info-content'>Only the settings you enabled</FsInfoContent>
 
     {/* InfoHelpBox */}
-    <IhbCategoryName data-testid='ihb-category-name-wrapper'>
-      <p data-testid='ihb-category-name'>Checkout</p>
-    </IhbCategoryName>
-    <IhbDescription data-testid='ihb-description'>What this group of settings controls.</IhbDescription>
     <IhbVideoContainer data-testid='ihb-video-wrapper'>
       <svg data-testid='ihb-video-icon' viewBox='0 0 16 16' width='1em' height='1em'><circle cx='8' cy='8' r='7' /></svg>
     </IhbVideoContainer>

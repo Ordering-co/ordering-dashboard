@@ -9,9 +9,8 @@ import { ORDERS_AMOUNT_UNAVAILABLE } from '../OrderStatusFilterBar'
 import { OrderStatusTypeSelector } from '../OrderStatusTypeSelector'
 import { OrderDelete } from '../OrderDelete'
 import { WrapOrderStatusTypeSelector } from '../OrdersDashboardControls/styles'
-import { Button, ColumnManager, ConfirmDialog, EmptyState, IconButton, Menu, SelectionBar } from '../../Shared/Product'
-import { FilterX, Inbox, Rows3, TriangleAlert } from '../../Shared/Icon'
-import AiOutlineInfoCircle from '@meronex/icons/ai/AiOutlineInfoCircle'
+import { Button, ColumnManager, ConfirmDialog, EmptyState, IconButton, InlineNotice, Menu, SelectionBar } from '../../Shared/Product'
+import { FilterX, Inbox, Info, Rows3, TriangleAlert } from '../../Shared/Icon'
 
 import {
   WrapperOrderListContent,
@@ -354,6 +353,9 @@ export const OrdersListing = memo((props) => {
   const isCardsMode = useIsPhone() && isTableView && !isSelectedOrders
   const hasOrders = (orderList?.orders?.length ?? 0) > 0
   const loadFailed = !orderList.loading && !!orderList.error && !hasOrders
+  // a refresh that failed keeps the orders it had; it says so, since they may be out of date (the controller
+  // retries a failure without an answer by itself)
+  const refreshFailed = !orderList.loading && !!orderList.error && hasOrders
 
   // The tab counter shows the total; if the load failed it says so (a dash) instead of staying a skeleton.
   useEffect(() => {
@@ -613,6 +615,15 @@ export const OrdersListing = memo((props) => {
                 maxHeight={!isTableView}
                 onDoubleClick={handleDobleClick}
               >
+                {refreshFailed && (
+                  <InlineNotice
+                    tone='warning'
+                    icon={TriangleAlert}
+                    action={<Button size='sm' onClick={() => getPageOrders(pagination?.pageSize, pagination?.currentPage)}>{t('TRY_AGAIN', 'Try again')}</Button>}
+                  >
+                    {t('ORDERS_REFRESH_ERROR', 'We couldn’t refresh the orders. The list may be out of date.')}
+                  </InlineNotice>
+                )}
                 {isTableView
                   ? (
                     <OrdersTable
@@ -726,7 +737,7 @@ export const OrdersListing = memo((props) => {
           )}
           {(handleSetOpenOrderDetail && orderDetailId) && (
             <InfoMessage>
-              <AiOutlineInfoCircle />
+              <Info />
               <span>{t('DOBLE_CLICK_OPEN_ORDER_INFO', 'Doble click order to open details')}</span>
             </InfoMessage>
           )}

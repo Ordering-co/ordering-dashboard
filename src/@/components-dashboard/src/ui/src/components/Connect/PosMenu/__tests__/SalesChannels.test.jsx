@@ -445,10 +445,25 @@ describe('SalesChannels: Channel filter', () => {
     expect(within(box).getAllByRole('option').map(option => option.textContent)).toEqual(['All channels', 'Uber Eats', 'Rappi', 'Deliverect'])
   })
 
-  it('/connect/pos-menu (kind pos) never shows the Channel pill', () => {
-    renderPage({}, PosMenu, { route: '/connect/pos-menu' })
-    expect(seen.list.salesChannelsFilterEnabled).toBe(false)
-    expect(screen.queryByRole('button', { name: 'Channel' })).toBeNull()
+  // /connect/pos-menu has the same filter for its POS (PosMenu.test.jsx): never called Channel, never read from ?channel=
+  it('/connect/pos-menu (kind pos) never shows the Channel pill and does not read ?channel=', () => {
+    renderPage({}, PosMenu, { route: '/connect/pos-menu?channel=100' })
+    expect(seen.list.defaultChannel).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Channel/ })).toBeNull()
+  })
+
+  it('?pos= is not read on /connect/sales-channels', () => {
+    renderPage({}, SalesChannels, { route: `${ROUTE}?pos=100` })
+    expect(seen.list.defaultChannel).toBeNull()
+  })
+
+  it('a channel that is chosen has its chip, and «Clear filters» clears it and the address', async () => {
+    const user = userEvent.setup()
+    renderPage({ channelFilterSelected: 100 }, SalesChannels, { route: `${ROUTE}?channel=100` })
+    expect(within(screen.getByRole('list', { name: 'Active filters' })).getByText('Channel: Uber Eats')).toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
+    expect(ctl.props.handleChangeChannelFilter).toHaveBeenCalledWith(null)
+    expect(urlParams().channel).toBeUndefined()
   })
 
   it('an empty sales channels catalog draws no Channel pill', () => {

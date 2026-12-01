@@ -4,12 +4,12 @@ export const Container = styled.div``
 // the Product name field keeps the gap of the legacy rows without their label, div and input rules, which would
 // override the field's own type and size
 export const FieldSpacer = styled.div`
-  margin-bottom: 35px;
+  margin-bottom: var(--od-space-5);
 `
 export const InputWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: 35px;
+  margin-bottom: var(--od-space-5);
 
   label {
     font-size: var(--od-type-control-size);
@@ -20,15 +20,15 @@ export const InputWrapper = styled.div`
   }
 
   .select {
-    padding: 11px 0;
+    padding: var(--od-space-3) 0;
     border: none;
-    background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors.secundary};
+    background-color: var(--od-surface-subtle);
   }
   .list {
     .options {
       > div {
         > div {
-          padding: 7px 10px;
+          padding: var(--od-space-2) var(--od-x-space-2-5);
         }
       }
     }
@@ -37,7 +37,7 @@ export const InputWrapper = styled.div`
   input,
   .select {
     min-width: 0;
-    width: 100%;
+    inline-size: 100%;
   }
 
   .odc-notice {

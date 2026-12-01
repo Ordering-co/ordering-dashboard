@@ -6,6 +6,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import {
   FAMILY_NAMES,
   GatesError,
+  checkOwnership,
+  formatOwnership,
   loadFamilies,
   ratchet,
   runPlaywright,
@@ -13,10 +15,9 @@ import {
   runVitest,
   verifyRulesets
 } from '../../../scripts/redesign/gates.mjs'
-import { loadExceptions, loadLegacy, scan } from '../../../scripts/redesign/residue-scan.mjs'
+import { baselineFrom, check, loadExceptions, loadLegacy, scan } from '../../../scripts/redesign/residue-scan.mjs'
 
 const root = resolve(__dirname, '../../..')
-const UI = 'src/@/components-dashboard/src/ui/src/components'
 const realConfig = () => JSON.parse(readFileSync(join(root, 'scripts/redesign/families.json'), 'utf8'))
 const realBaseline = () => JSON.parse(readFileSync(join(root, 'scripts/redesign/residue-baseline.json'), 'utf8'))
 
@@ -62,7 +63,7 @@ describe('families.json', { timeout: FS_BOUND_MS }, () => {
     expect(families.shell.routes.sort()).toEqual([...appRoutes].sort())
   })
 
-  it('every test file under a family dir is in that family tests, and every UI directory is owned', () => {
+  it('every test file under a family dir is in that family tests', () => {
     const families = load(realConfig())
     const walk = dir => readdirSync(join(root, dir), { withFileTypes: true }).flatMap(e => {
       const p = `${dir}/${e.name}`
@@ -72,19 +73,13 @@ describe('families.json', { timeout: FS_BOUND_MS }, () => {
       const own = new Set(f.tests)
       for (const dir of f.dirs) for (const file of walk(dir)) expect(own.has(file), `${f.name}: ${file} is not in its tests`).toBe(true)
     }
-    const dirs = Object.values(families).flatMap(f => f.dirs)
-    const covered = dir => dirs.some(d => dir === d || dir.startsWith(`${d}/`))
-    const unowned = []
-    for (const top of readdirSync(join(root, UI), { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== '__tests__')) {
-      const topDir = `${UI}/${top.name}`
-      if (covered(topDir)) continue
-      // A domain split between families (Stores, Delivery, Settings): every child must be owned.
-      for (const child of readdirSync(join(root, topDir), { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== '__tests__')) {
-        if (!covered(`${topDir}/${child.name}`)) unowned.push(`${topDir}/${child.name}`)
-      }
-      if (!readdirSync(join(root, topDir), { withFileTypes: true }).some(e => e.isDirectory())) unowned.push(topDir)
-    }
-    expect(unowned).toEqual([])
+  })
+
+  // every UI/<X> and PAGES/<X> is owned (checkOwnership(); see familyOwnership.test.js for its own cases).
+  it('every UI and PAGES directory is owned, or in the small frozen allowlist', () => {
+    const r = checkOwnership({ families: load(realConfig()) })
+    expect(r.violations, formatOwnership(r)).toEqual([])
+    expect(r.stale, formatOwnership(r)).toEqual([])
   })
 
   it('fails closed on a family with a directory that does not exist', () => {
@@ -250,31 +245,72 @@ describe('residue ratchet', { timeout: FS_BOUND_MS }, () => {
       expect(r.scanned).toBe(Object.keys(result.routes).length)
     })
 
-    it('runRatchet over a family of routes agrees', () => {
-      expect(runRatchet({ routes: ['/orders', '/stores/list'] }).ok).toBe(true)
+    it('runRatchet over a configured family agrees with the ratchet on its routes', () => {
+      const { routes } = realConfig().families.orders
+      const familyResult = {
+        ...result,
+        routes: Object.fromEntries(Object.entries(result.routes).filter(([route]) => routes.includes(route)))
+      }
+      const expected = ratchet({ result: familyResult, baseline: realBaseline(), exceptions })
+      const actual = runRatchet({ routes })
+      expect(actual).toEqual(expected)
+      expect(actual.ok, JSON.stringify(actual)).toBe(true)
     })
 
-    it('a baseline with a real entry removed fails with that route and id (the mutation)', () => {
-      const baseline = realBaseline()
-      expect(baseline.routes['/orders']).toContain('legacy-button')
-      baseline.routes['/orders'] = baseline.routes['/orders'].filter(id => id !== 'legacy-button')
-      const r = ratchet({ result, baseline, exceptions, full: true })
+    it('accounts for every App.js route as a scanned page or a redirect', () => {
+      const pageRoutes = Object.keys(result.routes)
+      const redirectRoutes = result.redirects.map(({ path }) => path)
+      expect(pageRoutes.length).toBeGreaterThan(0)
+      expect([...pageRoutes, ...redirectRoutes].sort()).toEqual([...appRoutes].sort())
+    })
+  })
+
+  describe('mutations of a scanner-derived baseline', () => {
+    const findMutation = (scanResult, scanExceptions) => {
+      const verdict = check(scanResult, scanExceptions)
+      const routes = Object.values(scanResult.routes)
+      for (const hit of verdict.residue) {
+        const staleRoute = routes.find(route => !route.legacy.some(({ id }) => id === hit.legacy))
+        if (staleRoute) return { scanResult, scanExceptions, verdict, hit, staleRoute: staleRoute.path }
+      }
+    }
+
+    let mutation
+    beforeAll(() => {
+      mutation = findMutation(result, exceptions)
+      if (!mutation) {
+        const fixtureRoot = join(__dirname, 'fixtures/residue')
+        const fixtureResult = scan({ root: fixtureRoot, legacyPath: join(fixtureRoot, 'legacy-modules.json') })
+        mutation = findMutation(fixtureResult, [])
+      }
+      expect(mutation, 'the scanner must supply a reached id and a route that does not reach it').toBeDefined()
+    })
+
+    const compare = (edit = () => {}) => {
+      const { scanResult, scanExceptions, verdict } = mutation
+      const baseline = base(baselineFrom(scanResult, verdict))
+      edit(baseline.routes)
+      return ratchet({ result: scanResult, baseline, exceptions: scanExceptions, full: true })
+    }
+
+    it('passes with the unmodified scanner-derived baseline', () => {
+      expect(compare().ok).toBe(true)
+    })
+
+    it('reports exactly the route and id removed from the baseline as a regression', () => {
+      const { hit } = mutation
+      const r = compare(routes => { routes[hit.route] = routes[hit.route].filter(id => id !== hit.legacy) })
       expect(r.ok).toBe(false)
-      expect(r.regressions).toEqual([expect.objectContaining({ route: '/orders', legacy: 'legacy-button' })])
+      expect(r.regressions).toEqual([hit])
+      expect(r.expired).toEqual([])
     })
 
-    it('a baseline that lists a module the route does not reach fails as stale', () => {
-      const baseline = realBaseline()
-      expect(result.routes['/login'].legacy.map(l => l.id)).not.toContain('legacy-modal')
-      baseline.routes['/login'] = [...baseline.routes['/login'], 'legacy-modal']
-      const r = ratchet({ result, baseline, exceptions, full: true })
+    it('reports exactly the unreachable id added to the baseline as stale', () => {
+      const { hit, staleRoute } = mutation
+      const r = compare(routes => { routes[staleRoute].push(hit.legacy) })
       expect(r.ok).toBe(false)
-      expect(r.expired).toEqual([{ route: '/login', legacy: 'legacy-modal' }])
-    })
-
-    it('the stores listing reaches more legacy than /orders, as the plan says', () => {
-      const baseline = realBaseline()
-      expect(baseline.routes['/stores/list'].length).toBeGreaterThan(baseline.routes['/orders'].length)
+      expect(r.expired).toEqual([{ route: staleRoute, legacy: hit.legacy }])
+      expect(r.regressions).toEqual([])
     })
   })
 })

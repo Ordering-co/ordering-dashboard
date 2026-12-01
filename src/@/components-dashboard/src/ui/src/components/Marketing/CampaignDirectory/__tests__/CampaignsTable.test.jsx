@@ -558,6 +558,33 @@ describe('CampaignsTable column manager', () => {
   })
 })
 
+describe('CampaignsTable origin', () => {
+  const aiCampaign = { ...weekend, id: 11, name: 'Win back inactive customers', origin: 'ai' }
+  const manualCampaign = { ...weekend, id: 12, name: 'Hand made', origin: 'manual' }
+
+  it('an AI campaign carries a small «AI» tag next to its name; a manual one and one without the field carry nothing', () => {
+    const { container } = draw({ campaigns: [aiCampaign, manualCampaign, weekend] })
+    const ai = within(rowOf(container, 11)).getByRole('rowheader')
+    expect(ai).toHaveTextContent('Win back inactive customers')
+    expect(within(ai).getByText('AI')).toHaveAttribute('title', 'Created by the AI assistant')
+    expect(within(rowOf(container, 12)).queryByText('AI')).toBeNull()
+    expect(within(rowOf(container, 1)).queryByText('AI')).toBeNull()
+    expect(container.querySelectorAll('[data-origin="ai"]')).toHaveLength(1)
+  })
+
+  it('does not add a column', () => {
+    draw({ campaigns: [aiCampaign] })
+    expect(headers()).toEqual(['Campaign', 'Channel', 'Audience', 'Status', 'In queue', 'Sent', 'Opens', 'Orders', 'Revenue'])
+  })
+
+  it('the card of an AI campaign carries the tag too, and the one of a manual campaign does not', () => {
+    mocks.phone = true
+    const { container } = draw({ campaigns: [aiCampaign, manualCampaign] })
+    expect(within(container.querySelector('li[data-row-id="11"]')).getByText('AI')).toBeInTheDocument()
+    expect(within(container.querySelector('li[data-row-id="12"]')).queryByText('AI')).toBeNull()
+  })
+})
+
 describe('CampaignsTable on a phone', () => {
   beforeEach(() => { mocks.phone = true })
 

@@ -7,8 +7,9 @@ import { stringToSlug } from './index'
 export const SANDBOX_REQUIRED_GATEWAYS = ['paypal', 'paypal_express', 'stripe_connect', 'carlos_payment', 'ivr']
 // The gateways main never offered in the add (C/BusinessAdd `paymethodsNotAllowed`).
 export const PAYMETHODS_NOT_ALLOWED = ['paypal_express', 'authorize', 'stripe_direct', 'stripe_redirect']
-// Zone types main offered in the add: circle, polygon, everywhere, distance based.
-export const ZONE_TYPES = [1, 2, 4, 5]
+// Zone types the add offers: circle, polygon, everywhere. «Distance from store» (type 5) is a circle with `circle_center: 'business'`:
+// api-core refuses to create a zone of type 5.
+export const ZONE_TYPES = [1, 2, 4]
 
 const ALL_DAY = { open: { hour: 0, minute: 0 }, close: { hour: 23, minute: 59 } }
 // The schedule a new store starts with (Shared/Schedule's default in main) and the one main gave every zone it created.
@@ -62,12 +63,11 @@ export const zoneProblems = zone => {
   if (!amount(zone.price)) problems.zonePrice = filled(zone.price) ? 'invalid' : 'required'
   const type = Number(zone.type)
   if (!ZONE_TYPES.includes(type)) problems.zoneType = 'required'
-  if (type === 1 && !(validPoint(zone.data?.center) && Number(zone.data?.radio) > 0)) problems.zoneGeometry = 'required'
+  if (type === 1 && zone.circle_center === 'business') {
+    // a circle centered on the store: the radius in km is what the person types (its center is the store's pin, set by the form)
+    if (!(Number(zone.data?.radio) > 0)) problems.zoneRadius = filled(zone.data?.radio) ? 'invalid' : 'required'
+  } else if (type === 1 && !(validPoint(zone.data?.center) && Number(zone.data?.radio) > 0)) problems.zoneGeometry = 'required'
   if (type === 2 && !(Array.isArray(zone.data) && zone.data.filter(validPoint).length >= 3)) problems.zoneGeometry = 'required'
-  if (type === 5) {
-    const distance = Number(zone.data?.distance)
-    if (!(Number.isInteger(distance) && distance >= 1 && distance <= 99)) problems.zoneDistance = filled(zone.data?.distance) ? 'invalid' : 'required'
-  }
   return problems
 }
 
@@ -87,7 +87,7 @@ export const addProblems = ({ form = {}, paymethodIds = [], zone = null } = {}) 
 }
 
 /** The order the fields are checked and focused in: the order they are drawn in. */
-export const PROBLEM_ORDER = ['name', 'slug', 'email', 'payments', 'zoneName', 'zoneType', 'zoneMinimum', 'zonePrice', 'zoneDistance', 'zoneGeometry']
+export const PROBLEM_ORDER = ['name', 'slug', 'email', 'payments', 'zoneName', 'zoneType', 'zoneMinimum', 'zonePrice', 'zoneRadius', 'zoneGeometry']
 
 /**
  * The body of `POST /business`: main's defaults on top of what the form holds, the schedule and the city. A price level emptied

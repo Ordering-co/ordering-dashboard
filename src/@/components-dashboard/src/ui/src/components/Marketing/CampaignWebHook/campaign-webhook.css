@@ -1,0 +1,26 @@
+/*
+ *  · The webhook channel of a campaign (the «Contact» tab of the old detail and the message section of the create form).
+ * Same composition as the WhatsApp channel: fields in one column, the action at the end. Values: --od-* and --od-x-* only
+ * (guard: productLiteralGuard.test.js). Logical properties only (C17). Prefix odc-webhook-.
+ */
+
+.odc-webhook-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-webhook-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--od-space-4);
+}
+
+/* «You need an Integration first»: a line of help with the link at its end */
+.odc-webhook-note {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}

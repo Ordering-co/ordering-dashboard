@@ -8,6 +8,7 @@ import { useLanguage } from '../../contexts/LanguageContext'
 import { useConfig } from '../../contexts/ConfigContext'
 import { getDashboardLoginSessionDecision } from './loginSessionDecision'
 import { getStoredLanguageCode } from '../../utils'
+import { getBillingAutologinUrl } from '../../contexts/SessionContext/sessionCheck'
 
 export const getDefaultLoginTab = ({
   useLoginByEmail,
@@ -204,7 +205,7 @@ export const LoginForm = (props) => {
       if (error) finishLogin(attempt, 'failed', { failureType: response.status === 403 ? 'permission' : 'api' })
 
       if (action && action?.type === 'billing_autologin') {
-        window.open(`${billingUrl}?token=${action?.data?.access_token}&projectId=${action?.data?.project_id}&userId=${action?.data?.user_id}`, '_blank').focus()
+        window.open(getBillingAutologinUrl(billingUrl, action.data), '_blank').focus()
       }
 
       if (!error) {

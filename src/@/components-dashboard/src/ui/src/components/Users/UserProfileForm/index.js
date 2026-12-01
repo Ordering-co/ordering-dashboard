@@ -18,7 +18,7 @@ import './user-profile-form.css'
 // when the dialog is accepted (the old flow also uploaded the uncropped original on pick). Cancelling the crop writes nothing.
 // Drag and drop goes through the same checks and the same crop as the button.
 
-const PHOTO_ACCEPT = 'image/png, image/jpeg, image/jpg'
+const PHOTO_ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 // KB, as bytesConverter gives them
 const PHOTO_MAX_KB = 2048
 
@@ -122,7 +122,7 @@ const UserProfileFormUI = (props) => {
             {t('USER_FORM_CHANGE_PHOTO', 'Change photo')}
           </Button>
           <p id={hintId} className='odc-uf-photo-hint'>
-            {t('USER_FORM_PHOTO_HINT', 'JPG or PNG, up to 2 MB. Saved when you choose it.')}
+            {t('USER_FORM_PHOTO_HINT', 'JPG, PNG or WebP, up to 2 MB. Saved when you choose it.')}
           </p>
           {message && (
             <p id={messageId} className='odc-uf-photo-error' role='alert'>

@@ -1,6 +1,7 @@
 import React from 'react'
 import { useLanguage, useConfig, GoogleAutocompleteInput, GoogleBusinessSearch as GoogleBusinessSearchController } from '../../../../../index'
-import { Button, Checkbox, DefaultSelect } from '../../../styles'
+import { Checkbox, DefaultSelect } from '../../../styles'
+import { Button } from '../../Shared/Product/Button'
 import {
   Container,
   SearchControl,
@@ -119,7 +120,7 @@ const GoogleBusinessSearchUI = (props) => {
       {status === 'error' && (
         <Notice role='alert'>
           <p>{t('GOOGLE_BUSINESS_SEARCH_ERROR', 'We could not get the details from Google. What you already entered was kept. Try again or fill in the form manually.')}</p>
-          <Button type='button' color='primary' outline borderRadius='8px' onClick={handleRetry}>{t('RETRY', 'Retry')}</Button>
+          <Button type='button' variant='secondary' onClick={handleRetry}>{t('RETRY', 'Retry')}</Button>
         </Notice>
       )}
 
@@ -161,8 +162,8 @@ const GoogleBusinessSearchUI = (props) => {
           </Summary>
           {statusNotices[business.status] && <Notice $warning role='status'><p>{statusNotices[business.status]}</p></Notice>}
           <Actions>
-            <Button type='button' color='primary' borderRadius='8px' onClick={handleConfirm}>{t('YES_USE_THIS_DATA', 'Yes, use this data')}</Button>
-            <Button type='button' color='primary' outline borderRadius='8px' onClick={handleReject}>{t('NO_SEARCH_ANOTHER', 'No, search another')}</Button>
+            <Button type='button' variant='primary' onClick={handleConfirm}>{t('YES_USE_THIS_DATA', 'Yes, use this data')}</Button>
+            <Button type='button' variant='secondary' onClick={handleReject}>{t('NO_SEARCH_ANOTHER', 'No, search another')}</Button>
           </Actions>
           <GoogleAttribution>{t('DATA_FROM_GOOGLE_MAPS', 'Data from Google Maps')}</GoogleAttribution>
         </Card>
@@ -175,7 +176,7 @@ const GoogleBusinessSearchUI = (props) => {
               <strong>{t('USING_DATA_FROM_GOOGLE', 'Using data from Google')}</strong>
               <span>{[business.name, business.address].filter(Boolean).join(' · ')}</span>
             </div>
-            <Button type='button' color='primary' outline borderRadius='8px' disabled={disabled} onClick={handleReset}>{t('CHANGE_BUSINESS', 'Change business')}</Button>
+            <Button type='button' variant='secondary' disabled={disabled} onClick={handleReset}>{t('CHANGE_BUSINESS', 'Change business')}</Button>
           </AppliedHeader>
           <Hint>{t('GOOGLE_DATA_REVIEW_HINT', 'Review the fields below and edit anything that is not right. Fields Google does not have stay empty for you to fill in.')}</Hint>
 
@@ -191,8 +192,8 @@ const GoogleBusinessSearchUI = (props) => {
                       {t('GOOGLE_SUGGESTS', 'Google suggests')}{preview ? `: ${preview}` : ''}
                     </div>
                     <div>
-                      <Button type='button' color='primary' borderRadius='8px' disabled={disabled} onClick={() => handleUseSuggestion(group)}>{t('USE', 'Use')}</Button>
-                      <Button type='button' color='primary' outline borderRadius='8px' onClick={() => handleDismissSuggestion(group)}>{t('KEEP_MINE', 'Keep mine')}</Button>
+                      <Button type='button' variant='primary' disabled={disabled} onClick={() => handleUseSuggestion(group)}>{t('USE', 'Use')}</Button>
+                      <Button type='button' variant='secondary' onClick={() => handleDismissSuggestion(group)}>{t('KEEP_MINE', 'Keep mine')}</Button>
                     </div>
                   </SuggestionItem>
                 )
@@ -244,8 +245,7 @@ const GoogleBusinessSearchUI = (props) => {
               <Actions>
                 <Button
                   type='button'
-                  color='primary'
-                  borderRadius='8px'
+                  variant='primary'
                   disabled={disabled || !selectedCount || !photoState.rightsConfirmed || photoState.loading}
                   onClick={handleImportPhotos}
                 >

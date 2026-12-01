@@ -1,0 +1,243 @@
+/*
+ *  · The General tab of a campaign's detail: name, contact type, audience (dynamic or fixed), delivery schedule and rules.
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only (C17). Class prefix odc-campaign-general.
+ * The radios and the rule rows stay native buttons (roving tabindex, aria-checked); the circle of a radio is drawn here from aria-checked.
+ */
+.odc-campaign-general {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+/* A campaign with a status is read-only */
+.odc-campaign-general[data-disabled] * {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.odc-campaign-general-field {
+  margin-block-end: var(--od-space-4);
+}
+
+.odc-campaign-general-audience > h2,
+.odc-campaign-general-rules > h2 {
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-section-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-general-audience > h2 {
+  margin-block-end: var(--od-space-3);
+}
+
+.odc-campaign-general-option {
+  padding-block: var(--od-space-3);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-campaign-general-option:first-of-type {
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+/* The radio: a native button, the circle drawn from aria-checked */
+.odc-campaign-general-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+  min-block-size: var(--od-x-target-fine);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  text-align: start;
+  cursor: pointer;
+}
+
+.odc-campaign-general-radio[data-spaced] {
+  margin-block-end: var(--od-space-2);
+}
+
+.odc-campaign-general-radio > span:not(.odc-campaign-general-mark) {
+  user-select: none;
+}
+
+.odc-campaign-general-radio:focus-visible,
+.odc-campaign-general-rule .rule-control:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+}
+
+@media (pointer: coarse) {
+  .odc-campaign-general-radio,
+  .odc-campaign-general-rule .rule-control {
+    min-block-size: var(--od-x-target-coarse);
+  }
+
+  .odc-campaign-general-rule .rule-control {
+    min-inline-size: var(--od-x-target-coarse);
+  }
+}
+
+.odc-campaign-general-mark {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--od-x-icon);
+  block-size: var(--od-x-icon);
+  border: var(--od-x-hairline) solid var(--od-x-field-border);
+  border-radius: var(--od-radius-round);
+  background: var(--od-surface);
+}
+
+.odc-campaign-general-radio[aria-checked='true'] .odc-campaign-general-mark {
+  border-color: var(--od-action);
+  background: radial-gradient(circle, var(--od-action) 0 40%, var(--od-surface) 45%);
+}
+
+.odc-campaign-general-body {
+  padding-inline-start: var(--od-space-5);
+}
+
+.odc-campaign-general-body > p {
+  margin: var(--od-space-1) 0 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-general-switch {
+  margin-block-start: var(--od-space-4);
+}
+
+.odc-campaign-general-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-1);
+  margin-block-start: var(--od-space-3);
+}
+
+.odc-campaign-general-date > span {
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-general-status {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+  margin-block-start: var(--od-space-3);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  text-transform: capitalize;
+}
+
+.odc-campaign-general-dot {
+  flex: none;
+  inline-size: var(--od-space-3);
+  block-size: var(--od-space-3);
+  border-radius: var(--od-radius-round);
+  background: var(--od-border);
+}
+
+.odc-campaign-general-dot[data-tone='ended'] {
+  background: var(--od-success-signal);
+}
+
+.odc-campaign-general-dot[data-tone='scheduled'] {
+  background: var(--od-warning-signal);
+}
+
+.odc-campaign-general-body > h3 {
+  margin: var(--od-space-4) 0 var(--od-space-3);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-general-schedule {
+  display: contents;
+}
+
+.odc-campaign-general-rules {
+  margin-block-start: var(--od-space-5);
+}
+
+.odc-campaign-general-rules > p {
+  margin: var(--od-space-1) 0 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-general-rules > p > span {
+  color: var(--od-text-muted);
+}
+
+.odc-campaign-general-reach-skeleton {
+  margin-block-start: var(--od-space-1);
+}
+
+.odc-campaign-general-rule-list {
+  margin-block-start: var(--od-space-2);
+}
+
+.odc-campaign-general-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+  padding-block: var(--od-space-3);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+  cursor: pointer;
+}
+
+.odc-campaign-general-rule:first-child {
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-campaign-general-rule > div {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-campaign-general-rule p {
+  margin: 0;
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-campaign-general-rule .rule-control {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--od-text-muted);
+  cursor: pointer;
+}
+
+.odc-campaign-general-rule .rule-control [data-checked] {
+  color: var(--od-action);
+}
+
+.odc-campaign-general-rule > .odc-icon {
+  flex: none;
+  color: var(--od-text-muted);
+}
+
+.odc-campaign-general-actions {
+  position: sticky;
+  inset-block-start: 100%;
+  padding-block: var(--od-space-4);
+}

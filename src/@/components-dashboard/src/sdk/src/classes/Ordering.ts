@@ -19,6 +19,7 @@ import { ApiPaymentCards } from './ApiPaymentCards'
 const stripTrailingSlashes = (url: string) => typeof url === 'string' ? url.replace(/\/+$/, '') : url
 
 const joinUrl = (root: string, path: string) => `${stripTrailingSlashes(root)}/${String(path ?? '').replace(/^\/+/, '')}`
+export const GET_TIMEOUT_MS = 30000
 
 interface SettingProps {
   url?: string
@@ -270,6 +271,9 @@ export class Ordering {
         return `${entry[0]}=${entry[1]}`
       }).join('&')
       xhr.open(method, url + (query ? `?${query}` : ''))
+      // a read that never answers (a dead connection after sleep) fails here instead of loading forever. Writes keep no limit: a
+      // slow save must not look failed and be sent again.
+      if (method === 'GET') xhr.timeout = GET_TIMEOUT_MS
       /**
        * Add headers to request
        */

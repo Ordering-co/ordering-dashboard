@@ -196,7 +196,11 @@ describe('McpTokens', () => {
 
     fireEvent.change(within(form).getByLabelText('Name'), { target: { value: '  Claude Code – laptop  ' } })
     expect(create).toBeDisabled()
-    fireEvent.click(within(form).getByLabelText(/I understand that the data/))
+    const acceptNotice = within(form).getByRole('checkbox', { name: /I understand that the data/ })
+    // the Product checkbox (odc-checkbox), not the native checkbox with a black check.
+    expect(acceptNotice).toHaveClass('odc-checkbox')
+    fireEvent.click(acceptNotice)
+    expect(acceptNotice).toBeChecked()
     expect(create).not.toBeDisabled()
 
     fireEvent.click(create)
@@ -251,7 +255,7 @@ describe('McpTokens', () => {
     fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Codex' } })
     fireEvent.click(within(form).getByText('90 days'))
     fireEvent.click(within(form).getByLabelText(/Read and write/))
-    fireEvent.click(within(form).getByLabelText(/I understand that the data/))
+    fireEvent.click(within(form).getByRole('checkbox', { name: /I understand that the data/ }))
     fireEvent.click(within(form).getByRole('button', { name: 'Create' }))
 
     await screen.findByTestId('mcp-secret')
@@ -272,7 +276,7 @@ describe('McpTokens', () => {
     const form = await screen.findByTestId('mcp-create-form')
     expect(within(form).getByText(/Ordering le pide al asistente que te confirme cada cambio/)).toBeInTheDocument()
     fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Codex' } })
-    fireEvent.click(within(form).getByLabelText(/Declaro que la empresa titular de este proyecto/))
+    fireEvent.click(within(form).getByRole('checkbox', { name: /Declaro que la empresa titular de este proyecto/ }))
     fireEvent.click(within(form).getByRole('button', { name: 'Create' }))
 
     await screen.findByTestId('mcp-secret')
@@ -290,7 +294,7 @@ describe('McpTokens', () => {
     fireEvent.click((await screen.findAllByText('Create key'))[0])
     const form = await screen.findByTestId('mcp-create-form')
     fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Codex' } })
-    fireEvent.click(within(form).getByLabelText(/I understand that the data/))
+    fireEvent.click(within(form).getByRole('checkbox', { name: /I understand that the data/ }))
 
     expect(within(form).getByText('This notice is being updated. Reload the page in a few minutes to create a key.')).toBeInTheDocument()
     expect(within(form).getByRole('button', { name: 'Create' })).toBeDisabled()
@@ -308,7 +312,7 @@ describe('McpTokens', () => {
     fireEvent.click((await screen.findAllByText('Create key'))[0])
     const form = await screen.findByTestId('mcp-create-form')
     fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Codex' } })
-    fireEvent.click(within(form).getByLabelText(/I understand that the data/))
+    fireEvent.click(within(form).getByRole('checkbox', { name: /I understand that the data/ }))
     fireEvent.click(within(form).getByRole('button', { name: 'Create' }))
 
     expect(await within(form).findByText('The selected data notice version is invalid.')).toBeInTheDocument()
@@ -416,11 +420,61 @@ describe('McpTokens', () => {
     fireEvent.click((await screen.findAllByText('Create key'))[0])
     const form = await screen.findByTestId('mcp-create-form')
     fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Laptop' } })
-    fireEvent.click(within(form).getByLabelText(/I understand that the data/))
+    fireEvent.click(within(form).getByRole('checkbox', { name: /I understand that the data/ }))
     fireEvent.click(within(form).getByRole('button', { name: 'Create' }))
 
     const secret = await screen.findByTestId('mcp-secret')
     await waitFor(() => expect(secret.contains(document.activeElement)).toBe(true))
     expect(document.activeElement).toBe(within(secret).getByRole('button', { name: /Copy the key/ }))
+  })
+
+  it('hideHeader drops the heading (the Sheet titles it) but keeps the description, also in the not-allowed notice', () => {
+    session.user = { id: 7, level: 3 }
+    global.fetch = vi.fn()
+    renderWithProviders(<McpTokens hideHeader />, { theme, initialEntries: ['/settings?id=mcpTokens'] })
+
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(screen.getByText(/Connect an AI assistant like Claude Code/)).toBeInTheDocument()
+    expect(screen.getByText('Only administrators and business managers can use MCP keys.')).toBeInTheDocument()
+  })
+
+  describe('dismissing the create dialog', () => {
+    const openForm = async () => {
+      mockApi({
+        'GET /mcp/status': () => ({ error: false, result: STATUS }),
+        'GET /users/7/mcp_tokens': () => ({ error: false, result: [], pagination: { current_page: 1, total_pages: 1, total: 0 } }),
+        'POST /users/7/mcp_tokens': ({ body }) => ({
+          error: false,
+          result: { ...key({ id: 5, name: body.name, scope: body.scope }), token: 'ord_mcp_ab12SECRETSECRET' }
+        })
+      })
+      render()
+      fireEvent.click((await screen.findAllByText('Create key'))[0])
+      return screen.findByTestId('mcp-create-form')
+    }
+    const scrim = () => document.querySelector('.odc-overlay-backdrop')
+
+    it('the form does not close on a scrim click (as before) but does on Escape', async () => {
+      await openForm()
+      fireEvent.click(scrim())
+      expect(screen.getByTestId('mcp-create-form')).toBeInTheDocument()
+      fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+      await waitFor(() => expect(screen.queryByTestId('mcp-create-form')).not.toBeInTheDocument())
+    })
+
+    it('the one-time key survives a scrim click and Escape; only «I saved my key» closes it', async () => {
+      const form = await openForm()
+      fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Laptop' } })
+      fireEvent.click(within(form).getByRole('checkbox', { name: /I understand that the data/ }))
+      fireEvent.click(within(form).getByRole('button', { name: 'Create' }))
+      await screen.findByTestId('mcp-secret')
+
+      fireEvent.click(scrim())
+      fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+      expect(screen.getByTestId('mcp-secret-value')).toHaveTextContent('ord_mcp_ab12SECRETSECRET')
+
+      fireEvent.click(screen.getByText('I saved my key'))
+      await waitFor(() => expect(screen.queryByTestId('mcp-secret')).not.toBeInTheDocument())
+    })
   })
 })

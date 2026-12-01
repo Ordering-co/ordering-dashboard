@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { useApi, useSession, useLanguage, useToast, ToastType } from '../../../../../index'
-import { Button, Input } from '../../../styles'
+import { Button } from '../../Shared/Product/Button'
+import { TextField } from '../../Shared/Product/Field'
 import { Select as FirstSelect } from '../../../styles/Select/FirstSelect'
 import { MultiSelect } from '../../../styles/MultiSelect'
 import { StandardField } from '../../../styles/StandardField'
-import { Modal, Confirm, SpinnerLoader } from '../../Shared'
+import { SpinnerLoader } from '../../Shared/SpinnerLoader'
+import { ConfirmDialog, Dialog } from '../../Shared/Product/Dialog'
 import {
   listGrades, listClassrooms, listParentStudents, createParentStudent, updateStudent, removeParentStudent
 } from '../../../../../components/Schools/schoolApi'
@@ -37,7 +39,10 @@ export const SchoolUserStudents = (props) => {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
-  const [confirm, setConfirm] = useState({ open: false, student: null })
+  const [studentToRemove, setStudentToRemove] = useState(null)
+  const [isRemoving, setIsRemoving] = useState(false)
+  const removingRef = useRef(false)
+  const addStudentRef = useRef(null)
 
   const allergenOptions = SCHOOL_ALLERGENS.map((a) => ({ value: a.value, content: <span style={{ marginLeft: '8px' }}>{t(`SCHOOL_ALLERGEN_${a.value.toUpperCase()}`, a.name)}</span> }))
   const dietaryOptions = SCHOOL_DIETARY_TAGS.map((d) => ({ value: d.value, content: <span style={{ marginLeft: '8px' }}>{t(`SCHOOL_DIETARY_${d.value.toUpperCase()}`, d.name)}</span> }))
@@ -135,12 +140,19 @@ export const SchoolUserStudents = (props) => {
   }
 
   const handleRemove = async () => {
-    const student = confirm.student
-    setConfirm({ open: false, student: null })
-    const { error, result } = await removeParentStudent(ordering, token, userId, student.id)
-    if (error) { showToast(ToastType.Error, Array.isArray(result) ? result[0] : result); return }
-    showToast(ToastType.Success, t('SCHOOL_STUDENT_REMOVED', 'Student removed'))
-    loadStudents()
+    if (removingRef.current || !studentToRemove) return
+    removingRef.current = true
+    setIsRemoving(true)
+    try {
+      const { error, result } = await removeParentStudent(ordering, token, userId, studentToRemove.id)
+      if (error) { showToast(ToastType.Error, Array.isArray(result) ? result[0] : result); return }
+      showToast(ToastType.Success, t('SCHOOL_STUDENT_REMOVED', 'Student removed'))
+      loadStudents()
+    } finally {
+      setStudentToRemove(null)
+      setIsRemoving(false)
+      removingRef.current = false
+    }
   }
 
   const schoolOptions = schools.map((s) => ({ value: s.id, content: s.name }))
@@ -154,7 +166,7 @@ export const SchoolUserStudents = (props) => {
   return (
     <div>
       <Toolbar>
-        <Button color='primary' onClick={openCreate}>{t('SCHOOL_ADD_STUDENT', 'Add student')}</Button>
+        <Button ref={addStudentRef} variant='primary' onClick={openCreate}>{t('SCHOOL_ADD_STUDENT', 'Add student')}</Button>
       </Toolbar>
 
       {students.loading
@@ -181,8 +193,8 @@ export const SchoolUserStudents = (props) => {
                     <td>{student.grade?.name || '-'}</td>
                     <td>
                       <RowActions>
-                        <Button color='primary' onClick={(e) => { e.stopPropagation(); openEdit(student) }}>{t('EDIT', 'Edit')}</Button>
-                        <Button color='secundary' onClick={(e) => { e.stopPropagation(); setConfirm({ open: true, student }) }}>{t('DELETE', 'Delete')}</Button>
+                        <Button variant='primary' onClick={(e) => { e.stopPropagation(); openEdit(student) }}>{t('EDIT', 'Edit')}</Button>
+                        <Button onClick={(e) => { e.stopPropagation(); setStudentToRemove(student) }}>{t('DELETE', 'Delete')}</Button>
                       </RowActions>
                     </td>
                   </tr>
@@ -191,7 +203,13 @@ export const SchoolUserStudents = (props) => {
             </Table>
             )}
 
-      <Modal open={open} onClose={closeForm} title={editing ? t('SCHOOL_EDIT_STUDENT', 'Edit student') : t('SCHOOL_ADD_STUDENT', 'Add student')} width='520px' maxWidth='560px'>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => { if (!next) closeForm() }}
+        title={editing ? t('SCHOOL_EDIT_STUDENT', 'Edit student') : t('SCHOOL_ADD_STUDENT', 'Add student')}
+        closeLabel={t('CLOSE', 'Close')}
+        scrimDismissible={false}
+      >
         <FormGrid>
           <div>
             <label>{t('SCHOOL', 'School')}</label>
@@ -213,12 +231,18 @@ export const SchoolUserStudents = (props) => {
             </StandardField>
           </div>
           <div>
-            <label>{t('NAME', 'Name')}</label>
-            <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+            <TextField
+              label={t('NAME', 'Name')}
+              value={form.name}
+              onChange={(name) => setForm((f) => ({ ...f, name }))}
+            />
           </div>
           <div>
-            <label>{t('LAST_NAME', 'Last name')}</label>
-            <Input value={form.lastname} onChange={(e) => setForm((f) => ({ ...f, lastname: e.target.value }))} />
+            <TextField
+              label={t('LAST_NAME', 'Last name')}
+              value={form.lastname}
+              onChange={(lastname) => setForm((f) => ({ ...f, lastname }))}
+            />
           </div>
           <div>
             <label>{t('SCHOOL_CLASSROOM', 'Classroom')}</label>
@@ -277,23 +301,30 @@ export const SchoolUserStudents = (props) => {
             </StandardField>
           </div>
           <FormActions>
-            <Button color='secundary' onClick={closeForm}>{t('CANCEL', 'Cancel')}</Button>
-            <Button color='primary' onClick={handleSave} disabled={saving}>
+            <Button onClick={closeForm}>{t('CANCEL', 'Cancel')}</Button>
+            <Button variant='primary' onClick={handleSave} disabled={saving}>
               {saving ? t('LOADING', 'Loading') : t('SAVE', 'Save')}
             </Button>
           </FormActions>
         </FormGrid>
-      </Modal>
+      </Dialog>
 
-      <Confirm
-        open={confirm.open}
+      <ConfirmDialog
+        open={!!studentToRemove}
         title={t('SCHOOL', 'School')}
-        content={t('SCHOOL_CONFIRM_REMOVE_STUDENT', 'Remove this student from the parent?')}
-        onClose={() => setConfirm({ open: false, student: null })}
-        onCancel={() => setConfirm({ open: false, student: null })}
-        onAccept={handleRemove}
-        closeOnBackdrop={false}
-      />
+        closeLabel={t('CLOSE', 'Close')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        size='sm'
+        tone='danger'
+        busy={isRemoving}
+        returnFocus={addStudentRef}
+        scrimDismissible={false}
+        onCancel={() => setStudentToRemove(null)}
+        onConfirm={handleRemove}
+      >
+        {t('SCHOOL_CONFIRM_REMOVE_STUDENT', 'Remove this student from the parent?')}
+      </ConfirmDialog>
     </div>
   )
 }

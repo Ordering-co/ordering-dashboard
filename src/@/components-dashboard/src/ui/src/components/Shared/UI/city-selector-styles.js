@@ -10,10 +10,10 @@ export const Option = styled.div.attrs({
   ${props => entitySelectorStyle(props.theme)}
   ${({ isDefault }) => isDefault
 ? css`
-    padding: 5px 15px;
+    padding: var(--od-space-1) var(--od-space-4);
   `
 : css`
-    padding: 10px;
+    padding: var(--od-x-space-2-5);
   `}
 
   ${({ noPadding }) => noPadding && css`
@@ -21,7 +21,7 @@ export const Option = styled.div.attrs({
   `}
 
   svg {
-    ${props => props.theme?.rtl ? css`margin-left: 5px;` : css`margin-right: 5px;`}
+    ${props => props.theme?.rtl ? css`margin-left: var(--od-space-1);` : css`margin-right: var(--od-space-1);`}
   }
 `
 
@@ -31,10 +31,10 @@ export const PlaceholderTitle = styled(Option).attrs({
 })`
   ${({ isDefault }) => isDefault
 ? css`
-    padding: 5px 15px;
+    padding: var(--od-space-1) var(--od-space-4);
     `
 : css`
-    padding: 10px;
+    padding: var(--od-x-space-2-5);
     margin-right: 0px;
     margin-left: 0px;
   `}

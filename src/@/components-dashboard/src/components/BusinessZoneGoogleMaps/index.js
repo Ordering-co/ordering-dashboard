@@ -3,6 +3,9 @@ import PropTypes from 'prop-types'
 import { TerraDraw, TerraDrawCircleMode, TerraDrawPolygonMode, TerraDrawSelectMode, TerraDrawRenderMode } from 'terra-draw'
 import { TerraDrawGoogleMapsAdapter } from 'terra-draw-google-maps-adapter'
 
+// The radius of a circle centered on each store comes in km (`data.distance`)
+const METERS_PER_KM = 1000
+
 export const BusinessZoneGoogleMaps = (props) => {
   const {
     apiKey,
@@ -20,8 +23,11 @@ export const BusinessZoneGoogleMaps = (props) => {
     businessZones,
     kmlData,
     disabled,
-    distance,
     isDriverGroup,
+    // The stores a circle centered on each store (`type` 5 here, with `data: { distance: radius in km }`: the editors' way to draw it, not
+    // a zone type of the API, or a zone with `circle_center: 'business'` in the other zones of the add mode) is drawn around: a list of
+    // `{ lat, lng }`. Without it one circle is drawn around `location`, as always.
+    storeLocations,
     managedLifecycle = false
   } = props
 
@@ -37,8 +43,10 @@ export const BusinessZoneGoogleMaps = (props) => {
   const [polygonZone, setPolygonZone] = useState(null)
   const [infoWindow, setInfoWindow] = useState(null)
   const terraDrawRef = useRef(null)
+  // the circles of the stores after the first one (the first is `distanceBased`)
+  const extraDistanceCircles = useRef([])
   const ownedResources = useRef({})
-  ownedResources.current = { googleMap, googleMapMarker, circleZone, distanceBased, polygonZone, infoWindow }
+  ownedResources.current = { googleMap, googleMapMarker, circleZone, distanceBased, polygonZone, infoWindow, extraDistanceCircles }
   useEffect(() => {
     if (!managedLifecycle) return
     return () => {
@@ -46,7 +54,7 @@ export const BusinessZoneGoogleMaps = (props) => {
       terraDrawRef.current = null
       const resources = ownedResources.current
       resources.infoWindow?.close()
-      for (const shape of [resources.googleMapMarker, resources.circleZone, resources.distanceBased, resources.polygonZone]) shape?.setMap(null)
+      for (const shape of [resources.googleMapMarker, resources.circleZone, resources.distanceBased, resources.polygonZone, ...resources.extraDistanceCircles.current]) shape?.setMap(null)
       if (resources.googleMap) window.google?.maps?.event?.clearInstanceListeners(resources.googleMap)
     }
   }, [managedLifecycle])
@@ -55,10 +63,8 @@ export const BusinessZoneGoogleMaps = (props) => {
   const center = location ? { lat: location?.lat, lng: location?.lng } : mapControls?.defaultPosition
   const [googleReady, setGoogleReady] = useState(false)
 
-  const units = {
-    mi: 1609,
-    km: 1000
-  }
+  // the stores a circle is drawn around: the ones given, or the one place of the map
+  const storeCenters = Array.isArray(storeLocations) && storeLocations.length ? storeLocations : null
 
   const circleGeoJsonToData = useCallback((feature) => {
     if (!feature?.geometry?.coordinates) return null
@@ -309,7 +315,7 @@ export const BusinessZoneGoogleMaps = (props) => {
     if (distanceBased && !clearState && data?.distance && data?.distance?.toString().slice(-1) !== '.') {
       handleData({
         ...data,
-        distance: distanceBased.getRadius() / units[data?.unit]
+        distance: distanceBased.getRadius() / METERS_PER_KM
       })
     }
     if ((distanceBased && clearState) || (distanceBased && !clearState && data?.distance && data?.distance?.toString().slice(-1) === '.')) {
@@ -351,6 +357,8 @@ export const BusinessZoneGoogleMaps = (props) => {
         distanceBased.setMap(null)
         setDistanceBased(null)
       }
+      extraDistanceCircles.current.forEach(circle => circle.setMap(null))
+      extraDistanceCircles.current = []
       if (googleMap) {
         const drawingEnabled = isDriverGroup ?? (disabled && type !== 5)
         if (drawingEnabled && (type === 1 || type === 2)) {
@@ -374,6 +382,7 @@ export const BusinessZoneGoogleMaps = (props) => {
     }
     if (distanceBased) {
       bounds.union(distanceBased.getBounds())
+      extraDistanceCircles.current.forEach(circle => bounds.union(circle.getBounds()))
       googleMap.fitBounds(bounds)
     }
     if (polygonZone && Array.isArray(data)) {
@@ -520,14 +529,18 @@ export const BusinessZoneGoogleMaps = (props) => {
           setPolygonZone(polygon)
         }
         if (type === 5 && data?.distance) {
-          const newCircleZone = new window.google.maps.Circle({
-            ...fillStyle,
-            editable: false,
-            center,
-            radius: data.distance * units[data?.unit]
+          const circles = (storeCenters ?? [center]).map(storeCenter => {
+            const newCircleZone = new window.google.maps.Circle({
+              ...fillStyle,
+              editable: false,
+              center: storeCenter,
+              radius: data.distance * METERS_PER_KM
+            })
+            newCircleZone.setMap(map)
+            return newCircleZone
           })
-          newCircleZone.setMap(map)
-          setDistanceBased(newCircleZone)
+          extraDistanceCircles.current = circles.slice(1)
+          setDistanceBased(circles[0])
           if (!managedLifecycle || infoContentString) _infoWindow.open(map)
         }
       }
@@ -535,25 +548,18 @@ export const BusinessZoneGoogleMaps = (props) => {
         const bounds = new window.google.maps.LatLngBounds()
         for (const deliveryZone of businessZones) {
           if (deliveryZone.type === 1 && deliveryZone?.data?.center && deliveryZone?.data?.radio) {
-            const newCircleZone = new window.google.maps.Circle({
-              ...greenFillStyle,
-              editable: false,
-              center: deliveryZone?.data.center,
-              radius: deliveryZone?.data.radio * 1000
-            })
-            newCircleZone.setMap(map)
-            bounds.union(newCircleZone.getBounds())
-            map.fitBounds(bounds)
-          }
-          if (deliveryZone.type === 5 && deliveryZone?.data?.distance) {
-            const newCircleZone = new window.google.maps.Circle({
-              ...greenFillStyle,
-              editable: false,
-              center,
-              radius: deliveryZone?.data.distance * units[deliveryZone?.data?.unit]
-            })
-            newCircleZone.setMap(map)
-            bounds.union(newCircleZone.getBounds())
+            // a circle centered on each store has a placeholder center: with the stores known it is drawn around each of them
+            const centers = storeCenters && deliveryZone.circle_center === 'business' ? storeCenters : [deliveryZone?.data.center]
+            for (const zoneCenter of centers) {
+              const newCircleZone = new window.google.maps.Circle({
+                ...greenFillStyle,
+                editable: false,
+                center: zoneCenter,
+                radius: deliveryZone?.data.radio * 1000
+              })
+              newCircleZone.setMap(map)
+              bounds.union(newCircleZone.getBounds())
+            }
             map.fitBounds(bounds)
           }
           if (deliveryZone?.type === 2 && Array.isArray(deliveryZone?.data)) {
@@ -573,7 +579,7 @@ export const BusinessZoneGoogleMaps = (props) => {
         }
       }
     } catch (error) {}
-  }, [googleReady, distance])
+  }, [googleReady])
 
   /**
    * append google map script

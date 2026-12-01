@@ -1,42 +1,38 @@
 import styled, { css } from 'styled-components'
 
+// redesign tokens only. The card, bank and gift-card widgets are Square's (they mount on #card-container and
+// #gift-card-container); the actions around them are Product Buttons, so no provider-specific button styles are left here.
 export const Container = styled.div`
-  width: 100%;
-  margin-top: 20px;
-  button{
-    width: 100%;
-    min-height: var(--od-touch-target-minimum);
+  inline-size: 100%;
+  margin-block-start: var(--od-space-5);
+
+  button {
+    inline-size: 100%;
     ${({ isLoading }) => isLoading && css`
       pointer-events: none;
     `}
   }
-
-  /* The gift card action is mounted by the provider widget instead of the
-     shared Button, so it carries the governed surface in both color modes. */
-  #gift-card-button {
-    background: var(--od-button-secondary-bg);
-    color: var(--od-button-secondary-text);
-    border: 1px solid var(--od-button-secondary-border);
-    border-radius: 8px;
-    cursor: pointer;
-  }
-
-  #gift-card-button:focus-visible {
-    outline: 2px solid var(--od-focus-ring-color);
-    outline-offset: 2px;
-  }
 `
+
 export const Spinner = styled.div`
   position: absolute;
-  top: 0;
-  left: 50%;
-  right: 50%;
+  inset-block-start: 0;
+  inset-inline: 50%;
   transform: translateY(75%);
+
+  .od-spinner-loader {
+    block-size: var(--od-space-9);
+  }
 `
 
 export const PaymentSquareContainer = styled.div`
-  min-height: 150px;
+  min-block-size: calc(var(--od-space-9) * 1.5);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+`
+
+export const Loading = styled.div`
+  display: grid;
+  gap: var(--od-space-2);
 `

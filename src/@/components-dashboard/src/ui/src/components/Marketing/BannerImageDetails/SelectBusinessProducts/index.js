@@ -1,13 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { Skeleton } from '../../../Shared/Product'
+import { ChevronDown as GoTriangleDown, Circle, CircleDot } from '../../../Shared/Icon'
 import {
   useUtils,
   useApi,
   BusinessProductsListing as BusinessProductsListingController
 } from '../../../../../../index'
-import { RecordCircleFill, Circle } from 'react-bootstrap-icons'
-import GoTriangleDown from '@meronex/icons/go/GoTriangleDown'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { useTheme } from 'styled-components'
 
 import {
@@ -92,7 +90,7 @@ const CategoryTreeNode = (props) => {
                   >
                     {(selectedCategoryId === product?.category_id && selectedProductId === product?.id)
                       ? (
-                      <RecordCircleFill color={theme.colors.primary} />
+                      <CircleDot color={theme.colors.primary} />
                         )
                       : (
                       <Circle color={theme.colors.secundaryLight} />
@@ -164,14 +162,14 @@ const SelectBusinessProductsUI = (props) => {
   }, [businessState.business?.categories])
 
   return (
-    <Container>
+    <Container aria-busy={businessState?.loading}>
       {businessState?.loading
         ? (
         <>
           {[...Array(10).keys()].map(i => (
             <SkeletonWrapper key={i}>
-              <Skeleton width={16} height={16} />
-              <Skeleton width={120} height={20} />
+              <Skeleton shape='box' size='var(--od-x-icon-md)' block='var(--od-x-icon-md)' />
+              <Skeleton size='calc(var(--od-space-10) * 3)' block='var(--od-space-5)' />
             </SkeletonWrapper>
           ))}
         </>

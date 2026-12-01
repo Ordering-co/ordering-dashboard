@@ -15,13 +15,16 @@ import {
 import { useIsPhone } from '../../Shared/Product/useIsPhone'
 import { FilterX, Megaphone, TriangleAlert } from '../../Shared/Icon'
 import { audienceLabel, campaignStatus, channelLabel, formatCount, formatWhen, hasOrderStats } from './campaignData'
+import { CampaignOriginBadge } from './CampaignOriginBadge'
+import { isAiCampaign } from './campaignOrigin'
 import './campaigns-table.css'
 
 // redesign CA-B4 (decision 2; defects M-CA4, M-CA5, M-CA6, M-CA8): the campaigns list as a Product DataTable (and RecordCards under
 // 768px). It draws what the controller gives (`campaigns`, `pagination`) and what the host decides (the open campaign, the status
 // switch from useCampaignEnabledToggle, the opens dialog); it fetches nothing and owns no dialog. What changes against `main`:
 // every row opens, ended campaigns included (they open read-only); the channel and the audience are labels, never the raw value;
-// the unlabeled last cell is the «Status» column; the unsubscribed and bounced columns stay hidden as today.
+// the unlabeled last cell is the «Status» column; the unsubscribed and bounced columns stay hidden as today. A campaign the AI assistant
+// created carries a small «AI» tag next to its name (a manual one carries nothing).
 
 const PAGE_SIZES = [10, 25, 50] // S/Pagination's options
 const DEFAULT_PAGE_SIZE = 10
@@ -209,6 +212,18 @@ export const CampaignsTable = ({
   const ordersCell = (campaign) => (hasOrderStats(campaign) ? figureOf(fmt(campaign?.orders_count || 0)) : na())
   const revenueCell = (campaign) => (hasOrderStats(campaign) ? figureOf(parsePrice(Number(campaign?.orders_total) || 0)) : na())
 
+  // The name of a campaign, with the «AI» tag after it when the assistant created it. The name keeps its own clamp; the tag never shrinks.
+  const nameNode = (campaign) => {
+    const name = <span className='odc-campaign-name' dir='auto' title={campaign.name}>{campaign.name}</span>
+    if (!isAiCampaign(campaign)) return name
+    return (
+      <span className='odc-campaign-name-row'>
+        {name}
+        <CampaignOriginBadge />
+      </span>
+    )
+  }
+
   // ---- the states that are not rows ----
   const loadingLabel = t('CAMPAIGNS_LOADING', 'Loading campaigns')
   const listLabel = t('CAMPAIGNS_TITLE', 'Campaigns')
@@ -315,7 +330,12 @@ export const CampaignsTable = ({
         id: campaign.id,
         href: hrefFor(campaign.id),
         label: t('CAMPAIGNS_OPEN_CAMPAIGN', 'Open _name_').replace('_name_', campaign.name ?? ''),
-        title: <span id={nameId} className='odc-campaign-card-name' dir='auto'>{campaign.name}</span>,
+        title: (
+          <span className='odc-campaign-name-row'>
+            <span id={nameId} className='odc-campaign-card-name' dir='auto'>{campaign.name}</span>
+            {isAiCampaign(campaign) && <CampaignOriginBadge />}
+          </span>
+        ),
         status: statusNode(campaign, { withDate: false }),
         from: (
           <span className='odc-campaign-card-kind'>
@@ -374,7 +394,7 @@ export const CampaignsTable = ({
   // ---- desktop: one table, one tab stop; arrows move between rows, Enter opens ----
   const labels = columnLabels(t)
   const DEFINITIONS = {
-    campaign: { header: labels.campaign, rowHeader: true, wrap: true, locked: true, skeleton: { lines: 1, floor: 'var(--od-x-col-floor-campaign)' } /* redesign CA-R1 (live check: names cut to a few letters beside the panel) */, cell: campaign => <span className='odc-campaign-name' dir='auto' title={campaign.name}>{campaign.name}</span> },
+    campaign: { header: labels.campaign, rowHeader: true, wrap: true, locked: true, skeleton: { lines: 1, floor: 'var(--od-x-col-floor-campaign)' } /* redesign CA-R1 (live check: names cut to a few letters beside the panel) */, cell: nameNode },
     contact_type: { header: labels.contact_type, skeleton: { lines: 1 }, cell: campaign => channelLabel(t, campaign.contact_type) },
     audience: { header: labels.audience, skeleton: { lines: 1 }, cell: campaign => audienceLabel(t, campaign.audience_type) },
     // redesign CA-R2 (P4): beside the open panel this column was cut mid-word («Schedulec»); it names its floor (src/brand/candidates.css)

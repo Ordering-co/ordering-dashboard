@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
 import { useSettingsHubForm } from '../../SettingsHubForm/SettingsHubFormContext'
 
@@ -50,9 +51,12 @@ vi.mock('../../CardFieldsSetting', () => ({ CardFieldsSetting: () => <div data-t
 vi.mock('../../LanguageManager', () => ({ LanguageManager: () => <div data-testid='language-manager' /> }))
 vi.mock('../../SitesAuthSettings', () => ({ SitesAuthSettings: () => <div data-testid='sites' /> }))
 vi.mock('../../MultiCountrySettings', () => ({ MultiCountrySettings: () => <div data-testid='multi-country' /> }))
+vi.mock('../../StoreVisibility', () => ({ StoreVisibility: () => <div data-testid='store-visibility' /> }))
 vi.mock('../../ApiUsageLimits', () => ({ ApiUsageLimits: () => <div data-testid='api-usage' /> }))
 
 import { SettingsHubDetail } from '../SettingsHubDetail'
+import { SettingsSupportContext } from '../../../../../../contexts/SettingsSupportContext'
+import { readSettingsDeclaration } from '../../../../../../utils/settingsSupport'
 
 const makeSection = (key, overrides = {}) => ({
   type: 'category',
@@ -160,13 +164,35 @@ describe('SettingsHubDetail', () => {
     expect(screen.getByTestId('languages')).toBeInTheDocument()
   })
 
-  // (AC): the three legacy lists of «Checkout form fields» sit in one stack that spaces them with a token, instead of
-  // each one carrying its own 20 px padding (which left a blank band under the last list)
-  it('stacks the three checkout field lists in one spaced group, in the same order', () => {
-    render(<SettingsHubDetail section={{ type: 'screen', key: 'user_information', copy: { label: 'Checkout form fields' } }} report={vi.fn()} />)
+  it('draws «Who can see your store» for its special screen', () => {
+    render(<SettingsHubDetail section={{ type: 'screen', key: 'store_visibility', copy: { label: 'Who can see your store' } }} report={vi.fn()} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Who can see your store' })).toBeInTheDocument()
+    expect(screen.getByTestId('store-visibility')).toBeInTheDocument()
+  })
+
+  // (AC): the three legacy lists of «Sign-up, profile and address fields» sit in one stack that spaces them with a token,
+  // instead of each one carrying its own 20 px padding (which left a blank band under the last list). the note that says
+  // the screen does not control the checkout opens the stack.
+  it('stacks the scope note and the three field lists in one spaced group, in the same order', () => {
+    renderWithProviders(<SettingsHubDetail section={{ type: 'screen', key: 'user_information', copy: { label: 'Sign-up, profile and address fields' } }} report={vi.fn()} />)
     const stack = document.querySelector('.odc-hub-detail-body > .odc-hub-fields-stack')
     expect(stack).toBeTruthy()
-    expect([...stack.children].map(child => child.getAttribute('data-testid'))).toEqual(['checkout-fields', 'address-fields', 'card-fields'])
+    expect(stack.children[0]).toHaveClass('odc-site-fields-scope')
+    expect([...stack.children].slice(1).map(child => child.getAttribute('data-testid'))).toEqual(['checkout-fields', 'address-fields', 'card-fields'])
+  })
+
+  it('says on the sign-up, profile and address fields screen that it does not control checkout, and links to the checkout fields', () => {
+    renderWithProviders(<SettingsHubDetail section={{ type: 'screen', key: 'user_information', copy: { label: 'Sign-up, profile and address fields' } }} report={vi.fn()} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Sign-up, profile and address fields' })).toBeInTheDocument()
+    const note = screen.getByRole('note')
+    expect(note).toHaveTextContent('They don\'t control checkout.')
+    expect(within(note).getByRole('link', { name: 'Customers with an account' })).toHaveAttribute('href', '/settings?group=orders&category=checkout_fields')
+    expect(within(note).getByRole('link', { name: 'Guests' })).toHaveAttribute('href', '/settings?group=orders&category=pro_guest_checkout')
+  })
+
+  it('does not show the scope note on the other checkout field screens', () => {
+    render(<SettingsHubDetail section={{ type: 'screen', key: 'checkout_fields', copy: { label: 'Checkout fields for customers with an account' } }} report={vi.fn()} />)
+    expect(screen.queryByRole('note')).toBeNull()
   })
 
   it('asks for a choice when there is no section', () => {
@@ -177,5 +203,35 @@ describe('SettingsHubDetail', () => {
   it('reports nothing by itself and survives a missing report', () => {
     render(<SettingsHubDetail section={makeSection('stripe')} />)
     expect(() => fireEvent.click(screen.getByRole('button', { name: 'report dirty' }))).not.toThrow()
+  })
+})
+
+// (point 3): the line that says what «Applies in» means shows only when a row of the section has one.
+describe('SettingsHubDetail · Applies in note', () => {
+  const NOTE = 'These settings belong to the project. Each website or app declares whether it follows them.'
+  const declaring = readSettingsDeclaration({
+    site: { $extensions: { 'co.ordering.settings': { version: 1, settings: [{ key: 'stripe_config', support: 'full' }] } } }
+  })
+  const renderWithSupport = (section, products) => render(
+    <SettingsSupportContext.Provider value={{ products }}>
+      <SettingsHubDetail section={section} report={vi.fn()} />
+    </SettingsSupportContext.Provider>
+  )
+
+  it('shows it when a config of the section is declared by a product', () => {
+    renderWithSupport(makeSection('stripe'), [{ id: 'builder:marketplace_website', kind: 'builder', productType: 'marketplace_website', declaration: declaring }])
+    expect(screen.getByText(NOTE)).toBeInTheDocument()
+  })
+
+  it('does not show it when no config of the section is declared', () => {
+    renderWithSupport(makeSection('paypal'), [{ id: 'builder:marketplace_website', kind: 'builder', productType: 'marketplace_website', declaration: declaring }])
+    expect(screen.queryByText(NOTE)).toBeNull()
+  })
+
+  it('does not show it without products, or without the provider', () => {
+    renderWithSupport(makeSection('stripe'), [])
+    expect(screen.queryByText(NOTE)).toBeNull()
+    render(<SettingsHubDetail section={makeSection('stripe')} report={vi.fn()} />)
+    expect(screen.queryByText(NOTE)).toBeNull()
   })
 })

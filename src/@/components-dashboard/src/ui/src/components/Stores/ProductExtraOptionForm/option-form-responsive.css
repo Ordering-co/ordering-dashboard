@@ -1,0 +1,39 @@
+/* redesign : the rules of the option form that sit under a media query. A breakpoint is a length a styled-components
+   template cannot hold (the literal guard), so they live here, next to styles.js, which imports it. Each selector repeats its stable
+   class so it outranks the rule it overrides in the template whichever sheet loads last. */
+@media (min-width: 576px) {
+  .od-extra-option-form.od-extra-option-form {
+    flex-direction: row;
+  }
+
+  .od-extra-option-info.od-extra-option-info {
+    margin-inline-start: calc(2 * var(--od-x-space-2-5));
+  }
+}
+
+@media (min-width: 450px) {
+  .od-extra-option-right.od-extra-option-right {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .od-extra-option-content.od-extra-option-content,
+  .od-extra-option-settings.od-extra-option-settings {
+    flex-direction: row;
+  }
+
+  .od-extra-option-right.od-extra-option-right {
+    margin-top: 0;
+  }
+
+  .od-extra-option-select-group.od-extra-option-select-group {
+    max-inline-size: initial;
+  }
+}
+
+@media (max-width: 1200px) {
+  .od-extra-option-field.od-extra-option-field[data-no-margin] {
+    margin: 0;
+  }
+}

@@ -5,6 +5,7 @@ import { bytesConverter } from '../../../../utils'
 import { Checkbox, Field, TextField, useFieldFrame } from '../../../Shared/Product'
 import { ColorField } from '../../../Shared/Product/ColorField'
 import { ImageField } from '../../../Shared/Product/ImageField'
+import { convertWebpForUpload, webpInputFormats } from '../../../Builder/ThemeSchemaEditor/imageResize'
 import { FirstSelect } from '../../../Shared/UI/FirstSelect'
 import { SelectSurfaceContext } from '../../../Shared/UI/selectPlacement'
 import { useLabelFocusesTrigger } from '../../../Settings/SettingsHubForm/useLabelFocusesTrigger'
@@ -100,9 +101,17 @@ export const AdvancedImageField = ({ title, ratio, path, photo, themeId, onChang
   const [, t] = useLanguage()
   const [error, setError] = useState(null)
   const format = useContext(ImageFormatContext) ?? WEBSITE_IMAGE_FORMAT
+  const appPng = format.extensionFile === 'png'
+  const inputFormat = appPng ? { extensionFile: webpInputFormats(['png']).join(', '), mimeTypeAccept: `${format.mimeTypeAccept}, image/webp` } : format
+  const prepareAppImage = async (file) => {
+    const converted = await convertWebpForUpload(file, ['png'])
+    const message = getImageError(converted, t, format)
+    if (message) throw new Error('image.invalid_output')
+    return converted
+  }
 
   const validateFile = (file) => {
-    const message = getImageError(file, t, format)
+    const message = getImageError(file, t, inputFormat)
     setError(message)
     return !message
   }
@@ -110,12 +119,14 @@ export const AdvancedImageField = ({ title, ratio, path, photo, themeId, onChang
   return (
     <ImageField
       label={title}
-      hint={`${ratio} · ${t('FORMAT', 'Format')}: ${format.extensionFile.toUpperCase()}`}
+      hint={`${ratio} · ${t('FORMAT', 'Format')}: ${inputFormat.extensionFile.toUpperCase()}`}
       error={error}
       value={photo}
       changeLabel={t('CATALOG_CHANGE_IMAGE_OF', 'Change image of _name_').replace('_name_', title)}
       changeText={t('CHANGE', 'Change')}
-      accept={format.mimeTypeAccept}
+      accept={inputFormat.mimeTypeAccept}
+      prepareFile={appPng ? prepareAppImage : undefined}
+      prepareFileError={t('BUILDER_SAVE_ERROR', 'We couldn’t save it. Try again.')}
       validateFile={validateFile}
       // redesign ordering-website integration: ImageBox took dropped files (DragAndDrop), so these do too
       droppable

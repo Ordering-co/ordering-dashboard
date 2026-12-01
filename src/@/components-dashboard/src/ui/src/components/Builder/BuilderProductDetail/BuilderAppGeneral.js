@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import { ToastType, useLanguage, useToast } from '../../../../../index'
 import { CircleAlert } from '../../Shared/Icon'
-import { Button, ConfirmDialog, DataTable, InlineNotice, Sheet, TextArea, TextField } from '../../Shared/Product'
+import { Button, ConfirmDialog, DataTable, InlineNotice, SelectField, Sheet, TextArea, TextField } from '../../Shared/Product'
+import { isStorefrontWebsite, parseWebsiteValue, toWebsiteOptions } from '../../../../../utils/storefrontWebsite'
 import { PlatformIcon } from '../BuilderShared'
 import {
   getAppFieldError,
@@ -207,9 +208,29 @@ const BuilderPlatformPanel = (props) => {
 
 /** The General tab: the app's store listing and the values of each platform. */
 export const BuilderAppGeneral = (props) => {
-  const { app, updateApp, updatePlatform } = props
+  const { app, product, updateApp, updatePlatform, websitesState, loadWebsites, linkWebsite } = props
   const [, t] = useLanguage()
   const [, { showToast }] = useToast()
+  const canLink = Boolean(product && linkWebsite) && !isStorefrontWebsite(product)
+  const initialLink = product?.web_site_id ?? null
+  const [linkDraft, setLinkDraft] = useState(undefined)
+  const [linkCodes, setLinkCodes] = useState([])
+  const linkValue = linkDraft === undefined ? initialLink : linkDraft
+  const linkDirty = canLink && linkValue !== initialLink
+  const websiteLoading = Boolean(websitesState?.loading)
+  const websiteFailed = Boolean(websitesState?.error)
+  const linkCode = linkCodes.find(code => code.startsWith('web_site.'))
+  const linkMessages = {
+    'web_site.not_found': t('LINKED_WEBSITE_NOT_FOUND', 'That website no longer exists.'),
+    'web_site.self': t('LINKED_WEBSITE_SELF', 'A product cannot be linked to itself.'),
+    'web_site.not_web': t('LINKED_WEBSITE_NOT_WEB', 'Only a storefront website can be linked.'),
+    'web_site.source_is_web': t('LINKED_WEBSITE_SOURCE_IS_WEB', 'A website cannot be linked to another website.')
+  }
+  const linkError = linkCode ? (linkMessages[linkCode] || t('BUILDER_SAVE_ERROR', 'We couldn’t save it. Try again.')) : undefined
+
+  useEffect(() => {
+    if (canLink) loadWebsites?.()
+  }, [canLink])
 
   const initial = useMemo(() => toValues(app), [app.name, app.description, app.version, app.package])
   const [values, setValues] = useState(initial)
@@ -234,6 +255,8 @@ export const BuilderAppGeneral = (props) => {
   }
 
   const handleDiscard = () => {
+    setLinkDraft(undefined)
+    setLinkCodes([])
     setValues(initial)
     setSubmitted(false)
     setApiCodes([])
@@ -251,8 +274,22 @@ export const BuilderAppGeneral = (props) => {
       if (next !== initial[field]) changes[field] = field === 'description' ? (next || null) : next
     })
     setSaving(true)
-    const { ok, errorCodes } = await updateApp(changes)
+    setLinkCodes([])
+    let result = { ok: true, errorCodes: [] }
+    if (dirty) result = await updateApp(changes)
+    if (result.ok && linkDirty) {
+      const linked = await linkWebsite(linkValue)
+      if (linked.ok) {
+        setLinkDraft(undefined)
+      } else {
+        setSaving(false)
+        setLinkCodes(linked.errorCodes)
+        if (!linked.errorCodes.some(code => code.startsWith('web_site.'))) setFailed(true)
+        return
+      }
+    }
     setSaving(false)
+    const { ok, errorCodes } = result
     if (ok) {
       setSubmitted(false)
       showToast(ToastType.Success, t('BUILDER_SAVED_NEXT_BUILD', 'Saved. It applies on the next build.'))
@@ -312,8 +349,30 @@ export const BuilderAppGeneral = (props) => {
         )}
         <div className='odc-be-grid'>
           <AppFields idPrefix='builder-app' values={values} onChange={handleChange} messages={messages} t={t} />
+          {canLink && (
+            <div className='odc-be-field' data-full=''>
+              <SelectField
+                label={t('LINKED_WEBSITE', 'Linked website')}
+                value={linkValue ?? ''}
+                valueLabel={linkValue != null ? `#${linkValue}` : undefined}
+                options={toWebsiteOptions(websitesState?.sites, product.id, t('NONE', 'None'))}
+                onValueChange={value => {
+                  setLinkDraft(parseWebsiteValue(value))
+                  setLinkCodes([])
+                }}
+                disabled={saving || websiteLoading || websiteFailed}
+                loading={websiteLoading}
+                error={linkError}
+                hint={linkError
+                  ? undefined
+                  : (websiteFailed
+                      ? t('LINKED_WEBSITE_LOAD_ERROR', 'The websites could not be loaded.')
+                      : t('LINKED_WEBSITE_HELP', 'Order and cart recovery emails for this product will link to the selected website.'))}
+              />
+            </div>
+          )}
         </div>
-        {dirty && (
+        {(dirty || linkDirty) && (
           <div className='odc-be-actions'>
             <Button onClick={handleDiscard}>{t('BUILDER_DISCARD', 'Discard')}</Button>
             {/* disabled, not busy, while it saves: as main, Enter in a field can't send it twice */}

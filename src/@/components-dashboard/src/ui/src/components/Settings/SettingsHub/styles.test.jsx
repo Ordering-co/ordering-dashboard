@@ -24,10 +24,10 @@ describe('SettingsHub layout styles', () => {
 
       // The shell has no fixed 65px header any more: the only room above the layout is the notices (SidebarNav publishes it).
       expect(css).not.toContain('65px')
-      expect(css).toContain('height:calc(100vh - var(--odc-shell-notice-block,0px))')
-      expect(css).toContain('height:calc(100dvh - var(--odc-shell-notice-block,0px))')
-      expect(css).toContain('max-height:calc(100vh - var(--odc-shell-notice-block,0px))')
-      expect(css).toContain('max-height:calc(100dvh - var(--odc-shell-notice-block,0px))')
+      expect(css).toContain('height:calc(100vh - var(--odc-shell-notice-block,0vh))')
+      expect(css).toContain('height:calc(100dvh - var(--odc-shell-notice-block,0vh))')
+      expect(css).toContain('max-height:calc(100vh - var(--odc-shell-notice-block,0vh))')
+      expect(css).toContain('max-height:calc(100dvh - var(--odc-shell-notice-block,0vh))')
       expect(css).toContain('overflow:clip')
       expect(css).toContain('overflow-anchor:none')
       expect(css).toContain('min-width:0')

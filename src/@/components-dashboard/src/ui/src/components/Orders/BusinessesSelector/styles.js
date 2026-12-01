@@ -4,16 +4,16 @@ import styled from 'styled-components'
 export const Option = styled.div`
   display: flex;
   align-items: center;
-  column-gap: 10px;
-  padding: 5px;
+  column-gap: var(--od-x-space-2-5);
+  padding: var(--od-x-space-1-5);
 
   img {
-    width: 45px;
+    width: var(--od-x-avatar-lg);
   }
 `
 
 export const PlaceholderTitle = styled(Option)`
-  padding: 10px;
+  padding: var(--od-x-space-2-5);
 `
 
 export const OptionContent = styled.div`
@@ -22,26 +22,26 @@ export const OptionContent = styled.div`
 `
 
 export const OptionName = styled.div`
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? '#263238'};
+  color: var(--od-text);
   font-size: var(--od-type-control-value-size);
-  line-height: 1.3;
+  line-height: var(--od-x-leading-ui);
 `
 export const OptionCategory = styled.div`
-  color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? '#263238'};
+  color: var(--od-text-muted);
   font-size: var(--od-type-secondary-size);
-  line-height: 1.3;
+  line-height: var(--od-x-leading-ui);
 `
 
 export const WrapperBusinessImage = styled.div`
-  width: 45px;
-  height: 45px;
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? '#E3E3E3'};
-  border-radius: ${props => props.theme?.ordering?.radius?.panel ?? '10px'};
+  width: var(--od-x-avatar-lg);
+  height: var(--od-x-avatar-lg);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-panel);
 
   svg {
-    width: 100%;
-    height: 100%;
-    padding: 5px;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--od-x-space-1-5);
     box-sizing: border-box;
     border-radius: 50%;
   }
@@ -49,15 +49,15 @@ export const WrapperBusinessImage = styled.div`
 
 const BusinessImageStyled = styled.div`
   display: flex;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   box-sizing: border-box;
   position: relative;
   background-repeat: no-repeat, repeat;
   background-size: cover;
   object-fit: cover;
   background-position: center;
-  border-radius: 10px;
+  border-radius: var(--od-radius-panel);
 `
 export const BusinessImage = (props) => {
   return (

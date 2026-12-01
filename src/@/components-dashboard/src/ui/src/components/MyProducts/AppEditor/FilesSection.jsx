@@ -1,3 +1,4 @@
+import { rasterFormatsForRules, webpInputFormats } from '../../Builder/ThemeSchemaEditor/imageResize'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { useLanguage, useToast, ToastType } from '../../../../../index'
@@ -137,9 +138,13 @@ export const FilesSection = (props) => {
     restore(failedSave ? errorRef : statusRef, { preferFallback: failedSave })
   }
 
-  const acceptedHint = (extension) => {
+  const acceptedHint = (extension, rules) => {
+    const formats = rasterFormatsForRules(rules)
+    const input = formats.includes('png') || formats.includes('jpg')
+      ? webpInputFormats(String(extension).split(',').map(format => format.trim().replace(/^\./, ''))).map(format => `.${format}`).join(', ')
+      : `.${extension}`
     const [before, after] = t('ACCEPTED_FILE_FORMATS', 'Accepted formats: _formats_').split('_formats_')
-    return <>{before}<span className='odc-figure'>{`.${extension}`}</span>{after}</>
+    return <>{before}<span className='odc-figure'>{input}</span>{after}</>
   }
 
   const hasChanges = Object.values(changes).some(Boolean)
@@ -151,12 +156,13 @@ export const FilesSection = (props) => {
           <Field
             key={item.id}
             label={item.name}
-            hint={item?.file_rules?.extension ? acceptedHint(item.file_rules.extension) : undefined}
+            hint={item?.file_rules?.extension ? acceptedHint(item.file_rules.extension, item.file_rules) : undefined}
           >
             <InputFile
               name={item.name}
               maxFileSize={Math.max(item?.file_rules?.max_size || 0, 1024)}
               accept={'.' + item?.file_rules?.extension}
+              fileRules={item?.file_rules}
               defaultValue={item?.source_path}
               updateInput={file => handleChange(String(item.id), file)}
             />

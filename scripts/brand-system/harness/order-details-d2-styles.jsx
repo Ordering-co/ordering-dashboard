@@ -1,8 +1,8 @@
 import React from 'react'
-import { ChevronDown, Image as ImageIcon, InfoCircle, Plus, Telephone, Trash } from 'react-bootstrap-icons'
+import { ChevronDown, Image as ImageIcon, Info as InfoCircle, Phone, Plus, Send as SendIcon, Trash2 as Trash } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
 // Adapted 2026-10-08 (W1-6a, T1-6-4a): «Send» is the Product primary Button with the Lucide glyph, as in the chat; its type and targets are P/'s
-import { Button as ProductButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product'
-import { Send as SendIcon } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
+// the call action of the contact block is a small Product IconButton (OrderContactInformation)
+import { Button as ProductButton, IconButton as ProductIconButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product'
 import '../../../src/brand/candidates.css'
 import fixtureAttachment from '../../../src/assets/images/call-center-app.png'
 
@@ -26,14 +26,12 @@ import {
   WrapperSendMessageButton
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/Messages/styles'
 import {
-  ActionIconWrapper,
   BusinessInfo,
   CustomerEditWrapper,
   CustomerInfoTable,
   InfoContent,
   PhotoWrapper,
-  ReviewButton,
-  ToggleItemWrapper
+  ReviewButton
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderContactInformation/styles'
 import {
   BubbleConsole as LogisticBubble,
@@ -49,7 +47,7 @@ import {
   RoundBorder,
   WrapMetaFields
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/OrderMetaFields/styles'
-import { Button, IconButton } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Button, IconButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
 
 export const OrderDetailsD2StylesFixture = () => (
   <main data-testid='order-details-d2-styles' style={{ display: 'grid', gap: 24, maxWidth: 720, minWidth: 0, padding: 24 }}>
@@ -96,7 +94,7 @@ export const OrderDetailsD2StylesFixture = () => (
     </section>
 
     <section data-testid='contact-open' aria-label='Contact information open state'>
-      <ToggleItemWrapper active>
+      <div>
         <button type='button' className='disclosure-button' aria-expanded='true'>
           <BusinessInfo>
             <PhotoWrapper aria-hidden='true'>OS</PhotoWrapper>
@@ -104,8 +102,8 @@ export const OrderDetailsD2StylesFixture = () => (
           </BusinessInfo>
           <ChevronDown className='down-arrow' />
         </button>
-        <ActionIconWrapper><IconButton type='button' aria-label='Call Synthetic Store Alpha'><Telephone /></IconButton></ActionIconWrapper>
-      </ToggleItemWrapper>
+        <div><ProductIconButton icon={Phone} size='sm' label='Call Synthetic Store Alpha' /></div>
+      </div>
       <CustomerInfoTable>
         <tbody>
           <tr><td>Email</td><td><a href='mailto:operations-contact-with-a-very-long-name@example.test'>operations-contact-with-a-very-long-name@example.test</a></td></tr>

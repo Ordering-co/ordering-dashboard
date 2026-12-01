@@ -15,12 +15,6 @@ vi.mock('../../../../contexts/ProjectContext', () => ({
   useProjectState: () => [{}]
 }))
 
-vi.mock('react-bootstrap', () => ({
-  Dropdown: {
-    Item: ({ children, ...props }) => <button {...props}>{children}</button>
-  }
-}))
-
 vi.mock('../../../../styles', () => ({
   Button: ({ children, ...props }) => <button {...props}>{children}</button>,
   Input: (props) => <input {...props} />

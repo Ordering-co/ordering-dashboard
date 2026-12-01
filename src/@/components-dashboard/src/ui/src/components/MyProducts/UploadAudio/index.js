@@ -1,9 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useId } from 'react'
 import { useLanguage, ExamineClick, DragAndDrop, UploadAudio as UploadAudioController } from '../../../../../index'
-import { CloudUploadFill, FileMusicFill } from 'react-bootstrap-icons'
-import { Button, Input } from '../../../styles'
+import { Upload, FileText } from '../../Shared/Icon'
+import { AlertDialog, Button, Skeleton, TextField } from '../../Shared/Product'
 import { bytesConverter } from '../../../utils'
-import { Alert } from '../../Shared'
 import {
   Container,
   FileUploadBox,
@@ -13,16 +12,15 @@ import {
   ButtonGroup,
   PdfIconBox
 } from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 
 const UploadAudioUI = (props) => {
-  const { onClose, formState, changeFormState, handleUploadAudio } = props
+  const { onClose, formState, changeFormState, handleUploadAudio, hideTitle } = props
 
   const [, t] = useLanguage()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
 
   const fileRef = useRef(null)
+  const urlInputId = useId()
 
   const closeAlert = () => {
     setAlertState({
@@ -89,12 +87,13 @@ const UploadAudioUI = (props) => {
   return (
     <>
       <Container>
-        <h2>{t('UPLOAD_YOUR_CUSTOM_SOUNDS', 'Upload your custom sounds')}</h2>
+        {/* hideTitle: the Dialog that hosts it already shows this title */}
+        {!hideTitle && <h2>{t('UPLOAD_YOUR_CUSTOM_SOUNDS', 'Upload your custom sounds')}</h2>}
         <p>{t('UPLOAD_CUSTOM_SOUNDS_DESC', 'Click to upload your custom sounds or share your custom sounds link')}</p>
         <FileUploadBox onClick={() => fileRef.current.click()}>
           {formState?.loading
             ? (
-            <Skeleton height={150} />
+            <Skeleton block='100%' />
               )
             : (
             <ExamineClick
@@ -107,11 +106,11 @@ const UploadAudioUI = (props) => {
                 accept='.mp3, .aac, .ogg'
               >
                 {formState?.changes?.file && (
-                  <PdfIconBox><FileMusicFill /></PdfIconBox>
+                  <PdfIconBox><FileText /></PdfIconBox>
                 )}
                 <UploadIconBox>
                   <div>
-                    <CloudUploadFill />
+                    <Upload />
                     <p>{t('DRAG_AND_DROP', 'Drag and drop')}</p>
                   </div>
                 </UploadIconBox>
@@ -121,43 +120,44 @@ const UploadAudioUI = (props) => {
         </FileUploadBox>
         <Or>{t('OR', 'Or')}</Or>
         <FormControl>
-          <label>{t('SHARE_CUSTOM_SOUNDS_LINK', 'Share your custom sounds link')}</label>
+          <label htmlFor={urlInputId}>{t('SHARE_CUSTOM_SOUNDS_LINK', 'Share your custom sounds link')}</label>
           {formState?.loading
             ? (
-            <Skeleton height={44} />
+            <Skeleton block='var(--od-x-row-comfortable)' />
               )
             : (
-            <Input
+            <TextField
+              id={urlInputId}
+              aria-label={t('SHARE_CUSTOM_SOUNDS_LINK', 'Share your custom sounds link')}
               placeholder={t('URL', 'URL')}
               defaultValue={formState?.changes?.url}
-              onChange={(e) => changeFormState({ url: e.target.value })}
+              onChange={(value) => changeFormState({ url: value })}
             />
               )}
         </FormControl>
         <ButtonGroup>
           <Button
-            color='primary'
-            outline
+            size='lg'
             onClick={onClose}
           >
             {t('CANCEL', 'Cancel')}
           </Button>
           <Button
-            color='primary'
+            size='lg'
+            variant='primary'
             onClick={() => handleSendRequest()}
           >
             {t('UPLOAD', 'Upload')}
           </Button>
         </ButtonGroup>
       </Container>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('ORDERING', 'Ordering.co')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        onClose={closeAlert}
       />
     </>
   )

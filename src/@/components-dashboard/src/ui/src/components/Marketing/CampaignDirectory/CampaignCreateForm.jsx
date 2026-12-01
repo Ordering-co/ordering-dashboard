@@ -7,22 +7,26 @@ import { describeDateFormat, formatDay, formatVisibleDay } from '../../../../../
 import { CampaignEmail } from '../CampaignEmail'
 import { CampaignSMS } from '../CampaignSMS'
 import { CampaignNotification } from '../CampaignNotification'
-import { AUDIENCE_TYPES, CREATABLE_CHANNELS, RULE_TYPES, audienceLabel, channelLabel, formatCount } from './campaignData'
+import { AUDIENCE_TYPES, CREATABLE_CHANNELS, RULE_TYPES, audienceLabel, audienceSentence, channelLabel, formatCount, ruleOf } from './campaignData'
 import {
   actionOf,
+  audienceKey,
   buildOverrides,
   conditionsKey,
+  convertRulesForAudience,
   dateSettings,
-  fixedOperatorProblem,
   incompleteRule,
   isDirty,
   missingForSend,
+  readFailure,
   ruleProblem,
   splitStamp,
   stampOf,
   toDraft
 } from './campaignDraft'
+import { CampaignBusinesses } from './CampaignBusinesses'
 import { CampaignDelivery } from './CampaignDelivery'
+import { CampaignForceConfirm } from './CampaignForceConfirm'
 import { CampaignRules } from './CampaignRules'
 import { CampaignSendConfirm } from './CampaignSendConfirm'
 import './campaign-form.css'
@@ -46,6 +50,12 @@ import './campaign-form.css'
 // `body` holds the sections and the dialogs (the confirmation and the error), `footer` the reason line, «Cancel» and the one button, `dirty`
 // the same boolean as `onDirtyChange`. Without a render prop the form draws `body` and then `footer`. It needs no `footerHost`.
 //
+// THE AUDIENCE (CA-B5 + the filter builder): the type (Fixed / Dynamic), the rules as a bar of filter chips (CampaignRules), the limit to
+// businesses (CampaignBusinesses) and the reach: «Reaches N customers» from the preview (`audienceState`, the same request the controller
+// makes on every change) with one plain sentence of what the rules say. A FIXED audience that reaches nobody cannot be sent (the button waits
+// with «No customers match these rules»); a dynamic one may be empty now (people match later). An audience of more than 10,000 is refused by
+// the API until the person confirms «Send anyway» (CampaignForceConfirm), which asks again with `force: true`; there is no cap.
+//
 // Props: everything K/CampaignDetail gives its UI (`formState`, `contactState`, `audienceState`, `categoryList`, `handleChangeInput`,
 // `handleChangeItem`, `handleChangeType`, `handleChangeData`, `handleChangeContact`, `handleAddCampaign`, …) plus
 //   - `onDirtyChange(bool)`: true as soon as any field has a value (name, title, body, a rule, a date);
@@ -62,7 +72,9 @@ const REASONS = {
   audience: (t) => t('CAMPAIGNS_MISSING_AUDIENCE', 'Choose an audience: Fixed or Dynamic'),
   title: (t) => t('CAMPAIGNS_MISSING_TITLE', 'Add a title'),
   body: (t) => t('CAMPAIGNS_MISSING_BODY', 'Write the message'),
-  schedule_date: (t) => t('REQUIRED_SCHEDULED_DATE', 'Scheduled date is required')
+  schedule_date: (t) => t('REQUIRED_SCHEDULED_DATE', 'Scheduled date is required'),
+  // a FIXED audience that reaches nobody cannot be sent: there is nobody to send it to
+  no_match: (t) => t('CAMPAIGNS_AUDIENCE_NO_MATCH', 'No customers match these rules')
 }
 
 const ACTIONS = {
@@ -104,6 +116,16 @@ const countOf = (audienceState) => {
   return Number.isFinite(number) && number >= 0 ? number : null
 }
 
+// What the API refused about a part of the form, next to it (its text, already translated). `prefix` names the rule it is about.
+const FieldError = ({ messages, prefix }) => {
+  if (!Array.isArray(messages) || messages.length === 0) return null
+  return (
+    <div role='alert' className='odc-campaign-field-error'>
+      {messages.map(message => <p key={message}>{prefix ? `${prefix}: ${message}` : message}</p>)}
+    </div>
+  )
+}
+
 export const CampaignCreateForm = (props) => {
   const { children, onDirtyChange, onCancel, ...controller } = props
   const {
@@ -113,15 +135,17 @@ export const CampaignCreateForm = (props) => {
     categoryList,
     handleChangeInput,
     handleChangeItem,
+    handleChangeItems,
     handleChangeType,
     handleAddCampaign,
+    getAudienceOptions,
     onClose
   } = controller
 
   const [languageState, t] = useLanguage()
   const locale = languageState?.language?.code // redesign CA-R1 (live check): the reach is written in the person's number format
   const [{ configs } = {}] = useConfig() || []
-  const [{ parseDate } = {}] = useUtils() || []
+  const [{ parseDate, parsePrice } = {}] = useUtils() || []
   const { ask, dialog: activateDialog } = useConfirmStep() // redesign D-6: «create and start sending»
   const ids = { name: useId(), channel: useId(), audience: useId(), message: useId(), delivery: useId(), reason: useId() }
 
@@ -131,18 +155,39 @@ export const CampaignCreateForm = (props) => {
   const [rows, setRows] = useState(() => (Array.isArray(formState?.changes?.conditions) ? formState.changes.conditions : []))
   const [configured, setConfigured] = useState(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  // the confirmation of an audience of more than 10,000: it takes the place of the confirmation that was open when the API said so
+  const [forceOpen, setForceOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState(null)
+  // what the API refused, by where it belongs (see readFailure), with the draft it was refused for: it goes away when that part changes
+  const [refusal, setRefusal] = useState(null)
+  // the names of what the rules and the business limit point at (`business:12` -> «Downtown»): the form keeps only ids
+  const [names, setNames] = useState({})
   const submittingRef = useRef(false)
   const messageHeading = useRef(null)
 
-  const draft = toDraft(formState, contactState, {
+  const base = toDraft(formState, contactState, {
     when: delivery.when,
     scheduledTime: delivery.scheduledTime,
     endTime: delivery.endTime,
     conditions: rows,
     isConfigured: configured
   })
+
+  // ---- the reach: a count is shown only while it is FRESH (auditor #3) --------------------------------------------------------------
+  // The controller counts only when the rules or the business limit change and there is at least one rule. The count is the answer for the
+  // rules, the businesses and the channel that were in the form when `loading` turned true; any other state of the form has no count to show.
+  const loading = !!audienceState?.loading
+  const controllerKey = audienceKey(formState?.changes?.conditions, formState?.changes?.businesses, formState?.changes?.exclude_businesses)
+  const [snapshot, setSnapshot] = useState(null)
+  useEffect(() => {
+    if (loading) setSnapshot({ key: controllerKey, channel: base.channel })
+  }, [loading])
+  const count = countOf(audienceState)
+  const fresh = !loading && !audienceState?.error && snapshot !== null && snapshot.key === controllerKey && snapshot.channel === base.channel && count !== null
+
+  // `reach` is the customers the audience reaches NOW, only while the count is fresh: a fixed audience that reaches nobody cannot be sent
+  const draft = { ...base, reach: fresh ? count : null }
   const missing = missingForSend(draft)
   const action = actionOf(draft)
   const dirty = isDirty(draft)
@@ -151,17 +196,13 @@ export const CampaignCreateForm = (props) => {
     if (typeof onDirtyChange === 'function') onDirtyChange(dirty)
   }, [dirty])
 
-  // ---- the reach: a count is shown only while it is FRESH (auditor #3) --------------------------------------------------------------
-  // The controller counts only when the rules change and there is at least one. The count is the answer for the rules and the channel
-  // that were in the form when `loading` turned true; any other state of the form has no count to show.
-  const loading = !!audienceState?.loading
-  const controllerKey = conditionsKey(formState?.changes?.conditions)
-  const [snapshot, setSnapshot] = useState(null)
-  useEffect(() => {
-    if (loading) setSnapshot({ key: controllerKey, channel: draft.channel })
-  }, [loading])
-  const count = countOf(audienceState)
-  const fresh = !loading && !audienceState?.error && snapshot !== null && snapshot.key === controllerKey && snapshot.channel === draft.channel && count !== null
+  // ---- what the rules and the business limit point at, by name (the form keeps ids) ----------------------------------------------------
+  const keyOfName = (entity, id) => `${entity}:${id}`
+  const nameOfRule = (type, id) => names[keyOfName(ruleOf(type)?.entity, id)]
+  const nameOfBusiness = (id) => names[keyOfName('business', id)]
+  const rememberName = (entity, id, name) => {
+    if (name) setNames(current => ({ ...current, [keyOfName(entity, id)]: name }))
+  }
 
   // ---- writes to the controller: ONE call per user action (its handlers close over the state of the last render) -------------------
   const onName = (value) => handleChangeInput({ target: { name: 'name', value } })
@@ -171,13 +212,28 @@ export const CampaignCreateForm = (props) => {
     handleChangeType('contact_type', value)
   }
 
-  const onAudience = (value) => handleChangeItem('audience_type', value)
+  // The audience type changes what a date means (a day of the calendar or a number of days back), so the rules are converted with it, in the
+  // same write: the type and the rules the controller holds change together
+  const onAudience = (value) => {
+    const next = convertRulesForAudience(rows, draft.audience, value)
+    setRows(next)
+    const finished = next.filter(row => !ruleProblem(row, value)).map(row => ({ ...row }))
+    handleChangeItems({
+      audience_type: value,
+      ...(conditionsKey(finished) !== conditionsKey(formState?.changes?.conditions) ? { conditions: finished } : {})
+    })
+  }
 
   const onRules = (next) => {
     setRows(next)
-    // the controller counts and sends what it holds: only the finished rules. Copies, because it deletes null keys in place before counting.
-    const finished = next.filter(row => !ruleProblem(row)).map(row => ({ ...row }))
-    if (conditionsKey(finished) !== controllerKey) handleChangeItem('conditions', finished)
+    // the controller counts and sends what it holds: only the finished rules (copies: the rows of the form are never touched)
+    const finished = next.filter(row => !ruleProblem(row, draft.audience)).map(row => ({ ...row }))
+    if (conditionsKey(finished) !== conditionsKey(formState?.changes?.conditions)) handleChangeItem('conditions', finished)
+  }
+
+  // the business limit is two keys of the request: one write
+  const onBusinesses = ({ ids, exclude }) => {
+    handleChangeItems({ businesses: ids, exclude_businesses: ids.length > 0 && exclude === true })
   }
 
   const onDelivery = (patch) => {
@@ -201,20 +257,61 @@ export const CampaignCreateForm = (props) => {
     }
   }
 
+  // ---- what the API refused ---------------------------------------------------------------------------------------------------------
+  // The text is the API's (translated by it); the code says where it goes: next to the field, the rule, the businesses or the audience it is
+  // about, or in the dialog when it is nothing in the form (a canceled campaign, a failure to save). A refusal goes away when its part changes.
+  const refusalSnapshot = {
+    name: draft.name,
+    channel: `${draft.channel}|${configured}`,
+    audience: `${draft.audience}|${audienceKey(rows, draft.businesses.ids, draft.businesses.exclude)}`,
+    delivery: `${draft.when}|${draft.scheduledAt}|${draft.endAt}`,
+    message: `${draft.title}|${draft.body}`
+  }
+  const showRefusal = (read) => {
+    // the position the API names is the position in the list that was SENT: the finished rules, in the order of the form
+    const sent = rows.filter(row => !ruleProblem(row, draft.audience))
+    const byType = {}
+    Object.keys(read.rules.byIndex).forEach(index => {
+      const row = sent[Number(index)]
+      const key = row ? row.type : null
+      if (key) byType[key] = read.rules.byIndex[index]
+      else read.rules.general.push(...read.rules.byIndex[index])
+    })
+    const sections = { ...read.sections }
+    if (read.rules.general.length > 0) sections.audience = [...(sections.audience || []), ...read.rules.general]
+    setRefusal({ at: refusalSnapshot, sections, byType })
+    if (read.general.length > 0) {
+      setFailure({ content: read.general })
+    } else if (Object.keys(sections).length === 0 && Object.keys(byType).length === 0) {
+      setFailure({ content: [t('CAMPAIGNS_CREATE_FAILED', 'The campaign could not be created.')] })
+    }
+  }
+  // the refused part, while it is still as it was refused
+  const refusedIn = (section) => (refusal && refusal.at[section] === refusalSnapshot[section] ? refusal.sections[section] || [] : [])
+  const refusedRules = refusal && refusal.at.audience === refusalSnapshot.audience ? Object.keys(refusal.byType) : []
+
   // ---- send -------------------------------------------------------------------------------------------------------------------------
-  const send = async () => {
+  // `force`: the person confirmed «Send anyway» to an audience of more than 10,000 customers
+  const send = async ({ force = false } = {}) => {
     if (submittingRef.current) return
     submittingRef.current = true
     setSubmitting(true)
     try {
-      const result = await handleAddCampaign(buildOverrides(draft))
+      const result = await handleAddCampaign(buildOverrides(draft, { force }))
+      // whichever confirmation was open is over: the one of a large audience, if the API asks for it, takes its place
       setConfirmOpen(false)
+      setForceOpen(false)
       if (result && result.ok === false) {
-        const messages = messagesOf(result.error)
-        setFailure({ content: messages.length ? messages : [t('CAMPAIGNS_CREATE_FAILED', 'The campaign could not be created.')] })
+        const read = readFailure(result.error, result.error_codes)
+        if (read.force) {
+          setForceOpen(true)
+        } else {
+          showRefusal(read)
+        }
       }
     } catch (error) {
       setConfirmOpen(false)
+      setForceOpen(false)
       const messages = messagesOf(error?.message)
       setFailure({ content: messages.length ? messages : [t('CAMPAIGNS_CREATE_FAILED', 'The campaign could not be created.')] })
     } finally {
@@ -266,12 +363,7 @@ export const CampaignCreateForm = (props) => {
       const rule_ = rule ? ruleLabelOf(rule.type, t) : ''
       return t('CAMPAIGNS_MISSING_RULE', 'Finish the rule "_rule_"').replace('_rule_', () => rule_)
     }
-    if (id === 'rule_fixed_operator') {
-      const rule = draft.conditions.find(condition => fixedOperatorProblem(condition))
-      return fixedOperatorProblem(rule) === 'count'
-        ? t('REQUIRED_MORE_OR_LESS_OPTION_WHEN_FIXED', 'when audience type is Fixed, order condition is required More or Less option')
-        : t('REQUIRED_BEFORE_OR_RANGE_OPTION_WHEN_FIXED', 'when audience type is Fixed, date condition is required Before or Date range option')
-    }
+    if (id === 'rule_fixed_operator') return t('CAMPAIGNS_FIXED_DATE_OPERATOR', 'When the audience is Fixed, a date must be a start, an end or a range')
     return Object.prototype.hasOwnProperty.call(REASONS, id) ? REASONS[id](t) : ''
   }
   const reason = missing.length > 0 ? reasonText(missing[0]) : ''
@@ -283,10 +375,22 @@ export const CampaignCreateForm = (props) => {
     const day = typeof stamp === 'string' ? stamp.slice(0, 10) : ''
     return parseDate ? formatVisibleDay(day, parseDate) : formatDay(day, spec)
   }
+  const formatMoney = parsePrice ? (amount) => parsePrice(amount) : undefined
+
+  // «Customers who ordered at least 3 times in the last 30 days…»: the rules and the limit in one sentence, from the finished rules only
+  const sentence = audienceSentence(
+    t,
+    rows.filter(row => !ruleProblem(row, draft.audience)),
+    { ids: draft.businesses.ids, exclude: draft.businesses.exclude, nameOf: nameOfBusiness },
+    { formatDate, formatMoney, nameOf: nameOfRule, locale }
+  )
 
   // ---- the sections -----------------------------------------------------------------------------------------------------------------
   const Editor = EDITORS[draft.channel]
+  const finishedCount = rows.filter(row => !ruleProblem(row, draft.audience)).length
   const reachLine = (() => {
+    // nothing to count without a finished rule: the controller never asks, and an old answer would be about other rules
+    if (finishedCount === 0) return null
     if (loading) {
       return (
         <p className='odc-campaign-reach' aria-busy='true'>
@@ -301,11 +405,18 @@ export const CampaignCreateForm = (props) => {
     return <p className='odc-campaign-reach'>{withFigure(REACH[count === 1 ? 'one' : 'other'](t), formatCount(count, locale))}</p>
   })()
 
+  // nobody matches: said next to the count, and (for a fixed audience) as the reason the button waits. A dynamic audience may be empty now.
+  const emptyNote = fresh && count === 0 && finishedCount > 0
+    ? (draft.audience === 'dynamic'
+        ? t('CAMPAIGNS_REACH_ZERO_DYNAMIC', 'No customers match yet. Customers who match later will receive it.')
+        : t('CAMPAIGNS_REACH_ZERO_FIXED', 'No customers match these rules. Change a filter to reach someone.'))
+    : null
+
   const body = (
     <div className='odc-root odc-campaign-form'>
       <section className='odc-campaign-section' aria-labelledby={ids.name}>
         <h3 id={ids.name} className='odc-campaign-section-title'>{t('NAME', 'Name')}</h3>
-        <TextField aria-label={t('NAME', 'Name')} value={draft.name} onChange={onName} />
+        <TextField aria-label={t('NAME', 'Name')} value={draft.name} onChange={onName} error={refusedIn('name')[0]} />
       </section>
 
       <section className='odc-campaign-section' aria-labelledby={ids.channel}>
@@ -325,6 +436,7 @@ export const CampaignCreateForm = (props) => {
             {setupText}
           </InlineNotice>
         )}
+        <FieldError messages={refusedIn('channel')} />
       </section>
 
       <section className='odc-campaign-section' aria-labelledby={ids.audience}>
@@ -342,8 +454,33 @@ export const CampaignCreateForm = (props) => {
               : t('CAMPAIGN_DYNAMIC_DESCRIPTION', 'People who match rules now and in the future')
           }))}
         />
-        <CampaignRules conditions={rows} onChange={onRules} formatDate={formatDate} />
+        <CampaignRules
+          conditions={rows}
+          onChange={onRules}
+          audience={draft.audience}
+          formatDate={formatDate}
+          formatMoney={formatMoney}
+          nameOf={nameOfRule}
+          onPickEntity={(type, id, name) => rememberName(ruleOf(type)?.entity, id, name)}
+          getAudienceOptions={getAudienceOptions}
+          invalidTypes={refusedRules}
+        />
+        {refusedRules.map(type => (
+          <FieldError key={type} messages={refusal.byType[type]} prefix={ruleLabelOf(type, t)} />
+        ))}
+        <CampaignBusinesses
+          ids={draft.businesses.ids}
+          exclude={draft.businesses.exclude}
+          onChange={onBusinesses}
+          nameOf={nameOfBusiness}
+          onName={(id, name) => rememberName('business', id, name)}
+          getAudienceOptions={getAudienceOptions}
+          errors={refusedIn('businesses')}
+        />
         {reachLine}
+        {sentence && <p className='odc-campaign-summary'>{sentence}</p>}
+        {emptyNote && <p className='odc-campaign-reach-note' role='status'>{emptyNote}</p>}
+        <FieldError messages={refusedIn('audience')} />
       </section>
 
       <section className='odc-campaign-section' aria-labelledby={ids.message}>
@@ -352,12 +489,14 @@ export const CampaignCreateForm = (props) => {
           // one editor, one embedded settings list: it keeps its own gate, «Tech Support» and the help link (decision 34)
           ? <Editor key={draft.channel} {...controller} hideActions onConfigStateChange={setConfigured} />
           : <p className='odc-campaign-muted'>{t('CAMPAIGNS_CHOOSE_CHANNEL_FIRST', 'Choose a channel first')}</p>}
+        <FieldError messages={refusedIn('message')} />
       </section>
 
       {draft.audience && (
         <section className='odc-campaign-section' aria-labelledby={ids.delivery}>
           <h3 id={ids.delivery} className='odc-campaign-section-title'>{t('DELIVERY', 'Delivery')}</h3>
           <CampaignDelivery audienceType={draft.audience} draft={draft} onChange={onDelivery} />
+          <FieldError messages={refusedIn('delivery')} />
         </section>
       )}
 
@@ -367,10 +506,18 @@ export const CampaignCreateForm = (props) => {
         channel={draft.channel}
         count={fresh ? count : null}
         busy={submitting || !!formState?.loading}
-        onConfirm={send}
+        onConfirm={() => send()}
         onCancel={() => setConfirmOpen(false)}
       />
       {activateDialog}
+      <CampaignForceConfirm
+        open={forceOpen}
+        count={fresh ? count : null}
+        action={action}
+        busy={submitting || !!formState?.loading}
+        onConfirm={() => send({ force: true })}
+        onCancel={() => setForceOpen(false)}
+      />
       <AlertDialog
         open={failure !== null}
         title={t('CAMPAIGN', 'Campaign')}

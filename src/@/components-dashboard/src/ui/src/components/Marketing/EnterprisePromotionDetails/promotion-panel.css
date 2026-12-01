@@ -23,6 +23,11 @@
   max-inline-size: 100%;
 }
 
+/* redesign : the way back to Products or Categories while the person chooses the businesses they were missing */
+.odc-promo-resume {
+  margin-block-end: var(--od-space-3);
+}
+
 /* The error of a delete that failed, inside the confirmation: it keeps the text of the API, in the danger colour */
 .odc-promo-delete-error {
   margin: var(--od-space-3) 0 0;

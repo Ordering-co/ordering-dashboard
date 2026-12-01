@@ -15,6 +15,7 @@ import { createDashboardTheme } from './brand/adapter'
 import reportWebVitals from './reportWebVitals'
 import { Router } from './router'
 import { OrderingProvider, AssistantProvider } from '~components'
+import { useLanguage } from '~components/contexts/LanguageContext'
 // the shell imports ~ui pieces by file. The ~ui index reaches every component, and with it every
 // stylesheet, so importing it here put the whole app's CSS in the entry stylesheet that blocks the first paint.
 import { ThemeProvider } from '~ui/src/contexts/ThemeContext'
@@ -22,7 +23,7 @@ import { ConfigFileContext } from '~ui/src/contexts/ConfigFileContext'
 import { ProjectProvider } from '~ui/src/contexts/ProjectContext'
 import { InfoShareProvider } from '~ui/src/contexts/InfoShareContext'
 import { FilterValuesProvider } from '~ui/src/contexts/FilterValuesContext'
-import { Alert } from '~ui/src/components/Shared/Confirm'
+import { AlertDialog } from '~ui/src/components/Shared/Product/AlertDialog'
 import { Toast } from '~ui/src/styles/Toast'
 import { getOrderingSubdomains } from '~ui/src/utils'
 
@@ -31,7 +32,6 @@ import notificationMp3 from './assets/sounds/notification.mp3'
 import notificationOgg from './assets/sounds/notification.ogg'
 import settings from './config'
 import { publicAssetUrl } from './utils/publicAssetUrl'
-import { getStoredLanguageCode } from './utils/storage'
 import { applyLocalProjectPin } from './utils/local-tenant'
 import { getDashboardEnvironment } from './utils/dashboardBranding'
 import {
@@ -61,11 +61,8 @@ import isotype from './assets/images/isotype.svg'
 import isotypeInvert from './assets/images/isotype-invert.svg'
 import logoPdf from './assets/images/logo-pdf.png'
 
-import notFound from './assets/images/not-found.svg'
-import personalization from './assets/images/personalization.svg'
 import mobileCase from './assets/images/mobile-case.png'
 import mobileMask from './assets/images/mobile-mask.png'
-import registerOrder from './assets/images/register-order.png'
 import level from './assets/images/level.png'
 import mobileHalfMask from './assets/images/mobile-half-mask.png'
 import whatsappHeader from './assets/images/whatsapp-header.png'
@@ -75,8 +72,6 @@ import deliverect from './assets/images/deliverect.png'
 import ItsaCheckmateLogo from './assets/images/ItsaCheckmateLogo.png'
 import doordash from './assets/images/door-dash.png'
 import lalamove from './assets/images/lala-move.png'
-import importMenu from './assets/images/import-menu.png'
-import importedMenu from './assets/images/imported-menu.png'
 import pickerExpress from './assets/images/picker-express.png'
 import googleCalendarIcon from './assets/images/google-calendar-icon.png'
 
@@ -98,19 +93,11 @@ import kioskApp from './assets/images/kiosk-app.png'
 import callCenterApp from './assets/images/call-center-app.png'
 
 /**
- * business tutorials
- */
-import businessTutorial1 from './assets/images/tutorials/business-tutorial-1.png'
-import businessTutorial2 from './assets/images/tutorials/business-tutorial-2.png'
-
-/**
  * dummies
  */
 import storeDummy from './assets/images/dummies/store.png'
-import noOrders from './assets/images/dummies/no-orders.png'
 import promotionDummy from './assets/images/dummies/promotion.png'
 import productDummy from './assets/images/dummies/product.png'
-import noBusinesses from './assets/images/dummies/no-businesses.png'
 
 /**
  * icons
@@ -291,11 +278,8 @@ const logos = {
 theme.images = {
   logos,
   general: {
-    notFound,
-    personalization,
     mobileCase,
     mobileMask,
-    registerOrder,
     level,
     mobileHalfMask,
     whatsappHeader,
@@ -306,8 +290,6 @@ theme.images = {
     doordash,
     lalamove,
     pickerExpress,
-    importMenu,
-    importedMenu,
     googleCalendarIcon
   },
   apps: {
@@ -459,15 +441,9 @@ theme.images = {
     android
   },
   dummies: {
-    noOrders,
-    noBusinesses,
     businessLogo: storeDummy,
     promotionDummy,
     product: productDummy
-  },
-  tutorials: {
-    businessTutorial1,
-    businessTutorial2
   },
   preview: {
     marketplace,
@@ -487,8 +463,21 @@ theme.sounds = {
 
 const dashboardTheme = createDashboardTheme(theme)
 
+const OrderAlert = ({ open, title, content, onClose }) => {
+  const [, t] = useLanguage()
+  return (
+    <AlertDialog
+      open={open}
+      title={title}
+      content={content}
+      closeLabel={t('CLOSE', 'Close')}
+      confirmLabel={t('ACCEPT', 'Accept')}
+      onClose={onClose}
+    />
+  )
+}
+
 const RouteApp = () => {
-  const language = getStoredLanguageCode()
   const auth = readStoredDashboardAuth(window, settings)
   const isOrderingSubdomain = getOrderingSubdomains()
   const storedProject = window.localStorage.getItem('project')
@@ -502,10 +491,6 @@ const RouteApp = () => {
 
   const [configFile, updateConfigFile] = useState({
     ...settings,
-    api: {
-      ...settings.api,
-      language
-    },
     project
   })
 
@@ -595,7 +580,7 @@ const RouteApp = () => {
       >
         <ThemeProvider theme={dashboardTheme}>
           <AutologinParams configFile={configFile}>
-            <OrderingProvider Alert={Alert}>
+            <OrderingProvider Alert={OrderAlert}>
               <InfoShareProvider>
                 <ProjectProvider>
                   <PostHogIdentify />

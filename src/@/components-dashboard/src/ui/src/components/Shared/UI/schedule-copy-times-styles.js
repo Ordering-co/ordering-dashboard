@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 
-import { Button, IconButton } from '../../../styles/Buttons'
+import { Button, IconButton } from '../Product/Button'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './schedule-copy-times.css'
 
@@ -44,6 +44,7 @@ export const CopyItem = styled(Button).withConfig({
   shouldForwardProp: prop => prop !== 'isChecked'
 }).attrs(props => ({
   className: 'od-schedule-copy-day',
+  variant: 'ghost',
   'data-copy-source': props.disabled ? '' : undefined,
   'data-copy-checked': props.isChecked ? '' : undefined
 }))`

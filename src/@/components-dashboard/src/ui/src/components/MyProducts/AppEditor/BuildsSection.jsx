@@ -19,6 +19,7 @@ import { BuildPill, BuildTypeTabs, usePickedBuildType } from '../../Builder/Buil
 import { BuildDialog } from '../../Builder/BuilderAppBuilds/BuildDialogs'
 import { useInstallLinks, useLinkCountdown } from '../../Builder/BuilderAppBuilds/useInstallLinks'
 import { APP_BUILD_FILES, APP_BUILD_MODE_OPTIONS, APP_BUILD_TYPE_TABS, getAppBuildTypeValue, linkKey, toLatestAttempt } from './buildTypes'
+import { APP_BUILD_DEADLINE_CODE } from '../../../../../utils/appMigration'
 import './app-builds.css'
 
 // redesign my-products B4 (D2/M-MP-05): Build › Builds. What main's Build tab painted, by platform and with the
@@ -560,7 +561,9 @@ export const BuildsSection = (props) => {
       <AlertDialog
         open={!!buildAppState?.error}
         title={t('BUILD_ERROR', 'Build error')}
-        content={buildAppState?.result}
+        content={buildAppState?.errorCodes?.includes(APP_BUILD_DEADLINE_CODE)
+          ? t('APP_MIGRATION_ERROR_DEADLINE', 'This app can no longer be built. Migrate it to the new app to keep publishing updates.')
+          : buildAppState?.result}
         closeLabel={t('CLOSE', 'Close')}
         confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => setBuildAppState({ ...buildAppState, error: null, result: null })}

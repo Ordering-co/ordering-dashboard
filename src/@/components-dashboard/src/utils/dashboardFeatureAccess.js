@@ -1,11 +1,6 @@
 /** Project config that turns the School module on (`'1'`) or off (`'0'`). */
 export const SCHOOL_MODULE_CONFIG_KEY = 'school_module_enabled'
 
-/** User levels that can open the Schools tab and route. Change here when access expands. */
-export const SCHOOLS_ALLOWED_LEVELS = [0, 2]
-
-export const canAccessSchoolsPage = (level) => SCHOOLS_ALLOWED_LEVELS.includes(level)
-
 /**
  * User levels that can open Builder. Same as My products. Every
  * project sees it: the API only offers what each project can use.
@@ -29,8 +24,35 @@ export const DASHBOARD_FEATURE_RULES = {
   connect_importers: { mode: 'always' },
   connect_sales_channels: { mode: 'always' },
   upselling: { mode: 'always' },
-  schools: { mode: 'setting', configKey: SCHOOL_MODULE_CONFIG_KEY }
+  schools: {
+    mode: 'setting',
+    key: 'schools',
+    configKey: SCHOOL_MODULE_CONFIG_KEY,
+    route: '/schools',
+    navSection: 'schools',
+    allowedLevels: [0, 2],
+    icon: 'GraduationCap',
+    aliases: ['escuelas', 'colegios', 'schools'],
+    title: t => t('SCHOOLS', 'Schools'),
+    summary: t => t('SCHOOL_MODULE_SUMMARY', 'Run school meal programs and manage grades, classrooms, students and their guardians.'),
+    description: t => t('SCHOOL_MODULE_DESCRIPTION', 'Enable the School module to run school meal programs on this project. It adds the School vertical for businesses and lets you manage grades, classrooms, students and their guardians, and daily meals with allergen and dietary information.'),
+    disabledTitle: (t, config) => t('SCHOOL_MODULE_NAME', config?.name || 'School module'),
+    missingConfigMessage: t => t('SCHOOL_MODULE_CONFIG_MISSING', 'This project is missing the School module setting, so it cannot be enabled here. Ask support to add it.'),
+    toggleCopy: t => ({
+      enable: t('SCHOOL_MODULE_ENABLE', 'Enable school module'),
+      disable: t('SCHOOL_MODULE_DISABLE_ACTION', 'Disable school module'),
+      confirmTitle: t('SCHOOL_MODULE_DISABLE_CONFIRM_TITLE', 'Disable the School module?'),
+      confirmMessage: t('SCHOOL_MODULE_DISABLE_CONFIRM_TEXT', 'Businesses with the School vertical keep their data, but grades, classrooms, students and meals are hidden until you enable the module again.')
+    })
+  }
 }
+
+/** Opt-in features with their own dashboard destination. */
+export const DASHBOARD_MODULES = Object.values(DASHBOARD_FEATURE_RULES).filter(rule => rule.mode === 'setting' && rule.navSection)
+
+export const SCHOOLS_ALLOWED_LEVELS = DASHBOARD_FEATURE_RULES.schools.allowedLevels
+
+export const canAccessSchoolsPage = (level) => SCHOOLS_ALLOWED_LEVELS.includes(level)
 
 const isTruthyConfigValue = (value) => (
   value === true || value === 1 || value === '1' || value === 'true'

@@ -8,6 +8,16 @@ export const valueOf = (changes, business, key) => (changes?.[key] !== undefined
 /** The ribbon as it would be after a save: the stored one with the pending parts on top. */
 export const effectiveRibbon = (changes, business) => ({ ...(business?.ribbon || {}), ...(changes?.ribbon || {}) })
 
+/** a store takes online orders unless the API says `online_ordering: false` (a missing field counts as on). */
+export const isOnlineOrderingOn = (changes, business) => valueOf(changes, business, 'online_ordering') !== false
+
+// api-core codes that the form shows next to the control they belong to.
+export const ONLINE_ORDERING_PHONE_REQUIRED = 'online_ordering.phone_required'
+export const ONLINE_ORDERING_FORBIDDEN = 'online_ordering.forbidden'
+
+/** Whether a refused save carries `code` in the body's `error_codes` (`{ error: true, result: [message], error_codes: [code] }`). */
+export const hasApiCode = (errorCodes, code) => Array.isArray(errorCodes) && errorCodes.includes(code)
+
 // ---- Social networks (as in main: the store keeps `base + user`) --------------------------------------------------------------
 
 export const SOCIAL_NETWORKS = [
@@ -120,6 +130,13 @@ export const validateInformation = (changes = {}, business = {}, t) => {
     }
   }
 
+  // a store that only takes calls needs a number to call; checked as it would be saved, but only when the request
+  // touches the switch or the phone (api-core does the same, so a stored «off» without a phone does not block an unrelated edit)
+  const touches = ['online_ordering', 'phone'].some(key => Object.prototype.hasOwnProperty.call(changes, key))
+  if (touches && !isOnlineOrderingOn(changes, business) && !String(valueOf(changes, business, 'phone') ?? '').trim()) {
+    errors.phone = t('STORE_ONLINE_ORDERING_PHONE_REQUIRED', 'Add a phone number so customers can call.')
+  }
+
   for (const { key } of SOCIAL_NETWORKS) {
     const value = changes[key]
     if (!value) continue
@@ -137,7 +154,7 @@ export const validateInformation = (changes = {}, business = {}, t) => {
 
 /** The order the fields appear in, for the save bar's names and the first error to focus. */
 export const FIELD_ORDER = [
-  'header', 'logo', 'name', 'vertical', 'external_id', 'description', 'phone', 'cellphone', 'featured', 'disabled_reason',
+  'header', 'logo', 'name', 'vertical', 'external_id', 'description', 'phone', 'cellphone', 'featured', 'online_ordering', 'disabled_reason',
   'price_level', 'ribbon', 'ribbon_text', 'ribbon_color', 'ribbon_shape', ...SOCIAL_NETWORKS.map(network => network.key)
 ]
 
@@ -150,6 +167,8 @@ const same = (a, b) => (a == null || a === '' ? '' : a) === (b == null || b === 
  */
 export const isChanged = (changes, business, key) => {
   if (!changes || !Object.prototype.hasOwnProperty.call(changes, key)) return false
+  // a missing field is on, so switching it off and on again is no change
+  if (key === 'online_ordering') return (changes[key] !== false) !== (business?.[key] !== false)
   if (key === 'ribbon') {
     const pending = changes.ribbon || {}
     return Object.keys(pending).some(part => !same(pending[part], business?.ribbon?.[part]))

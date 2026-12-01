@@ -1,7 +1,6 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Select } from '../../../styles/Select/FirstSelect'
-import { Option } from './styles'
+import { Select } from '../../Shared/Product'
 
 export const CountrySelector = (props) => {
   const {
@@ -12,21 +11,27 @@ export const CountrySelector = (props) => {
   } = props
 
   const [, t] = useLanguage()
+  // `defaultValue` seeds the choice (the legacy select kept its own); a new one from the owner replaces it
+  const [value, setValue] = useState(defaultValue)
+  useEffect(() => { setValue(defaultValue) }, [defaultValue])
 
-  const options = countries.map(country => {
-    return {
-      value: country?.id,
-      content: <Option>{country?.name}</Option>
-    }
-  })
+  const options = (countries || []).map(country => ({
+    value: country?.id,
+    label: country?.name
+  }))
 
   return (
     <Select
-      defaultValue={defaultValue}
-      placeholder={<Option>{t('SELECT_COUNTRY', 'Select a country')}</Option>}
+      label={t('COUNTRY', 'Country')}
+      value={value}
+      placeholder={t('SELECT_COUNTRY', 'Select a country')}
       options={options}
-      onChange={val => handleChangeCountry(val)}
-      isDisabled={isDisabled}
+      onValueChange={val => {
+        setValue(val)
+        handleChangeCountry?.(val)
+      }}
+      // a select with nowhere to send its change (a list cell) only shows the country
+      disabled={isDisabled || !handleChangeCountry}
     />
   )
 }

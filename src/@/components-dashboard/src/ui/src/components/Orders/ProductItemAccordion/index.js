@@ -1,7 +1,5 @@
 import React, { useId, useState, useRef } from 'react'
-import TiPencil from '@meronex/icons/ti/TiPencil'
-import IosArrowUp from '@meronex/icons/ios/IosArrowUp'
-import VscTrash from '@meronex/icons/vsc/VscTrash'
+import { ChevronUp, Pencil, Trash2 } from '../../Shared/Icon'
 import { useUtils, useLanguage, useOrder, useConfig } from '../../../../../index'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import '../OrderDetails/details-tab.css'
@@ -230,36 +228,30 @@ export const ProductItemAccordion = (props) => {
                         <>
                         {onEditProduct && (
                           <ProductActionsEdit
-                            type='button'
-                            aria-label={`${t('EDIT', 'Edit')} ${product?.name ?? ''}`.trim()}
+                            icon={Pencil}
+                            label={`${t('EDIT', 'Edit')} ${product?.name ?? ''}`.trim()}
                             onClick={() => onEditProduct(product)}
                             disabled={orderState.loading}
-                          >
-                            <TiPencil />
-                          </ProductActionsEdit>
+                          />
                         )}
                         {onDeleteProduct && (
                           <ProductActionsDelete
-                            type='button'
-                            aria-label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
+                            icon={Trash2}
+                            label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
                             onClick={() => onDeleteProduct(product)}
                             disabled={orderState.loading}
-                          >
-                            <VscTrash />
-                          </ProductActionsDelete>
+                          />
                         )}
                         </>
                       )}
                       {canExpand && (
                         <ProductAccordionToggle
-                          type='button'
-                          aria-label={toggleLabel}
+                          icon={ChevronUp}
+                          label={toggleLabel}
                           aria-expanded={isExpanded}
                           aria-controls={accordionContentId}
                           onClick={toggleAccordion}
-                        >
-                          <IosArrowUp className={`accordion__icon ${isExpanded ? '' : 'rotate'}`} />
-                        </ProductAccordionToggle>
+                        />
                       )}
                     </div>
                   </div>
@@ -270,14 +262,12 @@ export const ProductItemAccordion = (props) => {
         </ProductInfo>
         {product?.calendar_event && windowSize.width <= 410 && canExpand && (
           <ProductAccordionToggle
-            type='button'
-            aria-label={toggleLabel}
+            icon={ChevronUp}
+            label={toggleLabel}
             aria-expanded={isExpanded}
             aria-controls={accordionContentId}
             onClick={toggleAccordion}
-          >
-            <IosArrowUp className={`accordion__icon ${isExpanded ? '' : 'rotate'}`} />
-          </ProductAccordionToggle>
+          />
         )}
         {(product?.valid || !isCartProduct) && windowSize.width > 410 && (
           <ProductPriceSection>
@@ -287,37 +277,31 @@ export const ProductItemAccordion = (props) => {
               </span>
               {canExpand && (
                 <ProductAccordionToggle
-                  type='button'
-                  aria-label={toggleLabel}
+                  icon={ChevronUp}
+                  label={toggleLabel}
                   aria-expanded={isExpanded}
                   aria-controls={accordionContentId}
                   onClick={toggleAccordion}
-                >
-                  <IosArrowUp className={`accordion__icon ${isExpanded ? '' : 'rotate'}`} />
-                </ProductAccordionToggle>
+                />
               )}
             </ProductPrice>
             {isCartProduct && (
               <ProductActions>
                 {onEditProduct && (
                 <ProductActionsEdit
-                  type='button'
-                  aria-label={`${t('EDIT', 'Edit')} ${product?.name ?? ''}`.trim()}
+                  icon={Pencil}
+                  label={`${t('EDIT', 'Edit')} ${product?.name ?? ''}`.trim()}
                   onClick={() => onEditProduct(product)}
                   disabled={orderState.loading}
-                >
-                  <TiPencil />
-                </ProductActionsEdit>
+                />
                 )}
                 {onDeleteProduct && (
                 <ProductActionsDelete
-                  type='button'
-                  aria-label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
+                  icon={Trash2}
+                  label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
                   onClick={() => onDeleteProduct(product)}
                   disabled={orderState.loading}
-                >
-                  <VscTrash />
-                </ProductActionsDelete>
+                />
                 )}
               </ProductActions>
             )}
@@ -329,23 +313,19 @@ export const ProductItemAccordion = (props) => {
             <ProductActions>
               {onEditProduct && (
               <ProductActionsEdit
-                type='button'
-                aria-label={`${t('EDIT', 'Edit')} ${product?.name ?? ''}`.trim()}
+                icon={Pencil}
+                label={`${t('EDIT', 'Edit')} ${product?.name ?? ''}`.trim()}
                 onClick={() => onEditProduct(product)}
                 disabled={orderState.loading}
-              >
-                <TiPencil />
-              </ProductActionsEdit>
+              />
               )}
               {onDeleteProduct && (
               <ProductActionsDelete
-                type='button'
-                aria-label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
+                icon={Trash2}
+                label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
                 onClick={() => onDeleteProduct(product)}
                 disabled={orderState.loading}
-              >
-                <VscTrash />
-              </ProductActionsDelete>
+              />
               )}
             </ProductActions>
             <ProductNotAvailable>
@@ -359,13 +339,11 @@ export const ProductItemAccordion = (props) => {
             <ProductActions>
               {onDeleteProduct && (
               <ProductActionsDelete
-                type='button'
-                aria-label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
+                icon={Trash2}
+                label={`${t('DELETE', 'Delete')} ${product?.name ?? ''}`.trim()}
                 onClick={() => onDeleteProduct(product)}
                 disabled={orderState.loading}
-              >
-                <VscTrash />
-              </ProductActionsDelete>
+              />
               )}
             </ProductActions>
             <ProductNotAvailable>
@@ -379,7 +357,7 @@ export const ProductItemAccordion = (props) => {
         id={accordionContentId}
         ref={content}
         aria-hidden={!isExpanded}
-        style={{ maxHeight: isExpanded ? `${content.current?.scrollHeight ?? 0}px` : '0px' }}
+        style={{ maxHeight: isExpanded ? `${content.current?.scrollHeight ?? 0}px` : 0 }}
       >
         {productDetails?.ingredients?.length > 0 && productDetails.ingredients.some(ingredient => !ingredient.selected) && (
           <ProductOptionsList>

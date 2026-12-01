@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage, useUtils } from '../../../../../index'
 import { useTheme } from 'styled-components'
-import { Button } from '../../../styles/Buttons'
-import { SearchBar } from '../SearchBar'
-import { Pagination } from '../Pagination'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Button } from '../Product/Button'
+import { useSearchFieldQuery } from '../../../hooks/useSearchFieldQuery'
+import { PickerPagination, PickerSearchField } from './picker-controls'
+import { Skeleton } from '../Product/Feedback'
 import { PaginationWrapper } from '../../../styles/MultiSelect/styles'
 
 import {
@@ -57,35 +56,31 @@ export const SelectBusinesses = (props) => {
     setFilteredBusinesses(_filteredBusinesses)
   }, [searchValue, allBusinesses, isServerSide])
 
+  const searchQuery = useSearchFieldQuery(isServerSide ? undefined : searchValue, val => {
+    if (isServerSide) searchBusinesses(val ?? '')
+    else setSearchValue(val)
+  }, isServerSide ? undefined : 0)
+
   const displayBusinesses = isServerSide ? allBusinesses : filteredBusinesses
 
   return (
     <Container>
       <SearchBarWrapper>
-        <SearchBar
+        <PickerSearchField
           placeholder={t('SEARCH', 'Search')}
-          isCustomLayout
-          lazyLoad={isServerSide}
-          search={isServerSide ? undefined : searchValue}
-          onSearch={val => {
-            if (isServerSide) {
-              searchBusinesses(val ?? '')
-            } else {
-              setSearchValue(val)
-            }
-          }}
+          query={searchQuery}
         />
       </SearchBarWrapper>
       <ButtonGroup>
         <Button
-          color='secundaryDark'
+          variant='secondary'
           disabled={isLocked}
           onClick={() => handleSelectAllBusinesses()}
         >
           {t('SELECT_ALL', 'Select all')}
         </Button>
         <Button
-          color='secundaryDark'
+          variant='secondary'
           disabled={isLocked}
           onClick={() => handleSelectNoneBusinesses()}
         >
@@ -97,11 +92,11 @@ export const SelectBusinesses = (props) => {
           ? (
               [...Array(10).keys()].map(i => (
             <BusinessWrapper key={i}>
-              <Skeleton width={20} height={20} />
+              <Skeleton size='var(--od-x-icon-md)' block='var(--od-x-icon-md)' shape='box' />
               <WrapperImage isSkeleton>
-                <Skeleton width={40} height={40} />
+                <Skeleton size='100%' block='100%' shape='box' />
               </WrapperImage>
-              <p><Skeleton width={100} /></p>
+              <p><Skeleton size='calc(var(--od-x-entity-thumb) * 2 + var(--od-x-icon-md))' /></p>
             </BusinessWrapper>
               ))
             )
@@ -126,18 +121,18 @@ export const SelectBusinesses = (props) => {
       </BusinessesContainer>
       {businessesPaginationProps && businessesPaginationProps?.totalPages > 1 && (
         <PaginationWrapper>
-          <Pagination
-            currentPage={businessesPaginationProps?.currentPage}
-            totalPages={businessesPaginationProps?.totalPages}
-            handleChangePage={handleChangeBusinessPage}
-            handleChangePageSize={handleChangeBusinessPageSize}
-            defaultPageSize={businessesPaginationProps?.pageSize}
+          <PickerPagination
+            page={businessesPaginationProps.currentPage}
+            pageSize={businessesPaginationProps.pageSize}
+            pageCount={businessesPaginationProps.totalPages}
+            total={businessesPaginationProps.totalItems}
+            onPageChange={handleChangeBusinessPage}
+            onPageSizeChange={handleChangeBusinessPageSize}
           />
         </PaginationWrapper>
       )}
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         disabled={isDisabled}
         onClick={() => {
           isAddMode ? handleAddClick() : handleUpdateClick()

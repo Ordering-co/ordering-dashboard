@@ -1,0 +1,75 @@
+/*
+ * Settings › SiteFieldsScopeNote ( ): the note of «Sign-up, profile and address fields». Tokens only (--od-* and --od-x-*);
+ * logical properties, so right-to-left needs no second set of rules. The notice, the link and the badge are the Product ones.
+ */
+.odc-site-fields-scope {
+  display: grid;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+/* The frame of the section already has the gutter, so the notice takes none of its own (two classes: it must win over .odc-notice's margin). */
+.odc-notice.odc-site-fields-scope-notice {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: var(--od-space-3) var(--od-x-space-2-5);
+  min-inline-size: 0;
+}
+
+/* The dot sits on the first line of the text, not in the middle of the whole note. */
+.odc-site-fields-scope-notice .odc-notice-dot {
+  margin-block-start: var(--od-x-space-1-5);
+}
+
+.odc-site-fields-scope-notice .odc-notice-text {
+  display: grid;
+  gap: var(--od-space-1);
+}
+
+.odc-site-fields-scope-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--od-space-1) var(--od-space-4);
+}
+
+.odc-site-fields-used-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2) var(--od-space-3);
+}
+
+.odc-site-fields-used-in-label {
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-site-fields-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--od-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-site-fields-scope-cart {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+/* Touch (C3): the links of the note are 44 px high with a coarse pointer or on a phone width, as in the other hub rows. */
+@media (pointer: coarse), (max-width: 767px) {
+  .odc-site-fields-scope-links {
+    gap: 0 var(--od-space-4);
+  }
+
+  .odc-site-fields-scope-links .odc-btn[data-variant='link'] {
+    min-block-size: var(--od-x-target-coarse);
+  }
+}

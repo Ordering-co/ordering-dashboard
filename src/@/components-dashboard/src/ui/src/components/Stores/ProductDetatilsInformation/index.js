@@ -1,16 +1,12 @@
-import React, { useState, useEffect, useRef, useId, useContext } from 'react'
+import React, { useState, useEffect, useRef, useContext } from 'react'
 import { useForm } from 'react-hook-form'
 import { useLanguage, DragAndDrop, ExamineClick, useUtils } from '../../../../../index'
-import { Alert, Modal, ImageCrop, ColorPicker } from '../../Shared'
+import { ImageCrop, ColorPicker } from '../../Shared'
+import { AlertDialog, Button, Dialog, Field, Skeleton, Switch, TextArea, TextField } from '../../Shared/Product'
+import { Image as ImageIcon } from '../../Shared/Icon'
 import { bytesConverter, shape, ribbonValues } from '../../../utils'
-import BiImage from '@meronex/icons/bi/BiImage'
-import { Button, Input, TextArea, Switch } from '../../../styles'
 import { MultiSelect } from '../../../styles/MultiSelect'
 import { SCHOOL_ALLERGENS, SCHOOL_DIETARY_TAGS, SCHOOL_VERTICAL } from '../../../../../constants/school'
-import { StandardField } from '../../../styles/StandardField'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { RecordCircleFill, Circle } from 'react-bootstrap-icons'
 
 import {
   FormInput,
@@ -28,20 +24,10 @@ import {
   ColorWrapper,
   ShapeWrapper,
   ShapeContentWrapper,
-  ShapeBoxWrapper
+  ShapeBoxWrapper,
+  ShapeRadio
 } from './styles'
 import { ProductFormValidationContext } from '../ProductDetails/productFormValidation'
-
-// bugs E X-3: the shared Switch drops aria props, so its checkbox has no name. Each row names it from the visible text
-// beside it (aria-labelledby on the native input), without changing the markup or the look of the row.
-const useSwitchLabel = () => {
-  const labelId = useId()
-  const rowRef = useRef(null)
-  useEffect(() => {
-    rowRef.current?.querySelector('input[type="checkbox"]')?.setAttribute('aria-labelledby', labelId)
-  })
-  return { labelId, rowRef }
-}
 
 export const ProductDetatilsInformation = (props) => {
   const {
@@ -79,6 +65,15 @@ export const ProductDetatilsInformation = (props) => {
     return () => { if (formValidation.current === validate) formValidation.current = null }
   }, [formValidation, formMethods.trigger])
 
+  // the text fields are uncontrolled: they take the product's values once per product. Following `product` (it changes on save) or
+  // `formState.changes` (every keystroke) made Base UI warn («changing the default value state of an uncontrolled FieldControl»).
+  const [initialProduct, setInitialProduct] = useState(product)
+  if (initialProduct?.id !== product?.id) setInitialProduct(product)
+  // the ribbon text field mounts when the ribbon is switched on: it starts from what the form had while the ribbon was off
+  const ribbonTextStart = useRef(null)
+  const ribbonOn = typeof (formState?.changes?.ribbon?.enabled) !== 'undefined' ? formState?.changes?.ribbon?.enabled : product?.ribbon?.enabled
+  if (!ribbonOn || ribbonTextStart.current?.id !== product?.id) ribbonTextStart.current = { id: product?.id, value: formState?.changes?.ribbon?.text ?? product?.ribbon?.text }
+
   const isSchool = business?.vertical === SCHOOL_VERTICAL
   const toArray = (value) => {
     if (Array.isArray(value)) return value
@@ -95,11 +90,8 @@ export const ProductDetatilsInformation = (props) => {
   const currentAllergens = toArray(formState?.changes?.allergens ?? product?.allergens)
   const currentDietaryTags = toArray(formState?.changes?.dietary_tags ?? product?.dietary_tags)
   const [, t] = useLanguage()
-  const regularPriceSwitch = useSwitchLabel()
-  const inventorySwitch = useSwitchLabel()
-  const ribbonSwitch = useSwitchLabel()
-  const allergenOptions = SCHOOL_ALLERGENS.map((a) => ({ value: a.value, content: <span style={{ marginLeft: '8px' }}>{t(`SCHOOL_ALLERGEN_${a.value.toUpperCase()}`, a.name)}</span> }))
-  const dietaryOptions = SCHOOL_DIETARY_TAGS.map((d) => ({ value: d.value, content: <span style={{ marginLeft: '8px' }}>{t(`SCHOOL_DIETARY_${d.value.toUpperCase()}`, d.name)}</span> }))
+  const allergenOptions = SCHOOL_ALLERGENS.map((a) => ({ value: a.value, content: <span style={{ marginLeft: 'var(--od-space-2)' }}>{t(`SCHOOL_ALLERGEN_${a.value.toUpperCase()}`, a.name)}</span> }))
+  const dietaryOptions = SCHOOL_DIETARY_TAGS.map((d) => ({ value: d.value, content: <span style={{ marginLeft: 'var(--od-space-2)' }}>{t(`SCHOOL_DIETARY_${d.value.toUpperCase()}`, d.name)}</span> }))
   const productImageInputRef = useRef(null)
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [minimumRegualrPrice, setMinimumRegualrPrice] = useState(null)
@@ -278,16 +270,16 @@ export const ProductDetatilsInformation = (props) => {
           <ExamineClick
             onFiles={files => handleFiles(files)}
             childRef={(e) => { productImageInputRef.current = e }}
-            accept='image/png, image/jpeg, image/jpg'
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             disabled={formState.loading}
           >
             <DragAndDrop
               onDrop={dataTransfer => handleFiles(dataTransfer.files)}
-              accept='image/png, image/jpeg, image/jpg'
+              accept='image/png, image/jpeg, image/jpg, image/webp'
               disabled={formState.loading}
             >
               {formState.loading
-                ? (<SkeletonWrapper><Skeleton /></SkeletonWrapper>)
+                ? (<SkeletonWrapper><Skeleton block='100%' /></SkeletonWrapper>)
                 : (
                     (!formState.changes?.images || formState.result?.result === 'Network Error' || formState.result.error)
                       ? product?.images && (<img src={optimizeImage(product?.images, 'h_200,c_limit')} alt='product image' loading='lazy' />)
@@ -295,7 +287,7 @@ export const ProductDetatilsInformation = (props) => {
                   )}
               <UploadImageIconContainer>
                 <UploadImageIcon>
-                  <BiImage />
+                  <ImageIcon />
                   <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
                 </UploadImageIcon>
               </UploadImageIconContainer>
@@ -303,12 +295,13 @@ export const ProductDetatilsInformation = (props) => {
           </ExamineClick>
         </ProductImage>
         <InputWrapper>
-          <label>{t('Name_V2', 'Name')}</label>
-          <Input
+          <TextField
+            label={t('Name_V2', 'Name')}
             name='name'
             placeholder={t('Name', 'name')}
-            defaultValue={product?.name}
-            onChange={handleChangeInput}
+            key={product?.id}
+            defaultValue={initialProduct?.name}
+            onChange={(_, event) => handleChangeInput(event)}
             ref={formMethods.register({
               required: t('NAME_REQUIRED', 'The name is required')
             })}
@@ -318,14 +311,13 @@ export const ProductDetatilsInformation = (props) => {
         </InputWrapper>
         <FieldRow>
           <InputWrapper>
-            <label className='space-between'>
-              <span>{t('PRICE', 'Price')}</span>
-            </label>
-            <Input
+            <TextField
+              label={t('PRICE', 'Price')}
               name='price'
               placeholder={parsePrice(0)}
-              defaultValue={product?.price}
-              onChange={(e) => handleChangeFormState({ price: Number(e.target.value) })}
+              key={product?.id}
+              defaultValue={initialProduct?.price}
+              onChange={(value) => handleChangeFormState({ price: Number(value) })}
               disabled={formState.loading}
               autoComplete='off'
               onKeyPress={(e) => {
@@ -336,17 +328,20 @@ export const ProductDetatilsInformation = (props) => {
             />
           </InputWrapper>
           <InputWrapper>
-            <RegularWrapper ref={regularPriceSwitch.rowRef}>
-              <span id={regularPriceSwitch.labelId}>{t('REGULAR_PRICE', 'Regular Price')}</span>
+            <RegularWrapper>
               <Switch
                 defaultChecked={(product?.in_offer && product?.offer_price) || false}
-                onChange={val => handleChangeFormState({ in_offer: val })}
-              />
+                onCheckedChange={val => handleChangeFormState({ in_offer: val })}
+              >
+                {t('REGULAR_PRICE', 'Regular Price')}
+              </Switch>
             </RegularWrapper>
-            <Input
+            <TextField
+              aria-label={t('REGULAR_PRICE', 'Regular Price')}
               name='offer_price'
               placeholder={parsePrice(0)}
-              defaultValue={product?.offer_price}
+              key={product?.id}
+              defaultValue={initialProduct?.offer_price}
               ref={formMethods.register({
                 min: ((typeof formState?.changes?.in_offer === 'undefined' && product?.in_offer) || formState?.changes?.in_offer) && minimumRegualrPrice,
                 required:
@@ -357,7 +352,7 @@ export const ProductDetatilsInformation = (props) => {
                     ).replace('_attribute_', t('REGULAR_PRICE', 'Regular Price'))
                     : false
               })}
-              onChange={handleChangeRegularPrice}
+              onChange={(_, event) => handleChangeRegularPrice(event)}
               disabled={formState.loading || !(formState?.changes?.in_offer ?? product?.in_offer)}
               autoComplete='off'
               onKeyPress={(e) => {
@@ -369,29 +364,29 @@ export const ProductDetatilsInformation = (props) => {
           </InputWrapper>
         </FieldRow>
         <InputWrapper>
-          <label>{t('DESCRIPTION', 'Description')}</label>
           <TextArea
+            label={t('DESCRIPTION', 'Description')}
             rows={4}
             name='description'
             placeholder={t('TYPE_BUSINESS_SHORT_DESCRIPTION', 'Write a little description')}
-            defaultValue={product?.description}
-            onChange={handleChangeInput}
+            key={product?.id}
+            defaultValue={initialProduct?.description}
+            onChange={(_, event) => handleChangeInput(event)}
             disabled={formState.loading}
             autoComplete='off'
           />
         </InputWrapper>
 
         {isSchool && (
-          <StandardField>
-            <InputWrapper>
-              <label>{t('SCHOOL_ALLERGENS', 'Allergens')}</label>
+          <div>
+            <Field label={t('SCHOOL_ALLERGENS', 'Allergens')}>
               <MultiSelect
                 placeholder={t('SCHOOL_SELECT_ALLERGENS', 'Select allergens')}
                 options={allergenOptions}
                 optionsPosition='left'
                 dropdownMinWidth='100%'
                 isFullWidthOptions
-                optionInnerMaxHeight='260px'
+                optionInnerMaxHeight='calc(26 * var(--od-x-space-2-5))'
                 optionBottomBorder
                 defaultValue={Array.isArray(currentAllergens) ? currentAllergens : []}
                 onChange={(val) => {
@@ -399,7 +394,7 @@ export const ProductDetatilsInformation = (props) => {
                   handleChangeFormState({ allergens: next })
                 }}
               />
-            </InputWrapper>
+            </Field>
             <InputWrapper>
               <label>{t('SCHOOL_DIETARY_TAGS', 'Dietary tags')}</label>
               <MultiSelect
@@ -408,7 +403,7 @@ export const ProductDetatilsInformation = (props) => {
                 optionsPosition='left'
                 dropdownMinWidth='100%'
                 isFullWidthOptions
-                optionInnerMaxHeight='260px'
+                optionInnerMaxHeight='calc(26 * var(--od-x-space-2-5))'
                 optionBottomBorder
                 defaultValue={Array.isArray(currentDietaryTags) ? currentDietaryTags : []}
                 onChange={(val) => {
@@ -417,28 +412,30 @@ export const ProductDetatilsInformation = (props) => {
                 }}
               />
             </InputWrapper>
-          </StandardField>
+          </div>
         )}
 
-        <InventoryWrapper ref={inventorySwitch.rowRef}>
-          <span id={inventorySwitch.labelId}>{t('INVENTORY', 'Inventory')}</span>
+        <InventoryWrapper>
           <Switch
             defaultChecked={product?.inventoried || false}
-            onChange={val => handleChangeFormState({ inventoried: val })}
-          />
+            onCheckedChange={val => handleChangeFormState({ inventoried: val })}
+          >
+            {t('INVENTORY', 'Inventory')}
+          </Switch>
         </InventoryWrapper>
         {
           (typeof (formState?.changes?.inventoried) !== 'undefined' ? formState?.changes?.inventoried : product?.inventoried) && (
             <InputWrapper>
-              <label>{t('QUANTITY', 'Quantity')}</label>
-              <Input
+              <TextField
+                label={t('QUANTITY', 'Quantity')}
                 name='quantity'
                 placeholder={t('QUANTITY', 'Quantity')}
-                defaultValue={product?.quantity}
+                key={product?.id}
+                defaultValue={initialProduct?.quantity}
                 // bugs E: an emptied field used to put NaN in the changes. It sends null, as the shared menu editor does
                 // for "no quantity" (on the wire NaN was already serialised as null, so the request does not change).
-                onChange={e => {
-                  const quantity = parseInt(e.target.value)
+                onChange={value => {
+                  const quantity = parseInt(value)
                   handleChangeFormState({ quantity: Number.isNaN(quantity) ? null : quantity })
                 }}
                 disabled={formState.loading}
@@ -453,23 +450,25 @@ export const ProductDetatilsInformation = (props) => {
           )
         }
 
-        <InventoryWrapper ref={ribbonSwitch.rowRef}>
-          <span id={ribbonSwitch.labelId}>{t('RIBBON', 'Ribbon')}</span>
+        <InventoryWrapper>
           <Switch
             defaultChecked={product?.ribbon?.enabled || false}
-            onChange={val => handleChangeEnable(val)}
-          />
+            onCheckedChange={val => handleChangeEnable(val)}
+          >
+            {t('RIBBON', 'Ribbon')}
+          </Switch>
         </InventoryWrapper>
         {
           (typeof (formState?.changes?.ribbon?.enabled) !== 'undefined' ? formState?.changes?.ribbon?.enabled : product?.ribbon?.enabled) && (
             <>
               <InputWrapper>
-                <label>{t('TEXT', 'Text')}</label>
-                <Input
+                <TextField
+                  label={t('TEXT', 'Text')}
                   name='text'
                   placeholder={t('TEXT', 'Text')}
-                  defaultValue={formState?.changes?.ribbon?.text ?? product?.ribbon?.text}
-                  onChange={(e) => handleChangeRibbon({ text: e.target.value })}
+                  key={product?.id}
+                  defaultValue={ribbonTextStart.current.value}
+                  onChange={(value) => handleChangeRibbon({ text: value })}
                   disabled={formState.loading}
                   autoComplete='off'
                   ref={formMethods.register({
@@ -508,8 +507,8 @@ export const ProductDetatilsInformation = (props) => {
                         {(product?.ribbon && formState?.changes?.ribbon?.shape
                           ? (formState?.changes?.ribbon?.shape === shape[key])
                           : (product?.ribbon?.shape === shape[key]))
-                          ? <RecordCircleFill />
-                          : <Circle />}
+                          ? <ShapeRadio data-checked='' />
+                          : <ShapeRadio />}
                       </ShapeBoxWrapper>
                     ))}
                   </ShapeContentWrapper>
@@ -521,8 +520,6 @@ export const ProductDetatilsInformation = (props) => {
         <ActionsForm>
           {onCancel && (
             <Button
-              outline
-              borderRadius='7.6px'
               type='button'
               onClick={() => onCancel(false)}
               disabled={formState.loading}
@@ -532,38 +529,34 @@ export const ProductDetatilsInformation = (props) => {
           )}
           <Button
             type='submit'
-            color='primary'
-            borderRadius='7.6px'
+            variant='primary'
             disabled={formState.loading || Object.keys(formState?.changes).length === 0}
           >
             {formState?.loading ? t('LOADING', 'Loading') : t('SAVE', 'Save')}
           </Button>
         </ActionsForm>
       </FormInput>
-      <Alert
-        width='700px'
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
+        <Dialog
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          onOpenChange={(next) => { if (!next) setCropState({ ...cropState, open: false }) }}
+          size='lg'
+          title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

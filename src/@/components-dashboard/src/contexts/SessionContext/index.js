@@ -3,9 +3,10 @@ import { useApi } from '../ApiContext'
 import { getDashboardStorageKey } from '../../../../../utils/local-tenant'
 import { clearTicketSections } from '../../utils/ticketSectionStorage'
 import { getSessionStorageSyncAction } from './sessionStorageSync'
-import { getSessionCheckAction, getSessionCheckUrl } from './sessionCheck'
+import { getBillingRedirectUrl, getSessionCheckAction, getSessionCheckUrl } from './sessionCheck'
 import { getDocsConnectMode } from '../../components/DocsConnection/mode'
 import { fetchProjectCode } from '../../utils/resolveProjectCode'
+import { GET_TIMEOUT_MS } from '../../sdk/lib/classes/Ordering'
 /**
  * Create SessionContext
  * This context will manage the session internally and provide an easy interface
@@ -48,15 +49,17 @@ export const SessionProvider = ({ children, strategy, settings }) => {
     try {
       const response = await fetch(getSessionCheckUrl(ordering.root), {
         method: 'GET',
+        // a check that never answers keeps the stored session (catch) instead of holding the app on its loader
+        signal: AbortSignal.timeout(GET_TIMEOUT_MS),
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         }
       })
       const content = await response.json().catch(() => null)
-      return getSessionCheckAction({ status: response.status, content })
+      return { action: getSessionCheckAction({ status: response.status, content }), content }
     } catch (error) {
-      return 'keep'
+      return { action: 'keep' }
     }
   }
 
@@ -64,13 +67,13 @@ export const SessionProvider = ({ children, strategy, settings }) => {
     const { auth, token, project, user } = await getSessionStorageValues(strategy, settings?.local_project_pin)
 
     if (token) {
-      const action = await checkStoredSession(token)
+      const { action, content } = await checkStoredSession(token)
       if (action !== 'keep') {
         await logout()
         const isBillingUser = user?.user_system_id && settings?.billing_url
         // Keep the docs/MCP popup on this origin so it can sign in and finish its bridge.
         const isDocsConnection = getDocsConnectMode(window.location.search).active
-        action === 'billing' && isBillingUser && !isDocsConnection && window.location.replace(settings?.billing_url)
+        action === 'billing' && isBillingUser && !isDocsConnection && window.location.replace(getBillingRedirectUrl(settings.billing_url, content))
         return
       }
     }

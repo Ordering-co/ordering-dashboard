@@ -1,70 +1,48 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+
+// redesign tokens only (--od-* / --od-x-*), no theme.colors.* literals. The amount field (TextField), the unit
+// select (Product Select) and the Inherit/Override toggle (Product RadioGroup) draw their own border, radius, invalid and
+// disabled state from field.css / select.css / radio-group.css: this file only lays the rows out.
 
 export const RuleCard = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 12px;
-  background: ${props => props.theme.colors.backgroundPage};
+  gap: var(--od-space-4);
+  padding-block: var(--od-space-4);
+  padding-inline: var(--od-space-5);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-panel);
+  background: var(--od-bg);
 `
 
 export const RuleCardHeader = styled.div`
-  padding-bottom: 12px;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  padding-bottom: var(--od-space-3);
+  border-bottom: var(--od-x-hairline) solid var(--od-border);
 `
 
 export const RuleCardTitle = styled.h3`
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 22px;
-  color: ${props => props.theme.colors.headingColor};
+  font-size: var(--od-x-type-lead-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
 `
 
 export const RuleCardHelp = styled.p`
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  margin: var(--od-space-1) 0 0;
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-x-text-subtle);
 `
 
 export const RuleNotice = styled.p`
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.headingColor};
-  background: ${props => props.theme.colors.backgroundInfo};
-`
-
-export const RuleToggle = styled.div`
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 3px;
-  border-radius: 8px;
-  background: ${props => props.theme.colors.secundary};
-`
-
-export const RuleToggleButton = styled.button`
-  appearance: none;
-  border: 0;
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
-  background: transparent;
-  cursor: pointer;
-
-  ${({ $active }) => $active && css`
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
-    background: ${props => props.theme.colors.backgroundPage};
-    box-shadow: 0 0 0 1px ${props => props.theme.colors.borderColor};
-  `}
+  padding: var(--od-x-space-1-5) var(--od-x-space-2-5);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
+  background: var(--od-x-info-soft);
 `
 
 export const RuleRows = styled.div`
@@ -76,9 +54,9 @@ export const RuleRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  gap: var(--od-space-3);
+  padding: var(--od-x-space-3-5) 0;
+  border-bottom: var(--od-x-hairline) solid var(--od-border);
 
   &:first-child {
     padding-top: 0;
@@ -89,37 +67,37 @@ export const RuleRowNumber = styled.span`
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 24px;
-  height: 24px;
+  flex: 0 0 var(--od-x-icon-lg);
+  height: var(--od-x-icon-lg);
   border-radius: 50%;
-  font-size: 12px;
-  color: ${props => props.theme.colors.secundaryContrast};
-  background: ${props => props.theme.colors.secundary};
+  font-size: var(--od-x-type-caption-size);
+  color: var(--od-x-text-subtle);
+  background: var(--od-surface-subtle);
 `
 
 export const RuleRowText = styled.div`
-  flex: 1 1 200px;
+  flex: 1 1 calc(var(--od-space-9) * 2);
   min-width: 0;
 `
 
 export const RuleRowTitle = styled.p`
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  color: ${props => props.theme.colors.headingColor};
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text);
 `
 
 export const RuleRowHelp = styled.p`
-  margin: 2px 0 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  margin: var(--od-x-space-half) 0 0;
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-x-text-subtle);
 `
 
 export const RuleRowControl = styled.div`
-  flex: 1 1 280px;
-  max-width: 340px;
+  flex: 1 1 calc(var(--od-space-9) * 3);
+  max-width: calc(var(--od-space-9) * 3.5);
   min-width: 0;
 `
 
@@ -127,80 +105,52 @@ export const RuleInputs = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--od-space-2);
 
-  ${({ $readOnly }) => $readOnly && css`
-    .select {
-      pointer-events: none;
-      opacity: 0.65;
-    }
-  `}
-
-  input[type='text'] {
-    flex: 0 0 96px;
-    width: 96px;
-    font-size: 14px;
-    height: 44px;
-    border: 1px solid ${({ $invalid, theme }) => $invalid ? theme.colors.danger : '#DEE2E6'};
-    box-sizing: border-box;
-    border-radius: 7.6px;
+  .odc-prf-amount {
+    flex: 0 0 var(--od-space-9);
+    min-inline-size: 0;
   }
 
-  .select {
-    flex: 1 1 150px;
-    min-width: 0;
-    border: none;
-    line-height: 26px;
-    padding: 0;
-
-    > div:first-child {
-      min-width: 0;
-      padding: 8px 15px;
-      border-radius: 7.6px;
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      font-size: 14px;
-    }
-
-    .header {
-      flex: 1;
-      min-width: 0;
-    }
+  .odc-prf-unit {
+    flex: 1 1 auto;
+    min-inline-size: 0;
   }
 `
 
 export const RuleUnit = styled.span`
-  flex: 1 1 110px;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-x-text-subtle);
 `
 
 export const RuleExample = styled.div`
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: ${props => props.theme.colors.secundary};
+  padding: var(--od-space-3) var(--od-x-space-3-5);
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface-subtle);
 `
 
 export const RuleExampleTitle = styled.p`
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-  color: ${props => props.theme.colors.headingColor};
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
 `
 
 export const RuleExampleLine = styled.div`
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 3px 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  gap: var(--od-space-3);
+  padding: var(--od-x-space-half) 0;
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-x-text-subtle);
 
   &:first-of-type {
-    margin-top: 8px;
+    margin-top: var(--od-space-2);
   }
 `
 
@@ -208,44 +158,29 @@ export const RuleExampleTotal = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px solid ${props => props.theme.colors.gray};
-  font-size: 14px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.headingColor};
+  gap: var(--od-space-3);
+  margin-top: var(--od-x-space-1-5);
+  padding-top: var(--od-space-2);
+  border-top: var(--od-x-hairline) solid var(--od-border);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
+  color: var(--od-text);
 
   strong {
-    font-size: 18px;
-    font-weight: 600;
+    font-size: var(--od-x-type-section-size);
+    font-weight: var(--od-font-weight-semibold);
   }
 `
 
 export const RuleFieldError = styled.span`
   display: block;
-  margin-top: 6px;
-  font-size: 12px;
-  line-height: 16px;
-  color: ${props => props.theme.colors.danger};
-`
-
-export const RuleOption = styled.div`
-  font-size: 13px;
-  line-height: 2;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-top: var(--od-x-space-1-5);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-danger-functional);
 `
 
 export const RuleActions = styled.div`
   display: flex;
   justify-content: flex-end;
-
-  button {
-    height: 44px;
-    border-radius: 8px;
-    font-size: 14px;
-  }
 `

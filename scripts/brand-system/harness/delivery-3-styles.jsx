@@ -2,11 +2,6 @@ import React, { useState } from 'react'
 
 import { GroupWrapper as PaymethodGroup } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupPaymethods/styles'
 import {
-  Header as ZoneHeader,
-  Tab as ZoneTab,
-  TabContainer as ZoneTabContainer
-} from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsDeliveryZoneDetails/styles'
-import {
   BorderWrapper,
   CheckBoxWrapper as GroupCheckbox,
   EnableWrapper as GroupEnable,
@@ -31,11 +26,12 @@ import {
   FormContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/UserAddForm/styles'
 import { Camera } from '../../../src/@/components-dashboard/src/ui/src/components/Delivery/UserProfileForm/styles'
-import { Input } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Input } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Input'
+// GoogleGpsButton reads the --od-x-* candidates (the 44px target), which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
 
 export const Delivery3StylesFixture = () => {
   const [groupSelected, setGroupSelected] = useState(false)
-  const [zoneTab, setZoneTab] = useState('information')
 
   return (
     <main data-testid='delivery-3-styles' style={{ display: 'grid', gap: 24, maxWidth: 760, minWidth: 0, padding: 24 }}>
@@ -82,30 +78,6 @@ export const Delivery3StylesFixture = () => {
           </GroupsTable>
         </GroupsTableWrapper>
         <PaymethodGroup><p data-testid='paymethod-copy'>Cash on delivery</p></PaymethodGroup>
-      </section>
-
-      <section data-testid='zone-details' aria-label='Delivery zone details'>
-        <ZoneHeader><h1 data-testid='zone-title'>Downtown delivery zone</h1></ZoneHeader>
-        <ZoneTabContainer role='tablist' aria-label='Delivery zone'>
-          {['information', 'drivers'].map(value => (
-            <ZoneTab
-              key={value}
-              type='button'
-              id={`delivery-zone-${value}-tab`}
-              role='tab'
-              aria-selected={zoneTab === value}
-              aria-controls='delivery-zone-panel'
-              tabIndex={zoneTab === value ? 0 : -1}
-              active={zoneTab === value}
-              onClick={() => setZoneTab(value)}
-            >
-              {value}
-            </ZoneTab>
-          ))}
-        </ZoneTabContainer>
-        <div id='delivery-zone-panel' role='tabpanel' aria-labelledby={`delivery-zone-${zoneTab}-tab`}>
-          <p data-testid='zone-panel'>Zone {zoneTab}</p>
-        </div>
       </section>
 
       <section data-testid='user-forms' aria-label='User forms'>

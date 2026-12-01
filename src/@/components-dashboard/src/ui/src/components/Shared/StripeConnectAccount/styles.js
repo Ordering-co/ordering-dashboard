@@ -1,13 +1,16 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
+// redesign tokens only (--od-*, --od-x-*). The toned pill states (ready/pending/review) moved to
+// Product's StatusBadge (status.css); AccountBadge stays for the two states it has no family for: «Test mode»
+// and the «none» (not connected) status.
 export const AccountCard = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 12px;
-  background: ${props => props.theme.colors.backgroundPage};
+  gap: var(--od-space-3);
+  padding: calc(var(--od-space-4) + var(--od-space-1));
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-panel);
+  background: var(--od-surface);
 `
 
 export const AccountHeader = styled.div`
@@ -15,63 +18,53 @@ export const AccountHeader = styled.div`
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--od-space-2);
 `
 
 export const AccountTitle = styled.h3`
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 22px;
-  color: ${props => props.theme.colors.headingColor};
+  font-size: var(--od-x-type-lead-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
 `
 
 export const AccountHelp = styled.p`
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text-muted);
 `
 
 export const AccountBadges = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--od-x-space-1-5);
 `
 
 export const AccountBadge = styled.span`
-  padding: 2px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 18px;
+  padding: var(--od-x-space-half) var(--od-x-space-2-5);
+  border-radius: var(--od-radius-round);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
   white-space: nowrap;
-  color: ${props => props.theme.colors.secundaryDark};
-  background: ${props => props.theme.colors.secundaryDarkContrast};
-
-  ${({ $tone }) => $tone === 'ready' && css`
-    color: ${props => props.theme.colors.deadlineOk};
-    background: ${props => props.theme.colors.lightGreen};
-  `}
-
-  ${({ $tone }) => $tone === 'pending' && css`
-    color: #8A5A00;
-    background: #FFF4D6;
-  `}
+  color: var(--od-text-muted);
+  background: var(--od-surface-subtle);
 `
 
 export const AccountId = styled.p`
   margin: 0;
-  font-family: monospace;
-  font-size: 13px;
-  line-height: 18px;
+  font-family: var(--od-font-mono);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
   word-break: break-all;
-  color: ${props => props.theme.colors.headingColor};
+  color: var(--od-text);
 `
 
 export const AccountChecks = styled.ul`
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--od-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -80,46 +73,26 @@ export const AccountChecks = styled.ul`
 export const AccountCheck = styled.li`
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  gap: var(--od-space-2);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text-muted);
 
   svg {
     flex-shrink: 0;
-    color: ${({ $ok, theme }) => $ok ? theme.colors.deadlineOk : theme.colors.lightGray};
-  }
-`
-
-export const AccountNotice = styled.p`
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.headingColor};
-  background: ${props => props.theme.colors.backgroundInfo};
-
-  a {
-    font-weight: 600;
+    color: ${({ $ok }) => $ok ? 'var(--od-success-functional)' : 'var(--od-border-strong)'};
   }
 `
 
 export const AccountError = styled.p`
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.danger};
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-danger-functional);
 `
 
 export const AccountActions = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-
-  button {
-    height: 42px;
-    border-radius: 8px;
-    font-size: 14px;
-  }
+  gap: var(--od-space-2);
 `

@@ -1,9 +1,20 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 
 import { defaultTheme, renderWithProviders } from '~/__tests__/helpers/testUtils'
 import { AppBootLoader, resolveBootDensity, resolveBootVariant } from '../index'
+import { Bone } from '../styles'
+
+// the layout lives in app-boot-loader.css now, a plain stylesheet Vitest never injects into
+// document.styleSheets (vite.config.js `test.css: false`, same reason the styled-components era used
+// document.styleSheets instead of computed style). Reading its source is the equivalent check: which
+// selector carries which token, not a resolved pixel.
+const bootCss = readFileSync(resolve(__dirname, '../app-boot-loader.css'), 'utf8')
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const ruleFor = (selector) => bootCss.match(new RegExp(`${escapeRegExp(selector)}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
 
 describe('AppBootLoader', () => {
   afterEach(() => {
@@ -48,7 +59,7 @@ describe('AppBootLoader', () => {
     expect(document.querySelector('.spinner')).toBeNull()
   })
 
-  it('ignores density when variant is spinner', () => {
+  it('ignores density when variant is spinner (and never forwards it to the spinner)', () => {
     renderWithProviders(
       <AppBootLoader variant='spinner' density='full' content='Loading…' />
     )
@@ -56,47 +67,28 @@ describe('AppBootLoader', () => {
     expect(screen.getByText('Loading…')).toBeInTheDocument()
     expect(document.querySelector('.spinner')).toBeTruthy()
     expect(screen.queryByTestId('boot-home')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('boot-chart')).not.toBeInTheDocument()
   })
 
-  it('renders a light Home shell without chart or lower blocks', () => {
-    renderWithProviders(<AppBootLoader variant='home' density='light' />)
+  // the redesigned Home (HomeHeader, SetupGuide, TodaySummary) draws the same shape
+  // regardless of density; density stays an accepted (unused) prop so App.js/AutologinParams keep working.
+  it('renders the same Home shape (header, guide card, four metrics) for every density', () => {
+    for (const density of [undefined, 'light', 'full', 'heavy']) {
+      const { unmount } = renderWithProviders(<AppBootLoader variant='home' density={density} />)
 
-    const status = screen.getByRole('status')
-    expect(status).toHaveAttribute('aria-busy', 'true')
-    expect(status).toHaveAttribute('aria-live', 'polite')
-    expect(screen.getByText('Loading dashboard')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar-footer')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar-user')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar-help')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar-logout')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar-nav').children).toHaveLength(10)
-    expect(screen.getByTestId('boot-metrics')).toBeInTheDocument()
-    expect(screen.queryByTestId('boot-chart')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('boot-tiles')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('boot-lower')).not.toBeInTheDocument()
-  })
+      const status = screen.getByRole('status')
+      expect(status).toHaveAttribute('aria-busy', 'true')
+      expect(status).toHaveAttribute('aria-live', 'polite')
+      expect(screen.getByText('Loading dashboard')).toBeInTheDocument()
+      expect(screen.getByTestId('boot-sidebar')).toBeInTheDocument()
+      expect(screen.getByTestId('boot-sidebar-footer')).toBeInTheDocument()
+      expect(screen.getByTestId('boot-sidebar-user')).toBeInTheDocument()
+      expect(screen.getByTestId('boot-sidebar-nav').querySelectorAll('.odc-boot-sidebar-row')).toHaveLength(10)
+      expect(screen.getByTestId('boot-home-header')).toBeInTheDocument()
+      expect(screen.getByTestId('boot-guide')).toBeInTheDocument()
+      expect(screen.getByTestId('boot-metrics').children).toHaveLength(4)
 
-  it('renders chart, extra tiles, and a lower block in full density', () => {
-    renderWithProviders(<AppBootLoader variant='home' density='full' />)
-
-    expect(screen.getByTestId('boot-sidebar')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-welcome')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-chart')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-tiles')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-lower')).toBeInTheDocument()
-    expect(screen.queryByTestId('boot-metrics')).not.toBeInTheDocument()
-  })
-
-  it('treats a missing or invalid home density as light', () => {
-    const { unmount } = renderWithProviders(<AppBootLoader variant='home' />)
-
-    expect(screen.queryByTestId('boot-chart')).not.toBeInTheDocument()
-    unmount()
-    renderWithProviders(<AppBootLoader variant='home' density='heavy' />)
-    expect(screen.queryByTestId('boot-chart')).not.toBeInTheDocument()
-    expect(screen.getByTestId('boot-metrics')).toBeInTheDocument()
+      unmount()
+    }
   })
 
   it('maps auth to full density and guests or unknown to light', () => {
@@ -136,79 +128,45 @@ describe('AppBootLoader', () => {
     expect(resolveBootVariant(false)).toBe('auth')
   })
 
-  it('hides the sidebar below 768px in CSS', () => {
-    renderWithProviders(<AppBootLoader variant='home' density='light' />)
-
-    const rules = [...document.styleSheets].flatMap((sheet) => {
-      try {
-        return [...sheet.cssRules].map((rule) => rule.cssText)
-      } catch {
-        return []
-      }
-    }).join(' ')
-
-    expect(rules).toMatch(/max-width:\s*767px/)
-    expect(rules).toMatch(/display:\s*none/)
+  it('hides the sidebar below 768px, at the real sidebar width above it (Shared/SideBar/sidebar.css)', () => {
+    expect(ruleFor('.odc-boot-sidebar')).toMatch(/inline-size:\s*var\(--od-x-sidebar\)/)
+    expect(bootCss).toMatch(/@media \(max-width: 767px\) \{\s*\.odc-boot-sidebar \{\s*display: none;/)
   })
 
-  it('uses Home-sized heights for welcome, chart, tiles, and services', () => {
-    renderWithProviders(<AppBootLoader variant='home' density='full' />)
-
-    expect(screen.getByTestId('boot-welcome')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-chart')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-lower')).toBeInTheDocument()
-
-    const rules = [...document.styleSheets].flatMap((sheet) => {
-      try {
-        return [...sheet.cssRules].map((rule) => rule.cssText)
-      } catch {
-        return []
-      }
-    }).join(' ')
-
-    expect(rules).toMatch(/min-height:\s*180px/)
-    expect(rules).toMatch(/min-height:\s*360px/)
-    expect(rules).toMatch(/height:\s*300px/)
-    expect(rules).toMatch(/min-height:\s*150px/)
-    expect(rules).toMatch(/width:\s*63px/)
-    expect(rules).toMatch(/height:\s*63px/)
+  // every size below is the same token the real page uses for that role (home.css, blocks.css,
+  // Shared/Product/metric.css), not a guess: the guide head's button-sized ghost, the guide bar track, a
+  // step's round mark and the metric grid's 2-then-4-column breakpoint.
+  it('wires the guide card and the metric grid to the real Home tokens', () => {
+    expect(ruleFor('.odc-boot-home')).toMatch(/padding:\s*var\(--od-space-6\)/)
+    expect(ruleFor('.odc-boot-guide-bar')).toMatch(/block-size:\s*var\(--od-x-space-1-5\)/)
+    expect(ruleFor('.odc-boot-guide-step')).toMatch(/border-block-start:\s*var\(--od-x-hairline\) solid var\(--od-border\)/)
+    expect(ruleFor('.odc-boot-metrics')).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/)
+    expect(bootCss).toMatch(/@media \(min-width: 1024px\) \{\s*\.odc-boot-metrics \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/)
   })
 
-  it('pins user, help, and logout bones to the bottom of the sidebar', () => {
+  // the scroll region between the sidebar's head and foot is flex: 1 (as the real
+  // .odc-nav-scroll is), so the account row sits at the bottom without a literal margin-top.
+  it('pins the account row to the bottom of the sidebar via the scroll region, not a margin hack', () => {
     renderWithProviders(<AppBootLoader variant='home' density='full' />)
 
     const footer = screen.getByTestId('boot-sidebar-footer')
     expect(footer).toBeInTheDocument()
     expect(screen.getByTestId('boot-sidebar-user')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar-help')).toBeInTheDocument()
-    expect(screen.getByTestId('boot-sidebar-logout')).toBeInTheDocument()
-
-    const rules = [...document.styleSheets].flatMap((sheet) => {
-      try {
-        return [...sheet.cssRules].map((rule) => rule.cssText)
-      } catch {
-        return []
-      }
-    }).join(' ')
-
-    expect(rules).toMatch(/margin-top:\s*auto/)
+    expect(ruleFor('.odc-boot-sidebar-scroll')).toMatch(/flex:\s*1/)
   })
 
-  it('uses gray theme tokens for skeleton bones, not primary', () => {
+  // the bones are Product's Skeleton (.odc-skeleton), which reads the design-system gray
+  // (--od-x-skeleton) and never a theme color, primary included. Bone (kept only for the WhatsApp
+  // translations modal, ) now reads the same token directly, with no theme.colors fallback left
+  // to leak a tenant's primary into a skeleton.
+  it('renders bones as Product Skeleton elements, decoupled from any theme primary color', () => {
     renderWithProviders(
       <AppBootLoader variant='home' density='light' />,
-      {
-        theme: {
-          ...defaultTheme,
-          colors: {
-            ...defaultTheme.colors,
-            primary: '#2C7BE5',
-            gray: '#DEE2E6',
-            secundary: '#F8F9FA'
-          }
-        }
-      }
+      { theme: { ...defaultTheme, colors: { ...defaultTheme.colors, primary: '#2C7BE5' } } }
     )
+
+    const bones = document.querySelectorAll('.odc-skeleton')
+    expect(bones.length).toBeGreaterThan(0)
 
     const rules = [...document.styleSheets].flatMap((sheet) => {
       try {
@@ -218,9 +176,21 @@ describe('AppBootLoader', () => {
       }
     }).join(' ')
 
-    expect(rules).toMatch(/#DEE2E6|rgb\(\s*222,\s*226,\s*230\s*\)/)
-    expect(rules).toMatch(/#F8F9FA|rgb\(\s*248,\s*249,\s*250\s*\)/)
     expect(rules).not.toMatch(/#2C7BE5|rgb\(\s*44,\s*123,\s*229\s*\)/)
+  })
+
+  it('keeps Bone exported from styles.js for the WhatsApp translations modal, on the design-system gray', () => {
+    renderWithProviders(<Bone $width='14px' $height='14px' />)
+
+    const rules = [...document.styleSheets].flatMap((sheet) => {
+      try {
+        return [...sheet.cssRules].map((rule) => rule.cssText)
+      } catch {
+        return []
+      }
+    }).join(' ')
+
+    expect(rules).toMatch(/background:\s*var\(--od-x-skeleton\)/)
   })
 
   // bugs H #76a: the route skeleton renders inside the shell's <main id='main-content'>

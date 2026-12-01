@@ -1,17 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage, useEvent, Settings as SettingsController } from '../../../../../index'
-import { GearFill } from 'react-bootstrap-icons'
+import { Settings } from '../../Shared/Icon'
 import { SettingsDetail } from '../SettingsDetail'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { useHistory, useLocation } from 'react-router-dom'
-import {
-  CategorySection,
-  SettingList,
-  SettingItemContainer,
-  IconWrapper,
-  SettingItemContent
-} from './styles'
+import { IntegrationCard, IntegrationCardSkeleton } from './IntegrationCard'
+import './integration-listing.css'
 import { BacCredomatic } from '../BacCredomatic'
 
 const PaymentGatewayUI = (props) => {
@@ -73,53 +66,33 @@ const PaymentGatewayUI = (props) => {
   }, [categoryList.loading])
 
   return (
-    <CategorySection>
+    <section className='odc-int-section'>
       <h2>{t('PAYMENT_GETWAYS', 'Payment Gateways')}</h2>
       {!categoryList?.loading && (
-        <SettingList>
+        <ul className='odc-int-list'>
           {categoryList?.categories?.filter(item => allowOptions.includes(item.key)).map(setting => (
-            <SettingItemContainer
+            <IntegrationCard
               key={setting?.id}
-              onClick={() => handleOpenSetting(setting)}
-            >
-              <IconWrapper>
-                <GearFill />
-              </IconWrapper>
-              <SettingItemContent>
-                <h5>{setting?.name}</h5>
-                <p>{setting?.description}</p>
-              </SettingItemContent>
-            </SettingItemContainer>
+              icon={<Settings />}
+              title={setting?.name}
+              description={setting?.description}
+              onOpen={() => handleOpenSetting(setting)}
+            />
           ))}
-          <SettingItemContainer
-            onClick={() => handleOpenBasicSetting('bac_credomatic')}
-          >
-            <IconWrapper>
-              <GearFill />
-            </IconWrapper>
-            <SettingItemContent>
-              <h5>{t('BAC_CREDOMATIC', 'BAC Credomatic')}</h5>
-              <p dangerouslySetInnerHTML={{ __html: t('BAC_CREDOMATIC_DESCRIPTION', 'Accept payments in Central America') }} />
-            </SettingItemContent>
-          </SettingItemContainer>
-        </SettingList>
+          <IntegrationCard
+            icon={<Settings />}
+            title={t('BAC_CREDOMATIC', 'BAC Credomatic')}
+            descriptionHtml={t('BAC_CREDOMATIC_DESCRIPTION', 'Accept payments in Central America')}
+            onOpen={() => handleOpenBasicSetting('bac_credomatic')}
+          />
+        </ul>
       )}
       {categoryList?.loading && (
-        <SettingList>
+        <ul className='odc-int-list'>
           {[...Array(2).keys()].map(i => (
-            <SettingItemContainer
-              key={i}
-            >
-              <IconWrapper>
-                <Skeleton width={24} height={24} />
-              </IconWrapper>
-              <SettingItemContent>
-                <h5><Skeleton height={18} width={120} /></h5>
-                <p><Skeleton height={13} count={2} /></p>
-              </SettingItemContent>
-            </SettingItemContainer>
+            <IntegrationCardSkeleton key={i} />
           ))}
-        </SettingList>
+        </ul>
       )}
       {showDetail && showOption === 'payment-gateway' && (
         <SettingsDetail
@@ -131,7 +104,7 @@ const PaymentGatewayUI = (props) => {
         />
       )}
       {showOption === 'bac_credomatic' && <BacCredomatic onClose={() => handleCloseSettings()} />}
-    </CategorySection>
+    </section>
   )
 }
 

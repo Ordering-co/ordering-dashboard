@@ -1,10 +1,10 @@
 /* eslint-disable import/first */
 // redesign SP-F2 (D2) — documentary probes for ProductDesktopPreview (decision 8).
-// The component is NOT modified by the catalog redesign; this file pins what it
-// shows today and must pass unchanged after the redesign.
+// The facsimile of the customer's product page is not redesigned (it simulates the storefront); this file pins what it shows.
+// moved its controls to Product pieces and its values to tokens: the texts and the structure are the same.
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 
 import { renderWithProviders, defaultTheme } from '~/__tests__/helpers/testUtils'
 
@@ -162,10 +162,10 @@ describe('ProductDesktopPreview probes', () => {
       }
       expect(within(extra).queryByText('Hidden topping')).not.toBeInTheDocument()
 
-      // 4 enabled suboptions: radio-styled controls for the required option, checkboxes for the multi one
-      // (RadioButton is a checkbox-typed input with the od-radio-button class)
-      expect(extra.querySelectorAll('input.od-radio-button')).toHaveLength(2)
-      expect(extra.querySelectorAll('input.od-checkbox')).toHaveLength(2)
+      // 4 enabled suboptions: radios for the required option, Product checkboxes for the multi one (they were
+      // legacy inputs, a radio drawn as a checkbox and the legacy checkbox)
+      expect(extra.querySelectorAll('input[type="radio"]')).toHaveLength(2)
+      expect(extra.querySelectorAll('[role="checkbox"]')).toHaveLength(2)
       for (const price of ['+ $0.00', '+ $2.00', '+ $1.50', '+ $1.00']) {
         expect(within(extra).getByText(price)).toBeInTheDocument()
       }
@@ -211,5 +211,26 @@ describe('ProductDesktopPreview probes', () => {
       })
       expect(positions).toEqual([...positions].sort((a, b) => a - b))
     })
+  })
+})
+
+describe('ProductDesktopPreview controls', () => {
+  it('a checkbox starts as the cart has it and toggles on click, as in the customer app (nothing is saved)', () => {
+    mount(false)
+    const lettuce = screen.getByRole('checkbox', { name: 'Lettuce' })
+    const tomato = screen.getByRole('checkbox', { name: 'Tomato' })
+
+    expect(lettuce).toHaveAttribute('aria-checked', 'true')
+    expect(tomato).toHaveAttribute('aria-checked', 'false')
+    fireEvent.click(tomato)
+    expect(tomato).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(lettuce)
+    expect(lettuce).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('the Add button is the Product button', () => {
+    mount(false)
+
+    expect(screen.getByRole('button', { name: 'Add' })).toHaveClass('odc-btn', 'add')
   })
 })

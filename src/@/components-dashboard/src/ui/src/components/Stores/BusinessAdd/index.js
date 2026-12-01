@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useHistory } from 'react-router-dom'
+import { useHistory, useLocation } from 'react-router-dom'
 import { BusinessAdd as BusinessAddController, useConfig, useEvent, useLanguage } from '../../../../../index'
+import { getDashboardReturnPath } from '../../../../../utils/dashboardNavigation'
 import { allDaySchedule, PROBLEM_ORDER, slugFromName } from '../../../../../utils/storeAdd'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { getScheduleLabels } from '../../../utils/scheduleLabels'
@@ -54,6 +55,7 @@ const BusinessAddUI = (props) => {
     placeId,
     handleOpenCategory,
     onCreated,
+    returnPath,
     leaving
   } = props
 
@@ -113,7 +115,10 @@ const BusinessAddUI = (props) => {
     else history.push(target.location)
   }
 
-  const goToStores = () => events.emit('go_to_page', { page: 'businesses' })
+  const cancel = () => {
+    if (returnPath) history.replace(returnPath, { returningFromStoreAdd: true })
+    else events.emit('go_to_page', { page: 'businesses' })
+  }
 
   // ---- Google business (main ): what each group of Google's data fills in the add --------------------------------------
   const getGoogleFields = (business) => ({
@@ -195,7 +200,7 @@ const BusinessAddUI = (props) => {
       <PageHeader
         className='odc-sadd-head'
         title={t('ADD_NEW_STORE', 'Add new store')}
-        onBack={goToStores}
+        onBack={cancel}
         backLabel={t('STORES', 'Stores')}
         leading={isCollapse ? <IconButton icon={MenuIcon} label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)} /> : undefined}
       />
@@ -290,8 +295,6 @@ const BusinessAddUI = (props) => {
                   apiKey={apiKey}
                   location={form.location}
                   currency={configs?.format_number_currency?.value?.trim() || ''}
-                  // the project's unit as main sent it (none when unset); the zone says «km» on screen then
-                  distanceUnit={configs?.distance_unit?.value}
                 />
               </div>
             )}
@@ -320,7 +323,8 @@ const BusinessAddUI = (props) => {
           status={status}
           errorText={apiErrorText}
           onCreate={handleCreate}
-          onCancel={goToStores}
+          onCancel={cancel}
+          showProductsNextStep={!returnPath}
         />
       </div>
 
@@ -344,11 +348,18 @@ const BusinessAddUI = (props) => {
 
 export const BusinessAdd = ({ placeId, continueTutorial }) => {
   const history = useHistory()
-  // set before any navigation the page starts itself (created, continue, open the store), so the leave guard lets it through
+  const { search } = useLocation()
+  const destination = getDashboardReturnPath(new URLSearchParams(search).get('return'))
+  const returnPath = /^\/stores\/add(?:[/?#]|$)/.test(destination) ? null : destination
+  // set before any successful navigation the page starts itself (created, continue, open the store), so the leave guard lets it through
   const leaving = useRef(false)
   const handleOpenCategory = (slug) => {
     leaving.current = true
     history.push(`/stores/products/${slug}`)
+  }
+  const handleReturn = (business) => {
+    leaving.current = true
+    history.replace(returnPath, { returningFromStoreAdd: true, createdBusinessId: business.id })
   }
   // the list picks the tutorial up from this state (Stores/BusinessesListing)
   const handleContinueTutorial = (business) => {
@@ -361,7 +372,8 @@ export const BusinessAdd = ({ placeId, continueTutorial }) => {
       placeId={placeId}
       leaving={leaving}
       handleOpenCategory={handleOpenCategory}
-      onCreated={continueTutorial ? handleContinueTutorial : undefined}
+      returnPath={returnPath}
+      onCreated={returnPath ? handleReturn : continueTutorial ? handleContinueTutorial : undefined}
     />
   )
 }

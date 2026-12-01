@@ -29,10 +29,6 @@ vi.mock('cropperjs', () => ({
   }
 }))
 
-vi.mock('react-loading-skeleton', () => ({
-  default: props => <span data-testid='media-skeleton' style={props.style} />
-}))
-
 vi.mock('../../../../../index', () => ({
   useApi: () => [{ root: 'https://api.example.test' }],
   useLanguage: () => [{ language: { code: 'en' } }, (_key, fallback) => fallback],

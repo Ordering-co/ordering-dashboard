@@ -38,6 +38,7 @@ export const HubImageField = ({ config, hint, error, onPick, onRestore }) => {
   return (
     <>
       <ImageField
+        accept='image/png, image/jpeg, image/jpg, image/webp'
         label={name}
         hint={hint}
         error={error || fileError}

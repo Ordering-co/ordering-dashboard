@@ -12,12 +12,12 @@ const authenticated = (level = 0) => ({ auth: true, token: 'fictitious-session',
 beforeEach(() => { state.session = authenticated(); state.logout.mockReset(); vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ZIP/R2 unavailable'))) })
 afterEach(() => vi.unstubAllGlobals())
 describe('public source controller', () => {
-  it('maps the seven requested products and two developer tools to their exact public distributions', () => {
-    const productNames = ['ordering-dashboard', 'website-marketplace', 'ordering-app-marketplace', 'ordering-app-business', 'ordering-app-driver', 'ordering-website-franchises', 'ordering-app-franchises']
+  it('maps the five available products and two developer tools to their exact public distributions', () => {
+    const productNames = ['ordering-dashboard', 'ordering-website-customer', 'ordering-app-customer', 'ordering-app-business', 'ordering-app-driver']
     const toolNames = ['ordering-dev-quickstart', 'ordering-mcp-plugin']
     expect(PUBLIC_SOURCE_PRODUCTS.map(repo => repo.url)).toEqual(productNames.map(name => `https://github.com/Ordering-co/${name}`))
     expect(PUBLIC_SOURCE_TOOLS.map(repo => repo.url)).toEqual(toolNames.map(name => `https://github.com/Ordering-co/${name}`))
-    expect(PUBLIC_SOURCE_PRODUCTS.map(repo => repo.platform)).toEqual(['web', 'web', 'mobile', 'mobile', 'mobile', 'web', 'mobile'])
+    expect(PUBLIC_SOURCE_PRODUCTS.map(repo => repo.platform)).toEqual(['web', 'web', 'mobile', 'mobile', 'mobile'])
   })
   it.each([0])('shows all public entries to existing authorized role %s without any catalog or GitHub request', level => {
     state.session = authenticated(level)
@@ -40,7 +40,7 @@ describe('public source controller', () => {
     }
     state.session = authenticated(0)
     view.rerender(<SourceCodeDownloads UIComponent={CaptureUI} />)
-    expect(latest.products).toHaveLength(7)
+    expect(latest.products).toHaveLength(5)
     expect(fetch).not.toHaveBeenCalled()
   })
   it('clears the session only on explicit sign-in and reports a retryable logout failure', async () => {

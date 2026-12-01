@@ -1,42 +1,22 @@
 import React from 'react'
+// the migrated rows size their text with --od-x-type-* tokens, which the app loads with candidates.css.
+import '../../../src/brand/candidates.css'
 
 import {
   ApiKeysListTable as AkTable,
-  DropdownButtonWrapper as AkDropdown,
   Header as AkHeader
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/ApiKeysList/styles'
 import {
-  AddNewButton as BcAddNew,
-  AllSetting as BcAllSetting,
-  ApiKeysListTable as BcTable,
   Description as BcDescription,
-  DoordashConnectContainer as BcContainer,
-  DropdownButtonWrapper as BcDropdown,
-  Header as BcHeader,
-  Paragraph as BcParagraph,
-  Tab as BcTab
+  Paragraph as BcParagraph
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/BacCredomatic/styles'
 import {
-  AddNewButton as DlAddNew,
-  AllSetting as DlAllSetting,
-  ApiKeysListTable as DlTable,
-  DeliverectContainer as DlContainer,
   Description as DlDescription,
-  DropdownButtonWrapper as DlDropdown,
-  GetStarted as DlGetStarted,
-  Header as DlHeader,
-  Tab as DlTab
+  GetStarted as DlGetStarted
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/Deliverect/styles'
 import {
-  AddNewButton as DdAddNew,
-  AllSetting as DdAllSetting,
-  ApiKeysListTable as DdTable,
   Description as DdDescription,
-  DoordashConnectContainer as DdContainer,
-  DropdownButtonWrapper as DdDropdown,
-  Header as DdHeader,
-  Paragraph as DdParagraph,
-  Tab as DdTab
+  Paragraph as DdParagraph
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/DoordashConnect/styles'
 import {
   CategorySection as IlCategory,
@@ -47,25 +27,14 @@ import {
   Tab as IlTab
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/IntegrationListing/styles'
 import {
-  AddNewButton as IcAddNew,
-  ApiKeysListTable as IcTable,
   Description as IcDescription,
-  DropdownButtonWrapper as IcDropdown,
   GetStarted as IcGetStarted,
-  Header as IcHeader,
-  ItsaCheckmateContainer as IcContainer,
-  Tab as IcTab
+  MenuItem as IcMenuItem,
+  SubHeader as IcSubHeader
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/ItsaCheckmate/styles'
 import {
-  AddNewButton as LmAddNew,
-  AllSetting as LmAllSetting,
-  ApiKeysListTable as LmTable,
   Description as LmDescription,
-  DropdownButtonWrapper as LmDropdown,
-  Header as LmHeader,
-  LalaMoveConnectContainer as LmContainer,
-  Paragraph as LmParagraph,
-  Tab as LmTab
+  Paragraph as LmParagraph
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/LalaMoveConnect/styles'
 import {
   ActionSelectorWrapper as PlActionSelector,
@@ -75,7 +44,6 @@ import {
   PluginsTable as PlTable
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/PluginList/styles'
 import {
-  DropdownButtonWrapper as WhDropdown,
   Header as WhHeader,
   WebhookListTable as WhTable
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/WebhookList/styles'
@@ -85,17 +53,12 @@ import {
 // Stripe, DoorDash, Lalamove, Deliverect and ItsaCheckmate, and section 5.1 of
 // the goal forbids reaching any of them. Nothing here performs a request.
 //
-// Four components of this batch — ApiKeysListTable, DropdownButtonWrapper,
-// AddNewButton and AllSetting — are DEAD EXPORTS in the connector files: the
-// index.js of BacCredomatic, Deliverect and DoordashConnect never renders them.
-// They are migrated and mounted anyway, under the distinction this layer already
-// applies: a dead EXPORT can still be mounted by a fixture and therefore
-// measured, while a dead SELECTOR inside a live component cannot. The spec
-// measures them here exactly as it measures the live ones.
+// the connector panels (BacCredomatic, Deliverect, DoordashConnect, ItsaCheckmate, LalaMoveConnect) and the
+// ApiKeysList and WebhookList dropdowns now draw their header, tabs, tables and actions with Shared/Product, so only the
+// styled pieces that still exist are mounted here.
 //
-// A `dropdown` shape appears three times (AkDropdown, the connector dropdowns and
-// PlActionSelector). Its rule lives under `> div { > div { .dropdown-item } }`,
-// so each mount needs the two wrapper divs; a flatter mount would measure the
+// The `dropdown` shape of PlActionSelector lives under `> div { > div { .dropdown-item } }`,
+// so the mount needs the two wrapper divs; a flatter mount would measure the
 // user agent's size and report it as a pass.
 const Dropdown = ({ testid, children }) => (
   <div><div><div className='dropdown-item' data-testid={testid}>{children}</div></div></div>
@@ -119,19 +82,9 @@ export const SettingsA4StylesFixture = () => (
     {/* ApiKeysList */}
     <AkHeader data-testid='ak-header-wrapper'><h1 data-testid='ak-header'>API keys</h1></AkHeader>
     <AkTable data-testid='ak-table'><CellRow thTestid='ak-th' tdTestid='ak-td' /></AkTable>
-    <AkDropdown data-testid='ak-dropdown-wrapper'><Dropdown testid='ak-dropdown'>Delete</Dropdown></AkDropdown>
 
     {/* BacCredomatic */}
-    <BcContainer data-testid='bc-container'>
-      <button type='button' className='all-setting'><span data-testid='bc-container-all-setting'>All settings</span></button>
-    </BcContainer>
-    <BcHeader data-testid='bc-header-wrapper'><h1 data-testid='bc-header'>BAC Credomatic</h1></BcHeader>
-    <BcTable data-testid='bc-table'><CellRow thTestid='bc-th' tdTestid='bc-td' /></BcTable>
-    <BcDropdown data-testid='bc-dropdown-wrapper'><Dropdown testid='bc-dropdown'>Delete</Dropdown></BcDropdown>
-    <BcAddNew data-testid='bc-add-new'>Add new</BcAddNew>
-    <BcAllSetting data-testid='bc-all-setting-wrapper'><span data-testid='bc-all-setting'>All settings</span></BcAllSetting>
     <BcDescription data-testid='bc-description'>Accept card payments through BAC Credomatic.</BcDescription>
-    <BcTab data-testid='bc-tab'>Settings</BcTab>
     <BcParagraph data-testid='bc-paragraph'>
       <h3 data-testid='bc-paragraph-h3'>Before you start</h3>
       <p data-testid='bc-paragraph-p'>You need a merchant account.</p>
@@ -140,35 +93,14 @@ export const SettingsA4StylesFixture = () => (
     </BcParagraph>
 
     {/* Deliverect */}
-    <DlContainer data-testid='dl-container'>
-      <button type='button' className='all-setting'><span data-testid='dl-container-all-setting'>All settings</span></button>
-    </DlContainer>
-    <DlHeader data-testid='dl-header-wrapper'>
-      <h1 data-testid='dl-header'>Deliverect</h1>
-      <button type='button' data-testid='dl-header-button'>Disconnect</button>
-    </DlHeader>
-    <DlTable data-testid='dl-table'><CellRow thTestid='dl-th' tdTestid='dl-td' /></DlTable>
-    <DlDropdown data-testid='dl-dropdown-wrapper'><Dropdown testid='dl-dropdown'>Delete</Dropdown></DlDropdown>
-    <DlAddNew data-testid='dl-add-new'>Add new</DlAddNew>
-    <DlAllSetting data-testid='dl-all-setting-wrapper'><span data-testid='dl-all-setting'>All settings</span></DlAllSetting>
     <DlDescription data-testid='dl-description'>Send orders to Deliverect.</DlDescription>
-    <DlTab data-testid='dl-tab'>Settings</DlTab>
     <DlGetStarted data-testid='dl-get-started'>
       <h2 data-testid='dl-get-started-h2'>Get started</h2>
       <p data-testid='dl-get-started-p'>Connect your Deliverect account.</p>
     </DlGetStarted>
 
     {/* DoordashConnect */}
-    <DdContainer data-testid='dd-container'>
-      <button type='button' className='all-setting'><span data-testid='dd-container-all-setting'>All settings</span></button>
-    </DdContainer>
-    <DdHeader data-testid='dd-header-wrapper'><h1 data-testid='dd-header'>DoorDash Drive</h1></DdHeader>
-    <DdTable data-testid='dd-table'><CellRow thTestid='dd-th' tdTestid='dd-td' /></DdTable>
-    <DdDropdown data-testid='dd-dropdown-wrapper'><Dropdown testid='dd-dropdown'>Delete</Dropdown></DdDropdown>
-    <DdAddNew data-testid='dd-add-new'>Add new</DdAddNew>
-    <DdAllSetting data-testid='dd-all-setting-wrapper'><span data-testid='dd-all-setting'>All settings</span></DdAllSetting>
     <DdDescription data-testid='dd-description'>Dispatch deliveries with DoorDash Drive.</DdDescription>
-    <DdTab data-testid='dd-tab'>Settings</DdTab>
     {/*
       DoordashConnect's Paragraph heading is an h2 and BacCredomatic's is an h3.
       That single line is the only difference between the two files, and both
@@ -216,44 +148,21 @@ export const SettingsA4StylesFixture = () => (
     </IlItemContainer>
 
     {/* ItsaCheckmate */}
-    <IcContainer data-testid='ic-container'>
-      <button type='button' className='all-setting'><span data-testid='ic-container-all-setting'>All settings</span></button>
-    </IcContainer>
-    <IcHeader data-testid='ic-header-wrapper'>
-      <h1 data-testid='ic-header'>ItsaCheckmate</h1>
-      <button type='button' data-testid='ic-header-button'>Disconnect</button>
-    </IcHeader>
-    <IcTable data-testid='ic-table'><CellRow thTestid='ic-th' tdTestid='ic-td' /></IcTable>
-    <IcDropdown data-testid='ic-dropdown-wrapper'><Dropdown testid='ic-dropdown'>Delete</Dropdown></IcDropdown>
-    <IcAddNew data-testid='ic-add-new'>Add new</IcAddNew>
     <IcDescription data-testid='ic-description'>
       Sync your menus with ItsaCheckmate.
-      <div className='sub-header' data-testid='ic-description-sub-header'>What you get</div>
-      <div className='menu-item'>
+      <IcSubHeader data-testid='ic-description-sub-header'>What you get</IcSubHeader>
+      <IcMenuItem>
         <svg viewBox='0 0 16 16' width='1em' height='1em'><circle cx='8' cy='8' r='7' /></svg>
         <p data-testid='ic-description-menu-item'>One menu across every channel</p>
-      </div>
+      </IcMenuItem>
     </IcDescription>
-    <IcTab data-testid='ic-tab'>Settings</IcTab>
     <IcGetStarted data-testid='ic-get-started'>
       <h2 data-testid='ic-get-started-h2'>Get started</h2>
       <p data-testid='ic-get-started-p'>Connect your ItsaCheckmate account.</p>
     </IcGetStarted>
 
     {/* LalaMoveConnect */}
-    <LmContainer data-testid='lm-container'>
-      <button type='button' className='all-setting'><span data-testid='lm-container-all-setting'>All settings</span></button>
-    </LmContainer>
-    <LmHeader data-testid='lm-header-wrapper'>
-      <h1 data-testid='lm-header'>Lalamove</h1>
-      <button type='button' data-testid='lm-header-button'>Disconnect</button>
-    </LmHeader>
-    <LmTable data-testid='lm-table'><CellRow thTestid='lm-th' tdTestid='lm-td' /></LmTable>
-    <LmDropdown data-testid='lm-dropdown-wrapper'><Dropdown testid='lm-dropdown'>Delete</Dropdown></LmDropdown>
-    <LmAddNew data-testid='lm-add-new'>Add new</LmAddNew>
-    <LmAllSetting data-testid='lm-all-setting-wrapper'><span data-testid='lm-all-setting'>All settings</span></LmAllSetting>
     <LmDescription data-testid='lm-description'>Dispatch deliveries with Lalamove.</LmDescription>
-    <LmTab data-testid='lm-tab'>Settings</LmTab>
     <LmParagraph data-testid='lm-paragraph'>
       <h2 data-testid='lm-paragraph-h2'>Before you start</h2>
       <p data-testid='lm-paragraph-p'>You need a Lalamove partner account.</p>
@@ -273,6 +182,5 @@ export const SettingsA4StylesFixture = () => (
     {/* WebhookList */}
     <WhHeader data-testid='wh-header-wrapper'><h1 data-testid='wh-header'>Webhooks</h1></WhHeader>
     <WhTable data-testid='wh-table'><CellRow thTestid='wh-th' tdTestid='wh-td' /></WhTable>
-    <WhDropdown data-testid='wh-dropdown-wrapper'><Dropdown testid='wh-dropdown'>Delete</Dropdown></WhDropdown>
   </div>
 )

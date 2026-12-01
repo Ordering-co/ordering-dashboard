@@ -35,7 +35,7 @@ import './professional-add-form.css'
 // redesign (P-OF1, P-OF2, P-OF4; owner via the triage): it says what the user add form says («Occupation»
 // as in the profile, «Phone number», FRONT_VISUALS_PASSWORD, «Add» with only the busy state) and crops the photo with its dialog.
 
-const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg'
+const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 // The oldest birthday the calendar of main offered (RangeCalendar `minDate`); there is no maximum, as in main.
 const BIRTHDAY_MIN = '1922-01-01'
 
@@ -221,7 +221,7 @@ const ProfessionalAddFormUI = (props) => {
             <Button ref={photoButtonRef} icon={ImageIcon} disabled={formState?.loading} onClick={() => fileRef.current?.click()}>
               {t('USER_FORM_ADD_PHOTO', 'Add photo')}
             </Button>
-            <p className='odc-uf-hint'>{t('USER_FORM_ADD_PHOTO_HINT', 'JPG or PNG, up to 2 MB.')}</p>
+            <p className='odc-uf-hint'>{t('USER_FORM_ADD_PHOTO_HINT', 'JPG, PNG or WebP, up to 2 MB.')}</p>
             {photoError && <p className='odc-uf-photo-error' role='alert'>{photoError}</p>}
           </div>
           <input

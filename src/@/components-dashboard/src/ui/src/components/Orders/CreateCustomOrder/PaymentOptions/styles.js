@@ -1,16 +1,20 @@
 import styled, { css } from 'styled-components'
+import { PHONE_UP, minWidth } from '../../../../../../utils/breakpoints'
 
+// redesign tokens only (--od-* / --od-x-*), no theme.colors.* and no px. A payment method is one native pressed
+// button (a Shared/Icon glyph over its name); the chosen one wears the action color. The provider marks are gone: the name
+// under the glyph says which method it is.
 export const PaymentMethodsContainer = styled.div`
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   flex-direction: column;
-  margin-top: 20px;
+  margin-block-start: var(--od-space-5);
 `
 
 export const PaymentMethodsList = styled.div`
   display: flex;
   flex-wrap: wrap;
-  width: 100%;
+  inline-size: 100%;
   box-sizing: border-box;
 `
 
@@ -19,15 +23,15 @@ export const Container = styled.div`
 `
 
 export const PayCard = styled.div`
-  width: calc(50% - 30px);
+  inline-size: calc(50% - var(--od-space-6));
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin: 15px;
+  margin: var(--od-space-4);
   text-align: center;
-  min-height: 44px;
+  min-block-size: var(--od-touch-target-minimum);
   padding: 0;
   border: 0;
   background: transparent;
@@ -42,101 +46,106 @@ export const PayCard = styled.div`
     cursor: not-allowed;
   }
 
+  &:focus-visible {
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
+  }
+
   > span.brand {
-    max-width: 88px;
-    width: 100%;
-    border: 1px solid #DEE2E6;
-    border-radius: 7.6px;
-    padding: 15px;
+    max-inline-size: calc(var(--od-space-8) + var(--od-space-5));
+    inline-size: 100%;
+    border: var(--od-x-hairline) solid var(--od-border);
+    border-radius: var(--od-radius-component);
+    padding: var(--od-space-4);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 12px;
+    margin-block-end: var(--od-space-3);
     box-sizing: border-box;
+    color: var(--od-text-muted);
 
     > svg {
-      font-size: 25px;
-      path {
-        fill: #DEE2E6;
-      }
+      inline-size: var(--od-x-icon-lg);
+      block-size: var(--od-x-icon-lg);
     }
   }
 
   span.name {
-    margin: 0px;
+    margin: 0;
     font-size: var(--od-type-control-size);
     text-align: center;
-    color: #DEE2E6;
+    color: var(--od-text-muted);
     white-space: nowrap;
   }
 
-  @media (min-width: 351px) {
-    width: calc(33% - 30px);
+  @media ${minWidth(351)} {
+    inline-size: calc(33% - var(--od-space-6));
   }
 
-  @media (min-width: 513px) {
-    width: calc(25% - 30px);
+  @media ${minWidth(513)} {
+    inline-size: calc(25% - var(--od-space-6));
   }
 
-  @media (min-width: 768px) {
-    width: calc(25% - 30px);
+  @media ${PHONE_UP} {
+    inline-size: calc(25% - var(--od-space-6));
   }
 
-  @media (min-width: 1200px) {
-    width: calc(20% - 30px);
+  @media ${minWidth(1200)} {
+    inline-size: calc(20% - var(--od-space-6));
   }
 
   &.active {
     > span.brand {
-      border: 1px solid ${props => props.theme.colors.primary};
-      svg path {
-        fill: ${props => props.theme.colors.primary};
-      }
+      border-color: var(--od-action);
+      color: var(--od-action-content);
     }
     span.name {
-      color: ${props => props.theme.colors.headingColor};
+      color: var(--od-text);
     }
   }
-
-  /* &:not(.active) {
-    border: ${({ isSkeleton }) => isSkeleton ? '0' : '1px solid #EAEAEA'};
-  } */
 `
 
 export const PayCardSelected = styled.div`
-  padding: 30px 0px 0px;
+  padding-block: var(--od-space-6) 0;
 `
 
 export const CardItemContent = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  font-weight: bold;
+  gap: var(--od-x-space-2-5);
+  inline-size: 100%;
+  font-weight: var(--od-font-weight-bold);
 
   span {
     display: flex;
   }
 
-  .checks svg {
-    color: ${props => props.theme.colors.primary};
-    font-size: 22px;
+  /* The radio mark of the chosen card: a ring with a dot inside. */
+  .checks {
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--od-x-icon-md);
+    block-size: var(--od-x-icon-md);
+    border: var(--od-x-hairline) solid var(--od-x-control-border);
+    border-radius: 50%;
+  }
+
+  .checks[data-active] {
+    border-color: var(--od-action);
+  }
+
+  .checks[data-active]::after {
+    content: '';
+    inline-size: var(--od-x-dot-lg);
+    block-size: var(--od-x-dot-lg);
+    border-radius: 50%;
+    background: var(--od-action);
   }
 
   img {
-      width: 24px;
-      height: 20px;
-  }
-
-  .brand svg {
-    font-size: 26px;
-  }
-
-  > * {
-    margin-right: 10px
-    ${props => props.theme?.rtl && css`
-      margin-left: 10px;
-      margin-right: 0;
-    `}
+    inline-size: var(--od-x-icon-lg);
+    block-size: var(--od-x-icon-md);
   }
 `

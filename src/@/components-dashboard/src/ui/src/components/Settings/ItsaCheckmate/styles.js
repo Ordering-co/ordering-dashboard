@@ -1,381 +1,97 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+import { Sheet } from '../../Shared/Product'
 
-export const ItsaCheckmateContainer = styled.div`
-  padding: 26px 20px;
-  box-sizing: border-box;
-  width: 100%;
-  overflow-x: hidden;
-  position: relative;
-
-  button.all-setting {
-    height: 44px;
-    user-select: none;
-    margin-top: 36px;
-    span {
-      font-weight: 600;
-      font-size: var(--od-type-control-size);
-    }
-    svg {
-      margin-left: 5px;
-      transition: 0.2s linear;
-      ${props => props.theme.rtl && css`
-        margin-right: 5px;
-        margin-left: 0px;
-      `}
-    }
-    &:hover {
-      svg {
-        transform: translateX(3px);
-      }
-    }
-  }
-
-  @media (min-width: 768px) {
-    padding: 26px 40px;
-  }
-`
-
-export const Header = styled.div`
+export const PanelBody = styled.div`
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-4);
+`
+
+export const ExpandRow = styled.div`
+  align-self: flex-end;
+`
+
+export const TitleRow = styled.span`
+  display: inline-flex;
   align-items: center;
-  margin-bottom: 30px;
-
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 35px;
-  `
-: css`
-    margin-right: 35px;
-  `}
-
-  h1 {
-    font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin: 0px;
-    text-transform: capitalize;
-  }
-
-  button {
-    line-height: 12px;
-    height: 16px;
-    font-size: var(--od-type-secondary-size);
-    margin-left: 15px;
-    padding: 2px 8px;
-    border-radius: 50px;
-    ${props => props.theme.rtl && css`
-      margin-right: 15px;
-      margin-left: 0px;
-    `}
-  }
+  gap: var(--od-space-3);
 `
 
-export const ApiKeysListTable = styled.table`
-  width: 100%;
-  margin-top: 25px;
-
-  thead {
-    border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};
-    th {
-      padding: 10px 0;
-      &:last-child {
-        padding-left: 20px;
-        padding-right: 20px;
-      }
-    }
-  }
-  tr {
-    width: 100%;
-    th,
-    td {
-      font-size: var(--od-type-content-size);
-      word-break: break-all;
-
-      &:last-child {
-        width: 100px;
-        > div {
-          padding-left: 20px;
-          padding-right: 20px;
-        }
-      }
-    }
-  }
-
-  tbody {
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-    td {
-      padding-top: 9px;
-      padding-bottom: 9px;
-
-      &:last-child {
-        > div {
-          display: flex;
-          justify-content: flex-end;
-        }
-      }
-    }
-  }
-`
-
-export const DropdownButtonWrapper = styled.div`
-  ${props => props?.theme?.rtl
-? css`
-    border-right: 1px solid ${props => props.theme.colors.borderColor};
-  `
-: css`
-    border-left: 1px solid ${props => props.theme.colors.borderColor};
-  `}
-  padding: 5px 20px;
-  button {
-    background: transparent !important;
-    border: none;
-    padding: 0px;
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-    }
-
-    &:after {
-      display: none;
-    }
-  }
-
-  .show {
-    button {
-      background: ${props => props.theme.colors.secundary} !important;
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-      }
-      .dropdown-item:last-child {
-        color: #E63757;
-      }
-    }
-  }
-`
-export const AddNewButton = styled.div`
-  cursor: pointer;
-  font-size: var(--od-type-control-size);
-  color: ${props => props.theme.colors.lightGray};
-  margin: 20px 0;
-  width: fit-content;
-
-  &:hover {
-    color: ${props => props.theme.colors.primary};
-  }
-`
-
-export const Description = styled.p`
-  margin-top: 40px;
+export const Description = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  margin: 0;
+  color: var(--od-text);
   font-size: var(--od-type-content-size);
-  margin-bottom: 0px;
-  text-align: justify;
-
-  div.sub-header {
-    font-size: var(--od-type-content-size);
-    margin-bottom: 10px;
-  }
-  div.menu-item {
-    display: flex;
-    align-items: center;
-    svg {
-      ${props => props.theme?.rtl
-? css`
-        margin-left: 8px;
-      `
-: css`
-        margin-right: 8px;
-      `}
-    }
-    > p {
-      font-weight: 400;
-      font-size: var(--od-type-content-size);
-      line-height: 24px;
-      margin: 0px;
-    }
-  }
-
-  @media (min-width: 768px) {
-    text-align: initial;
-  }
+  line-height: var(--od-x-leading-body);
 `
 
-export const CategoryExtraContent = styled.div`
-  position: relative;
-  padding: 26px 26px 60px 26px;
-  box-sizing: border-box;
-  width: 100%;
-  overflow: auto;
-
-  ${props => props.theme?.rtl
-? css`
-    border-right: 1px solid #E9ECEF;
-  `
-: css`
-    border-left: 1px solid #E9ECEF;
-  `}
-
-  > button {
-    z-index: var(--od-x-layer-sticky);
-    position: absolute;
-    top: 25px;
-    ${props => props.theme?.rtl
-? css`
-      left: 20px;
-    `
-: css`
-      right: 20px;
-    `}
-  }
+export const SubHeader = styled.div`
+  color: var(--od-text);
+  font-size: var(--od-type-content-size);
+  line-height: var(--od-x-leading-body);
 `
 
-export const Container = styled.div`
+export const MenuItem = styled.div`
   display: flex;
-  width: 0;
-  position: fixed;
-  box-shadow: -4px 0px 7px #ccc;
-
-  ${({ isDriverOrders }) => isDriverOrders && css`
-    position: absolute;
-    box-shadow: none;
-
-    ${props => props.theme?.rtl
-? css`
-      border-right: 1px solid #CCC;
-    `
-: css`
-      border-left: 1px solid #CCC;
-    `}
-  `}
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
-  height: calc(var(--vh, 1vh) * 100);
-  top: 0px;
-  z-index: calc(var(--od-x-layer-chrome) + 1);
-  overflow-x: hidden;
-  transition: 0.3s;
-
-  ${props => props.theme?.rtl
-? css`
-    left: var(--assistant-offset, 0px);
-    `
-: css`
-    right: var(--assistant-offset, 0px);
-  `}
-  @media print {
-    box-shadow: none;
-  }
-`
-
-export const DescriptionHeader = styled.div`
-  display: flex;
-  justify-content: flex-end;
   align-items: center;
+  gap: var(--od-space-2);
+  color: var(--od-text);
+  font-size: var(--od-type-content-size);
+  line-height: var(--od-x-leading-body);
+
+  > p {
+    margin: 0;
+  }
 `
 
-export const HeaderIcons = styled.div`
+export const GetStarted = styled.section`
   display: flex;
-  position: absolute;
-  top: 25px;
-  right: 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-2);
+  margin-block-start: var(--od-space-4);
 
-  > button:first-child {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 8px;
-    `
-: css`
-      margin-right: 8px;
-    `}
-  }
-`
-
-export const SettingListConatiner = styled.div`
-  width: 100%;
-  margin: 20px 0;
-  border-bottom: 1px solid #E9ECEF;
-`
-
-export const Tab = styled.div`
-  user-select: none;
-  padding: 10px 0px;
-  cursor: pointer;
-  color: ${props => props.theme.colors?.headingColor};
-  font-size: var(--od-type-control-size);
-  white-space: nowrap;
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 30px;
-  `
-: css`
-    margin-right: 30px;
-  `}
-
-  ${({ active }) => active && css`
-    border-bottom: 2px solid;
-    font-weight: 500;
-  `}
-
-  ${({ active }) => !active && css`
-    color: #909BA9;
-  `}
-`
-
-export const GetStarted = styled.div`
-  h2 {
-    font-weight: 500;
+  h3 {
+    margin: 0;
+    color: var(--od-text);
     font-size: var(--od-type-section-title-size);
-    line-height: 24px;
-    margin-top: 0px;
-    margin-bottom: 10px;
+    font-weight: var(--od-font-weight-medium);
+    line-height: var(--od-x-leading-title);
   }
+
   p {
-    font-weight: 400;
-    font-size: var(--od-type-secondary-size);
-    line-height: 24px;
-    margin-top: 0px;
-    margin-bottom: 8px;
-    color: ${props => props.theme.colors.lightGray};
-  }
-  button {
-    border-radius: 8px;
-    height: 44px;
+    margin: 0;
+    color: var(--od-text-muted);
+    font-size: var(--od-type-content-size);
+    line-height: var(--od-x-leading-body);
   }
 `
 
 export const YoutubeVideoWrapper = styled.div`
-  margin-top: 50px;
-  padding-bottom: 30px;
-`
-
-export const YoutubeVideoInner = styled.div`
   position: relative;
-  width: 100%;
-  padding-bottom: 56.25%;
-  box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
-  border-radius: 7.6px;
-  background-color: ${props => props.theme.colors.secundaryDarkContrast};
+  inline-size: 100%;
+  margin-block: var(--od-space-6) var(--od-space-4);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface-subtle);
+  box-shadow: var(--od-shadow-1);
+  overflow: hidden;
 
   iframe {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
     border: 0;
+  }
+`
+
+// expanded: the panel takes the whole width (&&& beats the Sheet's own width rule)
+export const ExpandableSheet = styled(Sheet)`
+  &&&[data-expanded] {
+    inline-size: 100%;
   }
 `

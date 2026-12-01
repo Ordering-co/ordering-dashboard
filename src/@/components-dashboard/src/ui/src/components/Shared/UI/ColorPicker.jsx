@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState, useRef } from 'react'
 import { ChevronDown as CaretDownFill } from '../Icon'
 import { SketchPicker } from 'react-color'
 import { useLanguage } from '../../../../../index'
+import { tokens } from '~/brand/ordering.tokens.generated'
 import {
   Container,
   ColorWrapper,
@@ -24,7 +25,10 @@ export const ColorPicker = (props) => {
   } = props
   const [, t] = useLanguage()
 
-  const [sketchPickerColor, setSketchPickerColor] = useState('#F5F9FF')
+  // placeholder state before a color is chosen (visible whenever no defaultColor is passed);
+  // react-color's SketchPicker needs a real hex it can parse, not a var(), so this reads the
+  // released action-soft token's own value instead of an invented hex (report).
+  const [sketchPickerColor, setSketchPickerColor] = useState(tokens.theme.light.semantic.action.soft)
   const [open, setOpen] = useState(false)
   const buttonRef = useRef()
   const containerRef = useRef()

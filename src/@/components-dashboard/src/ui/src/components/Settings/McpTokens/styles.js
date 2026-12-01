@@ -1,80 +1,75 @@
 import React, { useEffect, useRef } from 'react'
 import styled, { css } from 'styled-components'
-import { brandFocusOutline, brandFocusRing } from '../../../styles/touchTarget'
+import { Button } from '../../Shared/Product'
 
 // the third text level (5.11:1 on white). The legacy `secundaryContrast` grey is 3.95:1.
 const muted = () => 'var(--od-x-text-subtle)'
-const heading = props => props.theme.colors?.headingColor || '#344050'
-const border = props => props.theme.colors?.borderColor || '#E9ECEF'
-const primary = props => props.theme.colors?.primary || '#2C7BE5'
-const subtle = props => props.theme.colors?.secundary || '#F8F9FA'
-
-const statusColor = (theme, status) => {
-  const colors = theme?.colors || {}
-  if (status === 'active') return colors.success || '#00D27A'
-  if (status === 'expired') return colors.warning || '#FFC700'
-  if (status === 'revoked') return colors.danger || '#E63757'
-  return colors.secundaryLight || '#B1BCCC'
-}
+const heading = 'var(--od-text)'
+const border = 'var(--od-border)'
+const primary = 'var(--od-action)'
+const subtle = 'var(--od-surface-subtle)'
 
 export const Container = styled.div`
-  width: 100%;
-  padding: 20px;
+  inline-size: 100%;
+  padding: var(--od-space-4);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--od-space-5);
   color: ${heading};
 `
 
 export const Header = styled.div`
-  ${props => props.theme?.rtl ? css`margin-left: 65px;` : css`margin-right: 65px;`}
-
   h1 {
-    margin: 0 0 6px;
+    margin: 0 0 var(--od-x-space-1-5);
     font-size: var(--od-type-title-size);
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
   }
 
   p {
     margin: 0;
     font-size: var(--od-type-content-size);
-    line-height: 20px;
+    line-height: var(--od-x-leading-body);
     color: ${muted};
   }
 `
 
 export const Section = styled.section`
-  details summary { min-height: var(--od-x-target-coarse); display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+  details summary { min-block-size: var(--od-x-target-coarse); display: flex; align-items: center; gap: var(--od-space-2); cursor: pointer; list-style: none; }
   details summary::-webkit-details-marker { display: none; }
   /* : display: flex drops the native marker, so the summary draws its own arrow, which turns when it opens. */
   details summary::before {
     content: '';
     flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
+    inline-size: var(--od-x-dot);
+    block-size: var(--od-x-dot);
+    border-right: var(--od-x-indicator) solid currentColor;
+    border-bottom: var(--od-x-indicator) solid currentColor;
     transform: ${props => props.theme?.rtl ? 'rotate(135deg)' : 'rotate(-45deg)'};
   }
   details[open] > summary::before { transform: rotate(45deg); }
-  details summary:focus-visible, a:focus-visible { outline: 2px solid var(--od-focus); outline-offset: var(--od-focus-ring-offset); }
-  a { display: inline-flex; align-items: center; min-height: var(--od-x-target-coarse); }
+  details summary:focus-visible, a:focus-visible {
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus);
+    outline-offset: var(--od-focus-ring-offset);
+  }
+  a { display: inline-flex; align-items: center; min-block-size: var(--od-x-target-coarse); }
 
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--od-space-3);
 
   > h2 {
     margin: 0;
     font-size: var(--od-type-section-title-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   }
 
   > p {
     margin: 0;
     font-size: var(--od-type-content-size);
-    line-height: 19px;
+    line-height: var(--od-x-leading-body);
     color: ${muted};
   }
 `
@@ -83,94 +78,65 @@ export const SectionHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--od-space-3);
   flex-wrap: wrap;
 
   h2 {
     margin: 0;
     font-size: var(--od-type-section-title-size);
-    font-weight: 600;
-  }
-
-  button {
-    height: 36px;
-    font-size: var(--od-type-control-size);
-  }
-`
-
-export const Notice = styled.div`
-  padding: 12px 14px;
-  border-radius: 7.6px;
-  font-size: var(--od-type-content-size);
-  line-height: 19px;
-  color: ${heading};
-  background: ${props => props.$tone === 'danger'
-    ? (props.theme.colors?.danger100 || '#FEEDF0')
-    : props.$tone === 'info'
-      ? (props.theme.colors?.backgroundInfo || '#E9F2FE')
-      : (props.theme.colors?.warning100 || '#FFF9E2')};
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-
-  button {
-    height: 32px;
-    font-size: var(--od-type-control-size);
+    font-weight: var(--od-font-weight-semibold);
   }
 `
 
 export const ComingSoon = styled.div`
-  padding: 24px 20px;
-  border: 1px dashed ${border};
-  border-radius: 7.6px;
+  padding: var(--od-space-5) var(--od-space-4);
+  border: var(--od-stroke) dashed ${border};
+  border-radius: var(--od-radius-component);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--od-space-3);
 
   > span {
     align-self: flex-start;
-    padding: 2px 10px;
-    border-radius: 50px;
+    padding: var(--od-x-space-half) var(--od-x-space-2-5);
+    border-radius: var(--od-radius-round);
     font-size: var(--od-type-secondary-size);
-    font-weight: 600;
-    line-height: 16px;
+    font-weight: var(--od-font-weight-semibold);
+    line-height: var(--od-x-leading-ui);
     color: ${primary};
-    background: ${props => props.theme.colors?.lightPrimary || '#E9F2FE'};
+    background: var(--od-action-soft);
   }
 
   h3 {
     margin: 0;
     font-size: var(--od-type-section-title-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   }
 
   p, li {
     margin: 0;
     font-size: var(--od-type-content-size);
-    line-height: 19px;
+    line-height: var(--od-x-leading-body);
     color: ${muted};
   }
 
   ul {
     margin: 0;
-    padding-left: 18px;
+    padding-inline-start: var(--od-space-5);
   }
 `
 
 export const CopyRow = styled.div`
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: var(--od-space-2);
 
   code {
     flex: 1;
-    min-width: 0;
-    padding: 9px 12px;
-    border: 1px solid ${border};
-    border-radius: 7.6px;
+    min-inline-size: 0;
+    padding: var(--od-x-space-2-5) var(--od-space-3);
+    border: var(--od-stroke) solid ${border};
+    border-radius: var(--od-radius-component);
     background: ${subtle};
     font-size: var(--od-type-identifier-size);
     color: ${heading};
@@ -184,13 +150,13 @@ export const CodeBlock = styled.div`
 
   pre {
     margin: 0;
-    padding: 12px 14px;
-    padding-right: 90px;
-    border: 1px solid ${border};
-    border-radius: 7.6px;
+    padding: var(--od-space-3) var(--od-x-space-3-5);
+    padding-inline-end: var(--od-space-9);
+    border: var(--od-stroke) solid ${border};
+    border-radius: var(--od-radius-component);
     background: ${subtle};
     font-size: var(--od-type-identifier-size);
-    line-height: 19px;
+    line-height: var(--od-x-leading-body);
     color: ${heading};
     overflow-x: auto;
     white-space: pre;
@@ -199,8 +165,8 @@ export const CodeBlock = styled.div`
   /* redesign stores 5.18: the copy is P/CopyButton (its root is .odc-copy) */
   .odc-copy {
     position: absolute;
-    top: 8px;
-    ${props => props.theme?.rtl ? css`left: 8px;` : css`right: 8px;`}
+    inset-block-start: var(--od-space-2);
+    inset-inline-end: var(--od-space-2);
   }
 `
 
@@ -210,46 +176,46 @@ export const TokenList = styled.ul`
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--od-x-space-2-5);
 `
 
 export const TokenCard = styled.li`
-  padding: 12px 14px;
-  border: 1px solid ${border};
-  border-radius: 7.6px;
+  padding: var(--od-space-3) var(--od-x-space-3-5);
+  border: var(--od-stroke) solid ${border};
+  border-radius: var(--od-radius-component);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--od-space-3);
 
   ${props => props.$inactive && css`
-    background: ${subtle(props)};
+    background: ${subtle};
 
     h3 {
-      color: ${muted(props)};
+      color: ${muted};
     }
   `}
 `
 
 export const TokenMain = styled.div`
   flex: 1;
-  min-width: 0;
+  min-inline-size: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--od-space-1);
 `
 
 export const TokenTitle = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
 
   h3 {
     margin: 0;
-    min-width: 0;
+    min-inline-size: 0;
     font-size: var(--od-type-content-size);
-    font-weight: 600;
-    line-height: 20px;
+    font-weight: var(--od-font-weight-semibold);
+    line-height: var(--od-x-leading-ui);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -258,12 +224,12 @@ export const TokenTitle = styled.div`
 
 export const ScopePill = styled.span`
   flex-shrink: 0;
-  padding: 0 7px;
-  border: 1px solid ${props => props.$write ? primary(props) : border(props)};
-  border-radius: 4px;
+  padding: 0 var(--od-x-space-1-5);
+  border: var(--od-stroke) solid ${props => props.$write ? primary : border};
+  border-radius: var(--od-radius-control);
   font-size: var(--od-type-secondary-size);
-  line-height: 17px;
-  color: ${props => props.$write ? primary(props) : muted(props)};
+  line-height: var(--od-x-leading-ui);
+  color: ${props => props.$write ? primary : muted};
   white-space: nowrap;
 `
 
@@ -272,15 +238,15 @@ export const TokenFacts = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 8px;
-  row-gap: 2px;
+  column-gap: var(--od-space-2);
+  row-gap: var(--od-x-space-half);
   font-size: var(--od-type-secondary-size);
-  line-height: 18px;
+  line-height: var(--od-x-leading-ui);
   color: ${muted};
 
   > * + *::before {
     content: '·';
-    margin-right: 8px;
+    margin-inline-end: var(--od-space-2);
     color: ${border};
   }
 
@@ -295,101 +261,54 @@ export const TokenFacts = styled.div`
 `
 
 export const Warn = styled.strong`
-  font-weight: 600;
-  color: ${props => props.theme.colors?.danger || '#E63757'};
+  font-weight: var(--od-font-weight-semibold);
+  color: var(--od-danger-functional);
 `
 
 export const TokenSide = styled.div`
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-`
-
-export const InactiveToggle = styled.button`
-  appearance: none;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  border: none;
-  background: none;
-  font-size: var(--od-type-control-size);
-  color: ${muted};
-  cursor: pointer;
-
-  svg {
-    width: 12px;
-    height: 12px;
-  }
-
-  &:hover {
-    color: ${heading};
-  }
-
-  ${brandFocusRing}
+  gap: var(--od-space-3);
 `
 
 export const StatusBadge = styled.span`
   flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 50px;
+  padding: var(--od-x-space-half) var(--od-space-2);
+  border-radius: var(--od-radius-round);
   font-size: var(--od-type-secondary-size);
-  font-weight: 600;
-  line-height: 16px;
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
   white-space: nowrap;
-  color: ${props => props.$status === 'expired' ? heading(props) : '#FFF'};
-  background: ${props => statusColor(props.theme, props.$status)};
+  color: var(--od-text);
+  background: var(--od-border);
+
+  &[data-status='active'] {
+    background: var(--od-success-soft);
+  }
+
+  &[data-status='expired'] {
+    background: var(--od-warning-soft);
+  }
+
+  &[data-status='revoked'] {
+    color: var(--od-danger-functional);
+    background: var(--od-danger-soft);
+  }
 `
 
-export const LinkAction = styled.button`
-  appearance: none;
+// Revoke and Create a replacement: a text action on the Product link button, with the 44px target of
+export const LinkAction = styled(Button).attrs({ variant: 'link' })`
   flex-shrink: 0;
-  padding: 0;
-  border: none;
-  background: none;
   min-height: var(--od-x-target-coarse);
-  font-size: var(--od-type-control-size);
-  color: ${props => props.$danger ? (props.theme.colors?.danger || '#E63757') : primary(props)};
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-    text-decoration: none;
-  }
-
-  ${brandFocusRing}
 `
 
-export const EmptyState = styled.div`
-  padding: 24px 16px;
-  border: 1px dashed ${border};
-  border-radius: 7.6px;
-  text-align: center;
+export const DangerLinkAction = styled(LinkAction)`
+  color: var(--od-danger-functional);
+`
 
-  h3 {
-    margin: 0 0 6px;
-    font-size: var(--od-type-section-title-size);
-    font-weight: 600;
-  }
-
-  p {
-    margin: 0 0 14px;
-    font-size: var(--od-type-content-size);
-    line-height: 18px;
-    color: ${muted};
-  }
-
-  button {
-    height: 36px;
-    font-size: var(--od-type-control-size);
-  }
+export const InactiveToggle = styled(Button).attrs({ variant: 'ghost', size: 'sm' })`
+  align-self: flex-start;
 `
 
 export const LoadMore = styled.div`
@@ -397,59 +316,19 @@ export const LoadMore = styled.div`
   justify-content: center;
 `
 
-export const GuideTabs = styled.div`
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 8px;
-  background: ${subtle};
-  align-self: center;
-`
-
-export const GuideTab = styled.button`
-  min-height: var(--od-x-target-coarse);
-  appearance: none;
-  padding: 6px 14px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  font-size: var(--od-type-control-size);
-  font-weight: 500;
-  color: ${muted};
-  cursor: pointer;
-
-  ${props => props.$active && css`
-    background: ${props.theme.colors?.backgroundPage || '#FFF'};
-    color: ${heading(props)};
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  `}
-
-  ${brandFocusOutline}
-`
-
 export const GuideActions = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--od-space-2);
   flex-wrap: wrap;
-
-  @media (max-width: 480px) {
-    ${GuideTab} {
-      padding: 6px 4px;
-    }
-
-    .odc-copy .odc-btn {
-      padding: 0 8px;
-    }
-  }
 
   .odc-copy {
     margin-inline-start: auto;
   }
 
   .odc-copy .odc-btn {
-    min-height: 44px;
+    min-height: var(--od-x-target-coarse);
   }
 `
 
@@ -460,48 +339,48 @@ export const Steps = styled.ol`
   counter-reset: step;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--od-space-4);
 
   > li {
     position: relative;
     counter-increment: step;
-    ${props => props.theme?.rtl ? css`padding-right: 34px;` : css`padding-left: 34px;`}
+    padding-inline-start: var(--od-space-6);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--od-space-2);
 
     &::before {
       content: counter(step);
       position: absolute;
-      top: 0;
-      ${props => props.theme?.rtl ? css`right: 0;` : css`left: 0;`}
-      width: 22px;
-      height: 22px;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: var(--od-x-icon-lg);
+      block-size: var(--od-x-icon-lg);
+      display: grid;
+      place-items: center;
       border-radius: 50%;
-      background: ${props => props.theme.colors?.lightPrimary || '#E9F2FE'};
+      background: var(--od-action-soft);
       color: ${primary};
       font-size: var(--od-type-secondary-size);
-      font-weight: 600;
-      line-height: 22px;
-      text-align: center;
+      font-weight: var(--od-font-weight-semibold);
     }
 
     h3 {
       margin: 0;
       font-size: var(--od-type-content-size);
-      font-weight: 600;
-      line-height: 22px;
+      font-weight: var(--od-font-weight-semibold);
+      line-height: var(--od-x-icon-lg);
     }
 
     p {
       margin: 0;
       font-size: var(--od-type-content-size);
-      line-height: 19px;
+      line-height: var(--od-x-leading-body);
       color: ${muted};
     }
 
     code {
-      font-size: 12.5px;
+      font-size: var(--od-type-identifier-size);
     }
   }
 `
@@ -509,9 +388,9 @@ export const Steps = styled.ol`
 export const OptionLabel = styled.p`
   && {
     font-size: var(--od-type-secondary-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--od-tracking-label);
     color: ${muted};
   }
 `
@@ -528,155 +407,59 @@ export const PromptRow = styled(CopyRow)`
 export const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--od-space-4);
   color: ${heading};
 `
 
 export const Field = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
-
-  > label, > span {
-    font-size: var(--od-type-control-size);
-    font-weight: 600;
-  }
-
-  input[type='text'], input[type='number'] {
-    width: 100%;
-    box-sizing: border-box;
-  }
+  gap: var(--od-space-2);
 `
 
 export const FieldHelp = styled.p`
   margin: 0;
   font-size: var(--od-type-secondary-size);
-  line-height: 17px;
-  color: ${props => props.$error ? (props.theme.colors?.danger || '#E63757') : muted(props)};
-`
-
-export const Chips = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-
-  input[type='number'] {
-    width: 110px;
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
-`
-
-export const Chip = styled.button`
-  appearance: none;
-  padding: 6px 14px;
-  border: 1px solid ${border};
-  border-radius: 50px;
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
-  font-size: var(--od-type-control-size);
-  color: ${heading};
-  cursor: pointer;
-
-  ${props => props.$active && css`
-    border-color: ${primary(props)};
-    color: ${primary(props)};
-    background: ${props.theme.colors?.lightPrimary || '#E9F2FE'};
-  `}
-
-  ${brandFocusOutline}
-`
-
-export const ScopeOptions = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
-`
-
-export const ScopeOption = styled.label`
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid ${border};
-  border-radius: 7.6px;
-  display: flex;
-  gap: 10px;
-  cursor: pointer;
-
-  input {
-    margin-top: 3px;
-    flex-shrink: 0;
-  }
-
-  strong {
-    display: block;
-    font-size: var(--od-type-control-size);
-    font-weight: 600;
-  }
-
-  span {
-    display: block;
-    margin-top: 2px;
-    font-size: var(--od-type-secondary-size);
-    line-height: 17px;
-    color: ${muted};
-  }
-
-  ${props => props.$active && css`
-    border-color: ${primary(props)};
-  `}
+  line-height: var(--od-x-leading-ui);
+  color: ${muted};
 `
 
 export const DataNotice = styled.div`
-  padding: 14px 16px;
-  border-radius: 7.6px;
-  background: ${props => props.theme.colors?.warning100 || '#FFF9E2'};
+  padding: var(--od-x-space-3-5) var(--od-space-4);
+  border-radius: var(--od-radius-component);
+  background: var(--od-warning-soft);
   font-size: var(--od-type-content-size);
-  line-height: 19px;
+  line-height: var(--od-x-leading-body);
 
   h3 {
-    margin: 0 0 8px;
+    margin: 0 0 var(--od-space-2);
     font-size: var(--od-type-content-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   }
 
   p {
-    margin: 0 0 8px;
+    margin: 0 0 var(--od-space-2);
   }
 
   ul {
-    margin: 0 0 12px;
-    padding-left: 18px;
+    margin: 0 0 var(--od-space-3);
+    padding-inline-start: var(--od-space-5);
   }
 
   li {
-    margin-bottom: 6px;
+    margin-block-end: var(--od-x-space-1-5);
   }
 
-  label {
-    margin: 0;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-weight: 600;
-    cursor: pointer;
-
-    input {
-      margin-top: 1px;
-      flex-shrink: 0;
-    }
+  .odc-checkbox-text {
+    font-weight: var(--od-font-weight-semibold);
   }
 `
 
 export const FormActions = styled.div`
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--od-x-space-2-5);
   flex-wrap: wrap;
-
-  button {
-    height: 40px;
-    min-width: 110px;
-  }
 `
 
 /* One-time secret */
@@ -694,13 +477,13 @@ const SecretViewBase = ({ children, ...props }) => {
 export const SecretView = styled(SecretViewBase)`
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--od-space-4);
   color: ${heading};
 
   > p {
     margin: 0;
     font-size: var(--od-type-content-size);
-    line-height: 19px;
+    line-height: var(--od-x-leading-body);
     color: ${muted};
   }
 
@@ -713,7 +496,12 @@ export const SecretView = styled(SecretViewBase)`
 
 // main (MCP 287e6d9a) on P/CopyButton: its root is .odc-copy (redesign stores 5.18, )
 export const SetupSection = styled(Section)`
-  && p, && ${GuideTab}, && .odc-copy { color: var(--od-text); }
+  && p, && .odc-copy { color: var(--od-text); }
   ${Steps} > li::before { color: var(--od-text); }
-  pre:focus-visible { outline: 2px solid var(--od-focus); outline-offset: var(--od-focus-ring-offset); }
+  pre:focus-visible {
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus);
+    outline-offset: var(--od-focus-ring-offset);
+  }
 `

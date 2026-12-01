@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('Personalization preserves title flag, tenant image, exact Typeform link and window.open arguments', async ({ page }) => {
+test('Personalization preserves the title flag and exact contact behavior without an illustration', async ({ page }) => {
   await page.goto(fixtureUrl('surface=outbound-links&mode=light'))
   const titled = page.getByTestId('personalization-title')
   const untitled = page.getByTestId('personalization-no-title')
@@ -45,7 +45,7 @@ test('Personalization preserves title flag, tenant image, exact Typeform link an
     await expect(link).toHaveAttribute('href', typeformUrl)
     await expect(link).toHaveAttribute('target', '_blank')
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    await expect(scope.locator('img')).toHaveAttribute('src', process.env.BRAND_HARNESS_PRODUCTION === '1' ? /^\/pilot\/assets\/personalization-[^/]+\.svg$/ : '/src/assets/images/personalization.svg')
+    await expect(scope.locator('img')).toHaveCount(0)
   }
   await titled.getByRole('button', { name: 'Contact us', exact: true }).click()
   expect(await page.evaluate(() => globalThis.__OD_OUTBOUND_OPEN_CALLS__)).toEqual([[typeformUrl, '_blank', 'noopener,noreferrer']])
@@ -91,7 +91,7 @@ for (const mode of ['light', 'dark']) {
     const typeform = personalization.locator('[data-outbound-link-slot="personalization-link"]')
     const contact = personalization.locator('[data-outbound-link-slot="contact-action"]')
     const generated = page.getByTestId('link-bare').locator('[data-outbound-link-slot="generated-link"]')
-    await expect(personalization.locator('[data-outbound-link-slot="personalization-image"]')).toHaveAccessibleName('Personalization')
+    await expect(personalization.locator('img')).toHaveCount(0)
     await expect(contact).toHaveAttribute('type', 'submit')
     for (const link of [typeform, generated]) {
       const colors = await effectiveColors(link)
@@ -117,13 +117,13 @@ for (const mode of ['light', 'dark']) {
 for (const width of [320, 390]) {
   test.describe(`outbound links at ${width}px coarse pointer`, () => {
     test.use({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true })
-    test('RTL tenant image and long generated links reflow with an unobstructed 44px contact action', async ({ page }, testInfo) => {
+    test('RTL personalization and long generated links reflow with an unobstructed 44px contact action', async ({ page }, testInfo) => {
       await page.goto(fixtureUrl('surface=outbound-links&mode=dark&rtl=true&locale=ar'))
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
       const titled = page.getByTestId('personalization-title')
-      const image = titled.locator('[data-outbound-link-slot="personalization-image"]')
+      const panel = titled.locator('[data-slot="personalization"]')
       const contact = titled.locator('[data-outbound-link-slot="contact-action"]')
-      for (const target of [image, contact]) {
+      for (const target of [panel, contact]) {
         const box = await target.boundingBox()
         expect.soft(box.x).toBeGreaterThanOrEqual(0)
         expect.soft(box.x + box.width).toBeLessThanOrEqual(width)

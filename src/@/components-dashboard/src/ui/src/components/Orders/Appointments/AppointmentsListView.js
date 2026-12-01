@@ -6,6 +6,8 @@ import { User as PersonIcon } from '../../Shared/Icon'
 import { buildTimeRange, isRtlLanguage, joinTimeRange, uses24Hours } from './calendarFormats'
 import { ClockText } from './EventComponent'
 import { EventProfessionalPhoto } from './styles'
+// the row's rule under a media query (a breakpoint is a length the template cannot hold) is in this sheet
+import './appointments-responsive.css'
 
 // redesign (decisions 4 and 6): the List view of /appointments, a custom view of react-big-calendar 1.20 (`views={{ list: ... }}`).
 // It lists the appointments of the month of `date`, grouped by day; each one is a full-row native button. Same shape as rbc's own
@@ -64,7 +66,7 @@ const TodayMark = styled.span`
   font-weight: var(--od-font-weight-semibold);
   color: var(--od-text-muted);
 `
-const Row = styled.button`
+const Row = styled.button.attrs({ className: 'od-appointments-row' })`
   appearance: none;
   display: flex;
   align-items: center;
@@ -93,10 +95,6 @@ const Row = styled.button`
   &:focus-visible {
     outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
     outline-offset: calc(var(--od-focus-ring-offset) * -1);
-  }
-
-  @media (pointer: coarse), (max-width: 767px) {
-    min-block-size: var(--od-x-target-coarse);
   }
 `
 const RowTime = styled.span`

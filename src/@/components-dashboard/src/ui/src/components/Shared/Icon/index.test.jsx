@@ -1,7 +1,7 @@
 import React, { createRef } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { BookOpen, CalendarDays, Columns3, Earth, Gift, History, Info, Maximize2, Minimize2, Monitor, PanelLeft, Repeat, Search, ShoppingBag, ShoppingBasket, Star, Truck, TriangleAlert, UserCheck, X } from './index'
+import { AlarmClock, BookOpen, CalendarDays, Circle, CircleDot, Clock, Columns3, Earth, Gift, History, Info, Maximize2, Minimize2, Monitor, PanelLeft, Repeat, Search, ShoppingBag, ShoppingBasket, ShoppingCart, Smartphone, SquareMinus, Star, Truck, TriangleAlert, UserCheck, X } from './index'
 
 describe('Ordering.co Lucide wrapper', () => {
   it('keeps decorative glyphs out of the accessible name and forwards the SVG ref', () => {
@@ -39,6 +39,23 @@ describe('Ordering.co Lucide wrapper', () => {
     expect(screen.getByTestId('maximize')).toHaveClass('lucide-maximize-2')
     expect(screen.getByTestId('minimize')).toHaveClass('lucide-minimize-2')
     for (const icon of [screen.getByTestId('maximize'), screen.getByTestId('minimize')]) {
+      expect(icon).toHaveAttribute('aria-hidden', 'true')
+      expect(icon).toHaveAttribute('width', '16px')
+      expect(icon).toHaveAttribute('stroke-width', '1.75')
+    }
+  })
+
+  it('exposes the selection and time glyphs with canonical defaults', () => {
+    const glyphs = {
+      'lucide-circle': Circle,
+      'lucide-circle-dot': CircleDot,
+      'lucide-clock': Clock,
+      'lucide-alarm-clock': AlarmClock
+    }
+    render(<>{Object.entries(glyphs).map(([name, Glyph]) => <Glyph key={name} data-testid={name} />)}</>)
+    for (const name of Object.keys(glyphs)) {
+      const icon = screen.getByTestId(name)
+      expect(icon).toHaveClass(name)
       expect(icon).toHaveAttribute('aria-hidden', 'true')
       expect(icon).toHaveAttribute('width', '16px')
       expect(icon).toHaveAttribute('stroke-width', '1.75')
@@ -87,6 +104,22 @@ describe('Ordering.co Lucide wrapper', () => {
       'lucide-star': Star,
       'lucide-history': History,
       'lucide-shopping-bag': ShoppingBag
+    }
+    render(<>{Object.entries(glyphs).map(([name, Glyph]) => <Glyph key={name} data-testid={name} />)}</>)
+    for (const name of Object.keys(glyphs)) {
+      const icon = screen.getByTestId(name)
+      expect(icon).toHaveClass(name)
+      expect(icon).toHaveAttribute('aria-hidden', 'true')
+      expect(icon).toHaveAttribute('width', '16px')
+      expect(icon).toHaveAttribute('stroke-width', '1.75')
+    }
+  })
+
+  it('exposes the preview and mixed-selection glyphs with canonical defaults', () => {
+    const glyphs = {
+      'lucide-shopping-cart': ShoppingCart,
+      'lucide-smartphone': Smartphone,
+      'lucide-square-minus': SquareMinus
     }
     render(<>{Object.entries(glyphs).map(([name, Glyph]) => <Glyph key={name} data-testid={name} />)}</>)
     for (const name of Object.keys(glyphs)) {

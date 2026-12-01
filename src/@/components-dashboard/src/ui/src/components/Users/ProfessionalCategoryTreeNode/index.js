@@ -1,13 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react'
-import GoTriangleDown from '@meronex/icons/go/GoTriangleDown'
-import { CheckSquareFill, Square } from 'react-bootstrap-icons'
+import { ChevronDown } from '../../Shared/Icon'
+import { Checkbox } from '../../Shared/Product'
 
 import {
   AccordionSection,
   Accordion,
   AccordionContent,
-  AccordionItem,
-  CheckboxWrapper
+  AccordionItem
 } from './styles'
 
 export const ProfessionalCategoryTreeNode = (props) => {
@@ -65,12 +64,12 @@ export const ProfessionalCategoryTreeNode = (props) => {
             onClick={(e) => toggleAccordion(e, category.id)}
           >
             <AccordionItem
-              margin={20 * index}
+              level={index}
             >
               <div>
                 <span>{category.name}</span>
               </div>
-              <GoTriangleDown className={setRotate} />
+              <ChevronDown className={setRotate} />
             </AccordionItem>
           </Accordion>
           <AccordionContent
@@ -78,28 +77,22 @@ export const ProfessionalCategoryTreeNode = (props) => {
             // folded is only `maxHeight: 0`; inert keeps its checkboxes out of Tab, so Space cannot tick a service no one sees
             inert={setActive ? undefined : ''}
             style={{
-              maxHeight: !setActive && '0px'
+              maxHeight: !setActive && '0'
             }}
           >
             {category?.products.map(product => (
               <AccordionItem
                 key={product.id}
-                margin={20 * (index + 1)}
+                level={index + 1}
                 isProduct
               >
                 <div>
-                  <CheckboxWrapper
+                  <Checkbox
                     ref={checkboxRef}
-                    as='button'
-                    type='button'
-                    role='checkbox'
-                    aria-checked={selectedProductsIds.includes(product.id)}
-                    aria-label={product.name}
-                    active={selectedProductsIds.includes(product.id)}
-                    onClick={() => handleClickProduct(product)}
-                  >
-                    {selectedProductsIds.includes(product.id) ? <CheckSquareFill /> : <Square />}
-                  </CheckboxWrapper>
+                    checked={selectedProductsIds.includes(product.id)}
+                    label={product.name}
+                    onCheckedChange={() => handleClickProduct(product)}
+                  />
                   <span>{product.name}</span>
                 </div>
               </AccordionItem>

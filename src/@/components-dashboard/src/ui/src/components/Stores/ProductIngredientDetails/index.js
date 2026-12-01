@@ -1,17 +1,8 @@
 import React, { useState } from 'react'
 import { useLanguage, ProductIngredient as ProductIngredientController } from '../../../../../index'
-import { Button, IconButton, Input } from '../../../styles'
-import { XLg, ThreeDots } from 'react-bootstrap-icons'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { useTheme } from 'styled-components'
-import { Confirm } from '../../Shared'
-
-import {
-  Container,
-  Header,
-  ActionSelectorWrapper,
-  InputWrapper
-} from './styles'
+import { Ellipsis, X } from '../../Shared/Icon'
+import { Button, ConfirmDialog, IconButton, Menu, TextField } from '../../Shared/Product'
+import './product-ingredient-details.css'
 
 const ProductIngredientDetailsUI = (props) => {
   const {
@@ -21,11 +12,12 @@ const ProductIngredientDetailsUI = (props) => {
     handleChangeInput,
     handleDeleteIngredient,
     handleAddIngredient,
-    handleUpdateIngredient
+    handleUpdateIngredient,
+    // inside a dialog (ProductIngredient below 1000px): the dialog has the title and the close button
+    embedded
   } = props
 
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
 
   const handleDeleteClick = () => {
@@ -49,54 +41,55 @@ const ProductIngredientDetailsUI = (props) => {
 
   return (
     <>
-      <Container>
-        <Header>
-          <h1>
-            {
-              isAddMode
-                ? t('ADD_INGREDIENT', 'Add ingredient')
-                : changesState?.name ?? ingredientState?.ingredient?.name ?? ''
-            }
-          </h1>
-          <div>
-            {!isAddMode && (
-              <ActionSelectorWrapper>
-                <DropdownButton
-                  className='product_actions'
-                  menuAlign={theme?.rtl ? 'left' : 'right'}
-                  title={<ThreeDots />}
-                  id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                >
-                  <Dropdown.Item
-                    onClick={() => handleDeleteClick()}
-                  >
-                    {t('DELETE', 'Delete')}
-                  </Dropdown.Item>
-                </DropdownButton>
-              </ActionSelectorWrapper>
+      <div className='odc-pingd' data-embedded={embedded ? '' : undefined}>
+        {(!embedded || !isAddMode) && (
+          <div className='odc-pingd-head' data-embedded={embedded ? '' : undefined}>
+            {!embedded && (
+              <h1>
+                {
+                  isAddMode
+                    ? t('ADD_INGREDIENT', 'Add ingredient')
+                    : changesState?.name ?? ingredientState?.ingredient?.name ?? ''
+                }
+              </h1>
             )}
-            <IconButton
-              color='black'
-              onClick={() => props.onClose && props.onClose()}
-            >
-              <XLg />
-            </IconButton>
+            <div className='odc-pingd-tools'>
+              {!isAddMode && (
+                <Menu
+                  icon={Ellipsis}
+                  label={t('MORE_ACTIONS', 'More actions')}
+                  items={[
+                    {
+                      key: 'delete',
+                      label: t('DELETE', 'Delete'),
+                      tone: 'danger',
+                      onSelect: () => handleDeleteClick()
+                    }
+                  ]}
+                />
+              )}
+              {!embedded && (
+                <IconButton
+                  icon={X}
+                  label={t('CLOSE', 'Close')}
+                  onClick={() => props.onClose && props.onClose()}
+                />
+              )}
+            </div>
           </div>
-        </Header>
-        <InputWrapper>
-          <label>{t('NAME', 'Name')}</label>
-          <Input
-            name='name'
-            placeholder={t('NAME', 'Name')}
-            value={changesState?.name ?? ingredientState?.ingredient?.name ?? ''}
-            onChange={handleChangeInput}
-            onKeyDown={checkKeyDown}
-          />
-        </InputWrapper>
+        )}
+        <TextField
+          name='name'
+          label={t('NAME', 'Name')}
+          placeholder={t('NAME', 'Name')}
+          value={changesState?.name ?? ingredientState?.ingredient?.name ?? ''}
+          onChange={(_value, e) => handleChangeInput(e)}
+          onKeyDown={checkKeyDown}
+        />
 
         <Button
-          borderRadius='8px'
-          color='primary'
+          className='odc-pingd-save'
+          variant='primary'
           disabled={ingredientState.loading || Object.keys(changesState).length === 0}
           onClick={() => {
             isAddMode ? handleAddIngredient() : handleUpdateIngredient()
@@ -104,19 +97,19 @@ const ProductIngredientDetailsUI = (props) => {
         >
           {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
         </Button>
-      </Container>
+      </div>
 
-      <Confirm
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        width='700px'
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        onConfirm={() => confirm.handleOnAccept?.()}
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

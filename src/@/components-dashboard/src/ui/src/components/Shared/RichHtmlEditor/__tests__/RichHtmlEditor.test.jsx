@@ -154,7 +154,7 @@ describe('RichHtmlEditor', () => {
   it('inserts a link from the link dialog', () => {
     const { onChange } = renderEditor('<p>See:</p>')
     fireEvent.click(screen.getByRole('button', { name: 'Insert link' }))
-    const dialog = screen.getByRole('heading', { name: 'Insert link' }).parentElement
+    const dialog = screen.getByRole('dialog', { name: 'Insert link' })
     const [text, url] = within(dialog).getAllByRole('textbox')
     fireEvent.change(text, { target: { value: 'the menu', name: 'text' } })
     fireEvent.change(url, { target: { value: '/menu', name: 'url' } })
@@ -189,7 +189,7 @@ describe('RichHtmlEditor', () => {
   it('inserts the link dialog’s link as a button when linkAsButton is set', () => {
     const { onChange } = renderEditor('<p>See:</p>', { linkAsButton: true })
     fireEvent.click(screen.getByRole('button', { name: 'Insert link' }))
-    const dialog = screen.getByRole('heading', { name: 'Insert link' }).parentElement
+    const dialog = screen.getByRole('dialog', { name: 'Insert link' })
     const [text, url] = within(dialog).getAllByRole('textbox')
     fireEvent.change(text, { target: { value: 'Order now', name: 'text' } })
     fireEvent.change(url, { target: { value: '/menu', name: 'url' } })
@@ -200,7 +200,7 @@ describe('RichHtmlEditor', () => {
   it('inserts a plain link when linkAsButton is not set', () => {
     const { onChange } = renderEditor('<p>See:</p>')
     fireEvent.click(screen.getByRole('button', { name: 'Insert link' }))
-    const dialog = screen.getByRole('heading', { name: 'Insert link' }).parentElement
+    const dialog = screen.getByRole('dialog', { name: 'Insert link' })
     const [text, url] = within(dialog).getAllByRole('textbox')
     fireEvent.change(text, { target: { value: 'Menu', name: 'text' } })
     fireEvent.change(url, { target: { value: '/menu', name: 'url' } })

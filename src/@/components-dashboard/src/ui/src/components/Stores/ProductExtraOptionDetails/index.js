@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useTheme } from 'styled-components'
 import { useForm, Controller } from 'react-hook-form'
-import BiImage from '@meronex/icons/bi/BiImage'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import {
-  PlusCircle,
-  ThreeDots
-} from 'react-bootstrap-icons'
 
 import {
   useLanguage,
@@ -15,18 +8,18 @@ import {
 } from '~components'
 import { ProductExtraOptionDetails as ProductExtraOptionDetailsController } from '../../../../../components/ProductExtraOptionDetails'
 
-import { Button } from '~ui'
 import { SnoozeComponent } from '../SnoozeComponent'
 import { ProductExtraOptionMetaFields } from '../ProductExtraOptionMetaFields'
 import { ProductExtraSubOptionMetaFields } from '../ProductExtraSubOptionMetaFields'
 import { ProductExtraSuboption } from '../ProductExtraSuboption'
 import { ProductExtraOptionForm } from '../ProductExtraOptionForm'
 import { ProductOptionExternalId } from '../ProductOptionExternalId'
+import './product-extra-option-details.css'
 
-import { IconButton, Input, LinkButton } from '../../../styles'
 import { bytesConverter } from '../../../utils'
-import { Alert, Confirm, Modal, ImageCrop } from '../../Shared'
-import { Dialog } from '../../Shared/Product'
+import { ImageCrop } from '../../Shared'
+import { AlertDialog, Button, ConfirmDialog, Dialog, IconButton, Menu, TextField } from '../../Shared/Product'
+import { CirclePlus, Ellipsis, Image as ImageIcon } from '../../Shared/Icon'
 
 import {
   MainContainer,
@@ -88,7 +81,6 @@ const ProductExtraOptionDetailsUI = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
   const [openModal, setOpenModal] = useState({})
@@ -174,43 +166,20 @@ const ProductExtraOptionDetailsUI = (props) => {
   return (
     <MainContainer>
       <Header>
-        <h1>{t('PRODUCT_OPTION', 'Product option')}</h1>
         <ActionSelectorWrapper>
-          <Button
-            className='snooze'
-            color='lightGreen'
-            borderRadius='8px'
-            onClick={() => setIsExtraOptionSnooze(true)}
-          >
+          <Button onClick={() => setIsExtraOptionSnooze(true)}>
             {t('SNOOZE', 'Snooze')}
           </Button>
-          <DropdownButton
-            className='product_actions'
-            menuAlign={theme?.rtl ? 'left' : 'right'}
-            title={<ThreeDots />}
-            id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-          >
-            <Dropdown.Item
-              onClick={() => setOpenModal({ ...openModal, option: true })}
-            >
-              {t('CUSTOM_FIELDS', 'Custom Fields')}
-            </Dropdown.Item>
-            <Dropdown.Item
-              onClick={handleDuplicateOption}
-            >
-              {t('DUPLICATE', 'Duplicate')}
-            </Dropdown.Item>
-            <Dropdown.Item
-              onClick={() => setOpenModal({ ...openModal, externalId: true })}
-            >
-              {t('EXTERNAL_ID', 'External ID')}
-            </Dropdown.Item>
-            <Dropdown.Item
-              onClick={() => handleDeleteOption()}
-            >
-              {t('DELETE', 'Delete')}
-            </Dropdown.Item>
-          </DropdownButton>
+          <Menu
+            icon={Ellipsis}
+            label={t('MORE_ACTIONS', 'More actions')}
+            items={[
+              { key: 'custom-fields', label: t('CUSTOM_FIELDS', 'Custom Fields'), onSelect: () => setOpenModal({ ...openModal, option: true }) },
+              { key: 'duplicate', label: t('DUPLICATE', 'Duplicate'), onSelect: handleDuplicateOption },
+              { key: 'external-id', label: t('EXTERNAL_ID', 'External ID'), onSelect: () => setOpenModal({ ...openModal, externalId: true }) },
+              { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: () => handleDeleteOption() }
+            ]}
+          />
         </ActionSelectorWrapper>
       </Header>
 
@@ -234,29 +203,25 @@ const ProductExtraOptionDetailsUI = (props) => {
       <Dvider />
       <ModifierOptionsContainer>
         <h2>{t('MODIFIER_OPTIONS', 'Modifier options')}</h2>
-        <SubOptionContainer>
+        <SubOptionContainer className='pxod-sub-head'>
           <LeftSubOptionContent header>
             <SubOptionImage />
             <InputWrapper header>
               <label>{t('NAME', 'Name')}</label>
-              <Input />
             </InputWrapper>
           </LeftSubOptionContent>
           <RightSubOptionContent>
             <InputWrapper header>
               <label>{t('PRICE', 'Price')}</label>
-              <Input />
             </InputWrapper>
             {(typeof settingChangeState?.changes?.with_half_option !== 'undefined' ? settingChangeState?.changes?.with_half_option : optionState?.option?.with_half_option) && (
               <InputWrapper header>
                 <label>{t('HALF_PRICE', 'Half price')}</label>
-                <Input />
               </InputWrapper>
             )}
             {(typeof settingChangeState?.changes?.allow_suboption_quantity !== 'undefined' ? settingChangeState?.changes?.allow_suboption_quantity : optionState?.option?.allow_suboption_quantity) && (
               <InputWrapper header>
                 <label>{t('MAX', 'Max')}</label>
-                <Input />
               </InputWrapper>
             )}
             <InputWrapper header>
@@ -296,7 +261,7 @@ const ProductExtraOptionDetailsUI = (props) => {
         })}
 
         {isAddForm && (
-          <AdddSubOptionForm onSubmit={handleSubmit(handleAddOption)}>
+          <AdddSubOptionForm className='pxod-sub-add' onSubmit={handleSubmit(handleAddOption)}>
             <LeftSubOptionContent header>
               <Controller
                 name='image'
@@ -308,12 +273,12 @@ const ProductExtraOptionDetailsUI = (props) => {
                     <ExamineClick
                       onFiles={files => handleSubOptionFiles(files, null)}
                       childId='add_suboption_image'
-                      accept='image/png, image/jpeg, image/jpg'
+                      accept='image/png, image/jpeg, image/jpg, image/webp'
                       disabled={optionState.loading}
                     >
                       <DragAndDrop
                         onDrop={dataTransfer => handleSubOptionFiles(dataTransfer.files, 'add_suboption_image')}
-                        accept='image/png, image/jpeg, image/jpg'
+                        accept='image/png, image/jpeg, image/jpg, image/webp'
                         disabled={optionState.loading || isDraggingExtraOption}
                       >
                         {
@@ -321,7 +286,7 @@ const ProductExtraOptionDetailsUI = (props) => {
                         }
                         <UploadImageIconContainer>
                           <UploadImageIcon small>
-                            <BiImage />
+                            <ImageIcon />
                           </UploadImageIcon>
                         </UploadImageIconContainer>
                       </DragAndDrop>
@@ -331,8 +296,9 @@ const ProductExtraOptionDetailsUI = (props) => {
                 defaultValue=''
               />
               <InputWrapper primary={optionState?.option?.suboptions?.length === 0}>
-                <Input
+                <TextField
                   name='name'
+                  aria-label={t('NAME', 'Name')}
                   autoComplete='off'
                   placeholder={t('NAME', 'Name')}
                   defaultValue={
@@ -354,8 +320,9 @@ const ProductExtraOptionDetailsUI = (props) => {
             </LeftSubOptionContent>
             <RightSubOptionContent>
               <InputWrapper primary={optionState?.option?.suboptions?.length === 0}>
-                <Input
+                <TextField
                   name='price'
+                  aria-label={t('PRICE', 'Price')}
                   placeholder={t('PRICE', 'Price')}
                   defaultValue={
                     ((editSubOptionId === null) && changesState?.changes?.price) || 0
@@ -375,8 +342,9 @@ const ProductExtraOptionDetailsUI = (props) => {
               </InputWrapper>
               {(typeof settingChangeState?.changes?.with_half_option !== 'undefined' ? settingChangeState?.changes?.with_half_option : optionState?.option?.with_half_option) && (
                 <InputWrapper primary={optionState?.option?.suboptions?.length === 0}>
-                  <Input
+                  <TextField
                     name='half_price'
+                    aria-label={t('HALF_PRICE', 'Half price')}
                     placeholder={t('HALF_PRICE', 'Half price')}
                     defaultValue={
                       ((editSubOptionId === null) && changesState?.changes?.half_price) || ''
@@ -397,8 +365,9 @@ const ProductExtraOptionDetailsUI = (props) => {
               )}
               {(typeof settingChangeState?.changes?.allow_suboption_quantity !== 'undefined' ? settingChangeState?.changes?.allow_suboption_quantity : optionState?.option?.allow_suboption_quantity) && (
                 <InputWrapper primary={optionState?.option?.suboptions?.length === 0}>
-                  <Input
+                  <TextField
                     name='max'
+                    aria-label={t('MAX', 'Max')}
                     placeholder={t('MAX', 'Max')}
                     defaultValue={
                       ((editSubOptionId === null) && changesState?.changes?.max) || ''
@@ -425,70 +394,74 @@ const ProductExtraOptionDetailsUI = (props) => {
               </InputWrapper>
               <ActionsContainer>
                 <IconButton
-                  color='primary'
+                  icon={CirclePlus}
+                  label={t('ADD', 'Add')}
+                  variant='primary'
                   type='submit'
-                >
-                  <PlusCircle />
-                </IconButton>
+                />
               </ActionsContainer>
             </RightSubOptionContent>
           </AdddSubOptionForm>
         )}
         {!isAddForm && (
           <AddNewOptionButton>
-            <LinkButton
+            <Button
+              variant='link'
               className='add-option-btn'
               onClick={() => setIsAddForm(true)}
             >
               {t('ADD_SUBOPTION', 'Add suboption')}
-            </LinkButton>
+            </Button>
           </AddNewOptionButton>
         )}
       </ModifierOptionsContainer>
-      <Alert
-        width='700px'
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ ...alertState, open: false })}
-        onAccept={() => setAlertState({ ...alertState, open: false })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        width='600px'
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
       {openModal?.option && (
-        <Modal
-          width='70%'
-          overflow='initial'
-          padding='0px'
+        <Dialog
           open={openModal?.option}
-          onClose={() => setOpenModal({ ...openModal, option: false })}
+          onOpenChange={(next) => { if (!next) setOpenModal({ ...openModal, option: false }) }}
+          size='lg'
+          className='pxod-wide-dialog'
+          title={t('CUSTOM_FIELDS', 'Custom Fields')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ProductExtraOptionMetaFields
             businessId={business.id}
             extraId={extra.id}
             optionId={optionState.option.id}
           />
-        </Modal>
+        </Dialog>
       )}
       {openModal?.subOptionMetaFields && selectedSubOptionId && (
-        <Modal
-          width='70%'
+        <Dialog
           open={openModal?.subOptionMetaFields}
-          onClose={() => {
+          onOpenChange={(next) => {
+            if (next) return
             setSelectedSubOptionId(null)
             setOpenModal({ ...openModal, option: false })
           }}
+          size='lg'
+          className='pxod-wide-dialog'
+          title={t('CUSTOM_FIELDS', 'Custom Fields')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ProductExtraSubOptionMetaFields
             businessId={business.id}
@@ -496,38 +469,37 @@ const ProductExtraOptionDetailsUI = (props) => {
             optionId={optionState.option.id}
             subOptionId={selectedSubOptionId}
           />
-        </Modal>
+        </Dialog>
       )}
       {openModal?.externalId && (
-        <Modal
-          width='70%'
-          title={t('PRODUCT_SUBOPTION', 'Product suboption')}
+        <Dialog
           open={openModal?.externalId}
-          onClose={() => setOpenModal({ ...openModal, externalId: false })}
+          onOpenChange={(next) => { if (!next) setOpenModal({ ...openModal, externalId: false }) }}
+          size='md'
+          title={t('PRODUCT_SUBOPTION', 'Product suboption')}
+          closeLabel={t('CLOSE', 'Close')}
         >
           <ProductOptionExternalId
             value={externalId}
             handleChange={setExternalId}
             handleUpdate={handleUpdateExternalId}
           />
-        </Modal>
+        </Dialog>
       )}
-      {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
-          open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
-          className='ordering-img-crop'
-        >
+      <Dialog
+        open={!!cropState?.open}
+        onOpenChange={(next) => { if (!next) setCropState({ ...cropState, open: false }) }}
+        size='lg'
+        title={t('IMAGE_CROP', 'Image crop')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        {cropState?.open && (
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
-      )}
+        )}
+      </Dialog>
       {/* redesign bugs F row 25 (S-4): the Product Dialog with a title, like the store's Snooze (it was an untitled legacy Modal) */}
       <Dialog
         open={isExtraOptionSnooze}

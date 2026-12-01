@@ -1,11 +1,10 @@
 import React, { useState } from 'react'
 import { useLanguage, useUtils, useOrder, useConfig, useValidationFields, useCustomer } from '../../../../../../index'
-import BsInfoCircle from '@meronex/icons/bs/BsInfoCircle'
-import MdCloseCircle from '@meronex/icons/ios/MdCloseCircle'
-import { useTheme } from 'styled-components'
 import { verifyDecimals } from '../../../../utils'
 import { CouponControl } from '../CouponControl'
-import { Confirm, Modal, TaxBillRows, FeeBillRows } from '../../../Shared'
+import { TaxBillRows, FeeBillRows } from '../../../Shared'
+import { CircleX, Info } from '../../../Shared/Icon'
+import { ConfirmDialog, Dialog } from '../../../Shared/Product'
 import { TaxInformation } from '../TaxInformation'
 
 import {
@@ -19,7 +18,6 @@ export const CartBill = (props) => {
     cart
   } = props
 
-  const theme = useTheme()
   const [, t] = useLanguage()
   const [{ parsePrice, parseNumber }] = useUtils()
   const [orderState, { removeOffer }] = useOrder()
@@ -63,7 +61,7 @@ export const CartBill = (props) => {
       content: t('QUESTION_DELETE_OFFER', 'Are you sure that you want to delete the offer?'),
       title: t('OFFER', 'Offer'),
       handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
+        setConfirm(current => ({ ...current, open: false }))
         handleRemoveOfferClick(id, user?.id)
       }
     })
@@ -107,7 +105,7 @@ export const CartBill = (props) => {
                       aria-label={`${t('OFFER', 'Offer')} ${offer.name}`}
                       onClick={() => setOpenTaxModal({ open: true, data: offer, type: 'offer_target_1' })}
                     >
-                      <BsInfoCircle size='20' color={theme.colors.primary} aria-hidden='true' />
+                      <Info />
                     </button>
                     {!!offer?.id && (
                       <button
@@ -115,7 +113,7 @@ export const CartBill = (props) => {
                         aria-label={`${t('DELETE', 'Delete')} ${offer.name}`}
                         onClick={() => onRemoveOffer(offer?.id)}
                       >
-                        <MdCloseCircle size='24' color={theme.colors.primary} aria-hidden='true' />
+                        <CircleX />
                       </button>
                     )}
                   </IconContainer>
@@ -176,7 +174,7 @@ export const CartBill = (props) => {
                       aria-label={`${t('OFFER', 'Offer')} ${offer.name}`}
                       onClick={() => setOpenTaxModal({ open: true, data: offer, type: 'offer_target_3' })}
                     >
-                      <BsInfoCircle size='20' color={theme.colors.primary} aria-hidden='true' />
+                      <Info />
                     </button>
                     {!!offer?.id && (
                       <button
@@ -184,7 +182,7 @@ export const CartBill = (props) => {
                         aria-label={`${t('DELETE', 'Delete')} ${offer.name}`}
                         onClick={() => onRemoveOffer(offer?.id)}
                       >
-                        <MdCloseCircle size='24' color={theme.colors.primary} aria-hidden='true' />
+                        <CircleX />
                       </button>
                     )}
                   </IconContainer>
@@ -235,7 +233,7 @@ export const CartBill = (props) => {
                       aria-label={`${t('OFFER', 'Offer')} ${offer.name}`}
                       onClick={() => setOpenTaxModal({ open: true, data: offer, type: 'offer_target_2' })}
                     >
-                      <BsInfoCircle size='20' color={theme.colors.primary} aria-hidden='true' />
+                      <Info />
                     </button>
                     {!!offer?.id && (
                       <button
@@ -243,7 +241,7 @@ export const CartBill = (props) => {
                         aria-label={`${t('DELETE', 'Delete')} ${offer.name}`}
                         onClick={() => onRemoveOffer(offer?.id)}
                       >
-                        <MdCloseCircle size='24' color={theme.colors.primary} aria-hidden='true' />
+                        <CircleX />
                       </button>
                     )}
                   </IconContainer>
@@ -296,33 +294,32 @@ export const CartBill = (props) => {
         </tbody>
       </table>
       {openTaxModal.open && (
-        <Modal
-          width='70%'
+        <Dialog
           open={openTaxModal.open}
-          padding='20px'
-          closeOnBackdrop
+          size='md'
           title={`${openTaxModal?.data?.name ||
             t('INHERIT_FROM_BUSINESS', 'Inherit from business')} ${openTaxModal?.data?.rate_type !== 2 ? `(${typeof openTaxModal?.data?.rate === 'number' ? `${openTaxModal.data?.rate}%` : `${parsePrice(openTaxModal.data?.fixed ?? 0)} + ${openTaxModal.data?.percentage}%`})` : ''}  `}
-          onClose={() => setOpenTaxModal({ open: false, data: null, type: '' })}
-          modalTitleStyle={{ display: 'flex', justifyContent: 'center' }}
+          closeLabel={t('CLOSE', 'Close')}
+          onOpenChange={(next) => { if (!next) setOpenTaxModal({ open: false, data: null, type: '' }) }}
         >
           <TaxInformation
             type={openTaxModal.type}
             data={openTaxModal?.data}
             products={cart?.products}
           />
-        </Modal>
+        </Dialog>
       )}
-      <Confirm
-        title={t('PRODUCT', 'Product')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        title={t('PRODUCT', 'Product')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={() => confirm.handleOnAccept?.()}
+        onCancel={() => setConfirm(current => ({ ...current, open: false }))}
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </CartBillContainer>
   )
 }

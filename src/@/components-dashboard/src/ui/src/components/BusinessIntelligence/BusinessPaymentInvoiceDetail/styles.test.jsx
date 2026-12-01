@@ -27,7 +27,7 @@ const declarationsOf = (css, selector) => {
 describe('BusinessPaymentInvoiceDetail amounts', () => {
   it('SummaryValue (the figures of the summary) does not wrap', () => {
     const css = cssOf(<SummaryValue>$ 3.25</SummaryValue>)
-    expect(css).toMatch(/font-size:16px;[^}]*white-space:nowrap/)
+    expect(css).toMatch(/font-size:var\(--od-x-type-lead-size\);[^}]*white-space:nowrap/)
   })
 
   it('the right-aligned cells of the data tables do not wrap', () => {
@@ -40,7 +40,7 @@ describe('BusinessPaymentInvoiceDetail amounts', () => {
 
   it('FeeAmount does not wrap', () => {
     const css = cssOf(<FeeAmount>$ 3.25</FeeAmount>)
-    expect(css).toMatch(/text-align:right;font-size:11px;[^}]*white-space:nowrap/)
+    expect(css).toMatch(/text-align:right;font-size:var\(--od-x-invoice-type-small\);[^}]*white-space:nowrap/)
   })
 
   // redesign the order summary scrolls inside its own container, which shows the brand focus ring when it takes a tab stop

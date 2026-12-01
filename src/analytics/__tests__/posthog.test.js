@@ -304,6 +304,7 @@ describe('dashboard PostHog analytics', () => {
     })
     expect(getDashboardRoute('/stripe-connect/accounts')).toEqual({ route: '/stripe-connect', module: 'connect' })
     expect(getDashboardRoute('/messages/123')).toEqual({ route: '/messages', module: 'messages' })
+    expect(getDashboardRoute('/marketing/referrals')).toEqual({ route: '/marketing', module: 'marketing' })
     expect(getDashboardRoute('/assistant')).toEqual({ route: '/assistant', module: 'assistant' })
   })
 

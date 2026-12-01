@@ -1,0 +1,181 @@
+/*
+ *   (point 3, option 3A): the «Applies in» line under a setting of the Settings hub, its chips, their popover and the
+ * phone's sheet. Values are --od-* / --od-x-* tokens only. Logical properties only.
+ * A chip is quiet when the product supports the setting (muted text, a green check) and louder as it is not: Partial has a strong
+ * border, Not supported a soft warning fill, Not declared a dashed outline on a subtle surface. State never rides on color alone:
+ * each has its own icon and its word.
+ */
+
+.odc-applies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-3);
+  margin-block-start: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-applies-label {
+  color: var(--od-x-text-subtle);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-applies-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+
+.odc-applies-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-x-space-1-5);
+  min-block-size: var(--od-x-badge-height);
+  padding: var(--od-x-space-half) var(--od-space-2);
+  border: var(--od-x-hairline) solid transparent;
+  border-radius: var(--od-radius-control);
+  background: none;
+  color: var(--od-text-muted);
+  font-family: var(--od-font-sans);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+  text-align: start;
+}
+
+.odc-applies-icon {
+  flex: none;
+  inline-size: var(--od-x-icon-sm);
+  block-size: var(--od-x-icon-sm);
+  color: var(--od-green-700);
+}
+
+.odc-applies-state { font-weight: var(--od-font-weight-regular); }
+
+.odc-applies-chip[data-state='none'] {
+  background: var(--od-warning-soft);
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-semibold);
+}
+
+.odc-applies-chip[data-state='none'] .odc-applies-icon,
+.odc-applies-chip[data-state='partial'] .odc-applies-icon { color: var(--od-orange-700); }
+
+.odc-applies-chip[data-state='partial'] {
+  border-color: var(--od-border-strong);
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-semibold);
+}
+
+.odc-applies-chip[data-state='not_declared'] {
+  border-style: dashed;
+  border-color: var(--od-border-strong);
+  background: var(--od-surface-subtle);
+}
+
+.odc-applies-chip[data-state='not_declared'] .odc-applies-icon { color: var(--od-x-text-subtle); }
+
+/* The chips that open a popover are buttons. */
+button.odc-applies-chip { cursor: pointer; }
+button.odc-applies-chip:hover { background-color: var(--od-x-hover); }
+button.odc-applies-chip[data-state='none']:hover { background-color: var(--od-warning-soft); }
+button.odc-applies-chip[aria-expanded='true'],
+button.odc-applies-chip[data-popup-open] { border-color: var(--od-border-strong); }
+
+button.odc-applies-chip:focus-visible,
+.odc-applies-more:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-x-focus-inset);
+}
+
+/* A coarse pointer taps the chip: the target is 44 high. */
+@media (pointer: coarse) {
+  button.odc-applies-chip { min-block-size: var(--od-x-target-coarse); }
+}
+
+/* ── Popover ── */
+.odc-applies-pop {
+  display: grid;
+  gap: var(--od-space-1);
+  padding: var(--od-space-1);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-applies-pop-title { font-weight: var(--od-font-weight-semibold); }
+.odc-applies-pop-note { color: var(--od-text-muted); }
+
+.odc-applies-pop-foot {
+  margin-block-start: var(--od-space-1);
+  color: var(--od-x-text-subtle);
+  font-size: var(--od-x-type-caption-size);
+}
+
+/* ── Phone: the chips wrap, a «Details» button opens the sheet ── */
+.odc-applies-more { display: none; }
+
+@media (max-width: 767px) {
+  .odc-applies-label { inline-size: 100%; }
+
+  .odc-applies-chip { min-block-size: var(--od-x-target-fine); }
+
+  .odc-applies-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--od-x-space-1-5);
+    min-block-size: var(--od-x-target-coarse);
+    margin-inline-start: auto;
+    padding-inline: var(--od-space-1);
+    border: 0;
+    background: none;
+    color: var(--od-action-content);
+    font-family: var(--od-font-sans);
+    font-size: var(--od-x-type-ui-size);
+    font-weight: var(--od-font-weight-medium);
+    line-height: var(--od-x-leading-ui);
+    cursor: pointer;
+  }
+
+  .odc-applies-more-icon {
+    inline-size: var(--od-x-icon-sm);
+    block-size: var(--od-x-icon-sm);
+  }
+}
+
+/* The sheet: one block per product, its name, its state at the end, and what it says below. */
+.odc-applies-sheet-lead {
+  margin: 0 0 var(--od-space-2);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+}
+
+.odc-applies-sheet-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-applies-sheet-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-3);
+  padding-block: var(--od-space-3);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-applies-sheet-product { font-weight: var(--od-font-weight-semibold); }
+
+.odc-applies-sheet-note {
+  grid-column: 1 / -1;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-body);
+}

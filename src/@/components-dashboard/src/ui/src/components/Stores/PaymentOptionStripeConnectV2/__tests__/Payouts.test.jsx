@@ -1,9 +1,10 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
 const handleChangePage = vi.fn()
+const handleChangePageSize = vi.fn()
 let payoutsState
 let paginationProps
 
@@ -16,13 +17,20 @@ vi.mock('../../../../../../index', () => ({
       payoutsState={payoutsState}
       paginationProps={paginationProps}
       handleChangePage={handleChangePage}
-      handleChangePageSize={vi.fn()}
+      handleChangePageSize={handleChangePageSize}
     />
   )
 }))
 
-vi.mock('../../../Shared', () => ({
-  Pagination: ({ currentPage, totalPages }) => <div data-testid='pagination'>{currentPage}/{totalPages}</div>
+vi.mock('../../../Shared/Product', () => ({
+  Skeleton: () => <span data-testid='skeleton' />,
+  Pagination: ({ page, pageSize, total, onPageChange, onPageSizeChange }) => (
+    <div data-testid='pagination'>
+      {page}/{Math.ceil(total / pageSize)}
+      <button type='button' onClick={() => onPageChange(3)}>go to 3</button>
+      <button type='button' onClick={() => onPageSizeChange(25, 1)}>size 25</button>
+    </div>
+  )
 }))
 
 import { Payouts } from '../Payouts'
@@ -48,6 +56,7 @@ const whole = {
 
 describe('Payouts of a store', () => {
   beforeEach(() => {
+    vi.clearAllMocks()
     payoutsState = { loading: false, error: null, payouts: [] }
     paginationProps = { currentPage: 1, pageSize: 10, totalItems: 0, totalPages: 0 }
   })
@@ -123,6 +132,25 @@ describe('Payouts of a store', () => {
     renderWithProviders(<Payouts businessId={41} />)
 
     expect(screen.getByTestId('pagination')).toHaveTextContent('2/3')
+  })
+
+  it('asks the controller for the page or the page size picked, as the old pagination did', () => {
+    payoutsState = { loading: false, error: null, payouts: [whole] }
+    paginationProps = { currentPage: 2, pageSize: 10, totalItems: 30, totalPages: 3 }
+    renderWithProviders(<Payouts businessId={41} />)
+
+    fireEvent.click(screen.getByText('go to 3'))
+    fireEvent.click(screen.getByText('size 25'))
+    expect(handleChangePage).toHaveBeenCalledWith(3)
+    expect(handleChangePageSize).toHaveBeenCalledWith(25)
+    expect(handleChangePageSize).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows three loading cards while it loads', () => {
+    payoutsState = { loading: true, error: null, payouts: [] }
+    renderWithProviders(<Payouts businessId={41} />)
+
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(3)
   })
 
   it('shows the error of a list that could not be read', () => {

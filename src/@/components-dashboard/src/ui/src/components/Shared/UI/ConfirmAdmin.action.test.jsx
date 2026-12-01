@@ -33,22 +33,6 @@ vi.mock('../../../../../index', async () => {
     })
   }
 })
-// The Dialog makes the rest of the page inert while open; the Alert needs the same dialog-layer registration
-// the real one has (see ConfirmAdmin.test.jsx) so it stays reachable by role instead of hidden behind it.
-vi.mock('../Confirm', async () => {
-  const ReactModule = await import('react')
-  const { useDialogLayer, LEGACY_DIALOG_LAYER } = await import('./dialog-layer')
-  return {
-    Alert: ({ content, open, title }) => {
-      const popupRef = ReactModule.useRef(null)
-      const lastFocusedRef = ReactModule.useRef(null)
-      useDialogLayer({ open: !!open, kind: LEGACY_DIALOG_LAYER, popupRef, lastFocusedRef })
-      return open
-        ? <div ref={popupRef} role='alertdialog' aria-label={title}>{Array.isArray(content) ? content.join(' ') : content}</div>
-        : null
-    }
-  }
-})
 vi.mock('../InputPhoneNumber', () => ({ InputPhoneNumber: () => null }))
 vi.mock('react-otp-input', () => ({ default: () => null }))
 vi.mock('../../../hooks/useCountdownTimer', () => ({ useCountdownTimer: () => [600, vi.fn(), vi.fn()] }))

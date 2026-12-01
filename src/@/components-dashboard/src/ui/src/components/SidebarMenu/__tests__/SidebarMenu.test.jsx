@@ -16,6 +16,8 @@ const state = vi.hoisted(() => ({
   projectStatus: { websiteProduct: 'web_marketplace_26' },
   sites: [],
   sitesLoading: false,
+  isRail: false,
+  builderSites: null,
   emit: vi.fn(),
   handleMenuCollapse: vi.fn(),
   assistant: { isAvailable: false, isOpen: false, setOpen: vi.fn() },
@@ -57,8 +59,12 @@ vi.mock('../../../../../contexts/SessionContext', () => ({
   useSession: () => [state.sessionState]
 }))
 
+vi.mock('../../../contexts/BuilderSitesContext', () => ({
+  useBuilderSites: () => state.builderSites ?? { status: 'unavailable', sites: [] }
+}))
+
 vi.mock('../../../contexts/InfoShareContext', () => ({
-  useInfoShare: () => [{ isCollapse: false }, { handleMenuCollapse: state.handleMenuCollapse }]
+  useInfoShare: () => [{ isCollapse: false, isRail: state.isRail }, { handleMenuCollapse: state.handleMenuCollapse }]
 }))
 
 vi.mock('../../../contexts/ProjectContext', () => ({
@@ -116,6 +122,8 @@ describe('SidebarMenu external resources', () => {
     state.projectStatus = { websiteProduct: 'web_marketplace_26' }
     state.sites = []
     state.sitesLoading = false
+    state.isRail = false
+    state.builderSites = null
     state.emit.mockClear()
     state.assistant = { isAvailable: false, isOpen: false, setOpen: vi.fn() }
     state.language = { code: 'en' }
@@ -135,7 +143,7 @@ describe('SidebarMenu external resources', () => {
       'https://shop.marketplace.example.com',
       'https://v26-orderingplus.orderingplus.com'
     ]
-  ])('uses the subscribed %s website for external links', async (websiteProduct, liveUrl, temporaryUrl) => {
+  ])('uses the subscribed %s for the legacy links when Builder is unavailable', (websiteProduct, liveUrl, temporaryUrl) => {
     state.sessionState = { user: { level: 0 } }
     state.projectStatus = { websiteProduct }
     state.sites = [
@@ -154,10 +162,9 @@ describe('SidebarMenu external resources', () => {
     ]
     renderSidebar()
 
-    await userEvent.click(screen.getByRole('button', { name: 'My website' }))
-
-    expect(screen.getByRole('link', { name: 'Live website' })).toHaveAttribute('href', liveUrl)
-    expect(screen.getByRole('link', { name: 'Temporary website' })).toHaveAttribute('href', temporaryUrl)
+    const sites = within(screen.getByRole('group', { name: 'Sites & apps' }))
+    expect(sites.getByRole('link', { name: 'Live website' })).toHaveAttribute('href', liveUrl)
+    expect(sites.getByRole('link', { name: 'Temporary website' })).toHaveAttribute('href', temporaryUrl)
   })
 
   it('does not expose website links while the subscription product is unresolved', () => {
@@ -169,9 +176,94 @@ describe('SidebarMenu external resources', () => {
     ]
     renderSidebar()
 
-    expect(screen.getByRole('button', { name: 'My website' })).toBeDisabled()
+    const group = within(screen.getByRole('group', { name: 'Sites & apps' }))
+    expect(group.getAllByRole('link')).toHaveLength(1)
+    expect(group.getByRole('link', { name: /Manage in Builder/ })).toHaveAttribute('href', '/builder')
     expect(screen.queryByRole('link', { name: 'Live website' })).not.toBeInTheDocument()
     expect(document.querySelector('[href*="franchise.example.com"], [href*="marketplace.example.com"]')).not.toBeInTheDocument()
+  })
+
+  it('shows private Builder links to a read-only admin with status and without Builder actions', () => {
+    state.sessionState = { user: { level: 0, readOnlyAdmin: true } }
+    state.builderSites = {
+      status: 'ready',
+      previewPrivacy: { private: true, token: 'sidebar-token' },
+      sites: [{ id: 1, name: 'North Marketplace', published: true, url: 'https://shop.example.test/' }]
+    }
+    renderSidebar()
+    const sites = within(screen.getByRole('group', { name: 'Sites & apps' }))
+    expect(sites.getByRole('link', { name: /North Marketplace/ })).toHaveAttribute('href', 'https://shop.example.test/?preview=sidebar-token')
+    expect(sites.getByTitle('Published')).toBeInTheDocument()
+    expect(sites.queryByRole('link', { name: /manage|create/i })).not.toBeInTheDocument()
+    expect(sites.queryByRole('link', { name: 'Live website' })).not.toBeInTheDocument()
+  })
+
+  it('keeps individual site and app links and the Builder novelty dot in the rail', () => {
+    state.isRail = true
+    state.sessionState = { user: { level: 0 } }
+    state.builderSites = {
+      status: 'ready',
+      sites: [{ id: 1, name: 'Storefront', published: true, url: 'https://shop.example.test/' }],
+      appCatalog: { status: 'ready', apps: [{ id: 2, name: 'Customer app', product_status: 'draft' }] }
+    }
+    const dateNow = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-24T12:00:00Z'))
+    try {
+      renderSidebar()
+      const group = within(screen.getByRole('group', { name: 'Sites & apps' }))
+      expect(group.getByRole('link', { name: 'Customer app' })).toHaveAccessibleDescription('Draft')
+      expect(group.getByRole('link', { name: 'Storefront' }).querySelector('.odc-nav-site-status')).toBeInTheDocument()
+      const builder = group.getByRole('link', { name: 'Manage in Builder' })
+      expect(builder.querySelector('.odc-nav-new-dot')).toBeInTheDocument()
+      expect(builder).toHaveAccessibleDescription('New')
+    } finally {
+      dateNow.mockRestore()
+    }
+  })
+
+  it.each([
+    [false, true, 'Published'],
+    [true, false, 'Draft']
+  ])('describes a disabled site in rail mode %s and with publication status %s', (rail, published, status) => {
+    state.isRail = rail
+    state.sessionState = { user: { level: 0 } }
+    state.builderSites = {
+      status: 'ready',
+      sites: [{ id: 1, name: 'North Marketplace', published, url: null, previewUnavailable: true }]
+    }
+    renderSidebar()
+    const group = within(screen.getByRole('group', { name: 'Sites & apps' }))
+    expect(group.queryByRole('link', { name: /North Marketplace/ })).not.toBeInTheDocument()
+    const site = group.getByRole('button', { name: 'North Marketplace' })
+    expect(site).toHaveAttribute('aria-disabled', 'true')
+    expect(site).toHaveAccessibleDescription(`This site has no available preview address. ${status}`)
+  })
+
+  it('offers an app retry while keeping site links usable', async () => {
+    const retryApps = vi.fn()
+    const retrySites = vi.fn()
+    state.sessionState = { user: { level: 0 } }
+    state.builderSites = {
+      status: 'ready',
+      sites: [{ id: 1, name: 'North Marketplace', published: true, url: 'https://shop.example.test/' }],
+      retry: retrySites,
+      appCatalog: { status: 'error', apps: [], retry: retryApps }
+    }
+    renderSidebar()
+    const group = within(screen.getByRole('group', { name: 'Sites & apps' }))
+    expect(group.getByRole('alert')).toHaveTextContent('Couldn’t load apps')
+    expect(group.getByRole('link', { name: /North Marketplace/ })).toHaveAttribute('href', 'https://shop.example.test/')
+    await userEvent.click(group.getByRole('button', { name: 'Retry' }))
+    expect(retryApps).toHaveBeenCalledOnce()
+    expect(retrySites).not.toHaveBeenCalled()
+  })
+
+  it('offers creation and no legacy links when the Builder catalog is available and empty', () => {
+    state.sessionState = { user: { level: 0 } }
+    state.builderSites = { status: 'ready', sites: [] }
+    renderSidebar()
+    const sites = within(screen.getByRole('group', { name: 'Sites & apps' }))
+    expect(sites.getByRole('link', { name: /Create my site/ })).toHaveAttribute('href', '/builder?add=1')
+    expect(sites.queryByRole('link', { name: 'Temporary website' })).not.toBeInTheDocument()
   })
 
   it.each([
@@ -187,6 +279,18 @@ describe('SidebarMenu external resources', () => {
     const link = within(dialog).getByRole('link', { name: 'Free downloads' })
     expect(accountLabels(dialog)).toEqual(labels)
     expect(screen.getByTestId('sidebar-scroll-content')).not.toContainElement(link)
+  })
+
+  it('opens the referral program from Marketing and marks that section active', async () => {
+    state.sessionState = { user: { level: 0 } }
+    renderWithProviders(<SidebarMenu />, { initialEntries: ['/marketing/referrals'] })
+    expect(screen.getByRole('button', { name: 'Marketing' })).toHaveAttribute('aria-expanded', 'true')
+    const link = screen.getByRole('link', { name: /^Referral program/ })
+    expect(within(link).getByText('New')).toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '/marketing/referrals')
+    expect(link).toHaveAttribute('aria-current', 'page')
+    await userEvent.click(link)
+    expect(state.emit).toHaveBeenCalledWith('go_to_page', { page: 'referrals' })
   })
 
   it('navigates Free downloads internally and keeps its active state', async () => {
@@ -278,23 +382,27 @@ describe('SidebarMenu external resources', () => {
     expect(within(dialog).getByRole('link', { name: 'Controlled API menu' })).toHaveAttribute('href', '/open-source-code')
   })
 
-  // main on the new menu (C11): Builder sits in the Catalog group, after My products, with a «New» tag,
-  // only for a Builder project (development, exampletenant) and level 0.
-  it.each(['development', 'exampletenant'])('shows Builder to an administrator of the Builder project %s', async project => {
-    state.project = project
+  it('shows the only Builder entry under Sites & apps, between Grow and Platform', async () => {
     state.sessionState = { user: { level: 0 } }
-    renderWithProviders(<SidebarMenu />, { initialEntries: ['/builder/12'] })
-    const link = screen.getByRole('link', { name: /^Builder/ })
-    expect(link).toHaveAttribute('href', '/builder')
-    expect(link).toHaveAttribute('aria-current', 'page')
-    expect(within(link).getByText('New')).toBeInTheDocument()
-    // right after My products, in the same Catalog group
-    expect(screen.getByRole('button', { name: 'My products' }).compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    await userEvent.click(link)
-    expect(state.emit).toHaveBeenCalledWith('go_to_page', { page: 'builder' })
+    const dateNow = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-24T12:00:00Z'))
+    try {
+      renderWithProviders(<SidebarMenu />, { initialEntries: ['/builder/12'] })
+      const group = screen.getByRole('group', { name: 'Sites & apps' })
+      const link = within(group).getByRole('link', { name: /Manage in Builder/ })
+      expect(link).toHaveAttribute('href', '/builder')
+      expect(link).toHaveAttribute('aria-current', 'page')
+      expect(link.querySelector('.lucide-layout-template')).toBeInTheDocument()
+      expect(within(link).getByText('New')).toBeInTheDocument()
+      expect(within(screen.getByRole('group', { name: 'Catalog' })).queryByRole('link', { name: /Builder/ })).not.toBeInTheDocument()
+      expect(screen.getByRole('group', { name: 'Grow' }).nextElementSibling).toBe(group)
+      expect(group.nextElementSibling).toBe(screen.getByRole('group', { name: 'Platform' }))
+      await userEvent.click(link)
+      expect(state.emit).toHaveBeenCalledWith('go_to_page', { page: 'builder' })
+    } finally {
+      dateNow.mockRestore()
+    }
   })
 
-  // main: every project sees Builder at level 0; only the level and read-only hide it
   it.each([
     ['development', { level: 2 }],
     ['development', { level: 0, readOnlyAdmin: true }],
@@ -303,7 +411,7 @@ describe('SidebarMenu external resources', () => {
     state.project = project
     state.sessionState = { user }
     renderSidebar()
-    expect(screen.queryByRole('link', { name: /^Builder/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Manage in Builder|Create my site/ })).not.toBeInTheDocument()
   })
 
   it.each([undefined, { level: 2, user_system_id: 42 }, { level: 5, user_system_id: 42 }])('preserves download menu eligibility for %j', async (user) => {
@@ -549,7 +657,7 @@ describe('SidebarMenu external resources', () => {
     state.sessionState = { token: 'session-token', user: { level: 0, name: 'Admin', lastname: 'User' } }
     renderSidebar()
 
-    expect(screen.queryByRole('button', { name: 'Mia' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ask AI' })).not.toBeInTheDocument()
   })
 
   it('toggles the Assistant panel, apart from AI agents', async () => {
@@ -560,7 +668,7 @@ describe('SidebarMenu external resources', () => {
     renderSidebar()
 
     try {
-      const assistant = screen.getByRole('button', { name: 'Mia' })
+      const assistant = screen.getByRole('button', { name: 'Ask AI' })
       expect(assistant).toHaveAttribute('aria-pressed', 'false')
       // redesign 5.1: the assistant is a plain row with only the stage badge (C11); the extra "AI" badge is gone
       expect(within(assistant).queryByText('AI')).not.toBeInTheDocument()
@@ -578,7 +686,7 @@ describe('SidebarMenu external resources', () => {
     }
   })
 
-  it('requests an upgrade from Mia without opening the assistant or leaving the page', async () => {
+  it('requests an upgrade from Ask AI without opening the assistant or leaving the page', async () => {
     vi.stubEnv('VITE_DASHBOARD_UPGRADE_FORM_URL', UPGRADE_FORM_URL)
     vi.stubEnv('VITE_DASHBOARD_UPGRADE_FORM_PREFILL', 'true')
     state.sessionState = { token: 'session-token', user: { level: 0, email: 'admin@example.test' } }
@@ -587,7 +695,7 @@ describe('SidebarMenu external resources', () => {
     const user = userEvent.setup()
     const { rerender } = renderSidebar()
 
-    await user.click(screen.getByRole('button', { name: 'Mia' }))
+    await user.click(screen.getByRole('button', { name: 'Ask AI' }))
     const dialog = screen.getByRole('dialog', { name: 'Request an upgrade' })
     const formUrl = new URL(within(dialog).getByRole('link', { name: 'Upgrade form' }).href)
     expect(formUrl.origin + formUrl.pathname).toBe(UPGRADE_FORM_URL)
@@ -599,7 +707,7 @@ describe('SidebarMenu external resources', () => {
     state.project = 'second-project'
     rerender(<UpgradeSidebar />)
     expect(screen.queryByRole('dialog', { name: 'Request an upgrade' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Mia' }))
+    await user.click(screen.getByRole('button', { name: 'Ask AI' }))
     expect(state.assistant.setOpen).toHaveBeenCalledOnce()
   })
 
@@ -662,6 +770,7 @@ describe('SidebarMenu external resources', () => {
   ])('opens the upgrade dialog for the legacy plan at %s %s', async (section, path) => {
     state.sessionState = { token: 'session-token', user: { level: 0, name: 'Admin' } }
     state.projectStatus = { dashboardUpgradeRequired: true }
+    state.configs = { school_module_enabled: { value: '1' } }
     const user = userEvent.setup()
     const { container } = renderWithProviders(<><UpgradeSidebar /><RouterProbe /></>, { initialEntries: ['/home'] })
 
@@ -703,6 +812,7 @@ describe('SidebarMenu external resources', () => {
   it('shows Schools in the Operate group, before the Platform group', async () => {
     // redesign 5.1: Schools moved from the top of the lower utility group to Operate; the language selector moved into the account menu
     state.sessionState = { user: { level: 0, name: 'Admin', lastname: 'User' } }
+    state.configs = { school_module_enabled: { value: '1' } }
     renderSidebar()
 
     const schools = screen.getByRole('link', { name: 'Schools' })
@@ -728,6 +838,7 @@ describe('SidebarMenu external resources', () => {
 
   it('keeps Schools in the same spot for a business owner, who has no Settings', () => {
     state.sessionState = { user: { level: 2, name: 'Owner', lastname: 'User' } }
+    state.configs = { school_module_enabled: { value: '1' } }
     renderSidebar()
 
     const schools = screen.getByRole('link', { name: 'Schools' })
@@ -736,8 +847,24 @@ describe('SidebarMenu external resources', () => {
     expect(schools.closest('.accordion')).toBeNull()
   })
 
-  it('hides Schools from a delivery manager', () => {
+  it.each([0, 2])('updates the Schools link without navigation after config changes for level %s', (level) => {
+    state.sessionState = { user: { level, name: 'Operator' } }
+    state.configs = { school_module_enabled: { value: '0' } }
+    const { rerender } = renderSidebar()
+    expect(screen.queryByRole('link', { name: 'Schools' })).not.toBeInTheDocument()
+
+    state.configs = { school_module_enabled: { value: '1' } }
+    rerender(<UpgradeSidebar />)
+    expect(screen.getByRole('link', { name: 'Schools' })).toHaveAttribute('href', '/schools')
+
+    state.configs = { school_module_enabled: { value: '0' } }
+    rerender(<UpgradeSidebar />)
+    expect(screen.queryByRole('link', { name: 'Schools' })).not.toBeInTheDocument()
+  })
+
+  it.each(['0', '1'])('hides Schools from a delivery manager with the setting at %s', (value) => {
     state.sessionState = { user: { level: 5, name: 'Driver', lastname: 'Manager' } }
+    state.configs = { school_module_enabled: { value } }
     renderSidebar()
 
     expect(screen.queryByText('Schools')).not.toBeInTheDocument()

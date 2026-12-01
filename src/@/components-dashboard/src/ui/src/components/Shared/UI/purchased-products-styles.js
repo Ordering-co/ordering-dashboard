@@ -1,5 +1,5 @@
 import styled, { css } from 'styled-components'
-import { Button } from './Button'
+import { Button } from '../Product/Button'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './purchased-products.css'
 
@@ -73,10 +73,9 @@ export const ProductDetailsContainer = styled.div.attrs({ className: 'od-ui od-d
     white-space: pre-wrap;
   }
 `
-export const DownloadLink = styled(Button).attrs({ className: 'od-purchased-product-action', 'data-purchased-slot': 'purchased-product-action', type: 'button' })`
+export const DownloadLink = styled.a.attrs({ className: 'odc-btn od-purchased-product-action', 'data-purchased-slot': 'purchased-product-action', 'data-variant': 'link' })`
   padding: 0;
   border: none;
-  outline: none;
   background: transparent;
   color: var(--od-entity-selector-action-content);
 
@@ -97,7 +96,7 @@ export const DownloadLink = styled(Button).attrs({ className: 'od-purchased-prod
 export const DownloadLinksContainer = styled.div`
   display: flex;
 
-  > button {
+  > a {
     &:not(:first-child) {
       ${props => props.theme?.rtl
 ? css`
@@ -289,6 +288,6 @@ export const ButtonWrapper = styled.div`
   }
 `
 
-export const ProductDetailAction = styled(Button).attrs({ className: 'od-download-product-detail-action', type: 'button' })`
+export const ProductDetailAction = styled(Button).attrs({ className: 'od-download-product-detail-action', type: 'button', variant: 'link' })`
   ${props => entitySelectorStyle(props.theme)}
 `

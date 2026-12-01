@@ -14,20 +14,11 @@
   @apply od-flex-1 od-min-w-0;
 }
 
-.od-ui:where(.od-phone-input) .PhoneInputCountryIcon {
-  width: calc(1em * 1.5);
-  height: 1em;
-}
-
-.od-ui:where(.od-phone-input) .PhoneInputCountryIcon--square {
-  width: 1em;
-}
-
 .od-ui:where(.od-phone-input) .PhoneInputCountryIcon--border {
-  background-color: rgb(0 0 0 / 0.1);
+  background-color: var(--od-x-flag-wash);
   box-shadow:
-    0 0 0 1px var(--od-phone-border-strong),
-    inset 0 0 0 1px var(--od-phone-border-strong);
+    0 0 0 var(--od-stroke) var(--od-phone-border-strong),
+    inset 0 0 0 var(--od-stroke) var(--od-phone-border-strong);
 }
 
 .od-ui:where(.od-phone-input) .PhoneInputCountryIconImg {
@@ -44,7 +35,7 @@
 
 .od-ui:where(.od-phone-input) .PhoneInputCountry {
   @apply od-relative od-flex od-items-center od-self-stretch;
-  margin-right: 0.35em;
+  margin-right: var(--od-space-1);
   border-radius: var(--od-phone-radius);
 }
 
@@ -70,15 +61,15 @@
 .od-ui:where(.od-phone-input) .PhoneInputCountrySelectArrow {
   display: block;
   content: '';
-  width: 0.3em;
-  height: 0.3em;
-  margin-left: 0.35em;
+  width: var(--od-space-1);
+  height: var(--od-space-1);
+  margin-left: var(--od-space-1);
   border-style: solid;
   border-color: inherit;
   border-top-width: 0;
-  border-bottom-width: 1px;
+  border-bottom-width: var(--od-stroke);
   border-left-width: 0;
-  border-right-width: 1px;
+  border-right-width: var(--od-stroke);
   transform: rotate(45deg);
   opacity: 0.45;
 }
@@ -90,8 +81,8 @@
 
 .od-ui:where(.od-phone-input) .PhoneInputCountrySelect:focus + .PhoneInputCountryIcon--border {
   box-shadow:
-    0 0 0 1px var(--od-phone-focus),
-    inset 0 0 0 1px var(--od-phone-focus);
+    0 0 0 var(--od-stroke) var(--od-phone-focus),
+    inset 0 0 0 var(--od-stroke) var(--od-phone-focus);
 }
 
 .od-ui:where(.od-phone-input) .PhoneInputCountrySelect:focus + .PhoneInputCountryIcon .PhoneInputInternationalIconGlobe {
@@ -100,26 +91,26 @@
 }
 
 .od-ui:where(.od-phone-input) .PhoneInputCountryIcon {
-  width: 30px;
-  height: 30px;
+  width: var(--od-space-6);
+  height: var(--od-space-6);
   background: transparent;
   border: 0;
-  box-shadow: 0 0 black;
-  font-size: 20px;
+  box-shadow: none;
+  font-size: var(--od-font-size-4);
   outline: none;
 }
 
 .od-ui:where(.od-phone-input) .PhoneInputCountryIcon.PhoneInputCountryIcon--border img {
-  border-radius: 10px;
+  border-radius: var(--od-radius-panel);
   outline: none;
 }
 
 .od-ui:where(.od-phone-input) input.PhoneInputInput {
   min-height: var(--od-phone-compact-height);
-  padding: 10px 15px;
+  padding: var(--od-x-space-2-5) var(--od-space-4);
   color: var(--od-phone-text);
   background: var(--od-phone-surface);
-  border: 1px solid var(--od-phone-border);
+  border: var(--od-stroke) solid var(--od-phone-border);
   border-radius: var(--od-phone-radius);
   font-family: var(--od-phone-font);
   font-size: var(--od-phone-font-size);
@@ -170,8 +161,8 @@
   margin: 0;
   padding: 0;
   color: var(--od-phone-danger);
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--od-font-size-2);
+  font-weight: var(--od-font-weight-regular);
 }
 
 @media (pointer: coarse) {
@@ -188,6 +179,6 @@
 @media (prefers-reduced-motion: reduce) {
   .od-ui:where(.od-phone-input) input.PhoneInputInput {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

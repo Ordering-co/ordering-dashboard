@@ -1,17 +1,21 @@
 import React from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
 import SCHEMA from './themeNodesFixture.json'
+import SCREENS from './screensSchemaFixture.json'
 
-const state = vi.hoisted(() => ({ list: {}, editor: {}, showToast: vi.fn() }))
+const state = vi.hoisted(() => ({ list: {}, editor: {}, showToast: vi.fn(), project: 'demo' }))
+
+vi.mock('~/config', () => ({ default: { dashboard_project_allowlists: { app_design: ['example-app-design', 'example-app-design-secondary'] } } }))
 
 vi.mock('../../../../../index', () => ({
   BuilderProductThemes: ({ UIComponent, ...props }) => <UIComponent {...props} {...state.list} />,
   BuilderThemeEditor: ({ UIComponent, ...props }) => <UIComponent {...props} {...state.editor} />,
   ToastType: { Success: 'SUCCESS', Error: 'ERROR' },
+  useApi: () => [{ project: state.project }],
   useLanguage: () => [{}, (_key, fallback) => fallback],
   useToast: () => [{}, { showToast: state.showToast }],
   useUtils: () => [{ parseDate: (value) => String(value) }]
@@ -57,6 +61,26 @@ const editorTheme = (extra = {}) => ({
   ...extra
 })
 
+const schemaWithStoreList = {
+  ...SCHEMA,
+  components: { ...SCHEMA.components, ...SCREENS.components },
+  editor: {
+    ...SCHEMA.editor,
+    sections: [
+      ...SCHEMA.editor.sections.map(section => section.key === 'components'
+        ? { ...section, groups: section.groups.map(group => group.key === 'parts' ? { ...group, paths: [...group.paths, ...SCREENS.component_paths] } : group) }
+        : section),
+      SCREENS.section
+    ]
+  }
+}
+
+// the same schema with the block that says which screens each kind of website has
+const schemaWithAppliesWhen = {
+  ...schemaWithStoreList,
+  site: { ...SCHEMA.site, $extensions: { ...SCHEMA.site.$extensions, 'co.ordering.applies_when': SCREENS.applies_when } }
+}
+
 const renderEditor = (extra = {}) => {
   const theme = extra.theme || editorTheme()
   state.editor = {
@@ -78,8 +102,9 @@ const renderEditor = (extra = {}) => {
     ...extra
   }
   const onBack = vi.fn()
-  renderWithProviders(<BuilderThemeEditorView product={product} themeId={10} onBack={onBack} />)
-  return { onBack }
+  const editor = () => <BuilderThemeEditorView product={product} themeId={10} onBack={onBack} />
+  const { rerender } = renderWithProviders(editor())
+  return { onBack, rerender: () => rerender(editor()) }
 }
 
 const click = async (element) => { await act(async () => { fireEvent.click(element) }) }
@@ -235,9 +260,12 @@ describe('Saved themes on Product pieces', () => {
     expect(screen.getByText(/Customers see it within 5 minutes/)).toBeTruthy()
   })
 
-  it('says no theme is saved yet', () => {
+  // (updated): a new site already has a default theme active, so this shows only for a website with none at all
+  // (an older one not yet backfilled, or a type with no schema), never from deleting one (the active theme can't be
+  // deleted); the website still has a look and its settings still apply, so the text no longer implies it doesn't
+  it('says the website keeps its default look and settings when it has no theme', () => {
     renderList({ themesState: { loading: false, error: false, themes: [] } })
-    expect(screen.getByText('This website has no saved themes yet. Create one to change how it looks.')).toBeTruthy()
+    expect(screen.getByText('This website uses the default look, and its Website settings still apply. Create a theme to customize the look.')).toBeTruthy()
     expect(screen.getByText('0 of 5')).toBeTruthy()
   })
 
@@ -434,7 +462,7 @@ describe('Theme editor', () => {
     // redesign B3a: menuitems of P/Menu and a P/ConfirmDialog (alertdialog)
     await chooseReset('Only this section')
     await click(within(await screen.findByRole('alertdialog', { name: 'Reset this section to the preset?' })).getByRole('button', { name: 'Reset' }))
-    expect(state.editor.resetToPreset).toHaveBeenCalledWith(['tokens.color', 'tokens.opacity.scrim'])
+    expect(state.editor.resetToPreset).toHaveBeenCalledWith(['tokens.color', 'tokens.opacity.scrim', 'components.theme.base.appearance'])
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     await click(within(screen.getByRole('navigation', { name: 'Theme sections' })).getByRole('link', { name: 'Components' }))
     await chooseReset('Only this section')
@@ -493,6 +521,196 @@ describe('Theme editor', () => {
     expect(alert.textContent).toContain('tokens.color.gone · tokens.color.gone.unknown')
     await click(screen.getByRole('button', { name: 'Save draft' }))
     expect(state.showToast).toHaveBeenCalledWith('ERROR', 'Some values aren’t valid and the editor doesn’t show them. They’re listed above the editor.')
+  })
+
+  it.each(['saved', 'refused'])('reports a %s Showcase badge error above the editor in Grid and at the field in Showcase', async (kind) => {
+    const path = 'components.business_listing_page.base.showcase_featured_badge'
+    const error = { path, code: `${path}.type` }
+    const theme = editorTheme({
+      values: { components: { business_listing_page: { base: { layout: 'grid', showcase_featured_badge: false } } } },
+      invalid: kind === 'saved' ? [error] : []
+    })
+    const { rerender } = renderEditor({
+      schema: schemaWithStoreList,
+      theme,
+      editCount: 1,
+      fieldErrors: kind === 'refused' ? { [path]: error.code } : {},
+      saveDraft: vi.fn(async () => ({ ok: false, errorCodes: ['theme.invalid'], errors: [error] }))
+    })
+    fireEvent.click(screen.getByRole('link', { name: 'Screen designs' }))
+    const badge = () => screen.queryByRole('switch', { name: 'Showcase featured badge' })
+    expect(badge()).toBeNull()
+    expect(screen.getByText(path).closest('li')).toHaveTextContent(error.code)
+    if (kind === 'refused') {
+      await click(screen.getByRole('button', { name: 'Save draft' }))
+      expect(state.showToast).toHaveBeenLastCalledWith('ERROR', 'Some values aren’t valid and the editor doesn’t show them. They’re listed above the editor.')
+    }
+
+    state.editor.edits = { components: { business_listing_page: { base: { layout: 'showcase' } } } }
+    rerender()
+    expect(screen.queryByText(path)).toBeNull()
+    expect(badge()).not.toBeChecked()
+    expect(document.querySelector(`[data-path="${path}"] .odc-te-error`)).toBeVisible()
+    if (kind === 'refused') {
+      await click(screen.getByRole('button', { name: 'Save draft' }))
+      expect(state.showToast).toHaveBeenLastCalledWith('ERROR', 'Some values aren’t valid. Check the marked fields.')
+    }
+    expect(state.editor.setValue).not.toHaveBeenCalled()
+  })
+
+  it('opens Screen designs for a refused Showcase badge even when Components lists Store list', () => {
+    const path = 'components.business_listing_page.base.showcase_featured_badge'
+    window.history.replaceState(null, '', '/builder/45?tab=theme&theme=10&section=components&item=components.business_listing_page')
+    const { rerender } = renderEditor({
+      schema: schemaWithStoreList,
+      theme: editorTheme({ values: { components: { business_listing_page: { base: { layout: 'showcase' } } } } })
+    })
+    expect(screen.getByRole('heading', { name: 'Store list page' })).toBeVisible()
+    expect(screen.queryByRole('switch', { name: 'Showcase featured badge' })).toBeNull()
+    state.editor.fieldErrors = { [path]: `${path}.type` }
+    rerender()
+    expect(screen.getByRole('heading', { level: 2, name: 'Screen designs' })).toBeVisible()
+    expect(screen.getByRole('switch', { name: 'Showcase featured badge' })).toBeVisible()
+    expect(document.querySelector(`[data-path="${path}"] .odc-te-error`)).toBeVisible()
+  })
+
+  it.each([
+    ['Save draft', 'saveDraft', 'grid', 'showcase'],
+    ['Publish', 'publish', 'showcase', 'grid']
+  ])('reports a badge rejection at the current location after %s', async (button, action, before, after) => {
+    const path = 'components.business_listing_page.base.showcase_featured_badge'
+    const error = { path, code: `${path}.type` }
+    let respond
+    const pending = vi.fn(() => new Promise(resolve => { respond = resolve }))
+    const { rerender } = renderEditor({
+      schema: schemaWithStoreList,
+      theme: editorTheme({ values: { components: { business_listing_page: { base: { layout: before } } } } }),
+      editCount: 1,
+      [action]: pending
+    })
+    fireEvent.click(screen.getByRole('link', { name: 'Screen designs' }))
+    fireEvent.click(screen.getByRole('button', { name: button }))
+    expect(pending).toHaveBeenCalledTimes(1)
+    expect(state.showToast).not.toHaveBeenCalled()
+    state.editor.edits = { components: { business_listing_page: { base: { layout: after } } } }
+    rerender()
+
+    state.editor.fieldErrors = { [path]: error.code }
+    rerender()
+    await act(async () => { respond({ ok: false, errorCodes: ['theme.invalid'], errors: [error] }) })
+    if (after === 'showcase') {
+      expect(screen.queryByText(path)).toBeNull()
+      expect(document.querySelector(`[data-path="${path}"] .odc-te-error`)).toBeVisible()
+      expect(state.showToast).toHaveBeenLastCalledWith('ERROR', 'Some values aren’t valid. Check the marked fields.')
+    } else {
+      expect(screen.getByText(path)).toBeVisible()
+      expect(screen.queryByRole('switch', { name: 'Showcase featured badge' })).toBeNull()
+      expect(state.showToast).toHaveBeenLastCalledWith('ERROR', 'Some values aren’t valid and the editor doesn’t show them. They’re listed above the editor.')
+    }
+  })
+
+  it('resets all forty Screen designs settings, the phone ones among them, including the badge while the list hides it', async () => {
+    window.history.replaceState(null, '', '/builder/45?tab=theme&theme=10&section=screens')
+    renderEditor({ schema: schemaWithStoreList })
+    expect(screen.getByRole('radio', { name: /Comparison list/ })).toBeChecked()
+    expect(screen.queryByRole('switch', { name: 'Showcase featured badge' })).toBeNull()
+    await chooseReset('Only this section')
+    const dialog = await screen.findByRole('alertdialog', { name: 'Reset this section to the preset?' })
+    await click(within(dialog).getByRole('button', { name: 'Reset' }))
+    expect(state.editor.resetToPreset).toHaveBeenCalledWith([
+      'components.product_modal.base.layout',
+      'components.product_modal.base.missing_choices',
+      'components.header.base.scroll_behavior',
+      'components.account_invite.base.flow',
+      'components.auth_page.base.template',
+      'components.business_listing_page.base.layout',
+      'components.business_listing_page.base.closed_stores',
+      'components.business_listing_page.base.filters',
+      'components.business_listing_page.base.showcase_featured_badge',
+      'components.store_page.base.template',
+      'components.landing.base.template',
+      'components.landing.base.order_bar',
+      'components.landing.base.classic_title_size',
+      'platforms.mobile_web.components.landing.base.classic_title_size',
+      'components.landing.base.classic_section_space',
+      'platforms.mobile_web.components.landing.base.classic_section_space',
+      'components.landing.base.menu_title_size',
+      'platforms.mobile_web.components.landing.base.menu_title_size',
+      'components.landing.base.menu_hero_media',
+      'components.landing.base.menu_dishes_per_category',
+      'components.landing.base.magazine_display_size',
+      'components.landing.base.magazine_letter_spacing',
+      'components.landing.base.magazine_dish_ticker',
+      'components.order_details.base.template',
+      'components.checkout.base.template',
+      'components.profile.base.template',
+      'components.address_list.base.template',
+      'components.wallets.base.template',
+      'components.promotions.base.template',
+      'components.orders_page.base.template',
+      'components.messages_page.base.template',
+      'components.saved_cards.base.template',
+      'components.sessions.base.template',
+      'components.favorites.base.template',
+      'components.business_search.base.template',
+      'components.user_verification.base.template',
+      'components.reset_password.base.template',
+      'components.help.base.template',
+      'components.cms_page.base.template',
+      'components.home_hero.base.template'
+    ])
+  })
+
+  describe('Screen designs of the website', () => {
+    const badge = 'components.business_listing_page.base.showcase_featured_badge'
+    const oneStore = { ...product, business_id: 5, settings: { experience: 'ordering_only' } }
+    const cards = () => [...document.querySelectorAll('.odc-te-card h3')].map(heading => heading.textContent)
+
+    it('shows the screens of the saved website and follows it when the product changes', () => {
+      window.history.replaceState(null, '', '/builder/45?tab=theme&theme=10&section=screens')
+      const { rerender } = renderEditor({ schema: schemaWithAppliesWhen, product: oneStore })
+      expect(cards()).not.toEqual(expect.arrayContaining(['Home page']))
+      expect(cards()).not.toEqual(expect.arrayContaining(['Store list']))
+      expect(cards()).not.toEqual(expect.arrayContaining(['Ordering home']))
+      state.editor.product = { ...oneStore, settings: { experience: 'full_website' } }
+      rerender()
+      expect(cards()).toContain('Home page')
+      expect(cards()).not.toContain('Store list')
+      state.editor.product = { ...product, franchise_id: 9, settings: { experience: 'full_website' } }
+      rerender()
+      expect(cards()).toEqual(expect.arrayContaining(['Home page', 'Store list', 'Ordering home']))
+    })
+
+    it('keeps every Screen designs value in the reset of the section, whichever screens the website has', async () => {
+      window.history.replaceState(null, '', '/builder/45?tab=theme&theme=10&section=screens')
+      renderEditor({ schema: schemaWithAppliesWhen, product: { ...oneStore, settings: { tracking_only: true } } })
+      expect(cards()).toEqual(['Header'])
+      await chooseReset('Only this section')
+      const dialog = await screen.findByRole('alertdialog', { name: 'Reset this section to the preset?' })
+      await click(within(dialog).getByRole('button', { name: 'Reset' }))
+      expect(state.editor.resetToPreset).toHaveBeenCalledWith(expect.arrayContaining([
+        'components.business_listing_page.base.layout',
+        'components.landing.base.template',
+        'components.home_hero.base.template'
+      ]))
+      expect(state.editor.resetToPreset.mock.calls[0][0]).toHaveLength(40)
+    })
+
+    it('lists a refused value of a screen the website does not have instead of opening it', () => {
+      window.history.replaceState(null, '', '/builder/45?tab=theme&theme=10&section=colors')
+      renderEditor({
+        schema: schemaWithAppliesWhen,
+        product: oneStore,
+        theme: editorTheme({ values: { components: { business_listing_page: { base: { layout: 'showcase' } } } } }),
+        fieldErrors: { [badge]: `${badge}.type` }
+      })
+      expect(screen.getByText(badge).closest('li')).toHaveTextContent(`${badge}.type`)
+      expect(screen.getByRole('heading', { level: 2, name: 'Colors' })).toBeVisible()
+      fireEvent.click(screen.getByRole('link', { name: 'Screen designs' }))
+      expect(screen.getByRole('heading', { level: 2, name: 'Screen designs' })).toBeVisible()
+      expect(screen.queryByRole('switch', { name: 'Showcase featured badge' })).toBeNull()
+      expect(state.editor.setValue).not.toHaveBeenCalled()
+    })
   })
 
   it('says a preset this version no longer takes can’t be applied', async () => {
@@ -663,7 +881,7 @@ describe('Themes of an app with themes (has_themes)', () => {
 
   it('starts with no themes, like a website: the empty state and a new theme from scratch', async () => {
     renderList({ product: app, themesState: { loading: false, error: false, themes: [] } })
-    expect(screen.getByText('This app has no saved themes yet. Create one to change how it looks.')).toBeTruthy()
+    expect(screen.getByText('This app uses the default look. Create a theme to customize it.')).toBeTruthy()
     expect(screen.getByText('0 of 5')).toBeTruthy()
     await click(screen.getByRole('button', { name: /New theme/ }))
     const panel = newThemePanel()
@@ -797,5 +1015,57 @@ describe('Theme editor links', () => {
     expect(await clickLink(pages, { shiftKey: true })).toBe(true)
     expect(screen.getByRole('heading', { level: 2, name: 'Colors' })).toBeTruthy()
     expect(query().section).toBe('colors')
+  })
+})
+
+describe('App design in the theme editor', () => {
+  const withAppDesign = {
+    ...SCHEMA,
+    components: {
+      ...SCHEMA.components,
+      app_design: {
+        $extensions: { 'co.ordering.editor': { label: { key: 'BUILDER_THEME_COMPONENT_APP_DESIGN', default: 'App design' } } },
+        base: {
+          layout: {
+            $type: 'option',
+            $value: 'original',
+            $extensions: {
+              'co.ordering': { options: ['original', 'maweja'] },
+              'co.ordering.editor': { control: 'segmented', label: { default: 'Design' }, options: [{ value: 'original', label: { default: 'Original' } }, { value: 'maweja', label: { default: 'Maweja' } }] }
+            }
+          }
+        }
+      }
+    },
+    editor: {
+      ...SCHEMA.editor,
+      sections: SCHEMA.editor.sections.map(section => section.key === 'components'
+        ? { ...section, groups: [...section.groups, { key: 'app_design', label: { default: 'App design' }, paths: ['components.app_design'] }] }
+        : section)
+    }
+  }
+
+  const componentsList = async () => {
+    await click(within(screen.getByRole('navigation', { name: 'Theme sections' })).getByRole('link', { name: 'Components' }))
+    return screen.getByRole('navigation', { name: 'Components' })
+  }
+
+  beforeEach(() => {
+    state.showToast.mockReset()
+    window.history.replaceState(null, '', '/builder/45?tab=theme&theme=10')
+  })
+
+  afterEach(() => { state.project = 'demo' })
+
+  it('leaves it out for an unlisted project', async () => {
+    state.project = 'demo'
+    renderEditor({ schema: withAppDesign })
+    expect(within(await componentsList()).queryByText('App design')).toBeNull()
+  })
+
+  it.each(['example-app-design', 'example-app-design-secondary', ' Example-App-Design '])('shows it to %s', async (project) => {
+    state.project = project
+    renderEditor({ schema: withAppDesign })
+    expect(within(await componentsList()).getAllByText('App design')).toHaveLength(2)
   })
 })

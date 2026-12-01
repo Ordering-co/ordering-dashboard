@@ -3,26 +3,21 @@ import { describe, expect, it } from 'vitest'
 
 import { customerSectionIds, fromLegacyQuery } from '../customerSections'
 
-const CASH = { addon_cash_wallet_and_refunds: { value: '1' } }
-const POINTS = { addon_points_and_levels: { value: '1' } }
-
 describe('customerSectionIds', () => {
-  // main: the wallet section does not depend on the cash or points add-on
-  it('without add-ons or the Schools module: the wallet stays, no school students', () => {
-    expect(customerSectionIds({ configs: {}, isSchoolsOn: false })).toEqual(['overview', 'orders', 'wallet', 'addresses', 'profile', 'push_tokens'])
+  it.each([
+    { cash: true, points: false },
+    { cash: false, points: true },
+    { cash: true, points: true }
+  ])('shows Wallet with an enabled type %j', (walletAvailability) => {
+    expect(customerSectionIds({ walletAvailability })).toEqual(['overview', 'orders', 'wallet', 'addresses', 'profile', 'push_tokens'])
   })
 
-  it('an add-on whose value is falsy keeps the wallet too', () => {
-    expect(customerSectionIds({ configs: { addon_cash_wallet_and_refunds: { value: '' }, addon_points_and_levels: { value: 0 } }, isSchoolsOn: false })).toContain('wallet')
+  it.each([null, { cash: false, points: false }])('omits Wallet when neither type is available %j', (walletAvailability) => {
+    expect(customerSectionIds({ walletAvailability })).toEqual(['overview', 'orders', 'addresses', 'profile', 'push_tokens'])
   })
 
-  it('the Schools module adds school students at the end', () => {
-    const ids = customerSectionIds({ configs: { ...CASH, ...POINTS }, isSchoolsOn: true })
-    expect(ids).toEqual(['overview', 'orders', 'wallet', 'addresses', 'profile', 'push_tokens', 'school_students'])
-  })
-
-  it('reads missing arguments as no Schools module', () => {
-    expect(customerSectionIds()).toEqual(['overview', 'orders', 'wallet', 'addresses', 'profile', 'push_tokens'])
+  it('the Schools module adds school students at the end independently of Wallet', () => {
+    expect(customerSectionIds({ isSchoolsOn: true })).toEqual(['overview', 'orders', 'addresses', 'profile', 'push_tokens', 'school_students'])
   })
 })
 

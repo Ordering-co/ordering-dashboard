@@ -1,55 +1,56 @@
 import styled, { css } from 'styled-components'
+import { PHONE_DOWN_PX, PHONE_UP } from '../../../../../utils/breakpoints'
 
 export const FilterGroupListContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  padding: 15px 20px;
+  padding: var(--od-space-4) var(--od-space-5);
   > h1 {
     font-size: var(--od-type-title-size);
-    font-weight: 600;
-    margin-top: 10px;
-    margin-bottom: 30px;
+    font-weight: var(--od-font-weight-semibold);
+    margin-top: var(--od-x-space-2-5);
+    margin-bottom: var(--od-space-6);
   }
 
   & > div {
-    width: 48%;
+    inline-size: 48%;
   }
 
-  @media (max-width: 576px) {
+  @media ${PHONE_DOWN_PX} {
     flex-direction: column;
     & > div {
-      width: 100%;
+      inline-size: 100%;
     }
   }
 
-  @media (min-width: 768px) {
-    padding: 30px;
+  @media ${PHONE_UP} {
+    padding: var(--od-space-6);
   }
 `
 export const WrapperRow = styled.div`
   display: flex;
-  width: 100% !important;
+  inline-size: 100% !important;
   flex-direction: column;
   justify-content: space-between;
 
   & > div {
-    width: 100%;
-    height: 57px;
-    margin-bottom: 20px;
-    background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors.secundary};
+    inline-size: 100%;
+    block-size: var(--od-x-control-height-lg);
+    margin-bottom: var(--od-space-4);
+    background-color: var(--od-surface-subtle);
     border: none;
     font-size: var(--od-type-control-value-size);
-    border-radius: ${props => props.theme?.ordering?.radius?.component ?? '8px'};
+    border-radius: var(--od-radius-component);
     > div:first-child {
-      height: 100%;
+      block-size: 100%;
     }
   }
 
   .order-status-multi-select {
     p {
       padding: 0;
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor} !important;
+      color: var(--od-text) !important;
     }
   }
 
@@ -58,10 +59,10 @@ export const WrapperRow = styled.div`
   }
 
   > input {
-    width: 100%;
-    height: 57px;
-    margin-bottom: 20px;
-    padding: 10px 25px;
+    inline-size: 100%;
+    block-size: var(--od-x-control-height-lg);
+    margin-bottom: var(--od-space-4);
+    padding: var(--od-x-space-2-5) var(--od-space-5);
     box-sizing: border-box;
     &::-webkit-outer-spin-button,
     &::-webkit-inner-spin-button {
@@ -71,27 +72,27 @@ export const WrapperRow = styled.div`
     -moz-appearance: textfield;
   }
 
-  @media (min-width: 992px) {
+  @media ${PHONE_UP} {
     flex-direction: row;
     & > div {
-      width: 48%;
+      inline-size: 48%;
     }
 
     > input {
-      width: 48%;
+      inline-size: 48%;
     }
   }
 `
 
 export const MultiSelectContainer = styled.div`
   > div {
-    width: 100%;
+    inline-size: 100%;
     border: none;
 
     > div:first-child {
-      height: 54px;
+      block-size: var(--od-x-control-height-lg);
       > div:first-child {
-        padding: 5px;
+        padding: var(--od-x-space-1-5);
         border: none;
       }
     }
@@ -111,14 +112,14 @@ export const MultiSelectContainer = styled.div`
 export const ButtonGroup = styled.div`
   display: flex;
   align-items: center;
-  margin-top: 40px;
+  margin-top: var(--od-space-6);
 
   button {
-    padding-top: 5px;
-    padding-bottom: 5px;
+    padding-top: var(--od-x-space-1-5);
+    padding-bottom: var(--od-x-space-1-5);
 
     &:last-child {
-      margin-inline-start: 20px;
+      margin-inline-start: var(--od-space-4);
     }
   }
 `
@@ -129,60 +130,60 @@ export const AddInputWrapper = styled.div`
   background-color: transparent !important;
   input {
     flex: 1;
-    height: 57px;
+    block-size: var(--od-x-control-height-lg);
   }
   button {
-    width: 30px;
-    height: 30px;
-    margin-inline-start: 10px;
+    inline-size: var(--od-x-control-height-sm);
+    block-size: var(--od-x-control-height-sm);
+    margin-inline-start: var(--od-x-space-2-5);
   }
 `
 
 export const AddMetaFiled = styled.button.attrs({ type: 'button' })`
   font-size: var(--od-type-control-size);
-  color: ${props => props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors.primary};
+  color: var(--od-action-content);
   cursor: pointer;
-  width: 100%;
+  inline-size: 100%;
   padding: 0;
   border: 0;
   background: transparent;
   text-align: start;
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 
   @media (pointer: coarse) {
-    min-height: 44px;
+    min-height: var(--od-x-target-coarse);
   }
 `
 
 export const SelectWrapper = styled.div`
     > div {
-    width: 100%;
+    inline-size: 100%;
     border: none;
-    height: 100%;
+    block-size: 100%;
 
     > div:first-child {
-      height: 100%;
-      background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors.secundary};
+      block-size: 100%;
+      background-color: var(--od-surface-subtle);
       border: none;
-      border-radius: ${props => props.theme?.ordering?.radius?.control ?? '7.6px'};
-      font-weight: 400;
+      border-radius: var(--od-radius-component);
+      font-weight: var(--od-font-weight-regular);
       font-size: var(--od-type-control-value-size);
-      line-height: 24px;
-      padding-inline-start: 20px;
+      line-height: var(--od-x-leading-body);
+      padding-inline-start: var(--od-space-4);
     }
     .list {
-      background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors.secundary};
+      background-color: var(--od-surface-subtle);
       border: none;
       
       .list-wrapper {
         > div {
-          padding: 6px 10px;
+          padding: var(--od-x-space-1-5) var(--od-x-space-2-5);
           &:hover {
-            background-color: ${props => props.theme?.ordering?.semantic?.surface?.default ?? '#f2f5f7'};
+            background-color: var(--od-x-hover);
           }
         }
       }
@@ -191,40 +192,40 @@ export const SelectWrapper = styled.div`
 `
 
 export const Option = styled.div`
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-control-value-size);
-  line-height: 24px;
-  color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.secundaryContrast};
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text-muted);
   display: flex;
   align-items: center;
-  padding: 5px;
+  padding: var(--od-x-space-1-5);
 `
 export const WarningMessage = styled.div`
   position: absolute;
   display: flex;
   align-items: center;
   z-index: var(--od-x-layer-sticky);
-  bottom: 40px;
-  background: ${props => props.theme?.ordering?.semantic?.state?.warning?.soft ?? props.theme.colors.warning100};
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.state?.warning?.signal ?? props.theme.colors.warning};
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[2] ?? '0px 4px 10px rgba(0, 0, 0, 0.12)'};
-  border-radius: ${props => props.theme?.ordering?.radius?.component ?? '7.6px'};
-  padding: 0px 15px;
+  bottom: var(--od-space-6);
+  background: var(--od-warning-soft);
+  border: var(--od-x-hairline) solid var(--od-warning-signal);
+  box-shadow: var(--od-shadow-2);
+  border-radius: var(--od-radius-component);
+  padding: 0 var(--od-space-4);
   box-sizing: border-box;
-  margin: 10px 0px 0px 0px !important;
+  margin: var(--od-x-space-2-5) 0 0 0 !important;
 
-  inset-inline-end: 0px;
+  inset-inline-end: 0;
 
   svg {
-    font-size: 20px;
-    color: ${props => props.theme?.ordering?.semantic?.state?.warning?.functional ?? props.theme.colors.warning};
+    font-size: var(--od-x-icon-md);
+    color: var(--od-warning-functional);
   }
 
   span {
     font-size: var(--od-type-secondary-size);
-    line-height: 18px;
-    color: ${props => props.theme?.ordering?.semantic?.state?.warning?.functional ?? props.theme.colors.headingColor};
-    margin: 0 10px;
+    line-height: var(--od-x-leading-ui);
+    color: var(--od-warning-functional);
+    margin: 0 var(--od-x-space-2-5);
     flex: 1;
   }
 
@@ -233,16 +234,16 @@ export const WarningMessage = styled.div`
     white-space: nowrap;
   }
 
-  @media (min-width: 768px) {
-    padding: 0px 20px;
+  @media ${PHONE_UP} {
+    padding: 0 var(--od-space-5);
     font-size: var(--od-type-content-size);
-    line-height: 24px;
+    line-height: var(--od-x-leading-body);
     ${({ isLateralBar }) => isLateralBar
 ? css`
-      bottom: -25px;
+      bottom: calc(var(--od-space-5) * -1);
     `
 : css`
-      bottom: -20px;
+      bottom: calc(var(--od-space-4) * -1);
     `}
     span {
       white-space: nowrap;

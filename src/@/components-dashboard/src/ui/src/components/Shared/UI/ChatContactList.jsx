@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { useUtils, useLanguage, UsersList as UsersListController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../Product/Feedback'
 import { ChevronLeft as Prev, ChevronRight as Next } from '../Icon'
 import { useTheme } from 'styled-components'
 import { ContactOrdersSheet } from '../../Orders' // redesign W1-1 (T1-2)
@@ -47,7 +46,8 @@ export const ChatContactListUI = (props) => {
 
   return (
     <Container>
-      <CustomersListConatainer>
+      <CustomersListConatainer aria-busy={usersList.loading}>
+        {usersList.loading && <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>}
         {usersList.loading
           ? (
             <>
@@ -56,13 +56,12 @@ export const ChatContactListUI = (props) => {
                   key={i}
                 >
                   <WrapperImage isSkeleton>
-                    <Skeleton width={45} height={45} />
+                    <Skeleton block='100%' shape='box' />
                   </WrapperImage>
                   <InfoContainer>
                     <div>
-                      <Skeleton width={100} />
+                      <Skeleton size='var(--od-space-12)' />
                     </div>
-                    <Skeleton width={100} />
                   </InfoContainer>
                 </Card>
               ))}
@@ -101,19 +100,17 @@ export const ChatContactListUI = (props) => {
             {`${paginationDetail?.from} - ${paginationDetail?.to} of ${paginationDetail?.total}`}
           </WrapperPageState>
           <PageButton
-            aria-label={t('PREVIOUS_PAGE', 'Previous page')}
+            label={t('PREVIOUS_PAGE', 'Previous page')}
+            icon={Prev}
             disabled={paginationProps?.currentPage === 1 || usersList.loading}
             onClick={() => prevNextPage(false)}
-          >
-            <Prev />
-          </PageButton>
+          />
           <PageButton
-            aria-label={t('NEXT_PAGE', 'Next page')}
+            label={t('NEXT_PAGE', 'Next page')}
+            icon={Next}
             disabled={usersList.loading || paginationProps?.totalPages === paginationProps?.currentPage || paginationProps?.totalPages === 1}
             onClick={() => prevNextPage(true)}
-          >
-            <Next />
-          </PageButton>
+          />
         </WrapperPagination>
       )}
 

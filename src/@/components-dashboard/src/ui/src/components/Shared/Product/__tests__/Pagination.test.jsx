@@ -79,6 +79,21 @@ describe('Product Pagination', () => {
     expect(screen.getByText('Showing 121–123 of 123')).toBeInTheDocument()
   })
 
+  it('uses the reported page count for a jump while keeping the real item range and total', async () => {
+    const user = userEvent.setup()
+    const { onPageChange, rerenderWith } = setup({ pageCount: 2, total: 4, itemCount: 3, showPageInput: true })
+    expect(screen.getByText('Showing 1–3 of 4')).toBeInTheDocument()
+    const input = screen.getByRole('textbox', { name: 'Page' })
+    await user.clear(input)
+    await user.type(input, '99{Enter}')
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(2)
+
+    rerenderWith({ page: 2, total: null, itemCount: 1 })
+    expect(screen.getByText('Showing 11–11')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Page 2 of 2')
+    expect(next()).toBeDisabled()
+  })
+
   it('hands the label the figures wrapped in .odc-figure nodes, and a plain string stays one string', () => {
     const { container, rerenderWith } = setup({
       rangeLabel: (from, to, total, figure) => <>Showing {figure(from)}–{figure(to)} of {figure(total)}</>

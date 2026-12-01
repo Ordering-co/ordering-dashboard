@@ -8,6 +8,7 @@ const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'con
 
 // Reviewed role assignment for c1-connect-businesses: 4 migrated sites.
 //
+// Connect/InfoHelpBox/styles.js was replaced by Product Dialog + tokens (browser spec in connect-info-help-box.spec.js); its ihb- rows went with it.
 // Connect/BusinessIntegration, BusinessesList, BusinessesListingHeader, SingleBusiness, ConnectOverview/styles.js and the BusinessSummary exports BusinessHeader, BusinessLogo, BusinessDescription and ButtonWrapper were deleted as dead code; bin-, bls-, blh-, cov-, sbu- rows (ROLE_SIZES 18 -> 4, PRESERVATIONS 5 -> 2) went with them, together with the two tests that only read them (empty-state heading, converted status row).
 //
 // In ruleset order, because verify-spec-tables pairs entry i with rule i. Both this
@@ -18,15 +19,12 @@ const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'con
 // preserved as dead and never mounted.
 const ROLE_SIZES = [
   ['bsu-business-name-root', '22px'], // title
-  ['bsu-action-selector-wrapper-divdivdropdownitem', '13px'], // control
-  ['ihb-data-name-p', '22px'], // title
-  ['ihb-description-root', '14px'] // content
+  ['bsu-action-selector-wrapper-divdivdropdownitem', '13px'] // control
 ]
 
 // The preservations a fixture can mount: the glyphs, plus a size that no role covers.
 const PRESERVATIONS = [
-  ['bsu-action-selector-wrapper-buttonsvg', '20px'],
-  ['ihb-video-container-svg', '34px']
+  ['bsu-action-selector-wrapper-buttonsvg', '20px']
 ]
 
 const setRoleSizes = (page, sizes) => page.evaluate(values => {

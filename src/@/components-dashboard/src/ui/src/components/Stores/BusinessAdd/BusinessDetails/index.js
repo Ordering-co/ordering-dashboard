@@ -1,3 +1,4 @@
+import { TextField } from '../../../Shared/Product/Field'
 import React from 'react'
 import { useLanguage, useConfig, GoogleAutocompleteInput, GoogleMapsMap } from '../../../../../../index'
 import {
@@ -7,7 +8,7 @@ import {
   WrapperMap,
   GoogleMapContainer
 } from './styles'
-import { Input, SecondSelect } from '../../../../styles'
+import { SecondSelect } from '../../../../styles'
 import { BUSINESS_VERTICALS } from '../../../../../../constants/school'
 import { isDashboardFeatureEnabled, stringToSlug } from '../../../../utils'
 
@@ -50,13 +51,15 @@ export const BusinessDetails = (props) => {
       {!addressOnly && <h2>{t('BUSINESS_DETAILS', 'Business details')}</h2>}
       <ContentWrapper>
         {!addressOnly && <FormControl>
-          <label>{t('EXPORT_BUSINESS_NAME', 'Business Name')}<sup>*</sup></label>
-          <Input
+          <TextField
+            label={t('EXPORT_BUSINESS_NAME', 'Business Name')}
+            required
+            requiredLabel={t('REQUIRED', 'Required')}
             name='name'
             placeholder={t('NAME', 'Name')}
             value={formState?.changes?.name ?? ''}
-            onChange={e => {
-              handleChangeInput([{ name: 'name', value: e.target.value }, { name: 'slug', value: stringToSlug(e.target.value) }], true)
+            onChange={value => {
+              handleChangeInput([{ name: 'name', value }, { name: 'slug', value: stringToSlug(value) }], true)
             }}
           />
         </FormControl>}
@@ -113,21 +116,21 @@ export const BusinessDetails = (props) => {
           )}
         </GoogleMapContainer>
         {!addressOnly && <><FormControl>
-          <label>{t('SLUG', 'Slug')}</label>
-          <Input
+          <TextField
+            label={t('SLUG', 'Slug')}
             name='slug'
             placeholder={t('SLUG', 'Slug')}
             value={formState?.changes?.slug ?? ''}
-            onChange={handleChangeInput}
+            onChange={(_, event) => handleChangeInput(event)}
           />
         </FormControl>
         <FormControl noBottom>
-          <label>{t('PHONE_NUMBER', 'Phone number')}</label>
-          <Input
+          <TextField
+            label={t('PHONE_NUMBER', 'Phone number')}
             name='cellphone'
             placeholder={t('PHONE_NUMBER', 'Phone number')}
             value={formState?.changes?.cellphone ?? ''}
-            onChange={handleChangeInput}
+            onChange={(_, event) => handleChangeInput(event)}
           />
         </FormControl></>}
       </ContentWrapper>

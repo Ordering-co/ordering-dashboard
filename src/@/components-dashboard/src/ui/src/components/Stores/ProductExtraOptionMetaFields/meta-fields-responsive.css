@@ -1,0 +1,14 @@
+/* redesign : the rules under a media query live in this sheet (a breakpoint is a length the styled template cannot hold) */
+@media (min-width: 576px) {
+  .od-extra-meta-fields {
+    padding: calc(2 * var(--od-x-space-2-5));
+  }
+}
+
+@media (min-width: 768px) {
+  .od-extra-meta-keys {
+    max-block-size: calc(90vh - 17 * var(--od-x-space-2-5));
+    overflow: auto;
+    margin-bottom: calc(2 * var(--od-x-space-2-5));
+  }
+}

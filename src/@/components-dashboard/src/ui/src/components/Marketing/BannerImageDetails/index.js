@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { Button, Menu, ConfirmDialog, Dialog, AlertDialog, SelectField } from '../../Shared/Product'
+import { Image as CardImage, Ellipsis } from '../../Shared/Icon'
 import {
   useLanguage,
   ExamineClick,
@@ -6,26 +8,19 @@ import {
   useUtils,
   BannerImageDetails as BannerImageDetailsController
 } from '../../../../../index'
-import { useTheme } from 'styled-components'
-import { CardImage, ThreeDots } from 'react-bootstrap-icons'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { Select } from '../../../styles/Select/FirstSelect'
 import { BusinessLink } from './BusinessLink'
 import { ProductLink } from './ProductLink'
 import { bytesConverter } from '../../../utils'
-import { Alert, Modal, ImageCrop, Confirm } from '../../Shared'
-import { Button } from '../../../styles'
+import { ImageCrop } from '../../Shared'
 
 import {
   Container,
   HeaderContainer,
   LeftHeader,
   RightHeader,
-  DropDownWrapper,
   BannerImage,
   UploadImageIconContainer,
-  FormController,
-  SelectWrapper
+  FormController
 } from './styles'
 
 const BannerImageDetailsUI = (props) => {
@@ -42,13 +37,12 @@ const BannerImageDetailsUI = (props) => {
     businessList
   } = props
 
-  const theme = useTheme()
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
 
   const linkOptions = [
-    { value: 'product', content: t('PRODUCT_ID', 'Product') },
-    { value: 'business', content: t('BUSINESS', 'Business') }
+    { value: 'product', label: t('PRODUCT_ID', 'Product') },
+    { value: 'business', label: t('BUSINESS', 'Business') }
   ]
 
   const imageRef = useRef(null)
@@ -94,7 +88,7 @@ const BannerImageDetailsUI = (props) => {
     setCropState({ name: null, data: null, open: false })
   }
 
-  const onDeleteImage = (id) => {
+  const onDeleteImage = () => {
     setConfirm({
       open: true,
       content: t('QUESTION_DELETE_ITEM', 'Are you sure to delete this _item_?').replace('_item_', t('IMAGE', 'Image')),
@@ -121,19 +115,11 @@ const BannerImageDetailsUI = (props) => {
           <h1>{t('IMAGE_DETAIL', 'Image detail')}</h1>
         </LeftHeader>
         <RightHeader>
-          <DropDownWrapper>
-            <DropdownButton
-              menuAlign={theme?.rtl ? 'left' : 'right'}
-              title={<ThreeDots />}
-              id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-            >
-              <Dropdown.Item
-                onClick={() => onDeleteImage()}
-              >
-                {t('DELETE', 'Delete')}
-              </Dropdown.Item>
-            </DropdownButton>
-          </DropDownWrapper>
+          <Menu
+            label={t('MORE_ACTIONS', 'More actions')}
+            icon={Ellipsis}
+            items={[{ key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: onDeleteImage }]}
+          />
         </RightHeader>
       </HeaderContainer>
       <BannerImage
@@ -142,13 +128,13 @@ const BannerImageDetailsUI = (props) => {
       >
         <ExamineClick
           onFiles={files => handleFiles(files)}
-          accept='image/png, image/jpeg, image/jpg'
+          accept='image/png, image/jpeg, image/jpg, image/webp'
           childRef={(e) => { imageRef.current = e }}
           disabled={changesState.loading}
         >
           <DragAndDrop
             onDrop={dataTransfer => handleFiles(dataTransfer.files)}
-            accept='image/png, image/jpeg, image/jpg'
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             disabled={changesState.loading}
           >
             {
@@ -164,15 +150,13 @@ const BannerImageDetailsUI = (props) => {
         </ExamineClick>
       </BannerImage>
       <FormController>
-        <label>{t('HOW_TO_LINK_IMAGE', 'How to link image')}</label>
-        <SelectWrapper>
-          <Select
-            placeholder={t('SELECT_OPTION', 'Select option')}
-            defaultValue={selectedLinkType}
-            options={linkOptions}
-            onChange={val => setSelectedLinkType(val)}
-          />
-        </SelectWrapper>
+        <SelectField
+          label={t('HOW_TO_LINK_IMAGE', 'How to link image')}
+          placeholder={t('SELECT_OPTION', 'Select option')}
+          value={selectedLinkType}
+          options={linkOptions}
+          onValueChange={setSelectedLinkType}
+        />
       </FormController>
       {selectedLinkType === 'business' && (
         <BusinessLink {...props} />
@@ -182,42 +166,40 @@ const BannerImageDetailsUI = (props) => {
       )}
 
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         disabled={businessList.loading || imageState.loading}
         onClick={handleSaveImage}
       >
         {props.image ? t('SAVE', 'Save') : t('ADD', 'Add')}
       </Button>
 
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        onConfirm={confirm.handleOnAccept}
+        cancelLabel={t('CANCEL', 'Cancel')}
+      >
+        {confirm.content}
+      </ConfirmDialog>
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          scrimDismissible={false}
+          closeLabel={t('CLOSE', 'Close')}
           title={t('IMAGE_CROP', 'Image crop')}
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
-          className='ordering-img-crop'
+          onOpenChange={open => { if (!open) setCropState({ ...cropState, open: false }) }}
         >
           <ImageCrop
             showAspectRatioBox={showAspectRatioBox}
@@ -225,7 +207,7 @@ const BannerImageDetailsUI = (props) => {
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </Container>
   )

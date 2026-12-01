@@ -1,8 +1,7 @@
 import React from 'react'
-import { PaymentOptionPaypal as PaymentPaypalController, useConfig } from '../../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Container } from './styles'
+import { PaymentOptionPaypal as PaymentPaypalController, useConfig, useLanguage } from '../../../../../../index'
+import { Skeleton } from '../../../Shared/Product'
+import { Container, Loading } from './styles'
 
 const PaymentOptionPaypalUI = (props) => {
   const {
@@ -11,6 +10,7 @@ const PaymentOptionPaypalUI = (props) => {
     noAuthMessage,
     paypalButtonProps
   } = props
+  const [, t] = useLanguage()
 
   return (
     <>
@@ -25,9 +25,12 @@ const PaymentOptionPaypalUI = (props) => {
                     PaypalButton && <PaypalButton {...paypalButtonProps} />
                   )
                 : (
-            <div>
-              <Skeleton count={3} height={55} />
-            </div>
+            <Loading aria-busy='true'>
+              <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+              {[...Array(3).keys()].map(i => (
+                <Skeleton key={i} block='var(--od-space-7)' />
+              ))}
+            </Loading>
                   )
             )}
       </Container>

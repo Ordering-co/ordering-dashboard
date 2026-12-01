@@ -28,7 +28,8 @@ import './page-header.css'
  * - `primaryAction` (optional node): one Product Button (variant primary), always last on the row and always kept.
  * - `actions`: a list of Menu items (`{ key, label, icon, onSelect, … }`) for the «More» menu, which needs
  *   `moreLabel` (required with a non-empty list); the menu is not drawn when the list is empty or absent. A React
- *   node is drawn as is in the group, for a page that composes its own controls.
+ *   node is drawn as is in the group, for a page that composes its own controls. `moreTriggerProps` (optional) goes on its trigger
+ *   (a `ref`, for a menu item that opens a sheet or dialog and gives the focus back).
  * - `learn` (optional node): the help entry, first in the group.
  * - `description` (optional): one muted line under the row.
  * - `onBack` + `backLabel` (required with `onBack`): the back button, for a view opened as a page.
@@ -59,6 +60,7 @@ export const PageHeader = ({
   primaryAction,
   actions,
   moreLabel,
+  moreTriggerProps,
   learn,
   description,
   backLabel,
@@ -94,7 +96,7 @@ export const PageHeader = ({
         {hasGroup && (
           <div className='odc-pagehead-actions'>
             {learn}
-            {hasMenu && <Menu label={moreLabel} icon={Ellipsis} items={actions} />}
+            {hasMenu && <Menu label={moreLabel} icon={Ellipsis} items={actions} triggerProps={moreTriggerProps} />}
             {actions != null && !isMenu && actions}
             {primaryAction}
           </div>

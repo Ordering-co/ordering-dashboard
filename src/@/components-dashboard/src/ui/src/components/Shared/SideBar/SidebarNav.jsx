@@ -1,13 +1,14 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
-import { ArrowUp, ChevronDown, ExternalLink, MessageSquare, PanelLeftClose, Search } from '../Icon'
+import { ArrowUp, ChevronDown, ExternalLink, PanelLeftClose, Search, Sparkles } from '../Icon'
 import { Button, IconButton } from '../Product/Button'
 import { Menu } from '../Product/Menu'
+import { Tooltip } from '../Product/Tooltip'
 import { cx } from '../Product/classNames'
 import { useProductDir } from '../Product/useProductDir'
 import { ProgressRing } from '../ProgressRing'
 import { useCommandPalette } from '../../../contexts/CommandPaletteContext'
-import { ASSISTANT_NAME, ASSISTANT_STAGE } from '../../../../../contexts/AssistantContext/name'
+import { ASSISTANT_STAGE } from '../../../../../contexts/AssistantContext/name'
 import { getCurrentSectionKey } from '../../../../../utils/sidebarGroups'
 import { AccountMenu, NAV_ICONS, NavIcon, OpensInNewTab, RailItem } from './AccountMenu'
 import '../Product/product.css'
@@ -24,12 +25,23 @@ const payloadOf = item => (item.route ? { route: item.route } : item.state ? { p
 const rowProps = (label, rail) => (rail ? { 'aria-label': label } : {})
 const inRail = (rail, label, node) => (rail ? <RailItem label={label}>{node}</RailItem> : node)
 
+const SiteStatus = ({ status, id }) => status && (
+  <span className='odc-nav-site-status' data-published={status.published || undefined} title={status.label}>
+    <span id={id} className='odc-sr-only'>{status.label}</span>
+  </span>
+)
+
 const NavLink = ({ item, rail, onNavigate, onTopLevel, onRequestUpgrade }) => {
+  const statusId = useId()
+  const badgeId = useId()
+  const badge = (!rail || item.showBadgeInRail) && item.badge
+  const descriptions = [item.status && statusId, badge && badgeId].filter(Boolean).join(' ')
   return inRail(rail, item.label, (
     <a
       className='odc-nav-item'
       href={item.url}
       aria-current={item.current ? 'page' : undefined}
+      aria-describedby={rail && descriptions ? descriptions : undefined}
       {...rowProps(item.label, rail)}
       onClick={event => {
         const navigate = () => {
@@ -41,40 +53,74 @@ const NavLink = ({ item, rail, onNavigate, onTopLevel, onRequestUpgrade }) => {
     >
       <NavIcon name={item.icon} />
       {!rail && <span className='odc-nav-text'>{item.label}</span>}
-      {/* main: a short tag after the label («New» on Builder), drawn like the assistant's stage tag. */}
-      {!rail && item.badge && <span className='odc-nav-stage odc-nav-badge'>{item.badge}</span>}
+      <SiteStatus status={item.status} id={statusId} />
+      {badge && (rail
+        ? <span className='odc-nav-new-dot'><span id={badgeId} className='odc-sr-only'>{badge}</span></span>
+        : <span className='odc-nav-stage odc-nav-badge'>{badge}</span>)}
     </a>
   ))
 }
 
 const NavExternal = ({ item, t, rail }) => {
   const describedBy = useId()
+  const statusId = useId()
   return inRail(rail, item.label, (
     <a
       className='odc-nav-item'
       href={item.href}
       target='_blank'
       rel='noopener noreferrer'
-      aria-describedby={describedBy}
+      aria-current={item.current ? 'location' : undefined}
+      aria-describedby={rail && item.status ? `${describedBy} ${statusId}` : describedBy}
       {...rowProps(item.label, rail)}
     >
       <NavIcon name={item.icon} />
       {!rail && <span className='odc-nav-text'>{item.label}</span>}
+      <SiteStatus status={item.status} id={statusId} />
       {!rail && <ExternalLink className='odc-icon odc-icon-flip odc-nav-ext' />}
       <OpensInNewTab id={describedBy} t={t} />
     </a>
   ))
 }
 
+const NavDisabled = ({ item, rail }) => {
+  const descriptionId = useId()
+  const statusId = useId()
+  const button = (
+    <button
+      type='button'
+      className='odc-nav-item'
+      aria-disabled='true'
+      aria-current={item.current ? 'location' : undefined}
+      aria-describedby={item.status ? `${descriptionId} ${statusId}` : descriptionId}
+      aria-label={item.label}
+    >
+      <NavIcon name={item.icon} />
+      {!rail && <span className='odc-nav-text'>{item.label}</span>}
+      <SiteStatus status={item.status} id={statusId} />
+      <span className='odc-sr-only' id={descriptionId}>{item.description}</span>
+    </button>
+  )
+  return rail
+    ? inRail(true, `${item.label}. ${item.description}`, button)
+    : <Tooltip content={item.description} side='inline-end'>{button}</Tooltip>
+}
+
 const NavAction = ({ item, t, rail, handlers }) => {
+  const descriptionId = useId()
+  const actionRef = useRef(null)
   const describedBy = useId()
-  return inRail(rail, item.label, (
+  const button = inRail(rail, item.description || item.label, (
     <button
       type='button'
       className='odc-nav-item'
       data-action={item.action}
-      aria-describedby={item.external ? describedBy : undefined}
-      onClick={() => handlers[item.action]?.()}
+      aria-describedby={item.description ? descriptionId : item.external ? describedBy : undefined}
+      ref={actionRef}
+      onClick={() => {
+        if (item.description) actionRef.current?.closest('[role="group"]')?.focus()
+        handlers[item.action]?.()
+      }}
       {...rowProps(item.label, rail)}
     >
       <NavIcon name={item.icon} />
@@ -83,6 +129,13 @@ const NavAction = ({ item, t, rail, handlers }) => {
       {item.external && <OpensInNewTab id={describedBy} t={t} />}
     </button>
   ))
+  if (!item.description) return button
+  return (
+    <>
+      <p id={descriptionId} className='odc-nav-site-error' role='alert'>{item.description}</p>
+      {button}
+    </>
+  )
 }
 
 const NavSection = ({ item, open, onToggle, t, onNavigate, onRequestUpgrade }) => {
@@ -159,6 +212,7 @@ const RailSection = ({ item, t, onNavigate, onRequestUpgrade }) => {
   const items = item.items.map(child => ({
     key: child.key,
     label: child.label,
+    description: child.status?.label,
     icon: child.current ? CurrentMark : undefined,
     current: child.current,
     onSelect: child.kind === 'external'
@@ -203,8 +257,9 @@ const SearchButton = ({ t, rail }) => {
   ))
 }
 
-const AssistantRow = ({ assistant, rail }) => {
-  const hint = `${ASSISTANT_NAME} (⌘J / Ctrl+J)`
+const AssistantRow = ({ assistant, rail, t }) => {
+  const label = t('ASSISTANT_LAUNCHER_LABEL', 'Ask AI')
+  const hint = `${label} (⌘J / Ctrl+J)`
   return inRail(rail, hint, (
     <button
       type='button'
@@ -213,11 +268,11 @@ const AssistantRow = ({ assistant, rail }) => {
       aria-keyshortcuts='Meta+J Control+J'
       data-active={assistant.isActive ? '' : undefined}
       onClick={assistant.toggle}
-      {...rowProps(ASSISTANT_NAME, rail)}
+      {...rowProps(label, rail)}
       title={rail ? undefined : hint}
     >
-      <MessageSquare className='odc-icon' />
-      {!rail && <span className='odc-nav-text'>{ASSISTANT_NAME}</span>}
+      <Sparkles className='odc-icon' />
+      {!rail && <span className='odc-nav-text'>{label}</span>}
       {!rail && <span className='odc-nav-stage' aria-hidden='true'>{ASSISTANT_STAGE}</span>}
     </button>
   ))
@@ -338,6 +393,8 @@ export const SidebarNav = ({
   onRequestUpgrade,
   onBilling,
   onUpgrade,
+  onRetrySites,
+  onRetryApps,
   onAiAgents,
   assistant = { isAvailable: false },
   user = {},
@@ -354,7 +411,7 @@ export const SidebarNav = ({
   const rail = mode === 'rail'
   const drawer = mode === 'drawer'
   const collapsed = mode === 'collapsed'
-  const handlers = { billing: onBilling, upgrade: onUpgrade, aiAgents: onAiAgents }
+  const handlers = { billing: onBilling, upgrade: onUpgrade, aiAgents: onAiAgents, retrySites: onRetrySites, retryApps: onRetryApps }
 
   // One panel open at a time among the dependent sections; independent ones (Logs Audit) keep their own.
   const currentSectionKey = getCurrentSectionKey(groups)
@@ -490,7 +547,7 @@ export const SidebarNav = ({
   const currentEntryKey = getCurrentEntryKey(groups)
   const scrolledFor = useRef(null)
   useEffect(() => {
-    const target = scrollRef.current?.querySelector('[aria-current="page"], .odc-nav-rail-current')
+    const target = scrollRef.current?.querySelector('[aria-current="page"], [aria-current="location"], .odc-nav-rail-current')
     const signature = `${currentEntryKey}|${mode}`
     if (collapsed || !target || scrolledFor.current === signature || target.closest('[hidden], [inert]')) return
     scrolledFor.current = signature
@@ -514,6 +571,15 @@ export const SidebarNav = ({
           />
           )
     }
+    if (item.kind === 'status') {
+      return (
+      <div key={item.key} className='odc-nav-item' role='status'>
+        <NavIcon name={item.icon} />
+        <span className={rail ? 'odc-sr-only' : 'odc-nav-text'}>{item.label}</span>
+      </div>
+      )
+    }
+    if (item.kind === 'disabled') return <NavDisabled key={item.key} item={item} rail={rail} />
     if (item.kind === 'action') return <NavAction key={item.key} item={item} t={t} rail={rail} handlers={handlers} />
     if (item.kind === 'external') return <NavExternal key={item.key} item={item} t={t} rail={rail} />
     return <NavLink key={item.key} item={item} rail={rail} onNavigate={onNavigate} onRequestUpgrade={onRequestUpgrade} onTopLevel={() => setOpenKey(null)} />
@@ -563,7 +629,7 @@ export const SidebarNav = ({
         </div>
         <div className='odc-nav-tools'>
           <SearchButton t={t} rail={rail} />
-          {assistant.isAvailable && <AssistantRow assistant={assistant} rail={rail} />}
+          {assistant.isAvailable && <AssistantRow assistant={assistant} rail={rail} t={t} />}
         </div>
         <div className='odc-nav-scroll' data-testid='sidebar-scroll-content' data-more={more ? '' : undefined} ref={scrollRef}>
           <div>
@@ -598,7 +664,7 @@ export const SidebarNav = ({
 const NavGroup = ({ group, children }) => {
   const labelId = useId()
   return (
-    <div role='group' aria-labelledby={labelId} className='odc-nav-group'>
+    <div role='group' aria-labelledby={labelId} className='odc-nav-group' tabIndex={group.key === 'sites-and-apps' ? -1 : undefined}>
       <div id={labelId} className='odc-nav-label'>{group.label}</div>
       {children}
     </div>

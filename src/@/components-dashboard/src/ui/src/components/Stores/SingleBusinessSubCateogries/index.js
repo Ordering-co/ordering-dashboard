@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Switch } from '../../../styles/Switch'
-import { CaretRightFill } from 'react-bootstrap-icons'
 import { SingleBusinessCategory as SingleBusinessCategoryController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../Shared/Product'
+import { ChevronRight } from '../../Shared/Icon'
 import { useTheme } from 'styled-components'
 
 import {
@@ -74,8 +73,8 @@ const SingleBusinessSubCateogriesUI = (props) => {
         <>
           <Accordion>
             <AccordionItem>
-              <div><Skeleton width={120} /></div>
-              <Skeleton width={30} />
+              <div><Skeleton size='calc(5 * var(--od-space-5))' /></div>
+              <Skeleton size='calc(var(--od-space-5) + var(--od-x-space-1-5))' />
             </AccordionItem>
           </Accordion>
         </>
@@ -86,7 +85,7 @@ const SingleBusinessSubCateogriesUI = (props) => {
             onClick={(e) => toggleAccordion(e, category)}
           >
             <AccordionItem
-              margin={20 * index}
+              depth={index}
               active={!isSkeleton && (category?.id === categorySelected?.id)}
 
               onDrop={e => handleDrop(e)}
@@ -106,7 +105,7 @@ const SingleBusinessSubCateogriesUI = (props) => {
                 />
                 {category?.subcategories && (
                   category?.subcategories.length > 0 && (
-                    <CaretRightFill className={setRotate} />
+                    <ChevronRight className={setRotate} />
                   )
                 )}
                 <span>{category?.name}</span>
@@ -119,7 +118,7 @@ const SingleBusinessSubCateogriesUI = (props) => {
           </Accordion>
           <AccordionContent
             style={{
-              maxHeight: !setActive && '0px'
+              maxHeight: !setActive && '0'
             }}
           >
             {category?.subcategories?.length > 0 && (

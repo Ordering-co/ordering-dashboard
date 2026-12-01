@@ -23,17 +23,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -716,26 +706,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 5,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1204,15 +1175,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 4,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }
         ]
       }
@@ -1243,58 +1205,13 @@
             "evidence": "Z3 esta abierta contra todas las conversiones de L5 por no haberlo puesto. Tres sitios en c4. La cuarta conversion, `OrderingWebsite Tab`, ya declaraba tamano propio en su raiz y no lo necesita, igual que el Tab de AppUI en c3."
           },
           {
-            "component": "CheckBoxWrapper",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "El contexto `svg` tomo PRESERVED 207 de 207 veces en L3+L4+L5 y la Ola A y los lotes b1 a c3 lo repitieron sin excepcion. En c4 incluye `UploadAudio PdfIconBox svg` a 150px: pese al nombre del componente, el nodo que se renderiza ahi es `<FileMusicFill />`, un icono, no tipografia de documento impreso."
-          },
-          {
-            "component": "CheckBoxWrapper",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 15px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "CustomDomainInfoContent",
             "property": "font",
-            "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
+            "match": "TOOLTIP_WIDE",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "Option",
-            "property": "font-size",
-            "match": "14px",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This declaration matches no node in the component's current markup: the selector reaches nothing that the product renders, so asserting a role over it would be asserting something unprovable.",
-            "evidence": "Veinticinco sitios. Veintitres son dos filas enteras que no importa nadie, establecido por cuatro vias independientes con testigo. Los otros dos son `CustomDomain SelectWrapper` y `Option`, que no importa ninguno de los dos consumidores de ese styles.js."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "font-size",
-            "match": "14px",
-            "context": "> div > > div:first-child",
-            "count": 1,
-            "reason": "This declaration matches no node in the component's current markup: the selector reaches nothing that the product renders, so asserting a role over it would be asserting something unprovable.",
-            "evidence": "Veinticinco sitios. Veintitres son dos filas enteras que no importa nadie, establecido por cuatro vias independientes con testigo. Los otros dos son `CustomDomain SelectWrapper` y `Option`, que no importa ninguno de los dos consumidores de ese styles.js."
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
           }
         ]
       },
@@ -1302,138 +1219,30 @@
         "exceptions": [
           {
             "component": "CheckBoxWrapper",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 15px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
+            "property": "outline",
+            "match": "var(--od-focus-ring-width) solid var(--od-focus-ring-color)",
+            "context": "&:focus-visible",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckBoxWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckBoxWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryLight",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CnameNotifyRow",
-            "property": "color",
-            "match": "#22c55e",
-            "context": "> button > &.copied svg",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfo",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "background",
-            "match": "props => props.theme.colors.backgroundInfo",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "CustomDomainInfoContent",
             "property": "border",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
+            "match": "var(--od-x-hairline) solid var(--od-action)",
             "context": "<root>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "CustomDomainInfoContent",
             "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
+            "match": "TOOLTIP_WIDE",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Option",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryContrast",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "background-color",
-            "match": "props => props.theme.colors.secundary",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "background-color",
-            "match": "#f2f5f7",
-            "context": "> div > .list > .list-wrapper > > div > &:hover",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryContrast",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           }
         ]
       }
@@ -1456,26 +1265,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1606,24 +1396,6 @@
           },
           {
             "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 8,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
             "property": "color-block",
             "match": "props",
             "context": "JSXSpreadAttribute",
@@ -1651,764 +1423,638 @@
         ],
         "exceptions": [
           {
-            "component": "CheckBoxWrapper",
-            "property": "font-size",
-            "match": "inherit",
-            "context": "<root>",
-            "count": 1,
-            "reason": "Este `font-size: inherit` lo pone la conversion a boton nativo. No es una decision tipografica: impide que el nodo deje de heredar y adopte la fuente del agente de usuario.",
-            "evidence": "Z3 esta abierta contra todas las conversiones de L5 por no haberlo puesto. Tres sitios en c4. La cuarta conversion, `OrderingWebsite Tab`, ya declaraba tamano propio en su raiz y no lo necesita, igual que el Tab de AppUI en c3."
-          },
-          {
-            "component": "CheckBoxWrapper",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "El contexto `svg` tomo PRESERVED 207 de 207 veces en L3+L4+L5 y la Ola A y los lotes b1 a c3 lo repitieron sin excepcion. En c4 incluye `UploadAudio PdfIconBox svg` a 150px: pese al nombre del componente, el nodo que se renderiza ahi es `<FileMusicFill />`, un icono, no tipografia de documento impreso."
-          },
-          {
-            "component": "CheckBoxWrapper",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 20px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "HeaderInfoWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: -8px;\n    margin-right: 8px;\n  `\n: css`\n    margin-right: -8px;\n    margin-left: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "HeaderTitleContainer",
             "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n      margin-right: -8px;\n    `\n: css`\n      margin-right: 8px;\n      margin-left: -8px;\n    `",
+            "match": "props => props.theme?.rtl\n? css`\n      margin-left: var(--od-space-2);\n      margin-right: calc(var(--od-space-2) * -1);\n    `\n: css`\n      margin-right: var(--od-space-2);\n      margin-left: calc(var(--od-space-2) * -1);\n    `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InfoContent",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InfoContent",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InfoWrapper",
-            "property": "font-size",
-            "match": "32px",
-            "context": "h1",
-            "count": 1,
-            "reason": "Ningun rol de texto describe este nodo, o la escala no puede expresarlo.",
-            "evidence": "Diez sitios. Ocho son cuatro parejas responsive de AppLayout: un rol resuelve a un solo tamano en todos los anchos --- el CSS de tokens tiene una unica media query y es prefers-reduced-motion --- asi que migrarlas aplastaria la escalada. Los otros dos son headings a 32px, un tamano sin UN SOLO precedente en las 1435 reglas de las capas cerradas."
-          },
-          {
-            "component": "InfoWrapper",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 40px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "InnerBlock",
-            "property": "font",
-            "match": "props => props?.isDashboard && css`\n    margin-bottom: 30px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "MoreSettingsHeader",
-            "property": "font",
-            "match": "props => !props?.isDashboard && !props?.compact && css`\n    margin-top: 70px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "MoreSettingsHeader",
-            "property": "font",
-            "match": "props => props?.compact && css`\n    margin-top: 0;\n    margin-bottom: 12px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "Option",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n    `\n: css`\n      margin-right: 8px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "RadioItem",
-            "property": "font-size",
-            "match": "inherit",
-            "context": "<root>",
-            "count": 1,
-            "reason": "Este `font-size: inherit` lo pone la conversion a boton nativo. No es una decision tipografica: impide que el nodo deje de heredar y adopte la fuente del agente de usuario.",
-            "evidence": "Z3 esta abierta contra todas las conversiones de L5 por no haberlo puesto. Tres sitios en c4. La cuarta conversion, `OrderingWebsite Tab`, ya declaraba tamano propio en su raiz y no lo necesita, igual que el Tab de AppUI en c3."
-          },
-          {
-            "component": "RadioItem",
-            "property": "font-size",
-            "match": "16px",
-            "context": "svg",
-            "count": 1,
-            "reason": "Este font-size dimensiona un glifo, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "El contexto `svg` tomo PRESERVED 207 de 207 veces en L3+L4+L5 y la Ola A y los lotes b1 a c3 lo repitieron sin excepcion. En c4 incluye `UploadAudio PdfIconBox svg` a 150px: pese al nombre del componente, el nodo que se renderiza ahi es `<FileMusicFill />`, un icono, no tipografia de documento impreso."
-          },
-          {
-            "component": "RadioItem",
-            "property": "font",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 20px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "Tab",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    font-weight: 600;\n    font-size: var(--od-type-control-size);\n    line-height: 21px;\n    padding-bottom: 13px;\n    color: ${props => props.theme.colors.headingColor};\n    border-bottom: 1px solid ${props => props.theme.colors.headingColor};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "TemporalDomail",
-            "property": "font",
-            "match": "({ isDisabled }) => isDisabled && css`\n    pointer-events: none;\n    color: ${props => props.theme.colors.disabled};\n    > a {\n      color: ${props => props.theme.colors.disabled};\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "TemporalDomail",
-            "property": "font",
-            "match": "({ marginBottom }) => marginBottom && css`\n    margin-bottom: 10px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "TitleWrapper",
-            "property": "font",
-            "match": "({ isMargin }) => isMargin && css`\n    margin-bottom: 20px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "UploadImageIconContainer",
-            "property": "font",
-            "match": "({ bgimage }) => bgimage && css`\n    background: transparent;\n    svg, span {\n      color: ${props => props.theme.colors.white};\n    }\n    border: 1px dashed ${props => props.theme.colors.secundaryDarkContrast};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "UploadImageIconContainer",
-            "property": "font",
-            "match": "({ small }) => small\n? css`\n    padding: 4px;\n  `\n: css`\n    padding: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
           },
           {
             "component": "WebsiteWrapper",
             "property": "font",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 50px;\n      margin-right: 0px;\n    `",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "WebsiteWrapper",
+            "property": "font",
+            "match": "WIDE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "WebsiteWrapper",
+            "property": "font",
+            "match": "props => props.theme.rtl && css`\n      margin-left: var(--od-space-7);\n      margin-right: 0;\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "InfoWrapper",
+            "property": "font-size",
+            "match": "var(--od-x-type-display-size)",
+            "context": "h1",
+            "count": 1,
+            "reason": "Ningun rol de texto describe este nodo, o la escala no puede expresarlo.",
+            "evidence": "The h1 moved from 32px to --od-x-type-display-size, the display extension of the type scale; none of the seven text roles expresses it. Re-pinned to the current source. Checked with verifyMigration."
+          },
+          {
+            "component": "InfoWrapper",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "InfoWrapper",
+            "property": "font",
+            "match": "props => props.theme.rtl && css`\n      margin-left: var(--od-space-6);\n      margin-right: 0;\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "MoreSettingsHeader",
+            "property": "font",
+            "match": "props => !props?.isDashboard && !props?.compact && css`\n    margin-top: var(--od-space-8);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "MoreSettingsHeader",
+            "property": "font",
+            "match": "props => props?.compact && css`\n    margin-top: 0;\n    margin-bottom: var(--od-space-3);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "InnerBlock",
+            "property": "font",
+            "match": "props => props?.isDashboard && css`\n    margin-bottom: var(--od-space-5);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "TemporalDomail",
+            "property": "font",
+            "match": "TOUCH_OR_PHONE",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "TemporalDomail",
+            "property": "font",
+            "match": "({ isDisabled }) => isDisabled && css`\n    pointer-events: none;\n    color: var(--od-text-subtle);\n    > a {\n      color: var(--od-text-subtle);\n    }\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "TemporalDomail",
+            "property": "font",
+            "match": "({ marginBottom }) => marginBottom && css`\n    margin-bottom: var(--od-x-space-2-5);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "BackgroundImage",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "UploadImageIconContainer",
+            "property": "font",
+            "match": "({ bgimage }) => bgimage && css`\n    background: transparent;\n    svg, span {\n      color: var(--od-white);\n    }\n    border: var(--od-x-hairline) dashed var(--od-border-strong);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "UploadImageIconContainer",
+            "property": "font",
+            "match": "({ small }) => small\n? css`\n    padding: var(--od-space-1);\n  `\n: css`\n    padding: var(--od-space-2);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "ColorPickerWrapper",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "ContentWrapper",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "Tab",
+            "property": "font",
+            "match": "({ active }) => active && css`\n    font-weight: var(--od-font-weight-semibold);\n    font-size: var(--od-type-control-size);\n    line-height: var(--od-x-leading-ui);\n    padding-bottom: var(--od-x-space-3-5);\n    color: var(--od-text);\n    border-bottom: var(--od-x-hairline) solid var(--od-text);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "HeaderInfoWrapper",
+            "property": "font",
+            "match": "props => props.theme?.rtl\n? css`\n    margin-left: calc(var(--od-space-2) * -1);\n    margin-right: var(--od-space-2);\n  `\n: css`\n    margin-right: calc(var(--od-space-2) * -1);\n    margin-left: var(--od-space-2);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "InfoContent",
+            "property": "font",
+            "match": "props => props.theme.rtl && css`\n    left: 0;\n    right: initial;\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "InfoContent",
+            "property": "font",
+            "match": "TABLET_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "InfoContent",
+            "property": "font",
+            "match": "props => props.theme.rtl && css`\n      right: 0;\n      left: initial;\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "InfoContent",
+            "property": "font",
+            "match": "DESKTOP_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "TitleWrapper",
+            "property": "font",
+            "match": "({ isMargin }) => isMargin && css`\n    margin-bottom: var(--od-space-5);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "font",
+            "match": "props => props.theme.rtl && css`\n    left: 0;\n    right: initial;\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "font",
+            "match": "TOUCH_OR_PHONE",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "font",
+            "match": "TABLET_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "font",
+            "match": "props => props.theme.rtl && css`\n      right: 0;\n      left: initial;\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "Option",
+            "property": "font",
+            "match": "props => props.theme?.rtl\n? css`\n      margin-left: var(--od-space-2);\n    `\n: css`\n      margin-right: var(--od-space-2);\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "Option",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "WebsiteThemeBlock",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
+          },
+          {
+            "component": "WebsitePriviewImageWrapper",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "CheckBoxWrapper",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 20px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckBoxWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CheckBoxWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryLight",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfo",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "background",
-            "match": "props => props.theme.colors.backgroundInfo",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "border",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "CustomDomainInfoContent",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "background",
-            "match": "props => darken(0.07, props.theme.colors.danger500 || props.theme.colors.danger || '#dc3545')",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "background",
-            "match": "props => darken(0.12, props.theme.colors.danger500 || props.theme.colors.danger || '#dc3545')",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "background",
-            "match": "props => props.theme.colors?.backgroundPage || '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "border-color",
-            "match": "props => darken(0.12, props.theme.colors.danger500 || props.theme.colors.danger || '#dc3545')",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "border-color",
-            "match": "props => props.theme.colors.danger500 || props.theme.colors.danger || '#dc3545'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "color",
-            "match": "#fff",
-            "context": "&& > &:active",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "color",
-            "match": "#fff",
-            "context": "&& > &:hover",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DangerOutlineButton",
-            "property": "color",
-            "match": "props => props.theme.colors.danger500 || props.theme.colors.danger || '#dc3545'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "HeaderInfoWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: -8px;\n    margin-right: 8px;\n  `\n: css`\n    margin-right: -8px;\n    margin-left: 8px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
             "component": "HeaderTitleContainer",
             "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n      margin-right: -8px;\n    `\n: css`\n      margin-right: 8px;\n      margin-left: -8px;\n    `",
+            "match": "props => props.theme?.rtl\n? css`\n      margin-left: var(--od-space-2);\n      margin-right: calc(var(--od-space-2) * -1);\n    `\n: css`\n      margin-right: var(--od-space-2);\n      margin-left: calc(var(--od-space-2) * -1);\n    `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
-            "component": "HeaderTitleContainer",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ImgInfoWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryContrast",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
-            "property": "background",
-            "match": "props => props.theme.colors.backgroundInfo",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
-            "property": "border",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InfoContent",
+            "component": "WebsiteWrapper",
             "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
-            "component": "InfoContent",
+            "component": "WebsiteWrapper",
             "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
+            "match": "WIDE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
-            "component": "InfoContent",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
+            "component": "WebsiteWrapper",
+            "property": "color-block",
+            "match": "props => props.theme.rtl && css`\n      margin-left: var(--od-space-7);\n      margin-right: 0;\n    `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "InfoWrapper",
             "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 40px;\n      margin-right: 0px;\n    `",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "InfoWrapper",
+            "property": "color-block",
+            "match": "props => props.theme.rtl && css`\n      margin-left: var(--od-space-6);\n      margin-right: 0;\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "MoreSettingsHeader",
+            "property": "color-block",
+            "match": "props => !props?.isDashboard && !props?.compact && css`\n    margin-top: var(--od-space-8);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "MoreSettingsHeader",
+            "property": "color-block",
+            "match": "props => props?.compact && css`\n    margin-top: 0;\n    margin-bottom: var(--od-space-3);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "InnerBlock",
             "property": "color-block",
-            "match": "props => props?.isDashboard && css`\n    margin-bottom: 30px;\n  `",
+            "match": "props => props?.isDashboard && css`\n    margin-bottom: var(--od-space-5);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InputFormWrapper",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "MoreSettingsHeader",
-            "property": "color-block",
-            "match": "props => !props?.isDashboard && !props?.compact && css`\n    margin-top: 70px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "MoreSettingsHeader",
-            "property": "color-block",
-            "match": "props => props?.compact && css`\n    margin-top: 0;\n    margin-bottom: 12px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "MoreSettingsHeader",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Option",
-            "property": "box-shadow",
-            "match": "rgba(99, 99, 99, 0.2) 0px 2px 8px 0px",
-            "context": "img",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Option",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n    `\n: css`\n      margin-right: 8px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "RadioItem",
-            "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 20px;\n      margin-right: 0px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "RadioItem",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "RadioItem",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryLight",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SelectWrapper",
-            "property": "background",
-            "match": "props => props.theme.colors.secundary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Tab",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Tab",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    font-weight: 600;\n    font-size: var(--od-type-control-size);\n    line-height: 21px;\n    padding-bottom: 13px;\n    color: ${props => props.theme.colors.headingColor};\n    border-bottom: 1px solid ${props => props.theme.colors.headingColor};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Tab",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Tab",
-            "property": "color",
-            "match": "props => props.theme.colors.lightGray",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "Tabs",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "TemporalDomail",
             "property": "color-block",
-            "match": "({ isDisabled }) => isDisabled && css`\n    pointer-events: none;\n    color: ${props => props.theme.colors.disabled};\n    > a {\n      color: ${props => props.theme.colors.disabled};\n    }\n  `",
+            "match": "TOUCH_OR_PHONE",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "TemporalDomail",
             "property": "color-block",
-            "match": "({ marginBottom }) => marginBottom && css`\n    margin-bottom: 10px;\n  `",
+            "match": "({ isDisabled }) => isDisabled && css`\n    pointer-events: none;\n    color: var(--od-text-subtle);\n    > a {\n      color: var(--od-text-subtle);\n    }\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "TemporalDomail",
-            "property": "color",
-            "match": "props => props.theme.colors.disabled",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TemporalDomail",
-            "property": "color",
-            "match": "props => props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TitleWrapper",
             "property": "color-block",
-            "match": "({ isMargin }) => isMargin && css`\n    margin-bottom: 20px;\n  `",
+            "match": "({ marginBottom }) => marginBottom && css`\n    margin-bottom: var(--od-x-space-2-5);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
-            "component": "UploadImageIcon",
-            "property": "color",
-            "match": "props => props.theme.colors.disabled",
+            "component": "BackgroundImage",
+            "property": "color-block",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "UploadImageIconContainer",
-            "property": "background",
-            "match": "props => props.theme.colors.secundaryDarkContrast",
+            "property": "color-block",
+            "match": "({ bgimage }) => bgimage && css`\n    background: transparent;\n    svg, span {\n      color: var(--od-white);\n    }\n    border: var(--od-x-hairline) dashed var(--od-border-strong);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "UploadImageIconContainer",
             "property": "border",
-            "match": "props => props.theme.colors.secundaryDarkContrast",
-            "context": "<dynamic>",
+            "match": "var(--od-x-hairline) dashed var(--od-border-strong)",
+            "context": "<root>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "UploadImageIconContainer",
             "property": "color-block",
-            "match": "({ bgimage }) => bgimage && css`\n    background: transparent;\n    svg, span {\n      color: ${props => props.theme.colors.white};\n    }\n    border: 1px dashed ${props => props.theme.colors.secundaryDarkContrast};\n  `",
+            "match": "({ small }) => small\n? css`\n    padding: var(--od-space-1);\n  `\n: css`\n    padding: var(--od-space-2);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
-            "component": "UploadImageIconContainer",
+            "component": "ColorPickerWrapper",
             "property": "color-block",
-            "match": "({ small }) => small\n? css`\n    padding: 4px;\n  `\n: css`\n    padding: 8px;\n  `",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
-            "component": "UploadImageIconContainer",
-            "property": "color",
-            "match": "props => props.theme.colors.white",
+            "component": "ContentWrapper",
+            "property": "color-block",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "Tabs",
+            "property": "border-bottom",
+            "match": "var(--od-x-hairline) solid var(--od-border)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "Tab",
+            "property": "color-block",
+            "match": "({ active }) => active && css`\n    font-weight: var(--od-font-weight-semibold);\n    font-size: var(--od-type-control-size);\n    line-height: var(--od-x-leading-ui);\n    padding-bottom: var(--od-x-space-3-5);\n    color: var(--od-text);\n    border-bottom: var(--od-x-hairline) solid var(--od-text);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "Tab",
+            "property": "border-bottom",
+            "match": "var(--od-x-hairline) solid var(--od-text)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "HeaderInfoWrapper",
+            "property": "color-block",
+            "match": "props => props.theme?.rtl\n? css`\n    margin-left: calc(var(--od-space-2) * -1);\n    margin-right: var(--od-space-2);\n  `\n: css`\n    margin-right: calc(var(--od-space-2) * -1);\n    margin-left: var(--od-space-2);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "InfoContent",
+            "property": "border",
+            "match": "var(--od-x-hairline) solid var(--od-action)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "InfoContent",
+            "property": "color-block",
+            "match": "props => props.theme.rtl && css`\n    left: 0;\n    right: initial;\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "InfoContent",
+            "property": "color-block",
+            "match": "TABLET_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "InfoContent",
+            "property": "color-block",
+            "match": "props => props.theme.rtl && css`\n      right: 0;\n      left: initial;\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "InfoContent",
+            "property": "color-block",
+            "match": "DESKTOP_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "TitleWrapper",
+            "property": "color-block",
+            "match": "({ isMargin }) => isMargin && css`\n    margin-bottom: var(--od-space-5);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "border",
+            "match": "var(--od-x-hairline) solid var(--od-action)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "color-block",
+            "match": "props => props.theme.rtl && css`\n    left: 0;\n    right: initial;\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "color-block",
+            "match": "TOUCH_OR_PHONE",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "color-block",
+            "match": "TABLET_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "CustomDomainInfoContent",
+            "property": "color-block",
+            "match": "props => props.theme.rtl && css`\n      right: 0;\n      left: initial;\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "Option",
+            "property": "color-block",
+            "match": "props => props.theme?.rtl\n? css`\n      margin-left: var(--od-space-2);\n    `\n: css`\n      margin-right: var(--od-space-2);\n    `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "Option",
+            "property": "color-block",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
+          },
+          {
+            "component": "WebsiteThemeBlock",
+            "property": "color-block",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
             "component": "WebsitePriviewImageWrapper",
-            "property": "box-shadow",
-            "match": "0px 1px 4px rgba(0,0,0,0.1)",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "WebsiteWrapper",
-            "property": "box-shadow",
-            "match": "0px 1px 4px rgba(0, 0, 0, 0.1)",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "WebsiteWrapper",
             "property": "color-block",
-            "match": "props => props.theme.rtl && css`\n      margin-left: 50px;\n      margin-right: 0px;\n    `",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           }
         ]
       }
@@ -2431,17 +2077,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -2463,20 +2099,11 @@
           {
             "component": "Container",
             "property": "font",
-            "match": "({ hideSideBar }) => !hideSideBar && css`\n    overflow: auto;\n  `",
+            "match": "({ hideSideBar }) => !hideSideBar && css`\n    max-block-size: 100vh;\n    overflow: auto;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "HeaderTitleContainer",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n      margin-right: -8px;\n    `\n: css`\n      margin-right: 8px;\n      margin-left: -8px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of c4-myproducts-layouts-apps: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
           }
         ]
       },
@@ -2485,29 +2112,11 @@
           {
             "component": "Container",
             "property": "color-block",
-            "match": "({ hideSideBar }) => !hideSideBar && css`\n    overflow: auto;\n  `",
+            "match": "({ hideSideBar }) => !hideSideBar && css`\n    max-block-size: 100vh;\n    overflow: auto;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "HeaderTitleContainer",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n      margin-right: -8px;\n    `\n: css`\n      margin-right: 8px;\n      margin-left: -8px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "HeaderTitleContainer",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           }
         ]
       }
@@ -2560,15 +2169,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }
         ]
       }
@@ -2590,53 +2190,44 @@
         ],
         "exceptions": [
           {
-            "component": "PdfIconBox",
-            "property": "font-size",
-            "match": "150px",
-            "context": "svg",
+            "component": "Container",
+            "property": "font",
+            "match": "PHONE_UP",
+            "context": "<dynamic>",
             "count": 1,
-            "reason": "Este font-size dimensiona un glifo, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "El contexto `svg` tomo PRESERVED 207 de 207 veces en L3+L4+L5 y la Ola A y los lotes b1 a c3 lo repitieron sin excepcion. En c4 incluye `UploadAudio PdfIconBox svg` a 150px: pese al nombre del componente, el nodo que se renderiza ahi es `<FileMusicFill />`, un icono, no tipografia de documento impreso."
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
           },
           {
-            "component": "UploadIconBox",
-            "property": "font-size",
-            "match": "40px",
-            "context": "> div > svg",
+            "component": "ButtonGroup",
+            "property": "font",
+            "match": "BUTTONS_SIDE_BY_SIDE",
+            "context": "<dynamic>",
             "count": 1,
-            "reason": "Este font-size dimensiona un glifo, no texto legible. Los siete roles son roles de TEXTO.",
-            "evidence": "El contexto `svg` tomo PRESERVED 207 de 207 veces en L3+L4+L5 y la Ola A y los lotes b1 a c3 lo repitieron sin excepcion. En c4 incluye `UploadAudio PdfIconBox svg` a 150px: pese al nombre del componente, el nodo que se renderiza ahi es `<FileMusicFill />`, un icono, no tipografia de documento impreso."
+            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+            "evidence": "Re-pinned to the current source of c4-myproducts-layouts-apps. Checked mechanically over every font interpolation of this file: this one declares no literal font-size (at most a --od-type-*-size role). The interpolations carry RTL direction, state composition and layout only."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "FileUploadBox",
-            "property": "background-color",
-            "match": "props => props.theme.colors.borderColor",
+            "component": "Container",
+            "property": "color-block",
+            "match": "PHONE_UP",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           },
           {
-            "component": "PdfIconBox",
-            "property": "color",
-            "match": "props => props.theme.colors.danger",
+            "component": "ButtonGroup",
+            "property": "color-block",
+            "match": "BUTTONS_SIDE_BY_SIDE",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "UploadIconBox",
-            "property": "color",
-            "match": "props => props.theme.colors.secundaryLight",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
+            "evidence": "MyProducts moved to --od-* tokens and Product pieces; the c4-myproducts-layouts-apps semantic inventory is re-pinned to the current source (the previous expression no longer exists). Checked with verifyMigration."
           }
         ]
       }
@@ -2666,15 +2257,6 @@
             "match": "whiteLabelCustomDomainProps /* binding-sha256:db78ed68cb7f5e9ecb4f722c154b46c0e98a48b5dd7ef60d9dc0691ef6e8a7c2 */",
             "context": "JSXSpreadAttribute",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 2,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The c4-myproducts-layouts-apps semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           }

@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react'
 
 import { useApi, useLanguage, useSession } from '../../../../../index'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
+import { getMovedApp } from '../../../../../utils/appMigration'
 import { OrderingWebsite } from '../OrderingWebsite'
 import { AppUI } from '../AppUI'
+import { AppMoved } from '../AppMigration'
 import { addQueryToUrl } from '../../../utils'
 import { EmptyState, Skeleton } from '../../Shared/Product'
 import '../AppEditor/app-editor.css'
@@ -13,6 +15,7 @@ import '../AppEditor/app-editor.css'
 // - loading is a busy status with a hidden «Loading» (P/Skeleton), not the legacy card skeleton (`SkeletonCard` stays in the folder, P-MP5);
 // - an error is an alert with the WHOLE message (main read `result[0]`, and when `result` was a text that was its first letter);
 // - a product that is neither an app nor a website says so (main painted a blank page).
+// An app that moved to its successor (`app.migrated`) or an empty one that is not made here any more (`app.retired`) shows only that.
 
 const getType = (code) => {
   if (!code) return ''
@@ -34,7 +37,7 @@ export const ProductsBuilderList = (props) => {
   const [{ token }] = useSession()
   const [, t] = useLanguage()
 
-  const [state, setState] = useState({ loading: !typeApp, typeApp, error: null, app: null })
+  const [state, setState] = useState({ loading: !typeApp, typeApp, error: null, app: null, moved: null })
 
   const getProduct = async (productId) => {
     try {
@@ -47,12 +50,15 @@ export const ProductsBuilderList = (props) => {
         }
       }
       const response = await fetch(`${ordering.root}/builder/apps/${productId}`, requestOptions)
-      const { error, result } = await response.json()
+      const body = await response.json()
+      const { error, result } = body
+      const moved = getMovedApp(body)
 
       setState({
         ...state,
         loading: false,
-        error: error ? { message: messageOf(result) } : null,
+        moved,
+        error: error && !moved ? { message: messageOf(result) } : null,
         app: !error ? result : null,
         typeApp: !error ? getType(result?.base?.code) : null
       })
@@ -60,6 +66,7 @@ export const ProductsBuilderList = (props) => {
       setState({
         ...state,
         loading: false,
+        moved: null,
         error: { message: messageOf(err) }
       })
     }
@@ -82,6 +89,14 @@ export const ProductsBuilderList = (props) => {
           <Skeleton block='var(--od-x-control-height)' />
           <Skeleton block='var(--od-x-control-height-lg)' />
         </div>
+      </div>
+    )
+  }
+
+  if (state.moved) {
+    return (
+      <div className='odc-root odc-ape-frame'>
+        <AppMoved kind={state.moved.kind} productId={state.moved.productId} />
       </div>
     )
   }

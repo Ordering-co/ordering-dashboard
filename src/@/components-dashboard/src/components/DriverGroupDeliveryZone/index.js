@@ -5,6 +5,17 @@ import { useApi } from '../../contexts/ApiContext'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 import { useLanguage } from '../../contexts/LanguageContext'
 
+const hasKey = (object, key) => !!object && Object.prototype.hasOwnProperty.call(object, key)
+
+// What `circle_center` of a zone is after a save. The answer of a PUT or POST leaves it out (api-core brings it only when asked for with
+// `params`), so it is what the request set: '' is null, and a request that only changed the type resets it (it is cleared when the type
+// leaves 1). `undefined` when the request did not touch it.
+const savedCircleCenter = (result, sent) => {
+  if (hasKey(result, 'circle_center')) return result.circle_center
+  if (hasKey(sent, 'circle_center')) return sent.circle_center === '' ? null : sent.circle_center
+  return hasKey(sent, 'type') ? null : undefined
+}
+
 export const DriverGroupDeliveryZone = (props) => {
   const {
     drivergroup,
@@ -34,10 +45,10 @@ export const DriverGroupDeliveryZone = (props) => {
    */
   const handleUpdateDriverGroupDeliveryZone = async () => {
     try {
-      let currentChanges = { ...formState.changes }
-      currentChanges = {
-        ...currentChanges,
-        data: JSON.stringify(formState.changes.data)
+      const sent = { ...formState.changes }
+      const currentChanges = {
+        ...sent,
+        data: JSON.stringify(sent.data)
       }
       showToast(ToastType.Info, t('LOADING', 'Loading'))
       setFormState({ ...formState, loading: true })
@@ -57,9 +68,10 @@ export const DriverGroupDeliveryZone = (props) => {
           loading: false,
           changes: {}
         })
+        const circleCenter = savedCircleCenter(content.result, sent)
         const zones = driverGroupsZones?.zones?.filter(_zone => {
           if (_zone?.id === zone.id) {
-            Object.assign(zone, content.result)
+            Object.assign(zone, content.result, circleCenter === undefined ? {} : { circle_center: circleCenter })
           }
           return true
         })
@@ -125,9 +137,10 @@ export const DriverGroupDeliveryZone = (props) => {
           changes: {},
           loading: false
         })
+        const circleCenter = savedCircleCenter(content.result, currentChanges)
         const zones = [
           ...driverGroupsZones?.zones,
-          content.result
+          circleCenter === undefined ? content.result : { ...content.result, circle_center: circleCenter }
         ]
         setZoneList({
           zones,
@@ -206,27 +219,14 @@ export const DriverGroupDeliveryZone = (props) => {
    * Method to change the drivergroup dleivey zone name, price, minimum
    * @param {EventTarget} e Related HTML event
    */
-  const handleChangeInput = (e, unit) => {
-    if (e.target.name === 'distance') {
-      setFormState({
-        ...formState,
-        changes: {
-          ...formState.changes,
-          data: {
-            [e.target.name]: e.target.value,
-            unit
-          }
-        }
-      })
-    } else {
-      setFormState({
-        ...formState,
-        changes: {
-          ...formState.changes,
-          [e.target.name]: e.target.value
-        }
-      })
-    }
+  const handleChangeInput = (e) => {
+    setFormState({
+      ...formState,
+      changes: {
+        ...formState.changes,
+        [e.target.name]: e.target.value
+      }
+    })
   }
 
   /**
@@ -289,6 +289,8 @@ export const DriverGroupDeliveryZone = (props) => {
         changes: {
           ...formState.changes,
           type: 2,
+          // a polygon has no center to follow: the circle that follows each store, if it was chosen, is given up
+          ...(hasKey(formState.changes, 'circle_center') ? { circle_center: null } : {}),
           name: placeMarkName,
           data: googlePolygons[0]
         }

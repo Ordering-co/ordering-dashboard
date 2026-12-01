@@ -84,3 +84,18 @@ describe('CartRecovery ProductItemAccordion unavailable products (row 77)', () =
     expect(screen.getAllByText('$24.00')).toHaveLength(1)
   })
 })
+
+// the breakpoints are in product-item-accordion.css, hooked by the className the styled components add with `attrs`;
+// that class has to reach the DOM next to the one the component passes in (`product accordion active`)
+describe('CartRecovery ProductItemAccordion breakpoint hooks', () => {
+  it('keeps the attrs class beside the className the component passes', () => {
+    mocks.width = 1024
+    const { container } = renderWithProviders(<ProductItemAccordion isCartProduct product={line({ images: 'x.png' })} />)
+    const row = container.querySelector('.product.accordion')
+    expect(row.classList.contains('odc-pia-accordion')).toBe(true)
+    expect(container.querySelector('.odc-pia-image')).not.toBeNull()
+    expect(container.querySelector('.odc-pia-content-info')).not.toBeNull()
+    expect(container.querySelector('.odc-pia-product-info')).not.toBeNull()
+    expect(container.querySelector('.odc-pia-accordion-content')).not.toBeNull()
+  })
+})

@@ -1,9 +1,9 @@
 import React from 'react'
+import { Button, IconButton } from '../../Shared/Product'
+import { Menu as MenuIcon } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
-import { Button, IconButton } from '../../../styles'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { useTheme } from 'styled-components'
-import { List as MenuIcon } from 'react-bootstrap-icons'
 import {
   Container,
   HeaderTitleContainer,
@@ -22,12 +22,10 @@ export const CustomProject = () => {
       <HeaderTitleContainer>
         {isCollapse && (
           <IconButton
-            color='black'
-            aria-label={t('OPEN_MENU', 'Open menu')}
+            icon={MenuIcon}
+            label={t('OPEN_MENU', 'Open menu')}
             onClick={() => handleMenuCollapse(false)}
-          >
-            <MenuIcon />
-          </IconButton>
+          />
         )}
         <h1>{t('CUSTOM_PROJECT', 'Custom Project')}</h1>
       </HeaderTitleContainer>
@@ -36,11 +34,7 @@ export const CustomProject = () => {
           <h2>{t('CUSTOM_PROJECT', 'Custom Project')}</h2>
           <h4>{t('CREATE_TAILOR_MODE', 'Create the tailor-made solution your business requires.')}</h4>
           <p>{t('CUSTOM_PROJECT_DESC', 'Change the design of your Ordering Products, improve current functionality, or even create new software for your business, it\'s your call.')}</p>
-          <Button
-            color='primary'
-            borderRadius='8px'
-            onClick={() => window.open('https://www.ordering.co/contact/', '_blank', 'noopener,noreferrer')}
-          >
+          <Button type='submit' variant='link' onClick={() => window.open('https://www.ordering.co/contact/', '_blank', 'noopener,noreferrer')}>
             {t('CONTACT_US', 'Contact us')}
           </Button>
         </TextWrapper>

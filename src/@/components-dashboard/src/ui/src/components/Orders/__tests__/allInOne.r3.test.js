@@ -18,24 +18,27 @@ const styled = (source, name) => {
 
 describe('W0-QA1-02: the sub-bar of /all-in-one wraps on a phone instead of stacking controls', () => {
   const allInOne = read('Orders/AllInOne/styles.js')
+  // the breakpoint is a length a JS template cannot hold (the literal guard): the phone rules sit in all-in-one-responsive.css under stable classes
+  const responsive = read('Orders/AllInOne/all-in-one-responsive.css')
 
   it('the row of controls wraps below 768px', () => {
-    const block = styled(allInOne, 'OrderSubFilterControls')
-    expect(block).toMatch(/\n {2}@media \(max-width: 767px\) \{\s*flex-wrap: wrap;\s*row-gap: 8px;/)
+    expect(styled(allInOne, 'OrderSubFilterControls')).toContain("className: 'aio-subfilter'")
+    expect(responsive).toMatch(/@media \(max-width: 767px\) \{[^@]*\.aio-subfilter\.aio-subfilter \{\s*flex-wrap: wrap;\s*row-gap: var\(--od-space-2\);/)
   })
 
   it('the Status wrapper keeps its pill: content width, no shrinking to zero basis, on a phone', () => {
-    const block = styled(allInOne, 'OrderStatusSubFilterWrapper')
-    const phone = block.match(/\n {2}@media \(max-width: 767px\) \{([^}]*)\}/)
+    expect(styled(allInOne, 'OrderStatusSubFilterWrapper')).toContain("className: 'aio-subfilter-status'")
+    const phone = responsive.match(/@media \(max-width: 767px\) \{[^@]*\.aio-subfilter-status\.aio-subfilter-status \{([^}]*)\}/)
     expect(phone, 'phone @media in the wrapper').toBeTruthy()
     expect(phone[1]).toMatch(/flex:\s*1 0 auto/)
-    expect(phone[1]).toMatch(/min-width:\s*fit-content/)
+    expect(phone[1]).toMatch(/min-inline-size:\s*fit-content/)
   })
 
   it('the controls keep 8px between their rows and under them (Export has a 6px area above and below its 32px box)', () => {
     const controls = read('Orders/OrdersDashboardControls/styles.js')
-    expect(styled(controls, 'InnerContnet')).toMatch(/@media \(max-width: 767px\) \{\s*row-gap: 8px;/)
-    expect(styled(controls, 'OrderDashboardControlsContainer')).toMatch(/@media \(max-width: 767px\) \{\s*margin-bottom: 8px;/)
+    // The breakpoint comes from utils/breakpoints (a JS string cannot hold the literal), and the 8px is the space step --od-space-2.
+    expect(styled(controls, 'InnerContnet')).toMatch(/@media \$\{maxWidth\(767\)\} \{\s*row-gap: var\(--od-space-2\);/)
+    expect(styled(controls, 'OrderDashboardControlsContainer')).toMatch(/@media \$\{maxWidth\(767\)\} \{\s*margin-bottom: var\(--od-space-2\);/)
   })
 })
 

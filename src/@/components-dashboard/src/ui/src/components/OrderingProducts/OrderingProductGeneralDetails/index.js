@@ -2,7 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { useLanguage } from '../../../../../index'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
-import { Button, InlineNotice, SaveBar, TextArea, TextField, useLeaveGuard } from '../../Shared/Product'
+import { isStorefrontWebsite, parseWebsiteValue, toWebsiteOptions } from '../../../../../utils/storefrontWebsite'
+import { Button, InlineNotice, SaveBar, SelectField, TextArea, TextField, useLeaveGuard } from '../../Shared/Product'
 import { SiteImageField } from './SiteImageField'
 import './ordering-product-general.css'
 
@@ -45,6 +46,7 @@ const FIELD_ORDER = [
   'name',
   'code',
   'url',
+  'web_site_id',
   'description',
   'header',
   'logo',
@@ -91,6 +93,7 @@ const fieldLabels = (t) => ({
   name: t('NAME', 'Name'),
   code: t('CODE', 'Code'),
   url: t('URL', 'URL'),
+  web_site_id: t('LINKED_WEBSITE', 'Linked website'),
   description: t('DESCRIPTION', 'Description'),
   header: t('HEADER', 'Header'),
   logo: t('LOGO', 'Logo'),
@@ -152,6 +155,8 @@ export const OrderingProductGeneralDetails = (props) => {
     handleUpdateSite,
     handleAddSite,
     resetChanges,
+    websitesState,
+    handleLoadWebsites,
     sitesList,
     enableAutoFillFromWebsite,
     onInvalid
@@ -336,6 +341,15 @@ export const OrderingProductGeneralDetails = (props) => {
   }
   const canFill = Boolean(enableAutoFillFromWebsite) && !adding && site.code !== 'website'
 
+  const canLink = !adding && !isStorefrontWebsite(site)
+  useEffect(() => {
+    if (canLink) handleLoadWebsites?.()
+  }, [canLink, site.id])
+  const websiteLoading = Boolean(websitesState?.loading)
+  const websiteFailed = Boolean(websitesState?.error)
+  const linkedId = 'web_site_id' in changes ? changes.web_site_id : (site.web_site_id ?? null)
+  const websiteOptions = toWebsiteOptions(websitesState?.sites, site.id, t('NONE', 'None'))
+
   // (#481): «Contact us» opens the Ordering.co pricing page for every project (had kept a subdomain page)
   const contactUs = () => window.open(
     ORDERING_PRICING_URL,
@@ -402,6 +416,20 @@ export const OrderingProductGeneralDetails = (props) => {
               {text('code', { ...required, placeholder: labels.code })}
             </div>
             {text('url', { placeholder: t('URL', 'Url') })}
+            {canLink && (
+              <SelectField
+                label={labels.web_site_id}
+                value={linkedId ?? ''}
+                valueLabel={linkedId != null ? `#${linkedId}` : undefined}
+                options={websiteOptions}
+                onValueChange={value => change('web_site_id', parseWebsiteValue(value))}
+                disabled={busy || websiteLoading || websiteFailed}
+                loading={websiteLoading}
+                hint={websiteFailed
+                  ? t('LINKED_WEBSITE_LOAD_ERROR', 'The websites could not be loaded.')
+                  : t('LINKED_WEBSITE_HELP', 'Order and cart recovery emails for this product will link to the selected website.')}
+              />
+            )}
             <TextArea
               name='description'
               label={labels.description}

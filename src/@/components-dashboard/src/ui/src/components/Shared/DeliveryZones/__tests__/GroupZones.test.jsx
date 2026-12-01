@@ -97,7 +97,7 @@ const ZONES = () => ([
   { id: 11, name: 'Centre', type: 1, enabled: true, minimum: 10, price: 2.5, data: { center: { lat: 41, lng: -73 }, radio: 2 } },
   { id: 12, name: 'Ring', type: 2, enabled: false, minimum: 0, price: 5, data: [] },
   { id: 13, name: 'Whole city', type: 4, enabled: true, minimum: 20, price: 7, data: {} },
-  { id: 14, name: 'Near stores', type: 5, enabled: true, minimum: 5, price: 1, data: { distance: '3', unit: 'km' } },
+  { id: 14, name: 'Near stores', type: 1, circle_center: 'business', enabled: true, minimum: 5, price: 1, data: { center: { lat: 41, lng: -73 }, radio: 3 } },
   { id: 15, name: 'Legacy', type: 3, enabled: true, minimum: 1, price: 1, data: {} }
 ])
 const DISCARD = {
@@ -109,6 +109,8 @@ const DISCARD = {
 
 const json = (body) => Promise.resolve({ json: () => Promise.resolve(body) })
 const zonesUrl = 'https://api.test/drivergroups/4/deliveryzones'
+// the list asks for `circle_center`: without it the API leaves it out and a circle centered on each store would open as a fixed one
+const listUrl = `${zonesUrl}?params=circle_center`
 const puts = () => mocks.fetch.mock.calls.filter(([, options]) => options?.method === 'PUT')
 
 let onDirtyChange
@@ -155,7 +157,7 @@ afterEach(() => {
 describe('GroupZones · the map (decision 3)', () => {
   it('asks the zones of the group and draws the overview map inside a MapFrame named after the group', async () => {
     await draw()
-    expect(mocks.fetch).toHaveBeenCalledWith(zonesUrl, expect.objectContaining({ method: 'GET' }))
+    expect(mocks.fetch).toHaveBeenCalledWith(listUrl, expect.objectContaining({ method: 'GET' }))
     const frame = screen.getByRole('region', { name: 'Delivery zones of North' })
     expect(frame).toHaveClass('odc-map-frame')
     expect(frame).toHaveAttribute('data-size', 'default')
@@ -239,17 +241,31 @@ describe('GroupZones · the list', () => {
     expect(screen.queryByText('Legacy')).toBeNull()
   })
 
-  it('shows the type, the distance of a distance-based zone and the money as figures', async () => {
+  it('shows the type and the money as figures', async () => {
     await draw()
     expect(rowOf(11)).toHaveTextContent('Circle')
     expect(rowOf(12)).toHaveTextContent('Polygon')
     expect(rowOf(13)).toHaveTextContent('Everywhere')
-    const distance = rowOf(14)
-    expect(distance).toHaveTextContent('Distance based · 3 km')
-    expect(within(distance).getByText('3 km')).toHaveClass('odc-figure')
+    expect(rowOf(14)).toHaveTextContent('Circle · centered on each store')
     // Minimum and Fee: the project's currency format, in a figure
     expect(within(rowOf(11)).getByText('$ 10.00')).toHaveClass('odc-figure')
     expect(within(rowOf(11)).getByText('$ 2.50')).toHaveClass('odc-figure')
+  })
+
+  it('labels a zone the API converted (type 1 + circle_center business) as a circle centered on each store', async () => {
+    mocks.fetch.mockImplementation(() => json({
+      error: false,
+      result: [
+        { id: 21, name: 'Converted', type: 1, enabled: true, minimum: 5, price: 1, circle_center: 'business', data: { center: { lat: 41, lng: -73 }, radio: 3.2 } },
+        { id: 22, name: 'Fixed', type: 1, enabled: true, minimum: 5, price: 1, circle_center: 'fixed', data: { center: { lat: 41, lng: -73 }, radio: 3 } }
+      ]
+    }))
+    await draw()
+    expect(rowOf(21)).toHaveTextContent('Circle · centered on each store')
+    expect(rowOf(22)).toHaveTextContent('Circle')
+    expect(rowOf(22)).not.toHaveTextContent('centered on each store')
+    // the overview map is given all of them (zoneData draws the converted ones around each store)
+    expect(mocks.mapProps.zones.map(zone => zone.id)).toEqual([21, 22])
   })
 
   it('the zone name is a button that opens the editor', async () => {

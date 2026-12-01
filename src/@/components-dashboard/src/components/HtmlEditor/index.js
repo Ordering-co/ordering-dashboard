@@ -47,31 +47,30 @@ export const HtmlEditor = (props) => {
   /**
    * Method to add new image to gallery
    */
-  const handleAddImage = async () => {
+  const handleAddImage = async (change) => {
     try {
       showToast(ToastType.Info, t('LOADING', 'Loading'))
-      setInsertImageState({ ...insertImageState, loading: true })
+      setInsertImageState(previous => ({ ...previous, loading: true, change }))
       const requestOptions = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify(insertImageState.change)
+        body: JSON.stringify(change)
       }
       const response = await fetch(`${ordering.root}/files`, requestOptions)
       const content = await response.json()
       if (!content.error) {
         setInsertImageState({ loading: false, change: {}, error: null })
-        const _images = [...imageListState.images, content.result]
-        setImageListState({ ...imageListState, images: _images })
+        setImageListState(previous => ({ ...previous, images: [...previous.images, content.result] }))
         showToast(ToastType.Success, t('GALLERY_IMAGE_ADDED', 'Business gallery image added'))
         setSelectedImageUrl(content?.result?.source)
       } else {
-        setInsertImageState({ ...insertImageState, loading: false, error: content.result })
+        setInsertImageState({ loading: false, change, error: content.result })
       }
     } catch (err) {
-      setInsertImageState({ ...insertImageState, loading: false, error: [err.message] })
+      setInsertImageState({ loading: false, change, error: [err.message] })
     }
   }
 
@@ -104,17 +103,18 @@ export const HtmlEditor = (props) => {
     }
   }
 
-  const handleInsertImage = (file) => {
-    const reader = new window.FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = () => {
-      setInsertImageState({
-        ...insertImageState,
-        change: {
-          source: reader.result,
-          type: 1
-        }
+  const handleInsertImage = async (file) => {
+    try {
+      const source = await new Promise((resolve, reject) => {
+        const reader = new window.FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = () => reject(reader.error ?? new Error('Unable to read image'))
+        reader.onabort = () => reject(new Error('Image read aborted'))
+        reader.readAsDataURL(file)
       })
+      await handleAddImage({ source, type: 1 })
+    } catch (err) {
+      setInsertImageState(previous => ({ ...previous, loading: false, error: [err.message] }))
     }
   }
 
@@ -127,11 +127,6 @@ export const HtmlEditor = (props) => {
       }
     })
   }
-
-  useEffect(() => {
-    if (Object.keys(insertImageState.change).length === 0) return
-    handleAddImage()
-  }, [insertImageState.change])
 
   useEffect(() => {
     getImages()

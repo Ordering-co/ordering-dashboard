@@ -72,6 +72,8 @@ export const DriversGroupDetails = (props) => {
   const [driversGroupState, setDriversGroupState] = useState({ driversGroup: props.curDriversGroup, loading: !props.curDriversGroup, error: null })
   const [actionState, setActionState] = useState({ loading: false, error: null })
   const [changesState, setChangesState] = useState({})
+  // the values a new group starts with, without `initialChanges`: what «unsaved» is measured against (the add form's discard guard)
+  const [defaultChanges, setDefaultChanges] = useState(null)
   const [selectedBusinessIds, setSelectedBusinessIds] = useState([])
   const [selectedPaymethodIds, setSelectedPaymethodIds] = useState([])
   const [selectedDriverIds, setSelectedDriverIds] = useState([])
@@ -81,9 +83,13 @@ export const DriversGroupDetails = (props) => {
   const [useAdvanced, setUseAdvanced] = useState(false)
   const [isScheduleEnabled, setIsScheduleEnabled] = useState(false)
 
-  const initSet = (driversGroup) => {
+  const initSet = (driversGroup, createdBusinessId) => {
     setIsScheduleEnabled(!!driversGroup?.schedule)
     const businessIds = driversGroup?.business?.reduce((ids, business) => [...ids, business.id], []) || []
+    if (createdBusinessId != null && !businessIds.includes(createdBusinessId)) {
+      businessIds.push(createdBusinessId)
+      setChangesState({ business: JSON.stringify(businessIds) })
+    }
     setSelectedBusinessIds(businessIds)
     setSelectedPaymethodIds(driversGroup?.allowed_paymethods || [])
     const drivers = driversGroup?.drivers?.reduce((ids, driver) => [...ids, driver.id], [])
@@ -128,7 +134,7 @@ export const DriversGroupDetails = (props) => {
           driversGroup: result,
           error: null
         })
-        initSet(result)
+        initSet(result, props.createdBusinessId)
       } else {
         setDriversGroupState({
           ...driversGroupState,
@@ -512,6 +518,7 @@ export const DriversGroupDetails = (props) => {
   }
 
   const handleChangeType = (type) => {
+    if (props.assignableDriverId != null) return
     const changes = { ...changesState }
     delete changes.drivers
     delete changes.driver_companies
@@ -635,16 +642,42 @@ export const DriversGroupDetails = (props) => {
           orders_group_use_maps_api: false,
           ...(user?.level === 5 && { administrator_id: user?.id })
         }
-        setChangesState({
+        // `initialChanges` (opt-in, the add form's saved draft): the values the person had typed go over the defaults, and the
+        // selections follow them. Nothing is sent: it is the same state the handlers write, only filled at once.
+        const restored = props.initialChanges
+        const defaults = {
           type: 0,
-          ...extraAttributes
-        })
-        setSelectedBusinessIds([])
-        setSelectedPaymethodIds([])
-        setSelectedDriverIds([])
-        setSelectedDriversCompanyIds([])
-        setSelectedDriverManager([])
-        setIsScheduleEnabled(false)
+          ...extraAttributes,
+          ...(props.assignableDriverId != null && { drivers: JSON.stringify([props.assignableDriverId]) })
+        }
+        const initial = { ...defaults, ...restored }
+        if (props.assignableDriverId != null) {
+          initial.type = 0
+          delete initial.driver_companies
+        }
+        const idsOf = (key) => {
+          try {
+            const ids = JSON.parse(initial[key])
+            return Array.isArray(ids) ? ids : []
+          } catch (err) {
+            return []
+          }
+        }
+        const businessIds = idsOf('business')
+        if (props.createdBusinessId != null && !businessIds.includes(props.createdBusinessId)) {
+          businessIds.push(props.createdBusinessId)
+          initial.business = JSON.stringify(businessIds)
+        }
+        setDefaultChanges(defaults)
+        setChangesState(initial)
+        setSelectedBusinessIds(businessIds)
+        setSelectedPaymethodIds(idsOf('allowed_paymethods'))
+        setSelectedDriverIds(idsOf('drivers'))
+        setSelectedDriverTemporaryIds(idsOf('temporary_drivers'))
+        setSelectedDriversCompanyIds(idsOf('driver_companies'))
+        setSelectedDriverManager(idsOf('administrators'))
+        setIsScheduleEnabled(!!restored && (!!initial.schedule || !!initial.timezone))
+        if (restored) setUseAdvanced(initial.autoassign_amount_drivers !== 0 && initial.orders_group_max_orders !== 0)
       }
     }
   }, [curDriversGroup, driversGroupId])
@@ -657,6 +690,7 @@ export const DriversGroupDetails = (props) => {
             {...props}
             driversGroupState={driversGroupState}
             changesState={changesState}
+            defaultChanges={defaultChanges}
             actionState={actionState}
             cleanChagesState={() => setChangesState({})}
             selectedBusinessIds={selectedBusinessIds}

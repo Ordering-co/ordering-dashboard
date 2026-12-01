@@ -1,21 +1,32 @@
 // redesign (row 82): the saved card's ⋮ menu in the legacy Stripe list. The ⋮ was an svg with an onClick inside a span
 // and «Delete» a div, so the menu could not be reached or used with the keyboard. It is a real button now, with a role='menu'.
 import React from 'react'
-import { screen } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
 vi.mock('~components', () => ({
-  useLanguage: () => [null, (_key, fallback) => fallback]
+  useLanguage: () => [null, (_key, fallback) => fallback],
+  useToast: () => [null, { showToast: vi.fn() }],
+  ToastType: { Error: 'error', Success: 'success' }
 }))
 
 vi.mock('../../../../../utils', () => ({
   getIconCard: () => <i data-testid='brand-icon' />
 }))
 
+vi.mock('../../../../../../../components/BillingPaymentOptionStripe', () => ({
+  BillingPaymentOptionStripe: ({ UIComponent, ...props }) => <UIComponent {...props} />
+}))
+
+vi.mock('../ElementsForm', () => ({
+  ElementsForm: () => null
+}))
+
 import { PaymentCard } from '../PaymentCard'
+import { PaymentOptionStripe } from '..'
 
 const card = { id: 2, default: false, data: { brand: 'visa', last4: '4242' } }
 const selected = { id: 1 }
@@ -91,5 +102,34 @@ describe('PaymentCard actions menu', () => {
   it('has no menu for the default card', () => {
     renderCard({ card: { ...card, default: true } })
     expect(screen.queryByRole('button', { name: /Card actions/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('Stripe card deletion', () => {
+  it('keeps the confirmation busy until the selected card deletion finishes', async () => {
+    const user = userEvent.setup()
+    let finishDeletion
+    const deleteCard = vi.fn(() => new Promise(resolve => { finishDeletion = resolve }))
+    renderWithProviders(
+      <PaymentOptionStripe cardsList={{ cards: [card] }} publicKey='test' deleteCard={deleteCard} />
+    )
+    await user.click(screen.getByRole('button', { name: 'Card actions: visa 4242' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Card' })
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' })
+    const accept = within(dialog).getByRole('button', { name: 'Accept' })
+    await waitFor(() => expect(cancel).toHaveFocus())
+    expect(accept).toHaveAttribute('data-variant', 'danger')
+    await user.click(document.querySelector('.odc-overlay-backdrop'))
+    expect(dialog).toBeInTheDocument()
+
+    await user.click(accept)
+    expect(accept).toHaveAttribute('aria-busy', 'true')
+    await user.click(accept)
+    await user.keyboard('{Escape}')
+    expect(dialog).toBeInTheDocument()
+    expect(deleteCard).toHaveBeenCalledExactlyOnceWith(card)
+    await act(async () => finishDeletion())
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
   })
 })

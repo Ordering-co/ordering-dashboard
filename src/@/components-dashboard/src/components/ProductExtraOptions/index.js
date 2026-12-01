@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 import { useLanguage } from '../../contexts/LanguageContext'
+import { translateApiMessage } from '../../utils/translateApiMessage'
 
 /**
  * Component to manage product extras behavior without UI component
@@ -21,6 +22,7 @@ export const ProductExtraOptions = (props) => {
   const [{ token }] = useSession()
   const [, { showToast }] = useToast()
   const [, t] = useLanguage()
+  const duplicatingExtraRef = useRef(false)
 
   const [extraState, setExtraState] = useState({ extra, loading: false, error: null })
   const [changesState, setChangesState] = useState({ changes: {}, result: {} })
@@ -501,6 +503,8 @@ export const ProductExtraOptions = (props) => {
    * Method to duplicate extra from API
    */
   const handleDuplicateExtra = async () => {
+    if (duplicatingExtraRef.current) return
+    duplicatingExtraRef.current = true
     try {
       showToast(ToastType.Info, t('LOADING', 'Loading'))
       const requestOptions = {
@@ -509,23 +513,28 @@ export const ProductExtraOptions = (props) => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ copy_options: 'metafields,options,suboptions,products' })
+        body: JSON.stringify({ copy_options: 'metafields,options,suboptions' })
       }
       const response = await fetch(`${ordering.root}/business/${business.id}/extras/${extra.id}/duplicate`, requestOptions)
       const content = await response.json()
 
-      if (!content.error) {
-        const clonedExtra = JSON.parse(JSON.stringify(extra))
-        const extras = [...extrasState.extras, { ...clonedExtra, ...content.result }]
-        setExtrasState({ ...extrasState, extras })
-        if (handleUpdateBusinessState) {
-          const updatedBusiness = { ...business, extras }
-          handleUpdateBusinessState(updatedBusiness)
-        }
-        showToast(ToastType.Success, t('EXTRA_DUPLICATED', 'Extra duplicated'))
+      if (content.error) {
+        const message = Array.isArray(content.result) ? content.result[0] : content.result
+        showToast(ToastType.Error, translateApiMessage(t, message, t('ERROR', 'Error')))
+        return
       }
+
+      const extras = [...extrasState.extras, content.result]
+      setExtrasState({ ...extrasState, extras })
+      if (handleUpdateBusinessState) {
+        const updatedBusiness = { ...business, extras }
+        handleUpdateBusinessState(updatedBusiness)
+      }
+      showToast(ToastType.Success, t('EXTRA_DUPLICATED', 'Extra duplicated'))
     } catch (err) {
       showToast(ToastType.Error, err.message)
+    } finally {
+      duplicatingExtraRef.current = false
     }
   }
 

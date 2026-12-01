@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage, BusinessFormDetails as BusinessFormDetailsController, useConfig, useSession, useToast, ToastType } from '../../../../../index'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
-import { AsyncSwitch, Field, RadioGroup, SaveBar, Switch, TextField, useLeaveGuard } from '../../Shared/Product'
+import { AsyncSwitch, Field, InlineNotice, RadioGroup, SaveBar, Switch, TextField, useLeaveGuard } from '../../Shared/Product'
+import { Info, TriangleAlert } from '../../Shared/Icon'
 import { ImageField } from '../../Shared/Product/ImageField'
 import { ColorField } from '../../Shared/Product/ColorField'
 import { bytesConverter, shape, ribbonValues } from '../../../utils'
@@ -12,6 +13,10 @@ import {
   changedFieldNames,
   disabledReasonOptions,
   effectiveRibbon,
+  hasApiCode,
+  isOnlineOrderingOn,
+  ONLINE_ORDERING_FORBIDDEN,
+  ONLINE_ORDERING_PHONE_REQUIRED,
   priceLevels,
   socialHandle,
   socialValue,
@@ -27,6 +32,9 @@ import './business-information.css'
 
 const SAVED_NOTICE_MS = 4000
 const MAX_IMAGE_KB = 2048
+// website theme v2's BusinessBasicInformation crops the header to business_header.base.cover_height (default
+// 324px) at a ~1200px desktop content width (≈ 4:1 once cropped); the preview follows the same proportion and crop.
+const HEADER_PREVIEW_RATIO = 1200 / 324
 
 // The first text of an API error: a string, `{ message }`, or a list of either.
 const firstMessage = (error) => (Array.isArray(error) ? error : [error])
@@ -38,6 +46,7 @@ const BusinessInformationUI = (props) => {
     formState,
     businessState,
     handleChangeInput,
+    setFormState,
     handleButtonUpdateClick,
     handleDiscardChanges,
     handleChangeSwtich,
@@ -66,6 +75,8 @@ const BusinessInformationUI = (props) => {
   const [imageErrors, setImageErrors] = useState({})
   const [socialDrafts, setSocialDrafts] = useState({})
   const [saved, setSaved] = useState(false)
+  // the API refused the save with a code that the form shows on its own field, so the bar says «Fix 1 field» and not the generic failure
+  const [apiMapped, setApiMapped] = useState(false)
   // review F7: the bar stays «saving» from the press to the answer, so it never goes away for a render in between (it would hand
   // the focus to the form) and «Saved» arrives in the same render the saving ends
   const [submitting, setSubmitting] = useState(false)
@@ -102,11 +113,14 @@ const BusinessInformationUI = (props) => {
     phone: t('PHONE_NUMBER', 'Phone number'),
     cellphone: t('MOBILE_NUMBER', 'Mobile number'),
     featured: t('FEATURED', 'Featured'),
+    online_ordering: t('STORE_ONLINE_ORDERING', 'Online ordering'),
     disabled_reason: t('DISABLED_REASON', 'Disabled reason'),
     price_level: t('PRICE_FILTER', 'Price filter'),
     ribbon: t('RIBBON', 'Ribbon'),
     ...Object.fromEntries(SOCIAL_NETWORKS.map(network => [network.key, t(network.labelKey, network.label)]))
   }
+  const phoneRequiredText = t('STORE_ONLINE_ORDERING_PHONE_REQUIRED', 'Add a phone number so customers can call.')
+  const forbiddenText = t('STORE_ONLINE_ORDERING_FORBIDDEN', 'Only administrators can turn online ordering on or off.')
   const names = changedFieldNames(changes, key => labels[key], business)
   const count = names.length
   const dirty = count > 0
@@ -180,6 +194,7 @@ const BusinessInformationUI = (props) => {
       return { ok: false }
     }
     setSaved(false)
+    setApiMapped(false)
     setSubmitting(true)
     const result = await handleButtonUpdateClick()
     if (!mounted.current) {
@@ -192,6 +207,16 @@ const BusinessInformationUI = (props) => {
     if (result?.ok) {
       setSocialDrafts({})
       setSaved(true)
+    } else {
+      // api-core refuses «Online ordering» off without a phone, or from a user who is not an administrator
+      const mapped = {}
+      if (hasApiCode(result?.error_codes, ONLINE_ORDERING_PHONE_REQUIRED)) mapped.phone = phoneRequiredText
+      if (hasApiCode(result?.error_codes, ONLINE_ORDERING_FORBIDDEN)) mapped.online_ordering = forbiddenText
+      if (Object.keys(mapped).length > 0) {
+        setApiMapped(true)
+        setErrors(mapped)
+        focusFirstError(mapped)
+      }
     }
     return result
   }
@@ -199,6 +224,7 @@ const BusinessInformationUI = (props) => {
   const discard = () => {
     handleDiscardChanges()
     setErrors({})
+    setApiMapped(false)
     setImageErrors({})
     setSocialDrafts({})
     setResetKey(key => key + 1)
@@ -228,7 +254,7 @@ const BusinessInformationUI = (props) => {
     errorText = withCount(invalidCount === 1
       ? t('SETTINGS_FIX_FIELDS_ONE', 'Fix _count_ field to save.')
       : t('SETTINGS_FIX_FIELDS_OTHER', 'Fix _count_ fields to save.'), invalidCount)
-  } else if (formState?.result?.error && !loading) {
+  } else if (formState?.result?.error && !loading && !apiMapped) {
     // review F10: also when nothing is pending any more (the second ribbon request failed after the first one was stored)
     errorText = translateApiMessage(t, firstMessage(formState.result.result), t('STORE_INFORMATION_SAVE_FAILED', 'The store could not be saved.'))
   }
@@ -240,6 +266,8 @@ const BusinessInformationUI = (props) => {
 
   // ---- values -----------------------------------------------------------------------------------------------------------------
   const text = (key) => valueOf(changes, business, key) ?? ''
+  const onlineOrderingOn = isOnlineOrderingOn(changes, business)
+  const hasPhone = !!String(text('phone')).trim()
   const reasons = disabledReasonOptions(t, valueOf(changes, business, 'disabled_reason'))
   const prices = priceLevels(configs?.format_number_currency?.value)
   const showExport = isGoogleRedirectPluginActive && googleRedirectPluginRoot && business?.id && isAdmin
@@ -248,8 +276,12 @@ const BusinessInformationUI = (props) => {
   const cropTitle = t('IMAGE_CROP', 'Image crop')
   const closeLabel = t('CLOSE', 'Close')
   const changeText = t('CHANGE', 'Change')
-  const imageHint = t('STORE_IMAGE_HINT', 'PNG or JPG, up to 2 MB. Drag an image here or choose one.')
   const tooManyFilesText = t('IMAGE_ONE_AT_A_TIME', 'Drop one image at a time.')
+  // Store images accept WebP; other ImageField consumers keep their own format hints.
+  const dragHint = t('STORE_IMAGE_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB. Drag an image here or choose one.')
+  const headerHint = `${t('STORE_HEADER_IMAGE_HINT', 'Shown across the top of your store, cropped to fit. Recommended 1200 × 324 px (about 4:1).')} ${dragHint}`
+  const logoHint = `${t('STORE_LOGO_HINT', 'Shown square, whole and centred. Recommended 400 × 400 px.')} ${dragHint}`
+  const brokenImageText = t('STORE_IMAGE_LOAD_FAILED', 'This image could not be loaded. Choose another one.')
 
   return (
     <form ref={formRef} className='odc-bi-form' tabIndex={-1} noValidate onSubmit={handleSubmit}>
@@ -257,37 +289,47 @@ const BusinessInformationUI = (props) => {
         <h2 id='odc-bi-images' className='odc-bi-heading'>{t('IMAGES', 'Images')}</h2>
         <div className='odc-bi-images'>
           <ImageField
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             cropTitle={cropTitle}
             closeLabel={closeLabel}
             changeText={changeText}
-            hint={imageHint}
+            hint={headerHint}
             droppable
             tooManyFilesText={tooManyFilesText}
             disabled={loading}
             key={`header-${resetKey}`}
             data-bi-field='header'
+            className='odc-bi-image-header'
             label={labels.header}
             changeLabel={t('STORE_CHANGE_HEADER_IMAGE', 'Change header image')}
             value={valueOf(changes, business, 'header')}
             previewAlt={labels.header}
+            previewRatio={HEADER_PREVIEW_RATIO}
+            previewFit='cover'
+            brokenText={brokenImageText}
             validateFile={validateImage('header')}
             error={imageErrors.header}
             onChange={(image) => handleChangeSwtich('header', image)}
           />
           <ImageField
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             cropTitle={cropTitle}
             closeLabel={closeLabel}
             changeText={changeText}
-            hint={imageHint}
+            hint={logoHint}
             droppable
             tooManyFilesText={tooManyFilesText}
             disabled={loading}
             key={`logo-${resetKey}`}
             data-bi-field='logo'
+            className='odc-bi-image-logo'
             label={labels.logo}
             changeLabel={t('STORE_CHANGE_LOGO', 'Change logo')}
             value={valueOf(changes, business, 'logo')}
             previewAlt={labels.logo}
+            previewRatio={1}
+            previewFit='contain'
+            brokenText={brokenImageText}
             validateFile={validateImage('logo')}
             error={imageErrors.logo}
             onChange={(image) => handleChangeSwtich('logo', image)}
@@ -376,6 +418,7 @@ const BusinessInformationUI = (props) => {
               placeholder='(000) 0000 000'
               value={text('phone')}
               onChange={(value) => change('phone', value)}
+              error={errors.phone}
               disabled={loading}
               autoComplete='off'
             />
@@ -409,6 +452,45 @@ const BusinessInformationUI = (props) => {
             </Switch>
           </div>
         )}
+        {/* everyone sees it, only an administrator changes it (api-core answers 403 to anyone else) */}
+        <div data-bi-field='online_ordering' className='odc-bi-switch'>
+          <Switch
+            checked={onlineOrderingOn}
+            disabled={loading || !isAdmin}
+            aria-describedby={errors.online_ordering ? 'odc-bi-online-help odc-bi-online-error' : 'odc-bi-online-help'}
+            onCheckedChange={(value) => {
+              if (!isAdmin) return
+              clearError('online_ordering', 'phone')
+              if (value === (business?.online_ordering !== false)) {
+                // back to what the store has: nothing to send (the whole draft goes in the request, so the key must go)
+                setFormState(prev => {
+                  const { online_ordering: _same, ...rest } = prev.changes || {}
+                  return { ...prev, changes: rest }
+                })
+                return
+              }
+              handleChangeSwtich('online_ordering', value)
+            }}
+          >
+            {labels.online_ordering}
+          </Switch>
+          <p id='odc-bi-online-help' className='odc-bi-help'>
+            {t('STORE_ONLINE_ORDERING_HELP', 'When off, your website shows this store with a Call button only.')}
+            {!isAdmin && ` ${t('STORE_ONLINE_ORDERING_ADMIN_ONLY', 'Only administrators can change this.')}`}
+          </p>
+          {errors.online_ordering && <p id='odc-bi-online-error' className='odc-field-error odc-bi-error' role='alert'>{errors.online_ordering}</p>}
+          {!onlineOrderingOn && (hasPhone
+            ? (
+              <InlineNotice tone='info' icon={Info} live={false} className='odc-bi-notice'>
+                {t('STORE_ONLINE_ORDERING_OFF_NOTICE', 'Your website shows this store with a Call button only. Customers can’t order from it online.')}
+              </InlineNotice>
+              )
+            : (
+              <InlineNotice tone='warning' icon={TriangleAlert} live={false} className='odc-bi-notice'>
+                {t('STORE_ONLINE_ORDERING_NO_PHONE_NOTICE', 'Add a phone number so customers can call. Without one, the store appears with no way to contact it.')}
+              </InlineNotice>
+              ))}
+        </div>
         {business?.enabled === false && (
           <div data-bi-field='disabled_reason'>
             <Field label={labels.disabled_reason} disabled={loading}>

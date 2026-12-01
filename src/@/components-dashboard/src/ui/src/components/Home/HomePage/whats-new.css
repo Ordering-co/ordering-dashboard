@@ -50,7 +50,7 @@
   padding-inline: var(--od-space-2);
   border-radius: var(--od-radius-round);
   background: var(--od-x-selected);
-  color: var(--od-action);
+  color: var(--od-action-content);
   font-size: var(--od-x-type-caption-size);
   font-weight: var(--od-font-weight-semibold);
 }

@@ -16,6 +16,16 @@ vi.mock('../../../../../index', () => {
     useToast: () => [{}, { showToast: state.showToast }]
   }
 })
+vi.mock('../ThemeSchemaEditor/imageResize', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    convertWebpForUpload: vi.fn(async (file, formats) => file.type === 'image/webp' && formats.includes('png')
+      ? new File(['png-bytes'], 'icon.png', { type: 'image/png' })
+      : file)
+  }
+})
+
 // redesign B2: the tab bodies are on Product pieces; the legacy styles and SideBar are no longer mocked
 
 import { BuilderChecksPanel } from '../BuilderProductDetail/BuilderChecksPanel'
@@ -294,7 +304,8 @@ describe('BuilderAppColors and BuilderAppFiles', () => {
     const props = settingsProps()
     render(<BuilderAppFiles />, props)
     expect(screen.getByRole('button', { name: 'Icons' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByText('PNG · 1024 × 1024 px')).toBeTruthy()
+    expect(screen.getByText('PNG, WEBP · 1024 × 1024 px')).toBeTruthy()
+    expect(screen.getByLabelText('Upload Icon iOS')).toHaveAttribute('accept', '.png,.webp')
     expect(screen.getByText('No file yet. Required.')).toBeTruthy()
     const file = new File(['x'], 'icon.png', { type: 'image/png' })
     await act(async () => { fireEvent.change(screen.getByLabelText('Upload Icon iOS'), { target: { files: [file] } }) })
@@ -302,7 +313,25 @@ describe('BuilderAppColors and BuilderAppFiles', () => {
     expect(screen.getByText('The image must be 1024 × 1024 px.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Google files' }))
     expect(screen.getByText('google-services.json')).toBeTruthy()
+    expect(screen.getByLabelText('Upload google-services.json')).toHaveAttribute('accept', '.json')
     expect(screen.getByRole('button', { name: 'Restore base file' })).toBeTruthy()
+  })
+
+  it('converts a selected WebP to the PNG required by the app before upload', async () => {
+    const props = settingsProps()
+    render(<BuilderAppFiles />, props)
+    const input = screen.getByLabelText('Upload Icon iOS')
+    expect(input).toHaveAttribute('accept', '.png,.webp')
+    await act(async () => { fireEvent.change(input, { target: { files: [new File(['webp-bytes'], 'icon.webp', { type: 'image/webp' })] } }) })
+    const [id, file] = props.uploadFile.mock.calls[0]
+    expect(id).toBe(3)
+    expect(file).toMatchObject({ name: 'icon.png', type: 'image/png', size: 9 })
+  })
+
+  it('keeps jpeg and other allowed raster extensions in the picker', () => {
+    const image = { ...icon, file_rules: { extension: 'jpeg,gif,avif' } }
+    render(<BuilderAppFiles />, settingsProps({ settingsState: { loading: false, error: false, settings: [image] } }))
+    expect(screen.getByLabelText('Upload Icon iOS')).toHaveAttribute('accept', '.jpeg,.gif,.avif,.webp')
   })
 
   it('opens the group a check pointed to', () => {

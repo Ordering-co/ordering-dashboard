@@ -1,5 +1,5 @@
 import React from 'react'
-import { ExclamationTriangleFill } from 'react-bootstrap-icons'
+import { TriangleAlert } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
 import { getIntegrationSetupStatus, getIntegrationSetupWarning } from '../../../../../utils/integrationSetupStatus'
 import { FeaturedWrapper, StatusBadgeRow, StatusWarningIcon } from './styles'
@@ -22,7 +22,7 @@ export const IntegrationStatusBadge = (props) => {
       </FeaturedWrapper>
       {warning && (
         <StatusWarningIcon role='img' tabIndex={0} aria-label={warning} title={warning}>
-          <ExclamationTriangleFill size={14} />
+          <TriangleAlert size={14} />
         </StatusWarningIcon>
       )}
     </StatusBadgeRow>

@@ -346,6 +346,91 @@ describe('StoreEditorHeader', () => {
     })
   })
 
+  // «Preview» is drawn with the shortcuts, from the hook's state (StorePreviewAction)
+  describe('Preview shortcut', () => {
+    const makePreview = (over = {}) => ({
+      label: 'Preview',
+      legacy: false,
+      pending: false,
+      unavailable: false,
+      single: null,
+      isPhone: false,
+      onDirect: vi.fn(),
+      onOverviewSheet: vi.fn(),
+      overviewTrigger: { current: null },
+      overviewItems: [
+        { key: 'a', label: 'Main website', description: 'Marketplace', onSelect: vi.fn() },
+        { key: 'simulation', label: 'Menu simulation', separatorBefore: true, onSelect: vi.fn() }
+      ],
+      ...over
+    })
+    const tools = () => document.querySelector('.odc-se-head-tools')
+
+    it('is a button of the shortcuts row, after «Categories & products» and «Snooze»', () => {
+      render(<StoreEditorHeader {...makeProps({ preview: makePreview({ single: { id: 1, url: 'https://shop.test', published: true } }) })} />)
+      const labels = [...tools().querySelectorAll('a, button')].map(node => node.textContent)
+      expect(labels.slice(0, 3)).toEqual(['Categories & products', 'Snooze', 'Preview'])
+    })
+
+    it('with one site, it opens it with one click', async () => {
+      const user = userEvent.setup()
+      const preview = makePreview({ single: { id: 1, url: 'https://shop.test', published: true } })
+      render(<StoreEditorHeader {...makeProps({ preview })} />)
+      await user.click(within(tools()).getByRole('button', { name: 'Preview' }))
+      expect(preview.onDirect).toHaveBeenCalledTimes(1)
+    })
+
+    it('with several sites, it opens the menu of sites and «Menu simulation»', async () => {
+      const user = userEvent.setup()
+      const preview = makePreview()
+      render(<StoreEditorHeader {...makeProps({ preview })} />)
+      await user.click(within(tools()).getByRole('button', { name: 'Preview' }))
+      const menu = await screen.findByRole('menu')
+      expect(within(menu).getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Main websiteMarketplace', 'Menu simulation'])
+      await user.click(within(menu).getByRole('menuitem', { name: /Main website/ }))
+      expect(preview.overviewItems[0].onSelect).toHaveBeenCalledTimes(1)
+    })
+
+    it('on a phone with several sites, it opens the bottom sheet instead of a menu', async () => {
+      const user = userEvent.setup()
+      const preview = makePreview({ isPhone: true })
+      render(<StoreEditorHeader {...makeProps({ preview })} />)
+      await user.click(within(tools()).getByRole('button', { name: 'Preview' }))
+      expect(preview.onOverviewSheet).toHaveBeenCalledTimes(1)
+    })
+
+    it('without a catalog (legacy) it is a direct button, off while there is no store URL', async () => {
+      const user = userEvent.setup()
+      const preview = makePreview({ legacy: true })
+      const { unmount } = render(<StoreEditorHeader {...makeProps({ preview })} />)
+      await user.click(within(tools()).getByRole('button', { name: 'Preview' }))
+      expect(preview.onDirect).toHaveBeenCalledTimes(1)
+      unmount()
+
+      render(<StoreEditorHeader {...makeProps({ preview: makePreview({ legacy: true, unavailable: true }) })} />)
+      expect(within(tools()).getByRole('button', { name: 'Preview' })).toBeDisabled()
+    })
+
+    it('while the catalog loads it is off and keeps its width', () => {
+      render(<StoreEditorHeader {...makeProps({ preview: makePreview({ pending: true, unavailable: true }) })} />)
+      expect(within(tools()).getByRole('button', { name: 'Preview' })).toBeDisabled()
+    })
+
+    it('says «Draft» next to the button when its only site is not published', () => {
+      const single = { id: 1, url: 'https://tmp.test', published: false, status: 'draft' }
+      render(<StoreEditorHeader {...makeProps({ preview: makePreview({ single }) })} />)
+      expect(tools().querySelector('.odc-store-preview-trigger')).toHaveTextContent('PreviewDraft')
+    })
+
+    it('without the hook there is no button, and the ⋯ menu still has its entry', async () => {
+      const user = userEvent.setup()
+      render(<StoreEditorHeader {...makeProps()} />)
+      expect(within(tools()).queryByRole('button', { name: 'Preview' })).toBeNull()
+      await openMenu(user)
+      expect(screen.getByRole('menuitem', { name: 'Preview' })).toBeInTheDocument()
+    })
+  })
+
   describe('⋯ menu', () => {
     it('Preview opens the store, and is disabled without a store URL', async () => {
       const user = userEvent.setup()

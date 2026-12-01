@@ -20,6 +20,9 @@ import './importer-dialog.css'
  * The state of the run as the dialog has to show it: the live status of the hook or, when the hook is idle, the run a previous
  * session left importing or unknown (a resolved one, or one that finished, is not shown again).
  */
+const JOB_OUTCOMES = ['images-pending', 'job-unknown', 'job-expired', 'job-error']
+export const hasImportOutcome = status => ['unknown', 'partial', 'queued', ...JOB_OUTCOMES].includes(status)
+
 export const useImportRunView = ({ project, businessId, source, status }) => {
   const runRef = { project, businessId, source }
   const storedRun = useMenuImportRun(runRef)
@@ -57,6 +60,28 @@ export const ImportRunning = ({ message, startedAt }) => {
  * hook's, when there is one; `nameOf(id)` names a store of a `partial` result.
  */
 export const ImportOutcome = ({ status, result, t, nameOf = String, storeCount = 1 }) => {
+  const imageCount = result?.imageProgress?.total > 0 && fillTemplate(
+    t('IMPORTER_IMAGES_STORED_COUNT', '{{stored}} of {{total}} images stored'),
+    result.imageProgress
+  )
+  if (JOB_OUTCOMES.includes(status)) {
+    let title
+    if (status === 'images-pending') title = t('IMPORTER_IMAGES_PENDING', 'Menu images are pending')
+    if (status === 'job-unknown') title = t('IMPORTER_JOB_CHECK_ERROR', 'Could not check the import status, please try again')
+    if (status === 'job-expired') title = t('IMPORTER_JOB_EXPIRED', 'This import job is no longer available')
+    if (status === 'job-error') title = t('IMPORTER_STATUS_ERROR', 'Import failed')
+    return (
+      <div className='odc-imp-outcome'>
+        <p className='odc-imp-success' data-tone='warning' role='status'>
+          <CircleAlert className='odc-icon' aria-hidden='true' />
+          <span>{title}</span>
+        </p>
+        {imageCount && <p className='odc-imp-detail'>{imageCount}</p>}
+        {result?.message && <p className='odc-imp-detail'>{result.message}</p>}
+      </div>
+    )
+  }
+
   // the service queued the import for several stores (or counted fewer than it was sent): it may still be running
   if (status === 'queued') {
     return (
@@ -65,12 +90,15 @@ export const ImportOutcome = ({ status, result, t, nameOf = String, storeCount =
           <LoaderCircle className='odc-icon' aria-hidden='true' />
           <span>{t('IMPORTER_STATUS_QUEUED_TITLE', 'The import is still running')}</span>
         </p>
-        <p className='odc-imp-detail'>
-          {fillTemplate(
-            t('IMPORTER_STATUS_QUEUED_BODY', 'The menu is still being imported into {{count}} stores. Check the products in a few minutes before importing again.'),
-            { count: result?.total ?? storeCount }
-          )}
-        </p>
+        {imageCount && <p className='odc-imp-detail'>{imageCount}</p>}
+        {!result?.jobId && (
+          <p className='odc-imp-detail'>
+            {fillTemplate(
+              t('IMPORTER_STATUS_QUEUED_BODY', 'The menu is still being imported into {{count}} stores. Check the products in a few minutes before importing again.'),
+              { count: result?.total ?? storeCount }
+            )}
+          </p>
+        )}
       </div>
     )
   }
@@ -88,6 +116,7 @@ export const ImportOutcome = ({ status, result, t, nameOf = String, storeCount =
             )}
           </span>
         </p>
+        {imageCount && <p className='odc-imp-detail'>{imageCount}</p>}
         {result.quotaMessage && <p className='odc-imp-detail'>{result.quotaMessage}</p>}
         {result.failed?.length > 0 && (
           <ul className='odc-imp-detail odc-imp-failures' aria-label={t('IMPORTER_PARTIAL_FAILED', 'Stores that failed')}>
@@ -162,17 +191,34 @@ export const ImportOutcome = ({ status, result, t, nameOf = String, storeCount =
  * The footer of the outcome. The primary action takes `primaryRef` (it is where the focus goes). «Import another» only exists when the
  * hook confirmed the success (`onImportAnother`), as in main.
  */
-export const ImportOutcomeActions = ({ status, t, primaryRef, onGoToProducts, onCheckProducts, onImportAnother, onRetry, onClose, retryCount = 0 }) => {
+export const ImportOutcomeActions = ({ status, t, primaryRef, onGoToProducts, onCheckProducts, onImportAnother, onRetry, onCheckJob, onClose, result, retryCount = 0 }) => {
+  if (JOB_OUTCOMES.includes(status)) {
+    const checking = status === 'job-unknown'
+    const retrying = status === 'images-pending' || result?.canRetryJob
+    return (
+      <>
+        <Button onClick={onClose}>{t('CLOSE', 'Close')}</Button>
+        <Button ref={primaryRef} variant='primary' onClick={checking ? onCheckJob : retrying ? onRetry : onImportAnother}>
+          {checking
+            ? t('IMPORTER_RUN_CHECK_NOW', 'Check now')
+            : retrying ? t('IMPORTER_RETRY', 'Retry') : t('IMPORTER_IMPORT_ANOTHER', 'Import another menu')}
+        </Button>
+      </>
+    )
+  }
+
   // some stores did not get the menu; Retry sends only those
   if (status === 'partial') {
     return (
       <>
         <Button onClick={onClose}>{t('CLOSE', 'Close')}</Button>
-        {retryCount > 0 && (
+        {(retryCount > 0 || result?.canRetryJob) && (
           <Button ref={primaryRef} variant='primary' onClick={onRetry}>
-            {retryCount === 1
-              ? t('IMPORTER_RETRY_ONE_STORE', 'Retry 1 store')
-              : fillTemplate(t('IMPORTER_RETRY_STORES', 'Retry {{count}} stores'), { count: retryCount })}
+            {retryCount === 0
+              ? t('IMPORTER_RETRY', 'Retry')
+              : retryCount === 1
+                ? t('IMPORTER_RETRY_ONE_STORE', 'Retry 1 store')
+                : fillTemplate(t('IMPORTER_RETRY_STORES', 'Retry {{count}} stores'), { count: retryCount })}
           </Button>
         )}
       </>
@@ -195,10 +241,12 @@ export const ImportOutcomeActions = ({ status, t, primaryRef, onGoToProducts, on
   if (status === 'queued') {
     return (
       <>
-        <Button onClick={onClose}>{t('CLOSE', 'Close')}</Button>
-        <Button ref={primaryRef} variant='primary' onClick={onCheckProducts}>
-          {t('IMPORTER_CHECK_PRODUCTS', 'Check products')}
-        </Button>
+        <Button ref={result?.jobId ? primaryRef : undefined} onClick={onClose}>{t('CLOSE', 'Close')}</Button>
+        {!result?.jobId && (
+          <Button ref={primaryRef} variant='primary' onClick={onCheckProducts}>
+            {t('IMPORTER_CHECK_PRODUCTS', 'Check products')}
+          </Button>
+        )}
       </>
     )
   }

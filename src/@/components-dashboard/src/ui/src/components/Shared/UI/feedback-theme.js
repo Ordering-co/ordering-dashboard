@@ -8,18 +8,18 @@ export const resolveFeedbackTheme = theme => {
 
   return {
     ...buttons,
-    action: buttons.action ?? '#266DF0',
-    actionContent: buttons.actionContent ?? '#1F5FD1',
-    actionSoft: buttons.actionSoft ?? '#EDF3FF',
-    focus: buttons.focus ?? '#266DF0',
+    action: buttons.action ?? 'var(--od-action)',
+    actionContent: buttons.actionContent ?? 'var(--od-action-content)',
+    actionSoft: buttons.actionSoft ?? 'var(--od-action-soft)',
+    focus: buttons.focus ?? 'var(--od-focus)',
     focusWidth: select.focusWidth,
     focusOffset: select.focusOffset,
-    radiusPanel: theme?.ordering?.radius?.panel ?? '10px',
+    radiusPanel: theme?.ordering?.radius?.panel ?? 'var(--od-radius-panel)',
     shadow: select.shadow,
     shadowRaised: theme?.ordering?.shadow?.['2'] ?? select.shadow,
-    dangerSignal: state?.danger?.signal ?? theme?.colors?.danger ?? '#EB3B3B',
-    dangerFunctional: state?.danger?.functional ?? theme?.colors?.danger ?? '#C92929',
-    dangerSoft: state?.danger?.soft ?? theme?.colors?.lightDanger ?? '#FDEBEC'
+    dangerSignal: state?.danger?.signal ?? theme?.colors?.danger ?? 'var(--od-danger-signal)',
+    dangerFunctional: state?.danger?.functional ?? theme?.colors?.danger ?? 'var(--od-danger-functional)',
+    dangerSoft: state?.danger?.soft ?? theme?.colors?.lightDanger ?? 'var(--od-danger-soft)'
   }
 }
 

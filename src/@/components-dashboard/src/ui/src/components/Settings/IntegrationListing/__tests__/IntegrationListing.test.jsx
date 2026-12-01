@@ -1,16 +1,16 @@
-// (the four developer cards are real buttons, and the focus enters the panel and comes back to its card) and
-// (the panel content leaves room for the 44px expand and close buttons of the SideBar).
+// (the four developer cards are real buttons, and the focus enters the panel and comes back to its card). the
+// panels are Product Sheets, which own the room of their close button, so the SideBar padding checks of and are gone.
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders, defaultTheme } from '~/__tests__/helpers/testUtils'
 
-const runtime = vi.hoisted(() => ({ width: 1440 }))
+const runtime = vi.hoisted(() => ({ width: 1440, level: 0 }))
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, fallback) => fallback],
-  useSession: () => [{ user: { level: 0 } }]
+  useSession: () => [{ user: { level: runtime.level } }]
 }))
 
 vi.mock('../../../../../../components/McpTokens', () => ({ MCP_ALLOWED_LEVELS: [0, 2] }))
@@ -27,17 +27,12 @@ vi.mock('../../../../../../utils/settingsRedirects', () => ({
   buildSettingsPath: ({ group, category, id }) => `/settings?group=${group}&category=${category}${id ? `&id=${id}` : ''}`
 }))
 
-vi.mock('../../../Shared', async () => ({
-  SideBar: (await vi.importActual('../../../Shared/UI/SideBar')).SideBar,
-  Modal: () => null
-}))
-
 vi.mock('react-hubspot-form', () => ({ default: () => null }))
 
-vi.mock('../../PluginList', () => ({ PluginList: () => <div data-testid='plugin-list'><h1>Plugins</h1><button type='button'>Add plugin</button></div> }))
-vi.mock('../../WebhookList', () => ({ WebhookList: () => <div data-testid='webhook-list'><h1>Webhooks</h1><button type='button'>Add webhook</button></div> }))
-vi.mock('../../ApiKeysList', () => ({ ApiKeysList: () => <div data-testid='api-keys-list'><h1>Api Keys</h1><button type='button'>Add API Key</button></div> }))
-vi.mock('../../McpTokens', () => ({ McpTokens: () => <div data-testid='mcp-tokens'><h1>MCP (Claude Code &amp; Codex)</h1></div> }))
+vi.mock('../../PluginList', () => ({ PluginList: ({ hideHeader }) => <div data-testid='plugin-list'>{!hideHeader && <h1>Plugins</h1>}<button type='button'>Add plugin</button></div> }))
+vi.mock('../../WebhookList', () => ({ WebhookList: ({ hideHeader }) => <div data-testid='webhook-list'>{!hideHeader && <h1>Webhooks</h1>}<button type='button'>Add webhook</button></div> }))
+vi.mock('../../ApiKeysList', () => ({ ApiKeysList: ({ hideHeader }) => <div data-testid='api-keys-list'>{!hideHeader && <h1>Api Keys</h1>}<button type='button'>Add API Key</button></div> }))
+vi.mock('../../McpTokens', () => ({ McpTokens: ({ hideHeader }) => <div data-testid='mcp-tokens'>{!hideHeader && <h1>MCP (Claude Code &amp; Codex)</h1>}</div> }))
 vi.mock('../../DoordashConnect', () => ({ DoordashConnect: () => null }))
 vi.mock('../../LalaMoveConnect', () => ({ LalaMoveConnect: () => null }))
 vi.mock('../../Deliverect', () => ({ Deliverect: () => null }))
@@ -48,11 +43,11 @@ vi.mock('../Analytics', () => ({ Analytics: () => null }))
 
 import { IntegrationListing } from '../index'
 
-const theme = { ...defaultTheme, colors: { ...defaultTheme.colors, secundary: '#f8f9fa' }, images: { general: {} } }
+const theme = { ...defaultTheme, images: { general: {} } }
 
-const render = () => renderWithProviders(<IntegrationListing avoidExpand />, {
+const render = (search = '') => renderWithProviders(<IntegrationListing avoidExpand />, {
   theme,
-  initialEntries: ['/settings?group=developers&category=developers']
+  initialEntries: [`/settings?group=developers&category=developers${search}`]
 })
 
 const CARDS = ['Plugins', 'Webhooks', 'Api Keys', 'MCP (Claude Code & Codex)']
@@ -99,9 +94,9 @@ describe('IntegrationListing developer cards', () => {
     await user.keyboard('{Enter}')
 
     const panel = await screen.findByTestId('plugin-list')
-    await waitFor(() => expect(document.activeElement).not.toBe(document.body))
-    expect(panel.closest('#plugins-integrations').contains(document.activeElement)).toBe(true)
-    expect(document.activeElement).toBe(within(panel).getByRole('heading', { name: 'Plugins' }))
+    const sheet = panel.closest('[role="dialog"]')
+    expect(sheet).toHaveAccessibleName('Plugins')
+    await waitFor(() => expect(sheet.contains(document.activeElement)).toBe(true))
 
     await user.click(screen.getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(screen.queryByTestId('plugin-list')).not.toBeInTheDocument())
@@ -116,83 +111,57 @@ describe('IntegrationListing developer cards', () => {
     await user.keyboard('{Enter}')
     await screen.findByTestId('api-keys-list')
 
-    fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
+    await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByTestId('api-keys-list')).not.toBeInTheDocument())
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Api Keys' }))
   })
 })
 
-describe('IntegrationListing panels and the SideBar expand button', () => {
-  afterEach(() => {
-    runtime.width = 1440
-  })
-
-  // The SideBar puts a 44px close button and a 44px expand button over the panel's right edge (20px from it), so the
-  // content ends 32px before it: the header actions of the lists (Add plugin, Add webhook, Add API Key) stay clear.
+describe('IntegrationListing panels', () => {
   it.each([
     ['Plugins', 'plugin-list'],
     ['Webhooks', 'webhook-list'],
-    ['Api Keys', 'api-keys-list']
-  ])('%s leaves room for the expand button at desktop width', async (name, testId) => {
+    ['Api Keys', 'api-keys-list'],
+    ['MCP (Claude Code & Codex)', 'mcp-tokens']
+  ])('%s opens in a Sheet named after its card', async (name, testId) => {
     render()
 
     fireEvent.click(screen.getByRole('button', { name }))
-    const content = (await screen.findByTestId(testId)).parentElement
+    const content = await screen.findByTestId(testId)
 
-    expect(getComputedStyle(content).paddingRight).toBe('32px')
+    expect(content.closest('[role="dialog"]')).toHaveAccessibleName(name)
+    expect(content.parentElement).toHaveClass('odc-int-panel')
   })
 
-  // review of batch S: the panel content may shrink below the wide Webhooks table, which scrolls in its own region, and
-  // focusing the title does not scroll the panel sideways
-  it('lets the panel content shrink and focuses the title without scrolling', async () => {
-    runtime.width = 400
-    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+  it('has no MCP card or panel for a user without the MCP level', () => {
+    runtime.level = 5
     render()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Webhooks' }))
-    const content = (await screen.findByTestId('webhook-list')).parentElement
-
-    expect(getComputedStyle(content).minWidth).toBe('0')
-    await waitFor(() => expect(focus.mock.calls.some(([options]) => options?.preventScroll === true)).toBe(true))
-    focus.mockRestore()
+    expect(screen.queryByRole('button', { name: 'MCP (Claude Code & Codex)' })).not.toBeInTheDocument()
+    runtime.level = 0
   })
 
-  // (overlap sweep): on a phone the expand button is not drawn, but the close button still is, 20 to 64px from the
-  // edge; the lists end their header 55px from it, so «Add plugin», «Add webhook» and «Add API Key» ran 9px under it
+  // The Sheet already titles each panel, so the panel must not repeat it as a first-level heading.
   it.each([
     ['Plugins', 'plugin-list'],
     ['Webhooks', 'webhook-list'],
-    ['Api Keys', 'api-keys-list']
-  ])('%s leaves room for the close button only on a phone', async (name, testId) => {
-    runtime.width = 400
+    ['Api Keys', 'api-keys-list'],
+    ['MCP (Claude Code & Codex)', 'mcp-tokens']
+  ])('%s panel has no heading of its own inside the Sheet', async (name, testId) => {
     render()
 
     fireEvent.click(screen.getByRole('button', { name }))
-    const content = (await screen.findByTestId(testId)).parentElement
+    const dialog = (await screen.findByTestId(testId)).closest('[role="dialog"]')
 
-    expect(screen.queryByRole('button', { name: 'Click to expand' })).not.toBeInTheDocument()
-    expect(getComputedStyle(content).paddingRight).toBe('16px')
+    expect(within(dialog).queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(within(dialog).getAllByRole('heading', { name })).toHaveLength(1)
   })
 
-  // (overlap sweep): the MCP header keeps 65px for the close button only; from 577px the expand button is drawn too
-  // and sat over the end of its description at 912, 1280 and 1440. There it takes the same room as the other three panels; on a
-  // phone its 65px already clear the close button, so nothing more (review of AH)
-  it('the MCP panel leaves room for the expand button at desktop width', async () => {
-    render()
+  it('a user without the MCP level who arrives with ?id=mcpTokens still gets the panel (it shows its own notice)', async () => {
+    runtime.level = 5
+    render('&id=mcpTokens')
 
-    fireEvent.click(screen.getByRole('button', { name: 'MCP (Claude Code & Codex)' }))
-    const content = (await screen.findByTestId('mcp-tokens')).parentElement
-
-    expect(getComputedStyle(content).paddingRight).toBe('32px')
-  })
-
-  it('the MCP panel takes no extra room on a phone', async () => {
-    runtime.width = 400
-    render()
-
-    fireEvent.click(screen.getByRole('button', { name: 'MCP (Claude Code & Codex)' }))
-    const content = (await screen.findByTestId('mcp-tokens')).parentElement
-
-    expect(['16px', '32px']).not.toContain(getComputedStyle(content).paddingRight)
+    expect(await screen.findByTestId('mcp-tokens')).toBeInTheDocument()
+    runtime.level = 0
   })
 })

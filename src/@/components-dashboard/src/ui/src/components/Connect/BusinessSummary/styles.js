@@ -264,7 +264,9 @@ export const BusinessConfigItem = styled.div`
   ${({ active }) => active && css`
     color: ${props => props.theme.colors.headingColor};
     border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;
+    border-bottom: ${props => props.theme.colors.primary} !important;
+    border-bottom-style: solid !important;
+    border-bottom-width: var(--od-x-hairline) !important;
     background-color: ${props => props.theme.colors.lightPrimary};
   `}
 

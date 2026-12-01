@@ -12,6 +12,9 @@
   font-family: var(--od-font-sans);
 }
 
+/* The save bar gives the focus back to the form when it goes (the form has tabindex -1): no ring on the whole form. */
+.odc-bdzi:focus { outline: none; }
+
 /* Two fields a row; one under 620px. `min-inline-size: 0` lets a field shrink instead of pushing the row. */
 .odc-bdzi-row {
   display: grid;
@@ -24,8 +27,14 @@
   min-inline-size: 0;
 }
 
+/* The price row of «Base + per km» has three: base, included km and the price per km. */
+.odc-bdzi-row[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 @media (max-width: 619px) {
-  .odc-bdzi-row {
+  .odc-bdzi-row,
+  .odc-bdzi-row[data-columns='3'] {
     grid-template-columns: minmax(0, 1fr);
   }
 }

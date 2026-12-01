@@ -1,8 +1,9 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import {
   BuilderThemeEditor as BuilderThemeEditorController,
   ToastType,
+  useApi,
   useLanguage,
   useToast,
   useUtils
@@ -13,7 +14,7 @@ import { Button, ConfirmDialog, EmptyState, IconButton, InlineNotice, Menu, Skel
 import { byKind, getProductKind } from '../utils'
 import { ThemeSchemaEditor, showsPath } from '../ThemeSchemaEditor'
 import { PathList } from '../ThemeSchemaEditor/PathList'
-import { componentGroupsOf, isClamped, isPlacedElsewhere, pageGroupsOf, storedErrorsOf } from '../ThemeSchemaEditor/schemaNodes'
+import { componentGroupsOf, isClamped, isPlacedElsewhere, pageGroupsOf, platformPathsOf, siteValuesOf, storedErrorsOf, themePathOf, withProjectComponents } from '../ThemeSchemaEditor/schemaNodes'
 import { THEME_NAME_MAX_LENGTH } from './CreateThemePanel'
 import './builder-themes.css'
 
@@ -50,6 +51,8 @@ export const getResetSections = (schema, location) => {
     const filled = template.replace('{component}', name).replace('{page}', name)
     return filled.includes('{platform}') ? platforms.map(platform => filled.replace('{platform}', platform)) : [filled]
   }).flatMap(narrow)
+    // A value a platform has of its own for a path of the section (Home page's name size on phones) goes back with it
+    .flatMap(path => [path, ...platformPathsOf(schema, path).map(phone => themePathOf(phone).join('.'))])
   const kind = ['page', 'component'].find(item => (section?.reset || []).some(template => template.includes(`{${item}}`)))
   if (!name || !kind) return reset
   const shown = (kind === 'page' ? pageGroupsOf(schema, name) : componentGroupsOf(schema, name)).flatMap(group => group.paths || [])
@@ -85,14 +88,15 @@ export const getEditorHref = ({ section, item }) => {
  * editor shows are marked, the rest listed); and what a save refused where
  * the editor shows nothing (`fieldErrors`).
  */
-export const ThemeNotices = ({ t, kind = 'web', schema, theme, edits, fieldErrors }) => {
+export const ThemeNotices = ({ t, kind = 'web', themeValues, theme, fieldErrors }) => {
+  const { schema, edits } = themeValues
   const dropped = Array.isArray(theme?.upgrade_dropped) ? theme.upgrade_dropped : []
   const invalid = Object.entries(storedErrorsOf(theme?.invalid, edits)).map(([path, code]) => ({ path, code }))
   // A number out of its range reads at the closest limit; anything else is dropped
   const clamped = invalid.filter(item => isClamped(item.code)).length
   const invalidDropped = invalid.length - clamped
-  const invalidHidden = invalid.filter(item => !showsPath(schema, item.path))
-  const refusedHidden = Object.entries(fieldErrors || {}).map(([path, code]) => ({ path, code })).filter(item => !showsPath(schema, item.path))
+  const invalidHidden = invalid.filter(item => !showsPath(themeValues, item.path))
+  const refusedHidden = Object.entries(fieldErrors || {}).map(([path, code]) => ({ path, code })).filter(item => !showsPath(themeValues, item.path))
   return (
     <>
       {theme?.upgraded_from && (
@@ -173,6 +177,7 @@ const BuilderThemeEditorUI = (props) => {
     rename,
     uploadImage,
     onUnsavedChange,
+    franchiseStores,
     product
   } = props
 
@@ -188,7 +193,25 @@ const BuilderThemeEditorUI = (props) => {
   const [nameDraft, setNameDraft] = useState('')
   const [nameError, setNameError] = useState(null)
 
-  const { schema, format } = schemaState
+  const [ordering] = useApi()
+  const { format } = schemaState
+  const schema = useMemo(() => withProjectComponents(schemaState.schema, ordering?.project), [schemaState.schema, ordering?.project])
+  const themeValues = {
+    schema,
+    current,
+    edits,
+    resolved: resolution?.resolved,
+    sources: resolution?.sources,
+    aliases: resolution?.aliases,
+    resolutionFromSaved: resolution?.fromSaved,
+    resolutionError: resolution?.error,
+    // What the website has (its saved type and settings): Screen designs shows only the screens it paints
+    site: siteValuesOf(product)
+  }
+  // Save and publish can settle after another layout edit. Read the same
+  // committed values as the notice instead of those at the start of the request.
+  const latestThemeValues = useRef(themeValues)
+  useLayoutEffect(() => { latestThemeValues.current = themeValues })
   // A website's or an app's: what the texts say of it
   const kind = getProductKind(product)
   const themeDetail = themeState.theme
@@ -296,7 +319,7 @@ const BuilderThemeEditorUI = (props) => {
   const resetSections = getResetSections(schema, location)
 
   // A refusal the editor marks nowhere says where it is listed instead
-  const invalidMessage = (errors) => (errors.length > 0 && errors.every(item => !showsPath(schema, item.path))
+  const invalidMessage = (errors) => (errors.length > 0 && errors.every(item => !showsPath(latestThemeValues.current, item.path))
     ? t('BUILDER_THEME_INVALID_HIDDEN', 'Some values aren’t valid and the editor doesn’t show them. They’re listed above the editor.')
     : t('BUILDER_THEME_INVALID', 'Some values aren’t valid. Check the marked fields.'))
 
@@ -438,24 +461,20 @@ const BuilderThemeEditorUI = (props) => {
           </p>
         </div>
 
-        <ThemeNotices t={t} kind={kind} schema={schema} theme={themeDetail} edits={edits} fieldErrors={fieldErrors} />
+        <ThemeNotices t={t} kind={kind} theme={themeDetail} themeValues={themeValues} fieldErrors={fieldErrors} />
 
         <ThemeSchemaEditor
+          {...themeValues}
           kind={kind}
-          schema={schema}
           format={format}
-          resolved={resolution?.resolved}
-          sources={resolution?.sources}
-          aliases={resolution?.aliases}
-          current={current}
-          edits={edits}
           fieldErrors={fieldErrors}
           invalid={themeDetail.invalid}
           setValue={setValue}
           uploadImage={uploadImage}
           editorAction={editorAction}
-          // A refused save: the section that shows the first value refused
-          focus={Object.keys(fieldErrors || {})[0]}
+          franchiseStores={franchiseStores}
+          // A refused save: the section that shows the first visible value refused
+          focus={Object.keys(fieldErrors || {}).find(path => showsPath(themeValues, path))}
           start={start}
           linkTo={getEditorHref}
           onLocationChange={followLocation}

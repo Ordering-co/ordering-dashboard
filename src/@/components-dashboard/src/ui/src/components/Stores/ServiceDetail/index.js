@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useLanguage, DragAndDrop, ExamineClick, useUtils } from '../../../../../index'
-import { Alert, Modal, ImageCrop } from '../../Shared'
+import { ImageCrop } from '../../Shared'
+import { AlertDialog, Button, Dialog, Skeleton, Switch, TextArea, TextField } from '../../Shared/Product'
+import { Image as ImageIcon } from '../../Shared/Icon'
 import { bytesConverter } from '../../../utils'
-import BiImage from '@meronex/icons/bi/BiImage'
-import { Button, Input, TextArea, Switch } from '../../../styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { Select } from '../../../styles/Select/FirstSelect'
 
 import {
@@ -17,6 +15,7 @@ import {
   UploadImageIconContainer,
   UploadImageIcon,
   InputWrapper,
+  FieldBlock,
   ActionsForm,
   FieldRow,
   SelectWrapper,
@@ -49,6 +48,10 @@ export const ServiceDetail = (props) => {
   const [cropState, setCropState] = useState({ name: null, data: null, open: false })
   const [curPreorderTime, setCurPreorderTime] = useState({})
   const [isCustom, setIsCustom] = useState(false)
+  // the text fields are uncontrolled: they take the service's values once per service. Following `product` (it changes on save) made
+  // Base UI warn («changing the default value state of an uncontrolled FieldControl»).
+  const [initialProduct, setInitialProduct] = useState(product)
+  if (initialProduct?.id !== product?.id) setInitialProduct(product)
   const [autoGenerateCode, setAutoGenerate] = useState({
     isAutoGenerate: false,
     autoCodeText: product?.slug
@@ -248,16 +251,16 @@ export const ServiceDetail = (props) => {
             <ExamineClick
               onFiles={files => handleFiles(files)}
               childRef={(e) => { productImageInputRef.current = e }}
-              accept='image/png, image/jpeg, image/jpg'
+              accept='image/png, image/jpeg, image/jpg, image/webp'
               disabled={formState.loading}
             >
               <DragAndDrop
                 onDrop={dataTransfer => handleFiles(dataTransfer.files)}
-                accept='image/png, image/jpeg, image/jpg'
+                accept='image/png, image/jpeg, image/jpg, image/webp'
                 disabled={formState.loading}
               >
                 {formState.loading
-                  ? (<SkeletonWrapper><Skeleton /></SkeletonWrapper>)
+                  ? (<SkeletonWrapper><Skeleton shape='box' size='100%' block='100%' /></SkeletonWrapper>)
                   : (
                       (!formState.changes?.images || formState.result?.result === 'Network Error' || formState.result.error)
                         ? product?.images && (<img src={optimizeImage(product?.images, 'h_200,c_limit')} alt='product image' loading='lazy' />)
@@ -265,27 +268,28 @@ export const ServiceDetail = (props) => {
                     )}
                 <UploadImageIconContainer>
                   <UploadImageIcon>
-                    <BiImage />
+                    <ImageIcon />
                     <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
                   </UploadImageIcon>
                 </UploadImageIconContainer>
               </DragAndDrop>
             </ExamineClick>
           </ProductImage>
-          <InputWrapper>
-            <label>{t('Name_V2', 'Name')}</label>
-            <Input
+          <FieldBlock>
+            <TextField
+              label={t('Name_V2', 'Name')}
               name='name'
               placeholder={t('Name', 'name')}
-              defaultValue={product?.name}
-              onChange={handleChangeInput}
+              key={product?.id}
+              defaultValue={initialProduct?.name}
+              onChange={(value) => handleChangeInput({ target: { name: 'name', value } })}
               ref={formMethods.register({
                 required: t('NAME_REQUIRED', 'The name is required')
               })}
               disabled={formState.loading}
               autoComplete='off'
             />
-          </InputWrapper>
+          </FieldBlock>
           {((formState?.changes?.type ?? product?.type) === 'service') && (
             <FieldRow>
               <SelectWrapper>
@@ -330,15 +334,14 @@ export const ServiceDetail = (props) => {
               )}
             </FieldRow>
           )}
-          <InputWrapper>
-            <label className='space-between'>
-              <span>{t('PRICE', 'Price')}</span>
-            </label>
-            <Input
+          <FieldBlock>
+            <TextField
+              label={t('PRICE', 'Price')}
               name='price'
               placeholder={parsePrice(0)}
-              defaultValue={product?.price}
-              onChange={(e) => handleChangeFormState({ price: Number(e.target.value) })}
+              key={product?.id}
+              defaultValue={initialProduct?.price}
+              onChange={(value) => handleChangeFormState({ price: Number(value) })}
               disabled={formState.loading}
               autoComplete='off'
               onKeyPress={(e) => {
@@ -347,40 +350,41 @@ export const ServiceDetail = (props) => {
                 }
               }}
             />
-          </InputWrapper>
-          <InputWrapper>
-            <label>{t('DESCRIPTION', 'Description')}</label>
+          </FieldBlock>
+          <FieldBlock>
             <TextArea
+              label={t('DESCRIPTION', 'Description')}
               rows={4}
               name='description'
               placeholder={t('TYPE_BUSINESS_SHORT_DESCRIPTION', 'Write a little description')}
-              defaultValue={product?.description}
-              onChange={handleChangeInput}
+              key={product?.id}
+              defaultValue={initialProduct?.description}
+              onChange={(value) => handleChangeInput({ target: { name: 'description', value } })}
               disabled={formState.loading}
               autoComplete='off'
             />
-          </InputWrapper>
+          </FieldBlock>
           <PropertyOptionWrapper>
             <PropertyOption>
               <label>{t('FEATURED', 'Featured')}</label>
               <Switch
+                label={t('FEATURED', 'Featured')}
                 defaultChecked={product?.featured || false}
-                onChange={val => handleChangeFormState({ featured: val })}
+                onCheckedChange={val => handleChangeFormState({ featured: val })}
               />
             </PropertyOption>
             <PropertyOption>
               <label>{t('UPSELLING', 'Upselling')}</label>
               <Switch
+                label={t('UPSELLING', 'Upselling')}
                 defaultChecked={product?.upselling || false}
-                onChange={val => handleChangeFormState({ upselling: val })}
+                onCheckedChange={val => handleChangeFormState({ upselling: val })}
               />
             </PropertyOption>
           </PropertyOptionWrapper>
           <ActionsForm>
             {onCancel && (
               <Button
-                outline
-                borderRadius='7.6px'
                 type='button'
                 onClick={() => onCancel(false)}
                 disabled={formState.loading}
@@ -390,8 +394,7 @@ export const ServiceDetail = (props) => {
             )}
             <Button
               type='submit'
-              color='primary'
-              borderRadius='7.6px'
+              variant='primary'
               disabled={formState.loading || Object.keys(formState?.changes).length === 0}
             >
               {formState?.loading ? t('LOADING', 'Loading') : t('SAVE', 'Save')}
@@ -400,30 +403,27 @@ export const ServiceDetail = (props) => {
         </FormInput>
       </Container>
 
-      <Alert
-        width='700px'
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
+        <Dialog
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          size='lg'
+          title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
+          onOpenChange={() => setCropState({ ...cropState, open: false })}
         >
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

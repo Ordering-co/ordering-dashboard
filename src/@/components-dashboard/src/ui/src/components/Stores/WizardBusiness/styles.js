@@ -1,36 +1,29 @@
 import styled from 'styled-components'
+import { Sheet } from '../../Shared/Product'
+import './wizard-business.css'
 
-export const TurtorialEndContainier = styled.div`
-  padding: 20px;
-  width: 100%;
-  > h1 {
-    font-size: var(--od-type-title-size);
-    font-weight: 700;
-  }
-`
+// The width the SideBar had (500px) lives in wizard-business.css: it needs the Sheet's phone breakpoint, which a var() cannot hold.
+export const WizardSheet = styled(Sheet).attrs({ className: 'odc-wizard-sheet' })``
+
 export const FirstStoreContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: calc(100% - 100px);
+  min-block-size: 100%;
+  color: var(--od-text);
 
-  img {
-    width: 330px;
-    margin-bottom: 59px;
-  }
   > h1 {
-    font-size: var(--od-type-title-size);
-    font-weight: 700;
+    font-size: var(--od-x-type-title-size);
+    font-weight: var(--od-font-weight-bold);
+    line-height: var(--od-x-leading-title);
     margin: 0;
   }
 
   > p {
     font-size: var(--od-type-content-size);
-    margin: 5px 0 39px 0;
-  }
-
-  button {
-    height: 42px;
+    line-height: var(--od-x-leading-body);
+    margin-block: var(--od-space-1) var(--od-space-6);
+    margin-inline: 0;
   }
 `

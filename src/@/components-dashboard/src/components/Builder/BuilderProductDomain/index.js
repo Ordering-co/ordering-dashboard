@@ -58,18 +58,18 @@ export const BuilderProductDomain = (props) => {
     setDomainState({ loading: false, domain: response.result?.domain ?? null, error: false })
   }
 
-  /** Answers `{ ok, errorCodes, cnameTarget, own }`; on success the state is the API's answer. */
+  /** Answers `{ ok, errorCodes, cnameTarget, own, heldBy, txt }`; on success the state is the API's answer. */
   const settle = (response) => {
     if (response.error) {
       const pageFailure = getBuilderPageFailure(response)
       if (pageFailure) onPageFailure && onPageFailure(pageFailure)
-      return { ok: false, errorCodes: response.errorCodes, cnameTarget: response.cnameTarget ?? null, own: null }
+      return { ok: false, errorCodes: response.errorCodes, cnameTarget: response.cnameTarget ?? null, own: null, heldBy: response.heldBy ?? null, txt: response.txt ?? null }
     }
     // A read still on its way is older than this answer
     domainRequest.current++
     const domain = response.result?.domain ?? null
     setDomainState({ loading: false, domain, error: false })
-    return { ok: true, errorCodes: [], cnameTarget: null, own: domain?.own ?? null }
+    return { ok: true, errorCodes: [], cnameTarget: null, own: domain?.own ?? null, heldBy: null, txt: null }
   }
 
   const run = async (action, call) => {
@@ -80,7 +80,8 @@ export const BuilderProductDomain = (props) => {
   }
 
   /** `domain` as typed: the API takes a URL or a host. */
-  const saveDomain = (domain) => run('save', () => saveBuilderProductDomain(ordering, token, productId, domain))
+  const saveDomain = (domain, { transfer = false } = {}) =>
+    run('save', () => saveBuilderProductDomain(ordering, token, productId, domain, ...(transfer ? [true] : [])))
 
   const removeDomain = () => run('remove', () => removeBuilderProductDomain(ordering, token, productId))
 

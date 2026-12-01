@@ -10,7 +10,7 @@ import { fetchMenuImportSync } from './logMenuImportSync'
 import { readableImportError } from './menuImportErrors'
 import { clearRun } from './menuImportRuns'
 import { fillTemplate } from './fillTemplate'
-import { ImportOutcome, ImportOutcomeActions, ImportRunning, useImportRunView } from './ImportOutcome'
+import { ImportOutcome, ImportOutcomeActions, ImportRunning, useImportRunView, hasImportOutcome } from './ImportOutcome'
 import { ImportStores, importConsequence, useImportStores } from './ImportStores'
 import './importer-dialog.css'
 
@@ -37,7 +37,7 @@ export const GloriaFoodImportDialog = ({ open, onClose, business, onGoToProducts
   const [{ user, token }] = useSession()
   const [ordering] = useApi()
   const history = useHistory()
-  const { triggerImport, isImporting, status = 'idle', error, result, startedAt, reset } = useMenuImport('gloriafood')
+  const { triggerImport, isImporting, status = 'idle', error, result, startedAt, reset, retryJob, checkJob } = useMenuImport('gloriafood', { open, businessId: business?.id })
   const { runRef, storedRun, viewStatus } = useImportRunView({
     project: ordering?.project,
     businessId: business?.id,
@@ -59,7 +59,7 @@ export const GloriaFoodImportDialog = ({ open, onClose, business, onGoToProducts
   // what replaces the form: the success (the callback of this session or the hook, as main), the lost connection, or some stores failed
   const outcome = importSuccess || viewStatus === 'success'
     ? 'success'
-    : ['unknown', 'partial', 'queued'].includes(viewStatus) ? viewStatus : null
+    : hasImportOutcome(viewStatus) ? viewStatus : null
   const retryStoreIds = viewStatus === 'partial' && result
     ? [...(result.failed || []).map(({ businessId }) => businessId), ...(result.pending || [])]
     : []
@@ -250,10 +250,12 @@ export const GloriaFoodImportDialog = ({ open, onClose, business, onGoToProducts
         onGoToProducts={handleGoToProducts}
         onCheckProducts={handleGoToProducts}
         // «Import another» is main's, once the hook confirmed the success
-        onImportAnother={viewStatus === 'success' ? handleImportAnother : undefined}
-        onRetry={outcome === 'partial' ? handleRetryStores : handleRetry}
+        onImportAnother={['success', 'job-expired', 'job-error'].includes(viewStatus) ? handleImportAnother : undefined}
+        onRetry={result?.canRetryJob ? retryJob : outcome === 'partial' ? handleRetryStores : handleRetry}
+        onCheckJob={checkJob}
         onClose={() => onClose?.()}
-        retryCount={outcome === 'partial' ? (lastParams ? retryStoreIds.length : 0) : sentStoreCount}
+        result={result}
+        retryCount={outcome === 'partial' ? (result?.canRetryJob || (lastParams && !result?.jobId) ? retryStoreIds.length : 0) : sentStoreCount}
       />
     )
   } else if (step === 'help') {
@@ -291,13 +293,14 @@ export const GloriaFoodImportDialog = ({ open, onClose, business, onGoToProducts
       size='md'
       title={t('IMPORTER_MODAL_GLORIAFOOD_TITLE', 'Import from GloriaFood')}
       closeLabel={t('CLOSE', 'Close')}
+      scrimDismissible={false}
       dismissible={!isImporting}
       closeDisabled={isImporting}
       initialFocus={outcome ? primaryRef : undefined}
       footer={footer}
     >
       <div className='odc-imp-body'>
-        {outcome && <ImportOutcome status={outcome} result={['success', 'partial', 'queued'].includes(viewStatus) ? result : null} t={t} nameOf={stores.nameOf} storeCount={sentStoreCount} />}
+        {outcome && <ImportOutcome status={outcome} result={status === viewStatus ? result : null} t={t} nameOf={stores.nameOf} storeCount={sentStoreCount} />}
 
         {!outcome && showImporting && (
           <ImportRunning

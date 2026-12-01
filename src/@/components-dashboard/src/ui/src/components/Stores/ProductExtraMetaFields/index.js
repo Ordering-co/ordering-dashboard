@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage, ProductExtraMetaFields as ProductExtraMetaFieldsController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import BsTrash from '@meronex/icons/bs/BsTrash'
-import BsPlusSquare from '@meronex/icons/bs/BsPlusSquare'
+import { Trash2, SquarePlus } from '../../Shared/Icon'
+import { AlertDialog, IconButton, Skeleton } from '../../Shared/Product'
+import './meta-fields-responsive.css'
 
-import { Alert } from '../../Shared'
 import { Select } from '../../../styles/Select'
 import { Select as FirstSelect } from '../../../styles/Select/FirstSelect'
 import { useForm } from 'react-hook-form'
@@ -139,19 +137,19 @@ const ProductExtraMetaFieldsUI = (props) => {
     <>
       {metaFieldsList.loading
         ? (
-        <WrapMetaFields>
+        <WrapMetaFields className='od-extra-meta-fields'>
           {[...Array(3).keys()].map(i => (
             <SkeletonItem key={i}>
-              <Skeleton width={50} height={30} />
-              <Skeleton width={50} height={30} />
-              <Skeleton width={150} height={30} />
-              <Skeleton width={25} height={30} />
+              <Skeleton size='10%' block='var(--od-x-control-height)' />
+              <Skeleton size='10%' block='var(--od-x-control-height)' />
+              <Skeleton size='30%' block='var(--od-x-control-height)' />
+              <Skeleton size='5%' block='var(--od-x-control-height)' />
             </SkeletonItem>
           ))}
         </WrapMetaFields>
           )
         : (
-        <WrapMetaFields>
+        <WrapMetaFields className='od-extra-meta-fields'>
           <MetaTitle>
             {t('CUSTOM_FIELDS', 'Custom Fields')}
           </MetaTitle>
@@ -177,7 +175,11 @@ const ProductExtraMetaFieldsUI = (props) => {
                     </>
                       )}
                 </RoundBorder>
-                <BsTrash onClick={() => handleDeleteMetaField(metaField.id)} />
+                <IconButton
+                    icon={Trash2}
+                    label={t('DELETE', 'Delete')}
+                    onClick={() => handleDeleteMetaField(metaField.id)}
+                  />
               </div>
             </MetaContainer>
           ))}
@@ -281,24 +283,23 @@ const ProductExtraMetaFieldsUI = (props) => {
                     />
                   </div>
                 )}
-                <button
+                <IconButton
                   type='submit'
-                >
-                  <BsPlusSquare />
-                </button>
+                  icon={SquarePlus}
+                  label={t('ADD', 'Add')}
+                />
               </div>
             </MetaAddContainer>
           </MetaAddForm>
         </WrapMetaFields>
           )}
-      <Alert
+      <AlertDialog
         title={t('ERROR')}
         content={alertState.content}
-        acceptText={t('ACCEPT')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

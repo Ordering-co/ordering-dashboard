@@ -43,8 +43,10 @@ vi.mock('~components', () => ({ ...index, ...fakes }))
 vi.mock('../../../../hooks/useGoogleMapsSdk', () => ({
   useGoogleMapsSdk: () => probe.sdk
 }))
+vi.mock('../../../../../../utils/useStoreTimezone', () => ({
+  useStoreTimezone: () => (...args) => probe.fetchTimezone(...args)
+}))
 vi.mock('../../BusinessLocation/geo', () => ({
-  fetchTimezone: (...args) => probe.fetchTimezone(...args),
   reverseGeocode: (...args) => probe.reverseGeocode(...args)
 }))
 
@@ -138,7 +140,7 @@ describe('Store add › Location', () => {
     await act(async () => { probe.pick(PLACE) })
     await settle()
     expect(spy).toHaveBeenNthCalledWith(1, MAIN_PICK)
-    expect(probe.fetchTimezone).toHaveBeenCalledWith({ lat: 40.41, lng: -3.70 }, 'maps-key')
+    expect(probe.fetchTimezone).toHaveBeenCalledWith({ lat: 40.41, lng: -3.70 })
     expect(spy).toHaveBeenNthCalledWith(2, { timezone: 'Europe/Madrid' })
     expect(spy).toHaveBeenCalledTimes(2)
     expect(screen.getByTestId('google-map').getAttribute('data-lat')).toBe('40.41')
@@ -230,7 +232,7 @@ describe('Store add › Location', () => {
     await act(async () => { probe.mapProps.handleChangeCenter(latLng(40.5, -3.6)) })
     await settle()
     expect(spy).toHaveBeenNthCalledWith(1, { location: { lat: 40.5, lng: -3.6, zipcode: -1, zoom: 15 } })
-    expect(probe.fetchTimezone).toHaveBeenCalledWith({ lat: 40.5, lng: -3.6 }, 'maps-key')
+    expect(probe.fetchTimezone).toHaveBeenCalledWith({ lat: 40.5, lng: -3.6 })
     expect(spy).toHaveBeenNthCalledWith(2, { timezone: 'Europe/Madrid' })
     const offer = screen.getByRole('status')
     expect(within(offer).getByText('Gran Vía 2, Madrid, Spain')).toBeTruthy()

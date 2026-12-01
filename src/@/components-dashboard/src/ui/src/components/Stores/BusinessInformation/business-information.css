@@ -36,12 +36,25 @@
   line-height: var(--od-x-leading-ui);
 }
 
-/* Header image and logo side by side where there is room. */
+/* : the header is its own full-width row (it crops like the store banner, --od-x-control-height × 9 was too narrow
+   for that proportion) and the logo sits below it, readable without a horizontal scroll at any width. */
 .odc-bi-images {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--od-x-control-height) * 9)), 1fr));
   gap: var(--od-space-4);
   min-inline-size: 0;
+}
+
+/* The preview fills the row like the store banner; actions and hint wrap under it (the body is already a wrapping flex row). */
+.odc-bi-image-header .odc-image-field-preview[data-ratio] {
+  inline-size: 100%;
+}
+
+/* A square card like the store's logo: logo_size ~120px default (--od-x-control-height × 3.75), card radius ≈ 8% of the
+   side, and the card's white surface so a transparent logo reads the same as on the storefront. */
+.odc-bi-image-logo .odc-image-field-preview[data-ratio] {
+  inline-size: calc(var(--od-x-control-height) * 3.75);
+  border-radius: calc(var(--od-x-control-height) * 3.75 * 0.08);
+  background: var(--od-surface);
 }
 
 /* Phone and mobile side by side where there is room; one column on a phone. */
@@ -74,4 +87,25 @@
    clears the bar and a gap (the same rule as the Users profile form). */
 .odc-bi-form :is(input, select, textarea, button, [role='switch'], [role='radio']) {
   scroll-margin-block-end: calc(var(--od-space-8) * 2 + var(--od-space-4));
+}
+
+/*   · «Online ordering»: the switch, its help line and the notice for what the website shows when it is off. */
+.odc-bi-switch {
+  display: grid;
+  gap: var(--od-x-space-half);
+  justify-items: start;
+}
+
+.odc-bi-help {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* .odc-notice brings the page gutter as its inline margin; here it sits flush with the switch above it. */
+.odc-bi-form .odc-bi-notice {
+  margin-inline: 0;
+  margin-block-start: var(--od-space-2);
+  justify-self: stretch;
 }

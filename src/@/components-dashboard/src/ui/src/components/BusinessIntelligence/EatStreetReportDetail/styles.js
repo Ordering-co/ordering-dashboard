@@ -14,31 +14,35 @@ export const ActionBar = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: 18px 16px 10px;
-  border-bottom: 1px solid ${props => props.theme.colors?.borderColor || '#E9ECEF'};
+  padding: var(--od-space-4) var(--od-space-4) var(--od-x-space-2-5);
+  border-bottom-width: var(--od-x-hairline);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-border);
 `
 
 export const ActionButton = styled.button`
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border: 1px solid ${props => props.theme.colors?.borderColor || '#E9ECEF'};
-  border-radius: 8px;
+  gap: var(--od-x-space-1-5);
+  padding: var(--od-space-2) var(--od-space-4);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
   background: transparent;
-  color: ${props => props.theme.colors?.primary || '#E63757'};
+  color: var(--od-action);
   font-size: var(--od-type-control-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--od-duration-base) var(--od-ease-standard);
 
   &:hover {
-    background: ${props => props.theme.colors?.primaryContrast || '#FFF2F4'};
+    background: var(--od-action-soft);
   }
 
   svg {
-    width: 14px;
-    height: 14px;
+    width: var(--od-x-icon-sm);
+    height: var(--od-x-icon-sm);
   }
 `
 

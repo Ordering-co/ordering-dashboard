@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { Button, AlertDialog } from '../../Shared/Product'
 import { useLanguage } from '../../../../../index'
-import { Button } from '../../../styles'
-import { Alert } from '../../Shared'
 import { LayoutStyleGroup } from './LayoutStyleGroup'
 import { setThemePath } from './setThemePath'
 
@@ -213,22 +212,20 @@ export const AdvancedLayouts = (props) => {
         )}
         <ButtonWrapper>
           <Button
-            color='primary'
-            borderRadius='8px'
+            variant='primary'
             onClick={() => handleUpdateSiteTheme(themeValuesRef?.current)}
           >
             {t('SAVE', 'Save')}
           </Button>
         </ButtonWrapper>
       </Container>
-      <Alert
+      <AlertDialog
         title={t('ORDERING', 'Ordering.co')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

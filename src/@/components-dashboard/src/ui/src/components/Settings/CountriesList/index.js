@@ -1,28 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Pagination, SideBar, Confirm } from '../../Shared'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { useTheme } from 'styled-components'
-import FiMoreVertical from '@meronex/icons/fi/FiMoreVertical'
-import { Switch } from '../../../styles'
+import { Ellipsis } from '../../Shared/Icon'
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  EmptyState,
+  Menu,
+  Pagination,
+  Sheet,
+  Switch
+} from '../../Shared/Product'
 import { CountryDetails } from '../CountryDetails'
-import RiCheckboxBlankLine from '@meronex/icons/ri/RiCheckboxBlankLine'
-import RiCheckboxFill from '@meronex/icons/ri/RiCheckboxFill'
 
 import {
   CountriesContainer,
-  ActionsContainer,
-  EnableWrapper,
-  ActionSelectorWrapper,
-  CountryWrapper,
-  CheckboxWrapper,
-  CountryName,
-  AddCountryButton,
+  ActionsCell,
   PagesBottomContainer
 } from './styles'
+
+const PAGE_SIZES = [10, 25, 50]
+
+// «Showing _from_–_to_ of _total_» with the numbers as figures
+const fillTemplate = (template, values, figure) => template.split(/(_[a-z]+_)/).map((part, index) => {
+  const name = part.match(/^_([a-z]+)_$/)?.[1]
+  return name && values[name] !== undefined ? <React.Fragment key={index}>{figure(values[name])}</React.Fragment> : part
+})
 
 export const CountriesList = (props) => {
   const {
@@ -39,34 +43,24 @@ export const CountriesList = (props) => {
   const history = useHistory()
   const query = new URLSearchParams(useLocation().search)
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [currentPage, setCurrentPage] = useState(1)
   const [countriesPerPage, setCountriesPerPage] = useState(10)
-  const [totalPages, setTotalPages] = useState(null)
+  const [totalItems, setTotalItems] = useState(0)
   const [currentCountries, setCurrentCountries] = useState([])
 
   const [openDetails, setOpenDetails] = useState(false)
   const [selectedCountry, setSelectedCountry] = useState(null)
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
 
-  // what opened the panel gets the focus back when it closes (the panel takes it when it opens).
-  const rowRefs = useRef({})
+  // the Sheet takes the focus when it opens and gives it back to what opened it (a row, or «Add new country»).
+  // When there was no opener (the panel opened from the URL) the focus goes to «Add new country».
   const addButtonRef = useRef(null)
-  const openerRef = useRef(null) // a country id, or 'add'
-  const wasOpenRef = useRef(false)
-
-  useEffect(() => {
-    const wasOpen = wasOpenRef.current
-    wasOpenRef.current = openDetails
-    if (!wasOpen || openDetails) return
-    // Only when the focus went down with the panel: a control the user moved to meanwhile keeps it.
-    const active = document.activeElement
-    if (active && active !== document.body) return
-    const opener = openerRef.current
-    openerRef.current = null
-    const target = (opener !== 'add' && rowRefs.current[opener]) || addButtonRef.current
-    target?.focus({ preventScroll: true })
-  }, [openDetails])
+  // the Sheet keeps its title while it slides out, when the selection is already gone
+  const titleRef = useRef('')
+  const title = selectedCountry
+    ? t('COUNTRY_SETTINGS', 'Country settings')
+    : t('ADD_NEW_COUNTRY ', 'Add new country')
+  if (openDetails) titleRef.current = title
 
   const handleChangePageSize = (pageSize) => {
     const expectedPage = Math.ceil(((currentPage - 1) * countriesPerPage + 1) / pageSize)
@@ -76,27 +70,20 @@ export const CountriesList = (props) => {
 
   useEffect(() => {
     if (countriesState.loading) return
-    let _totalPages
     let dropdownOptions = []
     if (searchValue) {
       dropdownOptions = countriesState.countries.filter(option => option.name?.toLowerCase().includes(searchValue?.toLowerCase()))
     } else {
       dropdownOptions = [...countriesState.countries]
     }
-    if (dropdownOptions.length > 0) {
-      _totalPages = Math.ceil(dropdownOptions.length / countriesPerPage)
-    }
     const indexOfLastPost = currentPage * countriesPerPage
     const indexOfFirstPost = indexOfLastPost - countriesPerPage
     const _currentDropdownOptions = dropdownOptions.slice(indexOfFirstPost, indexOfLastPost)
-    setTotalPages(_totalPages)
+    setTotalItems(dropdownOptions.length)
     setCurrentCountries(_currentDropdownOptions)
   }, [countriesState, currentPage, countriesPerPage, searchValue])
 
-  const handleClickCountry = (e, country, isInitialRender) => {
-    const isInvalid = e?.target?.closest('.country-checkbox') || e?.target?.closest('.country-enabled') || e?.target?.closest('.country-actions')
-    if (isInvalid) return
-    openerRef.current = country.id
+  const handleClickCountry = (country, isInitialRender) => {
     setSelectedCountry(country)
     setOpenDetails(true)
     if (!isInitialRender) {
@@ -153,153 +140,121 @@ export const CountriesList = (props) => {
     if (countryId) {
       const initCountry = countriesState.countries.find(country => country.id === Number(countryId))
       if (initCountry) {
-        handleClickCountry(null, initCountry, true)
+        handleClickCountry(initCountry, true)
       }
     }
   }, [countriesState.loading])
 
+  const columns = [
+    {
+      id: 'name',
+      header: t('COUNTRY', 'Country'),
+      rowHeader: true,
+      wrap: true,
+      cell: country => <span dir='auto'>{country?.name}</span>
+    },
+    {
+      id: 'actions',
+      header: t('ACTIONS', 'Actions'),
+      // The menu items live in a portal: their clicks still bubble (React) to the row and would open the panel.
+      cell: country => (
+        <ActionsCell data-odc-no-open='' onClick={event => event.stopPropagation()}>
+          <Switch
+            defaultChecked={country?.enabled}
+            aria-label={`${t('ENABLE', 'Enable')}: ${country?.name ?? ''}`}
+            onCheckedChange={enabled => handleUpdateCountry(country.id, { enabled })}
+          >
+            {t('ENABLE', 'Enable')}
+          </Switch>
+          <Menu
+            icon={Ellipsis}
+            label={t('STORES_ROW_ACTIONS', 'Actions for _name_').replace('_name_', country?.name ?? '')}
+            items={[
+              { key: 'edit', label: t('EDIT', 'Edit'), onSelect: () => handleClickCountry(country, true) },
+              { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: () => onDeleteCountry(country.id) }
+            ]}
+          />
+        </ActionsCell>
+      )
+    }
+  ]
+
   return (
     <CountriesContainer>
-      <CountryWrapper isHeader>
-        <CountryName>
-          <CheckboxWrapper
-            onClick={() => handleAllCheckbox()}
-            active={!countriesState.loading && selectedCountries.length === currentCountries.length}
-          >
-            {!countriesState.loading && selectedCountries.length === currentCountries.length
-              ? (
-              <RiCheckboxFill />
-                )
-              : (
-              <RiCheckboxBlankLine />
-                )}
-          </CheckboxWrapper>
-          <span>{t('COUNTRY', 'Zone')}</span>
-        </CountryName>
-        <ActionsContainer isHeader>{t('ACTIONS', 'Actions')}</ActionsContainer>
-      </CountryWrapper>
-      {countriesState.loading
-        ? (
-            [...Array(10).keys()].map(i => (
-          <CountryWrapper key={i}>
-            <CountryName><Skeleton width={150} /></CountryName>
-            <ActionsContainer><Skeleton width={100} /></ActionsContainer>
-          </CountryWrapper>
-            ))
-          )
-        : (
-        <>
-          {currentCountries.length > 0 && (
-            <>
-              {currentCountries.map(country => (
-                <CountryWrapper
-                  key={country.id}
-                  ref={node => { rowRefs.current[country.id] = node }}
-                  tabIndex={-1}
-                  active={selectedCountry?.id === country.id}
-                  onClick={e => handleClickCountry(e, country)}
-                >
-                  <CountryName>
-                    <CheckboxWrapper
-                      className='country-checkbox'
-                      onClick={() => handleCheckCountry(country)}
-                      active={selectedCountries.find(_country => _country?.id === country.id)}
-                    >
-                      {selectedCountries.find(_country => _country?.id === country.id)
-                        ? (
-                        <RiCheckboxFill />
-                          )
-                        : (
-                        <RiCheckboxBlankLine />
-                          )}
-                    </CheckboxWrapper>
-                    <span>{country?.name}</span>
-                  </CountryName>
-                  <ActionsContainer>
-                    <EnableWrapper className='country-enabled'>
-                      <span>{t('ENABLE', 'Enable')}</span>
-                      <Switch
-                        defaultChecked={country?.enabled}
-                        onChange={enabled => handleUpdateCountry(country.id, { enabled })}
-                      />
-                    </EnableWrapper>
-                    <ActionSelectorWrapper className='country-actions'>
-                      <DropdownButton
-                        menuAlign={theme?.rtl ? 'left' : 'right'}
-                        title={<FiMoreVertical />}
-                        id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                      >
-                        <Dropdown.Item
-                          onClick={() => {
-                            openerRef.current = country.id
-                            setSelectedCountry(country)
-                            setOpenDetails(true)
-                          }}
-                        >
-                          {t('EDIT', 'Edit')}
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onClick={() => onDeleteCountry(country.id)}
-                        >
-                          {t('DELETE', 'Delete')}
-                        </Dropdown.Item>
-                      </DropdownButton>
-                    </ActionSelectorWrapper>
-                  </ActionsContainer>
-                </CountryWrapper>
-              ))}
-            </>
-          )}
-        </>
-          )}
+      <DataTable
+        label={t('COUNTRIES', 'Countries')}
+        columns={columns}
+        rows={currentCountries}
+        getRowId={country => country.id}
+        activeRowId={selectedCountry?.id}
+        onOpenRow={country => handleClickCountry(country)}
+        selection={{
+          selectedIds: selectedCountries.map(country => country.id),
+          allLabel: t('SELECT_ALL', 'Select all'),
+          rowLabel: country => t('STORES_SELECT_ROW', 'Select _name_').replace('_name_', country?.name ?? ''),
+          onToggle: (id, country) => handleCheckCountry(country),
+          onToggleAll: () => handleAllCheckbox()
+        }}
+        loading={countriesState.loading}
+        loadingLabel={t('LOADING', 'Loading')}
+        skeletonRows={10}
+        empty={searchValue ? <EmptyState role='status' title={t('NO_RESULTS_FOUND', 'No results found')} /> : null}
+      />
 
       {!countriesState.loading && (
         <PagesBottomContainer>
-          <AddCountryButton
-            as='button'
-            type='button'
+          <Button
+            variant='link'
             ref={addButtonRef}
             onClick={() => {
-              openerRef.current = 'add'
               setSelectedCountry(null)
               setOpenDetails(true)
             }}
           >
             {t('ADD_NEW_COUNTRY ', 'Add new country')}
-          </AddCountryButton>
-          {currentCountries?.length > 0 && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              handleChangePage={page => setCurrentPage(page)}
-              defaultPageSize={countriesPerPage}
-              handleChangePageSize={handleChangePageSize}
-            />
-          )}
+          </Button>
+          <Pagination
+            page={currentPage}
+            pageSize={countriesPerPage}
+            total={totalItems}
+            pageSizeOptions={PAGE_SIZES}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => handleChangePageSize(size)}
+            showPageInput
+            label={t('PAGINATION', 'Pagination')}
+            previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+            nextLabel={t('NEXT_PAGE', 'Next page')}
+            pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+            pageLabel={t('PAGE', 'Page')}
+            rangeLabel={(from, to, total, figure) => fillTemplate(t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_'), { from, to, total }, figure)}
+            pageStatusLabel={(current, total) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(total))}
+          />
         </PagesBottomContainer>
       )}
-      {openDetails && (
-        <SideBar
-          open={openDetails}
-          onClose={() => handleCloseDetail()}
-          showExpandIcon
-        >
+      <Sheet
+        open={openDetails}
+        scrimDismissible={false}
+        onOpenChange={(next) => { if (!next) handleCloseDetail() }}
+        title={titleRef.current || title}
+        closeLabel={t('CLOSE', 'Close')}
+        returnFocus={addButtonRef}
+      >
+        {openDetails && (
           <CountryDetails
             country={selectedCountry}
             handleUpdateCountry={handleUpdateCountry}
             handleAddCountry={handleAddCountry}
           />
-        </SideBar>
-      )}
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        )}
+      </Sheet>
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={confirm.content ?? ''}
+        confirmLabel={t('DELETE', 'Delete')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
       />
     </CountriesContainer>
   )

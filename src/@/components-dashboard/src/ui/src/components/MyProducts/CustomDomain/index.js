@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { useLanguage, useConfig, CustomDomain as CustomDomainController } from '../../../../../index'
-import { CheckSquareFill as CheckedIcon, Square as UnCheckedIcon, InfoCircle, Files, CheckCircleFill } from 'react-bootstrap-icons'
-import { Button, Input, IconButton } from '../../../styles'
-import { Alert } from '../../Shared'
+import { SquareCheck as CheckedIcon, Square as UnCheckedIcon, Info, Copy, CircleCheck } from '../../Shared/Icon'
+import { AlertDialog, Button, IconButton, TextField } from '../../Shared/Product'
 import {
   Container,
   FormControl,
@@ -33,6 +32,7 @@ const CustomDomainUI = (props) => {
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [cnameCopied, setCnameCopied] = useState(false)
   const copyTimeoutRef = useRef(null)
+  const domainInputId = useId()
 
   useEffect(() => () => {
     if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
@@ -80,15 +80,14 @@ const CustomDomainUI = (props) => {
         {!hideTitle && <h1>{t('CUSTOM_DOMAIN', 'Custom domain')}</h1>}
         <FormControl>
           <TitleWrapper>
-            <label>{t('DOMAIN', 'Domain')}</label>
+            <label htmlFor={domainInputId}>{t('DOMAIN', 'Domain')}</label>
             {!disableDescriptionInfo && (
               <CustomDomainInfo>
                 <IconButton
-                  color='primary'
-                  aria-label={t('INFORMATION', 'Information')}
-                >
-                  <InfoCircle />
-                </IconButton>
+                  icon={Info}
+                  label={t('INFORMATION', 'Information')}
+                  size='sm'
+                />
                 <CustomDomainInfoContent>
                   <span>{getCustomDomainNotifyMessage()}</span>
                 </CustomDomainInfoContent>
@@ -99,18 +98,19 @@ const CustomDomainUI = (props) => {
             <span>{getCustomDomainNotifyMessage()}</span>
             <IconButton
               className={cnameCopied ? 'copied' : undefined}
-              color='primary'
+              icon={cnameCopied ? CircleCheck : Copy}
               // redesign ordering-website review R1-04: the copy button had no name
-              aria-label={t('COPY_BUTTON', 'Copy')}
+              label={t('COPY_BUTTON', 'Copy')}
+              size='sm'
               onClick={handleCopyCname}
-            >
-              {cnameCopied ? <CheckCircleFill /> : <Files />}
-            </IconButton>
+            />
           </CnameNotifyRow>
-          <Input
+          <TextField
+            id={domainInputId}
+            aria-label={t('DOMAIN', 'Domain')}
             placeholder='www.yourdomain.com'
             value={formState?.changes?.domain || ''}
-            onChange={(e) => handleChangeFormState({ domain: e.target.value })}
+            onChange={(value) => handleChangeFormState({ domain: value })}
           />
         </FormControl>
         {!configs?.google_maps_api_key?.value && (
@@ -121,10 +121,10 @@ const CustomDomainUI = (props) => {
             </CheckBoxWrapper>
             {showMapInput && (
               <FormControl>
-                <label>{t('GOOGLE_MAP_API_KEY', 'Google map api key')}</label>
-                <Input
+                <TextField
+                  label={t('GOOGLE_MAP_API_KEY', 'Google map api key')}
                   value={googleMapKey}
-                  onChange={(e) => setGoogleMapKey(e.target.value)}
+                  onChange={(value) => setGoogleMapKey(value)}
                 />
               </FormControl>
             )}
@@ -132,14 +132,14 @@ const CustomDomainUI = (props) => {
         )}
         <ButtonGroup>
           <Button
-            color='primary'
-            outline
+            size='lg'
             onClick={onClose}
           >
             {t('CANCEL', 'Cancel')}
           </Button>
           <Button
-            color='primary'
+            size='lg'
+            variant='primary'
             onClick={handleSubmit}
             disabled={formState?.loading}
           >
@@ -147,14 +147,13 @@ const CustomDomainUI = (props) => {
           </Button>
         </ButtonGroup>
       </Container>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('ORDERING', 'Ordering.co')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        onClose={closeAlert}
       />
     </>
   )

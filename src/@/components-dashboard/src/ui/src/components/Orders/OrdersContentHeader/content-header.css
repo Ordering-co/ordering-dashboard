@@ -76,7 +76,7 @@
   min-inline-size: 0;
 }
 
-/* The tutorial button keeps its legacy component; it only needs room next to the title. */
+/* The tutorial button only needs room next to the title. */
 .odc-page-head .tour_btn {
   flex: none;
 }
@@ -112,7 +112,7 @@
   margin: 0;
   padding-block: 0;
   padding-inline: var(--od-space-3);
-  border: var(--od-x-hairline) solid var(--od-border);
+  border: var(--od-x-hairline) solid var(--od-x-field-border);
   border-radius: var(--od-radius-component);
   background: var(--od-bg);
   color: var(--od-text);
@@ -146,7 +146,7 @@
 .odc-header-actions > [data-action] > button:first-of-type:disabled,
 .odc-header-actions > [data-action] > div:first-child > button:first-of-type:disabled {
   cursor: not-allowed;
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
 }
 
 .odc-header-actions > [data-action] > button:first-of-type:focus-visible,

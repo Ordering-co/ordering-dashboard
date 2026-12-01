@@ -54,9 +54,10 @@ export const DriversAdvancedLogs = (props) => {
       const response = await fetch(`${ordering.root}/tracking_events?${queryString}&where=${JSON.stringify(conditions)}`, requestOptions)
       const { error, pagination, result } = await response.json()
       if (!error) {
-        setLogsList({ ...logsList, loading: false, logs: result })
+        const returnedSize = Number(pagination.page_size)
+        setLogsList({ logs: result, loading: false, error: null })
         setPaginationProps({
-          ...paginationProps,
+          pageSize: Number.isInteger(returnedSize) && returnedSize > 0 ? returnedSize : pageSize,
           currentPage: pagination.current_page,
           totalPages: pagination.total_pages,
           totalItems: pagination.total,
@@ -72,7 +73,7 @@ export const DriversAdvancedLogs = (props) => {
   }
 
   useEffect(() => {
-    getDriversAdvancedLogs(1, null)
+    getDriversAdvancedLogs(1, paginationSettings.pageSize ?? 10)
   }, [userId])
 
   return (

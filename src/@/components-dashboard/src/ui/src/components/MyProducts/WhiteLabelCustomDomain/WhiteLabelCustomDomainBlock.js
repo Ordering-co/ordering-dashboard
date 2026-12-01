@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { useLanguage, useApi, useSession, useToast, ToastType } from '../../../../../index'
-import { Button } from '../../../styles'
-import { Confirm } from '../../Shared'
+import { Button, ConfirmDialog } from '../../Shared/Product'
 import {
   TemporalDomail,
   CustomeDomainDesc
@@ -82,12 +81,9 @@ export const WhiteLabelCustomDomainBlock = (props) => {
           {t('VISIT', 'Visit')}: <a href={`https://${site?.domain}`} rel='noopener noreferrer' target='_blank'>https://{site?.domain}</a>
         </TemporalDomail>
       )}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', margin: '10px 0' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--od-x-space-2-5)', margin: 'var(--od-x-space-2-5) 0' }}>
         {canRequestDomain && (
           <Button
-            color='primary'
-            outline
-            borderRadius='8px'
             onClick={onRequestEdit}
           >
             {t('REQUEST_CUSTOM_DOMAIN', 'Request custom domain')}
@@ -95,9 +91,6 @@ export const WhiteLabelCustomDomainBlock = (props) => {
         )}
         {canRemoveDomain && (
           <Button
-            color='primary'
-            outline
-            borderRadius='8px'
             disabled={removing}
             onClick={() => setConfirmRemove(true)}
           >
@@ -133,17 +126,18 @@ export const WhiteLabelCustomDomainBlock = (props) => {
           )}
         </>
       )}
-      <Confirm
-        title={t('REMOVE_DOMAIN', 'Remove domain')}
-        content={t('REMOVE_DOMAIN_CONFIRM', 'Are you sure you want to remove the current custom domain?')}
-        acceptText={t('ACCEPT', 'Accept')}
-        cancelText={t('CANCEL', 'Cancel')}
+      <ConfirmDialog
         open={confirmRemove}
-        onClose={() => setConfirmRemove(false)}
+        title={t('REMOVE_DOMAIN', 'Remove domain')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        busy={removing}
         onCancel={() => setConfirmRemove(false)}
-        onAccept={handleRemoveDomain}
-        closeOnBackdrop={false}
-      />
+        onConfirm={handleRemoveDomain}
+      >
+        {t('REMOVE_DOMAIN_CONFIRM', 'Are you sure you want to remove the current custom domain?')}
+      </ConfirmDialog>
     </>
   )
 }

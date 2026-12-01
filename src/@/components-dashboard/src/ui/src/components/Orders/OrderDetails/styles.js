@@ -1,116 +1,27 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
-import { lighten } from 'polished'
+import { PHONE_UP } from '../../../../../utils/breakpoints'
 
-export const Container = styled.div`
-  display: flex;
-  width: 0;
-  position: fixed;
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[2] ?? '0px 8px 35px rgba(0, 0, 0, 0.16)'};
-
-  ${({ isSelectedOrders }) => isSelectedOrders && css`
-    box-shadow: none;
-    border-inline-start: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
-  `}
-  background: ${props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'};
-  height: calc(var(--vh, 1vh) * 100);
-  inset-block-start: 0px;
-  z-index: calc(var(--od-x-layer-chrome) + 1);
-  overflow-x: hidden;
-  ${({ noAnimation }) => !noAnimation && css`
-    transition: 0.3s;
-  `}
-
-  inset-inline-end: var(--assistant-offset, 0px);
-  @media print {
-    box-shadow: none;
-  }
-`
-
-export const SkeletonWrapper = styled.div`
-  width: 100%;
-  padding: 20px;
-  box-sizing: border-box;
-  flex-direction: column;
-  > span {
-    width: 100%;
-  }
-`
-
-export const OrderDetailsContent = styled.div`
-  padding: 30px 20px;
-  box-sizing: border-box;
-  width: 100%;
-  overflow-x: hidden;
-
-  ${({ noScroll }) => noScroll && css`
-    overflow: hidden;
-  `}
-`
-
-export const OrderDetailsExtraContent = styled.div`
-  max-width: 600px;
-  position: relative;
-  padding: 30px 20px;
-  box-sizing: border-box;
-  width: 100%;
-
-  border-inline-start: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? '#E9ECEF'};
-`
-
-export const ChatContainer = styled.div`
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
-  border-radius: 8px;
-  margin-top: 40px;
-  height: calc(100% - 40px);
-  overflow: hidden;
-`
-
-export const ButtonLink = styled.button.attrs({ type: 'button' })`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  cursor: pointer;
-  padding: 5px;
-  margin: 0 5px;
-  border: 0;
-  background: transparent;
-
-  &:hover {
-    background-color: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors?.secundary};
-    border-radius: 5px;
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors?.primary};
-    outline-offset: 2px;
-  }
-
-  svg {
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.secundaryContrast};
-    font-size: 24px;
-  }
-`
+// The panel itself is drawn by OrderDetailsPanel and its .css files; what stays here is what OrderToPrint (the printed
+// order) still imports, plus the pieces the guards of the order details pin.
 
 export const OrderStatus = styled.div`
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px 16px;
-  margin: ${({ noMargin }) => noMargin ? '0px' : '20px 0'};
+  gap: var(--od-space-2) var(--od-space-4);
+  margin: ${({ noMargin }) => noMargin ? '0' : 'var(--od-space-4) 0'};
 
   h2 {
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
-    margin: 0px;
+    color: var(--od-text);
+    margin: 0;
     font-size: var(--od-type-section-title-size);
   }
 
   p {
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+    color: var(--od-text);
     font-size: var(--od-type-content-size);
-    margin: 0px;
+    margin: 0;
   }
 
 
@@ -118,27 +29,27 @@ export const OrderStatus = styled.div`
     pointer-events: none;
   `}
 
-  @media (min-width: 768px) {
+  @media ${PHONE_UP} {
     flex-direction: row;
     align-items: center;
     justify-content: ${({ flexEnd }) => flexEnd ? 'flex-end' : 'space-between'};
   }
 `
 export const OrderStatusSelectorWrapper = styled.div`
-  width: 45%;
+  inline-size: 45%;
   > div {
     > div:first-child {
-      border-color: ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.secundary};
-      border-radius: 8px;
-      background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors?.secundary};
+      border-color: var(--od-border);
+      border-radius: var(--od-radius-component);
+      background-color: var(--od-surface-subtle);
       > div:first-child {
-        padding-top: 5px;
-        padding-bottom: 5px;
+        padding-top: var(--od-space-1);
+        padding-bottom: var(--od-space-1);
         > div:first-child {
           > div {
             border: none !important;
             p {
-              color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor} !important;
+              color: var(--od-text) !important;
               padding: 0 !important;
             }
           }
@@ -148,7 +59,7 @@ export const OrderStatusSelectorWrapper = styled.div`
 
     .list-wrapper {
       > div {
-        padding: 0 10px;
+        padding: 0 var(--od-x-space-2-5);
       }
     }
   }
@@ -158,9 +69,9 @@ export const StatusBarContainer = styled.div`
 `
 
 const StatusBarStyled = styled.div`
-  height: 10px;
-  border-radius: 10px;
-  background: ${props => `linear-gradient(to ${props.theme?.rtl ? 'left' : 'right'}, ${props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors.primary} ${props.percentage}%, ${props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor} ${props.percentage}%)`};
+  height: var(--od-x-dot-lg);
+  border-radius: var(--od-radius-round);
+  background: ${props => `linear-gradient(to ${props.theme?.rtl ? 'left' : 'right'}, var(--od-action) ${props.percentage}%, var(--od-border) ${props.percentage}%)`};
 `
 
 export const StatusBar = (props) => {
@@ -177,141 +88,115 @@ export const AdvancedLogistic = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 20px 0;
+  margin: var(--od-space-4) 0;
 
   > div {
     p {
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
-      margin: 0px;
+      color: var(--od-text);
+      margin: 0;
 
       &:first-child {
-        font-weight: 500;
+        font-weight: var(--od-font-weight-medium);
         font-size: var(--od-type-content-size);
       }
       &:not(:first-child) {
         font-size: var(--od-type-secondary-size);
-        color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
+        color: var(--od-text-muted);
       }
     }
   }
 `
 export const OrderProducts = styled.div`
-  padding: 10px 0 10px 0;
-  border-bottom: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? '#E9ECEF'};
+  padding: var(--od-x-space-2-5) 0;
+  border-bottom: var(--od-stroke) solid var(--od-border);
   h2 {
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+    color: var(--od-text);
     font-size: var(--od-type-section-title-size);
   }
-`
-
-export const CloseButtonWrapper = styled.div`
-  width: fit-content;
-  cursor: pointer;
-  z-index: var(--od-x-layer-sticky);
-  position: absolute;
-  inset-block-start: 30px;
-  inset-inline-end: 20px;
 `
 
 export const PlaceSpotContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 10px 0;
+  margin: var(--od-x-space-2-5) 0;
 
   p {
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+    color: var(--od-text);
     font-size: var(--od-type-content-size);
-    margin: 0px;
+    margin: 0;
   }
 `
 export const RejectReasonsContainer = styled.div`
   > p {
     font-size: var(--od-type-content-size);
-    line-height: 21px;
-    font-weight: 500;
+    line-height: var(--od-x-leading-body);
+    font-weight: var(--od-font-weight-medium);
     margin: 0;
   }
 `
 export const RejectReasonsList = styled.div`
   display: flex;
   flex-wrap: wrap;
-  width: calc(100% + 10px);
-  margin-inline-start: -5px;
-  margin-top: 10px;
+  width: calc(100% + var(--od-space-2));
+  margin-inline-start: calc(var(--od-space-1) * -1);
+  margin-top: var(--od-x-space-2-5);
 `
 export const RejectReasonWrapper = styled.div`
-  padding: 4px 10px;
-  border-radius: 50px;
+  padding: var(--od-space-1) var(--od-x-space-2-5);
+  border-radius: var(--od-radius-round);
   font-size: var(--od-type-secondary-size);
-  line-height: 18px;
-  margin: 5px;
+  line-height: var(--od-x-leading-ui);
+  margin: var(--od-space-1);
   width: fit-content;
-  background-color: ${props => props.theme?.ordering?.semantic?.state?.danger?.soft ?? lighten(0.4, props.theme.colors.danger)};
-  color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors.danger};
-`
-
-export const DetailBottom = styled.div`
-  height: 20px;
+  background-color: var(--od-danger-soft);
+  color: var(--od-danger-functional);
 `
 
 export const FormControl = styled.div`
   label {
-    margin-bottom: 10px;
+    margin-bottom: var(--od-x-space-2-5);
     font-size: var(--od-type-control-size);
   }
   textarea {
-    width: 100%;
+    inline-size: 100%;
   }
   ${({ isError }) => isError && css`
     textarea {
-      border: 1px solid ${props => props.theme?.ordering?.semantic?.state?.danger?.signal ?? props.theme.colors.danger};
+      border: var(--od-stroke) solid var(--od-danger-signal);
       &:focus {
-        border: 1px solid ${props => props.theme?.ordering?.semantic?.state?.danger?.signal ?? props.theme.colors.danger};
+        border: var(--od-stroke) solid var(--od-danger-signal);
       }
     }
   `}
 `
 
-export const AssigmentCommentContainer = styled.form`
-  button {
-    width: 100%;
-    border-radius: 8px;
-    height: 44px;
-    margin-top: 30px;
-  }
-`
-
 export const ErrorMessage = styled.div`
-  color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors.danger};
+  color: var(--od-danger-functional);
   font-size: var(--od-type-content-size);
-`
-
-export const OrderStatusTime = styled.div`
-
 `
 
 const getForterColor = (status) => {
   switch (status) {
-    case 'valid': return '#28a745'
-    case 'invalid': return '#dc3545'
-    case 'error': return '#fd7e14'
+    case 'valid': return 'var(--od-success-functional)'
+    case 'invalid': return 'var(--od-danger-functional)'
+    case 'error': return 'var(--od-warning-functional)'
     default: return 'transparent'
   }
 }
 
 export const ForterDecisionContainer = styled.div`
-  margin: 10px 0;
+  margin: var(--od-x-space-2-5) 0;
 
   span {
     font-size: var(--od-type-content-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     color: ${({ status }) => getForterColor(status)};
   }
 
   p {
     font-size: var(--od-type-secondary-size);
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};
-    margin: 4px 0 0 0;
+    color: var(--od-text-muted);
+    margin: var(--od-space-1) 0 0 0;
   }
 `

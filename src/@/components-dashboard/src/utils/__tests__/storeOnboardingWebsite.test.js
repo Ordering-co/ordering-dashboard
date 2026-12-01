@@ -33,3 +33,11 @@ it('rejects ambiguous installed websites regardless of catalog order without leg
   expect(getRestaurantUrl([pending, ready], 'restaurant', { root })).toBeNull()
   expect(getRestaurantUrl([{ ...sites[0], id: 1 }, { ...sites[0], id: 2 }], 'restaurant', { root, websiteProduct: 'web_marketplace_26' })).toBeNull()
 })
+// the Builder "One store" site also shows up in /sites (SiteController row). It must not read as the legacy website.
+it('does not count the Builder site of a store as a legacy website candidate', () => {
+  const builderSite = { id: 61, code: 'sample-site', type: 'web_marketplace_26', business_id: 7, temporal_domain: 'sample-site-market.sites.example.test', domain: null }
+  expect(onboardingWebsiteCandidates([sites[0], builderSite], { websiteProduct: 'web_marketplace_26' })).toEqual([sites[0]])
+  expect(onboardingWebsiteCandidates([builderSite, sites[0]], { websiteProduct: 'web_marketplace_26' })).toHaveLength(1)
+  expect(onboardingWebsiteCandidates([sites[1], builderSite], { websiteProduct: 'web_franchises_x' })).toEqual([sites[1]])
+  expect(onboardingWebsiteCandidates([builderSite], { websiteProduct: 'web_franchises_x' })).toEqual([])
+})

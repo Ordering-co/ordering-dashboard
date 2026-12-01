@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import styled, { ThemeProvider, useTheme } from 'styled-components'
 
+import '../../../src/brand/candidates.css'
 import { getOrderingAction } from '../../../src/brand/adapter'
 import { mergeThemePrimary } from '../../../src/utils/bootTheme'
 import { Checkbox, RadioButton } from '../../../src/@/components-dashboard/src/ui/src/styles/Checkbox'
@@ -13,8 +14,8 @@ import {
   InputPrimary,
   InputSecundary,
   TextArea
-} from '../../../src/@/components-dashboard/src/ui/src/styles/Inputs'
-import { Button } from '../../../src/@/components-dashboard/src/ui/src/styles/Buttons'
+} from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Input'
+import { Button } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
 import { Switch } from '../../../src/@/components-dashboard/src/ui/src/styles/Switch'
 import { Slider, ToggleSwitchContainer } from '../../../src/@/components-dashboard/src/ui/src/styles/Switch/styles'
 import { useTheme as useDashboardTheme } from '../../../src/@/components-dashboard/src/ui/src/contexts/ThemeContext'

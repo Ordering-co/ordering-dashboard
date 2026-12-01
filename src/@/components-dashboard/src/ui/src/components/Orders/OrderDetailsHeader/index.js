@@ -5,18 +5,20 @@ import { useLanguage, useSession, useConfig, useUtils } from '../../../../../ind
 import { capitalize, getCurrenySymbol, getOrderStatusPrefix } from '../../../utils'
 import { getOrderStatusFamily } from '../../../utils/orderStatusFamily'
 import { ConfigFileContext } from '../../../contexts/ConfigFileContext'
-import { ConfirmAdmin } from '../../Shared'
+import { ConfirmAdmin } from '../../Shared/ConfirmAdmin'
 import {
   IconButton,
   ConfirmDialog,
   Menu,
   Switch,
   StatusBadge,
+  TestTag,
   useSplitView
 } from '../../Shared/Product'
 import {
   ArrowLeft,
   Bike,
+  CalendarClock,
   Clock,
   Copy,
   Ellipsis,
@@ -36,11 +38,13 @@ import {
 } from '../../Shared/Icon'
 import { useOrderTrackingLink } from '../OrderTrackingLink'
 import { defaultTicketSections, ticketSectionList } from '../OrderToPrintTicket/ticketSections'
+import { isTestOrder } from '../../../../../utils/onboardingTestOrder'
 import './order-details-header.css'
 
 const STRIPE_GATEWAYS = ['stripe', 'stripe_connect']
 const BRAINTREE_GATEWAYS = ['braintree', 'paypal_braintree', 'google_pay_braintree', 'apple_pay_braintree']
 const NOT_PREPAID_GATEWAYS = ['cash', 'card_delivery']
+const CATERING_TYPES = [7, 8]
 
 // Icon of each delivery type; the label is the one the header always had.
 const DELIVERY_TYPES = {
@@ -229,6 +233,8 @@ export const OrderDetailsHeader = (props) => {
             ? <>{t('APPOINTMENT_NO', 'Appointment No.')} <bdi dir='ltr' className='odc-mono'>{order.id}</bdi></>
             : <bdi dir='ltr' className='odc-mono'>#{order.id}</bdi>}
         </h2>
+        {/* an order the demo placed carries its «Test» tag beside the number */}
+        {isTestOrder(order) ? <TestTag label={t('ORDER_TEST_TAG', 'Test')} /> : null}
         {/* its own box, like the skeleton's, so a narrow panel can give it the whole line. */}
         <span className='odc-od-head-status'>
           <StatusBadge family={getOrderStatusFamily(order?.status)} label={statusLabel} />
@@ -261,10 +267,26 @@ export const OrderDetailsHeader = (props) => {
         </div>
       </div>
       <div className='odc-od-meta' data-testid='order-meta'>
-        {order?.created_at && (
+        {order?.delivery_datetime_utc && (
+          <span>
+            <CalendarClock className='odc-icon odc-od-meta-icon' />
+            <span className='odc-od-meta-text'>
+              {CATERING_TYPES.includes(order?.delivery_type) ? t('PLACED_TO', 'Placed to') : t('REQUESTED_FOR', 'Requested for')}
+              {' '}
+              <bdi dir='ltr' className='odc-od-meta-value'>{parseDate(order.delivery_datetime_utc)}</bdi>
+            </span>
+          </span>
+        )}
+        {!order?.delivery_datetime_utc && order?.created_at && (
           <span>
             <Clock className='odc-icon odc-od-meta-icon' />
             <span className='odc-od-meta-text'>{t('CREATED_AT', 'Created at')} <bdi dir='ltr'>{parseDate(order.created_at)}</bdi></span>
+          </span>
+        )}
+        {order?.delivery_datetime && (
+          <span>
+            <Clock className='odc-icon odc-od-meta-icon' />
+            <span className='odc-od-meta-text'>{t('BUSINESS_TIME', 'Business time')} <bdi dir='ltr'>{parseDate(order.delivery_datetime, { utc: false })}</bdi></span>
           </span>
         )}
         {deliveryType && (

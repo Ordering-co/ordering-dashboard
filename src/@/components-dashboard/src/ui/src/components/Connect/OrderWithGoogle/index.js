@@ -15,34 +15,43 @@ import {
   getGoogleActionsStateLabels,
   toGoogleActionsUtc
 } from '../../../../../utils/googleActions'
-import { CircleAlert, LockKeyhole, Menu as MenuIcon, RefreshCw, Search } from '../../Shared/Icon'
+import { CircleAlert, Globe, LockKeyhole, Menu as MenuIcon, Plus, RefreshCw, Search } from '../../Shared/Icon'
 import {
   Avatar,
   Button,
   DataTable,
+  Dialog,
   EmptyState,
+  FilterBar,
+  FilterChips,
+  FilterPopover,
   IconButton,
   PageHeader,
   Pagination,
+  PopoverFoot,
+  RadioGroup,
   RecordPanel,
   SearchField,
   SplitView,
   StatusBadge,
-  Tabs,
   useSplitView
 } from '../../Shared/Product'
 import { BusinessOrderWithGoogle } from '../../Stores/BusinessOrderWithGoogle'
 import './order-with-google-page.css'
 
-// , part 3 of 4: Connect › Order with Google (`/connect/order-with-google`), on the frame of Connect › POS & menu sync: the
-// store count, Refresh, the Active and Inactive tabs, a name search and the stores by id (logo, name and city). Above them the
-// project's counters by Google state, each one a filter. Each row shows the store's state on Google (short), the link Google opens,
-// when it was checked. A row opens the store in a panel beside the list (as POS & menu sync, `?id=`) with its «Order with Google»
-// section, to activate or deactivate it without leaving the page; «Fix» goes to the store section that fixes why it is not sent. Every state
-// comes from the API (`google_actions_status`): the counters, the filter and the rows read the same rule. The sidebar entry comes in
-// part 4; until then the page is reached by its address, and it shows nothing for a project without Google. Prefix: odc-gap-*.
+// , part 3 of 4: Connect › Order with Google (`/connect/order-with-google`), the project's stores on Google (v2).
+// With none activated it is only an invitation and «Activate a store». With some, the list holds only them (`activated`: any
+// state but not activated), a name search and the «Google state» pill of the filter bar (one state, each with its count; its chip
+// and «Clear filters»), and «Activate store» in the header. Activating goes through a picker of the stores not on Google
+// (`not_activated`, a deactivated one too: «Previously activated», reactivated from there); the chosen one opens in the panel beside
+// the list (as POS & menu sync, `?id=`) with its «Order with Google» section: site, consent and activate. Each row shows the store's
+// state on Google (short), the link Google opens, when what it sends last changed; «Fix» goes to the store section that fixes why it is not
+// sent. Every state comes from the API (`google_actions_status`): the counts, the filter and the rows read the same rule. It shows
+// nothing for a project without Google. Prefix: odc-gap-*.
 
 const SEARCH_DELAY_MS = 750
+// The states of a store on Google: the «Google state» pill and the sum that says whether the project has any
+const ACTIVATED_STATES = GOOGLE_ACTIONS_STATES.filter(state => state !== 'not_activated')
 const SKELETON_ROWS = 10
 const PAGE_SIZES = [10, 25, 50]
 
@@ -83,6 +92,119 @@ const StorePanel = ({ store, onClose, onChange, canOpenSection }) => {
   )
 }
 
+// The body of the «Google state» pill: one state at a time, each with its count, and «Clear» while one is chosen
+const StateFilterBody = ({ label, value, onPick, options, clearLabel }) => (
+  <div className='odc-gap-state-filter'>
+    <RadioGroup label={label} hideLabel value={value || ''} onValueChange={onPick} options={options} />
+    {value ? <PopoverFoot clearLabel={clearLabel} onClear={() => onPick(null)} /> : null}
+  </div>
+)
+
+// The stores not on Google in the picker, searched by name (the page's controller, `not_activated`). A store activated before and
+// turned off is there too, marked «Previously activated» with when. The list grows as it scrolls: reaching its end asks for the
+// next page, if there is one, and adds it below; a new search starts again from the first.
+const PickerListUI = ({ storesState, pagination, handleChangeSearch, handleChangePage, onPick }) => {
+  const [, t] = useLanguage()
+  const [{ optimizeImage, parseDate }] = useUtils()
+  const [query, setQuery] = useState('')
+  const [items, setItems] = useState([])
+  const timer = useRef(null)
+  const listRef = useRef(null)
+  const endRef = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  // Page 1 replaces what was there (a new search); a later page adds the stores it brings
+  useEffect(() => {
+    if (storesState.loading || storesState.error) return
+    if (pagination.currentPage <= 1) {
+      setItems(storesState.stores)
+      return
+    }
+    setItems(prev => [...prev, ...storesState.stores.filter(store => !prev.some(item => item.id === store.id))])
+  }, [storesState.loading, storesState.stores, pagination.currentPage])
+
+  const hasMore = pagination.currentPage < pagination.totalPages
+  useEffect(() => {
+    const end = endRef.current
+    if (!end || !hasMore || storesState.loading || typeof IntersectionObserver === 'undefined') return
+    // rootMargin takes px or %, not var(): the lookahead token is read as its resolved value (none when no theme is on screen)
+    const lookahead = window.getComputedStyle(document.documentElement).getPropertyValue('--od-x-scroll-lookahead').trim() || '0%'
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.isIntersecting)) handleChangePage(pagination.currentPage + 1)
+    }, { root: listRef.current, rootMargin: `0% 0% ${lookahead} 0%` })
+    observer.observe(end)
+    return () => observer.disconnect()
+  }, [hasMore, storesState.loading, pagination.currentPage, items.length])
+  const change = (value) => {
+    setQuery(value)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => handleChangeSearch(value), SEARCH_DELAY_MS)
+  }
+  const clear = () => {
+    clearTimeout(timer.current)
+    setQuery('')
+    handleChangeSearch('')
+  }
+  const previously = (store) => store.google_actions?.status === 'off'
+  return (
+    <div className='odc-gap-picker'>
+      <SearchField
+        value={query}
+        onChange={change}
+        onClear={clear}
+        label={t('SEARCH', 'Search')}
+        placeholder={t('SEARCH', 'Search')}
+        clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+      />
+      {storesState.error && !storesState.loading && !items.length
+        ? <p className='odc-gap-muted'>{t('GOOGLE_ACTIONS_STORES_ERROR', 'The stores could not be loaded.')}</p>
+        : !storesState.loading && !items.length
+            ? <p className='odc-gap-muted'>{t('GOOGLE_ACTIONS_NO_STORES', 'No store matches')}</p>
+            : (
+              <ul ref={listRef} className='odc-gap-picker-list' aria-busy={storesState.loading || undefined}>
+                {items.map(store => (
+                  <li key={store.id}>
+                    <button type='button' className='odc-gap-picker-row' onClick={() => onPick(store)}>
+                      <Avatar kind='business' name={store.name || ''} src={store.logo ? optimizeImage(store.logo, 'h_50,c_limit') : undefined} />
+                      <span className='odc-gap-store-text'>
+                        <span className='odc-gap-name' dir='auto'>{store.name}</span>
+                        {store.city?.name && <span className='odc-gap-sub' dir='auto'>{store.city.name}</span>}
+                      </span>
+                      {previously(store) && (
+                        <span className='odc-gap-previously' title={store.google_actions.updated_at ? parseDate(store.google_actions.updated_at, { utc: true }) : undefined}>
+                          {t('GOOGLE_ACTIONS_PREVIOUSLY_ACTIVATED', 'Previously activated')}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+                {(hasMore || storesState.loading) && (
+                  <li ref={endRef} className='odc-gap-picker-more' aria-hidden={!storesState.loading || undefined}>
+                    {storesState.loading ? `${t('LOADING', 'Loading')}...` : null}
+                  </li>
+                )}
+              </ul>
+              )}
+      <p className='odc-gap-sub'>{t('GOOGLE_ACTIONS_PICKER_HINT', 'Only stores not on Google. Type to narrow the list.')}</p>
+    </div>
+  )
+}
+
+const ActivatePicker = ({ open, onClose, onPick }) => {
+  const [, t] = useLanguage()
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => { if (!next) onClose() }}
+      title={t('GOOGLE_ACTIONS_PICKER_TITLE', 'Activate a store on Google')}
+      description={t('GOOGLE_ACTIONS_PICKER_DESCRIPTION', 'Pick the store. Next you choose its website and accept Google\'s terms.')}
+      closeLabel={t('CLOSE', 'Close')}
+    >
+      {open && <GoogleActionsStoresController baseStatus='not_activated' defaultPageSize={20} UIComponent={PickerListUI} onPick={onPick} />}
+    </Dialog>
+  )
+}
+
 const OrderWithGoogleUI = (props) => {
   const {
     statusState,
@@ -91,8 +213,6 @@ const OrderWithGoogleUI = (props) => {
     pagination,
     filter,
     searchValue,
-    activeState,
-    handleChangeActiveState,
     handleChangeFilter,
     handleChangeSearch,
     handleChangePage,
@@ -116,6 +236,7 @@ const OrderWithGoogleUI = (props) => {
     return Number.isFinite(id) && id > 0 ? id : null
   })
   const [openRow, setOpenRow] = useState(null)
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   useEffect(() => () => clearTimeout(searchTimer.current), [])
 
@@ -161,6 +282,15 @@ const OrderWithGoogleUI = (props) => {
     no_currency: t('GOOGLE_ACTIONS_BADGE_NO_CURRENCY', 'No currency')
   }
   const counts = statusState.data?.counts || {}
+  // Whether the project has any store on Google: none is the invitation, not an empty list
+  const activatedCount = ACTIVATED_STATES.reduce((sum, state) => sum + (counts[state] || 0), 0)
+  const hasStores = statusState.loading || activatedCount > 0
+  const stateFilterLabel = t('GOOGLE_ACTIONS_STATE_FILTER', 'Google state')
+  const clearText = t('CLEAR_FILTERS', 'Clear filters')
+  const clearFilters = () => {
+    if (filter) handleChangeFilter(null)
+    clearQuery()
+  }
   const total = pagination.total
   // A store turned off keeps its last link and check on its row; they mean nothing once it is not activated
   const activeGoogle = (store) => getGoogleActionsState(store.google_actions || {}) !== 'not_activated' ? store.google_actions : null
@@ -170,16 +300,23 @@ const OrderWithGoogleUI = (props) => {
     <PageHeader
       leading={isCollapse && <IconButton icon={MenuIcon} label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)} />}
       title={t('ORDER_WITH_GOOGLE', 'Order with Google')}
-      count={statusState.visible && !storesState.loading ? total : undefined}
+      count={statusState.visible && hasStores && !storesState.loading ? total : undefined}
       countLabel={statusState.visible && !storesState.loading
         ? (total === 1 ? t('POS_MENU_STORE_COUNT_ONE', '1 store') : t('POS_MENU_STORE_COUNT_OTHER', '_count_ stores').replace('_count_', () => String(total)))
         : undefined}
       description={t('GOOGLE_ACTIONS_PAGE_DESCRIPTION', 'Stores that show an “Order online” button on Google Search and Maps. Google receives the list every day.')}
       actions={statusState.visible
         ? (
-          <Button icon={RefreshCw} onClick={refresh} busy={statusState.loading || storesState.loading} title={t('REFRESH', 'Refresh')}>
-            <span data-collapse-label=''>{t('REFRESH', 'Refresh')}</span>
-          </Button>
+          <>
+            <Button icon={RefreshCw} onClick={refresh} busy={statusState.loading || storesState.loading} title={t('REFRESH', 'Refresh')}>
+              <span data-collapse-label=''>{t('REFRESH', 'Refresh')}</span>
+            </Button>
+            {hasStores && (
+              <Button variant='primary' icon={Plus} onClick={() => setPickerOpen(true)} title={t('GOOGLE_ACTIONS_ACTIVATE_STORE_OTHER', 'Activate store')}>
+                <span data-collapse-label=''>{t('GOOGLE_ACTIONS_ACTIVATE_STORE_OTHER', 'Activate store')}</span>
+              </Button>
+            )}
+          </>
           )
         : undefined}
     />
@@ -236,22 +373,22 @@ const OrderWithGoogleUI = (props) => {
       wrap: true,
       hideBelow: 720,
       skeleton: { lines: 1 },
-      cell: store => activeGoogle(store)?.sent_url
+      cell: store => activeGoogle(store)?.url
         ? (
-          <a className='odc-gap-link' href={store.google_actions.sent_url} target='_blank' rel='noopener noreferrer' onClick={(e) => e.stopPropagation()}>
-            {store.google_actions.sent_url.replace(/^https:\/\//, '')}
+          <a className='odc-gap-link' href={store.google_actions.url} target='_blank' rel='noopener noreferrer' onClick={(e) => e.stopPropagation()}>
+            {store.google_actions.url.replace(/^https:\/\//, '')}
           </a>
           )
         : <span className='odc-gap-muted' aria-hidden='true'>—</span>
     },
     {
-      id: 'checked',
-      header: t('GOOGLE_ACTIONS_CHECKED', 'Checked'),
+      id: 'changed',
+      header: t('GOOGLE_ACTIONS_LAST_CHANGE', 'Last change'),
       hideBelow: 560,
       skeleton: { lines: 1 },
       cell: store => {
-        const checkedAt = toGoogleActionsUtc(activeGoogle(store)?.checked_at)
-        return checkedAt ? getTimeAgo(checkedAt) : <span className='odc-gap-muted' aria-hidden='true'>—</span>
+        const changedAt = toGoogleActionsUtc(activeGoogle(store)?.changed_at)
+        return changedAt ? getTimeAgo(changedAt) : <span className='odc-gap-muted' aria-hidden='true'>—</span>
       }
     },
     {
@@ -299,7 +436,7 @@ const OrderWithGoogleUI = (props) => {
           titleAs='h2'
           title={t('GOOGLE_ACTIONS_NO_STORES', 'No store matches')}
           action={filter || searchValue
-            ? <Button onClick={() => { if (filter) handleChangeFilter(filter); clearQuery() }}>{t('CLEAR_FILTERS', 'Clear filters')}</Button>
+            ? <Button onClick={clearFilters}>{clearText}</Button>
             : null}
         />
       )
@@ -340,54 +477,91 @@ const OrderWithGoogleUI = (props) => {
     )
   }
 
+  const filterBar = (
+    <FilterBar
+      flush
+      label={t('STORE_FILTERS', 'Store filters')}
+      clearReserve={clearText}
+      search={(
+        <SearchField
+          value={query}
+          onChange={changeQuery}
+          onClear={clearQuery}
+          label={t('SEARCH', 'Search')}
+          placeholder={t('SEARCH', 'Search')}
+          clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+        />
+      )}
+      filters={(
+        <FilterPopover icon={Globe} label={stateFilterLabel} value={filter ? stateLabels[filter] : ''} priority='primary'>
+          <StateFilterBody
+            label={stateFilterLabel}
+            value={filter}
+            onPick={handleChangeFilter}
+            options={ACTIVATED_STATES.map(state => ({
+              value: state,
+              label: `${stateLabels[state]} (${statusState.loading ? '…' : (counts[state] || 0).toLocaleString()})`
+            }))}
+            clearLabel={t('CLEAR', 'Clear')}
+          />
+        </FilterPopover>
+      )}
+      clear={filter || searchValue ? <Button variant='ghost' onClick={clearFilters}>{clearText}</Button> : undefined}
+      chips={filter
+        ? (
+          <FilterChips
+            label={t('FILTERS_ACTIVE', 'Active filters')}
+            clearAllLabel={clearText}
+            onClearAll={clearFilters}
+            chips={[{
+              key: 'state',
+              label: `${stateFilterLabel}: ${stateLabels[filter]}`,
+              removeLabel: t('REMOVE_FILTER', 'Remove _filter_ filter').replace('_filter_', `${stateFilterLabel} ${stateLabels[filter]}`),
+              onRemove: () => handleChangeFilter(null)
+            }]}
+          />
+          )
+        : undefined}
+    />
+  )
+
+  const invitation = (
+    <EmptyState
+      icon={Globe}
+      titleAs='h2'
+      size='lg'
+      title={t('GOOGLE_ACTIONS_EMPTY_TITLE', 'No store is on Google yet')}
+      description={t('GOOGLE_ACTIONS_EMPTY_DESCRIPTION', 'Activate a store and your customers will see an “Order online” button on its Google Search and Maps listing, leading to your website.')}
+      action={<Button variant='primary' onClick={() => setPickerOpen(true)}>{t('GOOGLE_ACTIONS_ACTIVATE_FIRST', 'Activate a store')}</Button>}
+    />
+  )
+
   const listView = (
     <div className='odc-root odc-gap'>
       {header}
-      <ul className='odc-gap-counts' aria-label={t('GOOGLE_ACTIONS_COUNTS', 'Stores by state')}>
-        {GOOGLE_ACTIONS_STATES.map(state => (
-          <li key={state}>
-            <button
-              type='button'
-              className='odc-gap-count'
-              data-state={state}
-              aria-pressed={filter === state}
-              onClick={() => handleChangeFilter(state)}
-            >
-              <span className='odc-gap-count-label'>{stateLabels[state]}</span>
-              <span className='odc-gap-count-value odc-figure'>{statusState.loading ? '…' : (counts[state] || 0).toLocaleString()}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className='odc-gap-bar'>
-        <Tabs
-          label={t('POS_MENU_STATUS_TABS', 'Store status')}
-          value={activeState ? 'active' : 'inactive'}
-          onValueChange={value => handleChangeActiveState(value === 'active')}
-          items={[
-            { value: 'active', label: t('ACTIVE', 'Active') },
-            { value: 'inactive', label: t('INACTIVE', 'Inactive') }
-          ]}
-        />
-        <div className='odc-gap-search'>
-          <SearchField
-            value={query}
-            onChange={changeQuery}
-            onClear={clearQuery}
-            label={t('SEARCH', 'Search')}
-            placeholder={t('SEARCH', 'Search')}
-            clearLabel={t('CLEAR_SEARCH', 'Clear search')}
-          />
-        </div>
-      </div>
-      {renderBody()}
+      {hasStores
+        ? (
+          <>
+            {filterBar}
+            {renderBody()}
+          </>
+          )
+        : invitation}
+      <ActivatePicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onPick={(store) => {
+          setPickerOpen(false)
+          openStore(store)
+        }}
+      />
     </div>
   )
 
   return (
     <SplitView
       list={listView}
-      panel={shownStore ? <StorePanel store={shownStore} onClose={closeStore} canOpenSection={canOpenSection} onChange={() => handleChangePage(pagination.currentPage)} /> : null}
+      panel={shownStore ? <StorePanel store={shownStore} onClose={closeStore} canOpenSection={canOpenSection} onChange={refresh} /> : null}
       open={!!shownStore}
       panelLabel={shownStore?.name || t('BUSINESS', 'Business')}
       resizeLabel={t('POS_MENU_RESIZE_PANEL', 'Resize store panel')}
@@ -403,7 +577,7 @@ const readStateFromAddress = () => {
   const state = new URLSearchParams(window.location.search).get('state')
   if (state === null) return null
   removeQueryToUrl(['state'])
-  return GOOGLE_ACTIONS_STATES.includes(state) ? state : null
+  return ACTIVATED_STATES.includes(state) ? state : null
 }
 
 export const OrderWithGoogle = (props) => {

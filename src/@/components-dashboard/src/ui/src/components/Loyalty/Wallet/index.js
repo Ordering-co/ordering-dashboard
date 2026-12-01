@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
+import { IconButton, Skeleton } from '../../Shared/Product'
+import { Minimize2 as ArrowsAngleContract, Maximize2 as ArrowsAngleExpand } from '../../Shared/Icon'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, RewardsPrograms as RewardsProgramsController } from '../../../../../index'
 import { PointsWalletBusinessDetail } from '../PointsWalletBusinessDetail'
 import { PointsWalletBusinessList } from '../PointsWalletBusinessList'
-import { IconButton } from '../../../styles'
-import { ArrowsAngleContract, ArrowsAngleExpand } from 'react-bootstrap-icons'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import {
   Container,
@@ -14,8 +14,6 @@ import {
   Header,
   SkeletonWrapper
 } from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 
 const WalletUI = (props) => {
   const {
@@ -71,17 +69,15 @@ const WalletUI = (props) => {
   }, [loyaltyPlanList?.loading])
 
   return (
-    <Container>
+    <Container aria-busy={loyaltyPlanList?.loading}>
       <Header>
         <Title>{title}</Title>
         {width > 576 && moveDistance === 0 && (
           <IconButton
-            color='black'
-            aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
+            icon={isExpand ? ArrowsAngleContract : ArrowsAngleExpand}
+            label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
             onClick={expandSidebar}
-          >
-            {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-          </IconButton>
+          />
         )}
       </Header>
       <Tabs>
@@ -102,9 +98,11 @@ const WalletUI = (props) => {
         ? (
         <SkeletonWrapper>
           <h1>
-            <Skeleton width={150} height={20} />
+            <Skeleton size='calc(var(--od-space-10) * 3 + var(--od-space-8))' block='var(--od-space-5)' />
           </h1>
-          <Skeleton height={18} style={{ marginBottom: 10 }} count={8} />
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} />
+          ))}
         </SkeletonWrapper>
           )
         : (

@@ -1,0 +1,82 @@
+/*
+ * Settings › Plugins (): the title with «Add plugin», the search, the table of plugins with the URL row of the add mode and
+ * the foot (add link and pagination); the system plugins follow in a section of their own. Values come from --od-* / --od-x-* only;
+ * logical properties only. The controls are the Product ones.
+ * (styles.js stays on disk for the brand-system harness; this screen no longer imports it.)
+ */
+.odc-pl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--od-space-6);
+}
+
+.odc-pl-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--od-space-4);
+}
+
+.odc-pl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+}
+
+.odc-pl-head[data-embedded] { justify-content: flex-end; }
+
+.odc-pl-head h1,
+.odc-pl-head h2 {
+  margin: 0;
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-bold);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-pl-head h1 { font-size: var(--od-x-type-title-size); }
+.odc-pl-head h2 { font-size: var(--od-x-type-section-size); }
+
+.odc-pl-search {
+  min-inline-size: 0;
+  max-inline-size: var(--od-x-search);
+}
+
+/* The switch and the menu columns take only the room of their control */
+.odc-pl .odc-pl-shrink {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+/* A plugin without a settings page opens nothing: its row does not look pressable */
+.odc-pl .odc-table tbody tr[data-odc-static] { cursor: default; }
+
+.odc-pl-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-space-2);
+}
+
+.odc-pl-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+}
+
+.odc-pl-add .odc-field {
+  flex: 1 1 var(--od-x-search-min);
+  min-inline-size: 0;
+}
+
+.odc-pl-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+}
+
+.odc-pl-foot[data-end] { justify-content: flex-end; }

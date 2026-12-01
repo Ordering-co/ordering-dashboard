@@ -37,7 +37,7 @@ vi.mock('../../../../utils', () => ({
 import { UtilsProviders, useUtils } from '../../../../../../contexts/UtilsContext'
 import { ConfigFileContext } from '../../../../contexts/ConfigFileContext'
 import { OrdersTable } from '..'
-import { formatOrderEta, getOrderEta, getOrderEtaMoment } from '../orderEta'
+import { formatOrderEta, getOrderEta, getOrderEtaMoment, isRequestedTimeEtaEnabled, isScheduledOrder, SLA_PARSE_OPTIONS } from '../orderEta'
 
 const realParseDate = (configs = {}) => {
   mocks.configs = configs
@@ -129,6 +129,82 @@ describe('getOrderEtaMoment (shared with the SLA timer)', () => {
     const order = { delivery_datetime_utc: asUtc(NOW) }
     expect(getOrderEta(order, { parseDate })).toBeNull()
     expect(getOrderEtaMoment(order, parseDate).isValid()).toBe(true)
+  })
+})
+
+describe('scheduled orders', () => {
+  const requestedAt = moment(NOW).add(15, 'hours')
+  const scheduled = {
+    created_at: asUtc(NOW),
+    delivery_datetime_utc: asUtc(requestedAt),
+    eta_time: 60
+  }
+  const on = { parseDate, requestedTimeEta: true }
+
+  it('reads the project setting, and treats it as off when it is missing or not YES', () => {
+    expect(isRequestedTimeEtaEnabled({ preorder_eta_requested_time_enabled: { value: '1' } })).toBe(true)
+    expect(isRequestedTimeEtaEnabled({ preorder_eta_requested_time_enabled: { value: true } })).toBe(true)
+    expect(isRequestedTimeEtaEnabled({ preorder_eta_requested_time_enabled: { value: '0' } })).toBe(false)
+    expect(isRequestedTimeEtaEnabled({ preorder_eta_requested_time_enabled: { value: '' } })).toBe(false)
+    expect(isRequestedTimeEtaEnabled({})).toBe(false)
+    expect(isRequestedTimeEtaEnabled(undefined)).toBe(false)
+  })
+
+  it('tells a scheduled order from an immediate one by the requested time against the creation time', () => {
+    expect(isScheduledOrder(scheduled)).toBe(true)
+    expect(isScheduledOrder({ ...scheduled, status: 0 })).toBe(true)
+    expect(isScheduledOrder({ created_at: asUtc(moment(NOW).add(42, 'seconds')), delivery_datetime_utc: asUtc(NOW), eta_time: 60 })).toBe(false)
+    expect(isScheduledOrder({ created_at: asUtc(NOW), delivery_datetime_utc: asUtc(NOW), eta_time: 60 })).toBe(false)
+    expect(isScheduledOrder({ delivery_datetime_utc: asUtc(requestedAt), eta_time: 60 })).toBe(false)
+    expect(isScheduledOrder({ delivery_datetime_utc: asUtc(requestedAt), eta_time: 60, status: 13 })).toBe(true)
+    expect(isScheduledOrder({ delivery_datetime_utc: asUtc(requestedAt), eta_time: 60, status: '13' })).toBe(true)
+    expect(isScheduledOrder(null)).toBe(false)
+  })
+
+  it('keeps adding eta_time to every order while the setting is off', () => {
+    const plusEstimate = moment(requestedAt).add(60, 'minutes')
+    for (const status of [13, 0, 7]) {
+      const order = { ...scheduled, status }
+      expect(getOrderEtaMoment(order, parseDate).valueOf()).toBe(plusEstimate.valueOf())
+      expect(getOrderEtaMoment(order, parseDate, SLA_PARSE_OPTIONS, false).valueOf()).toBe(plusEstimate.valueOf())
+      expect(getOrderEta(order, { parseDate }).valueOf()).toBe(plusEstimate.valueOf())
+      expect(getOrderEta(order, { parseDate, requestedTimeEta: false }).valueOf()).toBe(plusEstimate.valueOf())
+    }
+    expect(formatOrderEta(scheduled, { parseDate, now: plusEstimate })).toEqual({ time: plusEstimate.format('HH:mm'), date: null })
+  })
+
+  it('takes the requested time as the ETA when the setting is on, while it is a preorder and after it turns pending', () => {
+    for (const status of [13, 0, 7]) {
+      const order = { ...scheduled, status }
+      expect(getOrderEtaMoment(order, parseDate, undefined, true).valueOf()).toBe(requestedAt.valueOf())
+      expect(getOrderEta(order, on).valueOf()).toBe(requestedAt.valueOf())
+    }
+  })
+
+  it('counts the SLA timer down to the requested time when the setting is on', () => {
+    const remaining = Math.ceil(getOrderEtaMoment(scheduled, parseDate, SLA_PARSE_OPTIONS, true).diff(NOW, 'seconds') / 60)
+    expect(remaining).toBe(15 * 60)
+  })
+
+  it('paints the requested hour in the ETA cell when the setting is on', () => {
+    expect(formatOrderEta(scheduled, { ...on, now: requestedAt })).toEqual({ time: requestedAt.format('HH:mm'), date: null })
+  })
+
+  it('respects the estimate of the store when the requested time comes sooner than the store can make it', () => {
+    const soon = { created_at: asUtc(NOW), delivery_datetime_utc: asUtc(moment(NOW).add(40, 'minutes')), eta_time: 60, status: 0 }
+    expect(getOrderEtaMoment(soon, parseDate, undefined, true).valueOf()).toBe(moment(NOW).add(60, 'minutes').valueOf())
+    expect(getOrderEtaMoment({ ...soon, eta_time: 30 }, parseDate, undefined, true).valueOf()).toBe(moment(NOW).add(40, 'minutes').valueOf())
+    expect(getOrderEtaMoment({ ...soon, eta_time: null }, parseDate, undefined, true).valueOf()).toBe(moment(NOW).add(40, 'minutes').valueOf())
+  })
+
+  it('keeps adding eta_time to an immediate order when the setting is on', () => {
+    const order = { created_at: asUtc(moment(NOW).add(42, 'seconds')), delivery_datetime_utc: asUtc(NOW), eta_time: 60, status: 0 }
+    expect(getOrderEtaMoment(order, parseDate, undefined, true).valueOf()).toBe(moment(NOW).add(60, 'minutes').valueOf())
+  })
+
+  it('takes the requested time for a preorder that comes without created_at when the setting is on', () => {
+    const order = { delivery_datetime_utc: asUtc(requestedAt), eta_time: 60, status: 13 }
+    expect(getOrderEtaMoment(order, parseDate, undefined, true).valueOf()).toBe(requestedAt.valueOf())
   })
 })
 

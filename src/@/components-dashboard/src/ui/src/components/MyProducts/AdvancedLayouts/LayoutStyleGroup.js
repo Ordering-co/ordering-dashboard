@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import { RecordCircleFill, Circle } from 'react-bootstrap-icons'
-import {
-  FormControl,
-  FontWeightListWrapper,
-  FontWeightItem
-} from '../AdvancedSettings/styles'
+import { useLanguage } from '../../../../../index'
+import { RadioGroup } from '../../Shared/Product'
+import { FormControl } from '../AdvancedSettings/styles'
 
 export const LayoutStyleGroup = (props) => {
-  const { layoutList, layouts, path, handleUpdateThemeValue } = props
+  const { title, layoutList, layouts, path, handleUpdateThemeValue } = props
+  const [, t] = useLanguage()
 
-  const [layoutType, setLayoutType] = useState([])
+  const [layoutType, setLayoutType] = useState('')
 
   const handleChangeWeights = (value) => {
     handleUpdateThemeValue(value, [path, 'type'].join('.'))
@@ -21,17 +19,15 @@ export const LayoutStyleGroup = (props) => {
   }, [JSON.stringify(layouts)])
 
   return (
-    <>
-      <FormControl>
-        <FontWeightListWrapper>
-          {layoutList.map(_layoutType => (
-            <FontWeightItem key={_layoutType.value} onClick={() => handleChangeWeights(_layoutType?.value)}>
-              {layoutType === _layoutType.value ? <RecordCircleFill className='active' /> : <Circle />}
-              <span>{_layoutType.name}</span>
-            </FontWeightItem>
-          ))}
-        </FontWeightListWrapper>
-      </FormControl>
-    </>
+    <FormControl>
+      {/* the page title above names the group; the radios keep it as their accessible name */}
+      <RadioGroup
+        hideLabel
+        label={title || t('LAYOUT', 'Layout')}
+        options={layoutList.map(_layoutType => ({ value: _layoutType.value, label: _layoutType.name }))}
+        value={layoutType ?? ''}
+        onValueChange={handleChangeWeights}
+      />
+    </FormControl>
   )
 }

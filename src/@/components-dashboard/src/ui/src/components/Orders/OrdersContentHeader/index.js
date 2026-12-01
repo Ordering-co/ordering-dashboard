@@ -1,12 +1,9 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
 import { LearnDropDown } from '../../Shared'
-import { Menu as MenuIcon } from '../../Shared/Icon'
-import { IconButton as MenuButton } from '../../Shared/Product'
-import { InfoCircle } from 'react-bootstrap-icons'
-import { IconButton } from '../../../styles'
+import { Info, Menu as MenuIcon } from '../../Shared/Icon'
+import { IconButton, Tooltip } from '../../Shared/Product'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import { GoogleMapsApiKeySettingButton } from '../GoogleMapsApiKeySettingButton'
 import { WebsocketStatus } from '../WebsocketStatus'
@@ -104,7 +101,7 @@ export const OrdersContentHeader = (props) => {
       {!isDisableTitle && (
         <div className='odc-root odc-page-head' data-phone={isPhone ? '' : undefined}>
           {isCollapse && (
-            <MenuButton
+            <IconButton
               icon={MenuIcon}
               label={t('OPEN_MENU', 'Open menu')}
               onClick={() => handleMenuCollapse(false)}
@@ -113,22 +110,16 @@ export const OrdersContentHeader = (props) => {
           {/* The row truncates the title when it is short (phones, the list beside the order panel), so it carries its full text. */}
           <h1 className='odc-page-title' title={title}>{title}</h1>
           {selectedOrderIds && width > 768 && !props.hideTour && (
-            <OverlayTrigger
-              placement='bottom'
-              overlay={
-                <Tooltip>
-                  {t('START_TUTORIAL', 'Start tutorial')}
-                </Tooltip>
-              }
-            >
+            <Tooltip content={t('START_TUTORIAL', 'Start tutorial')} side='bottom'>
+              {/* The Tooltip carries the text, so the native title the IconButton adds is dropped. */}
               <IconButton
-                color='dark'
+                icon={Info}
+                label={t('START_TUTORIAL', 'Start tutorial')}
+                title={undefined}
                 className='tour_btn'
                 onClick={() => handleOpenTour()}
-              >
-                <InfoCircle />
-              </IconButton>
-            </OverlayTrigger>
+              />
+            </Tooltip>
           )}
           <WebsocketStatus position='RB' renderNotice={renderConnectionNotice} />
           <span className='odc-page-spacer' />

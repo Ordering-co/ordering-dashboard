@@ -1,11 +1,18 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+
+// redesign tokens only (--od-* / --od-x-*), no theme.colors.* and no literal lengths. The row keeps its native
+// <button aria-pressed> for the name; the box is the Shared/Icon Square / SquareCheck (several choices) or a ring with a dot
+// drawn here (one choice, there is no circle in Shared/Icon). The steppers and the half / whole buttons are Product IconButtons.
+// Breakpoints would read as literals in a .js file, so the right group stacks or wraps by itself (flex-wrap) instead of by media query.
+
+const ACTION = 'var(--od-x-tenant-action, var(--od-action))'
 
 export const Container = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding: 10px 0px;
+  padding-block: var(--od-x-space-2-5);
 
   -webkit-touch-callout: none;
     -webkit-user-select: none;
@@ -17,51 +24,73 @@ export const Container = styled.div`
 
 export const IconControl = styled.span`
   display: flex;
-  color: ${props => props.theme.colors.primary};
-  margin-right: 5px;
-  ${props => props.theme?.rtl && css`
-    margin-left: 5px;
-    margin-right: 0px;
-  `}
+  flex: none;
+  margin-inline-end: var(--od-x-space-1-5);
+
   svg {
-    font-size: 24px;
+    inline-size: var(--od-x-icon-md);
+    block-size: var(--od-x-icon-md);
+    color: var(--od-x-control-border);
   }
 
-  svg[disabled] {
-    color: ${props => props.theme.colors.lightGray};
+  &[data-selected] svg {
+    color: ${ACTION};
+  }
+
+  /* One choice: a ring that gets a dot when chosen, as the Product radio does. */
+  .pf-radio {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--od-x-icon-md);
+    block-size: var(--od-x-icon-md);
+    border: var(--od-x-hairline) solid var(--od-x-control-border);
+    border-radius: var(--od-radius-round);
+  }
+
+  &[data-selected] .pf-radio {
+    border-color: ${ACTION};
+  }
+
+  &[data-selected] .pf-radio::after {
+    content: '';
+    inline-size: var(--od-x-dot-lg);
+    block-size: var(--od-x-dot-lg);
+    border-radius: var(--od-radius-round);
+    background: ${ACTION};
   }
 `
+
 export const Text = styled.span`
   flex: 1 1 auto;
-  min-width: 0;
+  min-inline-size: 0;
   display: flex;
-  font-weight: 300;
-  color: #555;
+  margin-block: 0;
+  margin-inline: var(--od-space-2);
   overflow: hidden;
   text-overflow: ellipsis;
-  margin: 0 8px;
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-regular);
 
   span.name {
     overflow: hidden;
     text-overflow: ellipsis;
+    color: var(--od-text);
     font-size: var(--od-type-content-size);
-    color: ${props => props.theme.colors.darkGray};
   }
 
+  /* The «maximum options» note under the group. */
   span:not(.name) {
-    margin-left: 10px;
-    font-weight: 500;
-    color: ${props => props.theme.colors.primary};
-    white-space: nowrap;
+    margin-inline-start: var(--od-space-3);
     overflow: hidden;
     text-overflow: ellipsis;
-    ${props => props.theme?.rtl && css`
-      margin-left: 0;
-      margin-right: 10px;    
-    `}
+    white-space: nowrap;
+    color: var(--od-text-muted);
+    font-size: var(--od-type-secondary-size);
+    font-weight: var(--od-font-weight-medium);
   }
 
-  ${({ noMargin }) => noMargin && css`
+  ${({ noMargin }) => noMargin && `
     span {
       margin: 0;
     }
@@ -70,168 +99,100 @@ export const Text = styled.span`
 
 export const SubOptionThumbnail = styled.span`
   display: inline-block;
-  border-radius: 8px;
+  flex: none;
+  inline-size: var(--od-x-control-height-lg);
+  block-size: var(--od-x-control-height-lg);
+  border-radius: var(--od-radius-component);
   background-image: url(${({ src }) => src});
-  background-repeat: no-repeat, repeat;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  background-repeat: no-repeat;
   background-size: cover;
-  object-fit: cover;
   background-position: center;
-  justify-content: center;
-  align-items: center;
 `
 
 export const QuantityControl = styled.div`
   display: flex;
-  color: ${props => props.theme.colors.darkGray};
   align-items: center;
-  font-weight: 300;
+  gap: var(--od-space-3); /* 44px hit areas of neighbouring IconButtons must not overlap on a phone */
+  margin-inline: var(--od-space-1);
+  color: var(--od-text);
   font-size: var(--od-type-control-value-size);
-  margin: 0 5px;
+  font-weight: var(--od-font-weight-regular);
 
-  button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-  }
-
-  button:disabled {
-    cursor: not-allowed;
-  }
-
-  svg {
-    color: ${props => props.theme.colors.primary};
-    font-size: 20px;
-    margin-right: 6px;
-    ${props => props.theme?.rtl && css`
-      margin-left: 6px;
-      margin-right: 0px;
-    `}
-    @media (min-width: 425px) {
-      margin-right: 3px
-      ${props => props.theme?.rtl && css`
-        margin-right: 3px;
-        margin-left: 0px;
-    `}
-    }
-  }
-
-  svg[disabled] {
-    color: #CBCBCB;
-  }
-
-  button:last-child svg {
-    margin-left: 6px;
-    margin-right: 0;
-    ${props => props.theme?.rtl && css`
-      margin-right: 6px;
-      margin-left: 0px;
-  `}
-    @media (min-width: 425px) {
-      margin-left: 3px;
-      margin-right: 0;
-      ${props => props.theme?.rtl && css`
-        margin-right: 3px;
-        margin-left: 0px;
-    `}
-    }
+  .pf-qty {
+    min-inline-size: var(--od-x-icon-lg);
+    text-align: center;
   }
 `
 
 export const PositionControl = styled.div`
   display: flex;
   align-items: center;
-  color: #CBCBCB;
-  font-weight: 300;
-  font-size: var(--od-type-control-value-size);
-  margin: 0 5px;
+  gap: var(--od-space-3); /* 44px hit areas of neighbouring IconButtons must not overlap on a phone */
+  margin-inline: var(--od-space-1);
+`
 
-  button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
+/* The half and whole circle of the position buttons: a ring with the half, or all, filled. The chosen one takes the action color. */
+export const PositionGlyph = styled.span`
+  display: block;
+  box-sizing: border-box;
+  border: var(--od-x-hairline) solid currentColor;
+  border-radius: var(--od-radius-round);
+  color: var(--od-x-text-subtle);
+
+  &[data-half='whole'] {
+    background: currentColor;
   }
 
-  svg {
-    font-size: 20px;
-    margin-right: 3px;
-    ${props => props.theme?.rtl && css`
-      margin-left: 3px;
-      margin-right: 0px;
-    `}
-    &.reverse {
-      transform: rotate(180deg);
-    }
-
-    &.selected {
-      color: ${props => props.theme.colors.primary};
-    }
-
+  &[data-half='left'] {
+    background: linear-gradient(to right, currentColor 50%, transparent 50%);
   }
 
-  button:last-child svg {
-    margin-right: 0;
-    ${props => props.theme?.rtl && css`
-      margin-left: 0;
-    `}
+  &[data-half='right'] {
+    background: linear-gradient(to left, currentColor 50%, transparent 50%);
+  }
+
+  button[aria-pressed='true'] & {
+    color: ${ACTION};
   }
 `
 
 export const SuboptionPrice = styled.div`
   display: flex;
+  min-inline-size: calc(var(--od-x-control-height) * 2);
+  margin-inline-start: var(--od-x-space-1-5);
   white-space: nowrap;
-  font-weight: 300;
+  color: var(--od-text-muted);
   font-size: var(--od-type-control-value-size);
-  color: ${props => props.theme.colors.darkGray};
-  margin-left: 5px;
-  min-width: 60px;
-  ${props => props.theme?.rtl && css`
-    margin-right: 5px;
-    margin-left: 0px;
-  `}
+  font-weight: var(--od-font-weight-regular);
 `
 
 export const LeftOptionContainer = styled.div`
   display: flex;
-  width: 70%;
-  min-width: 0;
   align-items: center;
-  min-height: 44px;
+  inline-size: 70%;
+  min-inline-size: 0;
+  min-block-size: var(--od-x-target-coarse);
   padding: 0;
   border: 0;
+  border-radius: var(--od-radius-control);
   background: transparent;
-  font: inherit;
   color: inherit;
+  font: inherit;
   text-align: start;
   cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-x-focus-inset);
+  }
 `
 
 export const RightOptionContainer = styled.div`
   display: flex;
-  flex-direction: column;
-  width: auto;
-  min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-
-  @media (min-width: 425px) {
-    flex-direction: row;
-  }
+  justify-content: flex-end;
+  gap: var(--od-space-3);
+  inline-size: auto;
+  min-inline-size: 0;
 `

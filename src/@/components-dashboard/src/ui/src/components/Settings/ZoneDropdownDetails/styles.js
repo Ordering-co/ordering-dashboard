@@ -1,67 +1,35 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
+// Every value is a --od-* / --od-x-* token (the literal guard fails on anything else); logical properties, so RTL follows.
 export const ZoneDropdownDetailsContainer = styled.div`
-  width: 100%;
-  padding: 20px;
+  display: grid;
+  gap: var(--od-space-4);
+  align-content: start;
+  inline-size: 100%;
+  padding: var(--od-space-4);
   box-sizing: border-box;
 
-  > button {
-    position: sticky;
-    top: 100%;
-    margin-bottom: 20px;
-    height: 42px;
+  > button:last-child {
+    justify-self: start;
   }
 `
 
 export const Header = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 35px;
+  gap: var(--od-space-3);
 
   h1 {
+    margin: 0;
+    color: var(--od-text);
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin-bottom: 0;
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 15px;
-    `
-: css`
-      margin-right: 15px;
-    `}
+    font-weight: var(--od-font-weight-bold);
   }
 `
 
-export const InputWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 25px;
-
-  label {
-    font-size: var(--od-type-control-size);
-  }
-
-  div {
-    font-size: var(--od-type-control-value-size);
-  }
-
-  .select {
-    ${({ isCity }) => isCity
-? css`
-      > div:first-child {
-        > div:first-child {
-          div {
-            padding-left: 0px;
-            padding-right: 0px;
-          }
-        }
-      }
-    `
-: css`
-      padding-top: 4px;
-      padding-bottom: 4px;
-    `}
-    border: none;
-    background-color: ${props => props.theme.colors.secundary};
+// The city select is still the shared legacy one: its inner boxes keep no side padding inside the Product field
+export const CitySelectorWrapper = styled.div`
+  .select > div:first-child > div:first-child div {
+    padding-inline: 0;
   }
 `

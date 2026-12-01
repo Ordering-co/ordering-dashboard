@@ -1,10 +1,10 @@
 import React from 'react'
+import { InlineNotice, Skeleton } from '../../Shared/Product'
 import { useLanguage, useUtils } from '../../../../../index'
 import { useTheme } from 'styled-components'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { RecordCircleFill, Circle } from 'react-bootstrap-icons'
-import { SearchBar, NotFoundSource, Pagination } from '../../Shared'
+import { Circle, CircleDot } from '../../Shared/Icon'
+import { MarketingPagination } from '../MarketingPagination'
+import { MarketingSearch } from '../MarketingSearch'
 import {
   BusinessListWrapper,
   BusinessItemContainer,
@@ -28,30 +28,26 @@ export const BusinessLink = (props) => {
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
   const theme = useTheme()
-  const pagination = businessList?.pagination
+  const { businesses, error, loading, pagination } = businessList
+  const failed = !loading && (Array.isArray(error) ? error.length > 0 : Boolean(error))
 
   return (
     <>
       <SearchBarWrapper>
-        <SearchBar
-          search={searchValue}
-          isCustomLayout
-          lazyLoad
-          onSearch={(value) => onSearch(value)}
-          placeholder={t('SEARCH', 'Search')}
-        />
+        <MarketingSearch search={searchValue} onSearch={onSearch} />
       </SearchBarWrapper>
-      {businessList.loading
+      {loading
         ? (
-        <BusinessListWrapper>
+        <BusinessListWrapper aria-busy='true'>
+          <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
           {[...Array(10).keys()].map(i => (
             <BusinessItemContainer key={i}>
-              <Skeleton width={16} height={16} />
+              <Skeleton shape='box' size='var(--od-x-icon-md)' block='var(--od-x-icon-md)' />
               <WrapperImage>
-                <Skeleton className='d-flex h-100' />
+                <Skeleton shape='box' block='100%' />
               </WrapperImage>
               <BusinessName>
-                <Skeleton width={100} />
+                <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' />
               </BusinessName>
             </BusinessItemContainer>
           ))}
@@ -59,15 +55,19 @@ export const BusinessLink = (props) => {
           )
         : (
         <BusinessListWrapper>
-          {businessList.businesses.length > 0
-            ? businessList.businesses.map(business => (
+          {failed && (
+            <InlineNotice tone='danger' role='alert'>
+              {t('AD_BANNERS_BUSINESSES_ERROR', "We couldn't load the businesses.")}
+            </InlineNotice>
+          )}
+          {businesses.map(business => (
             <BusinessItemContainer key={business.id}>
               <RadioButton
                 onClick={() => setSelectedBusinessId(business.id)}
               >
                 {selectedBusinessId === business.id
                   ? (
-                  <RecordCircleFill color={theme.colors.primary} />
+                  <CircleDot color={theme.colors.primary} />
                     )
                   : (
                   <Circle color={theme.colors.secundaryLight} />
@@ -78,18 +78,23 @@ export const BusinessLink = (props) => {
               </WrapperImage>
               <BusinessName>{business?.name}</BusinessName>
             </BusinessItemContainer>
-            ))
-            : (
-            <NotFoundSource />
-              )}
+          ))}
+          {!failed && businesses.length === 0 && (
+            <InlineNotice tone='info'>
+              {searchValue
+                ? t('PROFESSIONALS_NO_STORES', 'No stores match this search')
+                : t('AD_BANNERS_NO_BUSINESSES', 'No businesses found.')}
+            </InlineNotice>
+          )}
         </BusinessListWrapper>
           )}
       {pagination?.total_pages > 1 && (
-        <Pagination
-          currentPage={pagination?.current_page}
-          totalPages={pagination?.total_pages}
-          handleChangePage={handleChangeBusinessPage}
-          isHidePagecontrol
+        <MarketingPagination
+          page={pagination.current_page}
+          pageSize={pagination.page_size}
+          totalPages={pagination.total_pages}
+          totalItems={pagination.total}
+          onPageChange={handleChangeBusinessPage}
         />
       )}
     </>

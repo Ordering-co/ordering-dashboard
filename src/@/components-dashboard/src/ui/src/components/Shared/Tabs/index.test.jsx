@@ -81,9 +81,12 @@ describe('shared bordered Tabs contracts', () => {
 
     const active = screen.getByTestId('rtl-active')
     expect(getComputedStyle(active).getPropertyValue('--od-tab-shared-color')).toBe('#FFFFFF')
-    expect(getComputedStyle(active).getPropertyValue('--od-tab-shared-border-width')).toBe('3px')
+    // border-width is calc(var(--od-x-space-half) + var(--od-x-hairline)), exactly 3px; marginLeft is
+    // var(--od-space-6) (32px, the nearest token to the original 30px); jsdom does not resolve
+    // var()/calc(), so token text is asserted instead of resolved pixels.
+    expect(getComputedStyle(active).getPropertyValue('--od-tab-shared-border-width')).toBe('calc(var(--od-x-space-half) + var(--od-x-hairline))')
     expect(getComputedStyle(active).fontWeight).toBe('500')
-    expect(active).toHaveStyle({ marginLeft: '30px', marginRight: '8px' })
+    expect(active).toHaveStyle({ marginLeft: 'var(--od-space-6)', marginRight: '8px' })
     expect(active).toHaveAttribute('aria-pressed', 'true')
     expect(getComputedStyle(screen.getByTestId('inactive')).getPropertyValue('--od-tab-shared-color')).toBe('#3F4145')
     expect(getComputedStyle(screen.getByTestId('inherited-weight')).fontWeight).not.toBe('normal')

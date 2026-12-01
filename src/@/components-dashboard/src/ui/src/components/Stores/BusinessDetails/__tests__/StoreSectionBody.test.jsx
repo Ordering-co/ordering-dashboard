@@ -208,12 +208,6 @@ const branches = (p) => {
       setIsExtendExtraOpen: p.setIsExtendExtraOpen,
       siteState: p.siteState
     }],
-    // redesign stores 5.18 (from 5.15b): Layout saves front_layout alone (keepPendingChanges); the shared form is not its own
-    layout: ['BusinessFrontLayout', {
-      business,
-      handleSuccessUpdate: p.handleUpdateBusinessState,
-      handleUpdateBusinessClick: p.handleUpdateBusinessClick
-    }],
     webhooks: ['BusinessWebhooks', { business, handleSuccessUpdate: p.handleUpdateBusinessState }],
     places: ['BusinessPlaceGroupList', {
       business,
@@ -259,8 +253,8 @@ describe('StoreSectionBody', () => {
   })
 
   // `support` and `personalization` were deleted as dead code (decision 8, n.º 22)
-  it('covers the 24 sections of the menu', () => {
-    expect(SECTION_KEYS).toHaveLength(24)
+  it('covers the 23 sections of the menu', () => {
+    expect(SECTION_KEYS).toHaveLength(23)
   })
 
   it.each(SECTION_KEYS)('%s mounts its component with the props BusinessDetails gives it', (section) => {

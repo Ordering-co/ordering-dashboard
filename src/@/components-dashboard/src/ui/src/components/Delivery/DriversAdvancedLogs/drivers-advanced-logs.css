@@ -1,0 +1,84 @@
+/*
+ *  · The advanced logs of a driver (a table: event, details, date) on Product tokens, as Delivery/DriversGroupLogs.
+ * Values: --od-* and --od-x-* only (guard: redesign:ui-literals). Logical properties only, so right-to-left needs no second set.
+ * Prefix: odc-dal-*.
+ */
+
+.odc-dal {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+}
+
+.odc-dal[aria-disabled='true'] {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.odc-dal-scroll {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: auto;
+}
+
+.odc-dal-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-dal-table thead tr {
+  border-block-end: var(--od-x-hairline) solid var(--od-border-strong);
+}
+
+.odc-dal-table th,
+.odc-dal-table td {
+  padding-block: var(--od-space-3);
+  padding-inline: var(--od-space-3);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.odc-dal-table thead th {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-dal-table tbody tr {
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-dal-table tbody th[scope='row'] {
+  font-weight: var(--od-font-weight-medium);
+}
+
+.odc-dal-details {
+  display: grid;
+  gap: var(--od-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-dal-date {
+  font-size: var(--od-x-type-ui-size);
+  direction: ltr;
+}
+
+.odc-dal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.odc-dal-foot > .odc-pagination {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}

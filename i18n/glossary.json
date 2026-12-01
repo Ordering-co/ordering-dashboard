@@ -1,0 +1,52 @@
+{
+  "PICKUP": {
+    "es": "Recoger",
+    "it": "Ritiro",
+    "de": "Abholung",
+    "da": "Afhentning",
+    "el": "Παραλαβή",
+    "bg": "Вземане"
+  },
+  "DELIVERY": {
+    "es": "Entrega",
+    "fr": "Livraison",
+    "it": "Consegna",
+    "de": "Lieferung",
+    "pt": "Entrega",
+    "da": "Levering",
+    "nl": "Bezorging",
+    "el": "Παράδοση",
+    "bg": "Доставка",
+    "tr": "Teslimat"
+  },
+  "CASH": {
+    "es": "Efectivo",
+    "fr": "Espèces",
+    "it": "Contanti",
+    "de": "Bargeld",
+    "pt": "Dinheiro",
+    "da": "Kontant",
+    "nl": "Contant",
+    "ar": "نقدا",
+    "el": "Μετρητά",
+    "bg": "В брой",
+    "tr": "Nakit"
+  },
+  "CARD": {
+    "es": "Tarjeta",
+    "fr": "Carte",
+    "it": "Carta",
+    "de": "Karte",
+    "pt": "Cartão",
+    "da": "Kort",
+    "nl": "Kaart",
+    "ar": "بطاقة",
+    "el": "Κάρτα",
+    "bg": "Карта",
+    "tr": "Kart"
+  },
+  "EAT_IN": {
+    "de": "Vor Ort essen",
+    "pt": "Comer no local"
+  }
+}

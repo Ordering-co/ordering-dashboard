@@ -1,7 +1,7 @@
 import React from 'react'
-import { Circle, RecordCircleFill, ThreeDots } from 'react-bootstrap-icons'
+import { Circle, CircleDot as RecordCircleFill, Ellipsis as ThreeDots } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
 
-import { IconButton } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { IconButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
 import { CloneOption, Title as CloneTitle } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CloneOrder/styles'
 import {
   AdvancedLogistic,

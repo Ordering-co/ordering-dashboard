@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useApi, useLanguage } from '../../../../../index'
 import { SettingComponent } from './SettingComponent'
-import { Button, Input } from '../../../styles'
+import { Button, TextField, Dialog, AlertDialog } from '../../Shared/Product'
 import { ImageBox, ImageFormatContext } from './ImageBox'
-import { Alert, Modal } from '../../Shared'
 import { OrderType } from './OrderType'
 import { FontStyleGroup } from './FontStyleGroup'
 import { LayoutStyleGroup } from '../AdvancedLayouts/LayoutStyleGroup'
@@ -416,11 +415,11 @@ export const AdvancedSettings = (props) => {
               <BoxLayout>
                 <h2>{t('POPUP_ORDER_TYPES', 'Popup: Order types ')}</h2>
                 <FormControl>
-                  <label>{t('TITLE_MENU_OPTIONS', 'Title Menu options')}</label>
-                  <Input
+                  <TextField
+                    label={t('TITLE_MENU_OPTIONS', 'Title Menu options')}
                     placeholder={t('TITLE_MENU_OPTIONS', 'Title Menu options')}
                     defaultValue={advancedValues?.order_types?.components?.title_menu}
-                    onChange={(e) => handleUpdateThemeValue(e.target.value, 'order_types.components.title_menu')}
+                    onChange={(value) => handleUpdateThemeValue(value, 'order_types.components.title_menu')}
                   />
                 </FormControl>
                 <h3>{t('DELIVERY', 'Delivery')}</h3>
@@ -527,8 +526,7 @@ export const AdvancedSettings = (props) => {
         )}
         <ButtonWrapper>
           <Button
-            color='primary'
-            borderRadius='8px'
+            variant='primary'
             onClick={() => handleUpdateSiteTheme(advancedValues)}
           >
             {t('SAVE', 'Save')}
@@ -536,25 +534,27 @@ export const AdvancedSettings = (props) => {
         </ButtonWrapper>
       </Container>
       {isOpenSound && (
-        <Modal
-          width='769px'
-          padding='25px'
+        <Dialog
+          scrimDismissible={false}
+          size='lg'
+          title={t('UPLOAD_YOUR_CUSTOM_SOUNDS', 'Upload your custom sounds')}
+          closeLabel={t('CLOSE', 'Close')}
           open={isOpenSound}
-          onClose={() => setIsOpenSound(false)}
+          onOpenChange={() => setIsOpenSound(false)}
         >
           <UploadAudio
+            hideTitle
             onClose={() => setIsOpenSound(false)}
           />
-        </Modal>
+        </Dialog>
       )}
-      <Alert
+      <AlertDialog
         title={t('ORDERING', 'Ordering.co')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </ImageFormatContext.Provider>
   )

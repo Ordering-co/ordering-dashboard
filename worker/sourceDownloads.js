@@ -1,8 +1,8 @@
+import { getBearerToken, isNonEmptyString, isRecord, readJsonLimited, verifyDashboardSession } from './dashboardSession.js'
+
 const CATALOG_KEY = 'source-distributions/catalog.json'
 const STORAGE_PREFIX = 'source-distributions'
 const MAX_CATALOG_BYTES = 1024 * 1024
-const MAX_IDENTITY_BYTES = 16 * 1024
-const IDENTITY_TIMEOUT_MS = 5000
 const ALLOWED_LEVELS = new Set([0])
 const ALLOWED_PRODUCT_ID = 'website-marketplace'
 const VERSION_PATTERN = /^v\d{4}\.\d{2}\.\d{2}\.\d{6}$/
@@ -34,118 +34,11 @@ const unavailable = (code = 'source_downloads_unavailable') => jsonResponse(
   'Source downloads are temporarily unavailable.'
 )
 
-const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
-const isNonEmptyString = (value, max = 4096) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
-
-const apiMeUrl = (config) => {
-  const apiUrl = config?.api?.url
-  const version = config?.api?.version || 'v400'
-  const language = config?.api?.language || 'en'
-  const project = config?.project
-  if (!isNonEmptyString(apiUrl, 2048) || !isNonEmptyString(version, 32) || !isNonEmptyString(language, 16) || !isNonEmptyString(project, 128)) return null
-
-  let parsedApiUrl
-  try {
-    parsedApiUrl = new URL(apiUrl)
-  } catch (_) {
-    return null
-  }
-  const localHttp = ['localhost', '127.0.0.1', '[::1]'].includes(parsedApiUrl.hostname)
-  if (parsedApiUrl.protocol !== 'https:' && !(localHttp && parsedApiUrl.protocol === 'http:')) return null
-
-  const base = apiUrl.replace(/\/+$/, '')
-  return `${base}/${encodeURIComponent(version)}/${encodeURIComponent(language)}/${encodeURIComponent(project)}/users/me?params=id,level,enabled`
-}
-
-const readJsonLimited = async (response, maxBytes) => {
-  const contentLength = Number(response.headers.get('content-length'))
-  if (Number.isFinite(contentLength) && contentLength > maxBytes) return null
-  if (!response.body) return null
-
-  const reader = response.body.getReader()
-  const chunks = []
-  let size = 0
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      size += value.byteLength
-      if (size > maxBytes) {
-        await reader.cancel()
-        return null
-      }
-      chunks.push(value)
-    }
-  } catch (_) {
-    return null
-  }
-
-  const bytes = new Uint8Array(size)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  try {
-    return JSON.parse(new TextDecoder().decode(bytes))
-  } catch (_) {
-    return null
-  }
-}
-
-const verifyBearer = async (request, config, fetchImpl) => {
-  const authorization = request.headers.get('authorization') || ''
-  const match = /^Bearer\s+([^\s,]+)$/i.exec(authorization)
-  if (!match) return { response: jsonResponse(401, 'authentication_required', 'A valid dashboard session is required.') }
-
-  const url = apiMeUrl(config)
-  if (!url) return { response: unavailable('identity_service_unavailable') }
-  const headers = {
-    accept: 'application/json',
-    authorization: `Bearer ${match[1]}`
-  }
-  if (isNonEmptyString(config?.app_id, 256)) headers['x-app-x'] = config.app_id
-
-  let upstream
-  try {
-    upstream = await fetchImpl(url, {
-      method: 'GET',
-      headers,
-      cache: 'no-store',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(IDENTITY_TIMEOUT_MS)
-    })
-  } catch (_) {
-    return { response: unavailable('identity_service_unavailable') }
-  }
-
-  if (upstream.status >= 300 && upstream.status < 400) {
-    return { response: unavailable('identity_service_unavailable') }
-  }
-  if (upstream.status === 401) {
-    return { response: jsonResponse(401, 'invalid_session', 'A valid dashboard session is required.') }
-  }
-  if (!upstream.ok) return { response: unavailable('identity_service_unavailable') }
-
-  const payload = await readJsonLimited(upstream, MAX_IDENTITY_BYTES)
-  const user = payload?.result
-  if (!isRecord(payload) || payload.error !== false || !isRecord(user) ||
-      (typeof user.id !== 'string' && typeof user.id !== 'number') ||
-      (typeof user.id === 'string' && !user.id.trim()) ||
-      !Number.isInteger(user.level) || typeof user.enabled !== 'boolean') {
-    return { response: unavailable('identity_response_invalid') }
-  }
-  if (!user.enabled || !ALLOWED_LEVELS.has(user.level)) {
-    return { response: jsonResponse(403, 'forbidden', 'This account cannot access source downloads.') }
-  }
-  return { user }
-}
-
 /** Reject anonymous and URL-token requests before resolving any tenant or reading storage. */
 export const sourceRequestPreflight = request => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.searchParams.has('token') || url.searchParams.has('access_token')) return notFound()
-  if (!/^Bearer\s+([^\s,]+)$/i.test(request.headers.get('authorization') || '')) {
+  if (!getBearerToken(request)) {
     return jsonResponse(401, 'authentication_required', 'A valid dashboard session is required.')
   }
   return null
@@ -318,8 +211,12 @@ export const handleSourceDownloadsRequest = async (request, env, config, fetchIm
   const preflight = sourceRequestPreflight(request)
   if (preflight) return preflight
 
-  const auth = await verifyBearer(request, config, fetchImpl)
-  if (auth.response) return auth.response
+  const auth = await verifyDashboardSession(request, config, fetchImpl)
+  if (auth.status === 401) return jsonResponse(401, auth.error, 'A valid dashboard session is required.')
+  if (auth.status === 503) return unavailable(auth.error)
+  if (!ALLOWED_LEVELS.has(auth.user?.level)) {
+    return jsonResponse(403, 'forbidden', 'This account cannot access source downloads.')
+  }
 
   if (url.pathname === '/api/source-catalog') {
     const result = await readCatalog(env?.SOURCE_DOWNLOADS)

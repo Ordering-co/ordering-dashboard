@@ -105,6 +105,7 @@ const DriverPanelUI = ({
   handleScheduleUpdateUser,
   profileProps,
   onDirtyChange,
+  onCreateGroup,
   role = 'drivers'
 }) => {
   const [, t] = useLanguage()
@@ -322,7 +323,7 @@ const DriverPanelUI = ({
         // (owner, option A): a manager's groups save with a bar; a driver's still save on each click
         return detail.level === 5
           ? <ManagedGroupsSection userId={detail.id} label={copy.groupSection} onDirtyChange={dirtyOf.driver_group} />
-          : <DriverGroupSetting userId={detail.id} />
+          : <DriverGroupSetting userId={detail.id} onCreateGroup={onCreateGroup} />
       case 'saved_places':
         // The form opens in the panel (`isEmbedded`): the fixed full-screen overlay of main cannot live inside a container, and passing
         // `setExtraOpen` would widen it to a second, empty column
@@ -458,6 +459,7 @@ const DriverPanelUI = ({
         open={!!customFieldsOpen && !failed}
         onOpenChange={next => onCustomFieldsOpenChange?.(next)}
         size='lg'
+        scrimDismissible={false}
         title={t('CUSTOM_FIELDS', 'Custom fields')}
         closeLabel={t('CLOSE', 'Close')}
       >

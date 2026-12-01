@@ -171,7 +171,7 @@ export const IMPORTER_CARDS = [
     descriptionDefault: 'Import menu from a DoorDash store URL',
     importButtonKey: 'IMPORTER_IMPORT_MENU',
     importButtonDefault: 'Import Menu',
-    logoColor: '#FF3008',
+    logoColor: 'var(--od-x-importer-doordash)',
     logoLabel: 'DD',
     modalConfig: {
       titleKey: 'IMPORTER_MODAL_DOORDASH_TITLE',
@@ -201,7 +201,7 @@ export const IMPORTER_CARDS = [
     descriptionDefault: 'Import menu from an Uber Eats store URL',
     importButtonKey: 'IMPORTER_IMPORT_MENU',
     importButtonDefault: 'Import Menu',
-    logoColor: '#06C167',
+    logoColor: 'var(--od-x-importer-ubereats)',
     logoLabel: 'UE',
     modalConfig: {
       titleKey: 'IMPORTER_MODAL_UBEREATS_TITLE',
@@ -231,7 +231,7 @@ export const IMPORTER_CARDS = [
     descriptionDefault: 'Import menu from GloriaFood using your Fetch Menu Restaurant Key',
     importButtonKey: 'IMPORTER_IMPORT_MENU',
     importButtonDefault: 'Import Menu',
-    logoColor: '#F15A24',
+    logoColor: 'var(--od-x-importer-gloriafood)',
     logoLabel: 'GF',
     showImagesNote: true,
     // Dedicated GloriaFoodImportModal (Restaurant Key) — not MenuImportModal.

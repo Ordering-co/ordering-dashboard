@@ -6,24 +6,12 @@ import {
   useUtils,
   ProductTagDetails as ProductTagDetailsController
 } from '../../../../../index'
-import { useTheme } from 'styled-components'
 import { useForm } from 'react-hook-form'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { Image as ImageIcon, ThreeDots } from 'react-bootstrap-icons'
-import { Alert, Confirm, Modal, ImageCrop } from '../../Shared'
+import { Ellipsis, Image as ImageIcon } from '../../Shared/Icon'
+import { AlertDialog, Button, ConfirmDialog, Dialog, Menu, TextField } from '../../Shared/Product'
+import { ImageCrop } from '../../Shared'
 import { bytesConverter } from '../../../utils'
-import { Button, Input } from '../../../styles'
-
-import {
-  DetailsContainer,
-  Header,
-  FormInput,
-  ProductTagImage,
-  UploadImageIconContainer,
-  UploadImageIcon,
-  FormController,
-  ActionSelectorWrapper
-} from './styles'
+import './product-tag-details.css'
 
 const ProductTagDetailsUI = (props) => {
   const {
@@ -37,7 +25,6 @@ const ProductTagDetailsUI = (props) => {
     handleChangeItem
   } = props
 
-  const theme = useTheme()
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
 
@@ -123,43 +110,39 @@ const ProductTagDetailsUI = (props) => {
 
   return (
     <>
-      <DetailsContainer>
-        <Header>
-          <h1>
-            {
-              tagState.tag
-                ? formState.changes?.name ?? tagState.tag?.name ?? ''
-                : t('ADD_NEW_LABEL', 'Add new label')
-            }
-          </h1>
-          <ActionSelectorWrapper>
-            <DropdownButton
-              menuAlign={theme?.rtl ? 'left' : 'right'}
-              title={<ThreeDots />}
-              id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-            >
-              <Dropdown.Item
-                onClick={() => handleDeleteClick()}
-              >
-                {t('DELETE', 'Delete')}
-              </Dropdown.Item>
-            </DropdownButton>
-          </ActionSelectorWrapper>
-        </Header>
+      <div className='odc-ptag'>
+        {/* the title (the label's name, or «Add new label») and the close button are the Sheet's, in ProductTagsList */}
+        {tagState.tag && (
+          <div className='odc-ptag-actions'>
+            <Menu
+              icon={Ellipsis}
+              label={t('MORE_ACTIONS', 'More actions')}
+              items={[
+                {
+                  key: 'delete',
+                  label: t('DELETE', 'Delete'),
+                  tone: 'danger',
+                  onSelect: () => handleDeleteClick()
+                }
+              ]}
+            />
+          </div>
+        )}
 
-        <FormInput onSubmit={formMethods.handleSubmit(onSubmit)}>
-          <ProductTagImage
+        <form className='odc-ptag-form' onSubmit={formMethods.handleSubmit(onSubmit)}>
+          <div
+            className='odc-ptag-image'
             onClick={() => handleClickImage()}
           >
             <ExamineClick
               onFiles={files => handleFiles(files)}
               childRef={(e) => { tagImageRef.current = e }}
-              accept='image/png, image/jpeg, image/jpg'
+              accept='image/png, image/jpeg, image/jpg, image/webp'
               disabled={formState.loading}
             >
               <DragAndDrop
                 onDrop={dataTransfer => handleFiles(dataTransfer.files)}
-                accept='image/png, image/jpeg, image/jpg'
+                accept='image/png, image/jpeg, image/jpg, image/webp'
                 disabled={formState.loading}
               >
                 {
@@ -167,77 +150,73 @@ const ProductTagDetailsUI = (props) => {
                     ? tagState.tag?.image && (<img src={optimizeImage(tagState.tag?.image, 'h_200,c_limit')} alt='tag image' loading='lazy' />)
                     : formState?.changes?.image && (<img src={formState?.changes?.image} alt='tag image' loading='lazy' />)
                 }
-                <UploadImageIconContainer>
-                  <UploadImageIcon>
+                <div className='odc-ptag-upload'>
+                  <div className='odc-ptag-upload-icon'>
                     <ImageIcon />
-                  </UploadImageIcon>
-                </UploadImageIconContainer>
+                  </div>
+                </div>
               </DragAndDrop>
             </ExamineClick>
-          </ProductTagImage>
+          </div>
 
-          <FormController>
-            <label>{t('NAME', 'Name')}</label>
-            <Input
-              name='name'
-              placeholder={t('NAME', 'Name')}
-              value={formState.changes?.name ?? tagState.tag?.name ?? ''}
-              onChange={e => handleChangeInput(e)}
-              ref={formMethods.register({
-                required: t(
-                  'VALIDATION_ERROR_REQUIRED',
-                  'Name is required'
-                ).replace('_attribute_', t('NAME', 'Name'))
-              })}
-              autoComplete='off'
-            />
-          </FormController>
+          <TextField
+            name='name'
+            label={t('NAME', 'Name')}
+            placeholder={t('NAME', 'Name')}
+            value={formState.changes?.name ?? tagState.tag?.name ?? ''}
+            onChange={(_value, e) => handleChangeInput(e)}
+            ref={formMethods.register({
+              required: t(
+                'VALIDATION_ERROR_REQUIRED',
+                'Name is required'
+              ).replace('_attribute_', t('NAME', 'Name'))
+            })}
+            autoComplete='off'
+          />
 
           <Button
-            borderRadius='8px'
-            color='primary'
+            className='odc-ptag-save'
+            variant='primary'
             type='submit'
             disabled={formState.loading || Object.keys(formState.changes).length === 0}
           >
             {t('SAVE', 'Save')}
           </Button>
-        </FormInput>
-      </DetailsContainer>
+        </form>
+      </div>
 
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        width='700px'
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        onConfirm={() => confirm.handleOnAccept?.()}
+      >
+        {confirm.content}
+      </ConfirmDialog>
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
+        <Dialog
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          onOpenChange={() => setCropState({ ...cropState, open: false })}
+          title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
+          size='lg'
         >
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

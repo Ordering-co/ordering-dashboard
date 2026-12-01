@@ -73,19 +73,19 @@
           {
             "component": "CountLabel",
             "property": "font-size",
-            "match": "10px",
+            "match": "var(--od-x-invoice-type-micro)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "DataTable",
             "property": "font-size",
-            "match": "11px",
+            "match": "var(--od-x-invoice-type-small)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
@@ -100,52 +100,52 @@
           {
             "component": "DayTitle",
             "property": "font-size",
-            "match": "12px",
+            "match": "var(--od-x-type-caption-size)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "DetailContainer",
             "property": "font-size",
-            "match": "12px",
+            "match": "var(--od-x-type-caption-size)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "DetailHeader",
             "property": "font-size",
-            "match": "20px",
+            "match": "var(--od-x-invoice-type-title)",
             "context": "h1",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "DetailHeader",
             "property": "font-size",
-            "match": "12px",
+            "match": "var(--od-x-type-caption-size)",
             "context": "p",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "FeeAmount",
             "property": "font-size",
-            "match": "11px",
+            "match": "var(--od-x-invoice-type-small)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "FeeAmount",
             "property": "font",
-            "match": "({ color }) => color === 'green' && css`\n    color: #2e7d32;\n  `",
+            "match": "({ color }) => color === 'green' && css`\n    color: var(--od-green-700);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -154,7 +154,7 @@
           {
             "component": "FeeAmount",
             "property": "font",
-            "match": "({ color }) => color === 'red' && css`\n    color: #c0392b;\n  `",
+            "match": "({ color }) => color === 'red' && css`\n    color: var(--od-danger-functional);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -163,19 +163,19 @@
           {
             "component": "FeeGroup",
             "property": "font-size",
-            "match": "11px",
+            "match": "var(--od-x-invoice-type-small)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "FeeName",
             "property": "font-size",
-            "match": "11px",
+            "match": "var(--od-x-invoice-type-small)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
@@ -190,43 +190,43 @@
           {
             "component": "InvoiceFooter",
             "property": "font-size",
-            "match": "10px",
+            "match": "var(--od-x-invoice-type-micro)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "PeriodLabel",
             "property": "font-size",
-            "match": "10px",
+            "match": "var(--od-x-invoice-type-micro)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "PeriodValue",
             "property": "font-size",
-            "match": "13px",
+            "match": "var(--od-x-type-ui-size)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "SectionTitle",
             "property": "font-size",
-            "match": "14px",
+            "match": "var(--od-x-type-body-size)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "SummaryCell",
             "property": "font",
-            "match": "({ variant }) => variant === 'left' && css`\n    background: #f8f9fb;\n    border-radius: 4px 0 0 4px;\n  `",
+            "match": "({ variant }) => variant === 'left' && css`\n    background: var(--od-surface-subtle);\n    border-radius: var(--od-radius-control) 0 0 var(--od-radius-control);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -235,7 +235,7 @@
           {
             "component": "SummaryCell",
             "property": "font",
-            "match": "({ variant }) => variant === 'mid' && css`\n    background: #f8f9fb;\n  `",
+            "match": "({ variant }) => variant === 'mid' && css`\n    background: var(--od-surface-subtle);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -244,7 +244,7 @@
           {
             "component": "SummaryCell",
             "property": "font",
-            "match": "({ variant }) => variant === 'quad-left' && css`\n    background: #f8f9fb;\n    border-radius: 4px 0 0 4px;\n  `",
+            "match": "({ variant }) => variant === 'quad-left' && css`\n    background: var(--od-surface-subtle);\n    border-radius: var(--od-radius-control) 0 0 var(--od-radius-control);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -253,7 +253,7 @@
           {
             "component": "SummaryCell",
             "property": "font",
-            "match": "({ variant }) => variant === 'quad-mid' && css`\n    background: #f8f9fb;\n  `",
+            "match": "({ variant }) => variant === 'quad-mid' && css`\n    background: var(--od-surface-subtle);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -262,7 +262,7 @@
           {
             "component": "SummaryCell",
             "property": "font",
-            "match": "({ variant }) => variant === 'quad-right' && css`\n    background: #e8f5e9;\n    border-radius: 0 4px 4px 0;\n  `",
+            "match": "({ variant }) => variant === 'quad-right' && css`\n    background: var(--od-success-soft);\n    border-radius: 0 var(--od-radius-control) var(--od-radius-control) 0;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -271,7 +271,7 @@
           {
             "component": "SummaryCell",
             "property": "font",
-            "match": "({ variant }) => variant === 'right' && css`\n    background: #e8f5e9;\n    border-radius: 0 4px 4px 0;\n  `",
+            "match": "({ variant }) => variant === 'right' && css`\n    background: var(--od-success-soft);\n    border-radius: 0 var(--od-radius-control) var(--od-radius-control) 0;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -280,25 +280,25 @@
           {
             "component": "SummaryLabel",
             "property": "font-size",
-            "match": "10px",
+            "match": "var(--od-x-invoice-type-micro)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "SummaryValue",
             "property": "font-size",
-            "match": "16px",
+            "match": "var(--od-x-type-lead-size)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "SummaryValue",
             "property": "font",
-            "match": "({ color }) => !color && css`\n    color: #333;\n  `",
+            "match": "({ color }) => !color && css`\n    color: var(--od-text-muted);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -307,7 +307,7 @@
           {
             "component": "SummaryValue",
             "property": "font",
-            "match": "({ color }) => color === 'green' && css`\n    color: #2e7d32;\n  `",
+            "match": "({ color }) => color === 'green' && css`\n    color: var(--od-green-700);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -316,7 +316,7 @@
           {
             "component": "SummaryValue",
             "property": "font",
-            "match": "({ color }) => color === 'red' && css`\n    color: #c0392b;\n  `",
+            "match": "({ color }) => color === 'red' && css`\n    color: var(--od-danger-functional);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -325,25 +325,25 @@
           {
             "component": "TotalsLabel",
             "property": "font-size",
-            "match": "11px",
+            "match": "var(--od-x-invoice-type-small)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "TotalsValue",
             "property": "font-size",
-            "match": "11px",
+            "match": "var(--od-x-invoice-type-small)",
             "context": "<root>",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           },
           {
             "component": "TotalsValue",
             "property": "font",
-            "match": "({ bold }) => bold && css`\n    font-weight: 700;\n  `",
+            "match": "({ bold }) => bold && css`\n    font-weight: var(--od-font-weight-bold);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -352,7 +352,7 @@
           {
             "component": "TotalsValue",
             "property": "font",
-            "match": "({ color }) => color === 'red' && css`\n    color: #c0392b;\n  `",
+            "match": "({ color }) => color === 'red' && css`\n    color: var(--od-danger-functional);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -361,43 +361,16 @@
           {
             "component": "TransferRow",
             "property": "font-size",
-            "match": "13px",
+            "match": "var(--od-x-type-ui-size)",
             "context": "span",
             "count": 1,
-            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+            "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
             "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "CountLabel",
-            "property": "color",
-            "match": "#999",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DataTable",
-            "property": "background",
-            "match": "#f8f9fb",
-            "context": "th",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DataTable",
-            "property": "border-bottom",
-            "match": "1px solid #f0f0f0",
-            "context": "td",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
           {
             "component": "DataTable",
             "property": "color-block",
@@ -408,108 +381,9 @@
             "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
           },
           {
-            "component": "DataTable",
-            "property": "color",
-            "match": "#333",
-            "context": "td",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DataTable",
-            "property": "color",
-            "match": "#555",
-            "context": "th",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DayTitle",
-            "property": "color",
-            "match": "#555",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DetailContainer",
-            "property": "background",
-            "match": "#fff",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DetailContainer",
-            "property": "color",
-            "match": "#333",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DetailHeader",
-            "property": "border-bottom",
-            "match": "2px solid #eee",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DetailHeader",
-            "property": "color",
-            "match": "#1a1a2e",
-            "context": "h1",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DetailHeader",
-            "property": "color",
-            "match": "#555",
-            "context": "p",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
             "component": "DownloadButton",
             "property": "background",
-            "match": "props => props.theme?.colors?.primary || '#1a1a2e'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "DownloadButton",
-            "property": "color",
-            "match": "#fff",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ErrorWrapper",
-            "property": "color",
-            "match": "#C62828",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FeeAmount",
-            "property": "color-block",
-            "match": "({ color }) => color === 'green' && css`\n    color: #2e7d32;\n  `",
+            "match": "props => props.theme?.colors?.primary || 'var(--od-surface-strong)'",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -518,7 +392,7 @@
           {
             "component": "FeeAmount",
             "property": "color-block",
-            "match": "({ color }) => color === 'red' && css`\n    color: #c0392b;\n  `",
+            "match": "({ color }) => color === 'green' && css`\n    color: var(--od-green-700);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -526,54 +400,9 @@
           },
           {
             "component": "FeeAmount",
-            "property": "color",
-            "match": "#2e7d32",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FeeAmount",
-            "property": "color",
-            "match": "#c0392b",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FeeGroup",
-            "property": "border-bottom",
-            "match": "1px solid #ddd",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FeeGroup",
-            "property": "color",
-            "match": "#1a1a2e",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FeeName",
-            "property": "color",
-            "match": "#333",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "FeeRow",
-            "property": "border-bottom",
-            "match": "1px solid #f0f0f0",
-            "context": "<root>",
+            "property": "color-block",
+            "match": "({ color }) => color === 'red' && css`\n    color: var(--od-danger-functional);\n  `",
+            "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
@@ -583,15 +412,6 @@
             "property": "color-block",
             "match": "() => FeeRow",
             "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "InvoiceFooter",
-            "property": "color",
-            "match": "#999",
-            "context": "<root>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
@@ -606,72 +426,9 @@
             "evidence": "Tanda U: the container gained &:focus-visible with var(--od-focus-ring-width) and var(--od-focus-ring-color), the same ring as the CountryWrapper row in Settings places and Billing/PaymentMethodPicker; no literal colour, nothing else in this file changed."
           },
           {
-            "component": "PeriodBar",
-            "property": "background",
-            "match": "#f8f9fb",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "PeriodLabel",
-            "property": "color",
-            "match": "#888",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "PeriodValue",
-            "property": "color",
-            "match": "#333",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SectionTitle",
-            "property": "border-bottom",
-            "match": "2px solid #eee",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SectionTitle",
-            "property": "color",
-            "match": "#1a1a2e",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SummaryCell",
-            "property": "background",
-            "match": "#e8f5e9",
-            "context": "<root>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SummaryCell",
-            "property": "background",
-            "match": "#f8f9fb",
-            "context": "<root>",
-            "count": 4,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
             "component": "SummaryCell",
             "property": "color-block",
-            "match": "({ variant }) => variant === 'left' && css`\n    background: #f8f9fb;\n    border-radius: 4px 0 0 4px;\n  `",
+            "match": "({ variant }) => variant === 'left' && css`\n    background: var(--od-surface-subtle);\n    border-radius: var(--od-radius-control) 0 0 var(--od-radius-control);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -680,7 +437,7 @@
           {
             "component": "SummaryCell",
             "property": "color-block",
-            "match": "({ variant }) => variant === 'mid' && css`\n    background: #f8f9fb;\n  `",
+            "match": "({ variant }) => variant === 'mid' && css`\n    background: var(--od-surface-subtle);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -689,7 +446,7 @@
           {
             "component": "SummaryCell",
             "property": "color-block",
-            "match": "({ variant }) => variant === 'quad-left' && css`\n    background: #f8f9fb;\n    border-radius: 4px 0 0 4px;\n  `",
+            "match": "({ variant }) => variant === 'quad-left' && css`\n    background: var(--od-surface-subtle);\n    border-radius: var(--od-radius-control) 0 0 var(--od-radius-control);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -698,7 +455,7 @@
           {
             "component": "SummaryCell",
             "property": "color-block",
-            "match": "({ variant }) => variant === 'quad-mid' && css`\n    background: #f8f9fb;\n  `",
+            "match": "({ variant }) => variant === 'quad-mid' && css`\n    background: var(--od-surface-subtle);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -707,7 +464,7 @@
           {
             "component": "SummaryCell",
             "property": "color-block",
-            "match": "({ variant }) => variant === 'quad-right' && css`\n    background: #e8f5e9;\n    border-radius: 0 4px 4px 0;\n  `",
+            "match": "({ variant }) => variant === 'quad-right' && css`\n    background: var(--od-success-soft);\n    border-radius: 0 var(--od-radius-control) var(--od-radius-control) 0;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -716,7 +473,7 @@
           {
             "component": "SummaryCell",
             "property": "color-block",
-            "match": "({ variant }) => variant === 'right' && css`\n    background: #e8f5e9;\n    border-radius: 0 4px 4px 0;\n  `",
+            "match": "({ variant }) => variant === 'right' && css`\n    background: var(--od-success-soft);\n    border-radius: 0 var(--od-radius-control) var(--od-radius-control) 0;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -725,7 +482,7 @@
           {
             "component": "SummaryLabel",
             "property": "color",
-            "match": "({ green }) => green ? '#2e7d32' : '#888'",
+            "match": "({ green }) => green ? 'var(--od-green-700)' : 'var(--od-x-text-subtle)'",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -734,7 +491,7 @@
           {
             "component": "SummaryValue",
             "property": "color-block",
-            "match": "({ color }) => !color && css`\n    color: #333;\n  `",
+            "match": "({ color }) => !color && css`\n    color: var(--od-text-muted);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -743,7 +500,7 @@
           {
             "component": "SummaryValue",
             "property": "color-block",
-            "match": "({ color }) => color === 'green' && css`\n    color: #2e7d32;\n  `",
+            "match": "({ color }) => color === 'green' && css`\n    color: var(--od-green-700);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -752,62 +509,8 @@
           {
             "component": "SummaryValue",
             "property": "color-block",
-            "match": "({ color }) => color === 'red' && css`\n    color: #c0392b;\n  `",
+            "match": "({ color }) => color === 'red' && css`\n    color: var(--od-danger-functional);\n  `",
             "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SummaryValue",
-            "property": "color",
-            "match": "#2e7d32",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SummaryValue",
-            "property": "color",
-            "match": "#333",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "SummaryValue",
-            "property": "color",
-            "match": "#c0392b",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TotalRow",
-            "property": "background",
-            "match": "#f8f9fb",
-            "context": "td",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TotalRow",
-            "property": "color",
-            "match": "#1a1a2e",
-            "context": "td",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TotalsBlock",
-            "property": "border-top",
-            "match": "2px solid #eee",
-            "context": "<root>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
@@ -815,7 +518,7 @@
           {
             "component": "TotalsLabel",
             "property": "color",
-            "match": "({ bold }) => bold ? '#1a1a2e' : '#555'",
+            "match": "({ bold }) => bold ? 'var(--od-text)' : 'var(--od-text-muted)'",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -824,7 +527,7 @@
           {
             "component": "TotalsValue",
             "property": "color-block",
-            "match": "({ bold }) => bold && css`\n    font-weight: 700;\n  `",
+            "match": "({ bold }) => bold && css`\n    font-weight: var(--od-font-weight-bold);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -833,35 +536,8 @@
           {
             "component": "TotalsValue",
             "property": "color-block",
-            "match": "({ color }) => color === 'red' && css`\n    color: #c0392b;\n  `",
+            "match": "({ color }) => color === 'red' && css`\n    color: var(--od-danger-functional);\n  `",
             "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TotalsValue",
-            "property": "color",
-            "match": "#c0392b",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TransferRow",
-            "property": "background",
-            "match": "#e8f5e9",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "TransferRow",
-            "property": "color",
-            "match": "#2e7d32",
-            "context": "span",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
@@ -1510,522 +1186,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "ActionBar",
-            "property": "border-bottom",
-            "match": "props => props.theme.colors?.borderColor || '#E9ECEF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionButton",
-            "property": "background",
-            "match": "props => props.theme.colors?.primaryContrast || '#FFF2F4'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionButton",
-            "property": "border",
-            "match": "props => props.theme.colors?.borderColor || '#E9ECEF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionButton",
-            "property": "color",
-            "match": "props => props.theme.colors?.primary || '#E63757'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
-      }
-    },
-    {
-      "id": "l6-b3-invoices-pdf-invoicebusinesspdf-index-js-3cbdbb",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/InvoiceBusinessPdf/index.js",
-      "allowedBaseUiSources": [],
-      "typographyPolicy": {
-        "roles": [
-          "control",
-          "controlValue",
-          "content",
-          "secondary",
-          "sectionTitle",
-          "title",
-          "identifier"
-        ],
-        "exceptions": [
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.imageWrapper /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.notes /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.root /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tbody.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 9,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tbody.tr.tdNumber /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 8,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tfoot /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tfoot.tr /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 5,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tfoot.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 10,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.thead.th /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 7,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.thead.trFirst /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.thead.trLast /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          }
-        ]
-      },
-      "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.imageWrapper /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.notes /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.root /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tbody.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 9,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tbody.tr.tdNumber /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 8,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tfoot /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tfoot.tr /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 5,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tfoot.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 10,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.thead.th /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 7,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.thead.trFirst /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.thead.trLast /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
-      }
-    },
-    {
-      "id": "l6-b3-invoices-pdf-invoicedriverpdf-index-js-96138c",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/BusinessIntelligence/InvoiceDriverPdf/index.js",
-      "allowedBaseUiSources": [],
-      "typographyPolicy": {
-        "roles": [
-          "control",
-          "controlValue",
-          "content",
-          "secondary",
-          "sectionTitle",
-          "title",
-          "identifier"
-        ],
-        "exceptions": [
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.imageWrapper /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.notes /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.root /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tbody.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 10,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tbody.tr.tdNumber /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 9,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tfoot /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tfoot.tr /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 5,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.tfoot.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 10,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.thead.th /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 7,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.thead.trFirst /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          },
-          {
-            "component": "inline-style",
-            "property": "font",
-            "match": "styles.table.thead.trLast /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This inline-style reference is pinned whole: the engine cannot resolve the binding statically, and the binding was read and declares no typographic size; any change to it reopens classification.",
-            "evidence": "Checked mechanically over every unresolved inline-style reference of b3-invoices-pdf: this one declares no literal font-size."
-          }
-        ]
-      },
-      "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.imageWrapper /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.notes /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.root /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tbody.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 10,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tbody.tr.tdNumber /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 9,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tfoot /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tfoot.tr /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 5,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.tfoot.tr.td /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 10,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.thead.th /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 7,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.thead.trFirst /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          },
-          {
-            "component": "inline-style",
-            "property": "color-block",
-            "match": "styles.table.thead.trLast /* binding-sha256:d1f234e60a62aa150c541c11ccca659d2e254db0165e6f2cd37ec50b9f90d1cd */",
-            "context": "JSXAttribute:reference",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-invoices-pdf semantic inventory pins the full expression. L6 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     }
   ]

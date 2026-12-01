@@ -30,7 +30,6 @@ vi.mock('~components', () => ({
 vi.mock('../../../Shared', async () => {
   const { createElement } = await import('react')
   return {
-    Modal: () => null,
     ProgressRing: () => null,
     DragScroll: ({ children }) => createElement('div', null, children),
     Personalization: (props) => {

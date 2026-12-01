@@ -10,7 +10,28 @@ import { rankCommandEntries } from '../commandPaletteSearch'
 
 const ids = (entries) => entries.map(entry => entry.id)
 
+it.each(['módulos', 'modules', 'activar escuelas', 'enable schools'])('finds Módulos by %s before and after the hub loads', (query) => {
+  for (const entries of [buildStaticSettingsEntries(), buildSettingsHubEntries({ hub: buildSettingsHub() })]) {
+    const match = rankCommandEntries(entries, query).find(entry => entry.id === 'settings-section:modules')
+    expect(match?.path).toBe('/settings?group=dashboard&category=modules')
+  }
+})
+
 describe('buildNavigationEntries', () => {
+  it.each([0, 2, 5, 8])('only offers Schools when enabled and permitted for level %s', (level) => {
+    const user = { level }
+    const findSchools = (value) => buildNavigationEntries({
+      user,
+      configs: { school_module_enabled: { value } }
+    }).find(entry => entry.id === 'nav:schools')
+    expect(findSchools('0')).toBeUndefined()
+    if ([0, 2].includes(level)) {
+      expect(findSchools('1')).toMatchObject({ path: '/schools', aliases: ['escuelas', 'colegios', 'schools'] })
+    } else {
+      expect(findSchools('1')).toBeUndefined()
+    }
+  })
+
   it('offers Builder to admins of any project, not to business owners or read-only admins', () => {
     const ids = (user) => buildNavigationEntries({ user, configs: {} }).map(entry => entry.id)
     expect(ids({ level: 0 })).toContain('nav:builder')
@@ -98,6 +119,32 @@ describe('buildStaticSettingsEntries', () => {
     const developers = entries.find(entry => entry.id === 'settings-section:developers')
     expect(developers.path).toBe('/settings?group=developers&category=developers')
     expect(rankCommandEntries(entries, 'pagos')[0].id).toBe('settings-group:payments')
+  })
+
+  it('finds «Who can see your store» by what an owner would type', () => {
+    const entries = buildStaticSettingsEntries()
+    const visibility = entries.find(entry => entry.id === 'settings-section:store_visibility')
+    expect(visibility.path).toBe('/settings?group=website&category=store_visibility')
+    for (const query of ['visibility', 'private store', 'make public', 'demo link', 'password', 'tienda privada']) {
+      expect(rankCommandEntries(entries, query).map(entry => entry.id), query).toContain('settings-section:store_visibility')
+    }
+  })
+
+  // the per-site fields screen is «Sign-up, profile and address fields»; those words find it, and «checkout fields» belongs to the checkout section
+  it('finds «Sign-up, profile and address fields» by sign-up, profile, address fields, registro and perfil', () => {
+    const entries = buildStaticSettingsEntries()
+    const screen = entries.find(entry => entry.id === 'settings-section:user_information')
+    expect(screen.title).toBe('Sign-up, profile and address fields')
+    expect(screen.path).toBe('/settings?group=orders&category=user_information')
+    expect(screen.aliases).toEqual(expect.arrayContaining(['sign-up', 'profile', 'address fields', 'registro', 'perfil']))
+    expect(screen.aliases).toContain('formulario')
+    expect(screen.aliases).not.toContain('checkout fields')
+    expect(screen.aliases).not.toContain('campos del checkout')
+    const checkout = entries.find(entry => entry.id === 'settings-section:checkout_fields')
+    expect(checkout.aliases).toEqual(expect.arrayContaining(['checkout fields', 'campos del checkout']))
+    for (const query of ['sign-up', 'profile', 'address fields', 'registro', 'perfil']) {
+      expect(rankCommandEntries(entries, query).map(entry => entry.id), query).toContain('settings-section:user_information')
+    }
   })
 })
 

@@ -330,7 +330,7 @@ describe('the other kinds do what they did', () => {
     expect(seen.controller.skipIntegrations).toBeFalsy()
     expect(seen.controller.integrationType).toBe('pos')
     expect(screen.getByRole('button', { name: 'Manage columns' })).toBeInTheDocument()
-    expect(headers()).toEqual(['ID', 'Business', 'POS', 'Status'])
+    expect(headers()).toEqual(['ID', 'Business', 'POS', 'Status', 'Last change', 'Actions'])
     await userEvent.click(screen.getByRole('button', { name: 'Learn' }))
     expect(seen.help.data.description).toMatch(/^Connect with any of our available integrations/)
   })

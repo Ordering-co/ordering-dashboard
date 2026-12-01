@@ -13,8 +13,9 @@ import {
 } from './seo.js'
 import { sanitizeRouterCacheKey } from './sanitizeRouterCacheKey.js'
 import { handleSourceDownloadsRequest, sourceRequestPreflight } from './sourceDownloads.js'
-import { isValidSourceProjectSlug, SOURCE_PROJECT_HEADER } from '../src/utils/sourceDownloadsProject.js'
+import { acceptsDashboardProjectHeader, DASHBOARD_PROJECT_HEADER, isDashboardPreviewHost, isValidDashboardProjectSlug } from '../src/utils/dashboardProject.js'
 import { serveVersion } from './version.js'
+import { handleStoreTimezoneRequest, invalidTimezoneProject, storeTimezonePreflight, timezoneUnavailable } from './storeTimezone.js'
 
 const ASSET_EXTENSIONS = /\.(m?js|css|map|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|eot|json|txt|xml|mp4|webm|avif)$/i
 
@@ -95,13 +96,8 @@ const loadBaseConfig = async (env, origin) => {
   return cachedBaseConfig
 }
 
-const isPreviewHost = (hostname) => {
-  if (!hostname) return false
-  return hostname.endsWith('.workers.dev') || hostname === 'localhost' || hostname.startsWith('127.0.0.1')
-}
-
 const resolveConfigForRequest = async (env, ctx, hostname, baseConfig, origin, requestUrl) => {
-  if (isPreviewHost(hostname)) {
+  if (isDashboardPreviewHost(hostname)) {
     const fallbackProject = env.PROJECT || baseConfig?.project
     if (!fallbackProject) return null
     return { ...baseConfig, project: fallbackProject }
@@ -166,15 +162,15 @@ const sourceProjectSelectionInvalid = () => new Response(JSON.stringify({
   }
 })
 
-const resolveSourceConfigForRequest = async (env, ctx, hostname, baseConfig, origin, requestUrl, selectedProject) => {
-  if (isOfficialOrderingDashboardHost(hostname)) return { ...baseConfig, project: selectedProject }
+const resolveAuthenticatedProjectConfig = async (env, ctx, hostname, baseConfig, origin, requestUrl, selectedProject) => {
+  if (selectedProject) return { ...baseConfig, project: selectedProject }
 
   let project = deriveProjectFromHost(hostname, baseConfig)
   if (env.PROJECT && !project) project = env.PROJECT
   if (!project) project = env.PROJECT || baseConfig?.project
   if (!project) return null
 
-  // Authenticated source endpoints must fail closed when a custom domain cannot be
+  // Authenticated endpoints must fail closed when a custom domain cannot be
   // mapped to its own project. The SEO resolver intentionally falls back for page uptime.
   if (baseConfig?.use_project_domain) {
     project = await validateProjectViaCurrentStrict(baseConfig, project, env, ctx, origin, requestUrl)
@@ -258,16 +254,31 @@ export default {
     // the SPA/asset pipeline so it can't fall back to index.html.
     if (request.method === 'GET' && url.pathname === '/version') return serveVersion(url, env)
 
+    if (url.pathname === '/api/store-timezone') {
+      const preflight = storeTimezonePreflight(request, url)
+      if (preflight) return preflight
+      const selectedProject = request.headers.get(DASHBOARD_PROJECT_HEADER)
+      const acceptsProject = acceptsDashboardProjectHeader(url.hostname)
+      if (acceptsProject ? !isValidDashboardProjectSlug(selectedProject) : selectedProject !== null) {
+        return invalidTimezoneProject()
+      }
+      const baseConfig = await loadBaseConfig(env, url.origin)
+      if (!baseConfig) return timezoneUnavailable()
+      const config = await resolveAuthenticatedProjectConfig(env, ctx, url.hostname, baseConfig, url.origin, request.url, selectedProject)
+      if (!config) return timezoneUnavailable()
+      return handleStoreTimezoneRequest(request, url, env, config)
+    }
+
     if (isSourceDownloadsPath(url.pathname)) {
       const preflight = sourceRequestPreflight(request)
       if (preflight) return preflight
-      const selectedProject = request.headers.get(SOURCE_PROJECT_HEADER)
+      const selectedProject = request.headers.get(DASHBOARD_PROJECT_HEADER)
       if (isOfficialOrderingDashboardHost(url.hostname)
-        ? !isValidSourceProjectSlug(selectedProject)
+        ? !isValidDashboardProjectSlug(selectedProject)
         : selectedProject !== null) return sourceProjectSelectionInvalid()
       const baseConfig = await loadBaseConfig(env, url.origin)
       if (!baseConfig) return sourceServiceUnavailable()
-      const config = await resolveSourceConfigForRequest(env, ctx, url.hostname, baseConfig, url.origin, request.url, selectedProject)
+      const config = await resolveAuthenticatedProjectConfig(env, ctx, url.hostname, baseConfig, url.origin, request.url, selectedProject)
       if (!config) return sourceServiceUnavailable()
       return handleSourceDownloadsRequest(request, env, config)
     }
@@ -338,7 +349,9 @@ export default {
     const officialOrderingHost = isOfficialOrderingDashboardHost(url.hostname)
     // Without a project favicon every host shows the Ordering.co favicon
     const defaultFaviconUrl = defaultAssetPath(env, '/favicon.png')
-    const tenantFaviconUrl = processedFirstLoad?.configs?.dashboard_favicon?.value || defaultFaviconUrl
+    const configuredFaviconUrl = processedFirstLoad?.configs?.dashboard_favicon?.value
+    const tenantFaviconUrl = configuredFaviconUrl || defaultFaviconUrl
+    const faviconType = configuredFaviconUrl ? {} : { type: 'image/png' }
     const faviconRels = new Set(['icon', 'shortcut-icon', 'apple-touch-icon'])
     const seoLinks = [...(seoData?.links || [])].filter(link =>
       !officialOrderingHost || !faviconRels.has(String(link?.rel))
@@ -348,9 +361,9 @@ export default {
     if (!hasTabIcon && tenantFaviconUrl) {
       enrichedLinks = [
         ...enrichedLinks,
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: tenantFaviconUrl, id: 'favicon' },
-        { rel: 'shortcut-icon', type: 'image/png', href: tenantFaviconUrl },
-        { rel: 'apple-touch-icon', type: 'image/png', href: tenantFaviconUrl }
+        { rel: 'icon', ...faviconType, sizes: '32x32', href: tenantFaviconUrl, id: 'favicon' },
+        { rel: 'shortcut-icon', ...faviconType, href: tenantFaviconUrl },
+        { rel: 'apple-touch-icon', ...faviconType, href: tenantFaviconUrl }
       ]
     }
     const enrichedSeoData = seoData && typeof seoData === 'object'

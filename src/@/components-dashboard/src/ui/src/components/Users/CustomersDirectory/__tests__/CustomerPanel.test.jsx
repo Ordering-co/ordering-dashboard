@@ -87,8 +87,10 @@ vi.mock('../../../Schools/SchoolUserStudents', () => ({
 import { UtilsProviders } from '../../../../../../contexts/UtilsContext'
 import { CustomerPanel } from '../CustomerPanel'
 
-const CASH = { addon_cash_wallet_and_refunds: { value: '1' } }
-const POINTS = { addon_points_and_levels: { value: '1' } }
+const MODULE = { cash_wallet: { value: true }, wallet_enabled: { value: '1' } }
+const CASH = { ...MODULE, wallet_cash_enabled: { value: '1' } }
+const POINTS = { ...MODULE, wallet_credit_point_enabled: { value: '1' } }
+const BOTH = { ...CASH, ...POINTS }
 
 const customer = {
   id: 41,
@@ -122,6 +124,7 @@ const Host = ({ initial = {}, ...props }) => {
         userId={41}
         user={customer}
         configs={mocks.configs}
+        walletConfigReady
         section={section}
         onSectionChange={(id) => { spies.onSectionChange(id); setSection(id) }}
         wallet={wallet}
@@ -143,7 +146,7 @@ const Host = ({ initial = {}, ...props }) => {
 }
 
 beforeEach(() => {
-  mocks.configs = {}
+  mocks.configs = BOTH
   mocks.sessionUser = { id: 1, level: 0 }
   mocks.userState = { user: customer, loading: false, error: null }
   mocks.controllerProps = null
@@ -260,8 +263,52 @@ describe('CustomerPanel header', () => {
 })
 
 describe('CustomerPanel sections', () => {
-  // main (): Wallet does not depend on the cash or points add-on
-  it('without add-ons: Overview, Orders (with its count), Wallet, Saved places, Profile, Push tokens', () => {
+  it('explains that Cash Wallet is disabled without exposing its saved balance or adjustment', () => {
+    render(<Host
+      walletConfigReady
+      configs={{
+        cash_wallet: { value: true },
+        wallet_enabled: { value: '1' },
+        wallet_cash_enabled: { value: '0' },
+        wallet_credit_point_enabled: { value: '1' }
+      }}
+    />)
+
+    const account = screen.getByRole('region', { name: 'Account' })
+    const cash = within(account).getByText('Cash balance').closest('.ucp-row')
+    expect(cash).toHaveTextContent('Cash Wallet disabled')
+    expect(cash.querySelector('.odc-figure')).toBeNull()
+    expect(within(cash).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(account).getByText('300')).toBeInTheDocument()
+    expect(within(nav()).getByRole('button', { name: 'Wallet' })).toBeInTheDocument()
+  })
+
+  it('keeps a deep link on Overview until availability resolves, then opens Wallet', () => {
+    const initial = { section: 'wallet', wallet: 'cash' }
+    const { rerender } = render(<Host initial={initial} walletConfigReady={false} />)
+
+    expect(within(nav()).getByRole('button', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav()).queryByRole('button', { name: 'Wallet' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Cash balance')).not.toBeInTheDocument()
+    expect(spies.renderWallet).not.toHaveBeenCalled()
+
+    rerender(<Host initial={initial} walletConfigReady configs={POINTS} />)
+    expect(within(nav()).getByRole('button', { name: 'Wallet' })).toHaveAttribute('aria-current', 'page')
+    expect(spies.renderWallet.mock.calls.at(-1)[0].walletAvailability).toEqual({ cash: false, points: true })
+  })
+
+  it('omits Wallet on a direct link when the general switch is off with both types configured', () => {
+    render(<Host initial={{ section: 'wallet', wallet: 'cash' }} configs={{ ...BOTH, wallet_enabled: { value: '0' } }} />)
+
+    expect(within(nav()).getByRole('button', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav()).queryByRole('button', { name: 'Wallet' })).not.toBeInTheDocument()
+    expect(screen.getByText('Cash Wallet disabled')).toBeInTheDocument()
+    expect(screen.getByText('Points Wallet disabled')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Adjust balance' })).not.toBeInTheDocument()
+    expect(spies.renderWallet).not.toHaveBeenCalled()
+  })
+
+  it('with at least one type enabled: Overview, Orders (with its count), Wallet, Saved places, Profile, Push tokens', () => {
     render(<Host />)
     expect(navLabels()).toEqual(['Overview', 'Orders', 'Wallet', 'Saved places', 'Profile', 'Push tokens'])
     const orders = within(nav()).getByRole('button', { name: /Orders/ })
@@ -271,15 +318,15 @@ describe('CustomerPanel sections', () => {
   it.each([
     ['cash', CASH],
     ['points', POINTS],
-    ['both', { ...CASH, ...POINTS }]
-  ])('the %s add-on keeps Wallet', (_name, configs) => {
+    ['both', BOTH]
+  ])('the %s configuration keeps Wallet', (_name, configs) => {
     mocks.configs = configs
     render(<Host />)
     expect(navLabels()).toEqual(['Overview', 'Orders', 'Wallet', 'Saved places', 'Profile', 'Push tokens'])
   })
 
   it('the Schools module brings School students at the end', () => {
-    mocks.configs = { school_module_enabled: { value: '1' } }
+    mocks.configs = { ...BOTH, school_module_enabled: { value: '1' } }
     render(<Host />)
     expect(navLabels()).toEqual(['Overview', 'Orders', 'Wallet', 'Saved places', 'Profile', 'Push tokens', 'School students'])
   })
@@ -310,7 +357,7 @@ describe('CustomerPanel sections', () => {
 
   it('the Overview shows the customer and its shortcuts move the panel', async () => {
     const user = userEvent.setup()
-    mocks.configs = { ...CASH, ...POINTS }
+    mocks.configs = BOTH
     render(<Host />)
     expect(screen.getByRole('region', { name: 'Contact' })).toHaveTextContent('olivia@example.com')
     await user.click(screen.getByRole('button', { name: 'View orders' }))
@@ -320,7 +367,7 @@ describe('CustomerPanel sections', () => {
 
   it('«Adjust balance» opens the Wallet section on the balance it belongs to', async () => {
     const user = userEvent.setup()
-    mocks.configs = { ...CASH, ...POINTS }
+    mocks.configs = BOTH
     render(<Host />)
     const points = within(screen.getByRole('region', { name: 'Account' })).getByText('Points balance').closest('.ucp-row')
     await user.click(within(points).getByRole('button', { name: 'Adjust balance' }))
@@ -339,7 +386,7 @@ describe('CustomerPanel sections', () => {
 
   it('«Add points» opens the points wallet with a one-shot add intent that the wallet consumes; «Adjust balance» carries none', async () => {
     const user = userEvent.setup()
-    mocks.configs = { ...CASH, ...POINTS }
+    mocks.configs = BOTH
     render(<Host />)
     const points = within(screen.getByRole('region', { name: 'Account' })).getByText('Points balance').closest('.ucp-row')
     await user.click(within(points).getByRole('button', { name: 'Add points' }))
@@ -360,7 +407,7 @@ describe('CustomerPanel sections', () => {
 
   it('an intent nobody consumed does not survive leaving the Wallet', async () => {
     const user = userEvent.setup()
-    mocks.configs = { ...CASH, ...POINTS }
+    mocks.configs = BOTH
     render(<Host />)
     const points = within(screen.getByRole('region', { name: 'Account' })).getByText('Points balance').closest('.ucp-row')
     await user.click(within(points).getByRole('button', { name: 'Add points' }))
@@ -405,7 +452,7 @@ describe('CustomerPanel sections', () => {
   })
 
   it('Push tokens and School students get the customer', () => {
-    mocks.configs = { school_module_enabled: { value: '1' } }
+    mocks.configs = { ...BOTH, school_module_enabled: { value: '1' } }
     const { unmount } = render(<Host initial={{ section: 'push_tokens' }} />)
     expect(mocks.pushTokens).toMatchObject({ userId: 41, pushTokens: customer.push_tokens })
     unmount()

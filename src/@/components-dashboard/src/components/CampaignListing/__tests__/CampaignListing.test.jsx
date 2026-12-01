@@ -101,6 +101,34 @@ describe('CampaignListing · request filters (CA-B1 / decision 2)', () => {
     ])
   })
 
+  it('origin is one OR group of equalities on the standard where, next to the other filters', async () => {
+    const ui = await renderListing()
+    await act(async () => { ui.current.setFilterValues({ changes: { contact_type: ['email'], origin: ['ai'] } }) })
+    await waitFor(() => expect(callCount()).toBe(2))
+    expect(whereOf(lastUrl())).toEqual({
+      conector: 'AND',
+      conditions: [
+        { conector: 'OR', conditions: [{ attribute: 'contact_type', value: 'email' }] },
+        { conector: 'OR', conditions: [{ attribute: 'origin', value: 'ai' }] }
+      ]
+    })
+    expect(lastUrl()).toContain('page=1&page_size=10')
+  })
+
+  it('an empty origin list sends no origin condition and clearing it goes back to the URL without where', async () => {
+    const ui = await renderListing()
+    await act(async () => { ui.current.setFilterValues({ changes: { origin: ['manual', 'ai'] } }) })
+    await waitFor(() => expect(callCount()).toBe(2))
+    expect(whereOf(lastUrl()).conditions[0].conditions).toEqual([
+      { attribute: 'origin', value: 'manual' },
+      { attribute: 'origin', value: 'ai' }
+    ])
+
+    await act(async () => { ui.current.setFilterValues({ clear: true, changes: {} }) })
+    await waitFor(() => expect(callCount()).toBe(3))
+    expect(lastUrl()).toBe(BASE)
+  })
+
   it('a filter change while a search is set sends ONE request with the search group and the filter groups', async () => {
     const ui = await renderListing()
     await act(async () => { ui.current.handleChangeSearch('promo') })

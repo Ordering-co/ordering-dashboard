@@ -26,8 +26,8 @@ vi.mock('../../../../../../index', async () => {
 import { UtilsProviders } from '../../../../../../contexts/UtilsContext'
 import { CustomerOverview } from '../CustomerOverview'
 
-const CASH = { addon_cash_wallet_and_refunds: { value: '1' } }
-const POINTS = { addon_points_and_levels: { value: '1' } }
+const CASH_ONLY = { cash: true, points: false }
+const BOTH = { cash: true, points: true }
 
 const customer = {
   id: 41,
@@ -51,7 +51,7 @@ const renderOverview = (props = {}) => {
   const onGoTo = vi.fn()
   const view = render(
     <UtilsProviders>
-      <CustomerOverview user={customer} configs={{ ...CASH, ...POINTS }} onGoTo={onGoTo} {...props} />
+      <CustomerOverview user={customer} walletAvailability={BOTH} onGoTo={onGoTo} {...props} />
     </UtilsProviders>
   )
   return { ...view, onGoTo }
@@ -165,7 +165,7 @@ describe('CustomerOverview figures', () => {
   })
 
   it('a negative cash balance keeps its minus sign in front of the currency', () => {
-    renderOverview({ user: { ...customer, wallets: [{ type: 'cash', balance: -5 }] }, configs: CASH })
+    renderOverview({ user: { ...customer, wallets: [{ type: 'cash', balance: -5 }] }, walletAvailability: CASH_ONLY })
     const cash = within(block('Account')).getByText('Cash balance').closest('.ucp-row')
     expect(cash.querySelector('.odc-figure')).toHaveTextContent('-$ 5,00')
   })
@@ -182,9 +182,8 @@ describe('CustomerOverview figures', () => {
     expect(orders.querySelector('.odc-figure')).toHaveTextContent('New')
   })
 
-  // main (): both balances show in every project, whatever its add-ons
-  it('both balance rows show with or without the add-ons', () => {
-    renderOverview({ configs: {} })
+  it('both enabled wallets have balance rows and adjustments', () => {
+    renderOverview()
     const account = block('Account')
     expect(within(account).getByText('Cash balance')).toBeInTheDocument()
     expect(within(account).getByText('Points balance')).toBeInTheDocument()
@@ -257,9 +256,10 @@ describe('CustomerOverview shortcuts', () => {
     expect(onGoTo).toHaveBeenLastCalledWith('wallet', { wallet: 'points', mode: 'add' })
   })
 
-  it('«Add points» is there without the points add-on too (main, )', () => {
-    renderOverview({ configs: CASH })
-    expect(screen.getByRole('button', { name: 'Add points' })).toBeInTheDocument()
+  it('explains that Points Wallet is disabled and omits the add action', () => {
+    renderOverview({ walletAvailability: CASH_ONLY })
+    expect(screen.getByText('Points Wallet disabled')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add points' })).not.toBeInTheDocument()
   })
 
   it('the two Adjust balance buttons say which balance they are for', () => {

@@ -3,19 +3,8 @@ import {
   useLanguage,
   ProductGallery as ProductGalleryController
 } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Alert, Confirm } from '../../Shared'
-import { Button, Input } from '../../../styles'
-
-import {
-  ProdcutVideosContainer,
-  GalleryVideosContainer,
-  GalleryVideos,
-  AddNewVideo,
-  GalleryItem,
-  GalleryURL
-} from './styles'
+import { AlertDialog, Button, ConfirmDialog, Skeleton, TextField } from '../../Shared/Product'
+import './product-videos.css'
 
 const ProductVideosUI = (props) => {
   const {
@@ -112,82 +101,85 @@ const ProductVideosUI = (props) => {
 
   return (
     <>
-      <ProdcutVideosContainer>
+      <div className='odc-pvid'>
         <h1>{t('PRODUCT_VIDEOS', 'Product videos')}</h1>
-        <GalleryVideosContainer>
+        <div className='odc-pvid-body'>
           {productGalleryState?.loading
             ? (
             <>
-              <GalleryVideos>
+              <div className='odc-pvid-list'>
                 {
                   [...Array(2).keys()].map(i => (
-                    <GalleryItem key={i}>
-                      <Skeleton width={250} height={15} />
-                      <Skeleton width={60} height={15} />
-                    </GalleryItem>
+                    <div className='odc-pvid-row' key={i}>
+                      <Skeleton size='60%' block='var(--od-space-4)' />
+                      <Skeleton size='15%' block='var(--od-space-4)' />
+                    </div>
                   ))
                 }
-              </GalleryVideos>
-              <AddNewVideo>
-                <Skeleton width={200} height={20} />
-                <Skeleton width={60} height={20} />
-              </AddNewVideo>
+              </div>
+              <div className='odc-pvid-add'>
+                <Skeleton size='70%' block='var(--od-x-control-height)' />
+                <Skeleton size='15%' block='var(--od-x-control-height)' />
+              </div>
             </>
               )
             : (
             <>
               {productGalleryState?.videos && productGalleryState?.videos.length > 0 && (
-                <GalleryVideos>
+                <div className='odc-pvid-list'>
                   {productGalleryState?.videos.map(video => (
-                    <GalleryItem key={video.id}>
-                      <GalleryURL>{video?.video}</GalleryURL>
+                    <div className='odc-pvid-row' key={video.id}>
+                      <p className='odc-pvid-url'>{video?.video}</p>
                       <Button
+                        variant='ghost'
                         onClick={() => handleDeleteClick(video.id, video.type)}
                       >
-                        Delete
+                        {t('DELETE', 'Delete')}
                       </Button>
-                    </GalleryItem>
+                    </div>
                   ))}
-                </GalleryVideos>
+                </div>
               )}
-              <AddNewVideo>
-                <Input
-                  name='video'
-                  placeholder={t('YOUTUBE_VIDEO_URL', 'Youtube Video URL')}
-                  ref={inputAddRef}
-                  onChange={e => handleChangeInput(e, null)}
-                />
-                <div style={{ width: 18 }} />
+              <div className='odc-pvid-add'>
+                <div className='odc-pvid-field'>
+                  <TextField
+                    name='video'
+                    aria-label={t('YOUTUBE_VIDEO_URL', 'Youtube Video URL')}
+                    placeholder={t('YOUTUBE_VIDEO_URL', 'Youtube Video URL')}
+                    ref={inputAddRef}
+                    onChange={(_value, e) => handleChangeInput(e, null)}
+                  />
+                </div>
                 <Button
-                  color='primary'
+                  variant='primary'
                   onClick={() => handleAddVideo()}
                 >
                   {t('ADD', 'Add')}
                 </Button>
-              </AddNewVideo>
+              </div>
             </>
               )}
-        </GalleryVideosContainer>
-      </ProdcutVideosContainer>
-      <Alert
+        </div>
+      </div>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
-      <Confirm
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        onConfirm={() => confirm.handleOnAccept?.()}
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

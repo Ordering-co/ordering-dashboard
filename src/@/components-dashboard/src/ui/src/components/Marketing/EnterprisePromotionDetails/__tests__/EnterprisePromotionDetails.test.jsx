@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   add: false,
   promotionState: null,
   handleChangeItem: null,
+  handleRemoveKey: null,
   handleUpdateClick: null,
   handleAddPromotion: null,
   handleDeletePromotion: null,
@@ -61,6 +62,10 @@ vi.mock('../../../../../../index', async () => {
         selectedLoyaltyLevelIds={[]}
         handleChangeItem={handleChangeItem}
         handleChangeInput={vi.fn()}
+        handleRemoveKey={(key) => {
+          mocks.handleRemoveKey(key)
+          setChanges(current => { const next = { ...current }; delete next[key]; return next })
+        }}
         handleUpdateClick={mocks.handleUpdateClick}
         handleAddPromotion={mocks.handleAddPromotion}
         handleDeletePromotion={handleDeletePromotion}
@@ -84,14 +89,18 @@ vi.mock('../../../Shared', () => ({
   ),
   SelectUsers: () => <div data-testid='users'>users</div>,
   SelectLoyaltyLevels: () => <div data-testid='levels'>levels</div>,
-  Alert: () => null,
-  Modal: ({ open, children }) => (open ? <div data-testid='conditions-modal'>{children}</div> : null),
-  SideBar: ({ open, children }) => (open ? <div data-testid='conditions-sidebar'>{children}</div> : null),
   RecipientSelect: () => null
 }))
 
 vi.mock('../../../../styles/Select/FirstSelect', () => ({ Select: () => <div /> }))
-vi.mock('../../EnterprisePromotionConditions', () => ({ EnterprisePromotionConditions: () => <div data-testid='conditions'>conditions</div> }))
+vi.mock('../../EnterprisePromotionConditions', () => ({
+  EnterprisePromotionConditions: ({ initialCondition, onSelectBusinessesFor }) => (
+    <div data-testid='conditions' data-initial={initialCondition ?? ''}>
+      conditions
+      <button type='button' onClick={() => onSelectBusinessesFor('products')}>Choose businesses</button>
+    </div>
+  )
+}))
 
 vi.mock('../../EnterprisePromotionGeneralDetails', () => ({
   EnterprisePromotionGeneralDetails: (props) => (
@@ -162,6 +171,7 @@ beforeEach(() => {
   mocks.RulesImpl = RulesStub
   showing(weekend)
   mocks.handleChangeItem = vi.fn()
+  mocks.handleRemoveKey = vi.fn()
   mocks.handleUpdateClick = vi.fn()
   mocks.handleAddPromotion = vi.fn()
   mocks.handleDeletePromotion = vi.fn().mockResolvedValue({ ok: true })
@@ -562,13 +572,138 @@ describe('Details · Rules › Conditions opens in its dialog at every width (§
     try {
       renderWithProviders(<Host />)
       await goTo(user, 'Rules')
-      expect(screen.queryByTestId('conditions-modal')).toBeNull()
+      expect(screen.queryByRole('dialog')).toBeNull()
       await user.click(screen.getByText('Apply'))
-      expect(await screen.findByTestId('conditions-modal')).toBeInTheDocument()
-      expect(screen.getByTestId('conditions')).toBeInTheDocument()
+      const dialog = await screen.findByRole('dialog', { name: 'Conditions' })
+      expect(within(dialog).getByTestId('conditions')).toBeInTheDocument()
       expect(screen.queryByTestId('conditions-sidebar')).toBeNull()
+      // and it carries the way out of Products and Categories to the businesses
+      expect(mocks.rulesProps).toBeNull()
     } finally {
       window.innerWidth = previous
     }
+  })
+})
+
+// redesign (create-flow dead end 5): «Please select a business before selecting your products.» had no way out. Now Products (and
+// Categories) hand `onSelectBusinessesFor(condition)` to the host: it goes straight to the businesses section, says which condition it will come
+// back to, and «Back to …» reopens that condition. The draft lives in the form and nothing is written until «Save».
+describe('Details · the way out of Products with no business (dead end 5)', () => {
+  // Rules is the host of the Conditions list: its stub opens it from «Apply» and passes the way out through like the real one ({...props})
+  const RulesHost = (props) => {
+    const [open, setOpen] = React.useState(false)
+    mocks.rulesProps = props
+    return (
+      <div data-testid='rules'>
+        <button type='button' onClick={() => setOpen(true)}>Apply</button>
+        {open && <button type='button' onClick={() => props.onSelectBusinessesFor('products')}>Choose businesses from Rules</button>}
+      </div>
+    )
+  }
+
+  const toBusinessesFromRules = async (user) => {
+    await goTo(user, 'Rules')
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+    await user.click(screen.getByRole('button', { name: 'Choose businesses from Rules' }))
+  }
+
+  it('goes straight to the businesses section and says which condition it will come back to', async () => {
+    const user = userEvent.setup()
+    mocks.RulesImpl = RulesHost
+    render(<Host />)
+    await toBusinessesFromRules(user)
+
+    expect(screen.getByTestId('businesses')).toBeInTheDocument()
+    expect(screen.queryByTestId('rules')).toBeNull()
+    expect(within(nav()).getByRole('button', { name: 'Business' })).toHaveAttribute('aria-current', 'page')
+    const notice = screen.getByRole('note')
+    expect(notice).toHaveTextContent('Choose the businesses for this condition. What you set up is kept.')
+    expect(within(notice).getByRole('button', { name: 'Back to Product specific' })).toBeEnabled()
+  })
+
+  it('the focus lands on «Back to …» on arrival (the button that sent the person away is gone) and the dialog takes it on the way back', async () => {
+    const user = userEvent.setup()
+    mocks.RulesImpl = RulesHost
+    render(<Host />)
+    await toBusinessesFromRules(user)
+    const back = screen.getByRole('button', { name: 'Back to Product specific' })
+    await waitFor(() => expect(back).toHaveFocus())
+    await user.click(back)
+    const dialog = await screen.findByRole('dialog', { name: 'Conditions' })
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+  })
+
+  it('«Back to Product specific» reopens the Products condition, with the draft as it was and nothing written', async () => {
+    const user = userEvent.setup()
+    mocks.RulesImpl = RulesHost
+    render(<Host />)
+    await toBusinessesFromRules(user)
+    await user.click(screen.getByRole('button', { name: 'pick business' }))
+    await user.click(screen.getByRole('button', { name: 'Back to Product specific' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Conditions' })
+    expect(within(dialog).getByTestId('conditions')).toHaveAttribute('data-initial', 'products')
+    expect(screen.getByTestId('rules')).toBeInTheDocument()
+    expect(screen.queryByRole('note')).toBeNull()
+    // the staged business is a change like any other: only «Save» writes it
+    expect(mocks.handleChangeItem).not.toHaveBeenCalledWith(expect.objectContaining({ businesses: expect.anything() }))
+    expect(mocks.handleUpdateClick).not.toHaveBeenCalled()
+    expect(mocks.handleAddPromotion).not.toHaveBeenCalled()
+  })
+
+  it('the reopened condition can send the person to the businesses again, and closing the dialog forgets the trip', async () => {
+    const user = userEvent.setup()
+    mocks.RulesImpl = RulesHost
+    render(<Host />)
+    await toBusinessesFromRules(user)
+    await user.click(screen.getByRole('button', { name: 'Back to Product specific' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Choose businesses' }))
+    expect(screen.getByTestId('businesses')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Back to Product specific' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Back to Product specific' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    // out of the trip: leaving Rules and coming back shows neither the dialog nor the notice
+    await goTo(user, 'Business')
+    expect(screen.queryByRole('note')).toBeNull()
+    await goTo(user, 'Rules')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('changing section by hand ends the trip: no notice and no dialog when Rules comes back', async () => {
+    const user = userEvent.setup()
+    mocks.RulesImpl = RulesHost
+    render(<Host />)
+    await toBusinessesFromRules(user)
+    await goTo(user, 'Users')
+    await goTo(user, 'Business')
+    expect(screen.queryByRole('note')).toBeNull()
+    await goTo(user, 'Rules')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('an empty list that the picker staged by itself is dropped on the way out; a list the offer had is kept', async () => {
+    const user = userEvent.setup()
+    mocks.RulesImpl = RulesHost
+    showing({ ...weekend, products: [] })
+    render(<Host />)
+    await goTo(user, 'Rules')
+    act(() => mocks.api.setChanges({ products: [] }))
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+    await user.click(screen.getByRole('button', { name: 'Choose businesses from Rules' }))
+    expect(mocks.handleRemoveKey).toHaveBeenCalledWith('products')
+  })
+
+  it('a list with products in it is not touched on the way out', async () => {
+    const user = userEvent.setup()
+    mocks.RulesImpl = RulesHost
+    render(<Host />)
+    await goTo(user, 'Rules')
+    act(() => mocks.api.setChanges({ products: [{ id: 3, include: true, is_condition: true }] }))
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+    await user.click(screen.getByRole('button', { name: 'Choose businesses from Rules' }))
+    expect(mocks.handleRemoveKey).not.toHaveBeenCalled()
   })
 })

@@ -3,6 +3,8 @@ import React from 'react'
 import { Info } from '../Icon'
 import { BillRowInfoButton } from './bill-row-styles'
 
+const BillInfoIcon = props => <Info {...props} data-bill-row-slot='info-icon' />
+
 export const BillRowAction = ({ label, onClick, variant, Wrapper }) => (
   <Wrapper
     as='span'
@@ -10,8 +12,6 @@ export const BillRowAction = ({ label, onClick, variant, Wrapper }) => (
     data-bill-row-slot='action-wrapper'
     data-icon-variant={variant}
   >
-    <BillRowInfoButton aria-label={label} onClick={onClick}>
-      <Info size='20' data-bill-row-slot='info-icon' />
-    </BillRowInfoButton>
+    <BillRowInfoButton icon={BillInfoIcon} label={label} onClick={onClick} />
   </Wrapper>
 )

@@ -1,40 +1,43 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { WrapperGoogleMaps } from '../../../../../components/WrapperGoogleMaps'
+import { variables } from '~/brand/ordering.tokens.generated'
 import { formatStopNumbers, groupStopsByPosition } from '../../../../../utils/driverOrderRoute'
-import { MapCanvas } from './styles'
+import { clusterIconUrl, STOP_LABEL_SIZE, PIN_LABEL_SIZE, STOP_LAYER, PIN_LAYER } from '../../../../../utils/driverRouteMapContent'
+import './driver-route-map.css'
 
 const PIN_PATH = 'M 0,0 C -2,-14 -11,-17 -11,-27 A 11,11 0 1,1 11,-27 C 11,-17 2,-14 0,0 Z'
 const CLUSTER_SIZES = [26, 34, 44, 56]
 
+// The Google API takes color strings, not CSS: the white of the markers is the value of --od-white, read when they are painted.
+const readWhite = () => (typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue('--od-white').trim()) || variables.root['--od-white']
+
 const circleScale = (label) => Math.max(11, 4 + label.length * 3)
 
-const circleIcon = (color, label) => ({
+const circleIcon = (color, label, white) => ({
   path: window.google.maps.SymbolPath.CIRCLE,
   fillColor: color,
   fillOpacity: 1,
-  strokeColor: '#FFFFFF',
+  strokeColor: white,
   strokeWeight: 2,
   scale: circleScale(label)
 })
 
-const pinIcon = (color) => ({
+const pinIcon = (color, white) => ({
   path: PIN_PATH,
   fillColor: color,
   fillOpacity: 1,
-  strokeColor: '#FFFFFF',
+  strokeColor: white,
   strokeWeight: 2,
   scale: 1.32,
   anchor: new window.google.maps.Point(0, 0),
   labelOrigin: new window.google.maps.Point(0, -27)
 })
 
-const clusterStyles = (color) => CLUSTER_SIZES.map((size) => ({
-  url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2 - 2}" fill="${color}" stroke="#FFFFFF" stroke-width="2"/></svg>`
-  )}`,
+const clusterStyles = (color, white) => CLUSTER_SIZES.map((size) => ({
+  url: clusterIconUrl(size, color, white),
   width: size,
   height: size,
-  textColor: '#FFFFFF',
+  textColor: white,
   textSize: 11,
   fontWeight: '600'
 }))
@@ -93,14 +96,15 @@ const DriverRouteMapUI = (props) => {
     overlaysRef.current.forEach(overlay => overlay.setMap(null))
     overlaysRef.current = []
     const bounds = new window.google.maps.LatLngBounds()
-    const createMarker = ({ position, icon, label, title, zIndex, fontSize = '11px' }) => {
+    const white = readWhite()
+    const createMarker = ({ position, icon, label, title, zIndex, fontSize = STOP_LABEL_SIZE }) => {
       bounds.extend(position)
       return new window.google.maps.Marker({
         position,
         icon,
         title,
         zIndex,
-        label: { text: label, color: '#FFFFFF', fontSize, fontWeight: '600' }
+        label: { text: label, color: white, fontSize, fontWeight: '600' }
       })
     }
     const showOnMap = (overlay) => {
@@ -112,10 +116,10 @@ const DriverRouteMapUI = (props) => {
       const label = formatStopNumbers(group.numbers)
       const marker = createMarker({
         position: { lat: group.lat, lng: group.lng },
-        icon: circleIcon(colors.stop, label),
+        icon: circleIcon(colors.stop, label, white),
         label,
         title: group.stops.map((stop, i) => getStopTitle(stop, group.numbers[i] - 1)).join('\n'),
-        zIndex: 2
+        zIndex: STOP_LAYER
       })
       marker.stopNumbers = group.numbers
       return marker
@@ -123,7 +127,7 @@ const DriverRouteMapUI = (props) => {
 
     if (clustererReady) {
       const clusterer = new window.MarkerClusterer(map, stopMarkers, {
-        styles: clusterStyles(colors.stop),
+        styles: clusterStyles(colors.stop, white),
         calculator: clusterCalculator,
         gridSize: 40,
         zoomOnClick: true,
@@ -140,10 +144,10 @@ const DriverRouteMapUI = (props) => {
     }
 
     if (businessLocation) {
-      showOnMap(createMarker({ position: businessLocation, icon: pinIcon(colors.business), label: 'B', title: businessTitle, zIndex: 1, fontSize: '13px' }))
+      showOnMap(createMarker({ position: businessLocation, icon: pinIcon(colors.business, white), label: 'B', title: businessTitle, zIndex: PIN_LAYER, fontSize: PIN_LABEL_SIZE }))
     }
     if (customerLocation) {
-      showOnMap(createMarker({ position: customerLocation, icon: pinIcon(colors.customer), label: 'C', title: customerTitle, zIndex: 1, fontSize: '13px' }))
+      showOnMap(createMarker({ position: customerLocation, icon: pinIcon(colors.customer, white), label: 'C', title: customerTitle, zIndex: PIN_LAYER, fontSize: PIN_LABEL_SIZE }))
     }
 
     if (!bounds.isEmpty()) {
@@ -155,7 +159,7 @@ const DriverRouteMapUI = (props) => {
     }
   }, [map, clustererReady, stops, businessLocation, customerLocation])
 
-  return <MapCanvas ref={canvasRef} />
+  return <div className='odc-bi-route-canvas' ref={canvasRef} />
 }
 
 export const DriverRouteMap = WrapperGoogleMaps(DriverRouteMapUI)

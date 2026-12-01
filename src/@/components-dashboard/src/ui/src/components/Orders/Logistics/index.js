@@ -1,16 +1,14 @@
 import React from 'react'
 import { useLanguage, useUtils, Logistics as LogisticsController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { OverlayTrigger, Tooltip } from 'react-bootstrap'
-import { Button } from '../../../styles'
+import { Skeleton } from '../../Shared/Product/Feedback'
+import { Tooltip } from '../../Shared/Product/Tooltip'
+import { Button } from '../../Shared/Product/Button'
 
 import {
   WraaperLogs,
   BubbleConsole,
   TimeofSent,
-  Reason,
-  SkeletonHitory
+  Reason
 } from './styles'
 
 const LogisticsUI = (props) => {
@@ -24,27 +22,24 @@ const LogisticsUI = (props) => {
   const [{ getTimeAgo, parseDate }] = useUtils()
 
   return (
-    <>
+    <div aria-busy={!!logisticList.loading}>
       {logisticList.loading
         ? (
-        <>
-          {[...Array(3)].map((item, i) => (
-            <SkeletonHitory key={i}>
-              <Skeleton width={400} height={50} style={{ marginBottom: '20px' }} />
-              <Skeleton width={300} height={50} style={{ marginBottom: '20px' }} />
-              <Skeleton width={380} height={50} style={{ marginBottom: '20px' }} />
-              <Skeleton width={200} height={50} style={{ marginBottom: '20px' }} />
-              <Skeleton width={450} height={50} style={{ marginBottom: '20px' }} />
-            </SkeletonHitory>
-          ))}
-        </>
+        <WraaperLogs aria-hidden='true'>
+            <Skeleton size='var(--od-x-sk-foot-jump)' block='var(--od-x-control-height)' shape='box' />
+            {Array.from({ length: 5 }, (_, index) => (
+              <BubbleConsole key={index}>
+                <Skeleton size='80%' />
+                <TimeofSent><Skeleton size='var(--od-x-sk-tab)' /></TimeofSent>
+              </BubbleConsole>
+            ))}
+        </WraaperLogs>
           )
         : (
         <WraaperLogs role='log' aria-live='polite'>
           <Button
             type='button'
-            rectangle
-            color='primary'
+            variant='primary'
             onClick={() => getLogistics()}
           >
             {t('RELOAD', 'Reload')}
@@ -58,21 +53,14 @@ const LogisticsUI = (props) => {
               {log.event === 'logistic_expired' && (
                 <Reason>{t('REASON', 'Reason')}: {log?.data?.reason}</Reason>
               )}
-              <OverlayTrigger
-                placement='top'
-                overlay={
-                  <Tooltip>
-                    {parseDate(log.updated_at)}
-                  </Tooltip>
-                }
-              >
+              <Tooltip content={parseDate(log.updated_at)}>
                 <TimeofSent>{getTimeAgo(log.updated_at)}</TimeofSent>
-              </OverlayTrigger>
+              </Tooltip>
             </BubbleConsole>
           ))}
         </WraaperLogs>
           )}
-    </>
+    </div>
   )
 }
 

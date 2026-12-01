@@ -479,7 +479,7 @@ describe('SaveBar · --od-toast-offset', () => {
 
   it('toast.css lifts the toast by the variable, on every viewport', () => {
     const toastCss = readFileSync(path.join(__dirname, '..', '..', 'UI', 'toast.css'), 'utf8')
-    expect(toastCss).toMatch(/bottom:\s*calc\(30px \+ var\(--od-toast-offset, 0px\)\);/)
+    expect(toastCss).toMatch(/bottom:\s*calc\(var\(--od-space-6\) \+ var\(--od-toast-offset, 0px\)\);/)
     expect(toastCss.match(/bottom:/g)).toHaveLength(1)
   })
 })

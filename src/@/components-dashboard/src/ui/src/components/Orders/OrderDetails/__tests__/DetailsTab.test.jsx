@@ -201,8 +201,8 @@ describe('DetailsTab — the route', () => {
     const at = routeSteps()[1].querySelector('.odc-route-time .odt-route-at')
     expect(at.querySelector('.odt-route-date').textContent).toBe(other.format('DD/MM'))
     expect(at.querySelector('.odt-route-clock').textContent).toBe(other.format('hh:mm A'))
-    const requested = moment.utc('2026-10-03 16:00:00', 'YYYY-MM-DD HH:mm:ss').local().format('DD/MM/YYYY hh:mm a')
-    expect(container.textContent).toContain(`Requested for${requested}`)
+    const created = moment.utc(AT_PLACED, 'YYYY-MM-DD HH:mm:ss').local().format('DD/MM/YYYY hh:mm a')
+    expect(container.textContent).toContain(`Created at${created}`)
     // the delayed note says when the estimate was: the date part of the project format, then the clock
     expect(container.textContent).toMatch(/Delayed .* past the estimated delivery time \(⁦\d{2}\/\d{2}(\/\d{4})?, \d{2}:\d{2} (AM|PM)⁩\)/)
     expect(container.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}/)
@@ -506,13 +506,10 @@ describe('DetailsTab — what the old status block showed keeps its place', () =
 
 // redesign fix-qa E6: low-severity parity items with main (OrderDetails/index.js:435-440, 489-498, 548-556).
 describe('DetailsTab — parity with main (fix-qa E6)', () => {
-  it('catering says "Placed to", other types "Requested for"', () => {
-    const { unmount } = renderTab({ delivery_type: 7, delivery_datetime_utc: '2026-10-02 16:00:00' })
-    expect(screen.getByText('Placed to')).toBeInTheDocument()
+  it.each([[7], [1]])('delivery type %i lists "Created at" and leaves the requested time to the header', (deliveryType) => {
+    renderTab({ delivery_type: deliveryType, delivery_datetime_utc: '2026-10-02 16:00:00' })
+    expect(screen.getByText('Created at', { selector: 'dt' })).toBeInTheDocument()
     expect(screen.queryByText('Requested for')).toBeNull()
-    unmount()
-    renderTab({ delivery_type: 1, delivery_datetime_utc: '2026-10-02 16:00:00' })
-    expect(screen.getByText('Requested for')).toBeInTheDocument()
     expect(screen.queryByText('Placed to')).toBeNull()
   })
 

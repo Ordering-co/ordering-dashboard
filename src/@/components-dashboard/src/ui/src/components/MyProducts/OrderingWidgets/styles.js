@@ -1,88 +1,75 @@
 import styled, { css } from 'styled-components'
 
+// redesign tokens only (--od-* / --od-x-*), no theme.colors.* and no literal sizes. The code boxes are Product
+// TextField / TextArea (they draw their own label, border and disabled state); this file lays the page out.
+
 export const Container = styled.div`
   flex: 1;
-  padding: 25px 20px;
+  padding: var(--od-space-5) var(--od-space-4);
   box-sizing: border-box;
-  transition: all 0.5s;
-  max-height: 100vh;
+  transition: all var(--od-duration-slow) var(--od-ease-standard);
+  /* inside the site editor (hideSideBar) the card grows with the code boxes; only the standalone page scrolls itself */
   ${({ hideSideBar }) => !hideSideBar && css`
+    max-block-size: 100vh;
     overflow: auto;
   `}
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `
 
 export const HeaderTitleContainer = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 35px;
+  margin-bottom: var(--od-space-6);
 
   > h1 {
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
     font-size: var(--od-type-title-size);
-    color: ${props => props.theme.colors.headingColor};
-    margin: 0px;
-    line-height: 32px;
+    color: var(--od-text);
+    margin: 0;
+    line-height: var(--od-x-leading-title);
   }
 
   > button {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 8px;
-      margin-right: -8px;
-    `
-: css`
-      margin-right: 8px;
-      margin-left: -8px;
-    `}
-
-    svg {
-      width: 25px;
-      height: 25px;
-    }
+    margin-inline-end: var(--od-space-2);
+    margin-inline-start: calc(var(--od-space-2) * -1);
   }
 `
 
 export const Content = styled.div``
 
 export const FormGroup = styled.div`
-  margin-bottom: 30px;
-  label {
-    display: block;
-    font-weight: 400;
-    font-size: var(--od-type-control-size);
-    line-height: 24px;
-    margin-bottom: 11px;
-  }
-  input, textarea {
-    width: 100%;
-  }
+  margin-bottom: var(--od-space-6);
+
   textarea {
-    height: 200px;
+    min-block-size: calc(var(--od-space-9) * 2);
   }
 `
 
 export const PopupContainer = styled.div`
   h2 {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-section-title-size);
-    line-height: 24px;
-    margin-top: 0px;
-    margin-bottom: 20px;
+    line-height: var(--od-x-leading-body);
+    margin-top: 0;
+    margin-bottom: var(--od-space-4);
   }
   h3 {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-content-size);
-    line-height: 21px;
-    margin-bottom: 25px;
+    line-height: var(--od-x-leading-body);
+    margin-bottom: var(--od-space-5);
   }
 `
 
 export const InlineContainer = styled.div`
   h2 {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-section-title-size);
-    line-height: 24px;
-    margin-top: 0px;
-    margin-bottom: 20px;
+    line-height: var(--od-x-leading-body);
+    margin-top: 0;
+    margin-bottom: var(--od-space-4);
   }
 `

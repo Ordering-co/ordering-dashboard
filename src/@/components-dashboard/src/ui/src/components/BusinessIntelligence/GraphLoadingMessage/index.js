@@ -1,6 +1,6 @@
 import React from 'react'
+import { LoaderCircle as CgSpinnerTwoAlt } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
-import CgSpinnerTwoAlt from '@meronex/icons/cg/CgSpinnerTwoAlt'
 import { LoadingMessage } from './styles'
 
 export const GraphLoadingMessage = () => {

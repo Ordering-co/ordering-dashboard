@@ -40,7 +40,7 @@ export const SelectFranchise = (props) => {
         defaultValue={defaultValue}
         options={options}
         onChange={onChange}
-        optionInnerMaxHeight='300px'
+        optionInnerMaxHeight='var(--od-x-select-list-max)'
       />
     </SelectWrapper>
   )

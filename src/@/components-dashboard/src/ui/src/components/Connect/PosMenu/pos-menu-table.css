@@ -1,5 +1,5 @@
 /*
- * redesign PM-B · /connect/pos-menu: the store table and the cards of a phone.
+ * redesign PM-B ( ) · /connect/pos-menu: the store table and the cards of a phone.
  * Product's DataTable, RecordCard, Status and EmptyState own the structure; this adds what a store cell and a POS cell are made of.
  * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only, so right-to-left needs no second set.
  */
@@ -123,15 +123,15 @@ th .odc-pm-sub {
   text-overflow: ellipsis;
 }
 
-/* : the state of a POS, its warning beside it, and its reason and date under it */
+/* main #394 ( ): the state of a POS, and under it why its plugin cannot serve it, its reason and (with no «Last change»
+   column) its date */
 .odc-pm-status {
   display: inline-grid;
   gap: var(--od-x-space-half);
   min-inline-size: 0;
 }
 
-.odc-pm-status-line {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--od-space-1);
+/* «Last change»: «2 months ago» stays on one line */
+.odc-pm-changed {
+  white-space: nowrap;
 }

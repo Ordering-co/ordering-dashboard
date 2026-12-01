@@ -14,6 +14,7 @@ vi.mock('../../../../../../index', () => ({
 import { SiteImageField } from '../SiteImageField'
 
 const png = () => new File(['png'], 'logo.png', { type: 'image/png' })
+const webp = () => new File(['webp'], 'logo.webp', { type: 'image/webp' })
 const pdf = () => new File(['pdf'], 'terms.pdf', { type: 'application/pdf' })
 const bigPng = () => {
   const file = new File(['png'], 'big.png', { type: 'image/png' })
@@ -42,7 +43,7 @@ describe('SiteImageField', () => {
     expect(screen.getByRole('group', { name: 'Header' })).toBeInTheDocument()
   })
 
-  it('the button opens the file chooser, which accepts PNG and JPG and stays out of the tab order', async () => {
+  it('the button opens the file chooser, which accepts PNG, JPG and WebP and stays out of the tab order', async () => {
     const user = userEvent.setup()
     const { input } = setup()
     const click = vi.spyOn(input, 'click')
@@ -50,7 +51,7 @@ describe('SiteImageField', () => {
     await user.click(screen.getByRole('button', { name: 'Choose image Header' }))
 
     expect(click).toHaveBeenCalledTimes(1)
-    expect(input).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg')
+    expect(input).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg, image/webp')
     expect(input).toHaveAttribute('hidden')
   })
 
@@ -67,6 +68,17 @@ describe('SiteImageField', () => {
     const file = png()
 
     fireEvent.change(input, { target: { files: [file] } })
+
+    expect(onFile).toHaveBeenCalledWith(file)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it.each(['selection', 'drop'])('accepts WebP by %s', (method) => {
+    const { input, zone, onFile } = setup()
+    const file = webp()
+
+    if (method === 'selection') fireEvent.change(input, { target: { files: [file] } })
+    else fireEvent.drop(zone, { dataTransfer: { files: [file] } })
 
     expect(onFile).toHaveBeenCalledWith(file)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

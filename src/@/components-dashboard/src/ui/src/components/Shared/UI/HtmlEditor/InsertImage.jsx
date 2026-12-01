@@ -1,33 +1,24 @@
-import React, { useId, useState, useRef, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   useLanguage,
   DragAndDrop,
   ExamineClick
 } from '../../../../../../index'
-import { Button } from '../../../../styles/Buttons'
-import { Alert, Confirm } from '../../Confirm'
-import { Image as BiImage, X as XLg } from '../../Icon'
-import { Input } from '../../../../styles/Inputs'
+import { AlertDialog, Button, ConfirmDialog, Dialog, IconButton, Skeleton, TextField } from '../../Product'
+import { Image as BiImage, X } from '../../Icon'
 import { bytesConverter } from '../../../../utils/bytesConverter'
+import './insert-image.css'
 
-import {
-  InsertImageContainer,
-  ImageListContainer,
-  WrapperImage,
-  WrapperInput,
-  NewImage,
-  Image,
-  ImageChoiceButton,
-  SkeletonWrapper,
-  UploadImageIconContainer,
-  UploadImageIcon,
-  CloseButton
-} from './insert-image-styles'
-
+// redesign Product Dialog, TextField, Skeleton, AlertDialog and ConfirmDialog instead
+// of the legacy Modal, Input, react-loading-skeleton and Alert/Confirm. Only RichHtmlEditor renders
+// this, so it owns its Dialog (`open`, `onClose`) instead of being wrapped by the caller.
+// DragAndDrop and ExamineClick stay: they are the editor's own upload controller, not legacy UI.
+// AlertDialog and ConfirmDialog are siblings of the Dialog, never its children: nested inside, Base
+// UI would take them for a dialog stacked on the dialog and skip their own scrim (see
+// Connect/PosMenu/PosCustomFieldsDialog.jsx).
 export const InsertImage = (props) => {
   const {
+    open,
     imageListState,
     editorContext,
     onClose,
@@ -43,9 +34,6 @@ export const InsertImage = (props) => {
   const imageInputRef = useRef(null)
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
-  const dialogId = useId()
-  const titleId = `${dialogId}-title`
-  const urlId = `${dialogId}-url`
   const previewSource = insertImageState?.change?.source
 
   const handleInsertClick = () => {
@@ -54,7 +42,7 @@ export const InsertImage = (props) => {
     onClose()
   }
 
-  const handleClickImage = (type) => {
+  const handleClickImage = () => {
     imageInputRef.current.click()
   }
 
@@ -81,7 +69,7 @@ export const InsertImage = (props) => {
         open: true,
         content: t('QUESTION_ADD_GALLERY_IMAGE', 'Are you sure that you want to add this gallery image?'),
         handleOnAccept: () => {
-          setConfirm({ ...confirm, open: false })
+          setConfirm(current => ({ ...current, open: false }))
           handleInsertImage(files[0])
         }
       })
@@ -93,7 +81,7 @@ export const InsertImage = (props) => {
       open: true,
       content: t('QUESTION_DELETE_GALLERY_ITEM', 'Are you sure that you want to delete this image?'),
       handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
+        setConfirm(current => ({ ...current, open: false }))
         handleDeleteImage(imageId)
       }
     })
@@ -110,98 +98,106 @@ export const InsertImage = (props) => {
   }
 
   return (
-    <InsertImageContainer role='group' aria-labelledby={titleId}>
-      <h1 id={titleId}>{t('INSERT_IMAGE', 'Insert image')}</h1>
-      <WrapperInput>
-        <label htmlFor={urlId}>{t('IMAGE_URL', 'Image URL')}</label>
-        <Input
-          id={urlId}
-          data-editor-input='image-url'
-          value={imageUrl || ''}
-          onChange={e => setImageUrl(e.target.value)}
-        />
-      </WrapperInput>
-      <Button
-        type='button'
-        data-editor-action='insert-image'
-        borderRadius='8px'
-        color='primary'
-        onClick={() => handleInsertClick()}
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={next => { if (!next) onClose() }}
+        size='lg'
+        title={t('INSERT_IMAGE', 'Insert image')}
+        closeLabel={t('CLOSE', 'Close')}
+        footer={(
+          <Button variant='primary' data-editor-action='insert-image' onClick={handleInsertClick}>
+            {t('INSERT', 'Insert')}
+          </Button>
+        )}
       >
-        {t('INSERT', 'Insert')}
-      </Button>
-      <NewImage>
-        <Image
-          role='button'
-          tabIndex={insertImageState.loading ? -1 : 0}
-          aria-label={t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}
-          aria-disabled={Boolean(insertImageState.loading)}
-          onClick={() => handleClickImage()}
-          onKeyDown={handleUploadKeyDown}
-          isImage={previewSource}
-        >
-          <ExamineClick onFiles={handleFiles} childRef={(e) => { imageInputRef.current = e }} accept='image/png, image/jpeg, image/jpg' disabled={insertImageState.loading}>
-            <DragAndDrop onDrop={dataTransfer => handleFiles(dataTransfer.files)} accept='image/png, image/jpeg, image/jpg' disabled={insertImageState.loading}>
-              {
-                insertImageState.loading
-                  ? (<SkeletonWrapper><Skeleton /></SkeletonWrapper>)
-                  : previewSource && <img src={previewSource} alt={t('INSERT_IMAGE', 'Insert image')} loading='lazy' />
-              }
-              <UploadImageIconContainer>
-                <UploadImageIcon>
-                  <BiImage />
-                  <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
-                </UploadImageIcon>
-              </UploadImageIconContainer>
-            </DragAndDrop>
-          </ExamineClick>
-        </Image>
-      </NewImage>
-      <ImageListContainer>
-        {imageListState.images.map(image => (
-          <WrapperImage
-            key={image.id}
-            data-image-id={image.id}
-            isSelected={selectedImageUrl === image?.source}
-            onClick={() => setSelectedImageUrl(image?.source)}
-          >
-            <ImageChoiceButton
-              type='button'
-              data-image-id={image.id}
-              aria-label={`${t('INSERT_IMAGE', 'Insert image')}: ${image.id}`}
+        <div className='od-editor-image-body'>
+          <TextField
+            label={t('IMAGE_URL', 'Image URL')}
+            data-editor-input='image-url'
+            value={imageUrl || ''}
+            onChange={setImageUrl}
+          />
+          <div className='od-editor-new-image'>
+            <div
+              className='od-editor-image-upload'
+              role='button'
+              tabIndex={insertImageState.loading ? -1 : 0}
+              aria-label={t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}
+              aria-disabled={Boolean(insertImageState.loading)}
+              onClick={() => handleClickImage()}
+              onKeyDown={handleUploadKeyDown}
             >
-              <img src={image?.source} alt='' />
-            </ImageChoiceButton>
-            <CloseButton
-              type='button'
-              data-image-id={image.id}
-              aria-label={`${t('DELETE', 'Delete')} ${t('INSERT_IMAGE', 'Insert image')}: ${image.id}`}
-              onClick={() => onDeleteClick(image.id)}
-            >
-              <XLg aria-hidden='true' />
-            </CloseButton>
-          </WrapperImage>
-        ))}
-      </ImageListContainer>
-      <Alert
+              <ExamineClick onFiles={handleFiles} childRef={(e) => { imageInputRef.current = e }} accept='image/png, image/jpeg, image/jpg, image/webp' disabled={insertImageState.loading}>
+                <DragAndDrop onDrop={dataTransfer => handleFiles(dataTransfer.files)} accept='image/png, image/jpeg, image/jpg, image/webp' disabled={insertImageState.loading}>
+                  {
+                    insertImageState.loading
+                      ? <Skeleton shape='box' size='100%' block='100%' />
+                      : previewSource && <img src={previewSource} alt={t('INSERT_IMAGE', 'Insert image')} loading='lazy' />
+                  }
+                  <div className='od-editor-upload-overlay'>
+                    <div className='od-editor-upload-prompt'>
+                      <BiImage />
+                      <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
+                    </div>
+                  </div>
+                </DragAndDrop>
+              </ExamineClick>
+            </div>
+          </div>
+          <div className='od-editor-image-list'>
+            {imageListState.images.map(image => (
+              <div
+                key={image.id}
+                className='od-editor-image-item'
+                data-image-id={image.id}
+                data-selected={selectedImageUrl === image?.source ? '' : undefined}
+                onClick={() => setSelectedImageUrl(image?.source)}
+              >
+                <button
+                  type='button'
+                  className='od-editor-image-choice'
+                  data-editor-action='select-image'
+                  data-image-id={image.id}
+                  aria-label={`${t('INSERT_IMAGE', 'Insert image')}: ${image.id}`}
+                >
+                  <img src={image?.source} alt='' />
+                </button>
+                <IconButton
+                  icon={X}
+                  label={`${t('DELETE', 'Delete')} ${t('INSERT_IMAGE', 'Insert image')}: ${image.id}`}
+                  variant='danger'
+                  size='sm'
+                  className='od-editor-image-delete'
+                  data-editor-action='delete-image'
+                  data-image-id={image.id}
+                  onClick={() => onDeleteClick(image.id)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </Dialog>
+      <AlertDialog
+        open={alertState.open}
         title={t('WEB_APPNAME', 'ORDERING')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
-    </InsertImageContainer>
+        title={t('WEB_APPNAME', 'Ordering')}
+        tone='primary'
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={() => confirm.handleOnAccept?.()}
+        onCancel={() => setConfirm(current => ({ ...current, open: false }))}
+      >
+        {confirm.content}
+      </ConfirmDialog>
+    </>
   )
 }

@@ -125,6 +125,7 @@ export const ImageCropDialog = (props) => {
 
   return (
     <Dialog
+      scrimDismissible={false}
       open
       size='lg'
       className='odc-ic-dialog'

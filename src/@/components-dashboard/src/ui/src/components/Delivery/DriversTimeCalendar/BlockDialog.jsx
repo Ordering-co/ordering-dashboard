@@ -148,6 +148,7 @@ export const BlockDialog = ({ open, mode = 'add', driver, block, day, startTime,
     <Dialog
       open={open}
       onOpenChange={(next) => { if (!next) close() }}
+      scrimDismissible={false}
       title={editing ? t('EDIT_BLOCK', 'Edit shift') : t('ADD_NEW_BLOCK', 'Add new shift')}
       description={driverLine}
       closeLabel={t('CLOSE', 'Close')}

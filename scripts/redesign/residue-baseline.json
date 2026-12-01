@@ -4,162 +4,36 @@
     "*": [],
     "/": [],
     "/all-in-one": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
-    "/appointments": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
+    "/appointments": [],
     "/assistant": [],
     "/builder": [],
     "/builder/:productId": [],
-    "/cart-recovery/open-carts": [
+    "/cart-recovery/open-carts": [],
+    "/cart-recovery/recovery-actions": [],
+    "/connect/delivery-services": [],
+    "/connect/importers": [],
+    "/connect/order-with-google": [],
+    "/connect/pos-menu": [],
+    "/connect/sales-channels": [],
+    "/connect/whatsapp-bots": [],
+    "/deliveries": [],
+    "/delivery/drivers-companies": [],
+    "/delivery/drivers-groups": [],
+    "/delivery/drivers-list": [
       "pkg-meronex-icons"
     ],
-    "/cart-recovery/recovery-actions": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "pkg-react-loading-skeleton"
-    ],
-    "/connect/delivery-services": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/connect/importers": [
-      "legacy-button",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/connect/order-with-google": [],
-    "/connect/pos-menu": [
-      "legacy-button",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/connect/sales-channels": [
-      "legacy-button",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/connect/whatsapp-bots": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "legacy-sidebar-panel",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/deliveries": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/delivery/drivers-companies": [
-      "legacy-button",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-react-loading-skeleton"
-    ],
-    "/delivery/drivers-groups": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "legacy-sidebar-panel",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-date-range",
-      "pkg-react-datepicker",
-      "pkg-react-loading-skeleton"
-    ],
-    "/delivery/drivers-list": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
     "/delivery/drivers-managers": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
     "/delivery/drivers-time-display": [],
     "/driver-store-status": [],
     "/drivers-dashboard": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
     "/free-downloads": [],
-    "/gift-cards": [
-      "legacy-button",
-      "pkg-react-loading-skeleton"
-    ],
+    "/gift-cards": [],
     "/home": [],
     "/intelligence/business": [],
     "/intelligence/business-payments": [],
@@ -168,256 +42,49 @@
     "/intelligence/reports": [],
     "/intelligence/reviews": [],
     "/login": [],
-    "/marketing/ad-banners": [
-      "legacy-button",
-      "pkg-react-loading-skeleton"
-    ],
-    "/marketing/campaign": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-date-range",
-      "pkg-react-loading-skeleton"
-    ],
-    "/marketing/promotions-enterprise": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/messages": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/my-products": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/my-products/dashboard": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/my-products/franchises-website": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/my-products/ordering-website": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/my-products/ordering-website-2": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
-    "/open-source-code": [
-      "legacy-button",
-      "pkg-react-bootstrap-icons"
-    ],
-    "/ordering-products": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-react-loading-skeleton"
-    ],
+    "/marketing/ad-banners": [],
+    "/marketing/campaign": [],
+    "/marketing/promotions-enterprise": [],
+    "/marketing/referrals": [],
+    "/messages": [],
+    "/my-products": [],
+    "/my-products/dashboard": [],
+    "/my-products/franchises-website": [],
+    "/my-products/ordering-website": [],
+    "/my-products/ordering-website-2": [],
+    "/open-source-code": [],
+    "/ordering-products": [],
     "/orders": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
     "/password/forgot": [],
     "/password/reset": [],
     "/profile": [],
     "/reset_password": [],
-    "/schools": [
-      "legacy-button",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-react-loading-skeleton"
-    ],
-    "/settings": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "legacy-sidebar-panel",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
+    "/schools": [],
+    "/settings": [],
     "/settings/logs": [],
-    "/stores/add": [
-      "legacy-button",
-      "pkg-react-loading-skeleton"
-    ],
-    "/stores/brand": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
+    "/stores/add": [],
+    "/stores/brand": [],
     "/stores/devices": [],
-    "/stores/list": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "legacy-sidebar-panel",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
+    "/stores/list": [],
     "/stores/markups": [],
-    "/stores/products/:store?": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "legacy-sidebar-panel",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
-    ],
+    "/stores/products/:store?": [],
     "/support": [],
     "/users/admins": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
     "/users/business-owners": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
     "/users/callcenter-agents": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
     "/users/customers": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ],
     "/users/professionals": [
-      "legacy-button",
-      "legacy-confirm",
-      "legacy-inputs",
-      "legacy-modal",
-      "legacy-pagination",
-      "legacy-searchbar",
-      "pkg-meronex-icons",
-      "pkg-react-bootstrap",
-      "pkg-react-bootstrap-icons",
-      "pkg-react-loading-skeleton"
+      "pkg-meronex-icons"
     ]
   }
 }

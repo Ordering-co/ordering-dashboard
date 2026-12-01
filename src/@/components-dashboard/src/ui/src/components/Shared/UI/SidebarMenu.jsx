@@ -7,6 +7,8 @@ import { SidebarMenu as SidebarMenuController, useEvent, useLanguage, useSession
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { useLegacyPlanUpgrade } from '../../../contexts/LegacyPlanUpgradeContext'
+import { useWebsitePreview } from '../../../hooks/useWebsitePreview'
+import { useBuilderSites } from '../../../contexts/BuilderSitesContext'
 import { useProjectState } from '../../../contexts/ProjectContext'
 import { useUpgradeOffer } from '../../../contexts/UpgradeOfferContext'
 import { buildUpgradeCardProps } from '../SideBar/upgradeCard'
@@ -17,6 +19,7 @@ import { getEnabledProductApps, isProductAppActive } from '../../../../../utils/
 import { isLegacyUpgradeDestination } from '../../../../../utils/legacyPlanUpgradeDestinations'
 import { getSidebarGroups } from '../../../../../utils/sidebarGroups'
 import { getNewFeatureUrls } from '../../../../../utils/featureAnnouncements'
+import { getConnectVisualAccess } from '../../../../../utils/dashboardFeatureAccess'
 import { useGoogleActionsVisibility } from '../../../hooks/useGoogleActionsVisibility'
 import { focusPageStart, isShown } from '../../../../../utils/focusPageStart' // redesign billing-modal: promoted
 import { watchPageStart } from '../../../../../utils/watchPageStart' // promoted, the ⌘K navigation is the second user
@@ -53,6 +56,8 @@ export const SidebarMenuUI = (props) => {
   const theme = useTheme()
   const [ordering, { configurations }] = useApi()
   const [projectStatus] = useProjectState()
+  const builderSites = useBuilderSites()
+  const websitePreview = useWebsitePreview()
   const [{ isCollapse, isRail }, { handleMenuCollapse, handleMenuRail }] = useInfoShare()
   const windowSize = useWindowSize()
   const sidebarRef = useRef(null)
@@ -90,7 +95,7 @@ export const SidebarMenuUI = (props) => {
 
   // Order with Google is listed while the project shows it; a running «What's new» tags its page «New»
   const { visible: googleActionsVisible, status: googleActions } = useGoogleActionsVisibility()
-  const newFeatureUrls = getNewFeatureUrls({ context: { googleActions } })
+  const newFeatureUrls = getNewFeatureUrls({ context: { googleActions, connectPosMenuSync: getConnectVisualAccess({ configs }).connectPosMenuSync } })
 
   // The sections, their order and every visibility / read-only / addon rule live in getSidebarGroups
   const sidebar = getSidebarGroups({
@@ -99,6 +104,8 @@ export const SidebarMenuUI = (props) => {
     configs,
     location,
     productApps: enabledProductApps,
+    builderSites,
+    websitePreview,
     website: {
       loading: sitesLoading,
       hasProduct: !!projectStatus?.websiteProduct,
@@ -335,6 +342,8 @@ export const SidebarMenuUI = (props) => {
         toggleFlip={toggle.flip}
         onToggle={toggle.onClick}
         onNavigate={handleNavigate}
+        onRetrySites={builderSites.retry}
+        onRetryApps={builderSites.appCatalog?.retry}
         onRequestUpgrade={requestNavigationUpgrade}
         onBilling={handleClickBilling}
         onUpgrade={() => setShowBillingPayment((prevState) => ({ ...prevState, open: true, from: 'upgrade_pro' }))}

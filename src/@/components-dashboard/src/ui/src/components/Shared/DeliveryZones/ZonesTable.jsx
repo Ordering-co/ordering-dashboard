@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useLanguage, useUtils } from '../../../../../index'
 import { Checkbox, DataTable, RecordCardList, Switch } from '../Product'
 import { useIsPhone } from '../Product/useIsPhone'
-import { zoneDistanceText, zoneTypeLabel } from './zoneData'
+import { hasDistancePricing, zoneTypeLabel } from './zoneData'
 import './group-zones.css'
 
 // redesign stores 5.8: the zones table, taken out of GroupZones so the delivery group, Connect › Delivery services and the
@@ -72,15 +72,12 @@ export const ZonesTable = ({
     if (value === null || value === undefined || String(value).trim() === '') return DASH
     return typeof parsePrice === 'function' ? parsePrice(value) : String(value)
   }
-  const typeCell = (zone) => {
-    const distance = zoneDistanceText(zone)
-    return (
-      <span className='gz-type'>
-        {zoneTypeLabel(zone, t)}
-        {distance && <>{' · '}<span className='odc-figure'>{distance}</span></>}
-      </span>
-    )
-  }
+  const typeCell = (zone) => (
+    <span className='gz-type'>
+      {zoneTypeLabel(zone, t)}
+      {hasDistancePricing(zone) && <>{' · '}{t('ZONE_BY_DISTANCE', 'By distance')}</>}
+    </span>
+  )
   const activeName = (zone) => t('DRIVERS_GROUPS_ZONE_ACTIVE', 'Active: _name_').replace('_name_', zoneName(zone))
 
   const openButton = (zone) => (

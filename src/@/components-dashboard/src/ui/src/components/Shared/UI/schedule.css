@@ -13,15 +13,15 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--od-entity-selector-border);
+  padding: var(--od-space-3) 0;
+  border-bottom: var(--od-stroke) solid var(--od-entity-selector-border);
 }
 
 .od-ui:where(.od-schedule-day) .od-schedule-day-title {
   @apply od-flex od-items-center;
   box-sizing: border-box;
   min-width: 0;
-  padding: 10px 0 5px;
+  padding: var(--od-x-space-2-5) 0 var(--od-space-1);
 }
 
 .od-ui:where(.od-schedule-day) .od-schedule-day-title > .od-checkbox {
@@ -30,11 +30,11 @@
 
 .od-ui:where(.od-schedule-day) .od-schedule-day-title h4 {
   margin: 0;
-  padding-inline: 10px;
+  padding-inline: var(--od-x-space-2-5);
   color: var(--od-entity-selector-text);
   font-family: var(--od-entity-selector-font);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
   overflow-wrap: anywhere;
 }
 
@@ -43,8 +43,8 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 5px 0 10px;
-  gap: 8px;
+  padding: var(--od-space-1) 0 var(--od-x-space-2-5);
+  gap: var(--od-space-2);
 }
 
 .od-ui:where(.od-schedule-day) .od-schedule-lapses {
@@ -54,22 +54,22 @@
 }
 
 .od-ui:where(.od-schedule-day) .od-schedule-lapses > p {
-  margin: 6px 0;
+  margin: var(--od-x-space-1-5) 0;
   color: var(--od-entity-selector-muted);
-  font-size: 13px;
+  font-size: var(--od-x-type-ui-size);
 }
 
 .od-ui:where(.od-schedule-lapse) {
   @apply od-grid od-items-center;
   box-sizing: border-box;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 8px minmax(0, 1fr) minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--od-space-2) minmax(0, 1fr) minmax(0, 1fr) var(--od-touch-target-minimum);
   width: 100%;
   min-width: 0;
-  gap: 4px;
+  gap: var(--od-space-1);
 }
 
 .od-ui:where(.od-schedule-lapse):not(:last-child) {
-  margin-bottom: 10px;
+  margin-bottom: var(--od-x-space-2-5);
 }
 
 .od-ui:where(.od-schedule-time-field) {
@@ -77,7 +77,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--od-entity-selector-border);
+  border: var(--od-stroke) solid var(--od-entity-selector-border);
   border-radius: var(--od-entity-selector-radius);
 }
 
@@ -88,12 +88,12 @@
 }
 
 .od-ui:where(.od-schedule-time-field) .od-legacy-select-trigger {
-  min-height: 42px;
+  min-height: var(--od-touch-target-minimum);
   border: 0;
 }
 
 .od-ui:where(.od-schedule-time-field) .od-legacy-select-selected {
-  padding-inline: 6px;
+  padding-inline: var(--od-x-space-1-5);
   font-size: var(--od-entity-selector-font-ui);
 }
 
@@ -107,19 +107,19 @@
 
 .od-ui:where(.od-schedule-time-option) {
   white-space: nowrap;
-  font-size: 15px;
+  font-size: var(--od-x-type-body-size);
 }
 
 .od-ui:where(.od-schedule-split) {
-  width: 8px;
-  height: 1px;
+  width: var(--od-space-2);
+  height: var(--od-stroke);
   background: var(--od-entity-selector-border-strong);
 }
 
 .od-ui:where(.od-schedule-trash-wrapper) {
   @apply od-flex od-items-center od-justify-center;
-  width: 44px;
-  min-width: 44px;
+  width: var(--od-touch-target-minimum);
+  min-width: var(--od-touch-target-minimum);
 }
 
 .od-ui:where(.od-schedule-icon-wrapper)[data-hidden],
@@ -130,25 +130,25 @@
 
 .od-ui:where(.od-schedule-add-actions) {
   @apply od-flex od-items-center od-justify-end;
-  min-width: 88px;
+  min-width: calc(2 * var(--od-touch-target-minimum));
 }
 
-.od-ui:where(.od-schedule-add-actions) > .od-icon-button,
-.od-ui:where(.od-schedule-trash-wrapper) > .od-icon-button,
-.od-ui:where(.od-schedule-day) .od-schedule-actions .od-icon-button {
+.od-ui:where(.od-schedule-add-actions) > .odc-btn[data-icon-only],
+.od-ui:where(.od-schedule-trash-wrapper) > .odc-btn[data-icon-only],
+.od-ui:where(.od-schedule-day) .od-schedule-actions .odc-btn[data-icon-only] {
   width: var(--od-entity-selector-touch-target);
   height: var(--od-entity-selector-touch-target);
   min-width: var(--od-entity-selector-touch-target);
   min-height: var(--od-entity-selector-touch-target);
 }
 
-.od-ui:where(.od-schedule-add-actions) > .od-icon-button:first-child svg,
-.od-ui:where(.od-schedule-day) .od-schedule-actions .od-icon-button svg {
+.od-ui:where(.od-schedule-add-actions) > .odc-btn[data-icon-only]:first-child svg,
+.od-ui:where(.od-schedule-day) .od-schedule-actions .odc-btn[data-icon-only] svg {
   color: var(--od-entity-selector-action-content);
 }
 
-.od-ui:where(.od-schedule-add-actions) > .od-icon-button:last-child svg,
-.od-ui:where(.od-schedule-trash-wrapper) > .od-icon-button svg {
+.od-ui:where(.od-schedule-add-actions) > .odc-btn[data-icon-only]:last-child svg,
+.od-ui:where(.od-schedule-trash-wrapper) > .odc-btn[data-icon-only] svg {
   color: var(--od-entity-selector-muted);
 }
 
@@ -166,7 +166,7 @@
 
 .od-ui:where(.od-schedule-date) h4.date {
   color: var(--od-entity-selector-muted);
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
 }
 
 @media (max-width: 449px) {
@@ -180,7 +180,7 @@
   }
 
   .od-ui:where(.od-schedule-lapse)[data-manual] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 8px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--od-space-2) minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .od-ui:where(.od-schedule-lapse)[data-manual] > .od-schedule-add-actions {
@@ -192,8 +192,8 @@
 @media (min-width: 450px) {
   .od-ui:where(.od-schedule-day) .od-schedule-day-title h4,
   .od-ui:where(.od-schedule-day) .od-schedule-lapses > p {
-    padding-inline: 12px;
-    font-size: 14px;
+    padding-inline: var(--od-space-3);
+    font-size: var(--od-x-type-body-size);
   }
 
   .od-ui:where(.od-schedule-lapse) {
@@ -203,26 +203,26 @@
   }
 
   .od-ui:where(.od-schedule-time-field) {
-    width: 65px;
-    margin: 5px;
+    width: var(--od-space-8);
+    margin: var(--od-space-1);
   }
 
   .od-ui:where(.od-schedule-time-field) .od-legacy-select-selected {
-    padding-inline: 13px;
-    font-size: 16px;
+    padding-inline: var(--od-space-3);
+    font-size: var(--od-x-type-lead-size);
   }
 
   .od-ui:where(.od-schedule-split) {
-    margin-inline: 8px;
+    margin-inline: var(--od-space-2);
   }
 
   .od-ui:where(.od-schedule-trash-wrapper) {
-    width: 56px;
+    width: calc(var(--od-touch-target-minimum) + var(--od-space-3));
   }
 
   .od-ui:where(.od-schedule-add-actions) {
     width: auto;
-    min-width: 88px;
+    min-width: calc(2 * var(--od-touch-target-minimum));
     justify-content: flex-start;
   }
 }

@@ -2,8 +2,7 @@ import React from 'react'
 export { useLanguage } from './language'
 export { IntegrationLogs } from '../../../src/@/components-dashboard/src/components/IntegrationLogs'
 export { PushTokens } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/PushTokens'
-export { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
-export { Confirm } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Confirm'
+export { Modal, Confirm } from './overlay-fixture-seams'
 export { addQueryToUrl } from '../../../src/@/components-dashboard/src/ui/src/utils/queryString'
 export const useSession = () => [{ token: 'fixture-log-token', loading: false, user: { id: 900, level: 0 } }]
 export const useApi = () => [{ root: `${window.location.origin}/__brand-fixture__/technical-tables` }]
@@ -30,4 +29,3 @@ globalThis.fetch = async (input, options = {}) => {
   if (url.pathname === `${basePath}/logs/81`) return { json: async () => ({ error: false, result: { ...summary, exception: { message: 'Fixture detail preserved' }, request: { method: 'POST', payload_type: 'json', payload: '{"fixture":true}' }, response: { content_type: 'json', content: '{"ok":true}' } } }) }
   throw new Error('Unexpected technical fixture endpoint')
 }
-export { Pagination } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Pagination'

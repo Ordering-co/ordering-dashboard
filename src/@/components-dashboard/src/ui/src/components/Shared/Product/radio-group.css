@@ -92,7 +92,7 @@
 .odc-radio[data-disabled] { cursor: not-allowed; }
 .odc-radio[data-disabled]:hover { background: transparent; }
 .odc-radio[data-disabled] .odc-radio-box { opacity: 0.55; }
-.odc-radio[data-disabled] .odc-radio-label { color: var(--od-x-text-subtle); }
+.odc-radio[data-disabled] .odc-radio-label { color: var(--od-x-text-disabled); }
 
 /* redesign stores 5.15b (, G5-15) · OPT-IN cards (`variant='cards'`): a grid of framed options, each with an optional
    decorative preview above its circle and label. The frame is the target; chosen = the action border plus a second hairline

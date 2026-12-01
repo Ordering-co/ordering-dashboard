@@ -83,6 +83,15 @@ describe('Builder website helpers', () => {
     expect(getProductDomains({ domain: null, temporal_domain: null })).toEqual([])
   })
 
+  it('offers the configured address only when the Builder reports it active', () => {
+    const domains = { domain: 'shop.brand.com', temporal_domain: 'temp.example' }
+    expect(getProductDomains({ ...domains, domain_status: 'active' }).map(entry => entry.domain)).toEqual(['shop.brand.com', 'temp.example'])
+    for (const status of ['pending', 'error', 'none']) {
+      expect(getProductDomains({ ...domains, domain_status: status })).toEqual([{ domain: 'temp.example', temporary: true }])
+    }
+    expect(getProductDomains({ domain: 'shop.brand.com', domain_status: 'pending' })).toEqual([])
+  })
+
   it('links a domain over https unless it brings its scheme', () => {
     expect(getDomainUrl('abc-stores.my-sites.app')).toBe('https://abc-stores.my-sites.app')
     expect(getDomainUrl('http://localhost:8787')).toBe('http://localhost:8787')
@@ -117,34 +126,34 @@ describe('Builder own domain helpers', () => {
   })
 
   it('tells a root domain from a subdomain', () => {
-    expect(isRootDomain('burgertown.com')).toBe(true)
-    expect(isRootDomain('https://burgertown.com.mx/')).toBe(true)
+    expect(isRootDomain('example.test')).toBe(true)
+    expect(isRootDomain('https://example.com.mx/')).toBe(true)
     expect(isRootDomain('brand.co.uk')).toBe(true)
-    expect(isRootDomain('shop.burgertown.com')).toBe(false)
+    expect(isRootDomain('shop.example.test')).toBe(false)
     expect(isRootDomain('www.brand.com.mx')).toBe(false)
     expect(isRootDomain('localhost')).toBe(false)
   })
 
   it('names the CNAME record by what comes before the domain', () => {
-    expect(getRecordName('shop.burgertown.com')).toBe('shop')
+    expect(getRecordName('shop.example.test')).toBe('shop')
     expect(getRecordName('order.shop.brand.com.mx')).toBe('order.shop')
-    expect(getRecordName('burgertown.com')).toBe('')
+    expect(getRecordName('example.test')).toBe('')
   })
 
   it('says what a refused domain needs, in the field or in a banner', () => {
     expect(getDomainErrorMessage(['domain.required'])).toEqual({ message: 'Enter a domain.', inField: true })
     expect(getDomainErrorMessage(['domain.max']).message).toBe('Enter a valid domain, like www.yourbrand.com.')
     expect(getDomainErrorMessage(['domain.taken']).message).toBe('This domain is already used by another website.')
-    expect(getDomainErrorMessage(['domain.cname_missing'], 'shop.burgertown.com').message).toBe('We couldn’t find a CNAME record for shop.burgertown.com.')
-    expect(getDomainErrorMessage(['domain.cname_missing'], 'burgertown.com').message).toBe('burgertown.com is a root domain, and a root domain can’t have a CNAME record.')
+    expect(getDomainErrorMessage(['domain.cname_missing'], 'shop.example.test').message).toBe('We couldn’t find a CNAME record for shop.example.test.')
+    expect(getDomainErrorMessage(['domain.cname_missing'], 'example.test').message).toBe('example.test is a root domain, and a root domain can’t have a CNAME record.')
     expect(getDomainErrorMessage(['domain.unsupported'])).toEqual({ message: 'This website’s domain is managed by support. Contact support to change it.', inField: false })
     expect(getDomainErrorMessage(['save.failed'])).toEqual({ message: 'We couldn’t save the domain. Try again.', inField: false })
   })
 
   it('explains each failure of an own domain', () => {
-    expect(getOwnDomainError('create_failed', 'shop.burgertown.com').title).toBe('shop.burgertown.com wasn’t accepted')
-    expect(getOwnDomainError('hostname_not_found', 'shop.burgertown.com').title).toBe('The setup of shop.burgertown.com was lost')
-    expect(getOwnDomainError('validation_timeout', 'shop.burgertown.com').title).toBe('We couldn’t verify shop.burgertown.com in time')
-    expect(getOwnDomainError(null, 'shop.burgertown.com').title).toBe('We couldn’t verify shop.burgertown.com in time')
+    expect(getOwnDomainError('create_failed', 'shop.example.test').title).toBe('shop.example.test wasn’t accepted')
+    expect(getOwnDomainError('hostname_not_found', 'shop.example.test').title).toBe('The setup of shop.example.test was lost')
+    expect(getOwnDomainError('validation_timeout', 'shop.example.test').title).toBe('We couldn’t verify shop.example.test in time')
+    expect(getOwnDomainError(null, 'shop.example.test').title).toBe('We couldn’t verify shop.example.test in time')
   })
 })

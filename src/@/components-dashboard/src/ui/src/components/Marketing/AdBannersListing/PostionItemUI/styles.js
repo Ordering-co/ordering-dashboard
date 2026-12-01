@@ -75,6 +75,10 @@ export const IconWrapper = styled.div`
 
 export const ItemContent = styled.div`
   width: 100%;
+
+  .odc-banner-position-skeleton-title {
+    margin-block-end: var(--od-space-2);
+  }
 `
 
 export const TitleContainer = styled.div`

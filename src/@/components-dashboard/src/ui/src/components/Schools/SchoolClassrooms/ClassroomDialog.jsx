@@ -42,6 +42,7 @@ export const ClassroomDialog = ({ open = false, classroom = null, saving = false
       size='sm'
       title={isEdit ? t('SCHOOL_EDIT_CLASSROOM', 'Edit classroom') : t('SCHOOL_ADD_CLASSROOM', 'Add classroom')}
       closeLabel={t('CLOSE', 'Close')}
+      scrimDismissible={false}
       closeDisabled={saving}
       footer={(
         <>

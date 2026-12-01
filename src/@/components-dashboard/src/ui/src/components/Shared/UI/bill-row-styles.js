@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 
-import { IconButton } from './Button'
+import { IconButton } from '../Product/Button'
 import { orderingUIStyle } from './theme'
 import './bill-row.css'
 
@@ -14,8 +14,7 @@ export const BillRow = styled.tr.attrs(props => ({
 
 export const BillRowInfoButton = styled(IconButton).attrs({
   className: 'od-bill-row-info-action',
-  color: 'primary',
-  type: 'button',
+  variant: 'ghost',
   'data-bill-row-slot': 'info-action'
 })`
   ${props => orderingUIStyle(props.theme)}

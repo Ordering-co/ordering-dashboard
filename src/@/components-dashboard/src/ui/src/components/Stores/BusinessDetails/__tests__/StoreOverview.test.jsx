@@ -61,7 +61,6 @@ const Harness = ({ business, update, onOpenSection, canOpen = () => true, ...res
       isEatstreetProject={false}
       isWhiteLabelModule={false}
       storeUrl='https://shop.test/store/fastbite'
-      onOpenSite={vi.fn()}
       formState={formState}
       setFormState={setFormState}
       handleUpdateBusinessClick={update}
@@ -230,6 +229,13 @@ describe('StoreOverview · figures', () => {
 
 describe('StoreOverview · slug with «Save» (G1-28, P-4)', () => {
   const slugField = () => screen.getByRole('textbox', { name: 'Slug' })
+
+  // the Preview moved to the shortcuts of the header; by the slug stays the address as a hint, with no button or icon
+  it('has no Preview button by the slug, and keeps the address of the site as the hint', () => {
+    render(<Harness business={makeBusiness()} update={vi.fn()} preview={{ legacy: false, single: { url: 'https://shop.test/store/fastbite' } }} />)
+    expect(screen.queryByRole('button', { name: 'Preview' })).toBeNull()
+    expect(screen.getByText('shop.test/store/fastbite')).toBeInTheDocument()
+  })
   const save = () => screen.getByRole('button', { name: 'Save' })
 
   it('Save is off until the slug changes; the typed slug is held by the shared form until saved', async () => {

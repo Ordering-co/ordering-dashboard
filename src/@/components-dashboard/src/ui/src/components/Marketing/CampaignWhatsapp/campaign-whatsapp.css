@@ -1,0 +1,71 @@
+/*
+ *  · The WhatsApp channel of a campaign (the «Contact» tab of the old detail and the message section of the create form).
+ * Fields in one column, the facsimile of the phone after them, the action at the end. The facsimile simulates another app and keeps its
+ * proportions whole. Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only (C17). Prefix odc-whatsapp-.
+ */
+
+.odc-whatsapp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-whatsapp-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--od-space-4);
+}
+
+/* ── The facsimile: a phone with the chat header, the wallpaper and the message bubble ── */
+.odc-whatsapp-phone {
+  box-sizing: border-box;
+  inline-size: var(--od-x-preview-phone);
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding-block: var(--od-space-4) 0;
+  padding-inline: var(--od-space-4);
+  border-start-start-radius: var(--od-x-whatsapp-phone-radius);
+  border-start-end-radius: var(--od-x-whatsapp-phone-radius);
+  background-color: var(--od-surface-subtle);
+}
+
+/* the header image is the project's (`theme.images.general.whatsappHeader`), set inline */
+.odc-whatsapp-header {
+  box-sizing: border-box;
+  position: relative;
+  inline-size: 100%;
+  block-size: var(--od-x-whatsapp-header);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+.odc-whatsapp-chat {
+  padding: var(--od-space-2);
+  block-size: var(--od-x-whatsapp-chat);
+  overflow: auto;
+  background-color: var(--od-x-whatsapp-wallpaper);
+}
+
+.odc-whatsapp-bubble {
+  margin-block: var(--od-space-4) 0;
+  margin-inline: 0;
+  padding: var(--od-x-space-2-5);
+  block-size: fit-content;
+  border-radius: var(--od-x-whatsapp-bubble-radius);
+  background: var(--od-bg);
+}
+
+.odc-whatsapp-bubble > h2 {
+  margin: 0 0 var(--od-space-1);
+  font-size: var(--od-x-whatsapp-title-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-whatsapp-bubble > p {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-whatsapp-text-size);
+}

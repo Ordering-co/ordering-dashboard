@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
-import { Button, ButtonLink, IconButton, LinkButton } from '../Buttons'
+import { Button, ButtonLink, IconButton, LinkButton } from '../../components/Shared/UI/Button'
 import { Checkbox, RadioButton } from '../Checkbox'
-import { Input, TextArea } from '../Inputs'
+import { Input, TextArea } from '../../components/Shared/UI/Input'
 import { Switch } from '../Switch'
 import { Tab, Tabs } from '../Tabs'
 

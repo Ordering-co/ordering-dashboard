@@ -120,9 +120,30 @@ describe('Ordering.co Checkbox wrappers', () => {
     expect(themed).toHaveClass('consumer-checkbox')
     expect(themed).toHaveStyle({ marginLeft: '7px' })
     expect(getComputedStyle(themed).getPropertyValue('--od-field-action')).toBe('#F5A300')
+    // b: the mark is always white, never the tenant's own dark actionForeground.
+    expect(getComputedStyle(themed).getPropertyValue('--od-field-selection-foreground')).toBe('#FFFFFF')
     expect(screen.getByLabelText('Checkbox as').tagName).toBe('TEXTAREA')
     expect(screen.getByLabelText('Checkbox as')).toHaveAttribute('type', 'checkbox')
     expect(screen.getByLabelText('Checkbox forwarded').tagName).toBe('INPUT')
     expect(screen.getByLabelText('Checkbox forwarded')).toHaveAttribute('as', 'textarea')
+  })
+
+  // b: a tenant whose primaryContrast is dark used to leave a black mark/dot on its own
+  // action color (fieldsTheme.js selectionForeground is always white, unlike actionForeground).
+  it('keeps the checkbox mark and the radio dot white on a tenant action with dark primaryContrast', () => {
+    const darkContrastTenant = {
+      ...currentTheme,
+      ordering: { ...currentTheme.ordering, actionOverride: '#3B6CE6' },
+      colors: { ...currentTheme.colors, primary: '#3B6CE6', primaryContrast: '#111111' }
+    }
+    render(
+      <ThemeProvider theme={darkContrastTenant}>
+        <Checkbox aria-label='Tenant checkbox' defaultChecked onChange={() => {}} />
+        <RadioButton aria-label='Tenant radio' defaultChecked onChange={() => {}} />
+      </ThemeProvider>
+    )
+    expect(getComputedStyle(screen.getByLabelText('Tenant checkbox')).getPropertyValue('--od-field-action-foreground')).toBe('#111111')
+    expect(getComputedStyle(screen.getByLabelText('Tenant checkbox')).getPropertyValue('--od-field-selection-foreground')).toBe('#FFFFFF')
+    expect(getComputedStyle(screen.getByLabelText('Tenant radio')).getPropertyValue('--od-field-selection-foreground')).toBe('#FFFFFF')
   })
 })

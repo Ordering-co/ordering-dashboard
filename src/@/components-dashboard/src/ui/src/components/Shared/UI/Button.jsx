@@ -175,11 +175,10 @@ const actionCompatibilityStyles = props => css`
       vertical-align: middle;
     }
     span {
-      padding-left: 15%;
-      ${props.theme?.rtl && css`
-        padding-right: 15%;
-        padding-left: 0;
-      `}
+      /* logical properties flip with the button's own dir attribute, so no manual rtl branch is
+         needed; % stays untokenised per the guard's own policy ( report). */
+      padding-inline-start: 15%;
+      padding-inline-end: 0;
     }
   `}
 `

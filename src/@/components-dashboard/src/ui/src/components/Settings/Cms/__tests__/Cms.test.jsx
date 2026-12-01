@@ -28,10 +28,6 @@ vi.mock('../../PageForm', () => ({
   )
 }))
 
-vi.mock('../../../Shared', () => ({
-  Modal: ({ open, children }) => (open ? <div role='dialog' aria-label='Page editor'>{children}</div> : null)
-}))
-
 import { Cms } from '../index'
 
 const pages = [
@@ -101,6 +97,7 @@ describe('Settings › Website pages on Product', () => {
     renderCms()
     await user.click(screen.getByText('Terms and conditions'))
     expect(screen.getByTestId('page-form')).toHaveAttribute('data-page-id', '12')
+    expect(screen.getByRole('dialog', { name: 'Static page' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Cancel editor' }))
     expect(screen.queryByTestId('page-form')).not.toBeInTheDocument()

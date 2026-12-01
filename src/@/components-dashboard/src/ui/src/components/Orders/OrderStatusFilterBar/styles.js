@@ -1,38 +1,36 @@
 import styled, { css } from 'styled-components'
 
-import { getOrderingAction } from '~/brand/adapter'
-
 export const OrderStatusFilterContainer = styled.div`
-  border-bottom: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
+  border-bottom: var(--od-x-hairline) solid var(--od-border);
 `
 
 export const Tab = styled.button.attrs({ type: 'button' })`
-  padding: 10px 0;
+  padding: var(--od-x-space-2-5) 0;
   border: 0;
   background: transparent;
-  margin-inline-end: 30px;
+  margin-inline-end: var(--od-space-6);
   cursor: pointer;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+  color: var(--od-text);
   white-space: nowrap;
   font-size: var(--od-type-control-size);
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? getOrderingAction(props.theme)};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 
   @media (pointer: coarse) {
-    min-height: 44px;
+    min-height: var(--od-x-target-coarse);
   }
 
   ${({ active }) => active && css`
-    color: ${props => props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors?.primary};
-    border-bottom: 3px solid ${props => getOrderingAction(props.theme) ?? props.theme.colors?.primary};
-    font-weight: 500;
+    color: var(--od-action-content);
+    border-bottom: var(--od-x-indicator) solid var(--od-action);
+    font-weight: var(--od-font-weight-medium);
   `}
 
   ${({ active }) => !active && css`
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
+    color: var(--od-text-muted);
   `}
 
   @keyframes spinner-content {
@@ -41,7 +39,7 @@ export const Tab = styled.button.attrs({ type: 'button' })`
   }
 
   svg {
-    animation: spinner-content 1.85s linear infinite;
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+    animation: spinner-content var(--od-duration-reveal) linear infinite;
+    color: var(--od-text);
   }
 `

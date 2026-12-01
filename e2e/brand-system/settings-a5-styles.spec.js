@@ -22,8 +22,6 @@ const ROLE_SIZES = [
   ['cms-enable', '13px'], // control
   ['cms-action', '13px'], // control
   ['lm-header', '22px'], // title
-  ['lm-select-trigger', '14px'], // control-value
-  ['lm-option', '14px'], // control-value
   ['lm-selector-option', '14px'], // control-value
   ['ls-container', '22px'], // title
   ['ls-field-row', '13px'], // control
@@ -31,31 +29,24 @@ const ROLE_SIZES = [
   ['ts-th', '12px'], // secondary
   ['ts-td', '14px'], // content
   ['tt-th', '12px'], // secondary
-  ['tt-td', '14px'], // content
-  ['pe-container-all-setting', '13px'], // control
-  ['pe-header', '22px'], // title
-  ['pe-header-button', '12px'], // secondary
-  ['pe-th', '14px'], // content
-  ['pe-dropdown', '13px'], // control
-  ['pe-add-new', '13px'], // control
-  ['pe-all-setting', '13px'], // control
-  ['pe-description', '14px'], // content
-  ['pe-tab', '13px'], // control
-  ['pe-paragraph-h2', '18px'], // section-title
-  ['pe-paragraph-p', '14px'], // content
-  ['pe-paragraph-span', '14px'], // content
-  ['pe-paragraph-a', '13px'] // control
+  ['tt-td', '14px'] // content
 ]
 
-// Two of the batch's five preservations can be observed (four of ten before deleted the SiteSettingDetails
-// and SitesAuthSettings styles), and they are the
-// glyph ones: a font-size on an `svg` sizes an icon, not readable text. The rest
+// these sites moved to the --od-x-type-* tokens, so they keep their size but no longer follow a role. They are
+// measured at their size only; the ruleset entries went with the literals.
+const TOKEN_SIZES = [
+  ['pe-description', '14px'], // content
+  ['pe-paragraph-p', '14px'] // content
+]
+
+// One of the batch's preservations can be observed (the view-mode icons of LanguageManager went with ),
+// and it is a
+// glyph one: a font-size on an `svg` sizes an icon, not readable text. The rest
 // match no node in the component's current markup, so no fixture can measure
 // them without inventing the node, and the batch record names each with the
 // evidence that it is unreachable.
 const PRESERVATIONS = [
-  ['lm-view-icon', '16px'],
-  ['ls-field-default-icon', '20px']
+
 ]
 
 const setRoleSizes = (page, sizes) => page.evaluate(values => {
@@ -76,32 +67,15 @@ for (const mode of ['light', 'dark']) {
     for (const [testid, size] of ROLE_SIZES) {
       await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
     }
+    for (const [testid, size] of TOKEN_SIZES) {
+      await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
+    }
     await page.screenshot({ path: testInfo.outputPath(`settings-a5-${mode}.png`), fullPage: true })
   })
 }
 
-test('the select trigger selector reaches the node the real select renders', async ({ page }) => {
-  await page.goto(batchUrl('mode=light'))
-  const surface = page.getByTestId('settings-a5-styles')
-
-  // This is the site two classifiers disagreed about. One read only
-  // `LegacySelect.jsx:191`, where the ROOT falls back to `select-wrapper`, and
-  // concluded the `.select` selector was dead. The `select` token is on
-  // `HeaderItem`, which the trigger is rendered with. If a future refactor moves
-  // the token off the trigger, this assertion is what notices — the size would
-  // silently fall back to the inherited one instead.
-  for (const testid of ['lm-select-trigger']) {
-    await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', '14px')
-    const hasToken = await surface.getByTestId(testid).evaluate(node => node.parentElement.classList.contains('select'))
-    expect(hasToken, `${testid} hangs off a node carrying the \`select\` token`).toBe(true)
-  }
-
-  await setRoleSizes(page, PROBE)
-  for (const testid of ['lm-select-trigger']) {
-    await expect(surface.getByTestId(testid), `${testid} is genuinely on control-value`).toHaveCSS('font-size', '18px')
-  }
-  await restoreRoleSizes(page, ROLES)
-})
+// Retired 2026-11-18: `LanguageManager` `SelectContent` no longer sizes the legacy select trigger (the rule and its
+// `lm-select-trigger` site went with the move to tokens), so the test that read the `select` token on the trigger had no subject left.
 
 test('the field row keeps its header branch, which is the only place its rule lives', async ({ page }) => {
   await page.goto(batchUrl('mode=light'))

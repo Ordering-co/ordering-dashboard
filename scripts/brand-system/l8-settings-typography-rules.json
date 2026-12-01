@@ -6,56 +6,6 @@
   ],
   "rules": [
     {
-      "id": "settings-apiusagelimits-searchwrapper-input-13px-5509d4",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/ApiUsageLimits/styles.js",
-      "component": "SearchWrapper",
-      "property": "font-size",
-      "context": "input",
-      "match": "13px",
-      "replace": "var(--od-type-control-value-size)"
-    },
-    {
-      "id": "settings-apiusagelimits-refreshbutton-root-13px-e8f737",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/ApiUsageLimits/styles.js",
-      "component": "RefreshButton",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "settings-apiusagelimits-notice-root-13px-1a90fd",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/ApiUsageLimits/styles.js",
-      "component": "Notice",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "settings-apiusagelimits-emptystate-h3-15px-867e38",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/ApiUsageLimits/styles.js",
-      "component": "EmptyState",
-      "property": "font-size",
-      "context": "h3",
-      "match": "15px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "settings-apiusagelimits-emptystate-p-13px-fd5074",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/ApiUsageLimits/styles.js",
-      "component": "EmptyState",
-      "property": "font-size",
-      "context": "p",
-      "match": "13px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
       "id": "settings-apiusagelimits-cardtitle-root-14px-9a18e7",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/ApiUsageLimits/styles.js",
@@ -156,36 +106,6 @@
       "replace": "var(--od-type-section-title-size)"
     },
     {
-      "id": "settings-mcptokens-sectionheader-button-13px-b7d5e7",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "SectionHeader",
-      "property": "font-size",
-      "context": "button",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "settings-mcptokens-notice-root-13px-77741e",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "Notice",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "settings-mcptokens-notice-button-13px-fc93b5",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "Notice",
-      "property": "font-size",
-      "context": "button",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "settings-mcptokens-comingsoon-span-11px-e3151b",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
@@ -276,16 +196,6 @@
       "replace": "var(--od-type-identifier-size)"
     },
     {
-      "id": "settings-mcptokens-inactivetoggle-root-13px-0b5a6e",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "InactiveToggle",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "settings-mcptokens-statusbadge-root-11px-1f829a",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
@@ -294,56 +204,6 @@
       "context": "<root>",
       "match": "11px",
       "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "settings-mcptokens-linkaction-root-13px-a8b6c2",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "LinkAction",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "settings-mcptokens-emptystate-h3-15px-2e52bb",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "EmptyState",
-      "property": "font-size",
-      "context": "h3",
-      "match": "15px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "settings-mcptokens-emptystate-p-13px-282ec8",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "EmptyState",
-      "property": "font-size",
-      "context": "p",
-      "match": "13px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "settings-mcptokens-emptystate-button-13px-46c6f0",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "EmptyState",
-      "property": "font-size",
-      "context": "button",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "settings-mcptokens-guidetab-root-13px-9a1228",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "GuideTab",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
     },
     {
       "id": "settings-mcptokens-steps-li-before-12px-051870",
@@ -386,52 +246,12 @@
       "replace": "var(--od-type-secondary-size)"
     },
     {
-      "id": "settings-mcptokens-field-label-span-14px-534f6c",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "Field",
-      "property": "font-size",
-      "context": "> label, > span",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "settings-mcptokens-fieldhelp-root-12px-d6219c",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
       "component": "FieldHelp",
       "property": "font-size",
       "context": "<root>",
-      "match": "12px",
-      "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "settings-mcptokens-chip-root-13px-632d52",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "Chip",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "settings-mcptokens-scopeoption-strong-14px-14cbe4",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "ScopeOption",
-      "property": "font-size",
-      "context": "strong",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "settings-mcptokens-scopeoption-span-12px-d61d4a",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/McpTokens/styles.js",
-      "component": "ScopeOption",
-      "property": "font-size",
-      "context": "span",
       "match": "12px",
       "replace": "var(--od-type-secondary-size)"
     },
@@ -644,7 +464,7 @@
       "component": "Steps",
       "property": "font-size",
       "context": "> li > code",
-      "match": "12.5px",
+      "match": "var(--od-type-identifier-size)",
       "reason": "This selector matches no node in the component's current markup: it lives in a component the product does render, but nothing it renders is reached by it, so the declaration can never apply. Asserting a role over it would be asserting something unprovable.",
       "evidence": "Steps > li > code: ningun <li> de Steps tiene un <code> hijo directo. McpSetupGuide.js (unico consumidor de Steps) monta en cada li solo h3, p, Code (que pinta CodeBlock > pre), OptionLabel (p) y Notice (div)."
     }

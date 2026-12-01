@@ -3,6 +3,7 @@ import { useHistory, useLocation } from 'react-router-dom'
 
 import { useLanguage } from '../../../../../index'
 import { isLegacyUpgradeSettingsSection } from '../../../../../utils/legacyPlanUpgradeDestinations'
+import { SettingsSupportProvider } from '../../../../../contexts/SettingsSupportContext'
 import { useLegacyPlanUpgrade } from '../../../contexts/LegacyPlanUpgradeContext'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { useWindowSize } from '../../../hooks/useWindowSize'
@@ -49,7 +50,7 @@ const OVERVIEW_SECTIONS_PER_GROUP = 3
 
 const navId = (groupKey, sectionKey) => `${groupKey}/${sectionKey}`
 
-export const SettingsHub = (props) => {
+const SettingsHubContent = (props) => {
   const {
     categoryLists,
     loadingCategories,
@@ -682,5 +683,12 @@ export const SettingsHub = (props) => {
     </HubPage>
   )
 }
+
+// the products of the project and what they declare about its settings, read once while the hub is mounted
+export const SettingsHub = (props) => (
+  <SettingsSupportProvider>
+    <SettingsHubContent {...props} />
+  </SettingsSupportProvider>
+)
 
 export default SettingsHub

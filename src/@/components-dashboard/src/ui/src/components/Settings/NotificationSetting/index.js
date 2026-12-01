@@ -1,13 +1,12 @@
-import React, { useState, useEffect, useContext, useRef } from 'react'
-import { Accordion, AccordionContext, useAccordionToggle, OverlayTrigger, Tooltip } from 'react-bootstrap'
+import React, { useState, useEffect, useId, useRef } from 'react'
 import { useLanguage, SettingsList as SettingsListController } from '../../../../../index'
 import { SettingsSelectUI } from '../SettingsSelectUI'
 import { SecretField } from '../../Shared/Product/SecretField'
 import { FirstSelect } from '../../Shared/UI/FirstSelect'
 import { SelectSurfaceContext } from '../../Shared/UI/selectPlacement'
 import { useLabelFocusesTrigger } from '../SettingsHubForm/useLabelFocusesTrigger'
+import { Checkbox } from '../../../styles/Checkbox'
 import { getSettingsSelectOptions } from '../../../../../utils/settingsSelectOptions'
-import { Button, IconButton } from '../../../styles'
 import { getOrderStatusPrefix as getOrderStatus } from '../../../utils'
 import {
   applySettingsConfigCopy,
@@ -24,11 +23,12 @@ import { isSecretConfig } from '../SettingsList/secretConfigKeys'
 import { useSettingsHubForm } from '../SettingsHubForm/SettingsHubFormContext' // redesign settings D
 import { useHubFormReport, useSavedNotice } from '../SettingsHubForm/useHubFormReport'
 import { SettingsSaveBar } from '../SettingsHubForm/SettingsSaveBar'
-import { Alert } from '../../Shared'
-import { InfoCircle } from 'react-bootstrap-icons'
+import { Info } from '../../Shared/Icon'
+import { AlertDialog, Button, IconButton, Tooltip } from '../../Shared/Product'
 import {
   NotificationSettingContainer,
   AccordionTitle,
+  AccordionPanel,
   GeneralWrapper,
   ToggleItemWrapper,
   TitleWrapper
@@ -223,6 +223,8 @@ const NotificationSettingUI = (props) => {
   // redesign (n.º 9, review L2 #1): with `?focus=` the hub opens the accordion that holds the key and lands on its first
   // control, once per key, centred (as SettingsList does); never on a text control on a phone, where it would open the keyboard.
   // Without `?focus=` every accordion starts closed, as before.
+  const accordionId = useId()
+  const panelId = (eventKey) => `${accordionId}-panel-${eventKey}`
   const [openAccordion, setOpenAccordion] = useState(() => (product && focus ? accordionOf(focus) : null))
   const focusedForRef = useRef(null)
   const isPhone = useIsPhone()
@@ -257,11 +259,11 @@ const NotificationSettingUI = (props) => {
             <p>{t('SETTINGS', 'All Settings')}</p>
           </GeneralTitle>
         )}
-        <Accordion activeKey={openAccordion} onSelect={setOpenAccordion}>
-          <ContextAwareToggle eventKey='0'>
-            <AccordionTitle>{t('GENERAL', 'General')}</AccordionTitle>
-          </ContextAwareToggle>
-          <Accordion.Collapse eventKey='0'>
+        <div>
+          <AccordionToggle controls={panelId('0')} eventKey='0' open={openAccordion === '0'} onSelect={setOpenAccordion}>
+            {t('GENERAL', 'General')}
+          </AccordionToggle>
+          <AccordionPanel id={panelId('0')} hidden={openAccordion !== '0'}>
             <GeneralWrapper>
               <SettingsCustomBlocks
                 key={product ? `blocks:${revision || 0}` : undefined}
@@ -281,22 +283,13 @@ const NotificationSettingUI = (props) => {
                           <TitleWrapper>
                             <label htmlFor={getInputId(config)}>{displayConfig?.name}</label>
                             {tooltips?.[config?.key] && (
-                              <OverlayTrigger
-                                placement='bottom'
-                                overlay={
-                                  <Tooltip>
-                                    {tooltips?.[config?.key]}
-                                  </Tooltip>
-                                }
-                              >
+                              <Tooltip content={tooltips?.[config?.key]} side='bottom'>
                                 <IconButton
-                                  color='primary'
+                                  icon={Info}
                                   className='tour_btn'
-                                  aria-label={infoLabel(displayConfig?.name)}
-                                >
-                                  <InfoCircle />
-                                </IconButton>
-                              </OverlayTrigger>
+                                  label={infoLabel(displayConfig?.name)}
+                                />
+                              </Tooltip>
                             )}
                           </TitleWrapper>
                           {displayConfig?.description && <Description>{displayConfig.description}</Description>}
@@ -317,22 +310,13 @@ const NotificationSettingUI = (props) => {
                           <TitleWrapper>
                             <label id={product ? `${getInputId(config)}-label` : undefined}>{displayConfig?.name}</label>
                             {tooltips?.[config?.key] && (
-                              <OverlayTrigger
-                                placement='bottom'
-                                overlay={
-                                  <Tooltip>
-                                    {tooltips?.[config?.key]}
-                                  </Tooltip>
-                                }
-                              >
+                              <Tooltip content={tooltips?.[config?.key]} side='bottom'>
                                 <IconButton
-                                  color='primary'
+                                  icon={Info}
                                   className='tour_btn'
-                                  aria-label={infoLabel(displayConfig?.name)}
-                                >
-                                  <InfoCircle />
-                                </IconButton>
-                              </OverlayTrigger>
+                                  label={infoLabel(displayConfig?.name)}
+                                />
+                              </Tooltip>
                             )}
                           </TitleWrapper>
                           {displayConfig?.description && <Description>{displayConfig.description}</Description>}
@@ -369,11 +353,11 @@ const NotificationSettingUI = (props) => {
                 })
               }
             </GeneralWrapper>
-          </Accordion.Collapse>
-          <ContextAwareToggle eventKey='1'>
-            <AccordionTitle>{t('ADMINISTRATOR', 'Administrator')}</AccordionTitle>
-          </ContextAwareToggle>
-          <Accordion.Collapse eventKey='1'>
+          </AccordionPanel>
+          <AccordionToggle controls={panelId('1')} eventKey='1' open={openAccordion === '1'} onSelect={setOpenAccordion}>
+            {t('ADMINISTRATOR', 'Administrator')}
+          </AccordionToggle>
+          <AccordionPanel id={panelId('1')} hidden={openAccordion !== '1'}>
             <CheckBoxWrapper key={product ? `superadmin:${revision || 0}` : undefined}>
               {superAdmin?.description && <p>{superAdmin?.description}</p>}
               {
@@ -381,8 +365,7 @@ const NotificationSettingUI = (props) => {
                   <FormGroupWrapper key={j}>
                     <FormGroupCheck className='checkbox'>
                       <label>
-                        <input
-                          type='checkbox'
+                        <Checkbox
                           name={item?.value}
                           data-id={superAdmin?.id}
                           defaultChecked={superAdmin?.value.split('|').includes(item?.value)}
@@ -398,11 +381,11 @@ const NotificationSettingUI = (props) => {
                 !superAdmin?.options && <OptionsError>{t('NO_OPTIONS_VALUE', 'There is no options value')}</OptionsError>
               }
             </CheckBoxWrapper>
-          </Accordion.Collapse>
-          <ContextAwareToggle eventKey='2'>
-            <AccordionTitle>{t('BUSINESS', 'Business')}</AccordionTitle>
-          </ContextAwareToggle>
-          <Accordion.Collapse eventKey='2'>
+          </AccordionPanel>
+          <AccordionToggle controls={panelId('2')} eventKey='2' open={openAccordion === '2'} onSelect={setOpenAccordion}>
+            {t('BUSINESS', 'Business')}
+          </AccordionToggle>
+          <AccordionPanel id={panelId('2')} hidden={openAccordion !== '2'}>
             <CheckBoxWrapper key={product ? `business:${revision || 0}` : undefined}>
               {business?.description && <p>{business?.description}</p>}
               {
@@ -410,8 +393,7 @@ const NotificationSettingUI = (props) => {
                   <FormGroupWrapper key={j}>
                     <FormGroupCheck className='checkbox'>
                       <label>
-                        <input
-                          type='checkbox'
+                        <Checkbox
                           name={item?.value}
                           data-id={business?.id}
                           defaultChecked={business?.value.split('|').includes(item?.value)}
@@ -427,11 +409,11 @@ const NotificationSettingUI = (props) => {
                 !business?.options && <OptionsError>{t('NO_OPTIONS_VALUE', 'There is no options value')}</OptionsError>
               }
             </CheckBoxWrapper>
-          </Accordion.Collapse>
-          <ContextAwareToggle eventKey='3'>
-            <AccordionTitle>{t('CUSTOMER', 'Customer')}</AccordionTitle>
-          </ContextAwareToggle>
-          <Accordion.Collapse eventKey='3'>
+          </AccordionPanel>
+          <AccordionToggle controls={panelId('3')} eventKey='3' open={openAccordion === '3'} onSelect={setOpenAccordion}>
+            {t('CUSTOMER', 'Customer')}
+          </AccordionToggle>
+          <AccordionPanel id={panelId('3')} hidden={openAccordion !== '3'}>
             <CheckBoxWrapper key={product ? `customer:${revision || 0}` : undefined}>
               {customer?.description && <p>{customer?.description}</p>}
               {
@@ -439,8 +421,7 @@ const NotificationSettingUI = (props) => {
                   <FormGroupWrapper key={j}>
                     <FormGroupCheck className='checkbox'>
                       <label>
-                        <input
-                          type='checkbox'
+                        <Checkbox
                           name={item?.value}
                           data-id={customer?.id}
                           defaultChecked={customer?.value.split('|').includes(item?.value)}
@@ -456,11 +437,11 @@ const NotificationSettingUI = (props) => {
                 !customer?.options && <OptionsError>{t('NO_OPTIONS_VALUE', 'There is no options value')}</OptionsError>
               }
             </CheckBoxWrapper>
-          </Accordion.Collapse>
-          <ContextAwareToggle eventKey='4'>
-            <AccordionTitle>{t('DRIVER', 'Driver')}</AccordionTitle>
-          </ContextAwareToggle>
-          <Accordion.Collapse eventKey='4'>
+          </AccordionPanel>
+          <AccordionToggle controls={panelId('4')} eventKey='4' open={openAccordion === '4'} onSelect={setOpenAccordion}>
+            {t('DRIVER', 'Driver')}
+          </AccordionToggle>
+          <AccordionPanel id={panelId('4')} hidden={openAccordion !== '4'}>
             <CheckBoxWrapper key={product ? `driver:${revision || 0}` : undefined}>
               {driver?.description && <p>{driver?.description}</p>}
               {
@@ -468,8 +449,7 @@ const NotificationSettingUI = (props) => {
                   <FormGroupWrapper key={j}>
                     <FormGroupCheck className='checkbox'>
                       <label>
-                        <input
-                          type='checkbox'
+                        <Checkbox
                           name={item?.value}
                           data-id={driver?.id}
                           defaultChecked={driver?.value.split('|').includes(item?.value)}
@@ -485,12 +465,12 @@ const NotificationSettingUI = (props) => {
                 !driver?.options && <OptionsError>{t('NO_OPTIONS_VALUE', 'There is no options value')}</OptionsError>
               }
             </CheckBoxWrapper>
-          </Accordion.Collapse>
-        </Accordion>
+          </AccordionPanel>
+        </div>
         {
           !product && settingsState?.changes?.length > 0 && (
             <SubmitBtnWrapper>
-              <Button color='primary' onClick={handleClickUpdate}>{t('SAVE', 'Save')}</Button>
+              <Button variant='primary' onClick={handleClickUpdate}>{t('SAVE', 'Save')}</Button>
             </SubmitBtnWrapper>
           )
         }
@@ -507,14 +487,13 @@ const NotificationSettingUI = (props) => {
         />
       )}
       {!product && (
-        <Alert
+        <AlertDialog
+          open={alertState.open}
           title={t('NOTIFICATION_SETTINGS', 'Notifications settings')}
           content={alertState.content}
-          acceptText={t('ACCEPT', 'Accept')}
-          open={alertState.open}
+          closeLabel={t('CLOSE', 'Close')}
+          confirmLabel={t('ACCEPT', 'Accept')}
           onClose={() => closeAlert()}
-          onAccept={() => closeAlert()}
-          closeOnBackdrop={false}
         />
       )}
     </>
@@ -529,24 +508,15 @@ export const NotificationSetting = (props) => {
   return <SettingsListController {...notificationSettingProps} />
 }
 
-const ContextAwareToggle = ({ children, eventKey, callback }) => {
-  const currentEventKey = useContext(AccordionContext)
-  const decoratedOnClick = useAccordionToggle(
-    eventKey,
-    () => callback && callback(eventKey)
-  )
-  const isCurrentEventKey = currentEventKey === eventKey
-
-  const handleButtonClick = () => {
-    decoratedOnClick()
-  }
-  return (
-    <ToggleItemWrapper
-      active={isCurrentEventKey}
-      aria-expanded={isCurrentEventKey}
-      onClick={handleButtonClick}
-    >
-      {children}
-    </ToggleItemWrapper>
-  )
-}
+// The five sections are one disclosure each: a native button that names the section and says whether it is open, and a panel that stays
+// mounted (hidden) while closed, so what the user typed in it survives. Opening one closes the others; pressing it again closes it.
+const AccordionToggle = ({ children, eventKey, controls, open, onSelect }) => (
+  <ToggleItemWrapper
+    active={open}
+    aria-expanded={open}
+    aria-controls={controls}
+    onClick={() => onSelect(open ? null : eventKey)}
+  >
+    <AccordionTitle>{children}</AccordionTitle>
+  </ToggleItemWrapper>
+)

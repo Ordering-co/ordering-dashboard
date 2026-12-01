@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Button, Dialog, Skeleton } from '../../Shared/Product'
 import { useLanguage } from '../../../../../index'
-import { Switch, LinkButton } from '../../../styles'
-import { ColumnAllowSettingPopover, Pagination, Modal } from '../../Shared'
+import { Switch } from '../../../styles'
+import { ColumnAllowSettingPopover } from '../../Shared'
+import { MarketingPagination } from '../MarketingPagination'
 import { addQueryToUrl } from '../../../utils'
 
 import {
@@ -164,7 +164,7 @@ export const CampaignList = (props) => {
   return (
     <>
       <Container>
-        <Table isRelative={campaignList?.campaigns?.length > 5}>
+        <Table aria-busy={campaignList?.loading} isRelative={campaignList?.campaigns?.length > 5}>
           <thead>
             <tr>
               {allowColumns?.campaign && (
@@ -208,48 +208,48 @@ export const CampaignList = (props) => {
                 <tr>
                   {allowColumns?.campaign && (
                     <td>
-                      <Skeleton width={120} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 3)' block='var(--od-space-5)' />
                     </td>
                   )}
                   {allowColumns?.contact_type && (
                     <td>
-                      <Skeleton width={100} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' block='var(--od-space-5)' />
                     </td>
                   )}
                   {allowColumns?.audience && (
                     <td>
-                      <Skeleton width={100} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' block='var(--od-space-5)' />
                     </td>
                   )}
                   {allowColumns?.in_queue && (
                     <td>
-                      <Skeleton width={100} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' block='var(--od-space-5)' />
                     </td>
                   )}
                   {allowColumns?.sent_count && (
                     <td>
-                      <Skeleton width={100} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' block='var(--od-space-5)' />
                     </td>
                   )}
                   {allowColumns?.open_count && (
                     <td>
-                      <Skeleton width={100} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' block='var(--od-space-5)' />
                     </td>
                   )}
                   {!hideUnsubscribedAndBouncesColumns && allowColumns?.unsubscribed_count && (
                     <td>
-                      <Skeleton width={100} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' block='var(--od-space-5)' />
                     </td>
                   )}
                   {!hideUnsubscribedAndBouncesColumns && allowColumns?.bounced_count && (
                     <td>
-                      <Skeleton width={100} height={20} />
+                      <Skeleton size='calc(var(--od-space-10) * 2 + var(--od-space-5))' block='var(--od-space-5)' />
                     </td>
                   )}
                   <td>
                     <SwitchWrapper>
-                      <p className='campaign-enabled'><Skeleton width={80} height={20} /></p>
-                      <Skeleton width={40} height={20} />
+                      <p className='campaign-enabled'><Skeleton size='var(--od-x-sk-foot-jump)' block='var(--od-space-5)' /></p>
+                      <Skeleton size='var(--od-x-control-height-lg)' block='var(--od-space-5)' />
                     </SwitchWrapper>
                   </td>
                 </tr>
@@ -349,65 +349,70 @@ export const CampaignList = (props) => {
       </Container>
       {!campaignList.loading && (
         <PagesBottomContainer>
-          <LinkButton
+          <Button
+            variant='link'
             onClick={() => handleOpenDetail({})}
           >
             {t('ADD_NEW_CAMPAIGN', 'Add new campaign')}
-          </LinkButton>
+          </Button>
           {campaignList?.campaigns?.length > 0 && (
-            <Pagination
-              currentPage={paginationProps?.currentPage}
+            <MarketingPagination
+              page={paginationProps?.currentPage}
+              pageSize={paginationProps?.pageSize}
               totalPages={paginationProps?.totalPages}
-              handleChangePage={handleChangePage}
-              defaultPageSize={paginationProps?.pageSize}
-              handleChangePageSize={handleChangePageSize}
+              totalItems={paginationProps?.totalItems}
+              onPageChange={handleChangePage}
+              onPageSizeChange={handleChangePageSize}
             />
           )}
         </PagesBottomContainer>
       )}
       {openModal && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          title={t('OPENS', 'Opens')}
+          closeLabel={t('CLOSE', 'Close')}
           open={openModal}
-          onClose={() => setOpenModal(false)}
+          onOpenChange={setOpenModal}
         >
           <CampaignUserList
+            hideHeading
             isOpens
             title={t('OPENS', 'Opens')}
             campaignId={selectedCampaign?.id}
           />
-        </Modal>
+        </Dialog>
       )}
       {openUnsubscribed && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          title={t('UNSUBSCRIBED', 'Unsubscribed')}
+          closeLabel={t('CLOSE', 'Close')}
           open={openUnsubscribed}
-          onClose={() => setOpenUnsubscribed(false)}
+          onOpenChange={setOpenUnsubscribed}
         >
           <CampaignUserList
+            hideHeading
             title={t('UNSUBSCRIBED', 'Unsubscribed')}
             campaignId={selectedCampaign?.id}
           />
-        </Modal>
+        </Dialog>
       )}
       {openBounced && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          title={t('BOUNCES', 'Bounces')}
+          closeLabel={t('CLOSE', 'Close')}
           open={openBounced}
-          onClose={() => setOpenBounced(false)}
+          onOpenChange={setOpenBounced}
         >
           <CampaignUserList
+            hideHeading
             isBounces
             title={t('BOUNCES', 'Bounces')}
             campaignId={selectedCampaign?.id}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

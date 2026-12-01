@@ -1,35 +1,56 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { useTheme } from 'styled-components'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import FiMoreVertical from '@meronex/icons/fi/FiMoreVertical'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { ChevronRight, PlusCircleFill } from 'react-bootstrap-icons'
+import React, { useState, useEffect } from 'react'
 import {
   useLanguage,
   PluginList as PluginListController,
   useApi
 } from '../../../../../index'
+import { ChevronRight, Ellipsis, Plus } from '../../Shared/Icon'
 import {
-  Modal
-} from '~ui'
-import { Button, IconButton, Switch } from '../../../styles'
-import { Alert, Confirm, Pagination, SearchBar } from '../../Shared'
+  AlertDialog,
+  Button,
+  ConfirmDialog,
+  DataTable,
+  EmptyState,
+  Menu,
+  Pagination,
+  SearchField,
+  Switch,
+  TextField
+} from '../../Shared/Product'
 import { useShowPluginPage } from '../../../hooks/usePluginPage'
-import { usePluginMessages } from '../../../hooks/usePluginMessages'
-import { pluginModalSize } from '../../../../../utils/pluginMessages'
-import { PluginPageFrame } from '../../Connect/PluginPageFrame'
-import {
-  PluginListContainer,
-  Header,
-  PluginsTable,
-  PluginTbody,
-  PagesBottomContainer,
-  ActionsContainer,
-  EnableWrapper,
-  ActionSelectorWrapper,
-  PLuginsSeparator
-} from './styles'
+import { PluginFrameDialog } from '../../Connect/PosMenu/PluginFrameDialog'
+import './plugin-list.css'
+
+const PAGE_SIZES = [10, 25, 50]
+
+// «Showing _from_–_to_ of _total_» with the numbers as figures (decision 11)
+const fillTemplate = (template, values, figure) => template.split(/(_[a-z]+_)/).map((part, index) => {
+  const name = part.match(/^_([a-z]+)_$/)?.[1]
+  return name && values[name] !== undefined ? <React.Fragment key={index}>{figure(values[name])}</React.Fragment> : part
+})
+
+const PluginsPagination = ({ page, pageSize, total, onPageChange, onPageSizeChange }) => {
+  const [, t] = useLanguage()
+  return (
+    <Pagination
+      page={page}
+      pageSize={pageSize}
+      total={total}
+      pageSizeOptions={PAGE_SIZES}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+      showPageInput
+      label={t('PAGINATION', 'Pagination')}
+      previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+      nextLabel={t('NEXT_PAGE', 'Next page')}
+      pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+      pageLabel={t('PAGE', 'Page')}
+      pageOfLabel={(count, figure) => fillTemplate(t('PAGE_OF_TOTAL', 'of _total_'), { total: count }, figure)}
+      rangeLabel={(from, to, count, figure) => fillTemplate(t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_'), { from, to, total: count }, figure)}
+      pageStatusLabel={(current, count) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(count))}
+    />
+  )
+}
 
 const PluginListUI = (props) => {
   const {
@@ -41,14 +62,14 @@ const PluginListUI = (props) => {
     actionState,
     handleDeletePlugin,
     handleUpdatePlugin,
-    handleInstallSysPlugin
+    handleInstallSysPlugin,
+    hideHeader // the host (a Sheet) already titles the panel
   } = props
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [searchValue, setSearchValue] = useState(null)
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
+  const [confirm, setConfirm] = useState({ open: false, pluginId: null })
   const [pluginSelected, setPluginSelected] = useState({
     open: false,
     url: null
@@ -60,24 +81,10 @@ const PluginListUI = (props) => {
 
   // Get current plugins
   const [currentPlugins, setCurrentPlugins] = useState({ plugins: [], sysPlugins: [] })
-  const [totalPages, setTotalPages] = useState({ plugins: null, sysPlugins: null })
+  const [totalItems, setTotalItems] = useState({ plugins: 0, sysPlugins: 0 })
 
   const showPluginPage = useShowPluginPage(setPluginSelected)
   const closePluginModal = () => setPluginSelected(prev => ({ ...prev, open: false }))
-  // The page can report its height or ask to close (docs/PLUGIN_PAGES.md).
-  const pluginFrameRef = useRef(null)
-  const pluginFrame = usePluginMessages({
-    open: pluginSelected.open,
-    iframeRef: pluginFrameRef,
-    url: pluginSelected.url,
-    businessId: null,
-    name: pluginSelected.title,
-    closeModal: closePluginModal,
-    reload: null,
-    fits: Boolean(pluginSelected.fits),
-    frameKey: pluginSelected.frameKey ?? null
-  })
-  const pluginModal = pluginModalSize({ fits: Boolean(pluginSelected.fits), ...pluginFrame })
 
   // The three-dots button has no text of its own: its name carries the row it belongs to.
   const rowActionsLabel = (name) => t('STORES_ROW_ACTIONS', 'Actions for _name_').replace('_name_', name ?? '')
@@ -92,39 +99,29 @@ const PluginListUI = (props) => {
     setPluginsPerPage({ ...pluginsPerPage, [type]: pageSize })
   }
 
-  const onClickDeletePlugin = (id) => {
-    setConfirm({
-      open: true,
-      content: t('QUESTION_DELETE_PLUGIN', 'Are you sure to delete this plugin?'),
-      handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
-        handleDeletePlugin(id, () => window.location.reload())
-      }
-    })
+  const onClickDeletePlugin = (pluginId) => {
+    setConfirm({ open: true, pluginId })
   }
 
-  const handleOpenPluginDetails = async (e, plugin) => {
+  const handleAcceptDelete = () => {
+    const { pluginId } = confirm
+    setConfirm({ open: false, pluginId: null })
+    handleDeletePlugin(pluginId, () => window.location.reload())
+  }
+
+  const handleOpenPluginDetails = async (plugin) => {
     if (!plugin?.links?.general_settings) return
-    e.stopPropagation()
     await showPluginPage(plugin, 'general_settings')
   }
 
   useEffect(() => {
     if (pluginListState.loading) return
-    let _totalPages
-    let _totalsysPages
     let plugins = []
     const sysPlugins = [...pluginListState.sysPlugins]
     if (searchValue) {
       plugins = pluginListState.plugins.filter(plugin => plugin.name?.toLowerCase().includes(searchValue?.toLowerCase()))
     } else {
       plugins = [...pluginListState.plugins]
-    }
-    if (plugins.length > 0) {
-      _totalPages = Math.ceil(plugins.length / pluginsPerPage.plugins)
-    }
-    if (sysPlugins.length > 0) {
-      _totalsysPages = Math.ceil(sysPlugins.length / pluginsPerPage.sysPlugins)
     }
     const indexOfLastPost = currentPage.plugins * pluginsPerPage.plugins
     const indexOfFirstPost = indexOfLastPost - pluginsPerPage.plugins
@@ -134,7 +131,7 @@ const PluginListUI = (props) => {
     const indexOfFirstPostSys = indexOfLastPostSys - pluginsPerPage.sysPlugins
     const _currentSysPlugins = sysPlugins.slice(indexOfFirstPostSys, indexOfLastPostSys)
 
-    setTotalPages({ plugins: _totalPages, sysPlugins: _totalsysPages })
+    setTotalItems({ plugins: plugins.length, sysPlugins: sysPlugins.length })
     setCurrentPlugins({ plugins: _currentPlugins, sysPlugins: _currentSysPlugins })
   }, [pluginListState, currentPage, pluginsPerPage, searchValue])
 
@@ -146,234 +143,181 @@ const PluginListUI = (props) => {
     })
   }, [actionState?.error])
 
+  const columns = [
+    {
+      id: 'name',
+      header: t('PLUGINS', 'Plugins'),
+      rowHeader: true,
+      wrap: true,
+      cell: plugin => <span dir='auto'>{plugin?.name} ({plugin?.hooks.length} {t('HOOKS', 'Hooks')})</span>
+    },
+    {
+      id: 'enabled',
+      header: t('ENABLE', 'Enable'),
+      className: 'odc-pl-shrink',
+      cell: plugin => (
+        <Switch
+          defaultChecked={plugin?.enabled}
+          label={`${t('ENABLE', 'Enable')}: ${plugin?.name ?? ''}`}
+          onCheckedChange={enabled => handleUpdatePlugin(plugin.id, { enabled })}
+        />
+      )
+    },
+    {
+      id: 'actions',
+      header: null,
+      srHeader: t('ACTIONS', 'Actions'),
+      align: 'end',
+      className: 'odc-pl-shrink',
+      // The menu items live in a portal: their clicks still bubble (React) to the row and would open the plugin page.
+      cell: plugin => (
+        <span className='odc-pl-actions'>
+          <span data-odc-no-open='' onClick={event => event.stopPropagation()}>
+            <Menu
+              icon={Ellipsis}
+              label={rowActionsLabel(plugin?.name)}
+              items={[
+                { key: 'update', label: t('UPDATE', 'Update'), onSelect: () => handleUpdatePlugin(plugin.id, { root: plugin.root }) },
+                { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: () => onClickDeletePlugin(plugin.id) }
+              ]}
+            />
+          </span>
+          {Boolean(plugin?.links?.general_settings) && <ChevronRight className='odc-icon odc-icon-flip' />}
+        </span>
+      )
+    }
+  ]
+
+  const sysColumns = [
+    {
+      id: 'name',
+      header: t('PLUGINS', 'Plugins'),
+      rowHeader: true,
+      wrap: true,
+      cell: plugin => <span dir='auto'>{plugin?.name}</span>
+    },
+    {
+      id: 'actions',
+      header: t('ACTIONS', 'Actions'),
+      align: 'end',
+      className: 'odc-pl-shrink',
+      cell: plugin => plugin?.installed
+        ? <span>{t('SYSTEM_PLUGIN_INSTALLED', 'Installed')}</span>
+        : (
+          <Button onClick={() => handleInstallSysPlugin(plugin.id, () => window.location.reload())}>
+            {t('INSTALL', 'Install')}
+          </Button>
+          )
+    }
+  ]
+
   return (
     <>
-      <PluginListContainer>
-        <PLuginsSeparator h={pluginListState.sysPlugins?.length > 0 && '50%'}>
-          <Header>
-            <h1>{t('PLUGINS', 'Plugins')}</h1>
-            <Button
-              borderRadius='8px'
-              color='lightPrimary'
-              onClick={() => setIsAddMode(true)}
-            >
+      <div className='odc-root odc-pl'>
+        <section className='odc-pl-section'>
+          <div className='odc-pl-head' data-embedded={hideHeader ? '' : undefined}>
+            {!hideHeader && <h1>{t('PLUGINS', 'Plugins')}</h1>}
+            <Button onClick={() => setIsAddMode(true)}>
               {t('ADD_PLUGIN', 'Add plugin')}
             </Button>
-          </Header>
-          <SearchBar
-            isCustomLayout
-            lazyLoad
+          </div>
+          <SearchField
+            className='odc-pl-search'
+            value={searchValue ?? ''}
+            onChange={val => setSearchValue(val)}
+            label={t('SEARCH', 'Search')}
             placeholder={t('SEARCH', 'Search')}
-            search={searchValue}
-            onSearch={val => setSearchValue(val)}
+            clearLabel={t('CLEAR_SEARCH', 'Clear search')}
           />
-          <PluginsTable>
-            <thead>
-              <tr>
-                <th>{t('PLUGINS', 'Plugins')}</th>
-                <th>{t('ACTIONS', 'Actions')}</th>
-              </tr>
-            </thead>
-            {pluginListState.loading
-              ? (
-                  [...Array(pluginsPerPage.plugins).keys()].map(i => (
-                <PluginTbody key={i}>
-                  <tr>
-                    <td><Skeleton width={100} /></td>
-                    <td>
-                      <ActionsContainer>
-                        <EnableWrapper>
-                          <Skeleton width={50} />
-                        </EnableWrapper>
-                        <ActionSelectorWrapper>
-                          <Skeleton width={15} />
-                        </ActionSelectorWrapper>
-                      </ActionsContainer>
-                    </td>
-                  </tr>
-                </PluginTbody>
-                  ))
-                )
-              : (
-                  currentPlugins.plugins.map(plugin => (
-                <PluginTbody
-                  key={plugin.id}
-                  onClick={(e) => handleOpenPluginDetails(e, plugin)}
-                  hasLink={Boolean(plugin?.links?.general_settings)}
-                >
-                  <tr>
-                    <td>{plugin?.name} ({plugin?.hooks.length} {t('HOOKS', 'Hooks')})</td>
-                    <td>
-                      <ActionsContainer>
-                        <EnableWrapper onClick={(e) => e.stopPropagation()}>
-                          <span>{t('ENABLE', 'Enable')}</span>
-                          <Switch
-                            defaultChecked={plugin?.enabled}
-                            onChange={enabled => handleUpdatePlugin(plugin.id, { enabled })}
-                          />
-                        </EnableWrapper>
-                        <ActionSelectorWrapper onClick={(e) => e.stopPropagation()}>
-                          <DropdownButton
-                            menuAlign={theme?.rtl ? 'left' : 'right'}
-                            title={(
-                              <>
-                                <FiMoreVertical aria-hidden='true' />
-                                <span className='odc-sr-only'>{rowActionsLabel(plugin?.name)}</span>
-                              </>
-                            )}
-                            id={`plugin-actions-${plugin.id}`}
-                          >
-                            <Dropdown.Item
-                              onClick={() => handleUpdatePlugin(plugin.id, { root: plugin.root })}
-                            >
-                              {t('UPDATE', 'Update')}
-                            </Dropdown.Item>
-                            <Dropdown.Item
-                              onClick={() => onClickDeletePlugin(plugin.id)}
-                            >
-                              {t('DELETE', 'Delete')}
-                            </Dropdown.Item>
-                          </DropdownButton>
-                        </ActionSelectorWrapper>
-                        {Boolean(plugin?.links?.general_settings) && <ChevronRight />}
-                      </ActionsContainer>
-                    </td>
-                  </tr>
-                </PluginTbody>
-                  ))
-                )}
-            {isAddMode && (
-              <PluginTbody isAddMode>
-                <tr>
-                  <td>
-                    <input
-                      onChange={e => setNewUrl(e.target.value)}
-                      placeholder={t('URL', 'Url')}
-                    />
-                  </td>
-                  <td>
-                    <IconButton
-                      aria-label={t('ADD_NEW_PLUGIN', 'Add a new plugin')}
-                      color='primary'
-                      onClick={() => handleAddNewPlugin(() => window.location.reload())}
-                    >
-                      <PlusCircleFill />
-                    </IconButton>
-                  </td>
-                </tr>
-              </PluginTbody>
-            )}
-          </PluginsTable>
-          {!pluginListState.loading && (
-            <PagesBottomContainer>
+          <DataTable
+            label={t('PLUGINS', 'Plugins')}
+            columns={columns}
+            rows={currentPlugins.plugins}
+            getRowId={plugin => plugin.id}
+            onOpenRow={handleOpenPluginDetails}
+            getRowAttributes={plugin => plugin?.links?.general_settings ? {} : { 'data-odc-static': '' }}
+            loading={pluginListState.loading}
+            loadingLabel={t('LOADING', 'Loading')}
+            skeletonRows={pluginsPerPage.plugins}
+            empty={searchValue ? <EmptyState role='status' title={t('NO_RESULTS_FOUND', 'No results found')} /> : null}
+          />
+          {isAddMode && (
+            <div className='odc-pl-add'>
+              <TextField
+                aria-label={t('URL', 'Url')}
+                placeholder={t('URL', 'Url')}
+                onChange={value => setNewUrl(value)}
+              />
               <Button
-                color='primary'
-                borderRadius='8px'
-                onClick={() => setIsAddMode(true)}
+                variant='primary'
+                icon={Plus}
+                onClick={() => handleAddNewPlugin(() => window.location.reload())}
               >
+                {t('ADD_NEW_PLUGIN', 'Add a new plugin')}
+              </Button>
+            </div>
+          )}
+          {!pluginListState.loading && (
+            <div className='odc-pl-foot'>
+              <Button variant='link' onClick={() => setIsAddMode(true)}>
                 {t('ADD_NEW_PLUGIN ', 'Add new plugin')}
               </Button>
               {currentPlugins.plugins?.length > 0 && (
-                <Pagination
-                  currentPage={currentPage.plugins}
-                  totalPages={totalPages.plugins}
-                  handleChangePage={(e) => handleChangePage(e, 'plugins')}
-                  defaultPageSize={pluginsPerPage.plugins}
-                  handleChangePageSize={(e) => handleChangePageSize(e, 'plugins')}
+                <PluginsPagination
+                  page={currentPage.plugins}
+                  pageSize={pluginsPerPage.plugins}
+                  total={totalItems.plugins}
+                  onPageChange={page => handleChangePage(page, 'plugins')}
+                  onPageSizeChange={size => handleChangePageSize(size, 'plugins')}
                 />
               )}
-            </PagesBottomContainer>
+            </div>
           )}
-        </PLuginsSeparator>
+        </section>
 
         {!pluginListState.loading && pluginListState.sysPlugins?.length > 0 && (
-          <PLuginsSeparator h='50%'>
-            <Header mb={0}>
-              <h1 style={{ marginTop: 20 }}>{t('SYSTEM_PLUGINS', 'System Plugins')}</h1>
-            </Header>
-            <PluginsTable>
-              <thead>
-                <tr>
-                  <th>{t('PLUGINS', 'Plugins')}</th>
-                  <th>{t('ACTIONS', 'Actions')}</th>
-                </tr>
-              </thead>
-
-              {currentPlugins.sysPlugins.map(plugin => (
-                <PluginTbody key={plugin.id}>
-                  <tr>
-                    <td>{plugin?.name}</td>
-                    <td>
-                      <ActionsContainer>
-                        {plugin?.installed
-                          ? (
-                          <span>{t('SYSTEM_PLUGIN_INSTALLED', 'Installed')}</span>
-                            )
-                          : (
-                          <Button
-                            borderRadius='8px'
-                            color='lightPrimary'
-                            onClick={() => handleInstallSysPlugin(plugin.id, () => window.location.reload())}
-                          >
-                            <span>{t('INSTALL', 'Install')}</span>
-                          </Button>
-                            )}
-                      </ActionsContainer>
-                    </td>
-                  </tr>
-                </PluginTbody>
-              ))}
-            </PluginsTable>
-            <PagesBottomContainer justifyContent='flex-end'>
-              {currentPlugins.sysPlugins?.length > 0 && (
-                <Pagination
-                  currentPage={currentPage.sysPlugins}
-                  totalPages={totalPages.sysPlugins}
-                  handleChangePage={(e) => handleChangePage(e, 'sysPlugins')}
-                  defaultPageSize={pluginsPerPage.sysPlugins}
-                  handleChangePageSize={(e) => handleChangePageSize(e, 'sysPlugins')}
+          <section className='odc-pl-section'>
+            <div className='odc-pl-head'>
+              <h2>{t('SYSTEM_PLUGINS', 'System Plugins')}</h2>
+            </div>
+            <DataTable
+              label={t('SYSTEM_PLUGINS', 'System Plugins')}
+              columns={sysColumns}
+              rows={currentPlugins.sysPlugins}
+              getRowId={plugin => plugin.id}
+            />
+            {currentPlugins.sysPlugins?.length > 0 && (
+              <div className='odc-pl-foot' data-end=''>
+                <PluginsPagination
+                  page={currentPage.sysPlugins}
+                  pageSize={pluginsPerPage.sysPlugins}
+                  total={totalItems.sysPlugins}
+                  onPageChange={page => handleChangePage(page, 'sysPlugins')}
+                  onPageSizeChange={size => handleChangePageSize(size, 'sysPlugins')}
                 />
-              )}
-            </PagesBottomContainer>
-          </PLuginsSeparator>
+              </div>
+            )}
+          </section>
         )}
-      </PluginListContainer>
-      <Alert
+      </div>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
+        title={t('QUESTION_DELETE_PLUGIN', 'Are you sure to delete this plugin?')}
+        confirmLabel={t('DELETE', 'Delete')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={handleAcceptDelete}
+        onCancel={() => setConfirm({ open: false, pluginId: null })}
       />
-      <Modal
-        open={pluginSelected.open}
-        title={pluginSelected.title}
-        onClose={closePluginModal}
-        height={pluginModal.height}
-        width={pluginModal.width}
-        anchorTop
-      >
-        <PluginPageFrame
-          ref={pluginFrameRef}
-          url={pluginSelected.url}
-          name={pluginSelected.title}
-          height={pluginFrame.height}
-          fits={pluginSelected.fits}
-          initialHeight={pluginSelected.initialHeight}
-        />
-      </Modal>
+      <PluginFrameDialog frame={pluginSelected} businessId={null} onClose={closePluginModal} />
     </>
   )
 }

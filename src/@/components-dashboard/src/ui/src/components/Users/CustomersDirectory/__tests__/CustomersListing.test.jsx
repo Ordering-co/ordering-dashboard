@@ -28,7 +28,7 @@ const ctl = vi.hoisted(() => ({ props: {}, loyalty: { loading: false, error: nul
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (_key, fallback) => fallback],
   useSession: () => [{ user: { id: 1, level: 0 } }],
-  useConfig: () => [{ configs: ctl.configs }],
+  useConfig: () => [{ configs: ctl.configs, authenticatedConfigReady: ctl.authenticatedConfigReady }],
   useUtils: () => [{ parsePrice: value => `$${Number(value).toFixed(2)}` }],
   // the controller hands its props to the UI as the real one does; the test plays the controller
   UsersList: ({ UIComponent, ...props }) => {
@@ -114,7 +114,7 @@ vi.mock('../CustomerPanel', () => ({
         <button type='button' onClick={() => props.profileProps.onDirtyChange(true)}>Profile dirty</button>
         <button type='button' onClick={() => props.profileProps.onDirtyChange(false)}>Profile clean</button>
         <button type='button' onClick={() => props.pendingIds.length}>pending {props.pendingIds.length}</button>
-        {props.renderWallet({ user: props.user, wallet: props.wallet, onWalletChange: props.onWalletChange, onDirtyChange: (value) => { seen.walletDirty = value } })}
+        {props.renderWallet({ user: props.user, wallet: props.wallet, walletAvailability: { cash: false, points: true }, onWalletChange: props.onWalletChange, onDirtyChange: (value) => { seen.walletDirty = value } })}
       </div>
     )
   }
@@ -242,6 +242,7 @@ beforeEach(() => {
   infoShare.isCollapse = false
   infoShare.handleMenuCollapse.mockClear()
   ctl.configs = {}
+  ctl.authenticatedConfigReady = false
   ctl.loyalty = { loading: false, error: null, levels: [{ id: 3, name: 'Gold' }] }
   Object.keys(seen).forEach(key => { seen[key] = null })
 })
@@ -596,9 +597,11 @@ describe('opening a customer', () => {
 
   it('the panel is told what it needs from the page', async () => {
     ctl.configs = { addon_cash_wallet_and_refunds: { value: '1' } }
+    ctl.authenticatedConfigReady = true
     renderPage()
     await userEvent.click(screen.getByRole('button', { name: 'Open 1' }))
     expect(seen.panel.configs).toBe(ctl.configs)
+    expect(seen.panel.walletConfigReady).toBe(true)
     expect(typeof seen.panel.onToggleActive).toBe('function')
     expect(seen.panel.pendingIds).toEqual([])
     expect(seen.panel.expanded).toBe(false)
@@ -612,6 +615,7 @@ describe('opening a customer', () => {
     expect(screen.getByTestId('wallet-section')).toHaveAttribute('data-wallet', 'cash')
     expect(seen.wallet.user).toMatchObject({ id: 1 })
     expect(seen.wallet.configs).toBe(ctl.configs)
+    expect(seen.wallet.walletAvailability).toEqual({ cash: false, points: true })
     await userEvent.click(screen.getByRole('button', { name: 'To points' }))
     expect(screen.getByTestId('wallet-section')).toHaveAttribute('data-wallet', 'points')
   })

@@ -2,28 +2,28 @@ import styled, { css } from 'styled-components'
 
 export const OrderStatusTypeSelectWrapper = styled.div`
   .list-wrapper {
-    min-width: 297px;
+    min-width: var(--od-x-search);
   }
 
   .orderStatus {
-    width: 100%;
+    inline-size: 100%;
 
     > div:first-child {
       p {
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
-        max-width: 200px;
+        max-width: var(--od-x-search-min);
       }
     }
   }
 
   .search-bar-container {
-    padding: 10px 11px;
-    width: 100%;
+    padding: var(--od-x-space-2-5);
+    inline-size: 100%;
     input {
-      border-radius: ${props => props.theme?.ordering?.radius?.control ?? '7.6px'};
-      width: 100%;
+      border-radius: var(--od-radius-component);
+      inline-size: 100%;
     }
   }
 `
@@ -31,36 +31,36 @@ export const OrderStatusTypeSelectWrapper = styled.div`
 export const Option = styled.div`
   display: flex;
   align-items: center;
-  padding: 5px 10px;
-  column-gap: 5px;
+  padding: var(--od-x-space-1-5) var(--od-x-space-2-5);
+  column-gap: var(--od-x-space-1-5);
 
   p {
-    margin: 0px;
+    margin: 0;
     white-space: nowrap;
     font-size: var(--od-type-control-value-size);
   }
 
   ${({ isSubTitle }) => !isSubTitle
 ? css`
-    border-inline-start: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
-    margin-inline-start: 5px;
+    border-inline-start: var(--od-x-hairline) solid var(--od-border);
+    margin-inline-start: var(--od-x-space-1-5);
 
     p {
-      padding: 0 10px;
-      color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.secundaryContrast} !important;
+      padding: 0 var(--od-x-space-2-5);
+      color: var(--od-text-muted) !important;
     }
   `
 : css`
     p {
-      color: ${props => props.theme?.ordering?.semantic?.text?.subtle ?? props.theme.colors.secundaryLight};
+      color: var(--od-x-text-subtle);
     }
   `}
 
   ${({ noPadding }) => noPadding && css`
-    padding: 0px;
+    padding: 0;
   `}
 `
 
 export const PlaceholderTitle = styled(Option)`
-  padding: 10px;
+  padding: var(--od-x-space-2-5);
 `

@@ -80,10 +80,10 @@ describe('BusinessMenuCategoryTreeNode checkboxes', () => {
     renderNode([])
 
     const content = screen.getByRole('checkbox', { name: 'Club sandwich' }).closest('div[style]')
-    expect(content.style.maxHeight).toBe('0px')
+    expect(content.style.maxHeight).toBe('0')
     screen.getByRole('checkbox', { name: 'Sandwiches' }).focus()
     await user.keyboard(' ')
-    expect(content.style.maxHeight).toBe('0px')
+    expect(content.style.maxHeight).toBe('0')
   })
 })
 

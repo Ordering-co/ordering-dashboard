@@ -23,9 +23,6 @@ vi.mock('../../../../contexts/ProjectContext', () => ({
   useProjectState: () => [mocks.projectStatus]
 }))
 vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  Confirm: () => null,
-  Modal: () => null,
   ImageCrop: () => null,
   ColorPicker: () => null,
   LearnDropDown: () => null

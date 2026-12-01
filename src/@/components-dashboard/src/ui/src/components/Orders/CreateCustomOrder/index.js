@@ -1,7 +1,6 @@
 import React, { createContext, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import { useLanguage, useSession } from '../../../../../index'
 import { Button as ProductButton, ConfirmDialog, InlineNotice, Sheet, Skeleton } from '../../Shared/Product'
-import { Button } from '../../../styles'
 import { useOpenFromQuery } from '../../../hooks/useOneShotQuery'
 import { isChunkLoadError, lazyWithReload } from '~/utils/chunkReload'
 import { ChunkErrorState } from '../../Shared/ChunkErrorBoundary'
@@ -187,13 +186,9 @@ const CreateCustomOrderButton = () => {
   const host = useContext(CreateCustomOrderContext)
   if (user?.level !== 0) return null
   return (
-    <Button
-      borderRadius='7.6px'
-      color='lightPrimary'
-      onClick={() => host?.open()}
-    >
+    <ProductButton variant='secondary' onClick={() => host?.open()}>
       {t('CREATE_CUSTOM_ORDER', 'Create custom order')}
-    </Button>
+    </ProductButton>
   )
 }
 

@@ -115,6 +115,9 @@ import { BuilderProductDomain } from './components/Builder/BuilderProductDomain'
 import { BuilderProductThemes } from './components/Builder/BuilderProductThemes'
 import { BuilderThemeEditor } from './components/Builder/BuilderThemeEditor'
 import { BuilderSiteSettings } from './components/Builder/BuilderSiteSettings'
+import { BuilderSitePages } from './components/Builder/BuilderSitePages'
+import { BuilderSiteNavigation } from './components/Builder/BuilderSiteNavigation'
+import { BuilderSiteImport } from './components/Builder/BuilderSiteImport'
 import { WhiteLabelCustomDomain } from './components/WhiteLabelCustomDomain'
 import { CustomOrderDetails } from './components/CustomOrderDetails'
 import { DashboardBusinessList } from './components/DashboardBusinessList'
@@ -189,6 +192,7 @@ import { OrderList } from './components/OrderList'
 import { OrderNotification } from './components/OrderNotification'
 import { OrderingWebsite } from './components/OrderingWebsite'
 import { WebsiteMigration } from './components/WebsiteMigration'
+import { AppMigration } from './components/AppMigration'
 import { Dashboard } from './components/Dashboard'
 import { OrdersFilter } from './components/OrdersFilter'
 import { OrdersManage } from './components/OrdersManage'
@@ -437,6 +441,9 @@ export {
   BuilderProductThemes,
   BuilderThemeEditor,
   BuilderSiteSettings,
+  BuilderSitePages,
+  BuilderSiteNavigation,
+  BuilderSiteImport,
   WhiteLabelCustomDomain,
   CustomOrderDetails,
   DashboardBusinessList,
@@ -507,6 +514,7 @@ export {
   OpenCartListing,
   OrderingWebsite,
   WebsiteMigration,
+  AppMigration,
   Dashboard,
   OrderList,
   OrderNotification,

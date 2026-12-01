@@ -1,4 +1,5 @@
-import { BUILDER_ALLOWED_LEVELS, canAccessBuilder, canAccessSchoolsPage, getConnectVisualAccess, SCHOOLS_ALLOWED_LEVELS } from './dashboardFeatureAccess'
+import { BUILDER_ALLOWED_LEVELS, canAccessBuilder, DASHBOARD_MODULES, getConnectVisualAccess, isDashboardFeatureEnabled } from './dashboardFeatureAccess'
+import { safeInternalReturnPath } from './internalReturnPath'
 import { SIDEBAR_NAV_ORDER, orderSidebarItems } from './sidebarNavOrder'
 import { getMyProductsSite, shouldHideMigrated } from './websiteMigration'
 
@@ -24,7 +25,7 @@ export const DASHBOARD_ROUTE_LEVELS = {
   '/driver-store-status': [0, 5],
   '/all-in-one': [0, 2, 5],
   '/appointments': [0, 2],
-  '/schools': SCHOOLS_ALLOWED_LEVELS,
+  ...Object.fromEntries(DASHBOARD_MODULES.map(module => [module.route, module.allowedLevels])),
   '/messages': [0, 2],
   '/stores/list': [0, 2],
   '/stores/products': [0, 2],
@@ -57,6 +58,7 @@ export const DASHBOARD_ROUTE_LEVELS = {
   '/marketing/promotions-enterprise': [0],
   '/marketing/campaign': [0],
   '/marketing/ad-banners': [0],
+  '/marketing/referrals': [0],
   '/stores/markups': [0],
   '/gift-cards': [0],
   '/cart-recovery/open-carts': [0],
@@ -86,6 +88,16 @@ export const getDashboardRouteLevels = (path = '') => {
     .filter(route => pathname.startsWith(`${route}/`))
     .sort((a, b) => b.length - a.length)[0]
   return match ? DASHBOARD_ROUTE_LEVELS[match] : null
+}
+
+/** Keeps a return destination on a registered dashboard route, including its query and hash. */
+export const getDashboardReturnPath = (value) => {
+  if (typeof value !== 'string' || /\p{Cc}/u.test(value)) return null
+  const pathname = value.split(/[?#]/, 1)[0]
+  if (!safeInternalReturnPath(pathname)) return null
+  // Reject paths that the browser would normalize into a different destination.
+  if (new URL(pathname, 'https://dashboard.invalid').pathname !== pathname) return null
+  return getDashboardRouteLevels(pathname) ? value : null
 }
 
 /**
@@ -266,6 +278,7 @@ export const getDashboardNavSections = ({ t = (_key, fallback) => fallback, user
   const marketing = [
     { id: 1, title: t('PROMOTIONS', 'Promotions'), pageName: 'enterprise_promotions', url: '/marketing/promotions-enterprise', enabled: true },
     { id: 2, title: t('AD_BANNERS', 'Ad banners'), pageName: 'ad_banners', url: '/marketing/ad-banners', enabled: true },
+    { id: 6, title: t('REFERRAL_PROGRAM', 'Referral program'), pageName: 'referrals', url: '/marketing/referrals', enabled: true },
     { id: 3, title: t('CART_RECOVERY_RULES', 'Cart recovery rules'), pageName: 'recovery_actions', url: '/cart-recovery/recovery-actions', enabled: true },
     { id: 5, title: t('CAMPAIGN', 'Campaign'), pageName: 'campaign', url: '/marketing/campaign', enabled: marketingCampaigns }
   ]
@@ -273,6 +286,16 @@ export const getDashboardNavSections = ({ t = (_key, fallback) => fallback, user
   const logs = [
     { id: 1, title: t('SETTINGS_LOGS_TITLE', 'Settings logs'), pageName: 'logs', url: '/settings/logs', enabled: true }
   ]
+
+  const moduleSections = DASHBOARD_MODULES.map(({ key, navSection, title, allowedLevels, route, icon, aliases }) => {
+    const label = title(t)
+    return [navSection, {
+      key: navSection,
+      title: label,
+      visible: allowedLevels.includes(level) && !isReadOnly && isDashboardFeatureEnabled({ featureKey: key, configs }),
+      items: [{ id: key, title: label, pageName: key, url: route, icon, aliases, enabled: true }]
+    }]
+  })
 
   const notDriverOrPro = level !== 5 && level !== 8
 
@@ -301,12 +324,7 @@ export const getDashboardNavSections = ({ t = (_key, fallback) => fallback, user
       visible: notDriverOrPro && !isReadOnly,
       items: orderSidebarItems(stores, SIDEBAR_NAV_ORDER.stores)
     },
-    schools: {
-      key: 'schools',
-      title: t('SCHOOLS', 'Schools'),
-      visible: canAccessSchoolsPage(level) && !isReadOnly,
-      items: [{ id: 'schools', title: t('SCHOOLS', 'Schools'), pageName: 'schools', url: '/schools', enabled: true }]
-    },
+    ...Object.fromEntries(moduleSections),
     connect: {
       key: 'connect',
       title: t('CONNECT_MODULE', 'Connect'),
@@ -386,6 +404,10 @@ export const isHiddenByReadOnly = ({ path, user, configs = {}, project } = {}) =
   if (!readOnlyAdmin && !readOnlyDeliveryManager) return false
   const pathname = String(path || '').split('?')[0]
   if (pathname === '/' || pathname === '/home') return false
+  // A disabled module retains its direct route, so its read-only restriction
+  // applies even when the module is absent from navigation for every user.
+  const module = DASHBOARD_MODULES.find(module => routeMatches(pathname, module.route))
+  if (module) return module.allowedLevels.includes(user?.level)
   const withFlags = menuOpens({ pathname, user, configs, project })
   if (withFlags !== false) return false
   return !!menuOpens({ pathname, user: { ...user, readOnlyAdmin: false, readOnlyDeliveryManager: false }, configs, project })

@@ -53,6 +53,8 @@ const PosStorePanelUI = ({
   installingPluginRoot,
   checkingPluginRoot,
   handleCheckPluginInstall,
+  handleEnablePlugin,
+  enablingPluginId,
   initialSection,
   onSectionChange,
   expanded = false,
@@ -144,6 +146,7 @@ const PosStorePanelUI = ({
     isBusinessOwner,
     installingPluginRoot,
     checkingPluginRoot,
+    enablingPluginId,
     formLoading: formState?.loading,
     businessLoading: businessState?.loading,
     isAdmin,
@@ -161,6 +164,12 @@ const PosStorePanelUI = ({
   }
   const connectHeading = useRef(null)
   const [focusId, setFocusId] = useState(null)
+  // The POS just linked from the list: its card opens its setup page by itself, once (a new link is pending until that setup is done)
+  const [setupId, setSetupId] = useState(null)
+  const handleConnected = (id) => {
+    setFocusId(id)
+    if (!isSalesChannel) setSetupId(id)
+  }
   const connectedKey = connected.map(item => item.link.third_party_integration_id).join(',')
   useEffect(() => {
     if (focusId == null) return
@@ -170,9 +179,14 @@ const PosStorePanelUI = ({
     setFocusId(null)
   }, [focusId, connectedKey])
 
+  // The section is handled once each time it arrives: a row's «Connect POS» or «Fix» can ask for it again with the store already open
   const sectionHandled = useRef(false)
   useEffect(() => {
-    if (initialSection !== 'integration' || sectionHandled.current || loading || !business) return
+    if (initialSection !== 'integration') {
+      sectionHandled.current = false
+      return
+    }
+    if (sectionHandled.current || loading || !business) return
     sectionHandled.current = true
     const first = connected[0]
     const target = first ? titles.current.get(first.link.third_party_integration_id) : connectHeading.current
@@ -268,8 +282,14 @@ const PosStorePanelUI = ({
                   updateBusiness={updateBusiness}
                   titleRef={titleRefFor(id)}
                   onRequestError={reportRequestFailure}
+                  handleEnablePlugin={handleEnablePlugin}
+                  enablingPluginId={enablingPluginId}
+                  handleInstallPosIntegration={handleInstallPosIntegration}
+                  installingPluginRoot={installingPluginRoot}
                   isAdmin={isAdmin}
                   kind={kind}
+                  autoSetup={setupId != null && setupId === id}
+                  onAutoSetup={() => setSetupId(null)}
                 />
               )
             })}
@@ -308,9 +328,12 @@ const PosStorePanelUI = ({
             handleConnectBusiness={handleConnectBusiness}
             getIntegrations={getIntegrations}
             updateBusiness={updateBusiness}
-            onConnected={setFocusId}
+            onConnected={handleConnected}
+            opensSetup={!isSalesChannel}
             onRequestError={reportRequestFailure}
             handleCheckPluginInstall={handleCheckPluginInstall}
+            handleEnablePlugin={handleEnablePlugin}
+            headingRef={connectHeading}
             keepsCurrentPos={!!currentPos}
           />
         </section>
@@ -345,6 +368,7 @@ const PosStorePanelUI = ({
         open={scheduleOpen && !!business}
         onOpenChange={(next) => { if (!next) closeSchedule() }}
         size='lg'
+        scrimDismissible={false}
         title={t('SCHEDULE', 'Schedule')}
         closeLabel={t('CLOSE', 'Close')}
       >
@@ -368,6 +392,8 @@ const PosStorePanelUI = ({
  *  - `businessId`, `business` (the row of the list; null when it was opened by `?id=`);
  *  - `integrationsList`, `getIntegrations`, `handleInstallPosIntegration`, `installingPluginRoot`, `checkingPluginRoot` and
  *    `handleCheckPluginInstall` (main #399): the list's controller;
+ *  - `handleEnablePlugin(integration)` and `enablingPluginId`: the list's controller too; a connected card whose plugin is disabled
+ *    enables it from its actions, and so does its row of the other POS systems;
  *  - `refreshSignal` (main #399): a new number makes PosMenuBusinessDetails read the store again (the list's Refresh);
  *  - `handleSucessUpdateBusiness(business)`: the list's, called by PosMenuBusinessDetails when the store changes;
  *  - `initialSection` (`?section=`: `custom_fields`, `schedule` or `integration`) and `onSectionChange(section | null)`;

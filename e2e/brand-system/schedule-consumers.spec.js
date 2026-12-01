@@ -35,7 +35,8 @@ test('real business schedule serializes changed days through its actual save con
 test('real promotion schedule emits its unchanged schedule object and Done arguments', async ({ page }) => {
   await page.goto(fixtureUrl('surface=schedule-consumers&mode=light'))
   const promotion = page.getByTestId('schedule-promotion')
-  await promotion.getByRole('checkbox').nth(2).check()
+  // Product ScheduleEditor toggles each day with a named switch.
+  await promotion.getByRole('switch', { name: 'Schedule: Tuesday', exact: true }).check()
   await expect.poll(async () => (await events(page)).filter(event => event.type === 'promotion-change').length).toBe(1)
   const changed = (await events(page)).find(event => event.type === 'promotion-change').value
   expect(Object.keys(changed)).toEqual(['schedule'])

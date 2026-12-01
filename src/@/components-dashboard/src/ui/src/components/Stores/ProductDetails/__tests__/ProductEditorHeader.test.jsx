@@ -31,16 +31,6 @@ vi.mock('../../ProductDesktopPreview', async () => {
     }
   }
 })
-// The legacy Modal needs the controller layer; here it is a box with a close button.
-vi.mock('../../../Shared', async () => {
-  const { createElement } = await import('react')
-  return {
-    Modal: ({ open, onClose, children }) => open
-      ? createElement('div', { role: 'dialog', 'aria-label': 'legacy modal' }, children, createElement('button', { type: 'button', onClick: onClose }, 'Close legacy'))
-      : null
-  }
-})
-
 import { ProductEditorHeader } from '../ProductEditorHeader'
 
 const product = { id: 7, name: 'Cheese Burger', enabled: true, images: 'https://img.test/burger.png', snooze_until: null }
@@ -288,13 +278,13 @@ describe('ProductEditorHeader', () => {
   })
 
   describe('Preview', () => {
-    it('opens the modal of main with the storefront simulation, untouched, on the desktop view', async () => {
+    it('opens the preview dialog with the storefront simulation, untouched, on the desktop view', async () => {
       const user = userEvent.setup()
       const props = makeProps()
       render(<ProductEditorHeader {...props} />)
       await openMenu(user)
       await user.click(await screen.findByRole('menuitem', { name: 'Preview' }))
-      const modal = await screen.findByRole('dialog', { name: 'legacy modal' })
+      const modal = await screen.findByRole('dialog', { name: 'Preview' })
       expect(within(modal).getByRole('heading', { name: 'Preview' })).toBeInTheDocument()
       expect(within(modal).getByTestId('preview')).toHaveAttribute('data-mobile', 'false')
       const last = probes.preview.at(-1)
@@ -309,7 +299,7 @@ describe('ProductEditorHeader', () => {
       render(<ProductEditorHeader {...props} />)
       await openMenu(user)
       await user.click(await screen.findByRole('menuitem', { name: 'Preview' }))
-      const modal = await screen.findByRole('dialog', { name: 'legacy modal' })
+      const modal = await screen.findByRole('dialog', { name: 'Preview' })
 
       await user.click(within(modal).getByRole('button', { name: 'Reload' }))
       expect(props.getProduct).toHaveBeenCalledTimes(1)
@@ -320,12 +310,12 @@ describe('ProductEditorHeader', () => {
       expect(within(modal).getByTestId('preview')).toHaveAttribute('data-mobile', 'false')
 
       await user.click(within(modal).getByRole('button', { name: 'Mobile view' }))
-      await user.click(within(modal).getByRole('button', { name: 'Close legacy' }))
-      expect(screen.queryByRole('dialog', { name: 'legacy modal' })).toBeNull()
+      await user.click(within(modal).getByRole('button', { name: 'Close' }))
+      expect(screen.queryByRole('dialog', { name: 'Preview' })).toBeNull()
 
       await openMenu(user)
       await user.click(await screen.findByRole('menuitem', { name: 'Preview' }))
-      expect(within(await screen.findByRole('dialog', { name: 'legacy modal' })).getByTestId('preview')).toHaveAttribute('data-mobile', 'false')
+      expect(within(await screen.findByRole('dialog', { name: 'Preview' })).getByTestId('preview')).toHaveAttribute('data-mobile', 'false')
     })
   })
 

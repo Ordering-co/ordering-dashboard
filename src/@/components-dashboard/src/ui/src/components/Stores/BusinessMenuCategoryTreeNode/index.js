@@ -1,14 +1,13 @@
 import React, { useState, useRef, useEffect, useId } from 'react'
-import GoTriangleDown from '@meronex/icons/go/GoTriangleDown'
-import { DashSquareFill, CheckSquareFill, Square } from 'react-bootstrap-icons'
+import { ChevronDown } from '../../Shared/Icon'
+import { Checkbox } from '../../Shared/Product'
 
 import {
   AccordionSection,
   Accordion,
   AccordionContent,
   AccordionToggle,
-  AccordionItem,
-  CheckboxWrapper
+  AccordionItem
 } from './styles'
 
 // redesign stores 5.5b (S3, S7): optional props for Basic's tree toolbar. `expandedIds` (a Set of category ids) makes the
@@ -16,6 +15,13 @@ import {
 // category (while searching); `visibleProductIds` (a Set) lists only those products and drops a category with none of them. Without
 // them the node is what it was: collapsed on open, toggled by itself, every product listed. The category checkbox still acts on the
 // whole category (S4, as in main).
+// The checkboxes were buttons, so Enter toggled them as well as Space; P/Checkbox answers to Space only, so Enter is kept here.
+const onEnter = (action) => (event) => {
+  if (event.key !== 'Enter') return
+  event.preventDefault()
+  action()
+}
+
 export const BusinessMenuCategoryTreeNode = (props) => {
   const {
     category,
@@ -134,27 +140,16 @@ export const BusinessMenuCategoryTreeNode = (props) => {
             onClick={(e) => toggleAccordion(e, category.id)}
           >
             <AccordionItem
-              margin={20 * index}
+              level={index}
             >
               <div>
-                <CheckboxWrapper
+                <Checkbox
                   ref={categoryRef}
-                  as='button'
-                  type='button'
-                  role='checkbox'
-                  aria-checked={isCategoryState === 2 ? true : isCategoryState === 1 ? 'mixed' : false}
-                  aria-label={category.name}
-                  active={isCategoryState}
-                  onClick={() => handleChangeSelectCategory()}
-                >
-                  {isCategoryState === 2
-                    ? (
-                    <CheckSquareFill aria-hidden='true' />
-                      )
-                    : (
-                        isCategoryState === 1 ? <DashSquareFill aria-hidden='true' /> : <Square aria-hidden='true' />
-                      )}
-                </CheckboxWrapper>
+                  label={category.name}
+                  checked={isCategoryState === 2 ? true : isCategoryState === 1 ? 'mixed' : false}
+                  onCheckedChange={() => handleChangeSelectCategory()}
+                  onKeyDown={onEnter(handleChangeSelectCategory)}
+                />
                 <span>{category.name}</span>
               </div>
               {/* Keyboard and screen-reader equivalent of the row click: Enter / Space fire a
@@ -164,7 +159,7 @@ export const BusinessMenuCategoryTreeNode = (props) => {
                 aria-controls={contentId}
                 aria-label={category.name}
               >
-                <GoTriangleDown className={isOpen ? 'accordion__icon rotate' : 'accordion__icon'} aria-hidden='true' />
+                <ChevronDown className={isOpen ? 'accordion__icon rotate' : 'accordion__icon'} aria-hidden='true' />
               </AccordionToggle>
             </AccordionItem>
           </Accordion>
@@ -175,28 +170,23 @@ export const BusinessMenuCategoryTreeNode = (props) => {
             // assistive tech) out of the product checkboxes nobody can see.
             inert={isOpen ? undefined : ''}
             style={{
-              maxHeight: !isOpen && '0px'
+              maxHeight: !isOpen && '0'
             }}
           >
             {products.map(product => (
               <AccordionItem
                 key={product.id}
-                margin={20 * (index + 1)}
+                level={index + 1}
                 isProduct
               >
                 <div>
-                  <CheckboxWrapper
+                  <Checkbox
                     ref={checkboxRef}
-                    as='button'
-                    type='button'
-                    role='checkbox'
-                    aria-checked={selectedProductsIds.includes(product.id)}
-                    aria-label={product.name}
-                    active={selectedProductsIds.includes(product.id)}
-                    onClick={() => handleClickProduct(product)}
-                  >
-                    {selectedProductsIds.includes(product.id) ? <CheckSquareFill aria-hidden='true' /> : <Square aria-hidden='true' />}
-                  </CheckboxWrapper>
+                    label={product.name}
+                    checked={selectedProductsIds.includes(product.id)}
+                    onCheckedChange={() => handleClickProduct(product)}
+                    onKeyDown={onEnter(() => handleClickProduct(product))}
+                  />
                   <span>{product.name}</span>
                 </div>
               </AccordionItem>

@@ -78,9 +78,9 @@ afterEach(() => {
 
 describe('header', () => {
   // redesign D-AS1: the page row is the compact one of the panel, so the stage pill sits inside the h1 as in the h2
-  it('has the conversation title, or the name, as the h1 of the page', () => {
+  it('has the conversation title, or «AI assistant», as the h1 of the page', () => {
     const view = renderPage()
-    expect(screen.getByRole('heading', { level: 1, name: /^Mia/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /^AI assistant/ })).toBeInTheDocument()
     view.unmount()
     setAssistant({ conversation: { id: 5, title: 'Pepperoni price' } })
     renderPage()
@@ -155,14 +155,14 @@ describe('header', () => {
 
   it('keeps the product ancestor, the panel width as a variable and the side of the writing direction', () => {
     const view = renderPanel()
-    const panel = screen.getByRole('complementary', { name: 'Mia' })
+    const panel = screen.getByRole('complementary', { name: 'AI assistant' })
     expect(panel).toHaveAttribute('id', 'assistant_panel')
     expect(panel).toHaveClass('odc-root')
     expect(panel.style.getPropertyValue('--odc-as-panel-width')).toBe('380px')
     expect(panel).toHaveAttribute('dir', 'ltr')
     view.unmount()
     renderWithProviders(<AssistantPanel />, { theme: { ...theme, rtl: true } })
-    expect(screen.getByRole('complementary', { name: 'Mia' })).toHaveAttribute('dir', 'rtl')
+    expect(screen.getByRole('complementary', { name: 'AI assistant' })).toHaveAttribute('dir', 'rtl')
   })
 
   it('marks the panel as floating below the dock width, and not above it', () => {
@@ -182,11 +182,34 @@ describe('header', () => {
   it('draws the launcher with its name, icon and the panel it opens', () => {
     setAssistant({ isOpen: false })
     renderPanel()
-    const launcher = screen.getByRole('button', { name: 'Mia' })
+    const launcher = screen.getByRole('button', { name: 'Ask AI' })
     expect(launcher).toHaveAttribute('aria-expanded', 'false')
     expect(launcher).toHaveAttribute('aria-controls', 'assistant_panel')
     expect(launcher).toHaveClass('odc-root')
-    expect(launcher.querySelector('svg')).not.toBeNull()
+    expect(launcher.querySelector('svg')).toHaveClass('lucide-sparkles')
+  })
+
+  // the launcher says what it is: «Ask AI» with a tooltip, on hover and on keyboard focus
+  it('shows the hint of the launcher as a tooltip on hover and on focus', async () => {
+    setAssistant({ isOpen: false })
+    renderPanel()
+    const launcher = screen.getByRole('button', { name: 'Ask AI' })
+    const user = userEvent.setup()
+    await user.hover(launcher)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('AI assistant for your Dashboard')
+    expect(launcher).toHaveAccessibleDescription('AI assistant for your Dashboard')
+    await user.unhover(launcher)
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+    await user.tab()
+    expect(launcher).toHaveFocus()
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('AI assistant for your Dashboard')
+  })
+
+  it('names the panel «AI assistant» without a conversation and signs it «Powered by Mia»', () => {
+    renderPanel()
+    expect(screen.getByRole('complementary', { name: 'AI assistant' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /^AI assistant/ })).toHaveTextContent('Beta')
+    expect(screen.getByText('Powered by Mia')).toBeInTheDocument()
   })
 })
 
@@ -229,7 +252,18 @@ describe('delete the conversation', () => {
   }
 })
 
-// redesign J5 row 50 (assistant P-2, ): on a phone the launcher is a 48px circle with the icon; its name stays «Mia»
+// the in-flow detail panel (P/SplitView `.odc-split-panel`) cannot be put above the fixed launcher with a z-index, so the
+// launcher hides while one is open. Sheets and dialogs (the #app-modals host) already sit above it and need no rule.
+describe('the launcher while a detail panel is open', () => {
+  it('is hidden by CSS when the page holds an inline split panel', () => {
+    const css = readFileSync(path.join(__dirname, '..', 'assistant.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css).toMatch(/html:has\(\.odc-split-panel\) \.odc-as-launcher \{ display: none; \}/)
+    // the room E6 keeps under the order foot goes with it; a zero length (not a bare 0) so calc(space-3 + clearance) stays valid
+    expect(css).toMatch(/html:has\(\.odc-split-panel\) \{ --od-x-launcher-clearance: calc\(var\(--od-space-1\) \* 0\); \}/)
+  })
+})
+
+// redesign J5 row 50 (assistant P-2, ): on a phone the launcher is a 48px circle with the icon; its name stays «Ask AI»
 describe('the launcher on a phone', () => {
   it('hides the visible word under 768px and keeps a square box', () => {
     const css = readFileSync(path.join(__dirname, '..', 'assistant.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
@@ -250,11 +284,11 @@ describe('the launcher on a phone', () => {
     expect(gapOf('.odc-as-head[data-page]')).toBe('var(--od-space-3)')
   })
 
-  it('names the icon-only launcher «Mia» and marks its word as the label', () => {
+  it('names the icon-only launcher «Ask AI» and marks its word as the label', () => {
     setAssistant({ isOpen: false })
     renderPanel()
-    const launcher = screen.getByRole('button', { name: 'Mia' })
-    expect(launcher.querySelector('.odc-as-launcher-label')).toHaveTextContent('Mia')
+    const launcher = screen.getByRole('button', { name: 'Ask AI' })
+    expect(launcher.querySelector('.odc-as-launcher-label')).toHaveTextContent('Ask AI')
   })
 })
 
@@ -269,7 +303,7 @@ describe('focus when the panel opens and closes', () => {
   it('moves the focus to the composer when the panel opens', () => {
     setAssistant({ isOpen: false })
     const view = renderWithOpener()
-    screen.getByRole('button', { name: 'Mia' }).focus()
+    screen.getByRole('button', { name: 'Ask AI' }).focus()
     reopen(view, true)
     expect(screen.getByRole('textbox', { name: 'Message to the assistant' })).toHaveFocus()
   })
@@ -296,11 +330,11 @@ describe('focus when the panel opens and closes', () => {
   it('does not take the focus when an open panel is restored once the assistant becomes available', () => {
     setAssistant({ isAvailable: false, isOpen: true, status: { loaded: false, enabled: false, noticeAccepted: false } })
     const view = renderWithOpener()
-    expect(screen.queryByRole('complementary', { name: 'Mia' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'AI assistant' })).not.toBeInTheDocument()
     assistant.current.isAvailable = true
     assistant.current.status = { ...READY }
     view.rerender(<><Opener /><AssistantPanel /></>)
-    expect(screen.getByRole('complementary', { name: 'Mia' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'AI assistant' })).toBeInTheDocument()
     expect(document.body).toHaveFocus()
   })
 
@@ -354,10 +388,10 @@ describe('focus when the panel opens and closes', () => {
   it('goes back to the launcher when the opener is no longer in the document', () => {
     setAssistant({ isOpen: false })
     const view = renderWithOpener()
-    screen.getByRole('button', { name: 'Mia' }).focus()
+    screen.getByRole('button', { name: 'Ask AI' }).focus()
     reopen(view, true)
     reopen(view, false)
-    expect(screen.getByRole('button', { name: 'Mia' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Ask AI' })).toHaveFocus()
   })
 
   it('does not take the focus when it is somewhere else as the panel closes', () => {
@@ -411,15 +445,16 @@ describe('states of the chat', () => {
     expect(state.loadStatus).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the empty state with three suggestions that send their text', () => {
+  it('shows the empty state with four suggestions that send their text', () => {
     const state = setAssistant()
     renderPage()
-    expect(screen.getByRole('heading', { level: 2, name: 'How can I help?' })).toBeInTheDocument()
-    expect(screen.getByText('Ask about your orders, sales and catalog, or ask for a change.')).toBeInTheDocument()
-    const suggestions = screen.getAllByRole('button', { name: /\?$/ })
+    expect(screen.getByRole('heading', { level: 2, name: 'Your AI assistant for the Dashboard' })).toBeInTheDocument()
+    expect(screen.getByText('Ask in your own words about orders, sales, stores and menus, or ask for a change. You\'ll see it before it\'s applied.')).toBeInTheDocument()
+    const suggestions = screen.getAllByRole('button', { name: /\?$|sold out$/ })
     expect(suggestions.map(button => button.textContent)).toEqual([
       'How much did each store sell yesterday?',
       'Which orders are still pending right now?',
+      'Mark a product as sold out',
       'Which products are disabled?'
     ])
     suggestions.forEach(button => expect(button).toHaveAttribute('data-variant', 'secondary'))
@@ -430,7 +465,7 @@ describe('states of the chat', () => {
   it('has the empty title one level under the title of the panel', () => {
     setAssistant()
     renderPanel()
-    expect(screen.getByRole('heading', { level: 3, name: 'How can I help?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Your AI assistant for the Dashboard' })).toBeInTheDocument()
   })
 
   it('disables the suggestions when the usage limit is reached', () => {
@@ -446,7 +481,7 @@ describe('states of the chat', () => {
     setAssistant({ items: [{ kind: 'user', key: 'u1', text: 'Hello' }] })
     renderPage()
     expect(screen.getByText('Messages')).toBeInTheDocument()
-    expect(screen.queryByText('How can I help?')).toBeNull()
+    expect(screen.queryByText('Your AI assistant for the Dashboard')).toBeNull()
   })
 })
 

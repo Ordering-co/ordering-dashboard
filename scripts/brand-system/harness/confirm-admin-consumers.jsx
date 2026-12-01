@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 
-import { ConfirmAdmin } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/ConfirmAdmin'
+import { ConfirmAdmin } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/ConfirmAdmin'
 
 const fixtureSession = [{
   auth: true,

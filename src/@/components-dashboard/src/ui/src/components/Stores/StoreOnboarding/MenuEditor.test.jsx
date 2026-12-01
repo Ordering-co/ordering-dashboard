@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
+import { act, render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ThemeProvider } from 'styled-components'
 import theme from '~/theme.json'
@@ -9,11 +9,6 @@ import { BusinessProductAddFormUI } from '../BusinessProductAddForm'
 import { BusinessProductsCategoyInfo } from '../BusinessProductsCategoyInfo'
 vi.mock('../../../../../contexts/LanguageContext', () => ({ useLanguage: () => [{}, (_, fallback) => fallback] }))
 vi.mock('../../../../../contexts/ConfigContext', () => ({ useConfig: () => [{ configs: { appointments: { value: true }, use_parent_category: { value: '1' } } }] }))
-vi.mock('../../Shared/Confirm', () => ({
-  Alert: ({ open, content }) => open ? <div role='alert'>{content}</div> : null,
-  Confirm: () => null
-}))
-vi.mock('../../Shared/Modal', () => ({ Modal: ({ open, children }) => open ? <div role='dialog'>{children}</div> : null }))
 vi.mock('../../Shared/ImageCrop', () => ({ ImageCrop: ({ handleChangePhoto }) => <button onClick={() => handleChangePhoto('data:image/png;base64,Y3JvcHBlZA==')}>Crop</button> }))
 vi.mock('../../Shared/ColorPicker', () => ({ ColorPicker: () => null }))
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -31,10 +26,12 @@ it.each([['Food', 'header', 0], ['Food', 'image', 1], ['Pizza', 'images', 0]])('
   if (name === 'Pizza') expect(screen.getByPlaceholderText('Write price')).toHaveValue(0)
   expect(screen.queryByText('Ribbon')).toBeNull()
   const inputs = view.container.querySelectorAll('input[type=file]')
-  fireEvent.change(inputs[inputIndex], { target: { files: [new File(['png'], 'menu.png', { type: 'image/png' })] } })
+  expect(inputs[inputIndex]).toHaveAttribute('accept', expect.stringContaining('image/webp'))
+  fireEvent.change(inputs[inputIndex], { target: { files: [new File(['webp'], 'menu.webp', { type: 'image/webp' })] } })
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-  act(() => { readers[0].result = 'data:image/png;base64,b3JpZ2luYWw='; readers[0].onload() })
-  fireEvent.click(screen.getByRole('button', { name: 'Crop' }))
+  act(() => { readers[0].result = 'data:image/webp;base64,b3JpZ2luYWw='; readers[0].onload() })
+  const crop = await screen.findByRole('dialog', { name: 'Image crop' })
+  fireEvent.click(within(crop).getByRole('button', { name: 'Crop' }))
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ patch: expect.objectContaining({ [field]: 'data:image/png;base64,Y3JvcHBlZA==' }) })))
   await waitFor(() => expect(screen.getByRole('button', { name: `Edit ${name}` })).toBeVisible())

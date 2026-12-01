@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage, useUtils } from '~components'
 import { useIsPhone } from '../../Shared/Product/useIsPhone'
 import { SnoozeComponent } from '../SnoozeComponent'
+import { StorePreviewAction } from './StorePreviewControls'
 import { useStoreDeactivateConfirm } from '../../../hooks/useStoreDeactivateConfirm'
 import {
   Avatar,
@@ -31,8 +32,9 @@ import './store-editor.css'
 // @param {Function} props.handleChangeActiveBusiness  `(enabled) => Promise<{ ok, error } | void>`. The switch shows the value it
 //                                                 asks for while it saves and goes back to the stored one if the save did not land.
 // @param {Function} props.onOpenCategories        «Categories & products».
-// @param {string}   [props.storeUrl]              Public URL of the store; Preview is disabled without it.
-// @param {Function} props.onOpenSite              Preview.
+// @param {object}   [props.previewItem]           The «Preview» entry of the ⋯ menu (shared with the shortcut), or null when hidden.
+// @param {object}   [props.preview]               `useStorePreviewActions`: «Preview» is drawn with the shortcuts, one
+//                                                 button that opens the site, or the menu of sites. Without it only the ⋯ entry stays.
 // @param {boolean}  props.isAllowRegisteredBusiness  Duplicate is only in the menu when true (canRegisterStores, ).
 // @param {Function} props.handleDuplicateBusiness   `() => Promise<{ ok } | void>`. redesign stores 4.B (decision 6, G1-27): asked first,
 //                                                 and the confirmation stays busy (no second copy) until it answers.
@@ -62,6 +64,9 @@ export const StoreEditorHeader = ({
   onOpenCategories,
   storeUrl,
   onOpenSite,
+  previewItem,
+  previewTrigger,
+  preview,
   isAllowRegisteredBusiness,
   handleDuplicateBusiness,
   handleDeleteBusiness,
@@ -170,14 +175,17 @@ export const StoreEditorHeader = ({
     disconnected: t('CONNECTION_DISCONNECTED', 'Connection disconnected')
   }
 
+  const previewEntry = previewItem !== undefined
+    ? previewItem
+    : {
+        key: 'preview',
+        label: t('PREVIEW', 'Preview'),
+        icon: Eye,
+        disabled: !storeUrl || loading,
+        onSelect: onOpenSite
+      }
   const menuItems = [
-    {
-      key: 'preview',
-      label: t('PREVIEW', 'Preview'),
-      icon: Eye,
-      disabled: !storeUrl || loading,
-      onSelect: onOpenSite
-    },
+    ...(previewEntry ? [previewEntry] : []),
     ...(isAllowRegisteredBusiness
       ? [{
           key: 'duplicate',
@@ -249,7 +257,7 @@ export const StoreEditorHeader = ({
               onClick={onToggleExpand}
             />
           )}
-          <Menu icon={Ellipsis} label={t('MORE_ACTIONS', 'More actions')} items={menuItems} />
+          <Menu icon={Ellipsis} label={t('MORE_ACTIONS', 'More actions')} items={menuItems} triggerProps={{ ref: previewTrigger }} />
           {closeButton}
         </div>
       </div>
@@ -272,6 +280,7 @@ export const StoreEditorHeader = ({
           {t('CATEGORIES_AND_PRODUCTS', 'Categories & products')}
         </a>
         <Button disabled={loading} onClick={() => setIsSnoozeOpen(true)}>{t('SNOOZE', 'Snooze')}</Button>
+        {preview && <StorePreviewAction preview={preview} />}
         {streamConnectionState?.enabled && !loading && (
           <>
             {streamConnectionState.loading && <Skeleton size='var(--od-x-cell-person)' block='var(--od-x-badge-height)' />}

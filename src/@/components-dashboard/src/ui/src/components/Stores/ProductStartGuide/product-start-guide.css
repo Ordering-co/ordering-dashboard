@@ -1,0 +1,65 @@
+/*
+ * redesign  · Product › start guide (how to start a new menu): the three ways in, as a column of buttons.
+ * Values: --od-* and --od-x-* only. Logical properties, so a right-to-left page mirrors without a theme flag.
+ */
+
+.odc-start-guide-item {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: calc(2 * var(--od-x-control-height-lg));
+  margin-block-start: var(--od-space-5);
+  padding-block: var(--od-x-space-2-5);
+  padding-inline: var(--od-space-4);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  cursor: pointer;
+  transition:
+    border-color var(--od-duration-base) var(--od-ease-standard),
+    background-color var(--od-duration-base) var(--od-ease-standard);
+}
+
+/* the dialog's title sits right above the first item: the gap only goes between items */
+.odc-start-guide-item:first-child {
+  margin-block-start: 0;
+}
+
+.odc-start-guide-item:hover {
+  border-color: var(--od-action);
+  background-color: var(--od-action-soft);
+}
+
+.odc-start-guide-item:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+}
+
+.odc-start-guide-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: var(--od-space-4);
+}
+
+.odc-start-guide-icon svg {
+  inline-size: var(--od-x-icon-lg);
+  block-size: var(--od-x-icon-lg);
+}
+
+.odc-start-guide-info {
+  flex: 1;
+}
+
+.odc-start-guide-info h3 {
+  margin: 0;
+  font-size: var(--od-type-content-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-start-guide-info p {
+  margin: 0;
+  font-size: var(--od-type-secondary-size);
+  font-weight: var(--od-font-weight-regular);
+  line-height: var(--od-x-leading-ui);
+}

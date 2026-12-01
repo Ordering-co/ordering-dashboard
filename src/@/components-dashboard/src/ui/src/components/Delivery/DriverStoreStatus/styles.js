@@ -9,7 +9,7 @@ export const Container = styled.div`
   /* redesign tanda AB (, O-3): the inset of the other operations pages (20px, so the page starts at x = 268 after the sidebar,
      not 272 with the 24px page gutter): space-5 minus space-1 */
   padding: calc(var(--od-space-5) - var(--od-space-1));
-  max-height: 100vh;
+  max-block-size: 100vh;
   overflow: auto;
 `
 
@@ -22,7 +22,7 @@ export const FiltersContainer = styled.div`
 `
 
 export const FilterItem = styled.div`
-  min-inline-size: min(100%, 220px);
+  min-inline-size: min(100%, var(--od-x-filter-field-min));
   flex: 0 1 auto;
 `
 

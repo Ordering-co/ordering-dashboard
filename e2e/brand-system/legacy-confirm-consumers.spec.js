@@ -48,8 +48,8 @@ test('legacy Confirm preserves populated content filtering and independent scala
 
   const cancel = confirm.getByRole('button', { name: 'Cancel legacy change', exact: true })
   const accept = confirm.getByRole('button', { name: 'Keep legacy change', exact: true })
-  await expect(cancel).toHaveCSS('height', '45px')
-  await expect(accept).toHaveCSS('height', '45px')
+  await expect(cancel).toHaveCSS('height', '44px')
+  await expect(accept).toHaveCSS('height', '44px')
   for (const button of [cancel, accept, iconButton(confirm)]) {
     expect(await button.getAttribute('type')).toBe(null)
     expect(await button.evaluate(element => element.type)).toBe('submit')
@@ -83,8 +83,8 @@ test('legacy Confirm keeps default width, RTL list spacing, and independent back
   const list = populated.locator('ul')
   await expect(list).toHaveCSS('padding-left', '0px')
   await expect(list).toHaveCSS('padding-right', '30px')
-  await expect(list.locator('li').first()).toHaveCSS('margin-top', '7px')
-  await expect(list.locator('li').first()).toHaveCSS('margin-bottom', '7px')
+  await expect(list.locator('li').first()).toHaveCSS('margin-top', '8px')
+  await expect(list.locator('li').first()).toHaveCSS('margin-bottom', '8px')
   await page.mouse.click(2, 2)
   await expect(populated).not.toBeVisible()
   await expect(page.getByTestId('legacy-confirm-events')).toHaveText('["protected-close","confirm-close"]')

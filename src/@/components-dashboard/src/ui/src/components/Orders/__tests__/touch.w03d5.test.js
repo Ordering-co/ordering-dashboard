@@ -120,8 +120,7 @@ describe('W0-3d5: what stays as it was (listed in the delivery, decided by the o
   // [file, query (null: no media), selector, the property that holds the target]
   it.each([
     // <input> and <textarea> cannot hold a pseudo-element
-    [FILES.refund, null, '.odc-refund-amount .od-field', '--od-field-touch-target'],
-    [FILES.refund, PHONE, '.odc-refund-amount .od-field-input', 'min-block-size'],
+    // (the refund amount is no longer here: it is a Product TextField, which carries the area on its frame; see below)
     [FILES.review, COARSE_ONLY, '.odc-review-field', 'min-block-size'],
     [FILES.regression, COARSE_ONLY, '.odc-regression-reason', 'min-block-size'],
     // chips wrap at 8px: two rows would cross by 4px
@@ -137,9 +136,19 @@ describe('W0-3d5: what stays as it was (listed in the delivery, decided by the o
     expect(rule, `${selector} { ${property}: ${COARSE} }`).toBeTruthy()
   })
 
+  // the refund amount moved from the legacy Input (a 44px box, owner decision) to Product TextField. Product's field.css
+  // gives its frame the 44px area on a coarse pointer or a phone (32px seen, 44px answering), so the target remains without a rule here.
+  it('the refund amount is a Product TextField whose frame carries the 44px area on a coarse pointer or a phone', () => {
+    expect(read('OrderBill/RefundToWallet.js')).toMatch(/className='odc-refund-amount'>\s*<TextField/)
+    const field = rulesOf(mediaBlocks(read('../Shared/Product/field.css'), PHONE).join('\n'))
+    const area = field.find(([s, body]) => s.includes('.odc-field-control:has(> .odc-field-input)::after') && body.includes(AREA_INSET))
+    expect(area, 'the Product field frame area in the phone @media').toBeTruthy()
+    expect(read(FILES.refund)).not.toMatch(/\.od-field/)
+  })
+
   it('the rules that still grow a box are exactly these (a new one would be a decision for the owner)', () => {
     expect(Object.fromEntries(Object.entries(FILES).map(([key, file]) => [key, growing(read(file)).sort()]))).toEqual({
-      refund: ['.odc-refund-amount .od-field-input'],
+      refund: [],
       review: ['.odc-review-chip', '.odc-review-field'].sort(),
       clone: ['.odc-clone-option'],
       regression: ['.odc-regression-reason'],

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'styled-components'
-import { Check2, ThreeDotsVertical } from 'react-bootstrap-icons'
+import { Check, Ellipsis } from '../../../Shared/Icon'
+import { IconButton } from '../../../Shared/Product/Button'
 import { useLanguage } from '~components'
 
 import { getIconCard } from '../../../../utils'
@@ -100,7 +101,7 @@ export const PaymentCard = (props) => {
             />
               )
             : (
-            <Check2 style={{ marginRight: 10, fontSize: 20, color: theme.colors.primary }} />
+            <Check style={{ marginInlineEnd: 'var(--od-space-3)', color: 'var(--od-action)' }} />
               )
         )}
         {!card?.default && !isLoading && (
@@ -109,16 +110,14 @@ export const PaymentCard = (props) => {
             onKeyDown={handleMenuKeyDown}
             onBlur={handleMenuBlur}
           >
-            <button
-              type='button'
+            <IconButton
+              icon={Ellipsis}
               ref={cardActionsRef}
-              aria-label={t('CARD_ACTIONS', 'Card actions: _card_').split('_card_').join(`${card?.data?.brand ?? ''} ${card?.data?.last4 ?? ''}`.trim())}
+              label={t('CARD_ACTIONS', 'Card actions: _card_').split('_card_').join(`${card?.data?.brand ?? ''} ${card?.data?.last4 ?? ''}`.trim())}
               aria-haspopup='menu'
               aria-expanded={isShowActions}
               onClick={() => setIsShowActions(prev => !prev)}
-            >
-              <ThreeDotsVertical aria-hidden='true' />
-            </button>
+            />
             {
               isShowActions && (
                 <ActionsContent role='menu'>

@@ -1,14 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
-import { XLg, InfoCircle, ArrowsAngleContract, ArrowsAngleExpand } from 'react-bootstrap-icons'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import { useLanguage } from '../../../../../index'
-import { IconButton, Button } from '../../../styles'
-import { Modal, NotFoundSource } from '../../Shared'
-import MdcPlayCircle from '@meronex/icons/mdc/MdcPlayCircle'
-import BsArrowRight from '@meronex/icons/bs/BsArrowRight'
+import { Button, Dialog, IconButton, Skeleton, EmptyState } from '../../Shared/Product'
+import { ArrowRight, CircleAlert, Info, Maximize2, Minimize2, X } from '../../Shared/Icon'
 import { EmailSetting } from '../EmailSetting'
 import { NotificationSetting } from '../NotificationSetting'
 import { SettingsList } from '../SettingsList'
@@ -24,9 +19,18 @@ import {
   MoreInfo,
   CategoryExtraContent,
   IframeWrapper,
+  DialogFrame,
   SubCategoryWrapper,
   SkeletonWrapper
 } from './styles'
+
+// the icon set has no play glyph: the video's play button draws its own circle and triangle
+const PlayCircle = () => (
+  <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    <circle cx='12' cy='12' r='10' />
+    <polygon points='10 8 16 12 10 16 10 8' />
+  </svg>
+)
 
 export const SettingsDetail = (props) => {
   const {
@@ -57,7 +61,7 @@ export const SettingsDetail = (props) => {
 
   const expandSidebar = () => {
     const element = document.getElementById('catDescription')
-    if (isExpand) element.style.width = '500px'
+    if (isExpand) element.style.width = 'var(--od-x-store-panel)'
     else element.style.width = 'var(--app-width, 100vw)'
     setIsExpand(prev => !prev)
   }
@@ -68,9 +72,9 @@ export const SettingsDetail = (props) => {
         document.getElementById('catDescription').style.width = 'var(--app-width, 100vw)'
       } else {
         if ((extraInfoOpen || extraSubCatOpen) && width >= 1000) {
-          document.getElementById('catDescription').style.width = '1000px'
+          document.getElementById('catDescription').style.width = 'var(--od-x-store-panel-wide)'
         } else {
-          document.getElementById('catDescription').style.width = '500px'
+          document.getElementById('catDescription').style.width = 'var(--od-x-store-panel)'
         }
       }
     }
@@ -88,7 +92,7 @@ export const SettingsDetail = (props) => {
   useEffect(() => {
     if (width < 1000) return
     if (extraInfoOpen || extraSubCatOpen) {
-      document.getElementById('catDescription').style.width = '1000px'
+      document.getElementById('catDescription').style.width = 'var(--od-x-store-panel-wide)'
     } else {
       toggleMainContent()
     }
@@ -159,27 +163,24 @@ export const SettingsDetail = (props) => {
         <DescriptionHeader>
           <HeaderIcons>
             {category?.support_url && (
-              <IconButton aria-label={t('MORE_INFO', 'More info')} onClick={() => handleExtraOpen(true)}>
-                <InfoCircle />
-              </IconButton>
+              <IconButton icon={Info} label={t('MORE_INFO', 'More info')} onClick={() => handleExtraOpen(true)} />
             )}
             <IconButton
-              color='black'
-              aria-label={t('CLOSE', 'Close')}
+              icon={X}
+              label={t('CLOSE', 'Close')}
               onClick={handleClose}
-            >
-              <XLg />
-            </IconButton>
+            />
           </HeaderIcons>
         </DescriptionHeader>
         {
           !category && (
-            <SkeletonWrapper>
-              <Skeleton width={100} height={30} />
-              <Skeleton height={20} />
-              <Skeleton height={50} />
-              <Skeleton width={200} height={150} />
-              <Skeleton height={20} />
+            <SkeletonWrapper className='odc-root' aria-busy='true'>
+              <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+              <Skeleton size='var(--od-space-9)' block='var(--od-space-5)' />
+              <Skeleton block='var(--od-space-4)' />
+              <Skeleton block='var(--od-space-6)' />
+              <Skeleton size='var(--od-x-map-edit)' block='var(--od-x-wizard-map)' />
+              <Skeleton block='var(--od-space-4)' />
             </SkeletonWrapper>
           )
         }
@@ -189,12 +190,10 @@ export const SettingsDetail = (props) => {
               <p>{category.name}</p>
               {width > 576 && !extraInfoOpen && !extraSubCatOpen && (
                 <IconButton
-                  color='black'
-                  aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
+                  icon={isExpand ? Minimize2 : Maximize2}
+                  label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
                   onClick={expandSidebar}
-                >
-                  {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-                </IconButton>
+                />
               )}
             </CategoryName>
             <Description>{category?.description}</Description>
@@ -204,7 +203,7 @@ export const SettingsDetail = (props) => {
             {category?.video && (
               <VideoContainer>
                 <button type='button' className='od-glyph-overlay' aria-label={t('PLAY_VIDEO', 'Play video')} onClick={playVideo}>
-                  <MdcPlayCircle />
+                  <PlayCircle />
                 </button>
                 <video muted id='categoryVideo' className='w-100 custom-video' playsInline>
                   <source src={category.video} type='video/mp4' />
@@ -212,9 +211,8 @@ export const SettingsDetail = (props) => {
                 </video>
               </VideoContainer>
             )}
-            <Button className='all-setting' color='primary' borderRadius='8px' onClick={() => handleExtraOpen(false)}>
-              <span>{t('SETTINGS', 'All settings')}</span>
-              <BsArrowRight />
+            <Button className='all-setting' variant='primary' size='lg' iconEnd={ArrowRight} onClick={() => handleExtraOpen(false)}>
+              {t('SETTINGS', 'All settings')}
             </Button>
           </Content>
         )}
@@ -225,25 +223,26 @@ export const SettingsDetail = (props) => {
             ? (
             <CategoryExtraContent>
               <IconButton
-                color='black'
-                aria-label={t('CLOSE', 'Close')}
+                icon={X}
+                label={t('CLOSE', 'Close')}
                 onClick={() => setExtraInfoOpen(false)}
-              >
-                <XLg />
-              </IconButton>
-              <IframeWrapper dangerouslySetInnerHTML={{ __html: `<iframe src=${category.support_url} style="width: 100%; height: 100%;" />` }} />
+              />
+              <IframeWrapper dangerouslySetInnerHTML={{ __html: `<iframe src=${category.support_url} style="inline-size: 100%; block-size: 100%;" />` }} />
             </CategoryExtraContent>
               )
             : (
             <>
-              <Modal
-                width='70%'
-                height='90vh'
+              <Dialog
                 open
-                onClose={() => setExtraInfoOpen(false)}
+                size='lg'
+                title={t('MORE_INFO', 'More info')}
+                closeLabel={t('CLOSE', 'Close')}
+                onOpenChange={() => setExtraInfoOpen(false)}
               >
-                <IframeWrapper dangerouslySetInnerHTML={{ __html: `<iframe src=${category.support_url} style="width: 100%; height: 100%;" />` }} />
-              </Modal>
+                <DialogFrame>
+                  <IframeWrapper dangerouslySetInnerHTML={{ __html: `<iframe src=${category.support_url} style="inline-size: 100%; block-size: 100%;" />` }} />
+                </DialogFrame>
+              </Dialog>
             </>
               )}
         </>
@@ -255,12 +254,10 @@ export const SettingsDetail = (props) => {
             ? (
             <CategoryExtraContent>
               <IconButton
-                color='black'
-                aria-label={t('CLOSE', 'Close')}
+                icon={X}
+                label={t('CLOSE', 'Close')}
                 onClick={onCloseSettingsList}
-              >
-                <XLg />
-              </IconButton>
+              />
               <SubCategoryWrapper>
                 {(category?.key === 'email_configs') && (
                   <EmailSetting
@@ -288,11 +285,12 @@ export const SettingsDetail = (props) => {
               )
             : (
             <>
-              <Modal
-                width='70%'
-                height='90vh'
+              <Dialog
                 open
-                onClose={onCloseSettingsList}
+                size='lg'
+                title={category?.name ?? t('SETTINGS', 'All settings')}
+                closeLabel={t('CLOSE', 'Close')}
+                onOpenChange={onCloseSettingsList}
               >
                 <SubCategoryWrapper>
                   {(category?.key === 'email_configs') && (
@@ -317,18 +315,14 @@ export const SettingsDetail = (props) => {
                     />
                   )}
                 </SubCategoryWrapper>
-              </Modal>
+              </Dialog>
             </>
               )}
         </>
       )}
 
       {extraInfoOpen && !category.support_url && (
-        <NotFoundSource
-          content={t('NOT_FOUND_SUPPORTURL', 'Sorry, we couldn\'t find the support url.')}
-          btnTitle={t('PROFILE_CATEGORY_REDIRECT', 'Go to Category')}
-          onClickButton={handleClose}
-        />
+        <EmptyState icon={CircleAlert} title={t('NOT_FOUND_SUPPORTURL', 'Sorry, we couldn\'t find the support url.')} action={<Button variant='primary' onClick={handleClose}>{t('PROFILE_CATEGORY_REDIRECT', 'Go to Category')}</Button>} />
       )}
     </Container>
   )

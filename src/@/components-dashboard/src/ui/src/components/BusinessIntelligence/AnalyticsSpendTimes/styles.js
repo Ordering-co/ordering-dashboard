@@ -1,6 +1,4 @@
-import styled, { css } from 'styled-components'
-
-import { glyphButtonReset } from '../../../styles/glyphButton'
+import styled from 'styled-components'
 
 export const Container = styled.div`
   box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
@@ -28,29 +26,7 @@ export const ChartHeaderContainer = styled.div`
 export const ActionBlock = styled.div`
   display: flex;
   align-items: center;
-
-  ${glyphButtonReset}
-
-  svg {
-    font-size: 16px;
-    color: #212121;
-    cursor: pointer;
-
-    &.download-view {
-      margin-left: 15px;
-      ${props => props.theme?.rtl && css`
-        margin-right: 15px;
-        margin-left: 0;
-      `}
-    }
-  }
-
-  ${({ disabled }) => disabled && css`
-    svg {
-      color: ${props => props.theme?.colors.disabled};
-      cursor: not-allowed;
-    }
-  `}
+  gap: var(--od-space-2);
 `
 
 export const EmptyContent = styled.div`

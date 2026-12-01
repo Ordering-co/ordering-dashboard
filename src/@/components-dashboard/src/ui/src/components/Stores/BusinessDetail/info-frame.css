@@ -1,0 +1,20 @@
+/*
+ * Store details: the scrolling box that holds the sections. It lives in CSS (not in the styled component) because the
+ * breakpoint is a literal that only an @media prelude may hold, and because the custom property must be set here, in the same
+ * sheet as the rule that overrides it. Values: --od-* and --od-x-* only.
+ *
+ *  OP-20: this box scrolls, so it is where the sticky P/SaveBar stops. It resets the offset of the editor's padding
+ * (store-editor.css) and, from 1000px, gives back its own (the rule is the editor's: .odc-se-content .odc-savebar).
+ */
+
+.odc-sd-info {
+  --odc-bar-end: 0;
+}
+
+@media (min-width: 1000px) {
+  .odc-sd-info {
+    --odc-info-pad: var(--od-space-5);
+    --odc-bar-end: calc(var(--odc-info-pad) * -1);
+    padding: var(--odc-info-pad);
+  }
+}

@@ -2,7 +2,7 @@
   @apply od-box-border;
   background: var(--od-field-surface);
   color: var(--od-field-text);
-  border: 1px solid var(--od-field-border);
+  border: var(--od-x-hairline) solid var(--od-field-border);
   border-radius: var(--od-field-radius);
   font-family: var(--od-field-font);
   font-size: var(--od-field-font-size);
@@ -74,15 +74,15 @@
 
 .od-ui:where(.od-field-input) {
   min-height: var(--od-field-compact-height);
-  line-height: calc(var(--od-field-compact-height) - 2px);
-  padding: 0 10px;
+  line-height: calc(var(--od-field-compact-height) - var(--od-x-hairline) * 2);
+  padding: 0 var(--od-x-space-2-5);
 }
 
 .od-ui:where(.od-field-textarea) {
   @apply od-resize-none;
   min-height: var(--od-field-compact-height);
-  line-height: 1.4;
-  padding: 6px 10px;
+  line-height: var(--od-x-leading-ui);
+  padding: var(--od-x-space-1-5) var(--od-x-space-2-5);
 }
 
 .od-ui:where(.od-input-group) {
@@ -99,6 +99,6 @@
 @media (prefers-reduced-motion: reduce) {
   .od-ui:where(.od-field) {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

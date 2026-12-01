@@ -1,10 +1,10 @@
 import React from 'react'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useHistory } from 'react-router-dom'
-import { ThemeProvider } from 'styled-components'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useListingSearchSeed } from '../useListingSearchSeed'
-import { SearchBar } from '../../components/Shared/SearchBar'
+import { useSearchFieldQuery } from '../useSearchFieldQuery'
+import { SearchField } from '../../components/Shared/Product/FilterBar'
 
 let history
 const Probe = ({ enabled = true }) => {
@@ -46,26 +46,95 @@ describe('useListingSearchSeed', () => {
   })
 })
 
-describe('SearchBar with a value set from outside', () => {
-  const theme = { colors: { primary: '#000', borderColor: '#eee', lightGray: '#ccc' } }
-  const renderBar = (search, onSearch = vi.fn()) => render(
-    <ThemeProvider theme={theme}><SearchBar search={search} onSearch={onSearch} /></ThemeProvider>
-  )
+const SearchProbe = ({ search, onSearch, delay }) => {
+  const fieldProps = useSearchFieldQuery(search, onSearch, delay)
+  return <SearchField {...fieldProps} label='Search orders' clearLabel='Clear search' />
+}
 
-  it('shows a seeded search and clears it again', () => {
-    const { rerender } = renderBar('ana')
-    const input = screen.getByRole('textbox')
-    expect(input).toHaveValue('ana')
-    rerender(<ThemeProvider theme={theme}><SearchBar search='' onSearch={vi.fn()} /></ThemeProvider>)
-    expect(input).toHaveValue('')
+describe('useSearchFieldQuery with Product SearchField', () => {
+  const input = () => screen.getByRole('searchbox', { name: 'Search orders' })
+  const changeInput = value => fireEvent.change(input(), { target: { value } })
+  const clearInput = () => fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+  const advance = ms => act(() => { vi.advanceTimersByTime(ms) })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
-  it('never overwrites what the person is typing', () => {
-    const { rerender } = renderBar('a')
-    const input = screen.getByRole('textbox')
-    input.focus()
-    input.value = 'abc'
-    rerender(<ThemeProvider theme={theme}><SearchBar search='ab' onSearch={vi.fn()} /></ThemeProvider>)
-    expect(input).toHaveValue('abc')
+  it('shows an initial seed and an unfocused external reseed', () => {
+    const onSearch = vi.fn()
+    const { rerender } = render(<SearchProbe search='ana' onSearch={onSearch} />)
+    expect(input()).toHaveValue('ana')
+
+    rerender(<SearchProbe search='juan' onSearch={onSearch} />)
+    expect(input()).toHaveValue('juan')
+    expect(onSearch).not.toHaveBeenCalled()
+  })
+
+  it('preserves a focused draft on a nonempty reseed and accepts an external reset', () => {
+    vi.useFakeTimers()
+    const onSearch = vi.fn()
+    const { rerender } = render(<SearchProbe search='a' onSearch={onSearch} />)
+    input().focus()
+    changeInput('abc')
+
+    rerender(<SearchProbe search='ab' onSearch={onSearch} />)
+    expect(input()).toHaveValue('abc')
+
+    rerender(<SearchProbe search='' onSearch={onSearch} />)
+    expect(input()).toHaveValue('')
+    expect(input()).toHaveFocus()
+    advance(750)
+    expect(onSearch).not.toHaveBeenCalled()
+  })
+
+  it('debounces the raw text from the last change and leaves Enter alone', () => {
+    vi.useFakeTimers()
+    const onSearch = vi.fn()
+    render(<SearchProbe search='' onSearch={onSearch} />)
+    changeInput('a')
+    advance(500)
+    changeInput('  ana  ')
+    expect(input()).toHaveValue('  ana  ')
+    fireEvent.keyDown(input(), { key: 'Enter' })
+
+    advance(749)
+    expect(onSearch).not.toHaveBeenCalled()
+    advance(1)
+    expect(onSearch.mock.calls).toEqual([['  ana  ']])
+  })
+
+  it('clears immediately, cancels the pending draft and restores focus', () => {
+    vi.useFakeTimers()
+    const onSearch = vi.fn()
+    render(<SearchProbe search='' onSearch={onSearch} />)
+    changeInput('ana')
+    screen.getByRole('button', { name: 'Clear search' }).focus()
+    clearInput()
+
+    expect(input()).toHaveValue('')
+    expect(input()).toHaveFocus()
+    expect(onSearch.mock.calls).toEqual([['']])
+    advance(750)
+    expect(onSearch.mock.calls).toEqual([['']])
+  })
+
+  it('dispatches each change and clear once when delay is zero', () => {
+    const onSearch = vi.fn()
+    render(<SearchProbe search='' onSearch={onSearch} delay={0} />)
+    changeInput(' ana ')
+    expect(onSearch.mock.calls).toEqual([[' ana ']])
+    clearInput()
+    expect(onSearch.mock.calls).toEqual([[' ana '], ['']])
+  })
+
+  it('cancels a pending search on unmount', () => {
+    vi.useFakeTimers()
+    const onSearch = vi.fn()
+    const { unmount } = render(<SearchProbe search='' onSearch={onSearch} />)
+    changeInput('ana')
+    unmount()
+    advance(750)
+    expect(onSearch).not.toHaveBeenCalled()
   })
 })

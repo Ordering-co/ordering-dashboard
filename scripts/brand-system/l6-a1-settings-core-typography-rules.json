@@ -106,26 +106,6 @@
       "replace": "var(--od-type-secondary-size)"
     },
     {
-      "id": "a1-settings-core-infohelpbox-categoryname-p-20px-26ba7c",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/InfoHelpBox/styles.js",
-      "component": "CategoryName",
-      "property": "font-size",
-      "context": "p",
-      "match": "20px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "a1-settings-core-infohelpbox-description-root-14px-ac5015",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/InfoHelpBox/styles.js",
-      "component": "Description",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
       "id": "a1-settings-core-settingitemui-title-root-13px-e96721",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/SettingItemUI/styles.js",
@@ -144,16 +124,6 @@
       "context": "<root>",
       "match": "12px",
       "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "a1-settings-core-settingsdetail-content-button-all-setting-span-14px-b13704",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/SettingsDetail/styles.js",
-      "component": "Content",
-      "property": "font-size",
-      "context": "button.all-setting > span",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
     },
     {
       "id": "a1-settings-core-settingsdetail-categoryname-p-20px-284bb4",
@@ -354,16 +324,6 @@
       "context": "<root>",
       "match": "12px",
       "replace": "var(--od-type-secondary-size)"
-    },
-    {
-      "id": "a1-settings-core-settingsimage-imageactions-button-13px-6c045c",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/SettingsImage/styles.js",
-      "component": "ImageActions",
-      "property": "font-size",
-      "context": "button",
-      "match": "13px",
-      "replace": "var(--od-type-control-size)"
     }
   ],
   "preservations": [
@@ -401,17 +361,6 @@
       "evidence": "IconWrapper svg: el glifo GearFill o la imagen del ajuste."
     },
     {
-      "id": "a1-settings-core-pres-infohelpbox-videocontainer-svg-34px-31f6d3",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/InfoHelpBox/styles.js",
-      "component": "VideoContainer",
-      "property": "font-size",
-      "context": "svg",
-      "match": "34px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'; migrarlo ataria el tamano del glifo a una escala tipografica que no le aplica. Cualquier cambio de componente, propiedad, contexto, valor o cardinalidad reabre la clasificacion.",
-      "evidence": "VideoContainer svg: el glifo MdcPlayCircle sobre el video."
-    },
-    {
       "id": "a1-settings-core-pres-settingitemui-iconwrapper-svg-24px-fb06f2",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/SettingItemUI/styles.js",
@@ -423,35 +372,13 @@
       "evidence": "IconWrapper svg: el glifo del icono de la tarjeta de ajuste."
     },
     {
-      "id": "a1-settings-core-pres-settingsdetail-videocontainer-svg-34px-a8e665",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/SettingsDetail/styles.js",
-      "component": "VideoContainer",
-      "property": "font-size",
-      "context": "svg",
-      "match": "34px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'; migrarlo ataria el tamano del glifo a una escala tipografica que no le aplica. Cualquier cambio de componente, propiedad, contexto, valor o cardinalidad reabre la clasificacion.",
-      "evidence": "VideoContainer svg: el mismo glifo MdcPlayCircle que InfoHelpBox, en la otra pantalla que monta el video."
-    },
-    {
-      "id": "a1-settings-core-pres-settingslist-passwordinputwrapper-button-svg-18px-bddcd7",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Settings/SettingsList/styles.js",
-      "component": "PasswordInputWrapper",
-      "property": "font-size",
-      "context": "button > svg",
-      "match": "18px",
-      "reason": "Este font-size dimensiona un glifo de icono, no texto legible. Los siete roles son roles de TEXTO y ninguno significa 'tamano de icono'; migrarlo ataria el tamano del glifo a una escala tipografica que no le aplica. Cualquier cambio de componente, propiedad, contexto, valor o cardinalidad reabre la clasificacion.",
-      "evidence": "PasswordInputWrapper button > svg: el glifo de mostrar/ocultar contrasena."
-    },
-    {
       "id": "a1-settings-core-pres-settingsselectui-selectcontent-p-14px-2dfe66",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Settings/SettingsSelectUI/styles.js",
       "component": "SelectContent",
       "property": "font-size",
       "context": "p",
-      "match": "14px",
+      "match": "var(--od-type-content-size)",
       "reason": "This selector matches no node in the component's current markup: it lives in a component the product does render, but nothing it renders is reached by it, so the declaration can never apply. Asserting a role over it would be asserting something unprovable. The distinction with a dead EXPORT is deliberate and decides the treatment: a whole component with no consumer is well formed and a fixture CAN mount it, so its role is demonstrable and it is migrated; a dead selector inside a live component is not.",
       "evidence": "SelectContent p: SettingsSelectUI/index.js:89-92 mete dentro de SelectContent un unico hijo, el Select compartido de Shared/UI, y Shared/UI/Select.jsx no renderiza ningun elemento <p> — su unica coincidencia de 'p>' en todo el archivo es el cierre de </SelectPrimitive.Popup>. El selector no alcanza a nada."
     }

@@ -2,24 +2,31 @@ import React, { createContext, useContext, useEffect, useId, useLayoutEffect, us
 import { createPortal } from 'react-dom'
 import { useTheme } from 'styled-components'
 import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../Product/Feedback'
 
-import { Button } from '../../../styles/Buttons'
+import { Button, IconButton } from '../Product/Button'
 import { Check, ChevronDown, Trash2 } from '../Icon'
-import { Pagination } from '../Pagination'
-import { SearchBar } from '../SearchBar'
 import { SearchField } from '../Product/FilterBar'
 import { Field } from '../Product/Field'
 import { useLanguage } from '../../../../../index'
+import { useSearchFieldQuery } from '../../../hooks/useSearchFieldQuery'
 import { firstSelectStyle } from './first-select-styles'
+import { PickerPagination, PickerSearchField } from './picker-controls'
 import { CONFIRM_DIALOG_LAYER, useDialogLayer } from './dialog-layer'
-import { PLACEMENT_EDGE, PLACEMENT_GAP, PLACEMENT_MODES, chooseFloating, useSelectSurface } from './selectPlacement'
+import { PLACEMENT_EDGE, PLACEMENT_GAP, PLACEMENT_MODES, chooseFloating, clippingAncestors, useSelectSurface } from './selectPlacement'
 import { createTypeahead, focusOption, focusSearch, navigateOptions, typeaheadFromField } from './selectKeyboard'
 import './first-select.css'
 
 // Opt-in list placement (`placement` / `fitTrigger`, see selectPlacement.js).
 const NO_FLOATING = { side: null, maxHeight: null }
+const sameFloating = (current, next) => (
+  current.side === next.side &&
+  current.maxHeight === next.maxHeight &&
+  (current.panelMaxHeight ?? null) === (next.panelMaxHeight ?? null) &&
+  (current.shiftY ?? null) === (next.shiftY ?? null) &&
+  Boolean(current.clamped) === Boolean(next.clamped) &&
+  Boolean(current.unavailable) === Boolean(next.unavailable)
+)
 
 // redesign F6i-2 (A3-02): a surface that draws its own visible label for a field (the Filters sheet) puts the id of that
 // label here; the C18 selects inside use it as the name of their trigger, followed by their current value. Without it a
@@ -44,7 +51,6 @@ export const FirstSelect = (props) => {
     isShowSearchBar,
     searchValue,
     handleChangeSearch,
-    searchBarIsCustomLayout,
     searchBarPlaceholder,
     searchBarIsNotLazyLoad,
     isDisabled,
@@ -74,6 +80,7 @@ export const FirstSelect = (props) => {
   // without the prop the list is laid out exactly as before.
   const surface = useSelectSurface(props)
   const fit = !!surface.fitTrigger
+  const searchQuery = useSearchFieldQuery(searchValue, handleChangeSearch, searchBarIsNotLazyLoad ? 0 : undefined, open)
   // redesign F6h-2 (A2-02), C18 only (opt-in per surface, pilot L2-09): the popup is a group that holds the search
   // field and a `role=listbox` that owns only the option rows; the listbox has a name and the field points to it. The
   // legacy list keeps its single `role=listbox` popup and a trigger with only the `id` the consumer passed.
@@ -91,6 +98,9 @@ export const FirstSelect = (props) => {
   const placementMode = PLACEMENT_MODES.includes(surface.placement) ? surface.placement : (fit ? 'auto' : null)
   const [floating, setFloating] = useState(NO_FLOATING)
   const [measureKey, setMeasureKey] = useState(0)
+  const measureFrameRef = useRef(null)
+  const openSideRef = useRef(null)
+  const invisibleBoundsRef = useRef(false)
   // redesign F6d-2 (Q3-11): `portal` (C18 lists only) draws the list in the shared layer host, as a fixed overlay
   // placed from the field, so a surface whose body clips or sizes to its content (a dialog) keeps its size. While
   // it is open it is a non-modal layer: a dialog below hands the answer over, like it does for a popover.
@@ -106,18 +116,20 @@ export const FirstSelect = (props) => {
   const listMounted = open && !!options && (!usePortal || !!layer.host)
   // C18 keyboard: where the focus goes when the list opens from the keyboard and the type-ahead buffer.
   const focusOnOpen = useRef(null)
+  const triggerPointerType = useRef(null)
   const typeahead = useRef(null)
 
-  const handleTriggerClick = event => {
-    if (
-      event.target.closest('.react-datepicker-wrapper') ||
-      event.target.closest('.react-datepicker')
-    ) {
-      event.preventBaseUIHandler?.()
-    }
+  const handleOpenChange = (nextOpen, { event }) => {
+    const pointerDownType = triggerPointerType.current
+    const touch = pointerDownType === 'touch' || event.pointerType === 'touch' ||
+      (!pointerDownType && window.matchMedia?.('(pointer: coarse)')?.matches)
+    triggerPointerType.current = null
+    if (nextOpen && fit && !usePortal && touch) focusOnOpen.current = 'browse'
+    setOpen(nextOpen)
   }
 
   const handleSelectKeyDown = event => {
+    triggerPointerType.current = null
     if (event.target !== event.currentTarget) {
       event.preventBaseUIHandler?.()
       return
@@ -181,6 +193,7 @@ export const FirstSelect = (props) => {
   // with room and, when the list is taller than that room, cap the options so they scroll inside it.
   useLayoutEffect(() => {
     if (!open || !placementMode) {
+      openSideRef.current = null
       setFloating(NO_FLOATING)
       return
     }
@@ -224,42 +237,159 @@ export const FirstSelect = (props) => {
       const overflows = theme?.rtl ? left < PLACEMENT_EDGE : right > (window.innerWidth || document.documentElement.clientWidth) - PLACEMENT_EDGE
       if (overflows) list.dataset.align = 'end'
     }
-    const natural = list.getBoundingClientRect().height
     const inner = list.querySelector('.od-first-select-options-inner')
-    const chrome = inner ? natural - inner.getBoundingClientRect().height : 0
-    setFloating(chooseFloating({ trigger, natural, chrome, mode: placementMode, fit }))
-  }, [listMounted, open, placementMode, fit, usePortal, measureKey])
+    const inlineFit = fit && !usePortal
+    let natural
+    let chrome
+    let minimumOptionHeight
+    if (inlineFit) {
+      const listStyles = list.style.cssText
+      const innerStyles = inner?.style.cssText
+      const listScrollTop = list.scrollTop
+      const innerScrollTop = inner?.scrollTop
+      try {
+        ;['max-height', 'transform', 'overflow-x', 'overflow-y', 'overscroll-behavior'].forEach(property => {
+          list.style.removeProperty(property)
+        })
+        if (inner) {
+          ;['max-height', 'flex', 'min-block-size', 'max-block-size', 'overflow'].forEach(property => {
+            inner.style.removeProperty(property)
+          })
+        }
+        natural = list.getBoundingClientRect().height
+        const innerHeight = inner?.getBoundingClientRect().height || 0
+        chrome = inner ? natural - innerHeight : 0
+        const firstOption = list.querySelector('.od-first-select-option')
+        minimumOptionHeight = firstOption?.getBoundingClientRect().height || 0
+        if (firstOption && inner) minimumOptionHeight += parseFloat(window.getComputedStyle(inner).paddingTop) || 0
+      } finally {
+        list.style.cssText = listStyles
+        if (inner) inner.style.cssText = innerStyles
+        if (list.scrollTop !== listScrollTop) list.scrollTop = listScrollTop
+        if (inner && inner.scrollTop !== innerScrollTop) inner.scrollTop = innerScrollTop
+      }
+    } else {
+      natural = list.getBoundingClientRect().height
+      chrome = inner ? natural - inner.getBoundingClientRect().height : 0
+      const firstOption = fit ? list.querySelector('.od-first-select-option') : null
+      minimumOptionHeight = firstOption?.getBoundingClientRect().height || 0
+    }
+    const touchBrowse = focusOnOpen.current === 'browse'
+    const next = chooseFloating({ trigger, natural, chrome, mode: placementMode, fit, useVisualViewport: fit, minimumOptionHeight, lockedSide: inlineFit ? openSideRef.current : null, touchBrowse })
+    if (inlineFit && next.unavailable) {
+      invisibleBoundsRef.current = true
+      if (isShowSearchBar && searchValue) handleChangeSearch?.('')
+      setOpen(false)
+      if (!touchBrowse || list.contains(document.activeElement)) trigger.focus({ preventScroll: true })
+      return
+    }
+    if (inlineFit) {
+      openSideRef.current = next.side
+      invisibleBoundsRef.current = false
+      setFloating(current => sameFloating(current, next) ? current : next)
+    } else {
+      setFloating(next)
+    }
+  }, [
+    listMounted,
+    open,
+    placementMode,
+    fit,
+    usePortal,
+    measureKey,
+    fit && !usePortal ? options?.length : null,
+    fit && !usePortal ? searchValue : null,
+    fit && !usePortal ? isShowSearchBar : null,
+    fit && !usePortal ? isLoading : null,
+    fit && !usePortal ? optionSkeletonHeight : null,
+    fit && !usePortal ? pagination?.pageSize : null,
+    fit && !usePortal ? pagination?.totalPages : null,
+    fit && !usePortal ? Boolean(handleChangePage) : null,
+    fit && !usePortal ? Boolean(onDelete) : null,
+    fit && !usePortal ? Boolean(onEdit) : null,
+    fit && !usePortal ? Boolean(props.optionBottomBorder) : null
+  ])
 
   useEffect(() => {
     if (!open || !placementMode) return
     // Measure again from the uncapped list when the viewport changes while it is open.
     const remeasure = () => {
+      if (fit && !usePortal) {
+        if (measureFrameRef.current !== null) return
+        measureFrameRef.current = window.requestAnimationFrame(() => {
+          measureFrameRef.current = null
+          setMeasureKey(key => key + 1)
+        })
+        return
+      }
       setFloating(NO_FLOATING)
       setMeasureKey(key => key + 1)
     }
-    // A fixed overlay does not follow its field when something scrolls under it (the body of a dialog, the page);
-    // the scrolling of the list itself is not that.
-    const handleScroll = event => {
-      if (dropdownReference.current?.contains(event.target)) return
+    const geometryChanged = () => {
+      openSideRef.current = null
       remeasure()
     }
-    window.addEventListener('resize', remeasure)
-    if (usePortal) window.addEventListener('scroll', handleScroll, true)
-    return () => {
-      window.removeEventListener('resize', remeasure)
-      if (usePortal) window.removeEventListener('scroll', handleScroll, true)
+    const handleScroll = event => {
+      const target = event.target
+      if (target !== window && target !== document && !target.contains?.(selectedOptionRef.current)) return
+      geometryChanged()
     }
-  }, [open, placementMode, usePortal])
+    const list = dropdownReference.current
+    const observer = fit && !usePortal && list ? new MutationObserver(remeasure) : null
+    observer?.observe(list, { childList: true, characterData: true, subtree: true })
 
-  // Once the list is drawn the focus goes in: to the search field when the list has one, however it was opened (redesign
-  // F6d-2, Q3-06: typing filters at once, as in the pill popovers); else, opened with an arrow key, to the selected row.
+    const trigger = selectedOptionRef.current
+    const sizes = new Map()
+    const sizeObserver = fit && !usePortal && trigger && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(entries => {
+        let changed = false
+        for (const { target } of entries) {
+          const height = target.clientHeight
+          if (height !== sizes.get(target)) changed = true
+          sizes.set(target, height)
+        }
+        if (changed) geometryChanged()
+      })
+      : null
+    if (sizeObserver) {
+      for (const ancestor of clippingAncestors(trigger)) {
+        sizes.set(ancestor, ancestor.clientHeight)
+        sizeObserver.observe(ancestor)
+      }
+    }
+    const visualViewport = fit && !usePortal ? window.visualViewport : null
+    window.addEventListener('resize', geometryChanged)
+    visualViewport?.addEventListener('resize', geometryChanged)
+    visualViewport?.addEventListener('scroll', geometryChanged)
+    if (fit) window.addEventListener('scroll', handleScroll, true)
+    return () => {
+      window.removeEventListener('resize', geometryChanged)
+      visualViewport?.removeEventListener('resize', geometryChanged)
+      visualViewport?.removeEventListener('scroll', geometryChanged)
+      observer?.disconnect()
+      sizeObserver?.disconnect()
+      if (fit) window.removeEventListener('scroll', handleScroll, true)
+      if (measureFrameRef.current !== null) {
+        window.cancelAnimationFrame(measureFrameRef.current)
+        measureFrameRef.current = null
+      }
+    }
+  }, [open, placementMode, fit, usePortal, listMounted])
+
+  // A tap opens the options for browsing. Focusing search here would also open the phone keyboard.
   useLayoutEffect(() => {
     if (!open) {
       focusOnOpen.current = null
+      invisibleBoundsRef.current = false
       return
     }
     if (!listMounted) return
+    if (invisibleBoundsRef.current) {
+      invisibleBoundsRef.current = false
+      return
+    }
     const which = focusOnOpen.current
+    if (which === 'browse') return
     focusOnOpen.current = null
     if (fit && focusSearch(dropdownReference.current)) return
     if (which) focusOption(dropdownReference.current, which)
@@ -328,14 +458,23 @@ export const FirstSelect = (props) => {
   const normalizedPosition = fit ? undefined : (position || 'right').toLowerCase()
   const placementCap = floating.maxHeight
   const innerStyle = fit
-    ? (placementCap ? { maxHeight: `min(${placementCap}px, var(--odc-fit-max))` } : {})
+    ? (placementCap !== null ? { maxHeight: `min(${placementCap}px, var(--odc-fit-max))` } : {})
     : {
         ...(props.optionInnerMargin !== undefined ? { margin: props.optionInnerMargin } : {}),
         maxHeight: placementCap
           ? (props.optionInnerMaxHeight ? `min(${props.optionInnerMaxHeight}, ${placementCap}px)` : `${placementCap}px`)
-          : hasPagination ? (props.optionInnerMaxHeight || '200px') : (props.optionInnerMaxHeight || 'initial'),
+          : hasPagination ? (props.optionInnerMaxHeight || 'var(--od-x-map-height-compact)') : (props.optionInnerMaxHeight || 'initial'),
         ...(hasPagination || placementCap ? { overflowY: 'auto' } : {})
       }
+  const listStyle = {
+    ...(fit && props.listMaxInlineSize ? { '--odc-fit-max-inline': props.listMaxInlineSize } : {}),
+    ...(floating.clamped
+      ? {
+          maxHeight: `${floating.panelMaxHeight}px`,
+          transform: `translateY(${floating.shiftY}px)`
+        }
+      : {})
+  }
   // The name of the listbox: the label the consumer points to, else its own `ariaLabel`, else the placeholder
   // text, else the field itself (its trigger).
   const listboxLabelledBy = labelRef || (ariaLabel || typeof placeholder === 'string' ? undefined : triggerId)
@@ -384,8 +523,8 @@ export const FirstSelect = (props) => {
             >
               {option.editFunctionality && (
                 <Button
-                  borderRadius='8px'
-                  color='lightPrimary'
+                  type='button'
+                  variant='secondary'
                   onClick={() => onEdit(option, index)}
                   className='edit'
                 >
@@ -393,15 +532,13 @@ export const FirstSelect = (props) => {
                 </Button>
               )}
               {option.deleteFunctionality && onDelete && (
-                <button
-                  type='button'
+                <IconButton
                   className='od-first-select-delete delete'
+                  icon={Trash2}
                   disabled={isSelected}
-                  aria-label={t('DELETE', 'Delete')}
+                  label={t('DELETE', 'Delete')}
                   onClick={() => onDelete(option.value)}
-                >
-                  <Trash2 />
-                </button>
+                />
               )}
             </div>
           )}
@@ -423,7 +560,8 @@ export const FirstSelect = (props) => {
         data-position={normalizedPosition}
         data-placement={placementMode ? (floating.side || undefined) : undefined}
         data-fit={fit ? 'trigger' : undefined}
-        style={fit && props.listMaxInlineSize ? { '--odc-fit-max-inline': props.listMaxInlineSize } : undefined}
+        data-viewport-clamped={floating.clamped ? '' : undefined}
+        style={Object.keys(listStyle).length ? listStyle : undefined}
         onKeyDown={handleListKeyDown}
       >
         {showSearch && (fit
@@ -442,11 +580,8 @@ export const FirstSelect = (props) => {
             )
           : (
             <div className='od-first-select-search search-bar-container'>
-              <SearchBar
-                lazyLoad={!searchBarIsNotLazyLoad}
-                isCustomLayout={searchBarIsCustomLayout}
-                search={searchValue}
-                onSearch={handleChangeSearch}
+              <PickerSearchField
+                query={searchQuery}
                 placeholder={searchBarPlaceholder || ''}
               />
             </div>
@@ -467,8 +602,8 @@ export const FirstSelect = (props) => {
                 className={classNames('od-first-select-option', props.optionBottomBorder && 'od-option-border')}
                 aria-hidden={fit ? 'true' : undefined}
               >
-                <div style={{ flex: 1, lineHeight: 1 }}>
-                  <Skeleton height={optionSkeletonHeight || 20} />
+                <div style={{ flex: 1, lineHeight: 'var(--od-x-leading-none)' }}>
+                  <Skeleton block={optionSkeletonHeight || 'var(--od-x-icon-md)'} />
                 </div>
               </div>
               ))
@@ -476,11 +611,12 @@ export const FirstSelect = (props) => {
         </div>
         {!!hasPagination && pagination.totalPages > 1 && (
           <div className='od-first-select-pagination' onClick={event => event.stopPropagation()}>
-            <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              handleChangePage={handleChangePage}
-              isHidePagecontrol
+            <PickerPagination
+              page={pagination.currentPage}
+              pageSize={pagination.pageSize}
+              pageCount={pagination.totalPages}
+              total={pagination.totalItems}
+              onPageChange={handleChangePage}
             />
           </div>
         )}
@@ -491,7 +627,7 @@ export const FirstSelect = (props) => {
   return (
     <CollapsiblePrimitive.Root
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       disabled={false}
       render={(
         <div
@@ -522,7 +658,10 @@ export const FirstSelect = (props) => {
             aria-controls={fit && listMounted ? listboxId : undefined}
             data-disabled={isDisabled || undefined}
             data-empty={fit && !selectedOption ? '' : undefined}
-            onClick={handleTriggerClick}
+            onPointerDown={event => { triggerPointerType.current = event.pointerType }}
+            onPointerCancel={() => { triggerPointerType.current = null }}
+            onTouchStart={() => { triggerPointerType.current = 'touch' }}
+            onTouchCancel={() => { triggerPointerType.current = null }}
             onKeyDown={handleSelectKeyDown}
             onKeyUp={handleSelectKeyUp}
           />

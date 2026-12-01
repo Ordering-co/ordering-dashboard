@@ -3,6 +3,7 @@ import PropTypes, { string } from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useWebsocket } from '../../contexts/WebsocketContext'
+import { useResync } from '../../utils/useResync'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { toApiDateTime } from '../../utils/relativeTime'
@@ -500,6 +501,14 @@ export const DriversList = (props) => {
       }
     }
   }, [props.driversList?.loading, orderId, useDriversByProps, searchValue])
+
+  // driver changes of a socket gap are lost; the list (and the chosen driver's orders) load again once
+  useResync(() => {
+    if (useDriversByProps || props.driversList?.drivers) return
+    if (isOrderDrivers) getOrderDrivers()
+    else getDrivers(paginationDrivers?.currentPage || paginationDrivers?.initialPage, paginationDrivers?.pageSize)
+    if (selectedDriver?.id) loadAssignedOrders(true)
+  })
 
   useEffect(() => {
     if (!useDriversByProps) return

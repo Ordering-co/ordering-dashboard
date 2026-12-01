@@ -1,27 +1,31 @@
 import styled, { css } from 'styled-components'
-import { brandFocusRing } from '../../../styles/touchTarget'
 
 export const NotificationSettingContainer = styled.div``
 
 export const AccordionTitle = styled.span`
   display: block;
-  color: ${props => props.theme?.colors.headingColor};
+  color: var(--od-text);
   font-size: var(--od-type-section-title-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   cursor: pointer;
-  border-bottom: 1px solid ${props => props.theme?.colors.borderColor};
-  padding: 10px 5px;
+  border-bottom-width: var(--od-x-hairline);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-border);
+  padding: var(--od-x-space-2-5) var(--od-x-space-1-5);
 `
 
+// One section's body: it stays mounted while closed (the `hidden` attribute hides it), so what was typed in it survives.
+export const AccordionPanel = styled.div``
+
 export const GeneralWrapper = styled.div`
-  padding-top: 20px;
+  padding-top: var(--od-space-4);
 `
 
 // The accordion toggle is a real button now. The reset keeps it the full-width block the
 // div was: it has no box of its own, the AccordionTitle inside carries the padding.
 export const ToggleItemWrapper = styled.button.attrs({ type: 'button' })`
   display: block;
-  width: 100%;
+  inline-size: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -33,27 +37,25 @@ export const ToggleItemWrapper = styled.button.attrs({ type: 'button' })`
   background: transparent;
 
   ${({ active }) => active && css`
-    background: ${props => props.theme?.colors.borderColor};
+    background: var(--od-surface-subtle);
   `}
 
-  ${brandFocusRing}
+  &:focus-visible {
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
+  }
 `
 
 export const TitleWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  gap: var(--od-space-1);
+  margin-bottom: var(--od-x-space-2-5);
   label {
-    margin-bottom: 0 !important;
-    margin-bottom: 10px;
+    margin-bottom: 0;
     font-size: var(--od-type-control-size);
-    font-weight: 600;
-  }
-  button {
-    height: 25px;
-    svg {
-      width: 16px;
-      height: 16px;
-    }
+    font-weight: var(--od-font-weight-semibold);
   }
 `

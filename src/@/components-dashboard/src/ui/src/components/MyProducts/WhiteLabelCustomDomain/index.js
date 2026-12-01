@@ -1,10 +1,9 @@
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import {
   useLanguage,
   WhiteLabelCustomDomain as WhiteLabelCustomDomainController
 } from '../../../../../index'
-import { Button, Input } from '../../../styles'
-import { Alert } from '../../Shared'
+import { AlertDialog, Button, TextField } from '../../Shared/Product'
 import {
   Container,
   FormControl,
@@ -25,6 +24,7 @@ const WhiteLabelCustomDomainUI = (props) => {
   const [, t] = useLanguage()
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
+  const domainInputId = useId()
 
   const handleSubmit = () => {
     const errors = []
@@ -54,25 +54,27 @@ const WhiteLabelCustomDomainUI = (props) => {
         {!hideTitle && <h1>{t('CUSTOM_DOMAIN', 'Custom domain')}</h1>}
         <FormControl>
           <TitleWrapper>
-            <label>{t('DOMAIN', 'Domain')}</label>
+            <label htmlFor={domainInputId}>{t('DOMAIN', 'Domain')}</label>
           </TitleWrapper>
           <span>{t('CUSTOM_DOMAIN_CNAME_TARGET', 'Please make sure your DNS CNAME points to _target_').replace('_target_', CUSTOM_DOMAIN_CNAME)}</span>
-          <Input
+          <TextField
+            id={domainInputId}
+            aria-label={t('DOMAIN', 'Domain')}
             placeholder='www.yourdomain.com'
             value={formState?.changes?.domain || ''}
-            onChange={(e) => handleChangeFormState({ domain: e.target.value })}
+            onChange={(value) => handleChangeFormState({ domain: value })}
           />
         </FormControl>
         <ButtonGroup>
           <Button
-            color='primary'
-            outline
+            size='lg'
             onClick={onClose}
           >
             {t('CANCEL', 'Cancel')}
           </Button>
           <Button
-            color='primary'
+            size='lg'
+            variant='primary'
             onClick={handleSubmit}
             disabled={formState?.loading}
           >
@@ -80,14 +82,13 @@ const WhiteLabelCustomDomainUI = (props) => {
           </Button>
         </ButtonGroup>
       </Container>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('ORDERING', 'Ordering.co')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        onClose={closeAlert}
       />
     </>
   )

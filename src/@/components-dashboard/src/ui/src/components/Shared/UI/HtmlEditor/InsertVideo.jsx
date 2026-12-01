@@ -1,25 +1,20 @@
-import React, { useId, useState } from 'react'
+import React, { useState } from 'react'
 import { useLanguage } from '../../../../../../index'
-import { Button } from '../../../../styles/Buttons'
-import { Input } from '../../../../styles/Inputs'
-
-import {
-  InsertLinkContainer,
-  WrapperInput
-} from './insert-video-styles'
+import { Button, Dialog, TextField } from '../../Product'
 import { formatUrlVideo } from '../../../../utils/formatUrlVideo'
 
+// redesign Product Dialog and TextField instead of the legacy Modal and Input. Only
+// RichHtmlEditor renders this, so it owns its Dialog (`open`, `onClose`) instead of being wrapped
+// by the caller.
 export const InsertVideo = (props) => {
   const {
-    editorContext,
+    open,
     onClose,
+    editorContext,
     handleRestoreEditor
   } = props
   const [, t] = useLanguage()
   const [videoUrl, setVideoUrl] = useState(null)
-  const dialogId = useId()
-  const titleId = `${dialogId}-title`
-  const urlId = `${dialogId}-url`
 
   const getVideoEmbedded = (video) => {
     if (video.indexOf('youtube')) {
@@ -33,27 +28,26 @@ export const InsertVideo = (props) => {
     editorContext.invoke('editor.pasteHTML', HTMLstring)
     onClose()
   }
+
   return (
-    <InsertLinkContainer role='group' aria-labelledby={titleId}>
-      <h1 id={titleId}>{t('INSERT_VIDEO', 'Insert video')}</h1>
-      <WrapperInput>
-        <label htmlFor={urlId}>{t('VIDEO_URL', 'Video url')}</label>
-        <Input
-          id={urlId}
-          data-editor-input='video-url'
-          name='text'
-          onChange={e => setVideoUrl(e.target.value)}
-        />
-      </WrapperInput>
-      <Button
-        type='button'
-        data-editor-action='insert-video'
-        borderRadius='8px'
-        color='primary'
-        onClick={() => handleInsertClick()}
-      >
-        {t('INSERT', 'Insert')}
-      </Button>
-    </InsertLinkContainer>
+    <Dialog
+      open={open}
+      onOpenChange={next => { if (!next) onClose() }}
+      size='md'
+      title={t('INSERT_VIDEO', 'Insert video')}
+      closeLabel={t('CLOSE', 'Close')}
+      footer={(
+        <Button variant='primary' data-editor-action='insert-video' onClick={handleInsertClick}>
+          {t('INSERT', 'Insert')}
+        </Button>
+      )}
+    >
+      <TextField
+        label={t('VIDEO_URL', 'Video url')}
+        data-editor-input='video-url'
+        value={videoUrl ?? ''}
+        onChange={setVideoUrl}
+      />
+    </Dialog>
   )
 }

@@ -1,15 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { ChevronRight } from '../../Shared/Icon'
-import { ArrowsAngleContract, ArrowsAngleExpand } from 'react-bootstrap-icons'
+import { AlertDialog, Sheet, Skeleton, Switch } from '../../Shared/Product'
 import { useLanguage, AddressFieldsSetting as AddressFieldsSettingController } from '../../../../../index'
-import { Switch, IconButton } from '../../../styles'
-import { SideBar, Alert } from '../../Shared'
 import { getCodeNames } from '../../../utils'
 import { validationFieldLabel } from '../../../utils/validationFieldLabel'
-import { useWindowSize } from '../../../hooks/useWindowSize'
 
 import {
   CardFieldsDetailsContainer,
@@ -28,22 +23,17 @@ const CardFieldsSettingUI = (props) => {
     setMoveDistance,
     selectedSiteId,
     setSelectedSiteId,
-    actionState,
-    avoidExpand,
-    sidebarSettingContainer
+    actionState
   } = props
 
   const [, t] = useLanguage()
-  const { width } = useWindowSize()
   const history = useHistory()
-  const container = useRef(null)
-
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const query = new URLSearchParams(useLocation().search)
 
-  const [isExpand, setIsExpand] = useState(false)
-
   const orderValidationFields = ['address', 'address_note', 'internal_number', 'zipcode']
+  // each switch says which field and column it is (the same key the cart and customer fields use)
+  const switchName = (column, fieldName) => t('CHECKOUT_FIELD_SWITCH_NAME', '_column_: _field_').replace('_column_', column).replace('_field_', fieldName)
 
   const handleOpenSiteSettingDetails = (siteId, isInitialRender) => {
     // handleGetSiteConfigs(siteId)
@@ -53,13 +43,6 @@ const CardFieldsSettingUI = (props) => {
       const category = query.get('category')
       history.replace(`${location.pathname}?category=${category}&site=${siteId}`)
     }
-  }
-
-  const expandSideBar = () => {
-    const element = document.getElementById('sideSlider')
-    if (isExpand) element.style.width = '500px'
-    else element.style.width = 'var(--app-width, 100vw)'
-    setIsExpand(prev => !prev)
   }
 
   const handleCloseDetails = () => {
@@ -82,32 +65,24 @@ const CardFieldsSettingUI = (props) => {
       <SitesListContainer>
         <Header>
           <h1>{t('CARD_FIELDS', 'Credit Card fields')}</h1>
-          {width > 576 && !selectedSiteId && !avoidExpand && (
-            <IconButton
-              color='black'
-              aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
-              onClick={expandSideBar}
-            >
-              {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-            </IconButton>
-          )}
         </Header>
         {sitesState.loading
           ? (
-          <SitesWrapper>
+          <SitesWrapper aria-busy='true'>
+            <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
             {[...Array(5).keys()].map(i => (
-              <SiteItem key={i}>
-                <Skeleton width={100} height={14} />
+              <SiteItem key={i} disabled>
+                <Skeleton size='40%' />
               </SiteItem>
             ))}
           </SitesWrapper>
             )
           : (
-          <SitesWrapper ref={container}>
+          <SitesWrapper>
             {sitesState.sites.map(site => (
               <SiteItem
                 key={site.id}
-                active={site.id === selectedSiteId}
+                data-active={site.id === selectedSiteId ? '' : undefined}
                 onClick={() => handleOpenSiteSettingDetails(site.id)}
               >
                 <span>{getCodeNames(site.code, t)}</span>
@@ -117,77 +92,76 @@ const CardFieldsSettingUI = (props) => {
           </SitesWrapper>
             )}
       </SitesListContainer>
-      {selectedSiteId && (
-        <SideBar
-          isBorderShow
-          isCloseOutsideClick
-          containerRef={container}
-          sidebarSettingContainer={sidebarSettingContainer}
-          open={selectedSiteId}
-          onClose={() => handleCloseDetails()}
-        >
-          <CardFieldsDetailsContainer>
-            <h1>{t('SETTINGS', 'Settings')}</h1>
-            <FieldContainer isHeader>
-              <div className='name'>{t('FIELD', 'Field')}</div>
-              <div className='required'>{t('REQUIRED', 'Required')}</div>
-              <div className='status'>{t('STATE', 'Status')}</div>
-            </FieldContainer>
-            {(actionState?.loading && actionState?.isPost)
-              ? (
-                  [...Array(10).keys()].map(i => (
-                <FieldContainer key={i}>
-                  <div className='name'><Skeleton width={120} /></div>
-                  <div className='required'>
-                    <Skeleton width={30} style={{ borderRadius: 20 }} />
-                  </div>
-                  <div className='status'>
-                    <Skeleton width={30} style={{ borderRadius: 20 }} />
-                  </div>
-                </FieldContainer>
-                  ))
-                )
-              : (
-              <>
-                {validationFieldState.fields
-                  .filter(item => item?.site_id === parseInt(selectedSiteId))
-                  .sort((a, b) => {
-                    const indexA = orderValidationFields.indexOf(a?.validation_field.code)
-                    const indexB = orderValidationFields.indexOf(b?.validation_field.code)
-                    return indexA - indexB
-                  })
-                  .map(field => (
+      <Sheet
+        open={Boolean(selectedSiteId)}
+        onOpenChange={(next) => { if (!next) handleCloseDetails() }}
+        title={t('SETTINGS', 'Settings')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        <CardFieldsDetailsContainer>
+          <FieldContainer data-header>
+            <div className='name'>{t('FIELD', 'Field')}</div>
+            <div className='required'>{t('REQUIRED', 'Required')}</div>
+            <div className='status'>{t('STATE', 'Status')}</div>
+          </FieldContainer>
+          {(actionState?.loading && actionState?.isPost)
+            ? (
+                [...Array(10).keys()].map(i => (
+              <FieldContainer key={i}>
+                <div className='name'><Skeleton size='40%' /></div>
+                <div className='required'>
+                  <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
+                </div>
+                <div className='status'>
+                  <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
+                </div>
+              </FieldContainer>
+                ))
+              )
+            : (
+            <>
+              {(validationFieldState?.fields || [])
+                .filter(item => item?.site_id === parseInt(selectedSiteId))
+                .sort((a, b) => {
+                  const indexA = orderValidationFields.indexOf(a?.validation_field.code)
+                  const indexB = orderValidationFields.indexOf(b?.validation_field.code)
+                  return indexA - indexB
+                })
+                .map(field => {
+                  const fieldName = validationFieldLabel(t, field?.validation_field)
+                  return (
                     <FieldContainer key={field.id}>
-                      <div className='name'>{validationFieldLabel(t, field?.validation_field)}</div>
+                      <div className='name'>{fieldName}</div>
                       <div className='required'>
                         <Switch
+                          label={switchName(t('REQUIRED', 'Required'), fieldName)}
                           defaultChecked={field.required}
                           disabled={field?.validation_field?.code === 'email'}
-                          onChange={(val) => handleChangeFieldSetting(field.validation_field_id, selectedSiteId, { required: val })}
+                          onCheckedChange={(val) => handleChangeFieldSetting(field.validation_field_id, selectedSiteId, { required: val })}
                         />
                       </div>
                       <div className='status'>
                         <Switch
+                          label={switchName(t('STATE', 'Status'), fieldName)}
                           defaultChecked={field.enabled}
                           disabled={field?.validation_field?.code === 'email'}
-                          onChange={(val) => handleChangeFieldSetting(field.validation_field_id, selectedSiteId, { enabled: val })}
+                          onCheckedChange={(val) => handleChangeFieldSetting(field.validation_field_id, selectedSiteId, { enabled: val })}
                         />
                       </div>
                     </FieldContainer>
-                  ))}
-              </>
-                )}
-          </CardFieldsDetailsContainer>
-        </SideBar>
-      )}
-      <Alert
+                  )
+                })}
+            </>
+              )}
+        </CardFieldsDetailsContainer>
+      </Sheet>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

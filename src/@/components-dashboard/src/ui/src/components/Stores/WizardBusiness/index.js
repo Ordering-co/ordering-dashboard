@@ -1,15 +1,11 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import { useTheme } from 'styled-components'
-import { SideBar } from '../../Shared'
+import { CircleCheck } from '../../Shared/Icon'
+import { Button } from '../../Shared/Product'
 import { BusinessProductsCategoyDetails } from '../BusinessProductsCategoyDetails'
 import { BusinessProductAddForm } from '../BusinessProductAddForm'
-import { Button } from '../../../styles'
 
-import {
-  TurtorialEndContainier,
-  FirstStoreContainer
-} from './styles'
+import { FirstStoreContainer, WizardSheet } from './styles'
 
 // the steps after /stores/add, the only add. It already asks for the opening hours and the payment methods, so the
 // tutorial is the first category, the first product and the end.
@@ -23,17 +19,19 @@ export const WizardBusiness = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const theme = useTheme()
+  const closeTutorial = (open) => { if (!open) setOpenTutorialSidebarState(null) }
 
   return (
     <>
       {isTutorialMode && (
         <>
           {openTutorialSidebarState === 'new_category' && (
-            <SideBar
+            <WizardSheet
               id='business_new_category_form'
-              open={openTutorialSidebarState === 'new_category'}
-              onClose={() => setOpenTutorialSidebarState(null)}
+              open
+              onOpenChange={closeTutorial}
+              title={t('NEW_STORE', 'New store')}
+              closeLabel={t('CLOSE', 'Close')}
             >
               <BusinessProductsCategoyDetails
                 isTutorialMode
@@ -48,14 +46,15 @@ export const WizardBusiness = (props) => {
                   setOpenTutorialSidebarState('new_product')
                 }}
               />
-            </SideBar>
+            </WizardSheet>
           )}
           {openTutorialSidebarState === 'new_product' && (
-            <SideBar
+            <WizardSheet
               id='business_new_product_form'
-              open={openTutorialSidebarState === 'new_product'}
-              onClose={() => setOpenTutorialSidebarState(null)}
-              showExpandIcon
+              open
+              onOpenChange={closeTutorial}
+              title={t('NEW_STORE', 'New store')}
+              closeLabel={t('CLOSE', 'Close')}
             >
               <BusinessProductAddForm
                 isTutorialMode
@@ -64,29 +63,24 @@ export const WizardBusiness = (props) => {
                 categorySelected={business?.categories?.[0]}
                 handleTutorialSkip={() => setOpenTutorialSidebarState('tutorial_end')}
               />
-            </SideBar>
+            </WizardSheet>
           )}
           {openTutorialSidebarState === 'tutorial_end' && (
-            <SideBar
-              open={openTutorialSidebarState === 'tutorial_end'}
-              onClose={() => setOpenTutorialSidebarState(null)}
+            <WizardSheet
+              open
+              onOpenChange={closeTutorial}
+              title={t('NEW_STORE', 'New store')}
+              closeLabel={t('CLOSE', 'Close')}
             >
-              <TurtorialEndContainier>
-                <h1>{t('NEW_STORE', 'New store')}</h1>
-                <FirstStoreContainer>
-                  <img src={theme.images.tutorials.businessTutorial2} alt='' />
-                  <h1>{t('CONGRATULATIONS', 'Congratulations!')}</h1>
-                  <p>{t('FIRST_STORE_IS_REDAY', 'Your first store is ready.')}</p>
-                  <Button
-                    borderRadius='8px'
-                    color='primary'
-                    onClick={() => setOpenTutorialSidebarState(null)}
-                  >
-                    {t('GO_TO_STORE_LIST', 'Go to store list')}
-                  </Button>
-                </FirstStoreContainer>
-              </TurtorialEndContainier>
-            </SideBar>
+              <FirstStoreContainer>
+                <CircleCheck className='odc-icon odc-state-icon' aria-hidden='true' />
+                <h1>{t('CONGRATULATIONS', 'Congratulations!')}</h1>
+                <p>{t('FIRST_STORE_IS_REDAY', 'Your first store is ready.')}</p>
+                <Button variant='primary' size='lg' onClick={() => setOpenTutorialSidebarState(null)}>
+                  {t('GO_TO_STORE_LIST', 'Go to store list')}
+                </Button>
+              </FirstStoreContainer>
+            </WizardSheet>
           )}
         </>
       )}

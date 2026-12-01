@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react'
+import { useLanguage } from '../../../../../index'
+import { IconButton } from '../../Shared/Product'
+import { X } from '../../Shared/Icon'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import { ProfessionalDetail } from '../ProfessionalDetail'
 import { UserDetails } from '../UserDetails'
-import { XLg } from 'react-bootstrap-icons'
-import { IconButton } from '../../../styles'
 
 import {
   LateralBarContainer,
@@ -17,6 +18,7 @@ export const UserDetailsLateralBar = (props) => {
     isProfessionals
   } = props
 
+  const [, t] = useLanguage()
   const { width } = useWindowSize()
 
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -77,12 +79,7 @@ export const UserDetailsLateralBar = (props) => {
     <LateralBarContainer id='user_lateral_bar'>
       <WrapUserDetails>
         <CloseButtonWrapper>
-          <IconButton
-            color='black'
-            onClick={() => props.onClose()}
-          >
-            <XLg />
-          </IconButton>
+          <IconButton icon={X} label={t('CLOSE', 'Close')} onClick={() => props.onClose()} />
         </CloseButtonWrapper>
         {isProfessionals
           ? (

@@ -1,6 +1,6 @@
 /* Scoped DragScroll surface. Tailwind utilities only; Preflight stays off. */
 .od-ui:where(.od-drag-scroll) {
-  --od-drag-scroll-edge-inset: calc(var(--od-entity-selector-focus-width) + var(--od-entity-selector-focus-offset) + 1px);
+  --od-drag-scroll-edge-inset: calc(var(--od-entity-selector-focus-width) + var(--od-entity-selector-focus-offset) + var(--od-x-hairline));
   position: relative;
   box-sizing: border-box;
   width: 100%;
@@ -60,8 +60,8 @@
     padding: 0;
     color: var(--od-entity-selector-text);
     background: var(--od-entity-selector-subtle);
-    border: 1px solid var(--od-entity-selector-border);
-    border-radius: 999px;
+    border: var(--od-x-hairline) solid var(--od-entity-selector-border);
+    border-radius: var(--od-radius-round);
     opacity: 0.9;
     transform: translateY(-50%);
   }
@@ -75,8 +75,8 @@
   }
 
   .od-ui.od-icon-button.od-drag-scroll-arrow > svg {
-    width: 24px;
-    height: 24px;
+    width: var(--od-x-icon-lg);
+    height: var(--od-x-icon-lg);
     color: currentColor;
   }
 }
@@ -84,6 +84,6 @@
 @media (prefers-reduced-motion: reduce) {
   .od-ui.od-icon-button.od-drag-scroll-arrow {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

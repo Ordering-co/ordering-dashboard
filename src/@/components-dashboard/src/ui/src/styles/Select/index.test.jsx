@@ -27,7 +27,6 @@ vi.mock('react-popper', () => ({
 
 import { Select } from './index'
 import { HeaderItem, PopoverBody } from './styles'
-import { Pagination } from '../../components/Shared/Pagination'
 
 const theme = {
   colors: {
@@ -89,7 +88,8 @@ describe('Select keyboard dismissal', () => {
     const root = trigger.closest('[data-slot="legacy-select-root"]')
     const panel = root.querySelector('.list')
     expect(panel.parentElement).toBe(root)
-    expect(panel).toHaveStyle({ display: 'none', position: 'absolute', left: '4px', transform: 'translate3d(0px, 0px, 0px)' })
+    // redesign the literal guard dropped the unit from the zero translate (same computed value).
+    expect(panel).toHaveStyle({ display: 'none', position: 'absolute', left: '4px', transform: 'translate3d(0, 0, 0)' })
     expect(panel).toHaveAttribute('data-popper-placement', 'bottom')
     expect(panel).toHaveAttribute('hidden')
 
@@ -671,26 +671,31 @@ describe('Select keyboard dismissal', () => {
     expect(screen.getByRole('button', { name: 'One' })).toBeInTheDocument()
   })
 
-  test('forwards page-size changes from the nested pagination control', () => {
-    const changePageSize = vi.fn()
-    render(
-      <ThemeProvider theme={theme}>
-        <Select
-          placeholder='Page size host'
-          options={[{ value: 1, content: 'One' }]}
-          onChange={vi.fn()}
-          pagination={{ currentPage: 1, totalPages: 2, pageSize: 10 }}
-          handleChangePage={vi.fn()}
-          handleChangePageSize={changePageSize}
-        />
-      </ThemeProvider>
+  test('forwards page-size changes to the latest callback from nested Product Pagination', async () => {
+    const user = userEvent.setup()
+    const firstChange = vi.fn()
+    const latestChange = vi.fn()
+    const options = [{ value: 1, content: 'One' }]
+    const pagination = { currentPage: 1, totalPages: 2, pageSize: 10 }
+    const select = handleChangePageSize => (
+      <Select
+        placeholder='Page size host'
+        options={options}
+        onChange={vi.fn()}
+        pagination={pagination}
+        handleChangePage={vi.fn()}
+        handleChangePageSize={handleChangePageSize}
+      />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Page size host' }))
-    fireEvent.click(screen.getByRole('button', { name: '10' }))
-    const pageSize = screen.getByRole('option', { name: '25' })
-    fireEvent.pointerDown(pageSize)
-    fireEvent.click(pageSize)
-    expect(changePageSize).toHaveBeenCalledWith(25)
+    const { rerender } = renderWithTheme(select(firstChange))
+    await user.click(screen.getByRole('button', { name: 'Page size host' }))
+    await user.click(screen.getByRole('button', { name: 'Items per page 10' }))
+    rerenderWithTheme(rerender, select(latestChange))
+
+    await user.click(await screen.findByRole('menuitemradio', { name: '25' }))
+
+    expect(latestChange).toHaveBeenCalledExactlyOnceWith(25)
+    expect(firstChange).not.toHaveBeenCalled()
   })
 
   test('keeps disabled, null and custom option close behavior distinct', () => {
@@ -837,20 +842,20 @@ describe('Select option selection', () => {
     { value: 2, content: 'Two' }
   ]
 
-  test('calls the latest onChange when only the callback changes between renders', () => {
+  test('calls the latest onChange when the callback changes while the list is open', () => {
     const firstChange = vi.fn()
     const latestChange = vi.fn()
     const { container, rerender } = renderWithTheme(
       <Select placeholder='Choose' options={options} defaultValue={1} onChange={firstChange} />
     )
+    const list = openList(container)
     rerenderWithTheme(rerender,
       <Select placeholder='Choose' options={options} defaultValue={1} onChange={latestChange} />
     )
 
-    const list = openList(container)
     fireEvent.click(optionAt(list, 1))
 
-    expect(latestChange).toHaveBeenCalledWith(2)
+    expect(latestChange).toHaveBeenCalledExactlyOnceWith(2)
     expect(firstChange).not.toHaveBeenCalled()
   })
 
@@ -950,43 +955,6 @@ describe('Select option selection', () => {
       <Select notAsync placeholder='Choose' options={asyncOptions} defaultValue={3} onChange={vi.fn()} />
     )
     expect(container.querySelector('.select')).toHaveTextContent('Two')
-  })
-})
-
-describe('Select inside the Pagination consumer', () => {
-  test('uses the latest handleChangePageSize and keeps page navigation working', async () => {
-    const firstPageSize = vi.fn()
-    const latestPageSize = vi.fn()
-    const changePage = vi.fn()
-    const baseProps = {
-      currentPage: 1,
-      totalPages: 10,
-      defaultPageSize: 25,
-      handleChangePage: changePage
-    }
-    const { container, rerender } = renderWithTheme(
-      <Pagination {...baseProps} handleChangePageSize={firstPageSize} />
-    )
-    rerenderWithTheme(rerender,
-      <Pagination {...baseProps} handleChangePageSize={latestPageSize} />
-    )
-
-    const select = container.querySelector('.select')
-    expect(select).toHaveTextContent('25')
-    fireEvent.click(select)
-    const list = container.querySelector('.list')
-    const sizeOption = Array.from(list.querySelectorAll('.option')).find(option => option.textContent === '50')
-    fireEvent.click(sizeOption)
-
-    expect(latestPageSize).toHaveBeenCalledWith(50)
-    expect(firstPageSize).not.toHaveBeenCalled()
-    await waitFor(() => expect(select).toHaveTextContent('50'))
-
-    fireEvent.click(screen.getByText('2', { exact: true }))
-    expect(changePage).toHaveBeenCalledWith(2)
-
-    fireEvent.click(screen.getByText('1', { exact: true }))
-    expect(changePage).toHaveBeenCalledWith(1)
   })
 })
 

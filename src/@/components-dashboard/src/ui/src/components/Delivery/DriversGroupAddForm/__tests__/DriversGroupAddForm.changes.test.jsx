@@ -12,15 +12,14 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (_key, fallback) => fallback],
   useConfig: () => [{ configs: {} }],
   useSession: () => [{ user: { level: 0 } }],
-  DriversGroupDetails: ({ UIComponent, changes, ...props }) => <UIComponent {...props} changesState={changes} actionState={{}} />
+  useApi: () => [{ project: 'acme' }],
+  DriversGroupDetails: ({ UIComponent, changes, ...props }) => <UIComponent {...props} changesState={changes} defaultChanges={props.defaultChanges} actionState={{}} />
 }))
-vi.mock('../../../Shared', () => ({ Alert: () => null }))
 vi.mock('../GeneralForm', () => ({ GeneralForm: () => null }))
 vi.mock('../BusinessesForm', () => ({ BusinessesForm: () => null }))
 vi.mock('../PaymethodsForm', () => ({ PaymethodsForm: () => null }))
 vi.mock('../AdvancedLogisticsForm', () => ({ AdvancedLogisticsForm: () => null }))
 vi.mock('../ScheduleForm', () => ({ ScheduleForm: () => null }))
-vi.mock('../../../../styles', () => ({ Button: ({ children, ...props }) => <button {...props}>{children}</button> }))
 
 import { DriversGroupAddForm } from '..'
 
@@ -31,10 +30,17 @@ describe('DriversGroupAddForm onChangesStateChange (opt-in)', () => {
     const report = vi.fn()
     const defaults = { type: 0, enabled: true }
     const { rerender } = render(wrap(<DriversGroupAddForm changes={defaults} onChangesStateChange={report} />))
-    expect(report).toHaveBeenLastCalledWith(defaults)
+    expect(report).toHaveBeenLastCalledWith(defaults, undefined)
     const typed = { ...defaults, name: 'North' }
     rerender(wrap(<DriversGroupAddForm changes={typed} onChangesStateChange={report} />))
-    expect(report).toHaveBeenLastCalledWith(typed)
+    expect(report).toHaveBeenLastCalledWith(typed, undefined)
+  })
+
+  it('also reports the defaults the controller gives, so a restored draft is told from them', () => {
+    const report = vi.fn()
+    const defaults = { type: 0, enabled: true }
+    render(wrap(<DriversGroupAddForm changes={{ ...defaults, name: 'Restored' }} defaultChanges={defaults} onChangesStateChange={report} />))
+    expect(report).toHaveBeenLastCalledWith({ ...defaults, name: 'Restored' }, defaults)
   })
 
   it('without the prop it renders as before', () => {

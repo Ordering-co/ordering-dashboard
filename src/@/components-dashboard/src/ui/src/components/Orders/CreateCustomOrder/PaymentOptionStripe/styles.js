@@ -1,33 +1,31 @@
 import styled, { css } from 'styled-components'
 
+// redesign tokens only (--od-* / --od-x-*), no theme.colors.* and no px. A saved card is one native pressed
+// button (a radio mark, the brand image, the number) next to a Product IconButton that removes it; "Add new card" is a Product
+// link button inside AddNewCard.
 export const OptionStripeContainer = styled.div`
   display: flex;
   flex-direction: column;
 `
 
 export const WarningMessage = styled.p`
-  color: #D81212;
+  color: var(--od-danger-functional);
   font-size: var(--od-type-content-size);
-  padding-left: 10px;
-  font-weight: bold;
-  opacity: 0.8;
-  ${props => props.theme?.rtl && css`
-    padding-right: 10px;
-    padding-left: 0;
-  `}
+  padding-inline-start: var(--od-x-space-2-5);
+  font-weight: var(--od-font-weight-bold);
 `
 
 export const CardItem = styled.div`
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid #EAEAEA;
+  padding-block: var(--od-x-space-2-5);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
   ${({ isCursor }) => isCursor && css`
     cursor: pointer;
 
     &:hover {
-      background-color: #F8F9FA;
+      background-color: var(--od-x-hover);
     }
   `}
 
@@ -40,7 +38,7 @@ export const CardItemContent = styled.button.attrs({ type: 'button' })`
   display: flex;
   align-items: center;
   flex: 1;
-  min-height: 44px;
+  min-block-size: var(--od-touch-target-minimum);
   padding: 0;
   border: 0;
   background: transparent;
@@ -52,34 +50,53 @@ export const CardItemContent = styled.button.attrs({ type: 'button' })`
   &:disabled {
     cursor: default;
   }
-  
-  .checks svg {
-    color: ${props => props.theme.colors.primary};
-    font-size: 22px;
+
+  &:focus-visible {
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-x-focus-inset);
+  }
+
+  /* The radio mark: an empty ring, with a dot inside while the card is the chosen one. */
+  .checks {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--od-x-icon-md);
+    block-size: var(--od-x-icon-md);
+    border: var(--od-x-hairline) solid var(--od-x-control-border);
+    border-radius: 50%;
+  }
+
+  .checks[data-active] {
+    border-color: var(--od-action);
+  }
+
+  .checks[data-active]::after {
+    content: '';
+    inline-size: var(--od-x-dot-lg);
+    block-size: var(--od-x-dot-lg);
+    border-radius: 50%;
+    background: var(--od-action);
   }
 
   > span.brand {
     display: flex;
     align-items: center;
-    margin: 0 13px 0 5px;
-    ${props => props.theme?.rtl && css`
-      margin-left: 13px;
-      margin-right: 0;
-    `}
+    margin-inline: var(--od-x-space-1-5) var(--od-space-3);
 
     img {
-      width: 24px;
-      height: 20px;
+      inline-size: var(--od-x-icon-lg);
+      block-size: var(--od-x-icon-md);
     }
   }
 
   span {
     font-size: var(--od-type-content-size);
-    color: ${props => props.theme?.colors.headingColor};
+    color: var(--od-text);
   }
   span.missing-zipcode {
-    margin-left: 20px;
-    color: ${({ theme }) => theme?.colors?.danger500};
+    margin-inline-start: var(--od-space-4);
+    color: var(--od-danger-functional);
   }
 `
 
@@ -88,102 +105,25 @@ export const CardItemActions = styled.div`
   align-items: center;
 
   > span {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-secondary-size);
-    color: ${props => props.theme?.colors.headingColor};
-    margin-right: 20px;
-    ${props => props.theme?.rtl && css`
-      margin-left: 20px;
-      margin-right: 0;
-    `}
+    color: var(--od-text);
+    margin-inline-end: var(--od-space-4);
   }
 `
 
 export const BlockLoading = styled.div`
-  width: 100%;
-  margin-bottom: 10px;
+  inline-size: 100%;
+  margin-block-end: var(--od-x-space-2-5);
 `
 
 export const AddNewCard = styled.div`
-  button, span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    font-size: var(--od-type-control-size);
-    color: ${props => props.theme?.colors.primary};
-    cursor: pointer;
-    user-select: none;
-  }
+  display: flex;
+  align-items: center;
 `
 
 export const CardItemActionsWrapper = styled.div`
   position: relative;
-  button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 7.6px;
-    cursor: pointer;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    transition: all 0.3s;
-
-    svg {
-      font-size: 20px;
-      color: #212121;
-    }
-
-    &:hover {
-      background: #F8F9FA;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    button {
-      transition: none;
-    }
-  }
-`
-
-export const ActionsContent = styled.div`
-  position: absolute;
-  z-index: 10;
-  top: 100%;
-  background: ${({ theme }) => theme?.ordering?.semantic?.surface?.default ?? theme?.colors?.backgroundPage ?? '#FFFFFF'};
-  border: 1px solid #E9ECEF;
-  box-sizing: border-box;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-  border-radius: 7.6px;
-  overflow: hidden;
-  ${props => props.theme?.rtl
-? css`
-    left: 0;
-  `
-: css`
-    right: 0;
-  `}
-
-  div {
-    padding: 10px 13px;
-    font-size: var(--od-type-control-size);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.3s;
-    color: ${props => props.theme?.colors.headingColor};
-
-    &:hover {
-      background: #f8f9fa;
-    }
-
-    &.delete {
-      color: #E63757;
-    }
-  }
+  display: flex;
+  align-items: center;
 `

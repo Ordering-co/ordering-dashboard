@@ -7,23 +7,23 @@
 .od-ui:where(.od-language-selector) > svg {
   position: absolute;
   z-index: var(--od-x-layer-raised);
-  top: 7px;
-  inset-inline-start: 12px;
-  width: 20px;
-  height: 20px;
+  top: var(--od-x-space-1-5);
+  inset-inline-start: var(--od-space-3);
+  width: var(--od-x-icon-md);
+  height: var(--od-x-icon-md);
   pointer-events: none;
 }
 
 .od-ui:where(.od-language-selector) .select {
-  min-width: min(200px, 100%);
+  min-width: min(var(--od-x-menu-min), 100%);
   border: none;
 }
 
 .od-ui:where(.od-language-selector) .select > div:first-child {
   justify-content: flex-start;
-  padding-inline-start: 48px;
-  font-size: 14px;
-  font-weight: 500;
+  padding-inline-start: var(--od-space-7);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-medium);
 }
 
 .od-ui:where(.od-language-selector) .select > div:first-child > div:first-child {
@@ -36,18 +36,18 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--od-entity-selector-touch-target);
-  padding: 6px 12px;
+  padding: var(--od-x-space-1-5) var(--od-space-3);
   color: var(--od-entity-selector-text);
-  border: 1px solid transparent;
+  border: var(--od-x-hairline) solid transparent;
 }
 
 .od-ui:where(.od-language-single) > svg {
-  width: 20px;
-  height: 20px;
+  width: var(--od-x-icon-md);
+  height: var(--od-x-icon-md);
 }
 
 .od-language-text {
-  margin-inline-start: 15px;
-  font-size: 14px;
-  font-weight: 500;
+  margin-inline-start: var(--od-space-4);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-medium);
 }

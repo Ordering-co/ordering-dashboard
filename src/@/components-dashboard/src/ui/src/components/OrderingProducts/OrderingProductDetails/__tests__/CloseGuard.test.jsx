@@ -20,9 +20,7 @@ vi.mock('../../../../../../contexts/LanguageContext', () => ({
 vi.mock('../../../../hooks/useWindowSize', () => ({ useWindowSize: () => ({ width: 1440, height: 900 }) }))
 vi.mock('../../../Shared/Product/useIsPhone', () => ({ useIsPhone: () => false }))
 vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  ImageCrop: () => null,
-  Modal: () => null
+  ImageCrop: ({ photo }) => <div data-testid='image-crop'>{photo}</div>
 }))
 vi.mock('../../../Shared/UI/FirstSelect', () => ({
   FirstSelect: ({ options = [], defaultValue, onChange, placeholder, ariaLabel }) => (

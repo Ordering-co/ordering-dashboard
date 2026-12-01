@@ -1,3 +1,4 @@
+// the 44px of the coarse pointer is `--od-x-target-coarse` (44px).
 // (batch V, access): three layout rules of the auth surfaces that jsdom cannot lay out. Like authTabTouch.test.js this reads
 // the styled source; the measured result is e2e/brand-system/auth-surface-layout.spec.js and the Playwright pass of the batch.
 import { readFileSync } from 'node:fs'
@@ -24,13 +25,13 @@ describe('RedirectLink', () => {
   })
 
   it('keeps the 44px touch box of the link on a coarse pointer', () => {
-    expect(block('RedirectLink')).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*min-height:\s*44px/)
+    expect(block('RedirectLink')).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*min-height:\s*var\(--od-x-target-coarse\)/)
   })
 })
 
 describe('ResendCode', () => {
   it('takes a 44px box on a coarse pointer, as the other auth controls do', () => {
-    expect(block('ResendCode')).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*min-(height|block-size):\s*44px/)
+    expect(block('ResendCode')).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*min-(height|block-size):\s*var\(--od-x-target-coarse\)/)
   })
 
   it('does not fake the area with an overlay that could cross a neighbour', () => {

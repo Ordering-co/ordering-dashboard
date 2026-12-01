@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage, ProductMetaFields as ProductMetaFieldsController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import BsTrash from '@meronex/icons/bs/BsTrash'
-import BsPlusSquare from '@meronex/icons/bs/BsPlusSquare'
-import { Alert } from '../../Shared'
+import { AlertDialog, Skeleton } from '../../Shared/Product'
+import { SquarePlus, Trash2 } from '../../Shared/Icon'
 import { Select } from '../../../styles/Select'
 import { Select as FirstSelect } from '../../../styles/Select/FirstSelect'
 import { useForm } from 'react-hook-form'
@@ -20,6 +17,15 @@ import {
   MetaAddContainer,
   SkeletonItem
 } from './styles'
+
+// the loading ghost of a row: its four cells (type, key, value, delete) and their height
+const SKELETON_WIDTHS = [
+  'calc(5 * var(--od-x-space-2-5))',
+  'calc(5 * var(--od-x-space-2-5))',
+  'calc(15 * var(--od-x-space-2-5))',
+  'calc(2.5 * var(--od-x-space-2-5))'
+]
+const SKELETON_HEIGHT = 'calc(3 * var(--od-x-space-2-5))'
 
 const ProductMetaFieldsUI = (props) => {
   const {
@@ -144,10 +150,7 @@ const ProductMetaFieldsUI = (props) => {
         <WrapMetaFields>
           {[...Array(10).keys()].map(i => (
             <SkeletonItem key={i}>
-              <Skeleton width={50} height={30} />
-              <Skeleton width={50} height={30} />
-              <Skeleton width={150} height={30} />
-              <Skeleton width={25} height={30} />
+              {SKELETON_WIDTHS.map((width, index) => <Skeleton key={index} size={width} block={SKELETON_HEIGHT} />)}
             </SkeletonItem>
           ))}
         </WrapMetaFields>
@@ -182,7 +185,7 @@ const ProductMetaFieldsUI = (props) => {
                         </>
                           )}
                     </RoundBorder>
-                    <BsTrash onClick={() => handleDeleteMetaField(metaField?.id)} />
+                    <Trash2 onClick={() => handleDeleteMetaField(metaField?.id)} />
                   </div>
                 </MetaContainer>
               ))}
@@ -294,21 +297,20 @@ const ProductMetaFieldsUI = (props) => {
                 <button
                   type='submit'
                 >
-                  <BsPlusSquare />
+                  <SquarePlus />
                 </button>
               </div>
             </MetaAddContainer>
           </MetaAddForm>
         </WrapMetaFields>
           )}
-      <Alert
-        title={t('ERROR')}
+      <AlertDialog
+        title={t('ERROR', 'Error')}
         content={alertState.content}
-        acceptText={t('ACCEPT')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

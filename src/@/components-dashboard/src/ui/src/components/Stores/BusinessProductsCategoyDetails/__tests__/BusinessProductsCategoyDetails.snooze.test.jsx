@@ -1,6 +1,6 @@
 /* eslint-disable import/first */
 // redesign bugs F row 25 (S-4 / N-2): the category's Snooze opens in the Product Dialog with a title (it was an untitled
-// legacy Modal at 85 %). The controller, the tabs, the legacy Modal / Alert / Confirm and the Snooze body are stand-ins.
+// legacy Modal at 85 %). The controller, the tabs, the Snooze body is a stand-in.
 import React from 'react'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -13,15 +13,6 @@ const mocks = vi.hoisted(() => ({ snoozeProps: [] }))
 vi.mock('~components', () => ({
   useLanguage: () => [{}, (_key, text) => text]
 }))
-vi.mock('~ui', async () => {
-  const React = await import('react')
-  return {
-    Alert: () => null,
-    Confirm: () => null,
-    Button: ({ children, ...props }) => React.createElement('button', { type: 'button', onClick: props.onClick }, children),
-    Modal: ({ open, children }) => open ? React.createElement('div', { 'data-testid': 'legacy-modal' }, children) : null
-  }
-})
 vi.mock('../../../../../../components/BusinessProductsCategoyDetails', () => ({
   BusinessProductsCategoyDetails: ({ UIComponent, ...props }) => <UIComponent {...props} />
 }))

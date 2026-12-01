@@ -337,6 +337,17 @@ describe('dependent fields (progressive disclosure)', () => {
       .toEqual(['facebook_login_enabled', 'facebook_id', 'facebook_secret'])
   })
 
+  it('keeps the requested time ETA switch visible while preorders are off', () => {
+    const preorderOff = [
+      { id: 1, key: 'preorder_status_enabled', value: '0' },
+      { id: 2, key: 'max_days_preorder', value: '7' },
+      { id: 3, key: 'preorder_eta_requested_time_enabled', value: '1' }
+    ]
+    expect(getSettingsFieldDependency('preorder_eta_requested_time_enabled')).toBeNull()
+    expect(getVisibleSettingsConfigs(preorderOff).map(config => config.key))
+      .toEqual(['preorder_status_enabled', 'preorder_eta_requested_time_enabled'])
+  })
+
   it('supports inverted masters (SMTP fields show when "use default" is off)', () => {
     const useDefault = [
       { id: 1, key: 'email_smtp_use_default', value: '1' },

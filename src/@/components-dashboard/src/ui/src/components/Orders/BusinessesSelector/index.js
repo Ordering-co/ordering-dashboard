@@ -126,8 +126,8 @@ export const BusinessesSelector = (props) => {
           defaultValue={filterValues.businessIds}
           placeholder={Placeholder}
           options={businessTypes}
-          optionInnerMargin='10px'
-          optionInnerMaxHeight='150px'
+          optionInnerMargin='var(--od-x-space-2-5)'
+          optionInnerMaxHeight='calc(var(--od-space-5) * 6)'
           optionBottomBorder
           onChange={(business) => handleChangeBusinesses(business)}
           isShowSearchBar
@@ -146,8 +146,8 @@ export const BusinessesSelector = (props) => {
           ariaLabel={ariaLabel ?? t('BUSINESS', 'Business')}
           defaultValue='default'
           options={businessesLoading}
-          optionInnerMargin='10px'
-          optionInnerMaxHeight='150px'
+          optionInnerMargin='var(--od-x-space-2-5)'
+          optionInnerMaxHeight='calc(var(--od-space-5) * 6)'
           optionBottomBorder
           isShowSearchBar
           searchBarIsCustomLayout

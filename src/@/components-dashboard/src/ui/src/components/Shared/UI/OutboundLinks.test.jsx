@@ -44,14 +44,12 @@ describe('L2d-C15 Personalization', () => {
     expect(link).toHaveAttribute('data-outbound-link-slot', 'personalization-link')
   })
 
-  it('uses the exact tenant image and existing accessible name without forcing the title', () => {
+  it('omits the decorative tenant image without forcing the title', () => {
     renderWithTheme(<Personalization />, rtlDarkTheme)
     const root = document.querySelector('[data-slot="personalization"]')
     expect(root).toHaveAttribute('dir', 'rtl')
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
-    const image = screen.getByRole('img', { name: 'Personalization' })
-    expect(image).toHaveAttribute('src', personalizationImage)
-    expect(image).toHaveAttribute('loading', 'lazy')
+    expect(root.querySelector('img')).not.toBeInTheDocument()
     expect(getComputedStyle(root).getPropertyValue('--od-entity-selector-text')).toBe(resolveSelectTheme(rtlDarkTheme).text)
   })
 

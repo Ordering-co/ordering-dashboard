@@ -1,12 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { useUtils, useLanguage, useConfig } from '../../../../../../index'
-import { Input } from '../../../../styles'
+import { TextField } from '../../../Shared/Product'
 
 import {
   PaymentCashContainer,
   FormCash,
-  WrapperInput,
-  ErrorText
+  WrapperInput
 } from './styles'
 
 export const PaymentOptionCash = (props) => {
@@ -59,23 +58,23 @@ export const PaymentOptionCash = (props) => {
       <PaymentCashContainer>
         <FormCash>
           <WrapperInput>
-            <label htmlFor='custom-order-cash'>{t('NOT_EXACT_CASH_AMOUNT', 'Don\'t have exact amount? Let us know with how much will you pay')}</label>
-            <Input
+            <TextField
               id='custom-order-cash'
               ref={el}
               name='cash'
               type='text'
+              label={t('NOT_EXACT_CASH_AMOUNT', 'Don\'t have exact amount? Let us know with how much will you pay')}
               placeholder={`${currencySymbol}0.00`}
               onKeyPress={(e) => {
                 if (!/^[0-9 .]$/.test(e.key)) {
                   e.preventDefault()
                 }
               }}
+              error={value && parseFloat(value) < orderTotal
+                ? `${t('VALUE_GREATER_THAN_TOTAL', 'This value must be greater than order total')}: ${parsePrice(orderTotal)}`
+                : undefined}
             />
           </WrapperInput>
-          {value && parseFloat(value) < orderTotal && (
-            <ErrorText role='alert'>{t('VALUE_GREATER_THAN_TOTAL', 'This value must be greater than order total')}: {parsePrice(orderTotal)}</ErrorText>
-          )}
         </FormCash>
       </PaymentCashContainer>
     </>

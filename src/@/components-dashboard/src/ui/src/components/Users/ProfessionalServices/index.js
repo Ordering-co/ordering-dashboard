@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage, ProfessionalServices as ProfessionalServicesController } from '../../../../../index'
-import { SearchBar, Alert } from '../../Shared'
+import { AlertDialog, SearchField, Skeleton } from '../../Shared/Product'
 import { ProfessionalCategoryTreeNode } from '../ProfessionalCategoryTreeNode'
 import {
   Container,
@@ -12,6 +10,9 @@ import {
   SearchWrapper,
   Divider
 } from './styles'
+
+// The wait before the typed text filters the tree (the legacy SearchBar's lazyLoad); clearing sends at once
+const SEARCH_DEBOUNCE_MS = 750
 
 const ProfessionalServicesUI = (props) => {
   const {
@@ -28,11 +29,22 @@ const ProfessionalServicesUI = (props) => {
 
   const [, t] = useLanguage()
   const [searchValue, setSearchValue] = useState('')
+  const [searchText, setSearchText] = useState('')
+  const searchTimer = useRef(null)
   const [categories, setCategories] = useState([])
   const [alertState, setAlertState] = useState({ open: false, content: [] })
 
+  useEffect(() => () => clearTimeout(searchTimer.current), [])
+
   const onSearch = (value) => {
+    clearTimeout(searchTimer.current)
     setSearchValue(value)
+  }
+
+  const typeSearch = (value) => {
+    setSearchText(value)
+    clearTimeout(searchTimer.current)
+    searchTimer.current = setTimeout(() => setSearchValue(value), SEARCH_DEBOUNCE_MS)
   }
 
   const closeAlert = () => {
@@ -80,25 +92,27 @@ const ProfessionalServicesUI = (props) => {
       <Container>
         <h1>{t('SERVICES', 'Services')}</h1>
         <SearchWrapper>
-          <SearchBar
-            search={searchValue}
-            isCustomLayout
-            lazyLoad
-            onSearch={(value) => onSearch(value)}
+          <SearchField
+            value={searchText}
+            onChange={typeSearch}
+            onClear={() => onSearch('')}
+            label={t('SEARCH', 'Search')}
             placeholder={t('SEARCH', 'Search')}
+            clearLabel={t('CLEAR_SEARCH', 'Clear search')}
           />
         </SearchWrapper>
-        <TreeNodeWrapper>
+        <TreeNodeWrapper aria-busy={!!businessState?.loading}>
           {businessState?.loading
             ? (
             <>
+              <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
               {[...Array(10).keys()].map(index => (
                 <SkeletonItem key={index}>
                   <SkeletonCheckWrapper>
-                    <Skeleton width={18} height={18} />
-                    <Skeleton width={120} height={20} style={{ margin: '0px 10px' }} />
+                    <Skeleton shape='box' size='var(--od-x-icon)' block='var(--od-x-icon)' />
+                    <Skeleton size='calc(var(--od-x-control-height) * 4)' />
                   </SkeletonCheckWrapper>
-                  <Skeleton width={18} height={18} />
+                  <Skeleton shape='box' size='var(--od-x-icon)' block='var(--od-x-icon)' />
                 </SkeletonItem>
               ))}
             </>
@@ -125,14 +139,13 @@ const ProfessionalServicesUI = (props) => {
           {!businessState?.loading && categories?.length > 0 && <Divider />}
         </TreeNodeWrapper>
       </Container>
-      <Alert
+      <AlertDialog
         title={t('SERVICES', 'Services')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
+        onClose={closeAlert}
       />
     </>
   )

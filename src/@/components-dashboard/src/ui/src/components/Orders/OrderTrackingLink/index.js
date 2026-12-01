@@ -1,6 +1,5 @@
 import React, { useId, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { Dropdown } from 'react-bootstrap'
 import { useLanguage, useApi, useSite } from '../../../../../index'
 import { Button, Dialog } from '../../Shared/Product'
 import { FirstSelect } from '../../Shared/UI/FirstSelect'
@@ -32,7 +31,7 @@ const writeStoredDomain = (storageKey, value) => {
 
 /**
  * The tracking link of an order: what the two actions do and the dialog that edits the domain.
- * `OrderTrackingLink` below draws them as the legacy dropdown items; the order panel header draws them as
+ * `OrderTrackingLink` below draws them as two plain buttons (no panel mounts it any more; the tests do); the order panel header draws them as
  * two direct items of «More actions» (redesign fix-qa E5, as in `main`) with `menuItems` and `dialog`.
  */
 export const useOrderTrackingLink = (order) => {
@@ -152,6 +151,7 @@ export const useOrderTrackingLink = (order) => {
       // The focus starts on the first control: the domain source.
       initialFocus={() => dialogBodyRef.current?.querySelector('.od-first-select-trigger, input') ?? true}
       // The title is the menu item that opened it, without its ellipsis (redesign F6c, Q2-14).
+      scrimDismissible={false}
       title={t('EDIT_TRACKING_URL', 'Edit tracking URL')}
       closeLabel={t('CLOSE', 'Close')}
       footer={(
@@ -210,18 +210,18 @@ export const OrderTrackingLink = (props) => {
   return (
     <>
       {!hasTrackingLink && (
-        <Dropdown.Item disabled title={t('ORDER_WITHOUT_TRACKING_LINK', 'This order has no tracking link')}>
+        <button type='button' disabled title={t('ORDER_WITHOUT_TRACKING_LINK', 'This order has no tracking link')}>
           {t('OPEN_TRACKING_URL', 'Open tracking URL')}
-        </Dropdown.Item>
+        </button>
       )}
       {hasTrackingLink && (
         <>
-          <Dropdown.Item onClick={openTrackingTab} disabled={!activeDomain}>
+          <button type='button' onClick={openTrackingTab} disabled={!activeDomain}>
             {t('OPEN_TRACKING_URL', 'Open tracking URL')}
-          </Dropdown.Item>
-          <Dropdown.Item onClick={handleOpenModal}>
+          </button>
+          <button type='button' onClick={handleOpenModal}>
             {t('EDIT_TRACKING_URL', 'Edit tracking URL')}
-          </Dropdown.Item>
+          </button>
         </>
       )}
       {dialog}

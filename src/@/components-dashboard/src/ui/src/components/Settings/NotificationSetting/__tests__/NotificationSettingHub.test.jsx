@@ -38,12 +38,6 @@ vi.mock('../../../../../../contexts/ConfigContext', () => ({
   useConfig: () => [{ configs: {} }, { refreshConfigs: mocks.refreshConfigs }]
 }))
 
-vi.mock('../../../Shared', () => ({
-  Alert: ({ content, open }) => open
-    ? <div role='alertdialog' data-testid='legacy-alert'>{(Array.isArray(content) ? content : [content]).filter(Boolean).join(' ')}</div>
-    : null
-}))
-
 vi.mock('../../SettingsSelectUI', () => ({
   SettingsSelectUI: ({ config }) => <div data-testid='legacy-select'>{config?.name}</div>
 }))
@@ -105,6 +99,9 @@ const renderNotifications = ({ saveConfigRequest = okSave(), report = vi.fn(), h
 
 const barOf = () => screen.queryByRole('group', { name: 'Save changes' })
 
+// a closed section is hidden (`hidden`), so a control inside it is reached by opening the section first, as a user does
+const openSection = (name) => userEvent.click(screen.getByRole('button', { name }))
+
 beforeEach(() => {
   mocks.refreshConfigs.mockClear()
   mocks.showToast.mockClear()
@@ -142,6 +139,7 @@ describe('NotificationSetting inside the hub', () => {
   it('draws a credential as a SecretField with Show and its last four characters', async () => {
     const extra = [{ id: 60, key: 'onesignal_user_auth', name: 'OneSignal User Authentication Key', description: '', type: 1, value: 'abcdefghijklmnop' }]
     const { saveConfigRequest } = renderNotifications({ extra })
+    await openSection('General')
 
     const show = screen.getByRole('button', { name: 'Show OneSignal User Authentication Key' })
     expect(show).toHaveAttribute('type', 'button')
@@ -157,8 +155,9 @@ describe('NotificationSetting inside the hub', () => {
     await waitFor(() => expect(saveConfigRequest).toHaveBeenCalledWith(60, { key: 'onesignal_user_auth', value: 'abcdefghijklmnopZ' }))
   })
 
-  it('draws a short type 7 key as a SecretField too, without an ending', () => {
+  it('draws a short type 7 key as a SecretField too, without an ending', async () => {
     renderNotifications()
+    await openSection('General')
     expect(screen.getByRole('button', { name: 'Show Notification secret' })).toBeInTheDocument()
     expect(screen.queryByText(/Ends in/)).toBeNull()
   })
@@ -172,6 +171,7 @@ describe('NotificationSetting inside the hub', () => {
       { id: 71, key: 'notification_superadmin_repeat', name: 'Admin repeat', type: 2, value: '1', options: yesNo }
     ]
     const { saveConfigRequest } = renderNotifications({ extra })
+    await openSection('General')
 
     expect(screen.queryByRole('button', { name: 'Information' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Information about Repeat times' })).toBeInTheDocument()
@@ -217,12 +217,13 @@ describe('NotificationSetting inside the hub', () => {
 
   it('Discard gives text, checkboxes and custom blocks their stored state back', async () => {
     renderNotifications()
-    await userEvent.click(screen.getByRole('button', { name: 'Administrator' }))
+    await openSection('General')
     const text = screen.getByLabelText('Repeat times')
     await userEvent.clear(text)
     await userEvent.type(text, '9')
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Preparation completed' }))
     await userEvent.click(screen.getByRole('button', { name: 'custom block' }))
+    await openSection('Administrator')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Preparation completed' }))
     expect(screen.getByText('3 unsaved changes')).toBeInTheDocument()
     const mountsBefore = mocks.blockMounts
 
@@ -270,7 +271,7 @@ describe('NotificationSetting inside the hub', () => {
     const alert = await within(barOf()).findByRole('alert')
     expect(alert).toHaveTextContent('We couldn\'t save your changes. Max times to repeat is 15')
     expect(screen.getByText('1 unsaved change')).toBeInTheDocument()
-    expect(screen.queryByTestId('legacy-alert')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   it('says how many were stored and which one failed when the second request fails', async () => {
@@ -346,6 +347,6 @@ describe('NotificationSetting without the hub', () => {
     expect(barOf()).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByTestId('legacy-alert')).toHaveTextContent('Max times to repeat is 15')
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Max times to repeat is 15')
   })
 })

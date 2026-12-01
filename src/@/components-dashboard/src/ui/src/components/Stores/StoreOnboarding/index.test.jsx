@@ -6,6 +6,16 @@ import theme from '~/theme.json'
 import { StoreOnboardingUI } from './index'
 import { createDraft } from '../../../../../utils/storeOnboarding'
 vi.mock('../../../../../contexts/LanguageContext', () => ({ useLanguage: () => [null, (key, fallback) => fallback] }))
+vi.mock('react-phone-number-input', () => ({
+  default: React.forwardRef(function PhoneInput ({ inputComponent: Input, disabled, placeholder, value, onChange }, ref) {
+    return <div className='PhoneInput'>
+      <select className='PhoneInputCountrySelect' aria-label='Country' disabled={disabled}>
+        <option value='US'>United States</option>
+      </select>
+      <Input ref={ref} className='PhoneInputInput' type='tel' disabled={disabled} placeholder={placeholder} value={value || ''} onChange={event => onChange(event.target.value)} />
+    </div>
+  })
+}))
 vi.mock('./HoursEditor', () => ({ HoursEditor: () => <div>Native schedule editor</div> }))
 vi.mock('./BusinessAddressEditor', () => ({ BusinessAddressEditor: () => <div>Native business address</div> }))
 vi.mock('./ZoneEditor', () => ({ ZoneEditor: () => <div>Zone map</div> }))
@@ -22,6 +32,23 @@ it('shows reassuring copy and one clear primary action on every setup step', () 
     view.unmount()
   }
 })
+it('names the phone input and its country selector separately', () => {
+  render(<StoreOnboardingUI {...props(0)} />)
+  expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveAttribute('type', 'tel')
+  expect(screen.getByRole('combobox', { name: 'Phone number country' })).toBeEnabled()
+})
+
+it('labels the native timezone control and keeps its description and draft update', () => {
+  const p = props(2)
+  p.errors = ['timezone']
+  render(<StoreOnboardingUI {...p} />)
+  expect(screen.getByRole('alert')).toHaveFocus()
+  const timezone = screen.getByRole('combobox', { name: 'Timezone' })
+  expect(timezone).toHaveAccessibleDescription('Check that this timezone matches your restaurant.')
+  fireEvent.change(timezone, { target: { value: 'America/New_York' } })
+  expect(p.update).toHaveBeenCalledWith({ timezone: 'America/New_York' })
+})
+
 it('offers only the two offline methods and two simple menu paths', () => {
   let p = props(4)
   const view = render(<StoreOnboardingUI {...p} />)
@@ -95,6 +122,8 @@ it('lets an unavailable selected payment be removed, without allowing it to be e
   const p = props(4); p.meta.paymethods = [{ gateway: 'card_delivery' }]
   const view = render(<StoreOnboardingUI {...p} />)
   const cash = screen.getByRole('checkbox', { name: /Cash/ })
+  // the shared od-checkbox, not the native checkbox with a black check.
+  expect(cash).toHaveClass('od-checkbox')
   expect(cash).toBeChecked(); expect(cash).not.toBeDisabled()
   fireEvent.click(cash); expect(p.update).toHaveBeenCalledWith({ payments: [] })
   p.draft.form.payments = []
@@ -123,6 +152,8 @@ it('latest chosen logo owns completion when file reads resolve out of order', ()
   try {
     const p = props(1); render(<StoreOnboardingUI {...p} />)
     const input = screen.getByLabelText('Upload logo')
+    expect(input).toHaveAttribute('type', 'file')
+    expect(input).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp')
     fireEvent.change(input, { target: { files: [new File(['first'], 'first.png', { type: 'image/png' })] } })
     fireEvent.change(input, { target: { files: [new File(['second'], 'second.png', { type: 'image/png' })] } })
     readers[1].result = 'data:image/png;base64,SECOND'; readers[1].onload()
@@ -130,6 +161,22 @@ it('latest chosen logo owns completion when file reads resolve out of order', ()
     expect(p.update.mock.calls.at(-1)[0].logo).toBe('data:image/png;base64,SECOND')
   } finally { vi.unstubAllGlobals() }
 })
+it('accepts a WebP logo while rejecting unsupported and oversized files', () => {
+  const readers = []
+  vi.stubGlobal('FileReader', class { constructor () { readers.push(this) } readAsDataURL () {} })
+  try {
+    const p = props(1); render(<StoreOnboardingUI {...p} />)
+    const input = screen.getByLabelText('Upload logo')
+    fireEvent.change(input, { target: { files: [new File(['image'], 'logo.webp', { type: 'image/webp' })] } })
+    readers[0].result = 'data:image/webp;base64,OK'; readers[0].onload()
+    expect(p.update).toHaveBeenCalledWith({ logo: 'data:image/webp;base64,OK' })
+    fireEvent.change(input, { target: { files: [new File(['x'], 'image.gif', { type: 'image/gif' })] } })
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array(1024 * 1024 + 1)], 'large.webp', { type: 'image/webp' })] } })
+    expect(readers).toHaveLength(1)
+    expect(input.validationMessage).toContain('1 MB')
+  } finally { vi.unstubAllGlobals() }
+})
+
 it('removing the logo cancels a pending replacement', () => {
   const readers = []
   vi.stubGlobal('FileReader', class { constructor () { readers.push(this) } readAsDataURL () {} })
@@ -150,7 +197,10 @@ it.each(['unmount', 'publishing'])('ignores a pending logo after %s', mode => {
     const view = render(<StoreOnboardingUI {...p} />)
     fireEvent.change(screen.getByLabelText('Upload logo'), { target: { files: [new File(['new'], 'new.png', { type: 'image/png' })] } })
     if (mode === 'unmount') view.unmount()
-    else view.rerender(<StoreOnboardingUI {...p} publishing />)
+    else {
+      view.rerender(<StoreOnboardingUI {...p} publishing />)
+      expect(screen.getByLabelText('Upload logo')).toBeDisabled()
+    }
     readers[0].result = 'data:image/png;base64,NEW'; readers[0].onload()
     expect(p.update).not.toHaveBeenCalled()
   } finally { vi.unstubAllGlobals() }
@@ -191,10 +241,18 @@ it('shows the card-payment hint and only website and Home completion actions', (
 
 it('binds the chosen website color to its actual theme and offers a preview', () => {
   const p = props(1)
-  render(<StoreOnboardingUI {...p} />)
+  const view = render(<StoreOnboardingUI {...p} />)
+  const picker = screen.getByLabelText('Primary color')
+  expect(picker).toHaveAttribute('type', 'color')
+  expect(picker).toHaveValue('#112233')
+  expect(picker).toBeEnabled()
+  fireEvent.change(picker, { target: { value: '#445566' } })
+  expect(p.update).toHaveBeenLastCalledWith({ websiteColor: '#445566', websiteAppearanceTarget: { siteId: 1, themeId: 2 } })
   fireEvent.change(screen.getByLabelText('Color code'), { target: { value: '#abcdef' } })
-  expect(p.update).toHaveBeenCalledWith({ websiteColor: '#abcdef', websiteAppearanceTarget: { siteId: 1, themeId: 2 } })
+  expect(p.update).toHaveBeenLastCalledWith({ websiteColor: '#abcdef', websiteAppearanceTarget: { siteId: 1, themeId: 2 } })
   expect(screen.getByRole('button', { name: 'Website preview' })).toBeEnabled()
+  view.rerender(<StoreOnboardingUI {...p} appearance={{ ...p.appearance, loading: true }} />)
+  expect(picker).toBeDisabled()
 })
 
 it('prefills the restaurant from Google on the first step without overwriting what the owner typed', () => {

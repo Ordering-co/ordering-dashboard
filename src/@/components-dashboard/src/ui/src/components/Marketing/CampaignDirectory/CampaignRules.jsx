@@ -1,296 +1,254 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 import { useConfig, useLanguage } from '../../../../../index'
-import { Button, DatePicker, DateRangePopover, IconButton, Menu, NumberField, SegmentedControl } from '../../Shared/Product'
-import { Calendar, X } from '../../Shared/Icon'
-import { RULE_TYPES } from './campaignData'
-import { dateSettings, pickerLabels, ruleProblem } from './campaignDraft'
+import { Button, FilterPopover, IconButton, Menu } from '../../Shared/Product'
+import {
+  Banknote,
+  Clock,
+  Gift,
+  ListFilter,
+  MapPin,
+  Package,
+  ShoppingBag,
+  ShoppingCart,
+  Star,
+  Store,
+  UserRound,
+  X
+} from '../../Shared/Icon'
+import { RULE_GROUPS, RULE_TYPES, ruleOf, ruleSummary } from './campaignData'
+import { dateSettings, newRule, ruleProblem } from './campaignDraft'
+import { RuleEditor } from './CampaignRuleEditor'
 import './campaign-form.css'
 
-// redesign CA-B5 (decision 3; M-CA9): the rules of the audience, in the form, in place of main's four checkboxes that each opened a modal.
-// One row per rule (one per type, as today: conditions are keyed by `type`), drawn in the order of RULE_TYPES whatever the order they
-// were added in. The list is the DRAFT of the form: a row that is not finished is in it too (and says what it lacks). The host decides
-// what the controller gets (only the finished rows, so the audience is counted once per real change, as main did on «Done»).
+// The rules of the audience as a bar of filter chips, like the filters of Orders. One chip per rule (the API keys the conditions by `type`,
+// so a type is used once and leaves the «Add filter» menu); a chip reads like the rule («Orders | at least 3, placed in the last 30 days»)
+// and opens a popover where the rule is edited as a sentence with its controls inline (see CampaignRuleEditor).
 //
-// The shapes written are exactly today's (K/CampaignAmountOption, K/CampaignSignUpOption):
-//   count  { type, condition: '>' | '<', value }
-//   before { type, date_condition: '<',  date: 'YYYY-MM-DD 00:00:00', max_date: null }
-//   range  { type, date_condition: '><', date: 'YYYY-MM-DD 00:00:00', max_date: 'YYYY-MM-DD 00:00:00' }
+// The list is the DRAFT of the form: a chip that is not finished is in it too (dashed, with what it lacks in its popover). The host decides
+// what the controller gets (only the finished rules, so the audience is counted once per real change).
 //
-// @param {Array}    props.conditions   The rows.
-// @param {Function} props.onChange     `(nextConditions) => void`, called once per user action.
-// @param {Function} [props.formatDate] `(stamp) => text`: a stored date in the project format (parseDate); without it the dates are not written.
+// The shapes written are the API's (see campaignData RULE_TYPES), with no null key: a key that is not set is not in the row.
+//
+// @param {Array}    props.conditions      The rows.
+// @param {Function} props.onChange        `(nextConditions) => void`, called once per user action.
+// @param {string}   [props.audience]      `fixed` (dates are days of the calendar) or `dynamic` (dates count back from the moment it is sent).
+// @param {Function} [props.formatDate]    `(stamp) => text`: a stored date in the project format (parseDate); without it the dates are not written.
+// @param {Function} [props.formatMoney]   `(number) => text`: an amount in the project's currency.
+// @param {Function} [props.nameOf]        `(type, id) => name | undefined`: the name of the business, product… a rule points at.
+// @param {Function} [props.onPickEntity]  `(type, id, name) => void`: the person picked an item; the host remembers its name.
+// @param {Function} [props.getAudienceOptions] The controller's lister (`(kind, { search, page, pageSize }) => Promise`).
+// @param {Array}    [props.invalidTypes]  Types of rules the API refused: their chips are marked.
 
-const OPERATORS = {
-  count: [
-    { value: '>', label: (t) => t('MORE_THAN', 'More than') },
-    { value: '<', label: (t) => t('LESS_THAN', 'Less than') }
-  ],
-  date: [
-    { value: '<', label: (t) => t('BEFORE', 'Before') },
-    { value: '><', label: (t) => t('DATE_RANGE', 'Date range') }
-  ]
-}
-
-// What a row says while it is not finished (not an alert: the host also names it in the footer)
+// What a chip says while it is not finished (not an alert: the host also names it in the footer)
 const PROBLEM_TEXT = {
   operator: (t) => t('CAMPAIGNS_RULE_NEEDS_OPERATOR', 'Choose an option'),
   number: (t) => t('CAMPAIGNS_RULE_NEEDS_NUMBER', 'Enter a number'),
+  number_range: (t) => t('CAMPAIGNS_RULE_NEEDS_NUMBERS', 'Enter both numbers'),
+  number_order: (t) => t('CAMPAIGNS_RULE_NUMBER_ORDER', 'The second number must be greater than the first'),
+  entity: (t) => t('CAMPAIGNS_RULE_NEEDS_ITEM', 'Choose an item'),
   date: (t) => t('CAMPAIGNS_RULE_NEEDS_DATE', 'Pick a date'),
   range: (t) => t('CAMPAIGNS_RULE_NEEDS_RANGE', 'Pick both dates'),
-  same_day: (t) => t('MAX_DATE_AFTER_DATE', 'The Max date must be a date after date')
+  range_order: (t) => t('MAX_DATE_AFTER_DATE', 'The Max date must be a date after date'),
+  days: (t) => t('CAMPAIGNS_RULE_NEEDS_DAYS', 'Enter a number of days'),
+  days_range: (t) => t('CAMPAIGNS_RULE_NEEDS_BOTH_DAYS', 'Enter both numbers of days'),
+  days_order: (t) => t('CAMPAIGNS_RULE_DAYS_ORDER', 'The second number of days must be smaller than the first')
 }
 
-const newRule = (rule) => (
-  rule.kind === 'count'
-    ? { type: rule.type, condition: '>', value: null }
-    : { type: rule.type, date_condition: '<', date: null, max_date: null }
-)
+// A problem that is an error to fix, not a thing that is still to do
+const ERROR_PROBLEMS = ['number_order', 'range_order', 'days_order']
 
-// redesign CA-R2 (P2): where the focus goes after the list changes. The nodes are found by the type each row carries in `data-rule-type`.
-const ruleNodeOf = (root, type) => (
-  Array.from(root?.querySelectorAll('[data-rule-type]') || []).find(node => node.getAttribute('data-rule-type') === type) || null
-)
-// The first control of a rule that is not its remove button: the segmented control (count and date rules)
-const firstControlOf = (node) => {
-  const head = node?.querySelector('.odc-campaign-rule-head')
-  return Array.from(node?.querySelectorAll('button, input') || []).find(control => !head?.contains(control)) || null
-}
-const removeButtonOf = (node) => node?.querySelector('.odc-campaign-rule-head button') || null
-
-const dayOf = (stamp) => (typeof stamp === 'string' && stamp.length >= 10 ? stamp.slice(0, 10) : null)
-const stampOf = (day) => (day ? `${day} 00:00:00` : null)
-
-// A whole number, and never below the minimum of the operator: «less than 0» is cleared (M/CampaignAmountOption:86-92)
-const wholeNumber = (value, operator) => {
-  if (value === null || value === undefined || Number.isNaN(value)) return null
-  const whole = Math.trunc(value)
-  return operator === '<' && whole < 1 ? null : whole
+const COUNTS_NOTE = {
+  orders: (t) => t('CAMPAIGNS_RULE_NOTE_ORDERS', 'Canceled and deleted orders are not counted.'),
+  carts: (t) => t('CAMPAIGNS_RULE_NOTE_CARTS', 'Carts that became an order are not counted.')
 }
 
-const CountRule = ({ condition, t, onPatch }) => {
-  const operator = condition.condition
-  return (
-    <>
-      <SegmentedControl
-        label={t('CONDITION', 'Condition')}
-        value={operator ?? ''}
-        onValueChange={(next) => onPatch({ condition: next, value: null })}
-        options={OPERATORS.count.map(option => ({ value: option.value, label: option.label(t) }))}
-      />
-      <NumberField
-        aria-label={t('VALUE', 'Value')}
-        value={condition.value ?? null}
-        min={operator === '<' ? 1 : 0}
-        step={1}
-        format={{ maximumFractionDigits: 0 }}
-        onChange={(next) => onPatch({ value: wholeNumber(next, operator) })}
-      />
-    </>
-  )
+const ICONS = {
+  orders_count: ShoppingCart,
+  orders_total: Banknote,
+  average_ticket: Banknote,
+  user_last_order_at: Clock,
+  user_last_open_cart_at: ShoppingBag,
+  ordered_at_business: Store,
+  ordered_product: Package,
+  ordered_category: ListFilter,
+  ordered_in_delivery_zone: MapPin,
+  days_to_birthday: Gift,
+  loyalty_level: Star,
+  user_created_at: UserRound
 }
 
-const DateRule = ({ condition, t, dateFormat, locale, formatDate, onPatch }) => {
-  const operator = condition.date_condition
-  const from = dayOf(condition.date)
-  const to = dayOf(condition.max_date)
-  const show = (stamp) => (typeof formatDate === 'function' ? formatDate(stamp) : '')
-  const labels = {
-    ...pickerLabels(t),
-    presets: t('DATE_RANGE', 'Date range'),
-    done: t('DONE', 'Done'),
-    from: t('FROM', 'From'),
-    to: t('TO', 'To'),
-    rangeOrder: t('DATE_RANGE_ORDER', 'The start date must not be after the end date.')
-  }
-  return (
-    <>
-      <SegmentedControl
-        label={t('CONDITION', 'Condition')}
-        value={operator ?? ''}
-        // switching Before / Date range starts the dates again (K/CampaignSignUpOption `handleChangeOption`)
-        onValueChange={(next) => onPatch({ date_condition: next, date: null, max_date: null })}
-        options={OPERATORS.date.map(option => ({ value: option.value, label: option.label(t) }))}
-      />
-      {operator === '<' && (
-        <DatePicker
-          label={t('DATE', 'Date')}
-          labels={pickerLabels(t)}
-          dateFormat={dateFormat}
-          locale={locale}
-          value={from}
-          onChange={(day) => onPatch({ date: stampOf(day), max_date: null })}
-        />
-      )}
-      {operator === '><' && (
-        <DateRangePopover
-          presets={[]}
-          presetValue=''
-          from={from}
-          to={to}
-          dateFormat={dateFormat}
-          triggerText=''
-          empty={!from}
-          labels={labels}
-          locale={locale}
-          align='start'
-          onPreset={() => {}}
-          onRange={() => {}}
-          // a range is a draft until «Done»: the popover never reports it piece by piece
-          onApplyRange={(range) => onPatch({ date: stampOf(range.from), max_date: stampOf(range.to) })}
-          renderTrigger={({ ref, expanded, toggle }) => (
-            <Button ref={ref} icon={Calendar} aria-haspopup='dialog' aria-expanded={expanded} onClick={toggle}>
-              {from && to
-                ? (
-                  <span className='odc-figure'>{show(condition.date)} – {show(condition.max_date)}</span>
-                  )
-                : from
-                  ? (
-                    <span className='odc-figure'>{show(condition.date)} – …</span>
-                    )
-                  : t('CAMPAIGNS_RULE_PICK_RANGE', 'Select dates')}
-            </Button>
-          )}
-        />
-      )}
-    </>
-  )
+// The pill of the chip of a type (the button that opens its editor)
+const pillOf = (root, type) => {
+  const chip = Array.from(root?.querySelectorAll('[data-rule-type]') || []).find(node => node.tagName === 'LI' && node.getAttribute('data-rule-type') === type)
+  return chip?.querySelector('.odc-pill') || null
 }
 
-export const CampaignRules = ({ conditions, onChange, formatDate }) => {
+export const CampaignRules = ({
+  conditions,
+  onChange,
+  audience,
+  formatDate,
+  formatMoney,
+  nameOf,
+  onPickEntity,
+  getAudienceOptions,
+  invalidTypes = []
+}) => {
   const [languageState, t] = useLanguage()
   const [{ configs } = {}] = useConfig() || []
   const { dateFormat } = dateSettings(configs)
   const locale = languageState?.language?.code
-  const [refused, setRefused] = useState(false)
-  // redesign CA-R2 (P2): the focus follows the list. `pending` says where it goes once the rows have changed:
-  //   { type, control: 'first' }  a rule was added: its first control (the menu hands the focus back to its trigger as it closes, so the
-  //                               menu is told where to return it too: `finalFocus`)
-  //   { type, control: 'remove' } a rule was removed: the remove button of its neighbor
-  //   { control: 'add' }          no rule is left: «Add rule»
+  // redesign CA-R2 (P2): where the focus goes after a chip is removed: `{ type }` the pill of that chip, `{ add: true }` the «Add filter» menu
   const root = useRef(null)
   const pending = useRef(null)
+  // the type whose editor opens when its chip mounts: the rule that was just added
+  const [opening, setOpening] = useState(null)
+  const opened = useRef(null)
+  opened.current = opening
 
   const rows = Array.isArray(conditions) ? conditions : []
-  const finished = rows.filter(row => !ruleProblem(row)).length
 
-  // The rows in the order of the types; a type this form does not know goes last, so it is still seen (and can be removed)
+  // The chips in the order of the types; a type this form does not know goes last, so it is still seen (and can be removed)
   const known = RULE_TYPES.map(rule => ({ rule, row: rows.find(item => item.type === rule.type) })).filter(item => item.row)
-  const unknown = rows.filter(row => !RULE_TYPES.some(rule => rule.type === row.type)).map(row => ({ rule: null, row }))
+  const unknown = rows.filter(row => !ruleOf(row.type)).map(row => ({ rule: null, row }))
   const drawn = [...known, ...unknown]
   const unused = RULE_TYPES.filter(rule => !rows.some(row => row.type === rule.type))
 
-  // Applies `pending` once the rows have changed. A rule that was added is the menu's to focus (`finalFocus`, below: the menu returns the focus
-  // to its trigger when its popup is gone, which is after this effect) unless the menu is gone with the last type in use: then there is no
-  // trigger to hand the focus back to and this moves it. `menuStays` is the latest render's answer to that.
-  const menuStays = useRef(true)
-  menuStays.current = unused.length > 0
+  // The editor of the new chip has opened by now: it must not open again if the chip is ever mounted again
+  useEffect(() => {
+    if (opening !== null) setOpening(null)
+  }, [opening])
+
+  // Applies `pending` once the rows have changed (a removal)
   useEffect(() => {
     const target = pending.current
-    if (!target || (target.control === 'first' && menuStays.current)) return
+    if (!target) return
     pending.current = null
-    let node = null
-    if (target.control === 'first') node = firstControlOf(ruleNodeOf(root.current, target.type))
-    else if (target.control === 'remove') node = removeButtonOf(ruleNodeOf(root.current, target.type))
-    else node = root.current?.querySelector('.odc-campaign-rules-add button')
+    const node = target.add ? root.current?.querySelector('.odc-campaign-filters-add button') : pillOf(root.current, target.type)
     node?.focus()
   }, [conditions])
 
-  const change = (next) => {
-    setRefused(false)
-    onChange(next)
-  }
-
-  const patch = (type, changes) => change(rows.map(row => (row.type === type ? { ...row, ...changes } : row)))
+  const patch = (type, changes) => onChange(rows.map(row => {
+    if (row.type !== type) return row
+    const next = { ...row, ...changes }
+    // a key patched to undefined leaves the row: no key is ever null
+    Object.keys(next).forEach(key => { if (next[key] === undefined) delete next[key] })
+    return next
+  }))
 
   const remove = (row) => {
-    // main refuses to uncheck the last rule in add mode (M/CampaignDetailGeneral:145-155); a row that is not a rule yet (unfinished)
-    // can always go, as cancelling main's modal did
-    if (!ruleProblem(row) && finished < 2) {
-      setRefused(true)
-      return
-    }
-    // the neighbor that takes its place: the next rule, the previous one if it was the last, «Add rule» if none is left
+    // the neighbor that takes its place: the next chip, the previous one if it was the last, «Add filter» if none is left
     const index = drawn.findIndex(item => item.row === row)
     const neighbor = drawn[index + 1] ?? drawn[index - 1]
-    pending.current = neighbor ? { type: neighbor.row.type, control: 'remove' } : { control: 'add' }
-    change(rows.filter(item => item !== row))
+    pending.current = neighbor ? { type: neighbor.row.type } : { add: true }
+    onChange(rows.filter(item => item !== row))
   }
 
-  // The menu closes after a pick and returns the focus to its trigger unless told otherwise: after adding a rule it goes to the new rule
-  const finalFocus = () => {
-    const target = pending.current
-    if (target?.control !== 'first') return true
-    if (menuStays.current) pending.current = null // done; when the menu is gone the effect above still needs it
-    return firstControlOf(ruleNodeOf(root.current, target.type)) || true
+  const addRule = (rule) => {
+    setOpening(rule.type)
+    onChange([...rows, newRule(rule)])
+  }
+
+  const menuItems = []
+  RULE_GROUPS.forEach(group => {
+    group.types.map(type => unused.find(rule => rule.type === type)).filter(Boolean).forEach((rule, position) => {
+      menuItems.push({
+        key: rule.type,
+        label: rule.label(t),
+        icon: ICONS[rule.type],
+        separatorBefore: position === 0 && menuItems.length > 0,
+        onSelect: () => addRule(rule)
+      })
+    })
+  })
+
+  const renderChip = ({ rule, row }) => {
+    const problem = ruleProblem(row, audience)
+    const summary = rule && !problem ? ruleSummary(t, row, formatDate, { formatMoney, nameOf }) : null
+    // «Did not order at business»: the label follows the operator of an id rule
+    const label = !rule
+      ? t('CAMPAIGNS_RULE_UNKNOWN', 'Rule')
+      : (rule.kind === 'entity' && row.condition === '<>' ? rule.labelNot(t) : rule.label(t))
+    const note = problem && Object.prototype.hasOwnProperty.call(PROBLEM_TEXT, problem) ? PROBLEM_TEXT[problem](t) : null
+    return (
+      <li
+        key={row.type}
+        className='odc-campaign-chip-item'
+        data-rule-type={row.type}
+        data-incomplete={problem ? '' : undefined}
+        data-invalid={invalidTypes.includes(row.type) ? '' : undefined}
+      >
+        <FilterPopover
+          icon={ICONS[row.type] || ListFilter}
+          label={label}
+          value={summary && summary.text !== '—' ? summary.text : undefined}
+          popupClassName='odc-campaign-rule-popup'
+          defaultOpen={opened.current === row.type}
+        >
+          {({ close }) => (
+            <div className='odc-campaign-rule-popup-body' data-rule-type={row.type}>
+              <p className='odc-campaign-rule-lead'>{t('CAMPAIGNS_RULE_LEAD', 'Customers who')}</p>
+              {rule
+                ? (
+                  <RuleEditor
+                    rule={rule}
+                    row={row}
+                    audience={audience}
+                    t={t}
+                    dateFormat={dateFormat}
+                    locale={locale}
+                    formatDate={formatDate}
+                    nameOf={nameOf}
+                    getAudienceOptions={getAudienceOptions}
+                    onPatch={(changes) => patch(row.type, changes)}
+                    onPickEntity={(id, name) => {
+                      onPickEntity?.(row.type, id, name)
+                      patch(row.type, { value: id })
+                    }}
+                  />
+                  )
+                : <p className='odc-campaign-rule-hint'>{t('CAMPAIGNS_RULE_CANT_EDIT', 'This filter can\'t be edited here.')}</p>}
+              {rule?.counts && <p className='odc-campaign-rule-hint'>{COUNTS_NOTE[rule.counts](t)}</p>}
+              {note && (
+                <p className='odc-campaign-rule-note' data-tone={ERROR_PROBLEMS.includes(problem) ? 'error' : undefined}>{note}</p>
+              )}
+              <div className='odc-campaign-rule-foot'>
+                <Button variant='link' onClick={() => { close(); remove(row) }}>{t('CAMPAIGNS_FILTER_REMOVE_LINK', 'Remove filter')}</Button>
+                <Button variant='primary' size='sm' onClick={close}>{t('DONE', 'Done')}</Button>
+              </div>
+            </div>
+          )}
+        </FilterPopover>
+        <IconButton
+          icon={X}
+          size='sm'
+          label={t('CAMPAIGNS_FILTER_REMOVE', 'Remove filter _rule_').replace('_rule_', () => label)}
+          onClick={() => remove(row)}
+        />
+      </li>
+    )
   }
 
   return (
     <div ref={root} className='odc-campaign-rules'>
       {drawn.length === 0 && (
-        <p className='odc-campaign-muted'>{t('CAMPAIGNS_RULES_REQUIRED_EMPTY', 'No rules yet. Add at least one to choose who receives this campaign.')}</p>
+        <p className='odc-campaign-muted'>{t('CAMPAIGNS_FILTERS_EMPTY', 'No filters yet. Add at least one to choose who receives this campaign.')}</p>
       )}
-      {drawn.length > 0 && (
-        <ul className='odc-campaign-rules-list'>
-          {drawn.map(({ rule, row }) => {
-            const label = rule ? rule.label(t) : t('CAMPAIGNS_RULE_UNKNOWN', 'Rule')
-            const problem = ruleProblem(row)
-            const note = problem && Object.prototype.hasOwnProperty.call(PROBLEM_TEXT, problem) ? PROBLEM_TEXT[problem](t) : null
-            return (
-              <li key={row.type} className='odc-campaign-rule' data-rule-type={row.type}>
-                <div role='group' aria-label={label} className='odc-campaign-rule-body' data-incomplete={problem ? '' : undefined}>
-                  <div className='odc-campaign-rule-head'>
-                    <span className='odc-campaign-rule-name'>{label}</span>
-                    <IconButton
-                      icon={X}
-                      label={t('CAMPAIGNS_RULE_REMOVE', 'Remove rule _rule_').replace('_rule_', () => label)}
-                      onClick={() => remove(row)}
-                    />
-                  </div>
-                  {rule?.kind === 'count' && (
-                    <CountRule condition={row} t={t} onPatch={(changes) => patch(row.type, changes)} />
-                  )}
-                  {rule?.kind === 'date' && (
-                    <DateRule
-                      condition={row}
-                      t={t}
-                      dateFormat={dateFormat}
-                      locale={locale}
-                      formatDate={formatDate}
-                      onPatch={(changes) => patch(row.type, changes)}
-                    />
-                  )}
-                  {note && (
-                    <p className='odc-campaign-rule-note' data-tone={problem === 'same_day' ? 'error' : undefined}>{note}</p>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      {refused && (
-        <p role='status' className='odc-campaign-rules-refusal'>
-          {t('CAMPAIGNS_RULE_LAST_REQUIRED', 'Conditions field is required')}
-        </p>
-      )}
-      {unused.length > 0 && (
-        <div className='odc-campaign-rules-add'>
-          <Menu
-            label={t('CAMPAIGNS_RULES_ADD', 'Add rule')}
-            align='start'
-            finalFocus={finalFocus}
-            items={unused.map(rule => ({
-              key: rule.type,
-              label: rule.label(t),
-              onSelect: () => {
-                pending.current = { type: rule.type, control: 'first' }
-                change([...rows, newRule(rule)])
-              }
-            }))}
-          />
-        </div>
-      )}
+      <ul className='odc-campaign-filters' aria-label={t('CAMPAIGNS_RULES_BAR', 'Filters')}>
+        {drawn.map(renderChip)}
+        {menuItems.length > 0 && (
+          <li className='odc-campaign-filters-add'>
+            <Menu
+              label={t('CAMPAIGNS_FILTERS_ADD', 'Add filter')}
+              align='start'
+              // the editor of the new chip opens by itself: the menu does not take the focus back from it
+              finalFocus={() => opened.current === null}
+              items={menuItems}
+            />
+          </li>
+        )}
+      </ul>
     </div>
   )
 }

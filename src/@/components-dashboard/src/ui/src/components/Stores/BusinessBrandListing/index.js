@@ -39,6 +39,8 @@ import './brand-listing.css'
 const SEARCH_DEBOUNCE_MS = 750 // the wait of `SearchBar lazyLoad` of main: each change of the search is a request
 const PAGE_SIZES = [10, 25, 50]
 const NAME_TOKEN = '_name_'
+// the tabs that are wide surfaces: the ficha takes the page for them and goes back to the width it had when the person leaves them
+const WIDE_TABS = ['white_label', 'item_matching']
 
 const positiveInt = (text) => {
   const value = Number(text)
@@ -133,6 +135,7 @@ const BusinessBrandListingUI = (props) => {
   const normalizeTab = (value, hasBrand) => {
     if (!hasBrand) return 'general'
     if (value === 'businesses') return 'businesses'
+    if (value === 'item_matching') return 'item_matching' // no flag; the Builder links here (`?id=&tab=item_matching`)
     if (value === 'white_label' && whiteLabelEnabled) return 'white_label'
     return 'general'
   }
@@ -148,7 +151,7 @@ const BusinessBrandListingUI = (props) => {
     setSelectedBrand(brand)
     setTab(nextTab)
     widthBefore.current = false
-    setExpanded(nextTab === 'white_label') // White label is opened as a page, as in main
+    setExpanded(WIDE_TABS.includes(nextTab)) // White label (as in main) and Item matching are opened as a page
     setOpenDetail(true)
     return true
   }
@@ -156,7 +159,7 @@ const BusinessBrandListingUI = (props) => {
   const openBrand = (brand) => withDraftGuard(() => {
     const changed = showBrand(brand, 'general')
     addQueryToUrl({ id: brand.id })
-    if (changed) removeQueryToUrl(['tab'])
+    if (changed) removeQueryToUrl(['tab', 'reference'])
   })
 
   const openNew = () => withDraftGuard(() => {
@@ -168,7 +171,7 @@ const BusinessBrandListingUI = (props) => {
     setExpanded(false)
     setNotFound(false)
     setOpenDetail(true)
-    removeQueryToUrl(['id', 'tab'])
+    removeQueryToUrl(['id', 'tab', 'reference'])
   })
 
   // What the panel's close, Escape and scrim end in (the panel asked about unsaved changes before), and what a delete ends in
@@ -182,17 +185,20 @@ const BusinessBrandListingUI = (props) => {
     setTab('general')
     widthBefore.current = false
     setExpanded(false) // M-SB9: the next brand opens in the split
-    removeQueryToUrl(['id', 'tab'])
+    removeQueryToUrl(['id', 'tab', 'reference'])
   }
 
   const handleTab = (next) => {
     const target = normalizeTab(next, !!selectedBrand)
     if (target === tab) return
-    // White label is a wide surface: the ficha takes the page and goes back to the width it had when the person leaves it
-    if (target === 'white_label') {
+    // A wide surface (White label, Item matching): the ficha takes the page and goes back to the width it had when the person leaves them.
+    // Going from one wide tab to the other keeps that width.
+    const toWide = WIDE_TABS.includes(target)
+    const fromWide = WIDE_TABS.includes(tab)
+    if (toWide && !fromWide) {
       widthBefore.current = expanded
       setExpanded(true)
-    } else if (tab === 'white_label') {
+    } else if (fromWide && !toWide) {
       setExpanded(widthBefore.current)
     }
     setTab(target)
@@ -239,7 +245,7 @@ const BusinessBrandListingUI = (props) => {
     }
     if (!brand) {
       setNotFound(true)
-      removeQueryToUrl(['id', 'tab']) // never «Add new brand» for an id that does not exist
+      removeQueryToUrl(['id', 'tab', 'reference']) // never «Add new brand» for an id that does not exist
       return
     }
     const changed = showBrand(brand, tabParam)
@@ -433,6 +439,7 @@ const BusinessBrandListingUI = (props) => {
       onDirtyChange={handleDirty}
       onSelectedBrand={handleSelectedBrand}
       onUpdateBrand={handleUpdateBrand}
+      itemMatchingReference={positiveInt(new URLSearchParams(location.search).get('reference'))}
       controllerProps={props}
     />
   )

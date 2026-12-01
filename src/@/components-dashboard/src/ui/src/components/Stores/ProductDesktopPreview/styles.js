@@ -1,42 +1,42 @@
 import styled, { css } from 'styled-components'
-import { lighten } from 'polished'
+import './product-desktop-preview.css' // the rules under a media query (the literal guard keeps breakpoints out of the templates)
 
 export const Container = styled.div`
-  margin-top: 20px;
+  margin-top: calc(2 * var(--od-x-space-2-5));
   ${({ isMobileView }) => !isMobileView && css`
-    border-radius: 8px;
-    border: 1px solid ${props => props.theme.colors.borderColor};
+    border-radius: var(--od-space-2);
+    border: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
   `}
 `
 export const DesktopHeader = styled.div`
-  height: 25px;
-  padding: 0 10px;
+  height: calc(2.5 * var(--od-x-space-2-5));
+  padding: 0 var(--od-x-space-2-5);
   display: flex;
   align-items: center;
   div {
     background: ${props => props.theme.colors.gray};
-    width: 6px;
-    height: 6px;
+    width: var(--od-x-space-1-5);
+    height: var(--od-x-space-1-5);
     border-radius: 50%;
-    margin: 0 3px;
+    margin: 0 calc(1.5 * var(--od-x-space-half));
   }
 `
 export const DesktopBackground = styled.div`
   ${({ isMobileView }) => !isMobileView && css`
     background: ${props => props.theme.colors.gray};
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--od-space-2) var(--od-space-2);
   `}
   display: flex;
   justify-content: center;
-  padding: 20px;
-  max-height: calc(90vh - 150px);
+  padding: calc(2 * var(--od-x-space-2-5));
+  max-height: calc(90vh - calc(15 * var(--od-x-space-2-5)));
   overflow: auto;
 `
 export const ProductInfoModalPreview = styled.div`
-  max-width: 500px;
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
+  max-inline-size: var(--od-x-pvw-modal-max);
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--od-space-2);
   position: relative;
 
   ${({ isMobileView }) => !isMobileView && css`
@@ -44,13 +44,13 @@ export const ProductInfoModalPreview = styled.div`
   `}
 
   ${({ isMobileView }) => isMobileView && css`
-    width: 325px;
-    height: 650px;
+    inline-size: var(--od-x-pvw-phone-width);
+    block-size: var(--od-x-pvw-phone-height);
     background-image: url(${({ src }) => src});
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
-    padding: 12px;
+    padding: var(--od-space-3);
   `}
 `
 export const MobileContentMask = styled.div`
@@ -61,46 +61,41 @@ export const MobileContentMask = styled.div`
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
     mask-position: center;
-    height: 630px;
+    block-size: var(--od-x-pvw-phone-screen);
     overflow: auto;
     ::-webkit-scrollbar {
-      width: 0px;
+      width: 0;
     }
     background: ${props => props.theme.colors.backgroundPage};
   `}
 `
 export const ModalHeader = styled.div`
-  padding: 20px;
+  padding: calc(2 * var(--od-x-space-2-5));
   svg {
     color: ${props => props.theme.colors.secundaryContrast};
-    font-size: 16px;
+    font-size: var(--od-font-size-3);
   }
 `
 export const WrapperImage = styled.div`
   position: relative;
 `
-export const SwiperWrapper = styled.div`
+export const SwiperWrapper = styled.div.attrs({ className: 'pdp-swiper' })`
   position: relative;
-  width: 100%;
+  inline-size: 100%;
 
   .mySwiper2 {
-    height: 250px;
-    width: 100%;
+    height: calc(25 * var(--od-x-space-2-5));
+    inline-size: 100%;
     .swiper-slide-active {
-      border-radius: 0px;
+      border-radius: 0;
       img {
-        border-radius: 0px;
+        border-radius: 0;
       }
-    }
-    @media (min-width: 576px) {
-      height: 320px;
-    }
-    @media (min-width: 1201px) {
     }
   }
   .swiper {
-    width: 100%;
-    max-height: 500px;
+    inline-size: 100%;
+    max-height: calc(50 * var(--od-x-space-2-5));
     margin-left: auto;
     margin-right: auto;
   }
@@ -110,16 +105,16 @@ export const SwiperWrapper = styled.div`
   }
   .product-thumb {
     box-sizing: border-box;
-    padding: 15px 0px;
-    margin: 0px 10px;
+    padding: calc(1.5 * var(--od-x-space-2-5)) 0;
+    margin: 0 var(--od-x-space-2-5);
 
     .swiper-slide {
       opacity: 0.8;
-      border-radius: 7.6px;
-      height: 60px;
+      border-radius: calc(3.8 * var(--od-x-space-half));
+      height: calc(6 * var(--od-x-space-2-5));
 
       img {
-        border-radius: 7.6px;
+        border-radius: calc(3.8 * var(--od-x-space-half));
       }
     }
     .swiper-slide-thumb-active {
@@ -128,26 +123,26 @@ export const SwiperWrapper = styled.div`
   }
   .swiper-slide img {
     display: block;
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
   }
   .swiper-button-next {
     background-image: url(${props => props.theme.images.icons.rightArrow});
-    background-color: rgba(0,0,0,0.2);
+    background-color: color-mix(in srgb, var(--od-ink-950) 20%, transparent);
     background-repeat: no-repeat;
     background-position: 55% center;
-    width: 32px;
-    height: 32px;
+    width: var(--od-space-6);
+    height: var(--od-space-6);
     border-radius: 50%;
   }
   .swiper-button-prev {
     background-image: url(${props => props.theme.images.icons.leftArrow});
-    background-color: rgba(0,0,0,0.2);
+    background-color: color-mix(in srgb, var(--od-ink-950) 20%, transparent);
     background-repeat: no-repeat;
     background-position: 45% center;
-    width: 32px;
-    height: 32px;
+    width: var(--od-space-6);
+    height: var(--od-space-6);
     border-radius: 50%;
   }
   .swiper-button-next::after, .swiper-button-prev::after {
@@ -157,15 +152,15 @@ export const SwiperWrapper = styled.div`
 export const ProductInfo = styled.div`
   display: flex;
   flex-direction: column;
-  width: 100%;
-  padding: 0px;
+  inline-size: 100%;
+  padding: 0;
   position: relative;
 
   h1 {
-    font-weight: 700;
-    font-size: 20px;
+    font-weight: var(--od-font-weight-bold);
+    font-size: calc(2 * var(--od-x-space-2-5));
     margin-top: 0;
-    margin-bottom: 5px;
+    margin-bottom: calc(0.5 * var(--od-x-space-2-5));
   }
 
   .price-wrapper {
@@ -173,29 +168,29 @@ export const ProductInfo = styled.div`
     align-items: center;
 
     span {
-      font-size: 14px;
-      margin-right: 5px;
+      font-size: var(--od-font-size-2);
+      margin-right: calc(0.5 * var(--od-x-space-2-5));
       ${props => props.theme?.rtl && css`
-        margin-right: 0px;
-        margin-left: 5px;
+        margin-right: 0;
+        margin-left: calc(0.5 * var(--od-x-space-2-5));
       `}
     }
 
     .price-discount {
-      font-size: 12px;
+      font-size: var(--od-font-size-1);
       color: ${props => props.theme.colors.lightGray};
     }
   }
   p {
-    font-size: 13px;
+    font-size: var(--od-x-type-ui-size);
     color: ${props => props.theme.colors.lightGray};
-    margin-top: 0px;
-    margin-bottom: 10px;
+    margin-top: 0;
+    margin-bottom: var(--od-x-space-2-5);
   }
 `
 export const ProductFormTitle = styled.div`
   overflow-wrap: break-word;
-  margin: 10px 15px;
+  margin: var(--od-x-space-2-5) calc(1.5 * var(--od-x-space-2-5));
 
   .price-discount {
     text-decoration: line-through;
@@ -206,48 +201,46 @@ export const SkuContent = styled.div`
   flex-direction: column;
 
   h2 {
-    font-size: 16px;
-    font-weight: 500;
-    margin-bottom: 0px;
+    font-size: var(--od-font-size-3);
+    font-weight: var(--od-font-weight-medium);
+    margin-bottom: 0;
   }
 
   p {
-    font-size: 14px;
+    font-size: var(--od-font-size-2);
   }
 `
 export const Divider = styled.div`
-  height: 6px;
+  height: var(--od-x-space-1-5);
   background: ${props => props.theme.colors.secundary};
 `
 export const ProductEdition = styled.div`
-  margin: 10px 15px;
+  margin: var(--od-x-space-2-5) calc(1.5 * var(--od-x-space-2-5));
 `
-export const ProductTabContainer = styled.div`
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+export const ProductTabContainer = styled.div.attrs({ className: 'pdp-tabs' })`
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
   position: sticky;
-  top: 50px;
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+  top: calc(5 * var(--od-x-space-2-5));
+  background: ${props => props.theme.colors?.backgroundPage || 'var(--od-white)'};
   z-index: calc(var(--od-x-layer-chrome) - 100);
 
-  @media (min-width: 769px) {
-    top: -20px;
-  }
+  /* from 769px its top is 20px above the scroller (product-desktop-preview.css) */
 `
 export const SectionTitle = styled.h3`
   text-transform: capitalize;
-  font-size: 14px;
-  padding: 15px 0px;
-  margin: 0px;
-  font-weight: 600;
+  font-size: var(--od-font-size-2);
+  padding: calc(1.5 * var(--od-x-space-2-5)) 0;
+  margin: 0;
+  font-weight: var(--od-font-weight-semibold);
 `
 export const ProductComment = styled.div`
   display: flex;
   flex-direction: column;
-  padding-bottom: 50px;
+  padding-bottom: calc(5 * var(--od-x-space-2-5));
 
   p {
-    font-weight: 300;
-    margin-bottom: 5px;
+    font-weight: var(--od-x-pvw-weight);
+    margin-bottom: calc(0.5 * var(--od-x-space-2-5));
   }
 `
 export const Tabs = styled.div`
@@ -257,18 +250,18 @@ export const Tabs = styled.div`
 export const Tab = styled.div`
   ${props => props.theme?.rtl
 ? css`
-    padding: 5px 0 5px 10px;
+    padding: calc(0.5 * var(--od-x-space-2-5)) 0 calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);
   `
 : css`
-    padding: 5px 10px 5px 0;
+    padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5) calc(0.5 * var(--od-x-space-2-5)) 0;
   `}
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--od-font-size-1);
   ${({ active }) => active
 ? css`
     color: ${props => props.theme.colors.headingColor};
-    font-weight: 600;
-    border-bottom: 1px solid ${props => props.theme.colors.headingColor};
+    font-weight: var(--od-font-weight-semibold);
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.headingColor};
   `
 : css`
     color: ${props => props.theme.colors.lightGray};
@@ -276,9 +269,9 @@ export const Tab = styled.div`
 `
 export const WrapperIngredients = styled.div`
   ${({ isProductSoldout }) => isProductSoldout && css`
-    border-radius: 10px;
+    border-radius: var(--od-x-space-2-5);
     pointer-events: none;
-    background: hsl(0, 0%, 72%);
+    background: var(--od-x-pvw-soldout);
   `}
 `
 export const IngredientContainer = styled.div`
@@ -291,43 +284,43 @@ export const IngredientContainer = styled.div`
 
   > span {
     color: ${props => props.theme.colors.lightGray};
-    font-size: 12px;
+    font-size: var(--od-font-size-1);
     ${props => props.theme.rtl
 ? css`
-      margin-right: 8px;
+      margin-right: var(--od-space-2);
     `
 : css`
-      margin-left: 8px;
+      margin-left: var(--od-space-2);
     `}
   }
 `
 export const OptionContainer = styled.div`
   &.error {
-    background-color: orange;
+    background-color: var(--od-x-pvw-warning-bg);
   }
 `
 export const OptionWrapHeader = styled.div`
-  padding: 15px 0px;
+  padding: calc(1.5 * var(--od-x-space-2-5)) 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+  background: ${props => props.theme.colors?.backgroundPage || 'var(--od-white)'};
 `
 export const OptionTitleContainer = styled.div`
-  margin: 0px;
+  margin: 0;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
-  width: 70%;
+  inline-size: 70%;
   display: flex;
   align-items: center;
 
   *:first-child {
-    margin-right: 8px;
+    margin-right: var(--od-space-2);
   }
 `
 export const OptionTitle = styled.h3`
-  font-size: 14px;
+  font-size: var(--od-font-size-2);
   display: flex;
   flex-direction: column;
   margin-bottom: 0;
@@ -335,25 +328,25 @@ export const OptionTitle = styled.h3`
   span {
     &:not(:first-child) {
       color: ${props => props.theme.colors.grayTextColor};
-      font-size: 12px;
-      font-weight: 400;
+      font-size: var(--od-font-size-1);
+      font-weight: var(--od-font-weight-regular);
     }
   }
 `
 export const OptionFlag = styled.span`
-  font-size: 12px;
-  margin: 0px;
+  font-size: var(--od-font-size-1);
+  margin: 0;
   text-transform: capitalize;
-  color: #A52121;
-  font-weight: 500;
+  color: var(--od-x-pvw-flag);
+  font-weight: var(--od-font-weight-medium);
 `
 export const OptionThumbnail = styled.div`
   display: inline-block;
-  border-radius: 8px;
+  border-radius: var(--od-space-2);
   background-image: url(${({ src }) => src});
   background-repeat: no-repeat, repeat;
-  width: 40px;
-  height: 40px;
+  width: calc(4 * var(--od-x-space-2-5));
+  height: calc(4 * var(--od-x-space-2-5));
   background-size: cover;
   object-fit: cover;
   background-position: center;
@@ -361,20 +354,20 @@ export const OptionThumbnail = styled.div`
   align-items: center;
 `
 export const WrapperSubOption = styled.div`
-  border-radius: 10px;
+  border-radius: var(--od-x-space-2-5);
   &.error {
-    background-color: ${lighten(0.58, '#A52121')};
+    background-color: var(--od-x-pvw-flag-soft);
   }
   &.soldout {
     pointer-events: none;
-    background-color: hsl(0, 0%, 72%);
+    background-color: var(--od-x-pvw-soldout);
   }
 `
 export const ProductSuboptionContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px;
+  padding: calc(0.5 * var(--od-x-space-2-5));
   cursor: pointer;
 
   -webkit-touch-callout: none;
@@ -384,30 +377,70 @@ export const ProductSuboptionContainer = styled.div`
         -ms-user-select: none;
             user-select: none;
 `
+// the facsimile's single choice: a native radio (it was a checkbox dressed as one), in the tenant's primary colour
+export const PreviewRadio = styled.input.attrs({ type: 'radio' })`
+  inline-size: var(--od-x-checkbox-box);
+  block-size: var(--od-x-checkbox-box);
+  margin: 0;
+  accent-color: ${props => props.theme.colors.primary};
+`
+// the half / whole marks of a pizza-style option (they were BsCircleHalf and BsCircleFill icons): a ring, filled on its right half
+// (data-half) or all over; `.reverse` turns the half to the left
+export const PositionMark = styled.span`
+  display: inline-flex;
+  justify-content: flex-end;
+  overflow: hidden;
+  box-sizing: border-box;
+  inline-size: var(--od-x-icon);
+  block-size: var(--od-x-icon);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-x-pvw-muted);
+  border-radius: var(--od-radius-round);
+  background: var(--od-x-pvw-muted);
+
+  /* the half mark: the ring, and a fill over its right half */
+  &[data-half] {
+    background: transparent;
+  }
+
+  &[data-half]::after {
+    content: '';
+    inline-size: 50%;
+    block-size: 100%;
+    background: var(--od-x-pvw-muted);
+  }
+
+  &.selected {
+    border-color: var(--od-action);
+    background: var(--od-action);
+  }
+
+  &.selected[data-half] {
+    background: transparent;
+  }
+
+  &.selected[data-half]::after {
+    background: var(--od-action);
+  }
+`
 export const IconControl = styled.div`
   transform: scale(0.9);
   display: flex;
   color: ${props => props.theme.colors.primary};
-  margin-right: 5px;
+  margin-right: calc(0.5 * var(--od-x-space-2-5));
   ${props => props.theme?.rtl && css`
-    margin-left: 5px;
-    margin-right: 0px;
+    margin-left: calc(0.5 * var(--od-x-space-2-5));
+    margin-right: 0;
   `}
-  svg {
-    font-size: 25px;
-  }
-
-  svg[disabled] {
-    color: #CBCBCB;
-  }
 `
 export const SubOptionThumbnail = styled.div`
   display: inline-block;
-  border-radius: 8px;
+  border-radius: var(--od-space-2);
   background-image: url(${({ src }) => src});
   background-repeat: no-repeat, repeat;
-  width: 30px;
-  height: 30px;
+  width: calc(3 * var(--od-x-space-2-5));
+  height: calc(3 * var(--od-x-space-2-5));
   background-size: cover;
   object-fit: cover;
   background-position: center;
@@ -417,13 +450,13 @@ export const SubOptionThumbnail = styled.div`
 export const SuoptionText = styled.div`
   flex: 1 1 auto;
   display: flex;
-  font-weight: 300;
-  color: #555;
+  font-weight: var(--od-x-pvw-weight);
+  color: var(--od-x-pvw-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin: 0 5px;
-  font-size: 12px;
+  margin: 0 calc(0.5 * var(--od-x-space-2-5));
+  font-size: var(--od-font-size-1);
 
   div {
     white-space: nowrap;
@@ -432,15 +465,15 @@ export const SuoptionText = styled.div`
   }
 
   span {
-    margin-left: 10px;
-    font-weight: 500;
+    margin-left: var(--od-x-space-2-5);
+    font-weight: var(--od-font-weight-medium);
     color: ${props => props.theme.colors.primary};
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     ${props => props.theme?.rtl && css`
       margin-left: 0;
-      margin-right: 10px;
+      margin-right: var(--od-x-space-2-5);
     `}
   }
   label {
@@ -450,32 +483,32 @@ export const SuoptionText = styled.div`
 
 export const QuantityControl = styled.div`
   display: flex;
-  color: #555;
+  color: var(--od-x-pvw-text);
   align-items: center;
-  font-weight: 300;
-  font-size: 12px;
-  margin: 0 5px;
+  font-weight: var(--od-x-pvw-weight);
+  font-size: var(--od-font-size-1);
+  margin: 0 calc(0.5 * var(--od-x-space-2-5));
 
   svg {
     color: ${props => props.theme.colors.primary};
-    font-size: 16px;
-    margin-right: 3px;
+    font-size: var(--od-font-size-3);
+    margin-right: calc(1.5 * var(--od-x-space-half));
     ${props => props.theme?.rtl && css`
-      margin-left: 3px;
-      margin-right: 0px;
+      margin-left: calc(1.5 * var(--od-x-space-half));
+      margin-right: 0;
     `}
   }
 
   svg[disabled] {
-    color: #CBCBCB;
+    color: var(--od-x-pvw-muted);
   }
 
   svg:last-child {
-    margin-left: 3px;
+    margin-left: calc(1.5 * var(--od-x-space-half));
     margin-right: 0;
     ${props => props.theme?.rtl && css`
-      margin-right: 3px;
-      margin-left: 0px;
+      margin-right: calc(1.5 * var(--od-x-space-half));
+      margin-left: 0;
   `}
   }
 `
@@ -483,24 +516,19 @@ export const QuantityControl = styled.div`
 export const PositionControl = styled.div`
   display: flex;
   align-items: center;
-  color: #CBCBCB;
-  font-weight: 300;
-  font-size: 18px;
-  margin: 0 5px;
+  color: var(--od-x-pvw-muted);
+  font-weight: var(--od-x-pvw-weight);
+  font-size: var(--od-font-size-4);
+  margin: 0 calc(0.5 * var(--od-x-space-2-5));
 
-  svg {
-    font-size: 16px;
-    margin-right: 3px;
+  span {
+    margin-right: calc(1.5 * var(--od-x-space-half));
     ${props => props.theme?.rtl && css`
-      margin-left: 3px;
-      margin-right: 0px;
+      margin-left: calc(1.5 * var(--od-x-space-half));
+      margin-right: 0;
     `}
     &.reverse {
       transform: rotate(180deg);
-    }
-
-    &.selected {
-      color: ${props => props.theme.colors.primary};
     }
 
     &:last-child {
@@ -514,61 +542,61 @@ export const PositionControl = styled.div`
 export const SuboptionPrice = styled.div`
   display: flex;
   white-space: nowrap;
-  font-weight: 300;
-  font-size: 14px;
-  color: #555;
-  margin-left: 5px;
+  font-weight: var(--od-x-pvw-weight);
+  font-size: var(--od-font-size-2);
+  color: var(--od-x-pvw-text);
+  margin-left: calc(0.5 * var(--od-x-space-2-5));
   ${props => props.theme?.rtl && css`
-    margin-right: 5px;
-    margin-left: 0px;
+    margin-right: calc(0.5 * var(--od-x-space-2-5));
+    margin-left: 0;
   `}
 `
-export const ProductActions = styled.div`
+export const ProductActions = styled.div.attrs(({ isMobileView }) => ({ className: isMobileView ? 'pdp-actions pdp-actions-mobile' : 'pdp-actions' }))`
   display: flex;
   flex-direction: column;
   align-items: center;
   ${({ isMobileView }) => isMobileView
 ? css`
-    padding: 15px;
+    padding: calc(1.5 * var(--od-x-space-2-5));
     button.add {
-      padding: 0px 5px;
+      padding: 0 calc(0.5 * var(--od-x-space-2-5));
     }
   `
 : css`
-    padding: 10px 15px;
+    padding: var(--od-x-space-2-5) calc(1.5 * var(--od-x-space-2-5));
     button.add {
-      padding: 5px 10px;
+      padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);
     }
   `}
-  width: 100%;
+  inline-size: 100%;
   z-index: calc(var(--od-x-layer-chrome) - 1);
-  border-top: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 0 0 8px 8px;
+  border-top: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+  border-radius: 0 0 var(--od-space-2) var(--od-space-2);
   position: fixed;
   bottom: 0;
   right: 0;
-  width: 100%;
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+  inline-size: 100%;
+  background: ${props => props.theme.colors?.backgroundPage || 'var(--od-white)'};
 
   div.price {
-    font-weight: 600;
-    font-size: 14px;
+    font-weight: var(--od-font-weight-semibold);
+    font-size: var(--od-font-size-2);
   }
 
   div.incdec-control {
-    width: 50%;
+    inline-size: 50%;
     display: flex;
     justify-content: space-around;
     align-items: center;
 
     svg {
-      width: 22px;
-      height: 22px;
+      width: calc(11 * var(--od-x-space-half));
+      height: calc(11 * var(--od-x-space-half));
       cursor: pointer;
     }
   }
   div:last-child {
-    width: 100%;
+    inline-size: 100%;
     display: flex;
     align-items: center;
   }
@@ -584,43 +612,16 @@ export const ProductActions = styled.div`
   }
 
   button.add {
-    width: 90%;
-    margin-top: 10px;
+    inline-size: 90%;
+    margin-top: var(--od-x-space-2-5);
     position: relative;
-    font-size: 12px;
+    font-size: var(--od-font-size-1);
 
     &.soldout {
-      width: 100%;
+      inline-size: 100%;
       pointer-events: none;
     }
   }
 
-  @media (min-width: 577px) {
-    position: sticky;
-  }
-
-  @media (min-width: 1200px) {
-    ${({ isMobileView }) => isMobileView
-? css`
-      bottom: 0;
-    `
-: css`
-      bottom: -21px;
-    `}
-    flex-direction: row;
-    justify-content: space-between;
-
-    div.price {
-      width: 25%;
-    }
-
-    button.add {
-      width: 40%;
-      margin-top: 0;
-    }
-
-    div.incdec-control {
-      width: 30%;
-    }
-  }
+  /* from 577px it sticks, and from 1200px it is one row (product-desktop-preview.css) */
 `

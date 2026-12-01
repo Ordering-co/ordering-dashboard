@@ -40,16 +40,25 @@
   line-height: var(--od-x-leading-ui);
 }
 
-.odc-steps-lead,
-.odc-steps-hint {
+.odc-steps-lead {
   margin: 0;
   color: var(--od-text-muted);
   font-size: var(--od-x-type-body-size);
   line-height: var(--od-x-leading-body);
 }
 
-.odc-steps-hint {
-  font-size: var(--od-x-type-ui-size);
+/* : the actions of an empty list (open the Stores page or the catalog in a new tab, refresh, clear the search). */
+.odc-steps-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2);
+}
+
+/* The link dressed as a Product button keeps its look on hover: the global a:hover (blue, underlined) must not reach it. */
+.odc-steps-empty-actions a.odc-btn:hover {
+  color: var(--od-text);
+  text-decoration: none;
 }
 
 /* ── Field (the phone search) ── */
@@ -199,7 +208,7 @@
 
 .odc-steps-row:disabled {
   cursor: not-allowed;
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
 }
 
 .odc-steps-list > li + li > .odc-steps-row {

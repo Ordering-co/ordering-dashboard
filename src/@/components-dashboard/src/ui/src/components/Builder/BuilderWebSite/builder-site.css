@@ -202,3 +202,59 @@
   color: var(--od-text-muted);
   font-size: var(--od-x-type-caption-size);
 }
+
+.odc-bs-app-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--od-space-2);
+  padding: var(--od-space-4);
+  overflow-wrap: anywhere;
+}
+
+.odc-bs-app-qr svg {
+  box-sizing: content-box;
+  max-inline-size: calc(100% - var(--od-space-4) * 2);
+  block-size: auto;
+  padding: var(--od-space-4);
+  background: var(--od-white);
+}
+
+.odc-bs-app-qr .odc-bs-actions {
+  flex-wrap: wrap;
+}
+
+.odc-bs-recipients {
+  display: grid;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-te-card > .odc-bs-recipients {
+  padding: var(--od-space-4);
+}
+
+.odc-bs-recipient-list {
+  display: grid;
+  gap: var(--od-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-bs-recipient-list:empty {
+  display: none;
+}
+
+.odc-bs-recipient-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2) var(--od-space-3);
+}
+
+.odc-bs-recipient-email {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

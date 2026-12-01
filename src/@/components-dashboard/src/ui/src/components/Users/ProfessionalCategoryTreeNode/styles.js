@@ -1,9 +1,13 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
 
+// every value is a --od-* / --od-x-* token (the literal guard fails on anything else).
+// The service checkbox is the Product Checkbox, so it has no styled wrapper here.
 export const AccordionSection = styled.div`
 ${({ isParent }) => isParent && css`
-  border-top: 1px solid ${props => props.theme.colors.borderColor};
+  border-top-width: var(--od-x-hairline);
+  border-top-style: solid;
+  border-top-color: var(--od-border);
 `}
 `
 
@@ -13,36 +17,29 @@ const AccordionStyled = styled.div`
   border: 0;
   font-family: inherit;
   text-align: inherit;
-  width: 100%;
+  inline-size: 100%;
   cursor: pointer;
-  transition: background-color 0.6s ease;
+  transition: background-color var(--od-duration-slow) ease;
 
   .rotate {
     transform: rotate(180deg);
   }
 
   .accordion__icon {
-    margin-left: auto;
-    transition: transform 0.6s ease;
-    ${props => props.theme?.rtl && css`
-      margin-right: auto;
-      margin-left: initial;
-    `}
+    margin-inline-start: auto;
+    transition: transform var(--od-duration-slow) ease;
   }
-
-  @media (min-width: 411px){
-    flex-direction: row;
-  }
-
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
-    border-radius: ${props => props.theme?.ordering?.radius?.control ?? '4px'};
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
+    border-radius: var(--od-radius-control);
   }
 
   @media (pointer: coarse) {
-    min-height: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
+    min-height: var(--od-x-target-coarse);
   }
 
 `
@@ -59,73 +56,35 @@ export const Accordion = (props) => {
   )
 }
 
+// `level` is the depth of the node: each level indents by one --od-space-5 step (start side, so RTL follows)
 export const AccordionItem = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0;
+  padding: var(--od-x-space-1-5) 0;
+  margin-inline-start: calc(var(--od-space-5) * ${({ level }) => level || 0});
 
   > div {
     display: flex;
     align-items: center;
 
-    span {
+    /* direct child only: the Product Checkbox draws its box with spans of its own */
+    > span {
       font-size: var(--od-type-control-size);
-      font-weight: 600;
-      margin: 0 12px;
+      font-weight: var(--od-font-weight-semibold);
+      margin: 0 var(--od-space-3);
     }
   }
 
   ${({ isProduct }) => isProduct && css`
-    > div {
-      span {
-        font-weight: 400;
-      }
+    > div > span {
+      font-weight: var(--od-font-weight-regular);
     }
-  `}
-
-  ${props => props.theme?.rtl
-? css`
-    margin-right: ${({ margin }) => `${margin}px` || '0px'};
-  `
-: css`
-    margin-left: ${({ margin }) => `${margin}px` || '0px'};
   `}
 `
 
 export const AccordionContent = styled.div`
   overflow: hidden;
-  transition: max-height 0.6s ease;
-  width: 100%;
-`
-export const CheckboxWrapper = styled.div`
-  appearance: none;
-  background: none;
-  border: 0;
-  font-family: inherit;
-  text-align: inherit;
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  cursor: pointer;
-  svg {
-    font-size: 18px;
-    color: ${props => props.theme.colors.disabled};
-
-    ${({ active }) => active && css`
-      color: ${props => props.theme.colors.primary};
-    `}
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
-    border-radius: ${props => props.theme?.ordering?.radius?.control ?? '4px'};
-  }
-
-  @media (pointer: coarse) {
-    min-height: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
-    min-width: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
-  }
-
+  transition: max-height var(--od-duration-slow) ease;
+  inline-size: 100%;
 `

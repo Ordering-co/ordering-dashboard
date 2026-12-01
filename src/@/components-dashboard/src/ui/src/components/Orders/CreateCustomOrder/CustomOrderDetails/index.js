@@ -6,15 +6,12 @@ import { SelectBusinesses } from '../SelectBusinesses'
 import { Map } from '../Map'
 import { SelectProducts } from '../SelectProducts'
 import { Checkout } from '../Checkout'
-import { Button, InlineNotice, SegmentedControl } from '../../../Shared/Product'
-import { Input, TextArea } from '../../../../styles'
+import { Button, InlineNotice, SegmentedControl, TextArea, TextField } from '../../../Shared/Product'
 import { Wizard } from '../../../Shared/Product/Wizard/Wizard'
 import { Summary } from '../../../Shared/Product/Wizard/Summary'
 import { WizardFooter } from '../../../Shared/Product/Wizard/WizardFooter'
 import { StepBoundary } from '../../../Shared/Product/Wizard/StepBoundary'
 import { translateApiMessage } from '../../../../../../utils/translateApiMessage' // redesign W0-2d (T0-7)
-
-import { FormControl } from './styles'
 
 // Redesign 5.5: the form is a wizard of four steps. The controller, its endpoints and its payloads
 // are the ones of before; this component only decides which piece shows at which step.
@@ -50,6 +47,7 @@ const CustomOrderDetailsUI = (props) => {
     setSelectedBusiness,
     productList,
     getProducts,
+    getBusinessList,
     handeUpdateProductCart,
     cart,
     onClose,
@@ -424,18 +422,15 @@ const CustomOrderDetailsUI = (props) => {
   )
 
   const externalIdField = (
-    <FormControl className='odc-wizard-field'>
-      <label htmlFor='custom-order-external-id'>
-        {t('EXTERNAL_ID', 'External ID')}
-        <span>{t('OPTIONAL', 'Optional')}</span>
-      </label>
-      <Input
-        id='custom-order-external-id'
-        value={extraFields?.external_id || ''}
-        onChange={(e) => setExtraFields({ ...extraFields, external_id: e.target.value })}
-        placeholder={t('EXTERNAL_ID', 'External ID')}
-      />
-    </FormControl>
+    <TextField
+      id='custom-order-external-id'
+      fieldClassName='odc-wizard-field'
+      label={t('EXTERNAL_ID', 'External ID')}
+      hint={t('OPTIONAL', 'Optional')}
+      value={extraFields?.external_id || ''}
+      onChange={(value) => setExtraFields({ ...extraFields, external_id: value })}
+      placeholder={t('EXTERNAL_ID', 'External ID')}
+    />
   )
 
   return (
@@ -502,6 +497,7 @@ const CustomOrderDetailsUI = (props) => {
                 businessList={businessList}
                 selectedBusiness={selectedBusiness}
                 setSelectedBusiness={setSelectedBusiness}
+                onRefresh={getBusinessList && customerAddress?.location ? () => getBusinessList(customerAddress.location) : undefined}
               />
               {/* The map is drawn only while the step shows: Google measures a hidden box as empty. */}
               {activeStep === STEP_BUSINESS && (
@@ -532,30 +528,28 @@ const CustomOrderDetailsUI = (props) => {
               />
               {!isOrderByProducts && (
                 <>
-                  <FormControl className='odc-wizard-field'>
-                    <label htmlFor='custom-order-total'>{t('TOTAL', 'Total')}</label>
-                    <Input
-                      id='custom-order-total'
-                      value={extraFields?.total || ''}
-                      onKeyPress={(e) => {
-                        if (!/^[0-9.]$/.test(e.key)) {
-                          e.preventDefault()
-                        }
-                      }}
-                      onChange={(e) => setExtraFields({ ...extraFields, total: e.target.value })}
-                      placeholder={t('TOTAL', 'Total')}
-                    />
-                  </FormControl>
+                  <TextField
+                    id='custom-order-total'
+                    fieldClassName='odc-wizard-field'
+                    label={t('TOTAL', 'Total')}
+                    value={extraFields?.total || ''}
+                    onKeyPress={(e) => {
+                      if (!/^[0-9.]$/.test(e.key)) {
+                        e.preventDefault()
+                      }
+                    }}
+                    onChange={(value) => setExtraFields({ ...extraFields, total: value })}
+                    placeholder={t('TOTAL', 'Total')}
+                  />
                   {externalIdField}
-                  <FormControl className='odc-wizard-field'>
-                    <label htmlFor='custom-order-comment'>{t('COMMENT', 'Comment')}</label>
-                    <TextArea
-                      id='custom-order-comment'
-                      value={extraFields?.comment || ''}
-                      onChange={(e) => setExtraFields({ ...extraFields, comment: e.target.value })}
-                      placeholder={t('COMMENT', 'Comment')}
-                    />
-                  </FormControl>
+                  <TextArea
+                    id='custom-order-comment'
+                    fieldClassName='odc-wizard-field'
+                    label={t('COMMENT', 'Comment')}
+                    value={extraFields?.comment || ''}
+                    onChange={(value) => setExtraFields({ ...extraFields, comment: value })}
+                    placeholder={t('COMMENT', 'Comment')}
+                  />
                 </>
               )}
               {selectedBusiness && isOrderByProducts && (

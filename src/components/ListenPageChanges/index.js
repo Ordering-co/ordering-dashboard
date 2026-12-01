@@ -77,6 +77,7 @@ export const ListenPageChanges = ({ children }) => {
     enterprise_promotions: '/marketing/promotions-enterprise',
     campaign: '/marketing/campaign',
     ad_banners: '/marketing/ad-banners',
+    referrals: '/marketing/referrals',
     markups: '/stores/markups',
     ordering_products: '/ordering-products',
     support: '/support',

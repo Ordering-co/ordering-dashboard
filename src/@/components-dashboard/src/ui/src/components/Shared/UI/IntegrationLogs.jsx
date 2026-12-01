@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../Product/Feedback'
 import SyntaxHighlighter from 'react-syntax-highlighter'
 import { a11yDark, a11yLight } from 'react-syntax-highlighter/dist/esm/styles/hljs'
 import { useTheme } from 'styled-components'
 
 import { useLanguage, useUtils, IntegrationLogs as IntegrationLogsController } from '../../../../../index'
 
-import { Modal } from '../Modal'
-import { Pagination } from '../Pagination'
+import { Dialog } from '../Product/Dialog'
+import { Pagination } from '../Product/Pagination'
 import { ChevronDown, X } from '../Icon'
 
 import {
@@ -20,7 +19,6 @@ import {
   CodeToggleButton,
   ContextAwareToggle,
   ContextAwareWrapper,
-  DataListTable,
   DateTimeWrapper,
   EventTypeContainer,
   GroupFilterButton,
@@ -50,7 +48,8 @@ export const IntegrationLogsUI = (props) => {
     selectedLogState,
     setSelectedLogState,
     relatedGroupEvent,
-    setRelatedGroupEvent
+    setRelatedGroupEvent,
+    fitContent
   } = props
 
   const [, t] = useLanguage()
@@ -71,17 +70,24 @@ export const IntegrationLogsUI = (props) => {
       ...selectedLogState,
       log
     })
-    setOpen(!open)
+    setOpen(true)
+  }
+
+  const handleCloseLog = () => {
+    setOpen(false)
+    setSelectedLogState((previous) => ({ ...previous, log: {} }))
   }
 
   const handleChangePage = (page) => {
     getLogs(page, 10)
   }
 
-  const handleChangePageSize = (pageSize) => {
-    const expectedPage = Math.ceil(paginationProps.from / pageSize)
-    getLogs(expectedPage, pageSize)
-  }
+  const pageSize = paginationProps.pageSize ?? 10
+  const pageCount = Number(paginationProps.totalPages)
+  const itemTotal = Number(paginationProps.totalItems)
+  const total = itemTotal > 0 && Math.ceil(itemTotal / pageSize) === pageCount
+    ? itemTotal
+    : pageCount > 0 ? pageCount * pageSize : undefined
 
   const formatDisplayValue = (value) => {
     if (value == null) return ''
@@ -233,6 +239,7 @@ export const IntegrationLogsUI = (props) => {
   return (
     <>
       <LogsContainer
+        data-fit-content={fitContent ? '' : undefined}
         data-disabled={actionDisabled ? '' : undefined}
         inert={actionDisabled ? '' : undefined}
       >
@@ -249,14 +256,15 @@ export const IntegrationLogsUI = (props) => {
           </div>
         </ViewContainer>
         {relatedGroupEvent && (
-          <GroupFilterButton color='primary' type='button' onClick={() => setRelatedGroupEvent('')}>
+          <GroupFilterButton variant='primary' type='button' onClick={() => setRelatedGroupEvent('')}>
             <p>
               {t('GROUP', 'Group')} : {relatedGroupEvent}
             </p>
             <X />
           </GroupFilterButton>
         )}
-        <TableWrapper hasGroupRelated={relatedGroupEvent}>
+        <TableWrapper hasGroupRelated={relatedGroupEvent} aria-busy={logsList.loading}>
+          {logsList.loading && <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>}
           {(logsList.loading || logsList.logs.length > 0)
             ? (
                 <Table>
@@ -272,33 +280,13 @@ export const IntegrationLogsUI = (props) => {
                   {logsList.loading
                     ? (
                         [...Array(10).keys()].map(i => (
-                      <tbody key={i}>
+                      <tbody key={i} aria-hidden='true'>
                         <tr>
-                          <td>
-                            <UserInfoContainer>
-                              <p><Skeleton width={100} /></p>
-                              <p><Skeleton width={120} /></p>
-                            </UserInfoContainer>
-                          </td>
-                          <td>
-                            <DataListTable>
-                              <tbody>
-                                <tr>
-                                  <td><Skeleton width={100} /></td>
-                                  <td><Skeleton width={20} /></td>
-                                  <td><Skeleton width={20} /></td>
-                                </tr>
-                              </tbody>
-                            </DataListTable>
-                          </td>
-                          <td>
-                            <DateTimeWrapper>
-                              <Skeleton />
-                            </DateTimeWrapper>
-                          </td>
-                          <td>
-                            <Skeleton />
-                          </td>
+                          <td><Skeleton size='var(--od-space-2)' block='var(--od-space-2)' shape='round' /></td>
+                          {!model && <td><UserInfoContainer><Skeleton size='65%' /></UserInfoContainer></td>}
+                          {!modelId && <td><UserInfoContainer><Option><Skeleton size='45%' /></Option></UserInfoContainer></td>}
+                          <td><EventTypeContainer isFirst={model && modelId}><Skeleton size='75%' /></EventTypeContainer></td>
+                          <td><DateTimeWrapper><Skeleton size='80%' /></DateTimeWrapper></td>
                         </tr>
                       </tbody>
                         ))
@@ -309,7 +297,11 @@ export const IntegrationLogsUI = (props) => {
                         key={log.id}
                         data-slot='integration-log-row'
                         data-severity={log?.type}
-                        onClick={() => handleSelectLog(log)}
+                        onClick={(event) => {
+                          if (actionDisabled) return
+                          event.currentTarget.querySelector('button')?.focus()
+                          handleSelectLog(log)
+                        }}
                       >
                         <tr>
                           <td>
@@ -366,124 +358,133 @@ export const IntegrationLogsUI = (props) => {
         {logsList?.logs.length > 0 && (
           <WrapperPagination>
             <Pagination
-              isHidePagecontrol
-              currentPage={paginationProps.currentPage}
-              totalPages={paginationProps.totalPages}
-              handleChangePage={handleChangePage}
-              handleChangePageSize={handleChangePageSize}
+              page={paginationProps.currentPage}
+              pageSize={pageSize}
+              total={total}
+              hasMore={paginationProps.currentPage < pageCount}
+              onPageChange={handleChangePage}
+              showPageInput
+              label={t('PAGINATION', 'Pagination')}
+              previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+              nextLabel={t('NEXT_PAGE', 'Next page')}
+              pageLabel={t('PAGE', 'Page')}
+              pageOfLabel={pages => t('PAGE_OF_TOTAL', 'of _total_').replace('_total_', String(pages))}
+              rangeLabel={() => pageCount > 1 ? null : `${t('PAGE', 'Page')} ${paginationProps.currentPage}`}
+              pageStatusLabel={(current, pages) => pages == null
+                ? `${t('PAGE', 'Page')} ${current}`
+                : t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(pages))}
             />
           </WrapperPagination>
         )}
       </LogsContainer>
-      {open && (
-        <Modal
-          width='70%'
-          height='85vh'
-          style={{ overflowY: 'auto' }}
-          padding='30px'
-          title={t('LOG', 'Log')}
-          open={open}
-          onClose={() => {
-            setOpen(false)
-            handleSelectLog({})
-          }}
-        >
-          {selectedLogState?.loading && (
-            <Skeleton count={10} />
-          )}
-          {!selectedLogState?.loading && (
-            <AccordionRoot defaultValue={[]}>
-              <LogContainer>
-                <RelatedEvents>
-                  <div className='related-events'>
-                    <CodeToggleButton
-                      type='button'
-                      onClick={() => {
-                        setRelatedGroupEvent(selectedLogState?.log?.group_key)
-                        setOpen(false)
-                        setSelectedLogState((prev) => ({ ...prev, log: {} }))
-                      }}
-                    >
-                      {t('VIEW_RELATED_GROUP_EVENTS', 'View group related events')}
-                    </CodeToggleButton>
-                  </div>
-                  {selectedLogState?.log?.exception && (
-                    <LogAccordionItem value='exception'>
-                      <AccordionHeader render={<div />}>
-                        <ContextAwareToggle>
-                          <ContextAwareWrapper>
-                            <h5>
-                              {t('EXCEPTION', 'Exception')}:
-                            </h5>
-                            <ActionIconWrapper>
-                              <ChevronDown className='down-arrow' />
-                            </ActionIconWrapper>
-                          </ContextAwareWrapper>
-                        </ContextAwareToggle>
-                      </AccordionHeader>
-                      <AccordionPanel>
-                          {renderDynamicData(selectedLogState?.log?.exception)}
-                      </AccordionPanel>
-                    </LogAccordionItem>
-                  )}
-                  {selectedLogState?.log?.request && (
-                    <LogAccordionItem value='request'>
-                      <AccordionHeader render={<div />}>
-                        <ContextAwareToggle>
-                          <ContextAwareWrapper>
-                            <h5>
-                              {t('REQUEST', 'Request')}:
-                            </h5>
-                            <ActionIconWrapper>
-                              <ChevronDown className='down-arrow' />
-                            </ActionIconWrapper>
-                          </ContextAwareWrapper>
-                        </ContextAwareToggle>
-                      </AccordionHeader>
-                      <AccordionPanel>
-                          {renderDynamicData(selectedLogState?.log?.request, ['payload', 'payload_type'])}
-                          {selectedLogState?.log?.request?.payload && selectedLogState?.log?.request?.payload_type && (
-                            <CollapsibleCodeBlock
-                              language={selectedLogState?.log?.request?.payload_type}
-                              content={selectedLogState?.log?.request?.payload}
-                              previewLines={10}
-                            />
-                          )}
-                      </AccordionPanel>
-                    </LogAccordionItem>
-                  )}
-                  {selectedLogState?.log?.response?.content_type && (
-                    <LogAccordionItem value='response'>
-                      <AccordionHeader render={<div />}>
-                        <ContextAwareToggle>
-                          <ContextAwareWrapper>
-                            <h5>
-                              {t('RESPONSE', 'Response')}:
-                            </h5>
-                            <ActionIconWrapper>
-                              <ChevronDown className='down-arrow' />
-                            </ActionIconWrapper>
-                          </ContextAwareWrapper>
-                        </ContextAwareToggle>
-                      </AccordionHeader>
-                      <AccordionPanel>
-                          {renderDynamicData(selectedLogState?.log?.response, ['content', 'content_type'])}
-                          {selectedLogState?.log?.response?.content && selectedLogState?.log?.response?.content_type && (
-                            <CollapsibleCodeBlock
-                              language={selectedLogState?.log?.response?.content_type}
-                              content={selectedLogState?.log?.response?.content}
-                              previewLines={10}
-                            />
-                          )}
-                      </AccordionPanel>
-                    </LogAccordionItem>
-                  )}
-                </RelatedEvents>
-              </LogContainer>
-            </AccordionRoot>
-          )}
-        </Modal>
-      )}
+      <Dialog
+        size='lg'
+        title={t('LOG', 'Log')}
+        closeLabel={t('CLOSE', 'Close')}
+        open={open}
+        onOpenChange={next => { if (!next) handleCloseLog() }}
+      >
+        {open && selectedLogState?.loading && (
+          <LogContainer aria-busy='true'>
+            <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+            <RelatedEvents>
+              <Skeleton size='40%' />
+              <Skeleton size='70%' />
+              <Skeleton size='60%' />
+            </RelatedEvents>
+          </LogContainer>
+        )}
+        {open && !selectedLogState?.loading && (
+          <AccordionRoot defaultValue={[]}>
+            <LogContainer>
+              <RelatedEvents>
+                <div className='related-events'>
+                  <CodeToggleButton
+                    type='button'
+                    onClick={() => {
+                      setRelatedGroupEvent(selectedLogState?.log?.group_key)
+                      handleCloseLog()
+                    }}
+                  >
+                    {t('VIEW_RELATED_GROUP_EVENTS', 'View group related events')}
+                  </CodeToggleButton>
+                </div>
+                {selectedLogState?.log?.exception && (
+                  <LogAccordionItem value='exception'>
+                    <AccordionHeader render={<div />}>
+                      <ContextAwareToggle>
+                        <ContextAwareWrapper>
+                          <h5>
+                            {t('EXCEPTION', 'Exception')}:
+                          </h5>
+                          <ActionIconWrapper>
+                            <ChevronDown className='down-arrow' />
+                          </ActionIconWrapper>
+                        </ContextAwareWrapper>
+                      </ContextAwareToggle>
+                    </AccordionHeader>
+                    <AccordionPanel>
+                        {renderDynamicData(selectedLogState?.log?.exception)}
+                    </AccordionPanel>
+                  </LogAccordionItem>
+                )}
+                {selectedLogState?.log?.request && (
+                  <LogAccordionItem value='request'>
+                    <AccordionHeader render={<div />}>
+                      <ContextAwareToggle>
+                        <ContextAwareWrapper>
+                          <h5>
+                            {t('REQUEST', 'Request')}:
+                          </h5>
+                          <ActionIconWrapper>
+                            <ChevronDown className='down-arrow' />
+                          </ActionIconWrapper>
+                        </ContextAwareWrapper>
+                      </ContextAwareToggle>
+                    </AccordionHeader>
+                    <AccordionPanel>
+                        {renderDynamicData(selectedLogState?.log?.request, ['payload', 'payload_type'])}
+                        {selectedLogState?.log?.request?.payload && selectedLogState?.log?.request?.payload_type && (
+                          <CollapsibleCodeBlock
+                            language={selectedLogState?.log?.request?.payload_type}
+                            content={selectedLogState?.log?.request?.payload}
+                            previewLines={10}
+                          />
+                        )}
+                    </AccordionPanel>
+                  </LogAccordionItem>
+                )}
+                {selectedLogState?.log?.response?.content_type && (
+                  <LogAccordionItem value='response'>
+                    <AccordionHeader render={<div />}>
+                      <ContextAwareToggle>
+                        <ContextAwareWrapper>
+                          <h5>
+                            {t('RESPONSE', 'Response')}:
+                          </h5>
+                          <ActionIconWrapper>
+                            <ChevronDown className='down-arrow' />
+                          </ActionIconWrapper>
+                        </ContextAwareWrapper>
+                      </ContextAwareToggle>
+                    </AccordionHeader>
+                    <AccordionPanel>
+                        {renderDynamicData(selectedLogState?.log?.response, ['content', 'content_type'])}
+                        {selectedLogState?.log?.response?.content && selectedLogState?.log?.response?.content_type && (
+                          <CollapsibleCodeBlock
+                            language={selectedLogState?.log?.response?.content_type}
+                            content={selectedLogState?.log?.response?.content}
+                            previewLines={10}
+                          />
+                        )}
+                    </AccordionPanel>
+                  </LogAccordionItem>
+                )}
+              </RelatedEvents>
+            </LogContainer>
+          </AccordionRoot>
+        )}
+      </Dialog>
     </>
   )
 }

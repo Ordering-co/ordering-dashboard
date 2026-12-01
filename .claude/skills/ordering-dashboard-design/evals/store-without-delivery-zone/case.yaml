@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: store-without-delivery-zone
+expected_outcome: |
+  A design in design.md that names the delivery zone as a dependency of taking delivery orders, chooses a path that suits a map-based editor (zones tab of the same panel or link and return keeping the draft, not a tiny dialog and not a second stacked side panel), shows an in-place message with an action instead of failing silently, explains who can create zones, and returns the user to the step with the zone in place.

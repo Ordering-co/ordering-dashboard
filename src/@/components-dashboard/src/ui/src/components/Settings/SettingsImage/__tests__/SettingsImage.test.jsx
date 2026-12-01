@@ -3,22 +3,25 @@
 // (`onPick`, `onRestore`); without them it saves at once, as before.
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (key, fallback) => fallback ?? key],
   useUtils: () => [{ optimizeImage: url => url }],
-  DragAndDrop: ({ children }) => <div>{children}</div>,
-  ExamineClick: ({ children, childRef }) => <div><input type='file' data-testid='file' ref={childRef} />{children}</div>
+  DragAndDrop: ({ children, onDrop }) => <div data-testid='drop' onDrop={event => onDrop(event.dataTransfer)}>{children}</div>,
+  ExamineClick: ({ children, childRef, onFiles, accept }) => <div><input type='file' data-testid='file' ref={childRef} accept={accept} onChange={event => onFiles(event.target.files)} />{children}</div>
 }))
 
-// The crop modal hands the cropped image straight back; Confirm is a plain pair of buttons.
-vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  Modal: ({ open, children }) => (open ? <div>{children}</div> : null),
-  ImageCrop: ({ handleChangePhoto }) => <button type='button' onClick={() => handleChangePhoto('data:image/png;base64,CROP')}>crop</button>,
-  Confirm: ({ open, onAccept, acceptText }) => (open ? <button type='button' onClick={onAccept}>{`confirm ${acceptText}`}</button> : null)
+// The crop dialog hands the cropped image straight back; the confirm and the alert are plain buttons.
+vi.mock('../../../Shared/ImageCrop', () => ({
+  ImageCrop: ({ photo, handleChangePhoto }) => <button type='button' onClick={() => handleChangePhoto(photo)}>crop</button>
+}))
+vi.mock('../../../Shared/Product', () => ({
+  AlertDialog: ({ open, content }) => open ? <div role='alert'>{content}</div> : null,
+  Button: ({ children, ...props }) => <button type='button' {...props}>{children}</button>,
+  Dialog: ({ open, children }) => (open ? <div>{children}</div> : null),
+  ConfirmDialog: ({ open, onConfirm, confirmLabel }) => (open ? <button type='button' onClick={onConfirm}>{`confirm ${confirmLabel}`}</button> : null)
 }))
 
 import { SettingsImage } from '../index'
@@ -97,5 +100,32 @@ describe('SettingsImage upload box', () => {
     for (const mode of ['light', 'dark']) {
       expect(ratio(variables[mode]['--od-text'], variables[mode]['--od-surface']), mode).toBeGreaterThanOrEqual(4.5)
     }
+  })
+})
+
+// A complete 1x1 WebP, decoded by FileReader rather than a filename-only stub.
+const webpBytes = Uint8Array.from(atob('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEALmk0mk0iIiIiIgBoSygABc6zbAAA'), char => char.charCodeAt(0))
+const webp = () => new File([webpBytes], 'logo.webp', { type: 'image/webp' })
+
+describe('SettingsImage WebP', () => {
+  it.each(['picker', 'drop'])('accepts a WebP through %s and passes it to crop and the pending save', async (method) => {
+    const onPick = vi.fn()
+    render(<SettingsImage config={config} onPick={onPick} saveConfig={vi.fn()} />)
+    const input = screen.getByTestId('file')
+    expect(input.accept).toContain('image/webp')
+    if (method === 'picker') fireEvent.change(input, { target: { files: [webp()] } })
+    else fireEvent.drop(screen.getByTestId('drop'), { dataTransfer: { files: [webp()] } })
+    await userEvent.click(await screen.findByRole('button', { name: 'crop' }))
+    expect(onPick).toHaveBeenCalledWith(expect.stringMatching(/^data:image\/webp;base64,/))
+  })
+
+  it('still rejects non-images and files over 2 MB', async () => {
+    const onPick = vi.fn()
+    render(<SettingsImage config={config} onPick={onPick} saveConfig={vi.fn()} />)
+    fireEvent.change(screen.getByTestId('file'), { target: { files: [new File(['x'], 'bad.txt', { type: 'text/plain' })] } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Only images can be accepted')
+    fireEvent.drop(screen.getByTestId('drop'), { dataTransfer: { files: [new File([new Uint8Array(3 * 1024 * 1024)], 'large.webp', { type: 'image/webp' })] } })
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('The maximum image size is 2 megabytes'))
+    expect(onPick).not.toHaveBeenCalled()
   })
 })

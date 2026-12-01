@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage, CityList as CityListController } from '../../../../../index'
-import { Select } from '../../../styles/Select/FirstSelect'
-import { MultiSelect } from '../../../styles/MultiSelect'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { FirstSelect } from './FirstSelect'
+import { MultiSelect } from './MultiSelect'
+import { Skeleton } from '../Product/Feedback'
 import {
   LoadingContainer,
   PlaceholderTitle,
@@ -87,14 +86,14 @@ const CitySelectorUI = (props) => {
       {citiesList?.loading
         ? (
         <LoadingContainer>
-          <Skeleton style={{ height: '100%', lineHeight: 'normal' }} />
+          <Skeleton block='100%' shape='box' />
         </LoadingContainer>
           )
         : (
         <>
           {isDefault
             ? (
-            <Select
+            <FirstSelect
               position={position}
               optionInnerMaxHeight={optionInnerMaxHeight}
               placeholder={placeholder}

@@ -3,10 +3,10 @@
   box-sizing: border-box;
   width: var(--od-simple-spinner-width);
   height: var(--od-simple-spinner-height);
-  border: 1px solid var(--od-simple-spinner-track);
+  border: var(--od-x-hairline) solid var(--od-simple-spinner-track);
   border-top-color: var(--od-simple-spinner-color);
   border-radius: 50%;
-  animation: od-simple-spinner-spin 1s ease-in-out infinite;
+  animation: od-simple-spinner-spin var(--od-x-spin) ease-in-out infinite;
 }
 
 @keyframes od-simple-spinner-spin {

@@ -1,14 +1,19 @@
 import React from 'react'
 import styled from 'styled-components'
-import { IconButton } from '../../../styles'
+import { IconButton } from '../../Shared/Product'
+import { minWidth } from '../../../../../utils/breakpoints'
+
+// 411 and 481 are the widths this row already changes layout at (the list also reads 410 in index.js).
+const COMPACT_UP = minWidth(411)
+const MEDIUM_UP = minWidth(481)
 
 export const AccordionSection = styled.div`
   display: flex;
   flex-direction: column;
-  width: 100%;
-  padding: 10px 0px;
+  inline-size: 100%;
+  padding: var(--od-x-space-2-5) 0;
   min-width: 0;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor ?? '#191919'};
+  color: var(--od-text);
 `
 
 const AccordionStyled = styled.div`
@@ -17,28 +22,15 @@ const AccordionStyled = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  transition: background-color ${props => props.theme?.ordering?.motion?.duration?.base ?? '0.6s'} ${props => props.theme?.ordering?.motion?.easing?.standard ?? 'ease'};
+  transition: background-color var(--od-duration-base) var(--od-ease-standard);
   min-width: 0;
 
-  .rotate {
-    transform: rotate(180deg);
-  }
-
-  .accordion__icon {
-    margin-inline-start: auto;
-    transition: transform ${props => props.theme?.ordering?.motion?.duration?.base ?? '0.6s'} ${props => props.theme?.ordering?.motion?.easing?.standard ?? 'ease'};
-  }
-
-  @media (min-width: 411px){
+  @media ${COMPACT_UP} {
     flex-direction: row;
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-
-    .accordion__icon {
-      transition: none;
-    }
   }
 
 `
@@ -56,32 +48,25 @@ export const Accordion = (props) => {
 }
 
 export const WrapperProductImage = styled.div`
-  max-width: 55px;
-  max-height: 55px;
-  height: 55px;
-  width: 55px;
-  border-radius: ${props => props.theme?.ordering?.radius?.component ?? '7.6px'};
+  max-width: var(--od-x-profile-avatar);
+  max-height: var(--od-x-profile-avatar);
+  height: var(--od-x-profile-avatar);
+  width: var(--od-x-profile-avatar);
+  border-radius: var(--od-radius-component);
   flex: 0 0 auto;
-
-  @media (min-width: 768px) {
-    max-width: 62px;
-    max-height: 62px;
-    height: 62px;
-    width: 62px;
-  }
 `
 
 const ProductImageStyled = styled.div`
   display: flex;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   box-sizing: border-box;
   position: relative;
   background-repeat: no-repeat, repeat;
   background-size: contain;
   object-fit: cover;
   background-position: center;
-  border-radius: ${props => props.theme?.ordering?.radius?.panel ?? '10px'};
+  border-radius: var(--od-radius-panel);
 `
 
 export const ProductImage = (props) => {
@@ -100,29 +85,29 @@ export const ContentInfo = styled.div`
   flex-direction: column;
   justify-content: center;
   text-transform: capitalize;
-  margin-inline-start: 10px;
+  margin-inline-start: var(--od-x-space-2-5);
   min-width: 0;
-  width: 100%;
+  inline-size: 100%;
 
-  @media (min-width: 411px) {
-    width: 80%;
+  @media ${COMPACT_UP} {
+    inline-size: 80%;
   }
 
   h3 {
     font-size: var(--od-type-content-size);
-    margin: 0px;
-    font-weight: 400;
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+    margin: 0;
+    font-weight: var(--od-font-weight-regular);
+    color: var(--od-text);
     overflow-wrap: anywhere;
   }
 
   > .mobile-product-summary {
     display: flex;
     justify-content: space-between;
-    margin: 0px;
+    margin: 0;
 
     p {
-      margin: 0px;
+      margin: 0;
       font-size: var(--od-type-identifier-size);
       font-family: var(--od-type-identifier-font);
       font-variant-ligatures: var(--od-type-identifier-ligatures);
@@ -132,6 +117,7 @@ export const ContentInfo = styled.div`
 
     > div {
       display: flex;
+      gap: var(--od-space-3); /* Edit, Delete and Collapse: their 44px hit areas must not overlap */
     }
   }
 
@@ -139,17 +125,17 @@ export const ContentInfo = styled.div`
 
 export const AccordionContent = styled.div`
   overflow: hidden;
-  transition: max-height ${props => props.theme?.ordering?.motion?.duration?.base ?? '0.6s'} ${props => props.theme?.ordering?.motion?.easing?.standard ?? 'ease'};
-  width: 100%;
+  transition: max-height var(--od-duration-base) var(--od-ease-standard);
+  inline-size: 100%;
   margin: auto;
   min-width: 0;
 
-  @media (min-width: 481px) {
-    width: 80%;
+  @media ${MEDIUM_UP} {
+    inline-size: 80%;
   }
 
   @media print {
-    margin-block-start: 20px;
+    margin-block-start: var(--od-space-4);
     max-height: none !important;
     overflow: visible;
     break-inside: avoid;
@@ -161,26 +147,26 @@ export const AccordionContent = styled.div`
 `
 
 export const AccordionText = styled.div`
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-content-size);
-  padding: 18px;
+  padding: var(--od-space-4);
 `
 
 export const ProductComment = styled.div`
-  padding-inline-start: 40px;
+  padding-inline-start: var(--od-space-6);
   p {
     font-weight: bold;
-    margin: 0px;
+    margin: 0;
   }
 
   h3 {
     font-size: var(--od-type-content-size);
     font-weight: normal;
     text-transform: capitalize;
-    margin-block: 0px;
-    margin-inline: 40px 20px;
+    margin-block: 0;
+    margin-inline: var(--od-space-6) var(--od-space-4);
     display: -webkit-box;
-    line-height: 1.5;
+    line-height: var(--od-x-leading-body);
     overflow-wrap: anywhere;
   }
 `
@@ -202,20 +188,20 @@ export const ProductInfo = styled.div`
     font-variant-ligatures: var(--od-type-identifier-ligatures);
     direction: ltr;
     unicode-bidi: isolate;
-    margin: 0px 5px;
+    margin: 0 var(--od-x-space-1-5);
   }
 
-  @media (min-width: 411px) {
-    width: 80%;
+  @media ${COMPACT_UP} {
+    inline-size: 80%;
   }
 
-  @media (min-width: 481px) {
-    width: 70%;
+  @media ${MEDIUM_UP} {
+    inline-size: 70%;
   }
 `
 
 export const ProductError = styled.div`
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -225,10 +211,10 @@ export const ProductError = styled.div`
     text-align: center;
   }
 
-  @media (min-width: 411px){
-    width: 35%;
+  @media ${COMPACT_UP} {
+    inline-size: 35%;
 
-    span{
+    span {
       text-align: end;
     }
   }
@@ -237,24 +223,16 @@ export const ProductError = styled.div`
 export const ProductActions = styled.div`
   display: flex;
   justify-content: flex-end;
-  gap: 4px;
+  gap: var(--od-space-1);
   position: relative;
-  z-index: 1;
+  z-index: var(--od-x-layer-raised);
 `
 
-export const ProductActionsEdit = styled(IconButton)`
-  min-width: 44px;
-  min-height: 44px;
+export const ProductActionsEdit = styled(IconButton)``
 
-  svg {
-    font-size: 20px;
-    color: ${props => props.theme?.ordering?.semantic?.state?.warning?.functional ?? '#F2BB40'};
-  }
-`
-
-export const ProductActionsDelete = styled(ProductActionsEdit)`
-  svg {
-    color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors?.danger ?? '#D81212'};
+export const ProductActionsDelete = styled(IconButton)`
+  .odc-icon {
+    color: var(--od-danger-functional);
   }
 `
 
@@ -266,14 +244,14 @@ export const ProductPriceSection = styled.div`
 `
 
 export const ProductPrice = styled.div`
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   justify-content: flex-end;
 
   span {
     font-size: var(--od-type-identifier-size);
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
-    font-weight: 500;
+    color: var(--od-text);
+    font-weight: var(--od-font-weight-medium);
     font-family: var(--od-type-identifier-font);
     font-variant-ligatures: var(--od-type-identifier-ligatures);
     direction: ltr;
@@ -281,45 +259,49 @@ export const ProductPrice = styled.div`
   }
 `
 
+// The chevron points up while the row is open and turns when it closes (it was the .rotate class on the glyph).
 export const ProductAccordionToggle = styled(IconButton)`
-  min-width: 44px;
-  min-height: 44px;
-
-  &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
+  .odc-icon {
+    color: var(--od-text-muted);
+    transition: transform var(--od-duration-base) var(--od-ease-standard);
   }
 
-  svg {
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};
+  &[aria-expanded='false'] .odc-icon {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .odc-icon {
+      transition: none;
+    }
   }
 `
 
 export const ProductSelect = styled.select`
-  max-width: 55px;
-  height: 50px;
+  max-width: var(--od-x-profile-avatar);
+  height: var(--od-x-target-coarse);
   border: 0;
   background-color: transparent;
   font-size: var(--od-type-control-value-size);
   outline: none;
-  margin-inline-start: 5px;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+  margin-inline-start: var(--od-x-space-1-5);
+  color: var(--od-text);
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 `
 
 export const ProductNotAvailable = styled.span`
-  color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors?.danger ?? '#D81212'};
+  color: var(--od-danger-functional);
 `
 
 export const ProductOptionsList = styled.ul`
   list-style-type: none;
 
   .suboption {
-    margin-inline-start: -25px;
+    margin-inline-start: calc(var(--od-space-5) * -1);
   }
 
   p:nth-child(1) {
@@ -327,20 +309,20 @@ export const ProductOptionsList = styled.ul`
   }
 
   p {
-    font-weight: 400;
-    margin: 0px;
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
+    font-weight: var(--od-font-weight-regular);
+    margin: 0;
+    color: var(--od-text-muted);
     font-size: var(--od-type-secondary-size);
   }
 
   li span {
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
+    color: var(--od-text-muted);
     font-size: var(--od-type-secondary-size);
     overflow-wrap: anywhere;
   }
 
   li.ingredient {
-    padding-inline-start: 15px;
+    padding-inline-start: var(--od-space-3);
   }
 `
 
@@ -352,32 +334,32 @@ export const ProductQuantity = styled.span`
   direction: ltr;
   unicode-bidi: isolate;
   p {
-    margin: 0px 5px;
+    margin: 0 var(--od-x-space-1-5);
   }
   margin-block: 0;
-  margin-inline: 20px 10px;
+  margin-inline: var(--od-space-4) var(--od-x-space-2-5);
 `
 export const ScheduleInfoWrapper = styled.div`
-  width: calc(100% - 65px);
+  width: calc(100% - var(--od-x-profile-avatar) - var(--od-x-space-half));
   box-sizing: border-box;
   h3 {
-    margin: 0px;
+    margin: 0;
     font-size: var(--od-type-content-size);
     overflow-wrap: anywhere;
     white-space: normal;
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+    color: var(--od-text);
   }
-  padding-inline-start: 10px;
+  padding-inline-start: var(--od-x-space-2-5);
 `
 
 export const ScheduleInfo = styled.div`
   span {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-identifier-size);
     font-family: var(--od-type-identifier-font);
     font-variant-ligatures: var(--od-type-identifier-ligatures);
     direction: ltr;
     unicode-bidi: isolate;
-    line-height: 15px;
+    line-height: var(--od-x-leading-ui);
   }
 `

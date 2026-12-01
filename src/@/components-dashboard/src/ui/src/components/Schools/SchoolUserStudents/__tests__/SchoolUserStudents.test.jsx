@@ -1,7 +1,7 @@
 /* eslint-disable import/first */
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
@@ -52,14 +52,7 @@ vi.mock('../../../../styles/MultiSelect', () => ({
   MultiSelect: () => null
 }))
 
-vi.mock('../../../../styles', () => ({
-  Button: ({ children, onClick, disabled }) => <button type='button' onClick={onClick} disabled={disabled}>{children}</button>,
-  Input: (props) => <input {...props} />
-}))
-
-vi.mock('../../../Shared', () => ({
-  Modal: ({ open, children }) => (open ? <div data-testid='modal'>{children}</div> : null),
-  Confirm: () => null,
+vi.mock('../../../Shared/SpinnerLoader', () => ({
   SpinnerLoader: () => <div data-testid='spinner' />
 }))
 
@@ -69,9 +62,8 @@ const openFormAndFillRequired = async () => {
   fireEvent.click(screen.getByText('Add student'))
   fireEvent.click(await screen.findByText('Centreville'))
   await screen.findByText('Room A')
-  const inputs = screen.getByTestId('modal').querySelectorAll('input')
-  fireEvent.change(inputs[0], { target: { value: 'Ada' } })
-  fireEvent.change(inputs[1], { target: { value: 'Lovelace' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ada' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Last name' }), { target: { value: 'Lovelace' } })
   fireEvent.click(screen.getByText('Room A'))
 }
 
@@ -84,6 +76,66 @@ beforeEach(() => {
 })
 
 describe('SchoolUserStudents', () => {
+  it('keeps the student draft on a backdrop click and closes with Escape', async () => {
+    renderWithProviders(<SchoolUserStudents userId={1} />)
+    await openFormAndFillRequired()
+    const dialog = screen.getByRole('dialog', { name: 'Add student' })
+
+    fireEvent.click(document.querySelector('.odc-overlay-backdrop'))
+    expect(dialog).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Ada')
+
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Name' }), { key: 'Escape' })
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(createParentStudent).not.toHaveBeenCalled()
+  })
+
+  it('keeps the removal confirmation open on a backdrop click and removes only on Accept', async () => {
+    let finishReload
+    listParentStudents
+      .mockResolvedValueOnce({ error: false, result: [{ id: 9, name: 'Ada' }] })
+      .mockImplementationOnce(() => new Promise(resolve => { finishReload = resolve }))
+    let finishRemoval
+    removeParentStudent.mockImplementationOnce(() => new Promise(resolve => { finishRemoval = resolve }))
+    renderWithProviders(<SchoolUserStudents userId={1} />)
+    const remove = await screen.findByRole('button', { name: 'Delete' })
+    remove.focus()
+    fireEvent.click(remove)
+    const dialog = await screen.findByRole('alertdialog', { name: 'School' })
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' })
+    await waitFor(() => expect(cancel).toHaveFocus())
+
+    fireEvent.click(document.querySelector('.odc-overlay-backdrop'))
+    expect(dialog).toBeInTheDocument()
+    expect(removeParentStudent).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(cancel, { key: 'Escape' })
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    await waitFor(() => expect(remove).toHaveFocus())
+    expect(removeParentStudent).not.toHaveBeenCalled()
+
+    fireEvent.click(remove)
+    const confirmation = await screen.findByRole('alertdialog', { name: 'School' })
+    const accept = within(confirmation).getByRole('button', { name: 'Accept' })
+    expect(accept).toHaveAttribute('data-variant', 'danger')
+    fireEvent.click(accept)
+    expect(accept).toHaveAttribute('aria-busy', 'true')
+    expect(within(confirmation).getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    fireEvent.click(accept)
+    fireEvent.keyDown(accept, { key: 'Escape' })
+    expect(confirmation).toBeInTheDocument()
+    expect(removeParentStudent).toHaveBeenCalledExactlyOnceWith(expect.anything(), 'session-token', 1, 9)
+
+    await act(async () => finishRemoval({ error: false }))
+    await waitFor(() => expect(confirmation).not.toBeInTheDocument())
+    expect(remove).not.toBeInTheDocument()
+    expect(screen.getByTestId('spinner')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add student' })).toHaveFocus())
+
+    await act(async () => finishReload({ error: false, result: [] }))
+    expect(await screen.findByText('No students yet')).toBeInTheDocument()
+  })
+
   it('requires a grade before creating the student', async () => {
     renderWithProviders(<SchoolUserStudents userId={1} />)
     await openFormAndFillRequired()

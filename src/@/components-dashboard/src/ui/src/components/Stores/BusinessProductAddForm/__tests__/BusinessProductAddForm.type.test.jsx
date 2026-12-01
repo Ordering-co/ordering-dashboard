@@ -5,13 +5,7 @@ import { screen } from '@testing-library/react'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-vi.mock('../../../Shared', () => ({ Alert: () => null, ImageCrop: () => null, Modal: () => null }))
-
-vi.mock('../../../../styles', () => ({
-  Button: ({ children }) => <button>{children}</button>,
-  Input: () => <input />,
-  TextArea: () => <textarea />
-}))
+vi.mock('../../../Shared/ImageCrop', () => ({ ImageCrop: () => null }))
 
 vi.mock('../../../../styles/Select/FirstSelect', () => ({ Select: () => <div data-testid='select' /> }))
 vi.mock('../../../../styles/MultiSelect', () => ({ MultiSelect: () => null }))

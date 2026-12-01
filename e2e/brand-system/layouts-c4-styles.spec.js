@@ -6,7 +6,9 @@ const batchUrl = (query = '') => `/scripts/brand-system/harness/layouts-c4.html?
 
 const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'control-value', 'identifier']
 
-// Reviewed role assignment for c4-myproducts-layouts-apps: 43 migrated sites.
+// Reviewed role assignment for c4-myproducts-layouts-apps: 40 migrated sites.
+//
+// MyProducts/OrderingWebsite moved to Product pieces; its RadioItem style was deleted (now RadioGroup), so the owe-radio-item- and owe-check-box-wrapper- rows went with them (its CheckBoxWrapper is now a Product Checkbox; OrderingWidgets FormGroup's label is a Product TextField's), together with their native-button checks.
 //
 // In ruleset order, because verify-spec-tables pairs entry i with rule i. Both this
 // table and the fixture are GENERATED from the ruleset.
@@ -36,19 +38,16 @@ const ROLE_SIZES = [
   ['owe-upload-image-icon-span', '13px'], // control
   ['owe-img-info-wrapper-h4', '13px'], // control
   ['owe-img-info-wrapper-p', '12px'], // secondary
-  ['owe-check-box-wrapper-span', '13px'], // control
   ['owe-color-picker-wrapper-divp', '13px'], // control
   ['owe-content-wrapper-divp', '18px'], // section-title
   ['owe-tab-root-12px', '13px'], // control
   ['owe-tab-root-14px', '13px'], // control
   ['owe-info-content-root', '12px'], // secondary
-  ['owe-radio-item-span', '13px'], // control
   ['owe-custome-domain-desc-root', '12px'], // secondary
   ['owe-custom-domain-info-content-root', '12px'], // secondary
   ['owe-option-span', '14px'], // control-value
   ['owe-select-wrapper-select', '14px'], // control-value
   ['owi-header-title-container-h1', '22px'], // title
-  ['owi-form-group-label', '13px'], // control
   ['owi-popup-container-h2', '18px'], // section-title
   ['owi-popup-container-h3', '14px'], // content
   ['owi-inline-container-h2', '18px'], // section-title
@@ -66,11 +65,7 @@ const ROLE_SIZES = [
 const PRESERVATIONS = [
   ['cdo-check-box-wrapper-svg', '16px'],
   ['cpr-text-wrapper-h2', '32px'],
-  ['owe-info-wrapper-h1', '32px'],
-  ['owe-check-box-wrapper-svg', '16px'],
-  ['owe-radio-item-svg', '16px'],
-  ['uau-upload-icon-box-divsvg', '40px'],
-  ['uau-pdf-icon-box-svg', '150px']
+  ['owe-info-wrapper-h1', '28px'] // --od-x-type-display-size (28px), was a literal 32px
 ]
 
 // TEN sites are not in the tables above, each declared in fixture-config with its
@@ -141,18 +136,6 @@ test('the converted controls are native buttons that inherit their container siz
   const customDomainParent = await customDomainCheck.evaluate(el => getComputedStyle(el.parentElement).fontSize)
   await expect(customDomainCheck, 'CustomDomain CheckBoxWrapper inherits').toHaveCSS('font-size', customDomainParent)
 
-  const websiteCheck = surface.getByTestId('owe-check-box-wrapper-root')
-  await expect(websiteCheck).toHaveJSProperty('tagName', 'BUTTON')
-  await expect(websiteCheck).toHaveAttribute('type', 'button')
-  const websiteParent = await websiteCheck.evaluate(el => getComputedStyle(el.parentElement).fontSize)
-  await expect(websiteCheck, 'OrderingWebsite CheckBoxWrapper inherits').toHaveCSS('font-size', websiteParent)
-
-  const radio = surface.getByTestId('owe-radio-item-root')
-  await expect(radio).toHaveJSProperty('tagName', 'BUTTON')
-  await expect(radio).toHaveAttribute('type', 'button')
-  const radioParent = await radio.evaluate(el => getComputedStyle(el.parentElement).fontSize)
-  await expect(radio, 'RadioItem inherits').toHaveCSS('font-size', radioParent)
-
   // The fourth conversion already declared its own size, so it is not in the loop above.
   await expect(surface.getByTestId('owe-tab-root-12px')).toHaveJSProperty('tagName', 'BUTTON')
   await expect(surface.getByTestId('owe-tab-root-12px')).toHaveAttribute('type', 'button')
@@ -178,6 +161,17 @@ test('the declared preservations keep their literal size when every role moves',
   await restoreRoleSizes(page, ROLES)
   for (const [testid, size] of PRESERVATIONS) {
     await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
+  }
+})
+
+// UploadAudio sizes its glyphs by inline/block size from tokens (calc(--od-x-icon-lg * 2) and
+// calc(--od-space-9 * 1.5)), no longer by font-size 40px / 150px, so the size is asserted as the box the glyph renders in.
+test('the UploadAudio glyphs take their box from tokens', async ({ page }) => {
+  await page.goto(batchUrl('mode=light'))
+  const surface = page.getByTestId('layouts-c4-styles')
+  for (const [testid, size] of [['uau-upload-icon-box-divsvg', '48px'], ['uau-pdf-icon-box-svg', '144px']]) {
+    await expect(surface.getByTestId(testid), `${testid} width`).toHaveCSS('width', size)
+    await expect(surface.getByTestId(testid), `${testid} height`).toHaveCSS('height', size)
   }
 })
 

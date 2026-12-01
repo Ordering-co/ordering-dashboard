@@ -6,16 +6,17 @@
 // The two editors are stand-ins that show what they were given.
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-const mockState = vi.hoisted(() => ({ addQueryToUrl: null }))
+const mockState = vi.hoisted(() => ({ addQueryToUrl: null, emit: vi.fn() }))
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, text) => text],
   useApi: () => [{ root: 'https://api.example.test' }],
-  useSession: () => [{ token: 'token-1' }]
+  useSession: () => [{ token: 'token-1' }],
+  useEvent: () => [{ emit: mockState.emit }]
 }))
 vi.mock('../../../../utils', () => {
   mockState.addQueryToUrl = vi.fn()
@@ -38,6 +39,7 @@ const mount = (props = {}) => renderWithProviders(<ProductsBuilderList productId
 
 beforeEach(() => {
   mockState.addQueryToUrl.mockClear()
+  mockState.emit.mockClear()
 })
 
 afterEach(() => {
@@ -160,5 +162,36 @@ describe('ProductsBuilderList · which site a website product edits (owner decis
     mount({ productId: '678' })
     const editor = await screen.findByTestId('ordering-website')
     expect(editor).toHaveAttribute('data-app-id', 'web_ordering_x')
+  })
+})
+
+// An app that moved to its successor or was never configured on a deprecated base: the old URL shows only a message.
+describe('ProductsBuilderList · an app that left My products', () => {
+  it('a migrated app (404 `app.migrated`) shows only «This app moved to the Builder» and opens its product', async () => {
+    answer({ error: true, result: ['This app moved'], error_codes: ['app.migrated'], product_id: 31 })
+    mount()
+    expect(await screen.findByRole('heading', { name: 'This app moved to the Builder' })).toBeInTheDocument()
+    expect(screen.queryByTestId('app-ui')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByText("We couldn't open this app")).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Builder' }))
+    expect(mockState.emit).toHaveBeenCalledWith('go_to_page', { page: 'builder_app', params: { productId: 31 } })
+  })
+
+  it('a retired app (404 `app.retired`) shows only «This app is now created in the Builder» and opens the Builder', async () => {
+    answer({ error: true, result: ['Retired'], error_codes: ['app.retired'], product_type: 'store_app' })
+    mount()
+    expect(await screen.findByRole('heading', { name: 'This app is now created in the Builder' })).toBeInTheDocument()
+    expect(screen.queryByTestId('app-ui')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Open the Builder' }))
+    expect(mockState.emit).toHaveBeenCalledWith('go_to_page', { page: 'builder' })
+  })
+
+  it('any other 404 keeps the error as it was', async () => {
+    answer({ error: true, result: ['App not found'], error_codes: ['app.not_found'] })
+    mount()
+    expect(await screen.findByRole('alert')).toHaveTextContent('App not found')
+    expect(screen.queryByRole('heading', { name: 'This app moved to the Builder' })).toBeNull()
   })
 })

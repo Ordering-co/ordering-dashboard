@@ -4,6 +4,8 @@ import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useWebsocket } from '../../contexts/WebsocketContext'
 import { useEvent } from '../../contexts/EventContext'
+import { useResync } from '../../utils/useResync'
+import { useAutoRetry } from '../../utils/useAutoRetry'
 import { useConfig } from '../../contexts/ConfigContext'
 import { isOrderStatusRegressionError } from '../../utils'
 import moment from 'moment'
@@ -973,7 +975,7 @@ export const DashboardOrdersList = (props) => {
       firstRender.current = false
     } catch (err) {
       if (err.constructor.name !== 'Cancel') {
-        setOrderList({ ...orderList, loading: false, error: [err.message] })
+        setOrderList({ ...orderList, loading: false, error: [err.message], transportError: true })
       }
     }
   }
@@ -1025,7 +1027,9 @@ export const DashboardOrdersList = (props) => {
       }
     } catch (err) {
       if (err.constructor.name !== 'Cancel') {
-        setOrderList({ ...orderList, loading: false, error: [err.message] })
+        // `transportError`: no answer at all (network, timeout, 5xx), so useAutoRetry asks again; the orders
+        // already on screen stay, and the UI says they may be out of date
+        setOrderList({ ...orderList, loading: false, error: [err.message], transportError: true })
       }
     }
   }
@@ -1488,12 +1492,9 @@ export const DashboardOrdersList = (props) => {
     getPageOrders(pagination.pageSize, pagination.currentPage)
   }
 
-  useEffect(() => {
-    events.on('websocket_connected', reloadPageOrders)
-    return () => {
-      events.off('websocket_connected', reloadPageOrders)
-    }
-  }, [pagination])
+  // the latest render's reload, so a catch-up uses the filters, search and sort on screen now
+  useResync(reloadPageOrders)
+  useAutoRetry({ failed: !orderList.loading && !!orderList.transportError, loading: orderList.loading, retry: reloadPageOrders })
 
   return (
     <>

@@ -13,19 +13,19 @@
 }
 
 .od-ui:where(.od-tab-generic) {
-  padding: 10px 15px;
+  padding: var(--od-x-space-2-5) var(--od-space-4);
   color: var(--od-tab-generic-color);
 }
 
-.od-ui:where(.od-tabs-shared) { border-bottom: 1px solid var(--od-tabs-border); }
+.od-ui:where(.od-tabs-shared) { border-bottom: var(--od-stroke) solid var(--od-tabs-border); }
 
 .od-ui:where(.od-tab-shared) {
-  padding: 10px 0;
+  padding: var(--od-x-space-2-5) 0;
   color: var(--od-tab-shared-color);
   border-bottom: var(--od-tab-shared-border-width) solid currentColor;
   white-space: nowrap;
   font-family: var(--od-tabs-font);
-  font-size: 14px;
+  font-size: var(--od-font-size-product-content);
 }
 
 .od-ui:where(.od-tab-generic):focus-visible,

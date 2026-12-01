@@ -1,7 +1,7 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { CardCvcElement, CardElement, CardExpiryElement, CardNumberElement } from '@stripe/react-stripe-js'
 import { CardForm as CardFormController, useLanguage, useValidationFields } from '../../../../../../index'
-import { Button } from '../../../../styles'
+import { Button } from '../../../Shared/Product'
 import {
   FormStripe,
   FormRow,
@@ -15,23 +15,27 @@ import {
   ZipcodeField
 } from './styles'
 
-const CARD_ELEMENT_OPTIONS = {
+// Stripe draws the card inputs inside iframes, which cannot read var(): they get the resolved value of each token (the
+// brand puts them on the root element, which is also where the color mode switches).
+const readToken = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined
+
+const getCardElementOptions = () => ({
   style: {
     base: {
-      color: '#32325d',
+      color: readToken('--od-text'),
       fontSmoothing: 'antialiased',
-      fontSize: '16px',
+      fontSize: readToken('--od-x-type-lead-size'),
       '::placeholder': {
-        color: '#aab7c4'
+        color: readToken('--od-x-text-subtle')
       }
     },
     invalid: {
-      color: '#fa755a',
-      iconColor: '#fa755a'
+      color: readToken('--od-danger-functional'),
+      iconColor: readToken('--od-danger-functional')
     }
   },
   showIcon: true
-}
+})
 
 const CardFormUI = (props) => {
   const {
@@ -51,6 +55,7 @@ const CardFormUI = (props) => {
   const [validationFields] = useValidationFields()
   const zipCodeEnabled = validationFields?.fields?.card?.zipcode?.enabled
   const zipCodeRequired = validationFields?.fields?.card?.zipcode?.required
+  const cardElementOptions = useMemo(getCardElementOptions, [])
 
   return (
     <>
@@ -60,7 +65,7 @@ const CardFormUI = (props) => {
             ? (
             <>
               <CardElement
-                options={CARD_ELEMENT_OPTIONS}
+                options={cardElementOptions}
                 onChange={handleChange}
               />
               <ErrorMessage>{error}</ErrorMessage>
@@ -71,7 +76,7 @@ const CardFormUI = (props) => {
               <CardNumberField>
                 <label>{t('CARD_NUMBER', 'Card number')}</label>
                 <CardNumberElement
-                  options={CARD_ELEMENT_OPTIONS}
+                  options={cardElementOptions}
                   onChange={handleChange}
                 />
                 <ErrorMessage>{error}</ErrorMessage>
@@ -80,7 +85,7 @@ const CardFormUI = (props) => {
                 <CardExpiryField>
                   <label>{t('EXPIRE_DATE', 'Expire date')}</label>
                   <CardExpiryElement
-                    options={CARD_ELEMENT_OPTIONS}
+                    options={cardElementOptions}
                     onChange={handleChangeExpiry}
                   />
                   <ErrorMessage>{errorExpiry}</ErrorMessage>
@@ -88,7 +93,7 @@ const CardFormUI = (props) => {
                 <CardCvcField>
                   <label>{t('CVC', 'CVC')}</label>
                   <CardCvcElement
-                    options={CARD_ELEMENT_OPTIONS}
+                    options={cardElementOptions}
                     onChange={handleChangeCvc}
                   />
                   <ErrorMessage>{errorCvc}</ErrorMessage>
@@ -100,7 +105,7 @@ const CardFormUI = (props) => {
                   <ZipcodeField
                     name='zipcode'
                     placeholder={`${t('ZIPCODE', 'Zipcode')}${zipCodeRequired ? '*' : ''}`}
-                    options={CARD_ELEMENT_OPTIONS}
+                    options={cardElementOptions}
                     onChange={handleChange}
                     pattern='[0-9]'
                     type='number'
@@ -115,8 +120,8 @@ const CardFormUI = (props) => {
         </FormRow>
         <FormActions>
           <Button
-            borderRadius='8px'
-            color='primary'
+            variant='primary'
+            size='lg'
             type='submit'
             disabled={loading}
           >

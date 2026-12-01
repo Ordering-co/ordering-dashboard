@@ -2,7 +2,7 @@ import React from 'react'
 import styled from 'styled-components'
 import { Accordion } from '@base-ui/react/accordion'
 
-import { Button } from './Button'
+import { Button } from '../Product/Button'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './integration-log.css'
 
@@ -103,12 +103,12 @@ export const GroupFilterButton = styled(Button).attrs({
 })`${themed}`
 
 export const LogRowButton = styled(Button).attrs({
-  bgtransparent: true,
+  variant: 'link',
   className: 'od-integration-log-row-action',
   'data-slot': 'integration-log-row-action'
 })`${themed}`
 
 export const CodeToggleButton = styled(Button).attrs({
-  bgtransparent: true,
+  variant: 'link',
   className: 'od-integration-log-text-action'
 })`${themed}`

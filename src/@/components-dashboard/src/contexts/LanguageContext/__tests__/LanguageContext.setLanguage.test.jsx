@@ -44,7 +44,7 @@ const createApi = ({ withProject = false } = {}) => {
     languages,
     translations
   }
-  const apiHelper = { setLanguage: vi.fn() }
+  const apiHelper = { setProjectLanguage: vi.fn() }
   return { tuple: [ordering, apiHelper], languages, where, whereGet, save, apiHelper }
 }
 
@@ -114,7 +114,7 @@ describe('LanguageContext.setLanguage', () => {
     await act(async () => { await latest[2].setLanguage({ id: 2, code: 'es' }, true) })
 
     expect(strategy.setItem).toHaveBeenCalledWith('language', { id: 2, code: 'es', rtl: false }, true)
-    expect(api.current.apiHelper.setLanguage).toHaveBeenCalledWith('es')
+    expect(api.current.apiHelper.setProjectLanguage).toHaveBeenCalledWith('es')
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
@@ -131,10 +131,12 @@ describe('LanguageContext.setLanguage', () => {
   })
 
   it('does nothing when the language is the one already selected', async () => {
-    api.current = createApi()
+    api.current = createApi({ withProject: true })
     const strategy = createStrategy({ language: { id: 2, code: 'es', rtl: false } })
     mount(strategy)
     await waitFor(() => expect(latest[0].language?.id).toBe(2))
+    api.current.languages.mockClear()
+    strategy.setItem.mockClear()
 
     await act(async () => { await latest[2].setLanguage({ id: 2, code: 'es' }, true) })
 
@@ -172,5 +174,17 @@ describe('LanguageContext.updateLanguageListState', () => {
 
     expect(latest[0].languageList.map(language => [language.id, language.default, language.enabled]))
       .toEqual([[1, true, true], [2, false, true], [3, false, false]])
+  })
+})
+
+describe('LanguageContext.refreshLanguages', () => {
+  it('falls back to the default language when the stored one belongs to another project', async () => {
+    api.current = createApi({ withProject: true })
+    const strategy = createStrategy({ language: { id: 4, code: 'es-419-1', rtl: false } })
+    mount(strategy)
+    await waitFor(() => expect(latest[0].languageList).toHaveLength(3))
+
+    expect(latest[0].language).toEqual({ id: 1, code: 'en', rtl: false })
+    expect(strategy.store.language).toEqual({ id: 1, code: 'en', rtl: false })
   })
 })

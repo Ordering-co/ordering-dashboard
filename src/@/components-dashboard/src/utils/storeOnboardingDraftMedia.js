@@ -3,7 +3,7 @@ const fields = ['image', 'header', 'images']
 const isReference = value => typeof value === 'string' && value.startsWith(prefix)
 const mapMedia = (draft, map) => {
   const category = item => ({ ...item, ...Object.fromEntries(fields.filter(key => item[key]).map(key => [key, map(item[key])])), products: item.products.map(product => ({ ...product, ...Object.fromEntries(fields.filter(key => product[key]).map(key => [key, map(product[key])])) })) })
-  return { ...draft, form: { ...draft.form, logo: map(draft.form.logo), categories: draft.form.categories.map(category), ...(draft.form.menuDrafts && { menuDrafts: Object.fromEntries(Object.entries(draft.form.menuDrafts).map(([mode, items]) => [mode, items.map(category)])) }) } }
+  return { ...draft, form: { ...draft.form, logo: map(draft.form.logo), header: map(draft.form.header), categories: draft.form.categories.map(category), ...(draft.form.menuDrafts && { menuDrafts: Object.fromEntries(Object.entries(draft.form.menuDrafts).map(([mode, items]) => [mode, items.map(category)])) }) } }
 }
 const mediaReferences = draft => {
   const refs = new Set()

@@ -94,11 +94,11 @@ afterEach(() => {
 })
 
 describe('Ordering.co feedback and loading owners', () => {
-  it('keeps the empty-state image, heading, callback precedence and fixed identity', () => {
+  it('uses a Product empty state and preserves heading, callback precedence and identity', () => {
     const onClickButton = vi.fn()
     const { rerender } = renderUI(<NotFoundSource />)
 
-    expect(screen.getByAltText('Not Found')).toHaveAttribute('src', '/not-found.svg')
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(document.getElementById('not-found-source')).toHaveClass('od-not-found-source')
     expect(screen.getByRole('heading')).toBeEmptyDOMElement()
 
@@ -164,7 +164,9 @@ describe('Ordering.co feedback and loading owners', () => {
     )
     expect(screen.getByTestId('decorative-ring')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByTestId('decorative-ring')).not.toHaveAttribute('role')
-    expect(getComputedStyle(screen.getByTestId('decorative-ring')).getPropertyValue('--od-progress-ring-label-size')).toBe('14px')
+    // var(--od-font-size-2) is exactly 14px; jsdom does not resolve var() on a custom property's own
+    // getPropertyValue, so the token text is asserted instead of the resolved pixels.
+    expect(getComputedStyle(screen.getByTestId('decorative-ring')).getPropertyValue('--od-progress-ring-label-size')).toBe('var(--od-font-size-2)')
     decorative.unmount()
   })
 

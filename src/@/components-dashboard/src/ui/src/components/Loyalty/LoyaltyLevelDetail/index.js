@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useLanguage, useUtils, LoyaltyLevelDetail as LoyaltyLevelDetailController } from '../../../../../index'
-import { Alert } from '../../Shared'
 import { Ellipsis, Trash2 } from '../../Shared/Icon'
-import { Button, ConfirmDialog, Menu, RadioGroup, TextField } from '../../Shared/Product'
+import { AlertDialog, Button, ConfirmDialog, Menu, RadioGroup, TextField } from '../../Shared/Product'
 import { ImageField } from '../../Shared/Product/ImageField'
 import { bytesConverter } from '../../../utils'
 import './loyalty-level-detail.css'
@@ -266,14 +265,13 @@ const LoyaltyLevelDetailUI = (props) => {
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmOpen(false)}
       />
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('LEVEL', 'Level')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

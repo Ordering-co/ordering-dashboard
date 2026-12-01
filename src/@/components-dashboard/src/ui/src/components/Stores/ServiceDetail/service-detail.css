@@ -1,0 +1,6 @@
+/* The padding of the service detail under a media query: the literal guard keeps breakpoints out of styled-components templates. */
+@media (min-width: 1000px) {
+  .od-service-detail {
+    padding: calc(2 * var(--od-x-space-2-5));
+  }
+}

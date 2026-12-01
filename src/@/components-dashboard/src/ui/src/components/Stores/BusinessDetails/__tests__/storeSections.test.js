@@ -23,7 +23,7 @@ vi.mock('../../../../hooks/useGoogleActionsVisibility', () => ({
   useGoogleActionsVisibility: () => ({ visible: false })
 }))
 
-import { buildStoreSections, buildStoreSectionGroups, useStoreSections, STORE_SECTION_QUERY_KEYS, STORE_OVERVIEW_ID } from '../storeSections'
+import { buildStoreSections, buildStoreSectionGroups, buildStoreNavItems, STORE_SECTION_GROUP_ICONS, useStoreSections, STORE_SECTION_QUERY_KEYS, STORE_OVERVIEW_ID } from '../storeSections'
 
 // Labels of BusinessSummary:128-254 (`businessConfigs`), in the grouped order of decision 2 (stores 4.A, ):
 // Store · Orders & delivery · Payments & fees · Channels · Integrations & activity
@@ -47,7 +47,6 @@ const SUMMARY_SECTIONS = [
   ['publishing', 'QR_CODES', 'QR Codes', 'channels'],
   ['sales_channels', 'SALES_CHANNELS_TITLE', 'Sales channels', 'channels'],
   ['google_actions', 'ORDER_WITH_GOOGLE', 'Order with Google', 'channels'],
-  ['layout', 'LAYOUT', 'Layout', 'channels'],
   ['white_label', 'WHITE_LABEL', 'White Label', 'channels'],
   ['webhooks', 'WEBHOOKS', 'Webhooks', 'integrations'],
   ['configs', 'INTEGRATIONS_SETTINGS', 'Integrations settings', 'integrations'],
@@ -56,7 +55,7 @@ const SUMMARY_SECTIONS = [
 ]
 const SECTION_IDS = SUMMARY_SECTIONS.map(([id]) => id)
 
-// Overview is always on; the cases below cover the 24 sections (Personalization, never in main's menu, was deleted)
+// Overview is always on; the cases below cover the 23 sections (Personalization, never in main's menu, was deleted)
 const enabledIds = (sections) => sections.filter(section => section.enabled && section.id !== STORE_OVERVIEW_ID).map(section => section.id)
 const ofIds = (ids) => SECTION_IDS.filter(id => ids.includes(id))
 const without = (ids, ...removed) => ids.filter(id => !removed.includes(id))
@@ -66,7 +65,7 @@ const t = (_key, fallback) => fallback
 // and the palette (businessDetailSections.js:57)
 const ADMIN_BASE = [
   'store_details', 'schedule', 'menu', 'delivery_pickup_more', 'notifications', 'payment_methods', 'tax_fees',
-  'promotions', 'preorder', 'ordering_channels', 'publishing', 'sales_channels', 'layout', 'webhooks', 'logs', 'markups',
+  'promotions', 'preorder', 'ordering_channels', 'publishing', 'sales_channels', 'webhooks', 'logs', 'markups',
   'business_fees', 'business_payment_account'
 ]
 // Level 2 with no optional config: no publishing, spoonity, personalization or markups; no admin-only sections
@@ -78,14 +77,14 @@ const pedidosyaConfigs = [
 ]
 
 describe('buildStoreSections', () => {
-  it('lists Overview first, then 24 of the 25 sections of BusinessSummary and Order with Google, in five groups (decision 2)', () => {
+  it('lists Overview first, then 23 of the 24 sections of BusinessSummary and Order with Google, in five groups (decision 2)', () => {
     const sections = buildStoreSections({ isAdmin: true }, t)
 
-    expect(sections).toHaveLength(26)
+    expect(sections).toHaveLength(25)
     expect(sections[0]).toEqual({ id: STORE_OVERVIEW_ID, label: 'Overview', group: 'store', enabled: true })
     expect(sections.slice(1).map(section => section.id)).toEqual(SECTION_IDS)
     expect(sections.slice(1).map(section => section.group)).toEqual(SUMMARY_SECTIONS.map(([, , , group]) => group))
-    expect(SECTION_IDS).toHaveLength(25)
+    expect(SECTION_IDS).toHaveLength(24)
   })
 
   it('lists Order with Google only while the project shows Google', () => {
@@ -369,6 +368,41 @@ describe('STORE_SECTION_QUERY_KEYS', () => {
   it('is the list handleCloseExtraOpen clears today, in the same order', () => {
     expect(STORE_SECTION_QUERY_KEYS).toEqual([
       'section', 'tab', 'business_type', 'paymethod', 'paymethod_tab', 'setting_tab', 'menu', 'zone', 'zone_tab', 'wallet'
+    ])
+  })
+})
+
+// the titles and icons of the section list
+describe('buildStoreNavItems', () => {
+  const labels = { store: 'Store', orders: 'Orders & delivery', payments: 'Payments & fees' }
+
+  it('gives each item the title and the icon of its group', () => {
+    const items = buildStoreNavItems([
+      { id: 'overview', label: 'Overview', group: 'store' },
+      { id: 'schedule', label: 'Schedule', group: 'store' },
+      { id: 'menu', label: 'Menu', group: 'orders' }
+    ], labels)
+    expect(items).toEqual([
+      { id: 'overview', label: 'Overview', group: 'Store', groupIcon: STORE_SECTION_GROUP_ICONS.store },
+      { id: 'schedule', label: 'Schedule', group: 'Store', groupIcon: STORE_SECTION_GROUP_ICONS.store },
+      { id: 'menu', label: 'Menu', group: 'Orders & delivery', groupIcon: STORE_SECTION_GROUP_ICONS.orders }
+    ])
+  })
+
+  it('has an icon for each of the five groups', () => {
+    expect(Object.keys(STORE_SECTION_GROUP_ICONS)).toEqual(['store', 'orders', 'payments', 'channels', 'integrations'])
+    expect(Object.values(STORE_SECTION_GROUP_ICONS).every(icon => icon != null)).toBe(true)
+  })
+
+  it('draws no titles when every group has one item (the selected access role: three groups of one)', () => {
+    expect(buildStoreNavItems([
+      { id: 'overview', label: 'Overview', group: 'store' },
+      { id: 'delivery_pickup_more', label: 'Delivery, pickup & more', group: 'orders' },
+      { id: 'payment_methods', label: 'Payment methods', group: 'payments' }
+    ], labels)).toEqual([
+      { id: 'overview', label: 'Overview' },
+      { id: 'delivery_pickup_more', label: 'Delivery, pickup & more' },
+      { id: 'payment_methods', label: 'Payment methods' }
     ])
   })
 })

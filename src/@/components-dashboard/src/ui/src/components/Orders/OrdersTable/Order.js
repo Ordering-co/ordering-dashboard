@@ -1,14 +1,11 @@
 import React, { useContext } from 'react'
 import { BusinessInfo, CheckBox, CustomerInfo, LogisticStatusDot, OrderNumberContainer, OrdersCountWrapper, PriorityDot, StatusInfo, Timer, Timestatus, WrapperImage, InfoWrapper, ChannelInfo, EtaInfo, PodInfo } from './styles'
-import RiCheckboxFill from '@meronex/icons/ri/RiCheckboxFill'
-import RiCheckboxBlankLine from '@meronex/icons/ri/RiCheckboxBlankLine'
+import { SquareCheck, Square, User, CircleCheck } from '../../Shared/Icon'
 import { useLanguage, useUtils, useConfig } from '../../../../../index'
 import { ConfigFileContext } from '../../../contexts/ConfigFileContext'
-import { formatOrderEta } from './orderEta'
+import { formatOrderEta, isRequestedTimeEtaEnabled } from './orderEta'
 
 import { useTheme } from 'styled-components'
-import FaUserAlt from '@meronex/icons/fa/FaUserAlt'
-import { CheckCircle } from 'react-bootstrap-icons'
 
 const OrderPropsAreEqual = (prevProps, nextProps) => {
   return JSON.stringify(prevProps.order) === JSON.stringify(nextProps.order) &&
@@ -98,10 +95,10 @@ export const Order = React.memo((props) => {
                     >
                       {selectedOrderIds.includes(order?.id)
                         ? (
-                        <RiCheckboxFill />
+                        <SquareCheck />
                           )
                         : (
-                        <RiCheckboxBlankLine />
+                        <Square />
                           )}
                     </CheckBox>
                   )}
@@ -205,7 +202,7 @@ export const Order = React.memo((props) => {
                         <img src={optimizeImage(order?.customer?.photo, 'h_50,c_limit')} loading='lazy' alt='' />
                           )
                         : (
-                        <FaUserAlt />
+                        <User />
                           )}
                       <OrdersCountWrapper isNew={order?.customer?.orders_count === 0}>
                         {order?.customer?.orders_count || t('NEW', 'New')}
@@ -234,7 +231,7 @@ export const Order = React.memo((props) => {
                           <img src={optimizeImage(order?.driver?.photo || order?.external_driver?.photo, 'h_50,c_limit')} loading='lazy' alt='' />
                             )
                           : (
-                          <FaUserAlt />
+                          <User />
                             )}
                       </WrapperImage>
                     )}
@@ -292,7 +289,7 @@ export const Order = React.memo((props) => {
               <td className='cloned' key={`cloned${i}-${index}`}>
                 <div>
                   {!!order?.cloned_order_id && (
-                    <CheckCircle />
+                    <CircleCheck />
                   )}
                 </div>
               </td>
@@ -309,7 +306,7 @@ export const Order = React.memo((props) => {
             )
           }
           if (column === 'eta') {
-            const etaLabel = formatOrderEta(order, { parseDate, formatTime: configs?.format_time?.value })
+            const etaLabel = formatOrderEta(order, { parseDate, formatTime: configs?.format_time?.value, requestedTimeEta: isRequestedTimeEtaEnabled(configs) })
             return (
               <td className='eta' key={`eta${i}-${index}`}>
                 <EtaInfo>

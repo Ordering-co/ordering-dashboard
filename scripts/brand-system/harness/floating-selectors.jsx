@@ -6,9 +6,8 @@ import '../../../src/brand/candidates.css'
 import { ColorPicker } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/ColorPicker'
 import { ColumnAllowSettingPopover } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/ColumnAllowSettingPopover'
 import { LearnDropDown } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/LearnDropDown'
-import { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
-import { RangeCalendar } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/RangeCalendar'
-import { SideBar } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SideBar'
+import { Dialog } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Dialog'
+import { Sheet } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Sheet'
 
 const colorOutput = state => JSON.stringify(state)
 const columnOptions = [
@@ -23,13 +22,6 @@ const updatedLearnOptions = [
   { value: 'launch', name: 'Updated launch guide', url: 'https://help.ordering.co/launch-updated' },
   { value: 'reports', name: 'Updated reports guide', url: 'https://help.ordering.co/reports-updated' }
 ]
-const initialSingleDate = '2024-06-15T12:00:00'
-const initialTimedDate = '2024-06-16T12:34:56'
-const initialRange = {
-  from: '2024-06-10T12:00:00',
-  to: '2024-06-12T12:00:00'
-}
-
 const FixtureSection = ({ label, children, testId, minHeight }) => (
   <section
     aria-label={label}
@@ -165,55 +157,6 @@ const LearnCases = () => {
   )
 }
 
-const RangeCases = () => {
-  const [singleDefault, setSingleDefault] = useState(initialSingleDate)
-  const [rangeDefault, setRangeDefault] = useState(initialRange)
-  const [events, setEvents] = useState([])
-  const [submissions, setSubmissions] = useState(0)
-  const record = kind => (...args) => setEvents(current => [...current, { kind, args }])
-
-  return (
-    <FixtureSection label='Range calendar contract' testId='range-calendar-case' minHeight={360}>
-      <form onSubmit={event => { event.preventDefault(); setSubmissions(value => value + 1) }}>
-        <div style={{ alignItems: 'start', display: 'flex', flexWrap: 'wrap', gap: 24 }}>
-          <div data-testid='single-calendar'>
-            <RangeCalendar
-              isSingleDate
-              isLeft
-              defaultValue={singleDefault}
-              minDate={new Date(2024, 5, 10, 12, 0, 0)}
-              handleChangeDate={record('single')}
-            />
-          </div>
-          <div data-testid='timed-calendar'>
-            <RangeCalendar
-              isSingleDate
-              isLeft
-              withTime
-              defaultValue={initialTimedDate}
-              minDate={new Date(2024, 5, 10, 12, 0, 0)}
-              handleChangeDate={record('timed')}
-            />
-          </div>
-          <div data-testid='range-calendar'>
-            <RangeCalendar
-              isLeft
-              defaultValue={rangeDefault}
-              minDate={new Date(2024, 5, 10, 12, 0, 0)}
-              handleChangeDate={record('range')}
-            />
-          </div>
-        </div>
-      </form>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <button data-fixture-control type='button' onClick={() => setSingleDefault('2024-07-20T12:00:00')}>Resync single default</button>
-        <button data-fixture-control type='button' onClick={() => setRangeDefault({ from: '2024-07-21T12:00:00', to: '2024-07-23T12:00:00' })}>Resync range default</button>
-      </div>
-      <output data-testid='range-calendar-events'>{JSON.stringify({ events, submissions })}</output>
-    </FixtureSection>
-  )
-}
-
 const LayerCases = () => {
   const [modalOpen, setModalOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -227,10 +170,11 @@ const LayerCases = () => {
         <button data-fixture-control ref={modalOpener} type='button' onClick={() => setModalOpen(true)}>Open picker modal</button>
         <button data-fixture-control ref={sidebarOpener} type='button' onClick={() => setSidebarOpen(true)}>Open picker sidebar</button>
       </div>
-      <Modal
+      <Dialog closeLabel='Close' scrimDismissible={false}
         open={modalOpen}
         title='Color picker modal'
-        onClose={() => {
+        onOpenChange={open => {
+          if (open) return
           setEvents(current => [...current, 'modal-close'])
           setModalOpen(false)
         }}
@@ -239,24 +183,25 @@ const LayerCases = () => {
           <p>Modal color</p>
           <ColorPicker defaultColor='#2255AA' onChangeColor={() => {}} />
         </div>
-      </Modal>
+      </Dialog>
       {sidebarOpen && (
-        <SideBar
+        <Sheet
           open
-          containerRef={sidebarOpener}
-          sidebarId='floating-picker-sidebar'
-          onClose={() => {
+          title='Color picker sidebar'
+          closeLabel='Close'
+          onOpenChange={open => {
+            if (open) return
             setEvents(current => [...current, 'sidebar-close'])
             setSidebarOpen(false)
           }}
         >
-          <section aria-label='Color picker sidebar' style={{ padding: 72 }}>
+          <section id='floating-picker-sidebar' aria-label='Color picker sidebar' style={{ padding: 72 }}>
             <h2>Color picker sidebar</h2>
             <div data-testid='sidebar-color-picker'>
               <ColorPicker defaultColor='#AA5522' onChangeColor={() => {}} />
             </div>
           </section>
-        </SideBar>
+        </Sheet>
       )}
       <output data-testid='floating-layer-events'>{JSON.stringify({ modalOpen, sidebarOpen, events })}</output>
     </FixtureSection>
@@ -281,7 +226,6 @@ export const FloatingSelectorsFixture = () => (
     <ColorPickerCases />
     <ColumnCases />
     <LearnCases />
-    <RangeCases />
     <LayerCases />
     <button data-fixture-control data-testid='floating-outside-target' type='button'>Outside floating controls</button>
   </main>

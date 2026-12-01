@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, useUtils, PointsWalletLevels as PointsWalletLevelsController } from '../../../../../index'
-import { Alert, SideBar, Modal } from '../../Shared'
 import { ChevronRight, Plus, Star } from '../../Shared/Icon'
-import { Button, EmptyState, Skeleton } from '../../Shared/Product'
-import { useWindowSize } from '../../../hooks/useWindowSize'
+import { AlertDialog, Button, EmptyState, Sheet, Skeleton } from '../../Shared/Product'
 import { LoyaltyLevelDetail } from '../LoyaltyLevelDetail'
 import { levelPoints, sortLevels } from './levelOrder'
 import './points-wallet-levels.css'
@@ -49,7 +47,6 @@ const PointsWalletLevelsUI = (props) => {
     handleDeleteLevelList,
     handleUpdateLevelList,
     handleAddLevelList,
-    handleParentSidebarMove,
     onDirtyChange
   } = props
 
@@ -64,11 +61,13 @@ const PointsWalletLevelsUI = (props) => {
   }
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
-  const { width } = useWindowSize()
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [extraOpen, setExtraOpen] = useState(false)
   const [selectedLevel, setSelectedLevel] = useState(null)
+  // the Sheet keeps painting the level it showed while it slides out, when the selection is already gone
+  const shownLevel = useRef(null)
+  if (extraOpen) shownLevel.current = selectedLevel
 
   const closeAlert = () => {
     setAlertState({
@@ -80,9 +79,6 @@ const PointsWalletLevelsUI = (props) => {
   const handleOpenDetail = (level, isInitialRender) => {
     setSelectedLevel(level)
     setExtraOpen(true)
-    if (width >= 1100) {
-      handleParentSidebarMove(550)
-    }
     if (level && !isInitialRender) {
       replaceQuery(next => {
         next.set('level', String(level.id))
@@ -93,19 +89,10 @@ const PointsWalletLevelsUI = (props) => {
   const handleCloseLevelDetail = () => {
     setExtraOpen(false)
     setSelectedLevel(null)
-    handleParentSidebarMove(0)
     replaceQuery(next => {
       next.delete('level')
     })
   }
-
-  useEffect(() => {
-    if (width < 1100) {
-      handleParentSidebarMove(0)
-    } else {
-      if (extraOpen) handleParentSidebarMove(550)
-    }
-  }, [width, extraOpen])
 
   useEffect(() => {
     if (levelList.loading) return
@@ -165,57 +152,29 @@ const PointsWalletLevelsUI = (props) => {
           {t('ADD_NEW_LEVEL', 'Add new level')}
         </Button>
       </div>
-      {extraOpen && (
-        <>
-          {width >= 1100
-            ? (
-            <SideBar
-              isBorderShow
-              open={extraOpen}
-              defaultSideBarWidth={550}
-              sidebarId='loyaltyLevel'
-              onClose={handleCloseLevelDetail}
-            >
-              <LoyaltyLevelDetail
-                level={selectedLevel}
-                handleDeleteLevelList={handleDeleteLevelList}
-                handleUpdateLevelList={handleUpdateLevelList}
-                handleAddLevelList={handleAddLevelList}
-                setSelectedLevel={setSelectedLevel}
-                onClose={handleCloseLevelDetail}
-                onDirtyChange={onDirtyChange}
-              />
-            </SideBar>
-              )
-            : (
-            <Modal
-              width='70%'
-              height='90vh'
-              padding='0px'
-              open={extraOpen}
-              onClose={handleCloseLevelDetail}
-            >
-              <LoyaltyLevelDetail
-                level={selectedLevel}
-                handleDeleteLevelList={handleDeleteLevelList}
-                handleUpdateLevelList={handleUpdateLevelList}
-                handleAddLevelList={handleAddLevelList}
-                setSelectedLevel={setSelectedLevel}
-                onClose={handleCloseLevelDetail}
-                onDirtyChange={onDirtyChange}
-              />
-            </Modal>
-              )}
-        </>
-      )}
-      <Alert
+      <Sheet
+        open={extraOpen}
+        onOpenChange={(next) => { if (!next) handleCloseLevelDetail() }}
+        title={t('LEVELS', 'Levels')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        <LoyaltyLevelDetail
+          level={extraOpen ? selectedLevel : shownLevel.current}
+          handleDeleteLevelList={handleDeleteLevelList}
+          handleUpdateLevelList={handleUpdateLevelList}
+          handleAddLevelList={handleAddLevelList}
+          setSelectedLevel={setSelectedLevel}
+          onClose={handleCloseLevelDetail}
+          onDirtyChange={onDirtyChange}
+        />
+      </Sheet>
+      <AlertDialog
+        open={alertState.open}
         title={t('LEVELS', 'Levels')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </div>
   )

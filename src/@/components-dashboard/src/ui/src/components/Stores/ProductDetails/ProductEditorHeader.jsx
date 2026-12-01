@@ -3,8 +3,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage, useUtils } from '~components'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { ProductDesktopPreview } from '../ProductDesktopPreview'
+import { StorefrontPreviewDialog } from './StorefrontPreviewDialog'
 import { SnoozeComponent } from '../SnoozeComponent'
-import { Modal } from '../../Shared'
 import {
   Button,
   ConfirmDialog,
@@ -12,7 +12,6 @@ import {
   IconButton,
   InlineNotice,
   Menu,
-  SegmentedControl,
   Skeleton,
   StatusBadge,
   Switch
@@ -79,7 +78,6 @@ export const ProductEditorHeader = ({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
-  const [previewView, setPreviewView] = useState('desktop')
   const mounted = useRef(true)
   useEffect(() => () => { mounted.current = false }, [])
 
@@ -150,11 +148,6 @@ export const ProductEditorHeader = ({
         setIsDeleteOpen(false)
       }
     }
-  }
-
-  const closePreview = () => {
-    setIsPreviewOpen(false)
-    setPreviewView('desktop')
   }
 
   const menuItems = [
@@ -299,35 +292,18 @@ export const ProductEditorHeader = ({
         {/* the title already asks «Delete <name>?»; the body says what it does (DELETE of the product from its category), as Duplicate does */}
         {t('DELETE_PRODUCT_CONSEQUENCE', "This can't be undone. The product disappears from every menu of this store.")}
       </ConfirmDialog>
-      {/* Preview: the Modal of main (ProductSummary:318-358, 900px) with the storefront simulation untouched inside. */}
+      {/* Preview: the dialog of the storefront simulation (the 900px Modal of main, ProductSummary:318-358), untouched inside. */}
       {isPreviewOpen && (
-        <Modal
-          width='calc(var(--od-x-store-panel-wide) * 0.9)'
-          open={isPreviewOpen}
-          onClose={closePreview}
-        >
-          <div className='odc-pe-preview-head'>
-            <h2 className='odc-pe-preview-title'>{t('PREVIEW', 'Preview')}</h2>
-            <div className='odc-pe-preview-tools'>
-              <Button variant='primary' onClick={() => getProduct()}>{t('RELOAD', 'Reload')}</Button>
-              <SegmentedControl
-                label={t('PREVIEW', 'Preview')}
-                value={previewView}
-                onValueChange={setPreviewView}
-                options={[
-                  { value: 'desktop', label: t('PRODUCT_EDITOR_VIEW_DESKTOP', 'Desktop view') },
-                  { value: 'mobile', label: t('PRODUCT_EDITOR_VIEW_MOBILE', 'Mobile view') }
-                ]}
-              />
-            </div>
-          </div>
-          <ProductDesktopPreview
-            isMobileView={previewView === 'mobile'}
-            product={product}
-            productCart={productCart}
-            showProductOption={showProductOption}
-          />
-        </Modal>
+        <StorefrontPreviewDialog title={t('PREVIEW', 'Preview')} onClose={() => setIsPreviewOpen(false)} onReload={() => getProduct()}>
+          {isMobileView => (
+            <ProductDesktopPreview
+              isMobileView={isMobileView}
+              product={product}
+              productCart={productCart}
+              showProductOption={showProductOption}
+            />
+          )}
+        </StorefrontPreviewDialog>
       )}
     </header>
   )

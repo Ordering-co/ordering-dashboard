@@ -346,7 +346,8 @@ export const PosMenuBusinessDetails = (props) => {
         showToast(ToastType.Error, Array.isArray(content.result) ? content.result.join(', ') : content.result)
         return false
       }
-      showToast(ToastType.Success, successMessage)
+      // `false`: the caller says the result itself (a POS that opens its setup page right after it is linked)
+      if (successMessage !== false) showToast(ToastType.Success, successMessage)
       return true
     } catch (err) {
       showToast(ToastType.Error, t('INTEGRATION_REQUEST_FAILED', 'The integration did not respond. Please try again.'))
@@ -358,7 +359,7 @@ export const PosMenuBusinessDetails = (props) => {
   }
 
   const handleConnectBusiness = async (integrationId, data, callback, successMessage) => {
-    const success = await requestIntegrationChange(integrationId, 'POST', data, successMessage || t('BUSINESS_CONNECTED', 'Business connected'))
+    const success = await requestIntegrationChange(integrationId, 'POST', data, successMessage === false ? false : successMessage || t('BUSINESS_CONNECTED', 'Business connected'))
     if (success && callback) callback()
     return success
   }

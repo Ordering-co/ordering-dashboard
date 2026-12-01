@@ -11,7 +11,7 @@ import {
   isRootDomain,
   normalizeDomain
 } from '../utils'
-import { CnameRecord } from './CnameRecord'
+import { CnameRecord, TxtRecord } from './CnameRecord'
 import './builder-detail.css'
 
 export { CnameRecord }
@@ -35,6 +35,8 @@ const OwnDomainForm = (props) => {
   const [sent, setSent] = useState('')
   const [errorCodes, setErrorCodes] = useState([])
   const [cnameTarget, setCnameTarget] = useState(null)
+  const [pendingMove, setPendingMove] = useState(null) // { domain, heldBy }: waiting for the confirmation
+  const [pendingTxt, setPendingTxt] = useState(null) // { domain, txt }: waiting for the TXT record
   const inputRef = useRef(null)
 
   const changing = !!current
@@ -44,23 +46,51 @@ const OwnDomainForm = (props) => {
   const recordTarget = cnameTarget || target
   const root = cnameMissing && isRootDomain(sent)
   const suggestion = root ? `www.${sent}` : null
+  // one pass with a replacer function: a name or domain with `$&` or `_domain_` in it is shown as it is
+  const moveValues = { _name_: pendingMove?.heldBy.name || t('BUILDER_DOMAIN_MOVE_ANOTHER_SITE', 'Another website'), _domain_: normalizeDomain(pendingMove?.domain) }
+  const moveText = t('BUILDER_DOMAIN_MOVE_HELP', '_name_ uses _domain_. Move it to this website? _name_ will stop opening at _domain_.')
+    .replace(/_name_|_domain_/g, token => moveValues[token])
+
+  const submit = async (domain, transfer) => {
+    setCnameTarget(null)
+    const answer = await (transfer ? saveDomain(domain, { transfer: true }) : saveDomain(domain))
+    if (answer.ok) {
+      onSaved(answer.own)
+      return
+    }
+    const codes = answer.errorCodes || []
+    const move = codes.includes('domain.held_by_site') && answer.heldBy ? { domain, heldBy: answer.heldBy } : null
+    // the TXT block stays while the record is still missing
+    const txt = answer.txt && (codes.includes('domain.held_by_other_project') || codes.includes('domain.txt_missing')) ? { domain, txt: answer.txt } : null
+    setPendingMove(move)
+    setPendingTxt(txt)
+    // held_by_* are answered by the modal / TXT block, not by a message; without their payload there is nothing to show, so the generic message stands
+    const shown = codes.filter(code => !(code === 'domain.held_by_site' && move) && !(code === 'domain.held_by_other_project' && txt))
+    setErrorCodes(codes.length ? shown : ['save.failed'])
+    setCnameTarget(answer.cnameTarget)
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     const domain = normalizeDomain(value)
     setSent(domain)
-    setCnameTarget(null)
     if (!domain) {
+      setCnameTarget(null)
       setErrorCodes(['domain.required'])
       return
     }
-    const answer = await saveDomain(value.trim())
-    if (answer.ok) {
-      onSaved(answer.own)
-      return
-    }
-    setErrorCodes(answer.errorCodes.length ? answer.errorCodes : ['save.failed'])
-    setCnameTarget(answer.cnameTarget)
+    await submit(value.trim(), false)
+  }
+
+  const handleMove = () => {
+    const { domain } = pendingMove
+    setPendingMove(null)
+    return submit(domain, true)
+  }
+
+  const handleCancelMove = () => {
+    setPendingMove(null)
+    setErrorCodes([])
   }
 
   const useSuggestion = () => {
@@ -141,7 +171,14 @@ const OwnDomainForm = (props) => {
             placeholder={changing ? 'order.yourbrand.com' : 'www.yourbrand.com'}
             error={error?.inField ? error.message : undefined}
             hint={error?.inField ? undefined : t('BUILDER_DOMAIN_FIELD_HELP', 'The full subdomain, like shop.yourbrand.com. You can paste the whole address.')}
-            onChange={(next) => setValue(next)}
+            onChange={(next) => {
+              setValue(next)
+              // the TXT block belongs to the domain it was issued for
+              if (pendingTxt) {
+                setPendingTxt(null)
+                setErrorCodes([])
+              }
+            }}
           />
           {!changing && (
             <Button type='submit' variant='primary' disabled={saving}>
@@ -176,6 +213,17 @@ const OwnDomainForm = (props) => {
         </div>
       )}
 
+      {pendingTxt && (
+        <div className='odc-bd-cname-help'>
+          <h4>{t('BUILDER_DOMAIN_TXT_TITLE', 'Prove the domain is yours: create this TXT record in your domain’s DNS')}</h4>
+          <TxtRecord name={pendingTxt.txt.name} value={pendingTxt.txt.value} />
+          <p>{t('BUILDER_DOMAIN_TXT_HELP', 'Once the record is saved in your provider, verify to move the domain to this website.')}</p>
+          <Button variant='primary' disabled={saving} onClick={() => submit(pendingTxt.domain, true)}>
+            {t('BUILDER_DOMAIN_TXT_VERIFY', 'Verify and move')}
+          </Button>
+        </div>
+      )}
+
       {!unsupported && error && !error.inField && (
         <InlineNotice tone='danger' icon={CircleAlert} role='alert'>{error.message}</InlineNotice>
       )}
@@ -190,6 +238,20 @@ const OwnDomainForm = (props) => {
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={!!pendingMove}
+        busy={saving}
+        title={t('BUILDER_DOMAIN_MOVE_TITLE', 'This domain is used by another website')}
+        confirmLabel={t('BUILDER_DOMAIN_MOVE_ACCEPT', 'Move domain')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={handleMove}
+        onCancel={handleCancelMove}
+      >
+        <p>
+          {moveText}
+        </p>
+      </ConfirmDialog>
     </form>
   )
 }

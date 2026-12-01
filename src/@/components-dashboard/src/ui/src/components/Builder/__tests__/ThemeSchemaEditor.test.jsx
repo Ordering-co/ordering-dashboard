@@ -4,6 +4,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
 import SCHEMA from './themeNodesFixture.json'
+import SCREENS from './screensSchemaFixture.json'
 
 // CodeMirror needs a real layout engine; here each language tab is a textarea that reports what is typed.
 vi.mock('../../Shared/RichHtmlEditor/CodeEditor', () => ({
@@ -18,7 +19,9 @@ vi.mock('../../../../../index', () => ({
 import { CONTROLS, SiteSettingsEditor, ThemeSchemaEditor, locatePath, showsPath } from '../ThemeSchemaEditor'
 import { getResetSections } from '../BuilderWebTheme/ThemeEditor'
 import { orderBounds, shownValue } from '../ThemeSchemaEditor/SchemaGroup'
+import { appliesTo, siteValuesOf } from '../ThemeSchemaEditor/schemaNodes'
 import { imageHints } from '../ThemeSchemaEditor/controls'
+import { Drawing } from '../ThemeSchemaEditor/drawings'
 
 const renderEditor = (extra = {}) => {
   const setValue = vi.fn()
@@ -28,8 +31,38 @@ const renderEditor = (extra = {}) => {
   return { setValue, rerender }
 }
 
+// Schema 1.4.0: Screen designs under Website, with the components whose values it shows
+const withScreens = ({ appliesWhen = false } = {}) => {
+  const schema = JSON.parse(JSON.stringify(SCHEMA))
+  schema.version = SCREENS.version
+  // which screens each kind of website has, as the schema declares it
+  if (appliesWhen) schema.site.$extensions = { ...schema.site.$extensions, 'co.ordering.applies_when': SCREENS.applies_when }
+  // a copy: a test that hides one of its groups must not hide it in the tests after it
+  schema.editor.sections.push(JSON.parse(JSON.stringify(SCREENS.section)))
+  Object.assign(schema.components, SCREENS.components)
+  schema.editor.sections.find(section => section.key === 'components').groups.find(group => group.key === 'parts').paths.push(...SCREENS.component_paths)
+  return schema
+}
+
 const openSection = (name) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Theme sections' })).getByRole('button', { name }))
 const rowOf = (path) => document.querySelector(`[data-path="${path}"]`)
+const layoutPath = 'components.product_modal.base.layout'
+const productLayouts = [
+  ['card', /Product card/],
+  ['showcase', /Product showcase/],
+  ['sheet', /Sheet and two columns/],
+  ['steps', /Side panel, step by step/]
+]
+const deviceDrawings = (element) => [...element.querySelectorAll('.odc-tc-drawing-screens-picture > g')]
+  .map(device => device.innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip'))
+const coord = (element, name) => Number(element.getAttribute(name))
+const physicalX = (element, x, width = 0) => {
+  const transform = element.closest('g[transform]')?.getAttribute('transform')
+  if (!transform) return x
+  const [scale, , , , shift] = transform.slice('matrix('.length, -1).split(' ').map(Number)
+  return shift + scale * (x + width)
+}
+const left = (element) => physicalX(element, coord(element, 'x'), coord(element, 'width'))
 
 describe('ThemeSchemaEditor', () => {
   it('lists the sections of the editor block by their parent', () => {
@@ -44,6 +77,670 @@ describe('ThemeSchemaEditor', () => {
     const colors = within(nav).getByRole('button', { name: 'Colors' })
     expect(colors).toHaveAttribute('aria-current', 'true')
     expect(colors).toHaveClass('odc-te-entry')
+  })
+
+  it('edits the theme appearance in Colors', () => {
+    const { setValue } = renderEditor()
+    const row = within(rowOf('components.theme.base.appearance'))
+    expect(row.getByRole('radiogroup', { name: 'Appearance' })).toBeInTheDocument()
+    expect(row.getByRole('radio', { name: 'Both' })).toHaveAttribute('aria-checked', 'true')
+
+    fireEvent.click(row.getByRole('radio', { name: 'Light' }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'theme', 'base', 'appearance'], 'light')
+    fireEvent.click(row.getByRole('radio', { name: 'Dark' }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'theme', 'base', 'appearance'], 'dark')
+  })
+
+  it('shows the landing name toggle only for classic and menu, defaults it on and saves an explicit false value', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+
+    const path = 'components.landing.base.show_name_with_logo'
+    let row = rowOf(path)
+    expect(row).not.toBeNull()
+    expect(within(row).getByRole('switch', { name: 'Show name next to logo' })).toHaveAttribute('aria-checked', 'true')
+
+    fireEvent.click(within(row).getByRole('switch', { name: 'Show name next to logo' }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'landing', 'base', 'show_name_with_logo'], false)
+
+    // Reopen from the value a successful save would return, including false rather than dropping it.
+    rerender({ current: { components: { landing: { base: { show_name_with_logo: false } } } } })
+    row = rowOf(path)
+    expect(within(row).getByRole('switch', { name: 'Show name next to logo' })).toHaveAttribute('aria-checked', 'false')
+
+    rerender({ current: { components: { landing: { base: { template: 'magazine', show_name_with_logo: false } } } } })
+    expect(rowOf(path)).toBeNull()
+    rerender({ current: { components: { landing: { base: { template: 'classic', show_name_with_logo: false } } } } })
+    expect(within(rowOf(path)).getByRole('switch', { name: 'Show name next to logo' })).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('shows Screen designs under Website as cards, each with a computer and a phone, without tabs per screen', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens() })
+    const nav = screen.getByRole('navigation', { name: 'Theme sections' })
+    const entries = within(nav).getAllByRole('button').map(button => button.textContent)
+    expect(entries.indexOf('Screen designs')).toBe(entries.indexOf('Images') + 1)
+    openSection('Screen designs')
+    expect(screen.getByRole('heading', { level: 2, name: 'Screen designs' })).toBeInTheDocument()
+    ;['Product window', 'Header', 'Account invitation', 'Access', 'Store list', 'Store page', 'Home page', 'Order page', 'Checkout', 'Profile', 'Addresses', 'Wallet', 'Promotions', 'My orders', 'Messages', 'Saved cards', 'Sessions', 'Favorites', 'Search', 'Verification', 'New password', 'Help', 'Content pages', 'Ordering home'].forEach(name => expect(screen.getByRole('heading', { name })).toBeInTheDocument())
+    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(document.querySelectorAll('.odc-tc-drawing-screens')).toHaveLength(63)
+    fireEvent.click(within(rowOf('components.header.base.scroll_behavior')).getByRole('radio', { name: /Moves away and comes back/ }))
+    expect(setValue).toHaveBeenCalledWith(['components', 'header', 'base', 'scroll_behavior'], 'reveal')
+    fireEvent.click(within(rowOf('components.account_invite.base.flow')).getByRole('radio', { name: /Create it in the window/ }))
+    expect(setValue).toHaveBeenCalledWith(['components', 'account_invite', 'base', 'flow'], 'in_window')
+    const store = rowOf('components.store_page.base.template')
+    const direct = within(store).getByRole('radio', { name: /^Direct menu(?!,)/ })
+    expect(direct).toHaveAttribute('aria-checked', 'true')
+    expect(within(store).getAllByRole('radio')).toHaveLength(4)
+    // The fourth option is the same page without the cart column: one surface less on the computer, the phone unchanged
+    const noCart = within(store).getByRole('radio', { name: /Direct menu, no cart column/ })
+    expect(noCart).toHaveAttribute('aria-checked', 'false')
+    expect(noCart).toHaveTextContent('Same as Direct menu, with the cart in a drawer instead of a column.')
+    expect(within(noCart).getByText('Computer')).toBeInTheDocument()
+    expect(within(noCart).getByText('Phone')).toBeInTheDocument()
+    const surfaces = (choice) => choice.querySelectorAll('.odc-tc-screen-surface').length
+    expect(surfaces(noCart)).toBe(surfaces(direct) - 1)
+    fireEvent.click(noCart)
+    expect(setValue).toHaveBeenCalledWith(['components', 'store_page', 'base', 'template'], 'menu_index_no_cart')
+    fireEvent.click(within(store).getByRole('radio', { name: /Cover and tabs/ }))
+    expect(setValue).toHaveBeenCalledWith(['components', 'store_page', 'base', 'template'], 'classic')
+    fireEvent.click(within(store).getByRole('radio', { name: /Visual showcase/ }))
+    expect(setValue).toHaveBeenCalledWith(['components', 'store_page', 'base', 'template'], 'showcase')
+    // Home page: The menu first is the default; each option has its own computer and phone drawing and saves its value
+    const landing = rowOf('components.landing.base.template')
+    expect(within(landing).getAllByRole('radio')).toHaveLength(3)
+    expect(within(landing).getByRole('radio', { name: /The menu first/ })).toHaveAttribute('aria-checked', 'true')
+    expect(within(landing).getByRole('radio', { name: /Refined showcase/ })).toHaveAttribute('aria-checked', 'false')
+    expect(within(landing).getByRole('radio', { name: /Restaurant magazine/ })).toHaveAttribute('aria-checked', 'false')
+    expect(landing).toHaveTextContent('Applies to Full Website home pages of one store or a franchise.')
+    const landingDrawings = within(landing).getAllByRole('radio').map(choice => choice.querySelector('.odc-tc-drawing-screens-picture').innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip'))
+    expect(new Set(landingDrawings).size).toBe(3)
+    within(landing).getAllByRole('radio').forEach(choice => {
+      expect(within(choice).getByText('Computer')).toBeInTheDocument()
+      expect(within(choice).getByText('Phone')).toBeInTheDocument()
+    })
+    ;[[/Refined showcase/, 'classic'], [/Restaurant magazine/, 'magazine']].forEach(([name, value]) => {
+      fireEvent.click(within(landing).getByRole('radio', { name }))
+      expect(setValue).toHaveBeenCalledWith(['components', 'landing', 'base', 'template'], value)
+    })
+    // Back to the default from another choice
+    rerender({ current: { components: { landing: { base: { template: 'magazine' } } } } })
+    expect(within(rowOf('components.landing.base.template')).getByRole('radio', { name: /Restaurant magazine/ })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(rowOf('components.landing.base.template')).getByRole('radio', { name: /The menu first/ }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'landing', 'base', 'template'], 'menu')
+    rerender({ current: {} })
+    // Order page: Status and receipt is the default; each option has its own computer and phone drawing and saves its value
+    const order = rowOf('components.order_details.base.template')
+    expect(within(order).getAllByRole('radio')).toHaveLength(3)
+    expect(within(order).getByRole('radio', { name: /Status and receipt/ })).toHaveAttribute('aria-checked', 'true')
+    const orderDrawings = within(order).getAllByRole('radio').map(choice => choice.querySelector('.odc-tc-drawing-screens-picture').innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip'))
+    expect(new Set(orderDrawings).size).toBe(3)
+    within(order).getAllByRole('radio').forEach(choice => {
+      expect(within(choice).getByText('Computer')).toBeInTheDocument()
+      expect(within(choice).getByText('Phone')).toBeInTheDocument()
+    })
+    ;[[/Classic cards/, 'classic'], [/Live tracking/, 'live']].forEach(([name, value]) => {
+      fireEvent.click(within(order).getByRole('radio', { name }))
+      expect(setValue).toHaveBeenCalledWith(['components', 'order_details', 'base', 'template'], value)
+    })
+    // Back to the default from another choice
+    rerender({ current: { components: { order_details: { base: { template: 'live' } } } } })
+    expect(within(rowOf('components.order_details.base.template')).getByRole('radio', { name: /Live tracking/ })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(rowOf('components.order_details.base.template')).getByRole('radio', { name: /Status and receipt/ }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'order_details', 'base', 'template'], 'receipt')
+    rerender({ current: {} })
+    // Checkout: Two steps is the default; each option has its own computer and phone drawing and saves its value
+    const checkout = rowOf('components.checkout.base.template')
+    expect(within(checkout).getAllByRole('radio')).toHaveLength(3)
+    expect(within(checkout).getByRole('radio', { name: /Two steps/ })).toHaveAttribute('aria-checked', 'true')
+    const checkoutDrawings = within(checkout).getAllByRole('radio').map(choice => choice.querySelector('.odc-tc-drawing-screens-picture').innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip'))
+    expect(new Set(checkoutDrawings).size).toBe(3)
+    within(checkout).getAllByRole('radio').forEach(choice => {
+      expect(within(choice).getByText('Computer')).toBeInTheDocument()
+      expect(within(choice).getByText('Phone')).toBeInTheDocument()
+    })
+    ;[[/One page/, 'single_page'], [/Guided steps/, 'steps']].forEach(([name, value]) => {
+      fireEvent.click(within(checkout).getByRole('radio', { name }))
+      expect(setValue).toHaveBeenCalledWith(['components', 'checkout', 'base', 'template'], value)
+    })
+    // Back to the default from another choice
+    rerender({ current: { components: { checkout: { base: { template: 'steps' } } } } })
+    expect(within(rowOf('components.checkout.base.template')).getByRole('radio', { name: /Guided steps/ })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(rowOf('components.checkout.base.template')).getByRole('radio', { name: /Two steps/ }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'checkout', 'base', 'template'], 'classic')
+    rerender({ current: {} })
+    // Home: Stores nearby is the default; each option has its own computer and phone drawing and saves its value
+    const home = rowOf('components.home_hero.base.template')
+    expect(within(home).getAllByRole('radio')).toHaveLength(3)
+    expect(within(home).getByRole('radio', { name: /Stores nearby/ })).toHaveAttribute('aria-checked', 'true')
+    const homeDrawings = within(home).getAllByRole('radio').map(choice => choice.querySelector('.odc-tc-drawing-screens-picture').innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip'))
+    expect(new Set(homeDrawings).size).toBe(3)
+    within(home).getAllByRole('radio').forEach(choice => {
+      expect(within(choice).getByText('Computer')).toBeInTheDocument()
+      expect(within(choice).getByText('Phone')).toBeInTheDocument()
+    })
+    ;[[/Banner/, 'hero'], [/Explore/, 'explore']].forEach(([name, value]) => {
+      fireEvent.click(within(home).getByRole('radio', { name }))
+      expect(setValue).toHaveBeenCalledWith(['components', 'home_hero', 'base', 'template'], value)
+    })
+    // Back to the default from another choice
+    rerender({ current: { components: { home_hero: { base: { template: 'explore' } } } } })
+    expect(within(rowOf('components.home_hero.base.template')).getByRole('radio', { name: /Explore/ })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(rowOf('components.home_hero.base.template')).getByRole('radio', { name: /Stores nearby/ }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'home_hero', 'base', 'template'], 'nearby')
+    rerender({ current: {} })
+    // Profile and Addresses, Wallet and Promotions, My orders and Messages, Saved cards and Sessions, Favorites and Search, Access, Verification and New password, Help and Content pages: each has two options with their own computer and phone drawing; Account sheet, List, All in one page, Coupons, Now and history, Chat with the order, Clear list, This device and the others, One page, Dishes and stores, Checklist, Link check first and Access page are the defaults
+    ;[
+      ['auth_page', 'Access', /Access page/, 'page', [[/Window/, 'classic']]],
+      ['profile', 'Profile', /Account sheet/, 'record', [[/One form/, 'classic']]],
+      ['address_list', 'Addresses', /List/, 'classic', [[/Map and list/, 'map_list']]],
+      ['wallets', 'Wallet', /All in one page/, 'single_page', [[/Tabs/, 'classic']]],
+      ['promotions', 'Promotions', /Coupons/, 'coupon', [[/Offer cards/, 'classic']]],
+      ['orders_page', 'My orders', /Now and history/, 'timeline', [[/Tabs and cards/, 'classic']]],
+      ['messages_page', 'Messages', /Chat with the order/, 'context', [[/Inbox/, 'classic']]],
+      ['saved_cards', 'Saved cards', /Clear list/, 'list', [[/Wallet/, 'wallet']]],
+      ['sessions', 'Sessions', /This device and the others/, 'device', [[/Clear list/, 'list']]],
+      ['favorites', 'Favorites', /One page/, 'sections', [[/Tabs/, 'classic']]],
+      ['business_search', 'Search', /Dishes and stores/, 'dishes', [[/Stores with dishes/, 'classic']]],
+      ['user_verification', 'Verification', /Checklist/, 'checklist', [[/Code boxes/, 'classic']]],
+      ['reset_password', 'New password', /Link check first/, 'link_check', [[/Form/, 'classic']]],
+      ['help', 'Help', /Help center/, 'center', [[/Topic list/, 'topics']]],
+      ['cms_page', 'Content pages', /Document with index/, 'document', [[/Clean reading/, 'reading']]]
+    ].forEach(([component, , defaultName, defaultValue, others]) => {
+      const path = `components.${component}.base.template`
+      const row = rowOf(path)
+      expect(within(row).getAllByRole('radio')).toHaveLength(2)
+      expect(within(row).getByRole('radio', { name: defaultName })).toHaveAttribute('aria-checked', 'true')
+      const drawings = within(row).getAllByRole('radio').map(choice => choice.querySelector('.odc-tc-drawing-screens-picture').innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip'))
+      expect(new Set(drawings).size).toBe(2)
+      within(row).getAllByRole('radio').forEach(choice => {
+        expect(within(choice).getByText('Computer')).toBeInTheDocument()
+        expect(within(choice).getByText('Phone')).toBeInTheDocument()
+      })
+      others.forEach(([name, value]) => {
+        fireEvent.click(within(row).getByRole('radio', { name }))
+        expect(setValue).toHaveBeenLastCalledWith(['components', component, 'base', 'template'], value)
+        // Back to the default from the other choice
+        rerender({ current: { components: { [component]: { base: { template: value } } } } })
+        expect(within(rowOf(path)).getByRole('radio', { name })).toHaveAttribute('aria-checked', 'true')
+        fireEvent.click(within(rowOf(path)).getByRole('radio', { name: defaultName }))
+        expect(setValue).toHaveBeenLastCalledWith(['components', component, 'base', 'template'], defaultValue)
+        rerender({ current: {} })
+      })
+    })
+    // Help: the support phone, email and hours are text fields of the same card; each saves what is typed
+    ;[['contact_phone', 'Support phone', '+1 555 0100'], ['contact_email', 'Support email', 'help@store.test'], ['contact_hours', 'Support hours', 'Mon to Fri, 9:00 to 18:00']].forEach(([key, label, typed]) => {
+      const box = within(rowOf(`components.help.base.${key}`)).getByRole('textbox', { name: label })
+      expect(box).toHaveValue('')
+      fireEvent.change(box, { target: { value: typed } })
+      expect(setValue).toHaveBeenLastCalledWith(['components', 'help', 'base', key], typed)
+    })
+    // Store list: Comparison list is the default; the three options each have their own computer and phone drawing and save their value
+    const listing = rowOf('components.business_listing_page.base.layout')
+    const choices = within(listing).getAllByRole('radio')
+    expect(choices).toHaveLength(3)
+    ;['Comparison list', 'Refined grid', 'Featured showcase'].forEach((label, index) => expect(choices[index]).toHaveTextContent(label))
+    expect(within(listing).getByRole('radio', { name: /Comparison list/ })).toHaveAttribute('aria-checked', 'true')
+    const listingDrawings = within(listing).getAllByRole('radio').map(choice => choice.querySelector('.odc-tc-drawing-screens-picture').innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip'))
+    expect(new Set(listingDrawings).size).toBe(3)
+    within(listing).getAllByRole('radio').forEach(choice => {
+      expect(within(choice).getByText('Computer')).toBeInTheDocument()
+      expect(within(choice).getByText('Phone')).toBeInTheDocument()
+    })
+    ;[[/Refined grid/, 'grid'], [/Featured showcase/, 'showcase']].forEach(([name, value]) => {
+      fireEvent.click(within(listing).getByRole('radio', { name }))
+      expect(setValue).toHaveBeenCalledWith(['components', 'business_listing_page', 'base', 'layout'], value)
+    })
+    // Back to the default from another choice
+    rerender({ current: { components: { business_listing_page: { base: { layout: 'showcase' } } } } })
+    expect(within(rowOf('components.business_listing_page.base.layout')).getByRole('radio', { name: /Featured showcase/ })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(rowOf('components.business_listing_page.base.layout')).getByRole('radio', { name: /Comparison list/ }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'business_listing_page', 'base', 'layout'], 'list')
+    rerender({ current: {} })
+  }, 15000) // renders all 37 screen drawings: past 5s on a 4-CPU runner with 3 workers
+
+  it('offers the closed store order and filter layouts with distinct computer and phone drawings for every option', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+    const base = 'components.business_listing_page.base'
+    const fields = [
+      ['closed_stores', 'Closed stores', [['last', /At the end/], ['mixed', /Mixed with open stores/]]],
+      ['filters', 'Filter shortcuts', [['inline', /Inline/], ['sheet', /In a sheet/]]]
+    ]
+    const rows = [rowOf(`${base}.layout`), ...fields.map(([key]) => rowOf(`${base}.${key}`))]
+    expect([...rows[0].parentElement.querySelectorAll('[data-path]')]).toEqual(rows)
+    const drawings = []
+    for (const [key, label, values] of fields) {
+      const group = screen.getByRole('radiogroup', { name: label })
+      const choices = within(group).getAllByRole('radio')
+      expect(choices).toHaveLength(values.length)
+      values.forEach(([value, name], index) => {
+        const choice = within(group).getByRole('radio', { name })
+        expect(choice).toBe(choices[index])
+        expect(choice).toHaveAttribute('aria-checked', String(index === 0))
+        expect(within(choice).getByText('Computer')).toBeInTheDocument()
+        expect(within(choice).getByText('Phone')).toBeInTheDocument()
+        const devices = deviceDrawings(choice)
+        expect(devices).toHaveLength(2)
+        drawings.push(devices)
+        if (index > 0) {
+          fireEvent.click(choice)
+          expect(setValue).toHaveBeenLastCalledWith([...base.split('.'), key], value)
+        }
+      })
+    }
+    expect(new Set(drawings.map(([computer]) => computer)).size).toBe(4)
+    expect(new Set(drawings.map(([, phone]) => phone)).size).toBe(4)
+
+    rerender({ current: { components: { business_listing_page: { base: { closed_stores: 'mixed', filters: 'sheet' } } } } })
+    expect(screen.getByRole('radio', { name: /Mixed with open stores/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /In a sheet/ })).toBeChecked()
+  })
+
+  it('shows the Home page settings of the chosen layout, and the order bar for all of them', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+    const base = 'components.landing.base.'
+    const shown = () => ['order_bar', 'classic_title_size', 'classic_section_space', 'menu_title_size', 'menu_hero_media', 'menu_dishes_per_category', 'magazine_display_size', 'magazine_letter_spacing', 'magazine_dish_ticker'].filter(name => rowOf(base + name))
+    const forLayout = { classic: ['order_bar', 'classic_title_size', 'classic_section_space'], menu: ['order_bar', 'menu_title_size', 'menu_hero_media', 'menu_dishes_per_category'], magazine: ['order_bar', 'magazine_display_size', 'magazine_letter_spacing', 'magazine_dish_ticker'] }
+    // The default layout is The menu first
+    expect(shown()).toEqual(forLayout.menu)
+    Object.entries(forLayout).forEach(([template, names]) => {
+      rerender({ current: { components: { landing: { base: { template } } } } })
+      expect(shown()).toEqual(names)
+    })
+    // The order bar is on by default and keeps an explicit off
+    rerender({ current: { components: { landing: { base: { template: 'classic' } } } } })
+    const bar = screen.getByRole('switch', { name: 'Order bar on phones' })
+    expect(bar).toBeChecked()
+    expect(rowOf(base + 'order_bar')).toHaveTextContent('A bar fixed at the bottom of the screen on phones, with whether the store is open and a button to start the order. On the home page it replaces the bottom navigation.')
+    fireEvent.click(bar)
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'landing', 'base', 'order_bar'], false)
+    rerender({ current: { components: { landing: { base: { template: 'classic', order_bar: false } } } } })
+    expect(screen.getByRole('switch', { name: 'Order bar on phones' })).not.toBeChecked()
+    // Moving dish strip: on by default in Restaurant magazine
+    rerender({ current: { components: { landing: { base: { template: 'magazine' } } } } })
+    expect(screen.getByRole('switch', { name: 'Moving dish strip' })).toBeChecked()
+    // Beside the name: Dishes with prices by default
+    rerender({ current: { components: { landing: { base: { template: 'menu' } } } } })
+    const media = within(rowOf(base + 'menu_hero_media'))
+    expect(media.getByRole('radio', { name: 'Dishes with prices' })).toBeChecked()
+    expect(media.getByRole('radio', { name: 'Header photo' })).not.toBeChecked()
+    fireEvent.click(media.getByRole('radio', { name: 'Header photo' }))
+    expect(setValue).toHaveBeenLastCalledWith(['components', 'landing', 'base', 'menu_hero_media'], 'header_photo')
+  })
+
+  it('starts each Home page number at the schema default and offers the schema range, only for computers', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+    const base = 'components.landing.base.'
+    const field = (path, name) => within(rowOf(base + path)).getByRole('spinbutton', { name })
+    ;[
+      ['classic', 'classic_title_size', 'Name size', 80, 40, 160],
+      ['classic', 'classic_section_space', 'Space between sections', 104, 40, 200],
+      ['menu', 'menu_title_size', 'Name size', 64, 32, 120],
+      ['menu', 'menu_dishes_per_category', 'Dishes per category', 6, 3, 12],
+      ['magazine', 'magazine_display_size', 'Largest name size', 180, 80, 320],
+      ['magazine', 'magazine_letter_spacing', 'Title letter spacing', 3, 0, 10]
+    ].forEach(([template, path, name, value, min, max]) => {
+      rerender({ current: { components: { landing: { base: { template } } } } })
+      const input = field(path, name)
+      expect(input).toHaveValue(value)
+      expect(input).toHaveAttribute('min', String(min))
+      expect(input).toHaveAttribute('max', String(max))
+      fireEvent.change(input, { target: { value: String(max) } })
+      expect(setValue).toHaveBeenLastCalledWith(['components', 'landing', 'base', path], max)
+    })
+  })
+
+  it('shows and saves the Home page values phones have of their own, right after the computer ones', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens(), current: { components: { landing: { base: { template: 'classic' } } } } })
+    openSection('Screen designs')
+    const phone = (path) => `components.landing.platforms.mobile_web.${path}`
+    const saved = (path) => ['platforms', 'mobile_web', 'components', 'landing', 'base', path]
+    ;[
+      ['classic', 'classic_title_size', 'Name size (On phones)', 44, 24, 96, 80],
+      ['classic', 'classic_section_space', 'Space between sections (On phones)', 64, 24, 120, 104],
+      ['menu', 'menu_title_size', 'Name size (On phones)', 40, 24, 80, 64]
+    ].forEach(([template, path, name, value, min, max]) => {
+      rerender({ current: { components: { landing: { base: { template } } } } })
+      const input = within(rowOf(phone(path))).getByRole('spinbutton', { name })
+      expect(input).toHaveValue(value)
+      expect(input).toHaveAttribute('min', String(min))
+      expect(input).toHaveAttribute('max', String(max))
+      // next to the computer's value, which keeps its own row, range and save path
+      const rows = [...document.querySelectorAll('[data-path]')].map(row => row.getAttribute('data-path'))
+      expect(rows.indexOf(phone(path))).toBe(rows.indexOf(`components.landing.base.${path}`) + 1)
+      fireEvent.change(input, { target: { value: String(max) } })
+      expect(setValue).toHaveBeenLastCalledWith(saved(path), max)
+    })
+    // the layouts that don't have the value don't show it; a saved phone value is the one shown, and is marked
+    rerender({ current: { components: { landing: { base: { template: 'magazine' } } } } })
+    expect(document.querySelectorAll('[data-path^="components.landing.platforms"]')).toHaveLength(0)
+    rerender({ current: { components: { landing: { base: { template: 'classic' } } }, platforms: { mobile_web: { components: { landing: { base: { classic_title_size: 52 } } } } } } })
+    expect(within(rowOf(phone('classic_title_size'))).getByRole('spinbutton', { name: 'Name size (On phones)' })).toHaveValue(52)
+    expect(within(rowOf(phone('classic_title_size'))).getByText('Changed')).toBeInTheDocument()
+    expect(within(rowOf('components.landing.base.classic_title_size')).queryByText('Changed')).toBeNull()
+    // an error the API gives for the phone value marks that row
+    rerender({ fieldErrors: { 'platforms.mobile_web.components.landing.base.classic_title_size': 'theme.invalid.out_of_range' } })
+    expect(within(rowOf(phone('classic_title_size'))).getByRole('alert')).toBeInTheDocument()
+    expect(within(rowOf('components.landing.base.classic_title_size')).queryByRole('alert')).toBeNull()
+  })
+
+  it('resets the phone values of Screen designs with the computer ones', () => {
+    const reset = getResetSections(withScreens(), { section: 'screens' })
+    expect(reset).toContain('components.landing.base.classic_title_size')
+    ;['classic_title_size', 'classic_section_space', 'menu_title_size'].forEach(path => {
+      expect(reset).toContain(`platforms.mobile_web.components.landing.base.${path}`)
+    })
+    expect(reset.filter(path => path.startsWith('platforms.'))).toHaveLength(3)
+    expect(locatePath(withScreens(), withScreens().editor.sections, 'platforms.mobile_web.components.landing.base.classic_title_size')).toEqual({ section: 'screens', item: null })
+  })
+
+  it('draws the three Home page layouts with their own pictures, on the computer and the phone', () => {
+    const draw = (variant) => {
+      const { container } = renderWithProviders(<Drawing name={`Landing:${variant}`} />)
+      const devices = deviceDrawings(container)
+      cleanup()
+      return devices
+    }
+    const [classic, menu, magazine] = ['classic', 'menu', 'magazine'].map(draw)
+    ;[classic, menu, magazine].forEach(devices => expect(devices).toHaveLength(2))
+    ;[0, 1].forEach(device => expect(new Set([classic[device], menu[device], magazine[device]]).size).toBe(3))
+    // The order bar of the phone is in all three: a surface with its button at the bottom
+    ;[classic, menu, magazine].forEach(([, phone]) => expect(phone).toContain('odc-tc-screen-action'))
+    // No colour or size is written into the drawing: only classes of the stylesheet
+    ;[classic, menu, magazine].flat().forEach(markup => expect(markup).not.toMatch(/style=|#[0-9a-fA-F]{3,6}\b|fill="|stroke="/))
+  })
+
+  it('shows the featured badge switch only in Showcase, defaults to on and keeps an explicit off', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+    const name = 'Showcase featured badge'
+    const current = { components: { business_listing_page: { base: { layout: 'showcase' } } } }
+    const badgePath = 'components.business_listing_page.base.showcase_featured_badge'
+    expect(screen.queryByRole('switch', { name })).toBeNull()
+    rerender({ current })
+    const badge = screen.getByRole('switch', { name })
+    expect(badge).toBeChecked()
+    expect(rowOf(badgePath).previousElementSibling).toBe(rowOf('components.business_listing_page.base.filters'))
+    expect(deviceDrawings(rowOf(badgePath))).toHaveLength(0)
+    fireEvent.click(badge)
+    expect(setValue).toHaveBeenLastCalledWith(badgePath.split('.'), false)
+    current.components.business_listing_page.base.showcase_featured_badge = false
+    rerender({ current, edits: { components: { business_listing_page: { base: { layout: 'grid' } } } } })
+    expect(screen.queryByRole('switch', { name })).toBeNull()
+    rerender({ current })
+    expect(screen.getByRole('switch', { name })).not.toBeChecked()
+  })
+
+  it('offers four product window designs, defaults to Product card and writes the chosen layout', () => {
+    const { setValue, rerender } = renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+    const layout = within(rowOf(layoutPath))
+    const choices = layout.getAllByRole('radio')
+    expect(choices).toHaveLength(productLayouts.length)
+    productLayouts.forEach(([value, name], index) => {
+      const choice = layout.getByRole('radio', { name })
+      expect(choice).toBe(choices[index])
+      expect(choice).toHaveAttribute('aria-checked', String(value === 'card'))
+      if (value !== 'card') {
+        fireEvent.click(choice)
+        expect(setValue).toHaveBeenLastCalledWith(layoutPath.split('.'), value)
+      }
+    })
+    rerender({ current: { components: { product_modal: { base: { layout: 'sheet' } } } } })
+    expect(within(rowOf(layoutPath)).getByRole('radio', { name: /Sheet and two columns/ })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('shows a different computer and phone drawing for each product window design', () => {
+    const drawings = productLayouts.map(([variant]) => {
+      const { container } = renderWithProviders(<Drawing name={`ProductModalLayout:${variant}`} />)
+      const devices = deviceDrawings(container)
+      expect(devices).toHaveLength(2)
+      cleanup()
+      return devices
+    })
+    expect(new Set(drawings.map(([computer]) => computer)).size).toBe(4)
+    expect(new Set(drawings.map(([, phone]) => phone)).size).toBe(4)
+
+    renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+    productLayouts.forEach(([, name], index) => {
+      const choice = within(rowOf(layoutPath)).getByRole('radio', { name })
+      expect(within(choice).getByText('Computer')).toBeInTheDocument()
+      expect(within(choice).getByText('Phone')).toBeInTheDocument()
+      expect(deviceDrawings(choice)).toEqual(drawings[index])
+    })
+  })
+
+  it('shows the product window header background only for sheet and steps', () => {
+    const { rerender } = renderEditor({ schema: withScreens() })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: 'Product window' }))
+    const backgroundPath = 'components.product_modal.base.header_background'
+    expect(rowOf(backgroundPath)).toBeNull()
+    productLayouts.forEach(([layout]) => {
+      rerender({ edits: { components: { product_modal: { base: { layout } } } } })
+      expect(Boolean(rowOf(backgroundPath))).toBe(layout === 'sheet' || layout === 'steps')
+    })
+  })
+
+  it('preserves inherited Search bar controls during an unrelated edit and refreshes a changed dependency', () => {
+    const schema = withScreens()
+    const { radius, animated, speed } = schema.components.input.base
+    const motion = editor => ({ $type: speed.$type, $value: speed.$value, $extensions: { 'co.ordering.editor': editor } })
+    schema.components.search_bar = {
+      base: { radius, animated, speed: motion({ visible_if: { path: 'components.search_bar.base.animated', op: 'neq', value: false } }) },
+      $extensions: { 'co.ordering': { inherits: 'input' }, 'co.ordering.editor': { label: { default: 'Search bar' } } }
+    }
+    schema.editor.sections.find(section => section.key === 'components').groups.find(group => group.key === 'parts').paths.push('components.search_bar')
+    const path = 'components.search_bar.base'
+    const { rerender } = renderEditor({
+      schema,
+      resolutionFromSaved: true,
+      current: { components: { input: { base: { radius: '{radius.xl}', animated: false } } } },
+      resolved: { components: { search_bar: { base: { radius: 20, animated: false } } } },
+      sources: { [`${path}.radius`]: 'inherited', [`${path}.animated`]: 'inherited' },
+      aliases: { [`${path}.radius`]: '{radius.xl}' },
+      edits: { tokens: { color: { primary: '#00AA00' } } }
+    })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: 'Search bar' }))
+    const radiusControl = () => within(rowOf(`${path}.radius`)).getByRole('combobox')
+    const inheritedRadius = chosenOf(radiusControl())
+    expect(inheritedRadius).toMatch(/^High/)
+    expect(rowOf(`${path}.speed`)).toBeNull()
+    rerender({ edits: { components: { input: { base: { animated: true, radius: '{radius.sm}' } } } } })
+    expect(chosenOf(radiusControl())).not.toBe(inheritedRadius)
+    expect(rowOf(`${path}.speed`)).toBeVisible()
+  })
+
+  it('shows Inside for card and showcase and restores saved Tabs when a layout supports them', () => {
+    const current = {
+      components: { product_modal: { base: { layout: 'sheet' }, scope: { tabs: { base: { text: '{typography.h3}' } } } } }
+    }
+    const { rerender, setValue } = renderEditor({ schema: withScreens(), current })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: /^Product window/ }))
+    const inside = () => screen.queryByRole('tab', { name: 'Inside' })
+    const editLayout = (layout) => rerender({ edits: { components: { product_modal: { base: { layout } } } } })
+    expect(inside()).toBeNull()
+    editLayout('steps')
+    expect(inside()).toBeNull()
+    editLayout('card')
+    expect(inside()).toBeInTheDocument()
+    editLayout('showcase')
+    fireEvent.click(inside())
+    const tabs = screen.getByRole('radiogroup', { name: 'Component' })
+    expect(within(tabs).getByRole('radio', { name: /Tabs/ })).toBeChecked()
+    const text = within(rowOf('components.tabs.base.text')).getByRole('combobox')
+    expect(chosenOf(text)).toMatch(/Heading 3/)
+    editLayout('sheet')
+    expect(inside()).toBeNull()
+    expect(rowOf('components.tabs.base.text')).toBeNull()
+    editLayout('showcase')
+    expect(chosenOf(within(rowOf('components.tabs.base.text')).getByRole('combobox'))).toMatch(/Heading 3/)
+    expect(setValue).not.toHaveBeenCalled()
+  })
+
+  it('omits a conditional component from Inside while another scoped component remains visible', () => {
+    const schema = withScreens()
+    schema.components.product_modal.scope.button = {}
+    const { rerender } = renderEditor({ schema })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: 'Product window' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Inside' }))
+    const choices = screen.getByRole('radiogroup', { name: 'Component' })
+    expect(within(choices).getByRole('radio', { name: 'Tabs' })).toBeChecked()
+    rerender({ edits: { components: { product_modal: { base: { layout: 'sheet' } } } } })
+    expect(within(choices).queryByRole('radio', { name: 'Tabs' })).toBeNull()
+    expect(within(choices).getByRole('radio', { name: 'Button' })).toBeChecked()
+  })
+
+  it('keeps device labels in the SVG’s left-to-right order while letting each label determine its own direction', () => {
+    renderWithProviders(<div dir='rtl'><Drawing name='ProductModalLayout:showcase' /></div>)
+    const computer = screen.getByText('Computer')
+    const phone = screen.getByText('Phone')
+    expect(computer.parentElement).toHaveAttribute('dir', 'ltr')
+    expect(computer.parentElement.firstElementChild).toBe(computer)
+    expect(computer.nextElementSibling).toBe(phone)
+    expect(computer).toHaveAttribute('dir', 'auto')
+    expect(phone).toHaveAttribute('dir', 'auto')
+  })
+
+  it.each([false, true])('matches Store list filter placement on both devices with rtl=%s', (rtl) => {
+    const { container } = renderWithProviders(
+      <><Drawing name='BusinessListingFilters:inline' /><Drawing name='BusinessListingFilters:sheet' /></>,
+      { theme: { rtl } }
+    )
+    const [inline, sheet] = container.querySelectorAll('.odc-tc-drawing-screens-picture')
+    const [inlineDesktop, inlinePhone] = inline.querySelectorAll(':scope > g')
+    const [sheetDesktop, sheetPhone] = sheet.querySelectorAll(':scope > g')
+    const firstChip = inlineDesktop.querySelector('.odc-tc-screen-fill')
+    const inlineSearch = inlineDesktop.querySelector('.odc-tc-screen-ghost')
+    const [search, trigger] = [...sheetDesktop.querySelectorAll('.odc-tc-screen-ghost')]
+      .sort((a, b) => coord(b, 'width') - coord(a, 'width'))
+    const desktopPanel = sheetDesktop.querySelector('.odc-tc-screen-surface')
+    const desktopFrame = sheetDesktop.querySelector('.odc-tc-screen-frame')
+    const desktopEnd = coord(desktopFrame, 'x') + coord(desktopFrame, 'width')
+    if (rtl) {
+      expect(left(desktopPanel)).toBe(coord(desktopFrame, 'x'))
+      expect(left(firstChip)).toBeGreaterThan(left(inlineSearch))
+      expect(left(trigger)).toBeGreaterThan(left(search))
+    } else {
+      expect(left(desktopPanel) + coord(desktopPanel, 'width')).toBe(desktopEnd)
+      expect(left(firstChip)).toBeLessThan(left(inlineSearch))
+      expect(left(trigger)).toBeLessThan(left(search))
+    }
+    expect(coord(inlinePhone.querySelector('.odc-tc-screen-fill'), 'y')).toBeGreaterThan(coord(inlinePhone.querySelector('.odc-tc-screen-ghost'), 'y'))
+    const phonePanel = sheetPhone.querySelector('.odc-tc-screen-surface')
+    const phoneFrame = sheetPhone.querySelector('.odc-tc-screen-frame')
+    expect(coord(phonePanel, 'y')).toBeGreaterThan(coord(phoneFrame, 'y'))
+    expect(coord(phonePanel, 'y') + coord(phonePanel, 'height')).toBe(coord(phoneFrame, 'y') + coord(phoneFrame, 'height'))
+  })
+
+  it.each([false, true])('draws the closed-store order in reading direction with rtl=%s', (rtl) => {
+    const { container } = renderWithProviders(<Drawing name='BusinessListingClosedStores:last' />, { theme: { rtl } })
+    const [desktop, phone] = container.querySelectorAll('.odc-tc-drawing-screens-picture > g')
+    const row = [...desktop.querySelectorAll('.odc-tc-screen-chip, .odc-tc-screen-thumb')].slice(3)
+    const readingOrder = (a, b) => rtl ? b - a : a - b
+    row.sort((a, b) => readingOrder(left(a), left(b)))
+    const closed = card => card.classList.contains('odc-tc-screen-thumb')
+    expect(row.map(closed)).toEqual([false, true, true])
+    const clocks = [...desktop.querySelectorAll('circle')].map(clock => physicalX(clock, coord(clock, 'cx'))).sort(readingOrder)
+    expect(clocks).toHaveLength(2)
+    row.slice(1).forEach((card, index) => {
+      expect(clocks[index]).toBeGreaterThan(left(card))
+      expect(clocks[index]).toBeLessThan(left(card) + coord(card, 'width'))
+    })
+    const phoneCards = [...phone.querySelectorAll('.odc-tc-screen-chip, .odc-tc-screen-thumb')]
+    expect(phoneCards.map(closed)).toEqual([false, false, true])
+  })
+
+  it('draws the instructions disclosure closed on both devices for Product card and Product showcase', () => {
+    renderEditor({ schema: withScreens() })
+    openSection('Screen designs')
+    const layout = within(rowOf(layoutPath))
+    for (const name of [/Product card/, /Product showcase/]) {
+      const choice = layout.getByRole('radio', { name })
+      const devices = choice.querySelectorAll('.odc-tc-drawing-screens-picture > g')
+      expect(devices).toHaveLength(2)
+      for (const device of devices) {
+        // The downward chevron is the disclosure affordance on the closed instructions row.
+        expect(device.querySelector('path[d$=" l2 2 2 -2"]'), choice.textContent).toBeInTheDocument()
+      }
+    }
+  })
+
+  it('defaults the Required badge style to Neutral', () => {
+    renderEditor({ schema: withScreens() })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: 'Product option' }))
+    const required = rowOf('components.product_option.slots.required')
+    expect(within(required).getByRole('combobox', { name: /Required: Style/ })).toHaveTextContent('Neutral')
+  })
+
+  it('leaves out the product window’s navigation style and the store header’s closed notice', () => {
+    renderEditor({ schema: withScreens() })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: 'Product window' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Pieces' }))
+    const navigation = rowOf('components.product_modal.slots.navigation')
+    expect(within(navigation).getByLabelText('Navigation: Size')).toBeInTheDocument()
+    expect(within(navigation).queryByLabelText(/variant|style/i)).toBeNull()
+    expect(within(navigation).getByText('Sets the size of the group tabs or chips.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Store header' }))
+    expect(rowOf('components.business_header.base.overlay')).not.toBeNull()
+    expect(rowOf('components.business_header.base.closed_text')).toBeNull()
+    expect(rowOf('components.business_header.base.closed_color')).toBeNull()
+    // The store list's Base keeps its rows but not the layout Screen designs shows
+    fireEvent.click(screen.getByRole('button', { name: 'Store list page' }))
+    expect(rowOf('components.business_listing_page.base.rows')).not.toBeNull()
+    expect(rowOf('components.business_listing_page.base.layout')).toBeNull()
+  })
+
+  it('leaves out of a component’s Base what a section of cards already shows (Screen designs), and keeps the rest', () => {
+    renderEditor({ schema: withScreens() })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: 'Header' }))
+    expect(rowOf('components.header.base.background')).not.toBeNull()
+    expect(rowOf('components.header.base.scroll_behavior')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Product window' }))
+    expect(rowOf('components.product_modal.base.layout')).toBeNull()
+    expect(rowOf('components.product_modal.base.missing_choices')).toBeNull()
+    // Hidden in its section, a value shows in Base again
+    cleanup()
+    const schema = withScreens()
+    schema.editor.sections.find(section => section.key === 'screens').groups.find(group => group.key === 'header').hidden = true
+    renderEditor({ schema })
+    openSection('Components')
+    fireEvent.click(screen.getByRole('button', { name: 'Header' }))
+    expect(rowOf('components.header.base.scroll_behavior')).not.toBeNull()
+  })
+
+  it('draws each screen design by its name and variant, a computer and a phone that differ between variants', () => {
+    const draw = (name) => {
+      const { container } = renderWithProviders(<Drawing name={name} />)
+      // Without the clip ids, which change on each render
+      const html = container.innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, 'clip')
+      cleanup()
+      return html
+    }
+    ;[['ProductModalLayout', 'sheet', 'steps'], ['ProductModalMissing', 'jump', 'guide'], ['HeaderScroll', 'fixed', 'reveal'], ['AccountInvite', 'signup_form', 'in_window'], ['AuthPage', 'classic', 'page'], ['StorePage', 'classic', 'menu_index'], ['BusinessListing', 'list', 'showcase'], ['Landing', 'menu', 'magazine'], ['OrderDetails', 'receipt', 'live'], ['Checkout', 'classic', 'steps'], ['Profile', 'classic', 'record'], ['AddressList', 'classic', 'map_list'], ['Wallets', 'classic', 'single_page'], ['Promotions', 'classic', 'coupon'], ['MyOrders', 'classic', 'timeline'], ['Messages', 'classic', 'context'], ['SavedCards', 'list', 'wallet'], ['Sessions', 'list', 'device'], ['Favorites', 'classic', 'sections'], ['BusinessSearch', 'classic', 'dishes'], ['UserVerification', 'classic', 'checklist'], ['ResetPassword', 'classic', 'link_check'], ['Help', 'topics', 'center'], ['CmsPage', 'reading', 'document'], ['HomeHero', 'hero', 'explore']].forEach(([name, first, second]) => {
+      const one = draw(`${name}:${first}`)
+      const other = draw(`${name}:${second}`)
+      expect(one).toContain('odc-tc-drawing-screens')
+      expect(one).toContain('Computer')
+      expect(one).toContain('Phone')
+      expect(one).not.toEqual(other)
+      // Both spellings name the same drawing; an unknown variant is the first one
+      expect(draw(`${name}.${second}`)).toEqual(other)
+      expect(draw(`${name}:unknown`)).toEqual(one)
+    })
+    // Store list: grid is a third drawing, apart from the list (the default) and the showcase
+    expect(new Set(['list', 'grid', 'showcase'].map(variant => draw(`BusinessListing:${variant}`))).size).toBe(3)
+    expect(draw('ScreenNobodyDrew:sheet')).toBe('')
   })
 
   it('shows a color with the text on it in one row, with their contrast', () => {
@@ -389,6 +1086,13 @@ describe('ThemeSchemaEditor', () => {
     view.rerender(<SiteSettingsEditor schema={schema} site={{ ...site, hasEdits: true, scope: { mode: 'franchise', businessId: null, franchiseId: null } }} />)
     fireEvent.click(screen.getByRole('option', { name: 'Burger Group' }))
     expect(site.setScope).toHaveBeenLastCalledWith({ mode: 'franchise', franchiseId: 3, item: { id: 3, name: 'Burger Group' } })
+    // The 4th card, Order tracking: no picker, and the schema’s own loose toggle for it is never shown
+    fireEvent.click(screen.getByRole('radio', { name: 'Order tracking' }))
+    expect(site.setScopeMode).toHaveBeenLastCalledWith('tracking')
+    view.rerender(<SiteSettingsEditor schema={schema} site={{ ...site, hasEdits: true, scope: { mode: 'tracking', businessId: null, franchiseId: null } }} />)
+    expect(screen.queryByRole('group', { name: 'Store' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Franchise' })).toBeNull()
+    expect(screen.queryByText('Tracking-only mode')).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'Marketplace' }))
     expect(site.setScopeMode).toHaveBeenLastCalledWith('marketplace')
     expect(site.setValue).toHaveBeenCalledTimes(1)
@@ -625,8 +1329,8 @@ describe('ThemeSchemaEditor', () => {
 
     const schema = { images: { hero: { $type: 'image', $value: null, $extensions: { 'co.ordering': { formats: null, hints: { size: [1080, 1920], max_kb: 400 } }, 'co.ordering.editor': { control: 'image' } } } } }
     renderWithProviders(<CONTROLS.image ctx={{ schema, t, format: { images: { default_formats: ['jpg', 'png'] } } }} path='images.hero' label='Hero' value={null} onChange={vi.fn()} />)
-    expect(screen.getByRole('button', { name: 'Upload' })).toHaveAccessibleDescription('JPG, PNG · 1080 × 1920 px · Up to 400 KB')
-    expect(screen.getByLabelText('Image file: Hero')).toHaveAttribute('accept', '.jpg,.png')
+    expect(screen.getByRole('button', { name: 'Upload' })).toHaveAccessibleDescription('JPG, PNG, WebP · 1080 × 1920 px · Up to 400 KB')
+    expect(screen.getByLabelText('Image file: Hero')).toHaveAttribute('accept', '.jpg,.png,.webp')
   })
 
   it('shows a tone a button color doesn’t declare as the API works it out, to read', () => {
@@ -705,12 +1409,12 @@ describe('ThemeSchemaEditor', () => {
   })
 
   it('knows which paths of the theme the editor shows', () => {
-    expect(showsPath(SCHEMA, 'tokens.color.primary')).toBe(true)
-    expect(showsPath(SCHEMA, 'tokens.typography.h1.size')).toBe(true)
-    expect(showsPath(SCHEMA, 'platforms.mobile_web.pages.checkout.footer')).toBe(true)
-    expect(showsPath(SCHEMA, 'tokens.color.gone')).toBe(false)
-    expect(showsPath(SCHEMA, 'modes.dark.color.primary')).toBe(false)
-    expect(showsPath(SCHEMA, 'site.name')).toBe(false)
+    expect(showsPath({ schema: SCHEMA }, 'tokens.color.primary')).toBe(true)
+    expect(showsPath({ schema: SCHEMA }, 'tokens.typography.h1.size')).toBe(true)
+    expect(showsPath({ schema: SCHEMA }, 'platforms.mobile_web.pages.checkout.footer')).toBe(true)
+    expect(showsPath({ schema: SCHEMA }, 'tokens.color.gone')).toBe(false)
+    expect(showsPath({ schema: SCHEMA }, 'modes.dark.color.primary')).toBe(false)
+    expect(showsPath({ schema: SCHEMA }, 'site.name')).toBe(false)
   })
 
   it('marks a value the API refused', () => {
@@ -977,3 +1681,95 @@ const optionNames = async (combobox) => {
   await vi.waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
   return names
 }
+
+// Screen designs shows only the screens the website paints (`co.ordering.applies_when` of the schema)
+describe('Screen designs by website', () => {
+  const ALL = ['Product window', 'Header', 'Account invitation', 'Access', 'Store list', 'Store page', 'Home page', 'Order page', 'Checkout', 'Profile', 'Addresses', 'Wallet', 'Promotions', 'My orders', 'Messages', 'Saved cards', 'Sessions', 'Favorites', 'Search', 'Verification', 'New password', 'Help', 'Content pages', 'Ordering home']
+  const site = (mode, experience = 'ordering_only', trackingOnly = false) => ({ 'site.mode': mode, 'site.experience': experience, 'site.tracking_only': trackingOnly })
+  const cards = () => [...document.querySelectorAll('.odc-te-card h3')].map(heading => heading.textContent)
+  const open = (siteValues, extra = {}) => {
+    const view = renderEditor({ schema: withScreens({ appliesWhen: true }), site: siteValues, ...extra })
+    openSection('Screen designs')
+    return view
+  }
+  const without = (...names) => ALL.filter(name => !names.includes(name))
+
+  it('one store with a Full Website has the Home page, not the Ordering home, the Store list nor Search', () => {
+    open(site('single_store', 'full_website'))
+    expect(cards()).toEqual(without('Store list', 'Search', 'Ordering home'))
+  })
+
+  it('one store with Online Ordering Only has neither Home page, Ordering home, Store list nor Search', () => {
+    open(site('single_store'))
+    expect(cards()).toEqual(without('Home page', 'Store list', 'Search', 'Ordering home'))
+  })
+
+  it('a marketplace has the Ordering home and the Store list, never the Home page', () => {
+    open(site('marketplace', 'full_website'))
+    expect(cards()).toEqual(without('Home page'))
+  })
+
+  it('a franchise has the Ordering home and the Store list, and the Home page only with a Full Website', () => {
+    open(site('franchise'))
+    expect(cards()).toEqual(without('Home page'))
+    cleanup()
+    open(site('franchise', 'full_website'))
+    expect(cards()).toEqual(ALL)
+  })
+
+  it('a tracking-only website has the Header and nothing else', () => {
+    open(site('single_store', 'full_website', true))
+    expect(cards()).toEqual(['Header'])
+  })
+
+  it('follows the website while the editor is open, and keeps the values of a screen it leaves out', () => {
+    const edits = { components: { landing: { base: { template: 'magazine' } } } }
+    const { setValue, rerender } = open(site('single_store', 'full_website'), { edits })
+    expect(rowOf('components.landing.base.template')).not.toBeNull()
+    rerender({ schema: withScreens({ appliesWhen: true }), site: site('single_store'), edits })
+    expect(cards()).not.toContain('Home page')
+    expect(rowOf('components.landing.base.template')).toBeNull()
+    rerender({ schema: withScreens({ appliesWhen: true }), site: site('single_store', 'full_website'), edits })
+    expect(cards()).toContain('Home page')
+    // the one chosen is still the one chosen, and nothing was written on the way
+    expect(within(rowOf('components.landing.base.template')).getByRole('radio', { name: /Restaurant magazine/ })).toHaveAttribute('aria-checked', 'true')
+    expect(setValue).not.toHaveBeenCalled()
+  })
+
+  it('shows every screen when the website is not known or the schema declares no conditions', () => {
+    renderEditor({ schema: withScreens({ appliesWhen: true }) })
+    openSection('Screen designs')
+    expect(cards()).toEqual(ALL)
+    cleanup()
+    renderEditor({ schema: withScreens(), site: site('single_store', 'ordering_only', true) })
+    openSection('Screen designs')
+    expect(cards()).toEqual(ALL)
+  })
+
+  it('a path whose screen the website does not have is not shown by the editor, so nothing links to it', () => {
+    const schema = withScreens({ appliesWhen: true })
+    const sections = schema.editor.sections
+    const layout = 'components.business_listing_page.base.layout'
+    expect(showsPath({ schema, site: site('marketplace') }, layout)).toBe(true)
+    expect(showsPath({ schema, site: site('single_store') }, layout)).toBe(false)
+    expect(locatePath(schema, sections, layout, site('single_store'))).toBeNull()
+    expect(locatePath(schema, sections, layout)).toMatchObject({ section: 'screens' })
+  })
+
+  it('reads the conditions from the schema: a setting without a value takes its default, a group it does not name always applies', () => {
+    const schema = withScreens({ appliesWhen: true })
+    expect(appliesTo(schema, {}, 'screens', 'landing')).toBe(false)
+    expect(appliesTo(schema, { 'site.mode': 'franchise', 'site.experience': 'full_website' }, 'screens', 'landing')).toBe(true)
+    expect(appliesTo(schema, { 'site.mode': 'single_store' }, 'screens', 'header')).toBe(true)
+    expect(appliesTo(schema, { 'site.mode': 'single_store' }, 'screens', 'unknown')).toBe(true)
+    expect(appliesTo(schema, undefined, 'screens', 'landing')).toBe(true)
+    expect(appliesTo(withScreens(), site('single_store'), 'screens', 'business_listing')).toBe(true)
+  })
+
+  it('reads a product’s website: its type from its store or franchise, the rest from its saved settings', () => {
+    expect(siteValuesOf({ settings: { experience: 'full_website', tracking_only: false } })).toEqual({ 'site.mode': 'marketplace', 'site.experience': 'full_website', 'site.tracking_only': false })
+    expect(siteValuesOf({ business_id: 5 })['site.mode']).toBe('single_store')
+    expect(siteValuesOf({ business_id: 5, franchise_id: 9, settings: { mode: 'marketplace' } })['site.mode']).toBe('franchise')
+    expect(siteValuesOf(undefined)).toBeUndefined()
+  })
+})

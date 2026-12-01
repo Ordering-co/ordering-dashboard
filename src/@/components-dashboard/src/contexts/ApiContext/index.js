@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useMemo, useState } from 'react'
 import { Ordering } from '../../sdk/lib/index'
 
 /**
@@ -19,30 +19,23 @@ const buildApiSettings = (settings) => ({
 })
 
 export const ApiProvider = ({ settings, children }) => {
-  const [apiSettings, setApiSettings] = useState(() => buildApiSettings(settings))
-  const [ordering, setOrdering] = useState(() => new Ordering(apiSettings))
-  const [language, setLanguage] = useState(settings.api.language)
-  const [configurations, setConfigurations] = useState(settings?.configurations)
-  const _setLanguage = (languageCode) => {
-    if (languageCode === language) return
-    setLanguage(languageCode)
-  }
+  const { url, version, language: bootstrapLanguage } = settings.api
+  const { project } = settings
+  const projectScope = useMemo(() => ({}), [url, version, project])
+  const [languageOverride, setLanguageOverride] = useState(null)
+  const language = !languageOverride?.scope || languageOverride.scope === projectScope
+    ? languageOverride?.code ?? bootstrapLanguage
+    : bootstrapLanguage
 
-  useEffect(() => {
-    const nextApiSettings = { ...buildApiSettings(settings), language }
-    setApiSettings(nextApiSettings)
-    setOrdering(new Ordering(nextApiSettings))
-    setConfigurations(settings?.configurations)
-  }, [settings])
-
-  useEffect(() => {
-    if (ordering.language === language) return
-    setOrdering(new Ordering({ ...apiSettings, language }))
-  }, [language])
+  // Build the client for the current settings in the same render that publishes
+  // them, so consumers never see the previous project's client during a switch.
+  const ordering = useMemo(() => new Ordering({ ...buildApiSettings(settings), language }), [settings, language])
 
   const functions = {
-    configurations,
-    setLanguage: _setLanguage
+    configurations: settings.configurations,
+    setLanguage: code => setLanguageOverride({ code }),
+    // A language validated against the project catalog expires on a project change.
+    setProjectLanguage: code => setLanguageOverride({ code, scope: projectScope })
   }
 
   return (

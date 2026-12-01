@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-const seen = vi.hoisted(() => ({ gen: null, busi: null, wl: null, mounts: { gen: 0, busi: 0, wl: 0 } }))
+const seen = vi.hoisted(() => ({ gen: null, busi: null, wl: null, im: null, mounts: { gen: 0, busi: 0, wl: 0, im: 0 } }))
 const ctl = vi.hoisted(() => ({ props: {}, configs: {}, project: 'acme' }))
 // main, WHITE_LABEL_SITES_ENABLED hides the White label tab. The tab's cases below run with it on, so they still
 // cover the tab for when it comes back; one case runs with main's value (off).
@@ -87,6 +87,18 @@ vi.mock('../../BrandWhiteLabel', async () => {
       seen.wl = props
       ReactModule.useEffect(() => { seen.mounts.wl++ }, [])
       return <div data-testid='white-label'>White label of {props.brand?.id}</div>
+    }
+  }
+})
+
+// the Item matching tab (it has its own tests); here it only records that it is mounted, and with which brand
+vi.mock('../../BrandItemMatching', async () => {
+  const ReactModule = await import('react')
+  return {
+    BrandItemMatching: (props) => {
+      seen.im = props
+      ReactModule.useEffect(() => { seen.mounts.im++ }, [])
+      return <div data-testid='item-matching'>Item matching of {props.brand?.id}</div>
     }
   }
 })
@@ -169,7 +181,8 @@ beforeEach(() => {
   seen.gen = null
   seen.busi = null
   seen.wl = null
-  seen.mounts = { gen: 0, busi: 0, wl: 0 }
+  seen.im = null
+  seen.mounts = { gen: 0, busi: 0, wl: 0, im: 0 }
   window.localStorage.clear()
 })
 
@@ -313,8 +326,8 @@ describe('the panel', () => {
     expect(within(panelRoot()).getByRole('switch', { name: 'Enabled' })).toHaveAttribute('aria-checked', 'true')
     expect(urlParams()).toEqual({ id: '34' })
     expect(seen.gen.brand.id).toBe(34)
-    expect(seen.mounts).toEqual({ gen: 1, busi: 0, wl: 0 }) // opening a brand asks for nothing
-    expect(within(panelRoot()).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['General', 'Stores'])
+    expect(seen.mounts).toEqual({ gen: 1, busi: 0, wl: 0, im: 0 }) // opening a brand asks for nothing
+    expect(within(panelRoot()).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['General', 'Stores', 'Item matching'])
     expect(ctl.props.getBrand).not.toHaveBeenCalled()
   })
 
@@ -334,11 +347,51 @@ describe('the panel', () => {
     expect(await screen.findByTestId('stores')).toHaveTextContent('Stores of 34')
     expect(urlParams()).toEqual({ id: '34', tab: 'businesses' })
     expect(seen.busi.brandListState).toBe(ctl.props.brandListState)
-    expect(seen.mounts).toEqual({ gen: 1, busi: 1, wl: 0 })
+    expect(seen.mounts).toEqual({ gen: 1, busi: 1, wl: 0, im: 0 })
     await userEvent.click(screen.getByRole('tab', { name: 'General' }))
     expect(screen.queryByTestId('stores')).toBeNull()
     expect(urlParams()).toEqual({ id: '34', tab: 'general' })
     expect(seen.mounts.gen).toBe(1) // General never unmounted
+  })
+
+  it('has the Item matching tab for a saved brand without any flag, mounts it only when opened, writes ?tab=item_matching and uses the full width', async () => {
+    renderPage()
+    await openBrand('Vips')
+    expect(screen.getByRole('tab', { name: 'Item matching' })).toBeInTheDocument()
+    expect(seen.mounts.im).toBe(0)
+    expect(panelRoot()).not.toHaveAttribute('data-full-width')
+    await userEvent.click(screen.getByRole('tab', { name: 'Item matching' }))
+    expect(await screen.findByTestId('item-matching')).toHaveTextContent('Item matching of 34')
+    expect(seen.im.brand.id).toBe(34)
+    expect(urlParams()).toEqual({ id: '34', tab: 'item_matching' })
+    expect(panelRoot()).toHaveAttribute('data-full-width')
+    expect(panelRoot()).toHaveAttribute('data-expanded') // a wide surface, as White label: the ficha takes the page
+    await userEvent.click(screen.getByRole('tab', { name: 'General' }))
+    expect(screen.queryByTestId('item-matching')).toBeNull()
+    expect(panelRoot()).not.toHaveAttribute('data-full-width')
+    expect(panelRoot()).not.toHaveAttribute('data-expanded')
+  })
+
+  it('goes back to the width the person had when Item matching is left, also through White label, and opens expanded from the link', async () => {
+    ctl.configs = { whitelabel_brands_sites: { value: '1' } }
+    renderPage()
+    await openBrand('Vips')
+    await userEvent.click(screen.getByRole('button', { name: 'Open as page' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Item matching' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'White Label' })) // from one wide tab to the other: still the width of before
+    expect(panelRoot()).toHaveAttribute('data-expanded')
+    await userEvent.click(screen.getByRole('tab', { name: 'General' }))
+    expect(panelRoot()).toHaveAttribute('data-expanded') // the person had chosen the page
+    await userEvent.click(screen.getByRole('button', { name: 'Back to split view' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Item matching' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'White Label' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Stores' }))
+    expect(panelRoot()).not.toHaveAttribute('data-expanded') // the split they had
+    view.unmount()
+
+    renderPage({}, `${ROUTE}?id=34&tab=item_matching`)
+    await screen.findByTestId('item-matching')
+    expect(panelRoot()).toHaveAttribute('data-expanded')
   })
 
   it('has the White label tab with an API flag or an explicit tenant opt-in', async () => {
@@ -446,6 +499,35 @@ describe('?id= (M-SB1)', () => {
     expect(await screen.findByTestId('stores')).toHaveTextContent('Stores of 34')
     expect(screen.getByRole('heading', { name: 'Vips' })).toBeInTheDocument()
     expect(ctl.props.getBrand).not.toHaveBeenCalled()
+  })
+
+  it('the Builder link ?id=&tab=item_matching opens that tab and keeps ?tab=', async () => {
+    renderPage({}, `${ROUTE}?id=34&tab=item_matching`)
+    expect(await screen.findByTestId('item-matching')).toHaveTextContent('Item matching of 34')
+    expect(screen.getByRole('tab', { name: 'Item matching' })).toHaveAttribute('aria-selected', 'true')
+    expect(urlParams()).toEqual({ id: '34', tab: 'item_matching' })
+    expect(ctl.props.getBrand).not.toHaveBeenCalled()
+  })
+
+  it('hands the store of ?reference= to the tab (the main store of the website the Builder came from) and drops it when the brand changes or closes', async () => {
+    renderPage({}, `${ROUTE}?id=34&tab=item_matching&reference=77`)
+    expect(await screen.findByTestId('item-matching')).toBeInTheDocument()
+    expect(seen.im.reference).toBe(77)
+    expect(urlParams()).toEqual({ id: '34', tab: 'item_matching', reference: '77' })
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(urlParams()).toEqual({}))
+    view.unmount()
+
+    renderPage({}, `${ROUTE}?id=34&tab=item_matching&reference=not-a-number`)
+    await screen.findByTestId('item-matching')
+    expect(seen.im.reference).toBeNull()
+  })
+
+  it('the same link for a brand that is not on the page asks for it and opens the tab', async () => {
+    const far = brand(500, 'Far Away')
+    renderPage({ getBrand: vi.fn(async () => ({ ok: true, brand: far })) }, `${ROUTE}?id=500&tab=item_matching`)
+    expect(await screen.findByTestId('item-matching')).toHaveTextContent('Item matching of 500')
+    expect(urlParams()).toEqual({ id: '500', tab: 'item_matching' })
   })
 
   it('asks for a brand that is not on the page and opens it', async () => {

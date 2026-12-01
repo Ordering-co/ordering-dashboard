@@ -1,0 +1,9 @@
+/*
+ * The wide layout of the product options list (styles.js has the rest). A breakpoint cannot be a var(), so it lives here.
+ */
+
+@media (min-width: 1000px) {
+  .product-extras-list {
+    padding: calc(var(--od-space-5) - var(--od-space-1));
+  }
+}

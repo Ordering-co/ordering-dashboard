@@ -1,0 +1,51 @@
+/*
+ * redesign  · Product › Ingredients › one ingredient: its name (title and delete menu), the name field and Save.
+ * Beside the list from 1000px (with a hairline); inside a dialog (`embedded`) the dialog holds the title and the close button.
+ * Values: --od-* and --od-x-* only. Logical properties.
+ */
+
+.odc-pingd {
+  overflow: auto;
+  font-family: var(--od-font-sans);
+  color: var(--od-text);
+  transition: var(--od-duration-slow);
+}
+
+@media (min-width: 1000px) {
+  .odc-pingd:not([data-embedded]) {
+    inline-size: var(--od-x-store-panel);
+    padding: var(--od-space-4);
+    border-inline-start: var(--od-x-hairline) solid var(--od-border);
+  }
+}
+
+.odc-pingd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: var(--od-space-5);
+}
+
+.odc-pingd-head h1 {
+  flex: 1;
+  margin-block: 0;
+  margin-inline: 0 var(--od-x-space-2-5);
+  font-size: var(--od-type-title-size);
+  font-weight: var(--od-font-weight-bold);
+}
+
+.odc-pingd-head[data-embedded] {
+  justify-content: flex-end;
+}
+
+.odc-pingd-tools {
+  display: flex;
+  align-items: center;
+}
+
+.odc-pingd-save {
+  margin-block-start: var(--od-space-5);
+  inline-size: 100%;
+  position: sticky;
+  inset-block-start: 100%;
+}

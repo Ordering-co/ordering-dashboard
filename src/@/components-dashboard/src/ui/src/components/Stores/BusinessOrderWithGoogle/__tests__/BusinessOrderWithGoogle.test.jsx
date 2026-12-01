@@ -34,7 +34,7 @@ const site = { id: 4, url: 'https://shop.example.com' }
 const loaded = (data) => ({ loading: false, error: null, data: { current_consent_version: '2026-11-03', can_activate: true, ...data } })
 
 beforeEach(() => {
-  state.statusState = loaded({ enabled: false, google_actions_status: 'not_activated' })
+  state.statusState = loaded({ status: null, google_actions_status: 'not_activated' })
   state.sitesState = { loading: false, loaded: true, sites: [site] }
   state.actionState = { loading: false, error: null, code: null, reason: null }
   state.handleActivate = vi.fn(async () => true)
@@ -60,15 +60,17 @@ describe('BusinessOrderWithGoogle', () => {
   })
 
   it('shows the state the API gives, sent included, without working it out', () => {
-    state.statusState = loaded({ enabled: true, google_actions_status: 'sent', status: 'ready', sent_url: 'https://shop.example.com/centro' })
+    state.statusState = loaded({ google_actions_status: 'sent', status: 'ready', url: 'https://shop.example.com/centro', changed_at: '2026-11-10 08:00:00' })
     render(<BusinessOrderWithGoogle business={{ id: 3, slug: 'centro' }} />)
     expect(screen.getByText('Sent to Google')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'https://shop.example.com/centro' })).toBeInTheDocument()
+    // when what the store sends last changed (`changed_at`)
+    expect(screen.getByText('Last change')).toBeInTheDocument()
   })
 
   it('says why a store is not sent and opens the section that fixes it', () => {
     const onOpenSection = vi.fn()
-    state.statusState = loaded({ enabled: true, google_actions_status: 'skipped', status: 'skipped', status_reason: 'no_schedule' })
+    state.statusState = loaded({ google_actions_status: 'skipped', status: 'skipped', status_reason: 'no_schedule' })
     render(<BusinessOrderWithGoogle business={{ id: 3, slug: 'centro' }} onOpenSection={onOpenSection} />)
     expect(screen.getByText('The store has no weekly hours.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Open Schedule' }))
@@ -77,7 +79,7 @@ describe('BusinessOrderWithGoogle', () => {
 
   it('sends a store without delivery or pickup time to Delivery, pickup & more', () => {
     const onOpenSection = vi.fn()
-    state.statusState = loaded({ enabled: true, google_actions_status: 'skipped', status: 'skipped', status_reason: 'no_lead_time' })
+    state.statusState = loaded({ google_actions_status: 'skipped', status: 'skipped', status_reason: 'no_lead_time' })
     render(<BusinessOrderWithGoogle business={{ id: 3, slug: 'centro' }} onOpenSection={onOpenSection} />)
     expect(screen.getByText('The store has no delivery or pickup time. Google needs it for each service it shows.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Open Delivery, pickup & more' }))
@@ -86,7 +88,7 @@ describe('BusinessOrderWithGoogle', () => {
 
   it('sends a missing currency to the project setting, which only level 0 opens', () => {
     // the currency sent to Google is the project's stripe_currency, not the store's
-    state.statusState = loaded({ enabled: true, google_actions_status: 'skipped', status: 'skipped', status_reason: 'no_currency' })
+    state.statusState = loaded({ google_actions_status: 'skipped', status: 'skipped', status_reason: 'no_currency' })
     render(<BusinessOrderWithGoogle business={{ id: 3, slug: 'centro' }} onOpenSection={vi.fn()} />)
     expect(screen.getByText('The project has no currency. Set it in Settings › Card payments (Stripe).')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Open Card payments (Stripe)' }))
@@ -116,7 +118,7 @@ describe('BusinessOrderWithGoogle', () => {
   })
 
   it('asks before deactivating', async () => {
-    state.statusState = loaded({ enabled: true, google_actions_status: 'ready', status: 'ready' })
+    state.statusState = loaded({ google_actions_status: 'ready', status: 'ready' })
     render(<BusinessOrderWithGoogle business={{ id: 3, slug: 'centro' }} />)
     fireEvent.click(screen.getByRole('button', { name: 'Deactivate on Google' }))
     expect(state.handleDeactivate).not.toHaveBeenCalled()
@@ -127,7 +129,7 @@ describe('BusinessOrderWithGoogle', () => {
   })
 
   it('shows nothing to do for a project that cannot activate yet', () => {
-    state.statusState = loaded({ enabled: false, google_actions_status: 'not_activated', can_activate: false })
+    state.statusState = loaded({ status: null, google_actions_status: 'not_activated', can_activate: false })
     render(<BusinessOrderWithGoogle business={{ id: 3, slug: 'centro' }} />)
     expect(screen.getByText('Order with Google is not available for this project yet.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Accept and activate' })).toBeNull()

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { flushSync } from 'react-dom'
 import { ThemeProvider } from 'styled-components'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -94,7 +95,7 @@ describe('Ordering nonmodal SideBar owner', () => {
     const container = document.createElement('button')
     const setting = document.createElement('button')
     const outside = document.createElement('button')
-    document.body.append(container, setting, outside)
+    render(<div />).container.append(container, setting, outside)
     renderSidebar(
       <SideBar
         open
@@ -122,7 +123,66 @@ describe('Ordering nonmodal SideBar owner', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('keeps width persistence, expansion actions, ids and implicit button types', async () => {
+  it('uses Product icon buttons that keep RTL direction and focus without submitting their form', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const submitters = []
+    render(
+      <ThemeProvider theme={{ ...currentTheme, rtl: true }}>
+        <form onSubmit={event => {
+          event.preventDefault()
+          submitters.push(event.nativeEvent.submitter)
+        }}
+        >
+          <SideBar open showExpandIcon IconTop='10px' onClose={onClose}>Panel</SideBar>
+        </form>
+      </ThemeProvider>
+    )
+
+    const expand = screen.getByRole('button', { name: 'Click to expand' })
+    const close = screen.getByRole('button', { name: 'Close' })
+    for (const button of [expand, close]) {
+      expect(button.form).toBe(close.closest('form'))
+      expect(button).toHaveAttribute('type', 'button')
+      expect(button).toHaveAttribute('dir', 'rtl')
+      expect(button).toHaveClass('odc-btn')
+      expect(button).toHaveAttribute('title', button.getAttribute('aria-label'))
+    }
+    const actions = close.closest('.od-sidebar-actions')
+    expect(getComputedStyle(actions).left).toBe('calc(var(--od-space-4) + var(--od-space-1))')
+    expect(actions).toHaveStyle({ top: '10px' })
+
+    await user.tab()
+    expect(expand).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(expand).toHaveFocus()
+    expect(expand).toHaveAccessibleName('Collapse')
+    expect(expand).toHaveAttribute('aria-expanded', 'true')
+    await user.tab()
+    expect(close).toHaveFocus()
+    await user.keyboard(' ')
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(close).toHaveFocus()
+    expect(submitters).toEqual([])
+  })
+
+  it('can hide only the close action while keeping expansion and dismissal events', () => {
+    const onClose = vi.fn()
+    const handleCloseWizard = vi.fn()
+    renderSidebar(
+      <SideBar open showExpandIcon hideCloseAction onClose={onClose} handleCloseWizard={handleCloseWizard}>
+        Panel
+      </SideBar>
+    )
+
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Click to expand' })).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' })
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(handleCloseWizard).toHaveBeenCalledOnce()
+  })
+
+  it('keeps width persistence, expansion actions and ids', async () => {
     const onClose = vi.fn()
     const { rerender } = renderSidebar(
       <SideBar open sidebarId='fixture-sidebar' defaultSideBarWidth={500} showExpandIcon onClose={onClose}>
@@ -133,10 +193,6 @@ describe('Ordering nonmodal SideBar owner', () => {
     await waitFor(() => expect(panel).toHaveStyle({ width: '500px' }))
     const expand = screen.getByRole('button', { name: 'Click to expand' })
     const close = screen.getByRole('button', { name: 'Close' })
-    for (const button of [expand, close]) {
-      expect(button).not.toHaveAttribute('type')
-      expect(button.type).toBe('submit')
-    }
     fireEvent.click(expand)
     expect(panel).toHaveStyle({ width: 'var(--app-width, 100vw)' })
     fireEvent.click(screen.getByRole('button', { name: 'Collapse' }))

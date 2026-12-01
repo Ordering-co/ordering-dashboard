@@ -9,25 +9,20 @@ export const AccordionSection = styled.div`
 
 const AccordionStyled = styled.div`
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: background-color calc(var(--od-duration-base) + var(--od-duration-fast)) ease;
 
   .rotate {
     transform: rotate(90deg);
   }
 
   .accordion__icon {
-    margin-right: 10px;
-    transition: transform 0.3s ease;
+    margin-right: var(--od-x-space-2-5);
+    transition: transform calc(var(--od-duration-base) + var(--od-duration-fast)) ease;
     ${props => props.theme?.rtl && css`
-      margin-left: 10px;
+      margin-left: var(--od-x-space-2-5);
       margin-left: initial;
     `}
   }
-
-  @media (min-width: 411px){
-    flex-direction: row;
-  }
-
 `
 
 export const Accordion = (props) => {
@@ -46,7 +41,7 @@ export const AccordionItem = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 10px;
+  padding: calc(var(--od-x-space-3-5) + var(--od-x-hairline)) var(--od-x-space-2-5);
 
   > div {
     flex: 1;
@@ -56,58 +51,58 @@ export const AccordionItem = styled.div`
     img {
       ${props => props.theme?.rtl
 ? css`
-        margin-left: 10px;
+        margin-left: var(--od-x-space-2-5);
       `
 : css`
-        margin-right: 10px;
+        margin-right: var(--od-x-space-2-5);
       `}
     }
 
     span {
       font-size: var(--od-type-control-size);
-      font-weight: 500;
+      font-weight: var(--od-font-weight-medium);
     }
   }
 
   ${({ isProduct }) => isProduct && css`
     > div {
       span {
-        font-weight: 400;
+        font-weight: var(--od-font-weight-regular);
       }
     }
   `}
 
   ${props => props.theme?.rtl
 ? css`
-    margin-right: ${({ margin }) => `${margin}px` || '0px'};
+    margin-right: calc(${({ depth = 0 }) => depth} * 2 * var(--od-x-space-2-5));
   `
 : css`
-    margin-left: ${({ margin }) => `${margin}px` || '0px'};
+    margin-left: calc(${({ depth = 0 }) => depth} * 2 * var(--od-x-space-2-5));
   `}
   
-  border-radius: 8px;
+  border-radius: var(--od-space-2);
   &:hover {
     background-color: ${props => props.theme.colors.secundary};
   }
   
   ${({ active }) => active && css`
     background-color: ${props => props.theme.colors.lightPrimary} !important;
-    border: 1px solid ${props => props.theme.colors.primary};
+    border: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
   ${({ isAccept }) => isAccept && css`
     border-radius: unset;
-    border: 1px solid ${props => props.theme.colors.backgroundPage};
-    border-top: 1px solid ${props => props.theme.colors.primary};
+    border: var(--od-x-hairline) solid ${props => props.theme.colors.backgroundPage};
+    border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
   ${({ isBorderBottom }) => isBorderBottom && css`
     border-radius: unset;
-    border: 1px solid ${props => props.theme.colors.backgroundPage};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
+    border: var(--od-x-hairline) solid ${props => props.theme.colors.backgroundPage};
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 `
 
 export const AccordionContent = styled.div`
   overflow: hidden;
-  transition: max-height 0.6s ease;
-  width: 100%;
+  transition: max-height calc(var(--od-duration-slow) + var(--od-duration-base)) ease;
+  inline-size: 100%;
 `

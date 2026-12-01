@@ -1,24 +1,21 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
+// redesign tokens only (--od-* / --od-x-*). The icon gap is a logical margin, so RTL needs no extra rule.
 export const PlaceholderTitle = styled.div`
   display: flex;
   align-items: center;
-  padding: 10px;
+  padding: var(--od-x-space-2-5);
 `
 
 export const Option = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px;
-  column-gap: 20px;
+  padding: var(--od-x-space-2-5);
+  column-gap: var(--od-space-4);
 
   svg {
-    margin-right: 5px;
-    ${props => props.theme?.rtl && css`
-      margin-left: 5px;
-      margin-right: 0px;
-    `} 
+    margin-inline-end: var(--od-x-space-1-5);
   }
 `
 

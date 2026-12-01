@@ -23,19 +23,14 @@ const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'con
 const ROLE_SIZES = [
   ['as-header', '22px'], // title
   ['as-category-name', '18px'], // section-title
-  ['as-info-content', '12px'], // secondary
   ['as-menu', '12px'], // secondary
   ['as-submenu', '13px'], // control
   ['as-sidebar-button', '13px'], // control
   ['fs-header', '22px'], // title
   ['fs-item-title', '13px'], // control
   ['fs-item-description', '12px'], // secondary
-  ['fs-info-content', '12px'], // secondary
-  ['ihb-category-name', '18px'], // section-title
-  ['ihb-description', '14px'], // content
   ['siu-title', '13px'], // control
   ['siu-description', '12px'], // secondary
-  ['sd-all-setting', '13px'], // control
   ['sd-category-name', '18px'], // section-title
   ['sd-description', '14px'], // content
   ['sd-more-info', '14px'], // content
@@ -55,9 +50,16 @@ const ROLE_SIZES = [
   ['ssu-header-description', '14px'], // content
   ['ssu-select-value', '14px'], // control-value
   ['ssu-option', '14px'], // control-value
-  ['ssu-options-error', '12px'], // secondary
+  ['ssu-options-error', '12px'] // secondary
   // Added by L8 wave 4 (88b5eaa3): `ImageActions button`, 13px -> control. It is
   // the LAST rule of the ruleset, and the table follows that order.
+]
+
+// these sites moved to the --od-x-type-* tokens, so they keep their size but no longer follow a role. They are
+// measured at their size only; the ruleset entries went with the literals.
+const TOKEN_SIZES = [
+  ['as-info-content', '12px'], // secondary
+  ['fs-info-content', '12px'], // secondary
   ['si-restore-button', '13px'] // control
 ]
 
@@ -69,10 +71,7 @@ const PRESERVATIONS = [
   ['as-icon', '24px'],
   ['as-sidebar-icon', '20px'],
   ['fs-icon', '24px'],
-  ['ihb-video-icon', '34px'],
-  ['siu-icon', '24px'],
-  ['sd-video-icon', '34px'],
-  ['sl-password-icon', '18px']
+  ['siu-icon', '24px']
 ]
 
 // The other declared preservations of the batch do NOT have a literal size, and
@@ -103,6 +102,9 @@ for (const mode of ['light', 'dark']) {
     const surface = page.getByTestId('settings-a1-styles')
 
     for (const [testid, size] of ROLE_SIZES) {
+      await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
+    }
+    for (const [testid, size] of TOKEN_SIZES) {
       await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
     }
 

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
+import { IconButton } from '../../Shared/Product'
+import { Menu as MenuIcon, ChartNoAxesColumnIncreasing as BarChartSteps, Wallet as Cash } from '../../Shared/Icon'
 import { useHistory, useLocation } from 'react-router-dom'
-import { List as MenuIcon, BarChartSteps, Wallet as Cash } from 'react-bootstrap-icons'
 import { useLanguage } from '../../../../../index'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { IconButton } from '../../../styles'
 import { LearnDropDown, SideBar } from '../../Shared'
 import { Wallet } from '../Wallet'
 import { PointsWalletLevels } from '../PointsWalletLevels'
@@ -81,12 +81,10 @@ export const RewardsPrograms = (props) => {
         <HeaderTitleContainer>
           {isCollapse && (
             <IconButton
-              color='black'
-              aria-label={t('MENU', 'Menu')}
+              icon={MenuIcon}
+              label={t('MENU', 'Menu')}
               onClick={() => handleMenuCollapse(false)}
-            >
-              <MenuIcon />
-            </IconButton>
+            />
           )}
           <h1>{isPointsWallets
             ? t('POINT_WALLET_AND_LEVELS', 'Points Wallet and Levels')

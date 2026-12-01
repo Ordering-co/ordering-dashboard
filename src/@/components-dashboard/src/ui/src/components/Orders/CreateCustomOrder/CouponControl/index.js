@@ -1,7 +1,6 @@
 import React from 'react'
 import { useLanguage, useOrder, CouponControl as CouponController } from '../../../../../../index'
-import { Button, Input } from '../../../../styles'
-import { Confirm } from '../../../Shared'
+import { AlertDialog, Button, ConfirmDialog, TextField } from '../../../Shared/Product'
 
 import {
   CouponContainer
@@ -36,11 +35,6 @@ const CouponControlUI = (props) => {
     onChangeInputCoupon('')
   }
 
-  const handleClose = () => {
-    setConfirm({ ...confirm, open: false, error: false })
-    onChangeInputCoupon('')
-  }
-
   return (
     <CouponContainer>
       {couponDefault
@@ -51,16 +45,15 @@ const CouponControlUI = (props) => {
           )
         : (
         <>
-          <Input
+          <TextField
             value={couponInput ?? ''}
             aria-label={t('DISCOUNT_COUPON', 'Discount coupon')}
             placeholder={t('DISCOUNT_COUPON', 'Discount coupon')}
-            onChange={(e) => onChangeInputCoupon(e.target.value)}
+            onChange={(value) => onChangeInputCoupon(value)}
             autoComplete='off'
           />
           <Button
-            borderRadius='8px'
-            color='primary'
+            variant='primary'
             disabled={!couponInput || orderState.loading}
             onClick={handleButtonApplyClick}
           >
@@ -68,16 +61,26 @@ const CouponControlUI = (props) => {
           </Button>
         </>
           )}
-      <Confirm
+      {/* The legacy Confirm was both: with `confirm.error` it only told the message (one button), otherwise it asked. */}
+      <AlertDialog
         title={t('COUPON', 'Coupon')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         content={confirm?.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm?.open}
-        onClose={handleClose}
-        onCancel={!confirm?.error ? () => setConfirm({ ...confirm, open: false, error: false }) : null}
-        onAccept={handleOnAccept}
-        closeOnBackdrop={false}
+        open={!!confirm?.open && !!confirm?.error}
+        onClose={handleOnAccept}
       />
+      <ConfirmDialog
+        open={!!confirm?.open && !confirm?.error}
+        title={t('COUPON', 'Coupon')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={handleOnAccept}
+        onCancel={() => setConfirm({ ...confirm, open: false, error: false })}
+      >
+        {confirm?.content}
+      </ConfirmDialog>
     </CouponContainer>
   )
 }

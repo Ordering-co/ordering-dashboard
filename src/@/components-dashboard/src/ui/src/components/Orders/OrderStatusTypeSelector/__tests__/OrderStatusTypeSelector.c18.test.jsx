@@ -27,7 +27,7 @@ vi.mock('../../../../styles/Select/FirstSelect', () => ({
   }
 }))
 vi.mock('../../../../styles/MultiSelect', () => ({ MultiSelect: () => null }))
-vi.mock('../../../Shared', () => ({ Alert: () => null }))
+vi.mock('../../../Shared/Product', () => ({ AlertDialog: () => null }))
 vi.mock('../../OrderStatusRegressionModal', () => ({ OrderStatusRegressionModal: () => null }))
 
 import { OrderStatusTypeSelector } from '..'

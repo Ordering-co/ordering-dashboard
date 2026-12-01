@@ -1,7 +1,7 @@
 import React from 'react'
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 
-import { Check, ChevronDown } from '../Icon'
+import { Check, ChevronDown, ChevronRight } from '../Icon'
 import { Button, IconButton } from './Button'
 import { cx } from './classNames'
 import { tokenOffset } from './positioning'
@@ -23,7 +23,7 @@ const sideOffset = tokenOffset('--od-space-1')
  * trigger.
  *
  * Items: `{ key, label, icon?, onSelect(), tone?: 'danger', separatorBefore?,
- * disabled?, description?, current?, href? }`. `href` (opt-in) draws the item as a real link (`<a href>` with the `menuitem` role, same look):
+ * disabled?, description?, current?, href?, items? }`. `href` (opt-in) draws the item as a real link (`<a href>` with the `menuitem` role, same look):
  * a click with Ctrl, Cmd, Shift or Alt, or a non-primary button, is left to the browser (new tab or window) and does not call `onSelect`;
  * a plain click calls `preventDefault()` and `onSelect()`, as any item. A disabled item is never a link. `current` marks the item of the page the
  * user is on (`aria-current="page"`, the active indicator). `triggerProps` adds
@@ -37,6 +37,10 @@ const sideOffset = tokenOffset('--od-space-1')
  * one with `checked` is the current choice. Choosing an item calls its `onSelect`
  * (also when it is already the checked one) and closes the menu, like any item.
  * Items without `type` are drawn and read exactly as before.
+ *
+ * `heading` (opt-in, ): on an item, starts a new named group of radio items before it: the text is drawn as a
+ * caption and names the group (`role=group`) for assistive technology. `headingIcon` (a component of `Shared/Icon`) puts a
+ * decorative tile with that icon before the caption. Not used on other items.
  */
 export const Menu = ({
   items,
@@ -77,31 +81,66 @@ export const Menu = ({
 }
 
 // Consecutive radio items form one group; every other item stands alone.
+// An item with a `heading` starts its own group.
 const groupItems = items => items.reduce((groups, item) => {
   const radio = item.type === 'radio'
   const last = groups[groups.length - 1]
-  if (radio && last?.radio) last.items.push(item)
+  if (radio && last?.radio && !item.heading) last.items.push(item)
   else groups.push({ radio, items: [item] })
   return groups
 }, [])
 
-const MenuGroup = ({ group }) => group.radio
-  ? (
-    <MenuPrimitive.RadioGroup
-      className='odc-menu-group'
-      value={group.items.find(item => item.checked)?.key ?? null}
-    >
-      {group.items.map(item => <MenuEntry key={item.key} item={item} />)}
-    </MenuPrimitive.RadioGroup>
-    )
-  : group.items.map(item => <MenuEntry key={item.key} item={item} />)
+const MenuGroup = ({ group }) => {
+  if (!group.radio) return group.items.map(item => <MenuEntry key={item.key} item={item} />)
+  const [first] = group.items
+  return (
+    <>
+      {/* a titled group draws its separator above the title, not between the title and its first option */}
+      {first.heading && first.separatorBefore && <MenuPrimitive.Separator className='odc-menu-separator' />}
+      <MenuPrimitive.RadioGroup
+        className='odc-menu-group'
+        aria-label={first.heading}
+        value={group.items.find(item => item.checked)?.key ?? null}
+      >
+        {first.heading && (
+          <div className='odc-menu-heading' aria-hidden='true'>
+            {first.headingIcon && <span className='odc-menu-heading-tile'><first.headingIcon className='odc-icon' /></span>}
+            {first.heading}
+          </div>
+        )}
+        {group.items.map(item => <MenuEntry key={item.key} item={item.heading ? { ...item, separatorBefore: false } : item} />)}
+      </MenuPrimitive.RadioGroup>
+    </>
+  )
+}
 
 const MenuEntry = ({ item }) => (
   <>
     {item.separatorBefore && <MenuPrimitive.Separator className='odc-menu-separator' />}
-    <MenuItem item={item} />
+    {item.items ? <MenuSubmenu item={item} /> : <MenuItem item={item} />}
   </>
 )
+
+const MenuSubmenu = ({ item }) => {
+  const dir = useProductDir()
+  const Icon = item.icon
+  return (
+    <MenuPrimitive.SubmenuRoot>
+      <MenuPrimitive.SubmenuTrigger className='odc-menu-item' label={item.label} disabled={item.disabled} render={<button type='button' />} nativeButton>
+        {Icon && <Icon className='odc-icon odc-menu-icon' aria-hidden='true' />}
+        <span className='odc-menu-text'><span className='odc-menu-label'>{item.label}</span></span>
+        <ChevronRight className='odc-icon odc-icon-flip' />
+      </MenuPrimitive.SubmenuTrigger>
+      <MenuPrimitive.Portal className='odc-root' dir={dir}>
+        <MenuPrimitive.Positioner className='odc-menu-positioner' side='inline-end' align='start' sideOffset={sideOffset}>
+          <MenuPrimitive.Popup className='odc-menu' dir={dir}>
+            {item.items.map(child => <MenuEntry key={child.key} item={child} />)}
+          </MenuPrimitive.Popup>
+        </MenuPrimitive.Positioner>
+      </MenuPrimitive.Portal>
+    </MenuPrimitive.SubmenuRoot>
+  )
+}
 
 // A click the browser should handle itself: «open in a new tab / window» (the same test the RecordCard link uses)
 const isModifiedClick = (event) => event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey

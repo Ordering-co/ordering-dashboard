@@ -2,7 +2,8 @@ import React, { useState } from 'react'
 import { useTheme } from 'styled-components'
 
 import { ToastType, useLanguage, useToast } from '../../../../../index'
-import { findConnectedPosIntegration } from '../../../../../utils/posPluginCatalog'
+import { isIntegrationPluginAvailable } from '../../../../../utils/integrationSetupStatus'
+import { findConnectedPosIntegration, getPluginSetupPath } from '../../../../../utils/posPluginCatalog'
 import { ExternalLink } from '../../Shared/Icon'
 import { Button, ConfirmDialog, Skeleton, Status } from '../../Shared/Product'
 import { fillName } from './posMenuModel'
@@ -14,11 +15,13 @@ const fillInstall = (template, { name, current }) => String(template).replace(/_
 /**
  * «Other POS systems» of the store panel (C13 to C17): one row per option of the model (`catalogOptions`, the ones the store is
  * not connected to), in main's order. The action of a row is its option's `action`:
- *  - `book_call`: a link to the setup call in another tab (Checkmate, Deliverect; PM-05), named after the POS; a disabled «Contact admin» for
+ *  - `book_call`: a link to the setup call in another tab (PM-05; no POS has one today), named after the POS; a disabled «Contact admin» for
  *    anyone but an administrator (main , Calendly is for administrators; `restricted` in any option does the same);
  *  - `install`: asks first (C16) and then installs the plugin for the project (W2); a store with no POS also gets it connected (W3);
  *  - `connect`: connects the store to the installed POS (W3);
  *  - `contact_admin`: no button, the note says to contact the administrator (level 2);
+ *  - `enable_plugin`: the plugin of an installed POS is disabled; an administrator enables it for the project, asking first as Install
+ *    does, and a store with no POS also gets it connected. Anyone else gets no button: the note says who can (`askAdmin`);
  *  - `check_again` (main #399): the plugin is still finishing its install; reads it once and connects the store when it is done
  *    (not when the store already has its POS, `keepsCurrentPos`);
  *  - `null`: nothing.
@@ -26,6 +29,10 @@ const fillInstall = (template, { name, current }) => String(template).replace(/_
  * that cannot run is off (failed install, disabled plugin, a store that already has its POS).
  * Everything runs through the handlers of the controller and of the list; the panel hears about the failures and about the POS that
  * has just been connected (`onRequestError`, `onConnected`) to tell the user and to focus its card.
+ *
+ * Usability review of /connect/pos-menu: a new link is born pending (api-core#3587), so «Connect» is the first of two steps. With
+ * `opensSetup` (the panel of a POS) the card of the POS just linked opens its setup page by itself, and «Business connected» is not
+ * said before that setup is done (`quiet`); the button reads «Connecting...» while its request runs.
  */
 export const PosCatalogList = ({
   options,
@@ -39,13 +46,23 @@ export const PosCatalogList = ({
   onConnected,
   onRequestError,
   handleCheckPluginInstall,
-  keepsCurrentPos = false
+  handleEnablePlugin,
+  headingRef,
+  keepsCurrentPos = false,
+  opensSetup = false
 }) => {
   const [, t] = useLanguage()
   const theme = useTheme()
   const [, { showToast }] = useToast()
   // The option being confirmed stays while the dialog fades out
   const [install, setInstall] = useState({ open: false, option: null, current: null })
+  const [enable, setEnable] = useState({ open: false, option: null, current: null, confirmed: false })
+  const [connectingId, setConnectingId] = useState(null)
+
+  // The success message of a link: `false` (none) when the card opens the setup page of the POS right after, else the controller's
+  const quiet = (integration) => (
+    opensSetup && !!getPluginSetupPath(integration?.plugin) && isIntegrationPluginAvailable(integration) ? false : undefined
+  )
 
   if (loading) {
     return (
@@ -88,7 +105,34 @@ export const PosCatalogList = ({
       await handleConnectBusiness(result.integration.id, { enabled: true }, () => {
         updateBusiness?.()
         onConnected?.(result.integration.id)
-      })
+      }, quiet(result.integration))
+    } catch (error) {
+      onRequestError?.(error)
+    }
+  }
+
+  const askEnable = (option) => {
+    const current = option.integration.type === 'pos' ? findConnectedPosIntegration(business, integrations) : null
+    setEnable({ open: true, option, current, confirmed: false })
+  }
+
+  // As Install: the plugin is enabled for the whole project and a store with no POS is connected to it; one that keeps its POS is not
+  const confirmEnable = async () => {
+    const { option, current } = enable
+    const { integration } = option
+    setEnable(previous => ({ ...previous, open: false, confirmed: true }))
+    try {
+      const enabled = await handleEnablePlugin?.(integration)
+      if (!enabled) return
+      if (current) {
+        updateBusiness?.()
+        return
+      }
+      // the plugin has just been enabled: the option still carries it as disabled
+      await handleConnectBusiness(integration.id, { enabled: true }, () => {
+        updateBusiness?.()
+        onConnected?.(integration.id)
+      }, quiet({ ...integration, plugin: integration.plugin && { ...integration.plugin, enabled: true } }))
     } catch (error) {
       onRequestError?.(error)
     }
@@ -96,14 +140,17 @@ export const PosCatalogList = ({
 
   const connect = async (option) => {
     const { integration } = option
+    setConnectingId(integration.id)
     try {
       await handleConnectBusiness(integration.id, { enabled: true }, () => {
         getIntegrations?.()
         updateBusiness?.()
         onConnected?.(integration.id)
-      })
+      }, quiet(integration))
     } catch (error) {
       onRequestError?.(error)
+    } finally {
+      setConnectingId(null)
     }
   }
 
@@ -121,7 +168,7 @@ export const PosCatalogList = ({
       await handleConnectBusiness(installed.id, { enabled: true }, () => {
         updateBusiness?.()
         onConnected?.(installed.id)
-      })
+      }, quiet(installed))
     } catch (error) {
       onRequestError?.(error)
     }
@@ -196,11 +243,23 @@ export const PosCatalogList = ({
       case 'connect':
         return (
           <Button
+            busy={connectingId === option.integration.id}
             disabled={option.disabled}
-            aria-label={fillName(t('POS_MENU_CONNECT_POS', 'Connect _pos_'), { pos: posName })}
+            aria-label={connectingId === option.integration.id ? undefined : fillName(t('POS_MENU_CONNECT_POS', 'Connect _pos_'), { pos: posName })}
             onClick={() => connect(option)}
           >
-            {t('CONNECT', 'Connect')}
+            {connectingId === option.integration.id ? `${t('CONNECTING', 'Connecting')}...` : t('CONNECT', 'Connect')}
+          </Button>
+        )
+      case 'enable_plugin':
+        return (
+          <Button
+            busy={option.busy}
+            disabled={option.disabled}
+            aria-label={option.busy ? undefined : `${t('INTEGRATION_ENABLE_PLUGIN', 'Enable plugin')} · ${posName}`}
+            onClick={() => askEnable(option)}
+          >
+            {t('INTEGRATION_ENABLE_PLUGIN', 'Enable plugin')}
           </Button>
         )
       case 'check_again':
@@ -230,6 +289,8 @@ export const PosCatalogList = ({
 
   const pending = install.option
   const pendingName = pending ? labelOf(pending.integration.name) : ''
+  const enabling = enable.option
+  const enablingName = enabling ? labelOf(enabling.integration.name) : ''
 
   return (
     <>
@@ -258,9 +319,12 @@ export const PosCatalogList = ({
                 {option.installMessage && <span className='psp-note psp-note-danger' dir='auto'>{option.installMessage}</span>}
                 {option.busy
                   ? <span className='psp-note'>{t('INTEGRATION_PLUGIN_INSTALLING_REQUEST', 'Installing plugin...')}</span>
-                  : option.noteKey && option.action !== 'contact_admin' && (
-                    <span className='psp-note'>{t(option.noteKey, option.noteDefault)}</span>
-                  )}
+                  : option.askAdmin
+                    // a disabled plugin for someone who cannot enable it: the note says who can, instead of a Connect that never runs
+                    ? <span className='psp-note'>{t('INTEGRATION_PLUGIN_DISABLED_ASK_ADMIN', 'Plugin disabled. Ask an administrator to enable it.')}</span>
+                    : option.noteKey && option.action !== 'contact_admin' && (
+                      <span className='psp-note'>{t(option.noteKey, option.noteDefault)}</span>
+                    )}
               </span>
               <span className='psp-row-action'>{renderAction(option, name)}</span>
             </li>
@@ -286,6 +350,31 @@ export const PosCatalogList = ({
           : fillInstall(
             t('INSTALL_POS_PLUGIN_CONFIRM', 'This installs _name_ for the whole project and connects it to this store.'),
             { name: pending.integration.name }
+          ))}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={enable.open}
+        tone='primary'
+        title={fillName(t('INTEGRATION_ENABLE_PLUGIN_TITLE', 'Enable the _pos_ plugin for the whole project?'), { pos: enablingName })}
+        confirmLabel={fillName(t('INTEGRATION_ENABLE_PLUGIN_CONFIRM', 'Enable _pos_ plugin'), { pos: enablingName })}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        // Once confirmed the row is read again (its button, the opener, is replaced): the focus goes to the heading of the list, and
+        // from there to the card of the POS if the store gets connected (onConnected). Cancel returns it to the button.
+        returnFocus={() => (enable.confirmed ? headingRef?.current : null)}
+        preferReturnFocus
+        onConfirm={confirmEnable}
+        onCancel={() => setEnable(previous => ({ ...previous, open: false }))}
+      >
+        {enabling && (enable.current
+          ? fillInstall(
+            t('INTEGRATION_ENABLE_PLUGIN_KEEP_CURRENT_BODY', 'This enables the _name_ plugin for the whole project. This store stays connected to _current_.'),
+            { name: enablingName, current: enable.current.name }
+          )
+          : fillInstall(
+            t('INTEGRATION_ENABLE_PLUGIN_CONNECT_BODY', 'This enables the _name_ plugin for the whole project and connects it to this store.'),
+            { name: enablingName }
           ))}
       </ConfirmDialog>
     </>

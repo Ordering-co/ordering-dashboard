@@ -156,7 +156,8 @@ export const ProfessionalBusinessService = (props) => {
           ...businessList,
           loading: false,
           businesses: result,
-          pagination
+          pagination,
+          error: null
         })
       } else {
         setBusinessList({

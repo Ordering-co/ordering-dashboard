@@ -1,13 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Dialog, Skeleton, IconButton } from '../../Shared/Product'
+import { Maximize2 as BsArrowsAngleExpand, Download as BsDownload } from '../../Shared/Icon'
 import 'chartjs-adapter-moment'
 import { lighten } from 'polished'
-import BsArrowsAngleExpand from '@meronex/icons/bs/BsArrowsAngleExpand'
-import BsDownload from '@meronex/icons/bs/BsDownload'
 import { Line } from 'react-chartjs-2'
 import { useLanguage, useUtils } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Modal } from '../../Shared'
 import {
   Container,
   ChartContentWrapper,
@@ -164,18 +161,16 @@ export const AnalyticsDriverOrders = (props) => {
     }
   }, [chartDataList])
 
+  const actionsDisabled = !(isOrders ? chartDataList?.data?.dataset?.dataset?.data : chartDataList?.data?.dataset?.dataset[0]?.data)?.length
+
   return (
     <>
-      <Container>
+      <Container aria-busy={chartDataList?.loading}>
         <ChartHeaderContainer>
           <p>{isOrders ? t('ORDERS', 'Orders') : t('SALES', 'Sales')}</p>
-          <ActionBlock disabled={!(isOrders ? chartDataList?.data?.dataset?.dataset?.data : chartDataList?.data?.dataset?.dataset[0]?.data)?.length}>
-            <button type='button' aria-label={t('EXPAND', 'Expand')} onClick={previewChart}>
-              <BsArrowsAngleExpand />
-            </button>
-            <button type='button' aria-label={t('DOWNLOAD_CSV', 'Download CSV')} onClick={downloadCSV}>
-              <BsDownload className='download-view' />
-            </button>
+          <ActionBlock>
+            <IconButton icon={BsArrowsAngleExpand} label={t('EXPAND', 'Expand')} disabled={actionsDisabled} onClick={previewChart} />
+            <IconButton icon={BsDownload} label={t('DOWNLOAD_CSV', 'Download CSV')} disabled={actionsDisabled} onClick={downloadCSV} />
           </ActionBlock>
         </ChartHeaderContainer>
         <ChartContentWrapper>
@@ -183,7 +178,7 @@ export const AnalyticsDriverOrders = (props) => {
             chartDataList?.loading
               ? (
               <div>
-                <Skeleton height={150} />
+                <Skeleton shape='box' block='var(--od-x-chart-height-compact)' />
                 <GraphLoadingMessage />
               </div>
                 )
@@ -193,10 +188,10 @@ export const AnalyticsDriverOrders = (props) => {
           }
         </ChartContentWrapper>
         <ChartFooterContainer>
-          <h2>{chartDataList?.loading ? <Skeleton width={30} /> : (isOrders ? <TotalOrders /> : <TotalSales />)}</h2>
+          <h2>{chartDataList?.loading ? <Skeleton size='var(--od-x-control-height)' /> : (isOrders ? <TotalOrders /> : <TotalSales />)}</h2>
           {chartDataList?.loading
             ? (
-            <Skeleton width={80} />
+            <Skeleton size='var(--od-x-sk-foot-jump)' />
               )
             : (
             <p>{isOrders ? t('ORDERS', 'Orders') : t('SALES', 'Sales')} {t('TOTALS', 'totals')}</p>
@@ -204,18 +199,17 @@ export const AnalyticsDriverOrders = (props) => {
         </ChartFooterContainer>
       </Container>
       {isShowPreview && (
-        <Modal
-          width='70%'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          closeLabel={t('CLOSE', 'Close')}
           title={isOrders ? t('ORDERS', 'Orders') : t('SALES', 'Sales')}
           open={isShowPreview}
-          onClose={() => setIsShowPreview(false)}
+          onOpenChange={setIsShowPreview}
         >
           <ChartContentWrapper>
             {dataOptions && <Line data={dataOptions} options={options} />}
           </ChartContentWrapper>
-        </Modal>
+        </Dialog>
       )}
     </>
   )

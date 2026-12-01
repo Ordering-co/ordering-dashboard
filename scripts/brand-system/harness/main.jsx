@@ -2,22 +2,18 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { ThemeProvider } from 'styled-components'
 import theme from '../../../src/theme.json'
-import personalization from '../../../src/assets/images/personalization.svg'
-import notFound from '../../../src/assets/images/not-found.svg'
 import storeDummy from '../../../src/assets/images/dummies/store.png'
 import productDummy from '../../../src/assets/images/dummies/product.png'
 import { SpinnerLoader } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SpinnerLoader'
 import { createDashboardTheme, createOrderingTheme } from '../../../src/brand/adapter'
 import { ThemeProvider as DashboardThemeProvider, useTheme as useDashboardTheme } from '../../../src/@/components-dashboard/src/ui/src/contexts/ThemeContext'
-import { Button } from '../../../src/@/components-dashboard/src/ui/src/styles/Buttons'
+import { Button } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Button'
 import { mergeThemePrimary } from '../../../src/utils/bootTheme'
 import { Search, X } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
-import { ButtonsFixture, ActionProbesFixture } from './buttons'
-import { FieldsFixture } from './fields'
 import { SelectsFixture } from './selects'
 import { SelectConsumersFixture } from './select-consumers'
 import { TransitionFixture } from './transition'
-import { SearchBar } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SearchBar'
+import { SearchField } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/FilterBar'
 import { useDashboardBootReveal } from '../../../src/utils/useDashboardBootReveal'
 import '../../../src/brand/ordering.tokens.generated.css'
 import { AppBootLoader, resolveBootDensity } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/AppBootLoader'
@@ -25,6 +21,13 @@ import { PageNotFound } from '../../../src/@/components-dashboard/src/ui/src/com
 import { FeedbackFixtureProvider } from './feedback-language'
 
 const query = new URLSearchParams(window.location.search)
+// These fixtures load candidate tokens at :root. Keep them off the boot isolation control.
+const { ButtonsFixture, ActionProbesFixture } = ['buttons', 'action-probes'].includes(query.get('surface'))
+  ? await import('./buttons')
+  : {}
+const FieldsFixture = query.get('surface') === 'fields'
+  ? (await import('./fields')).FieldsFixture
+  : null
 // Swiper's global variables belong only to this specialized consumer fixture.
 const ProductFieldConsumerFixture = query.get('surface') === 'product-field-consumer'
   ? (await import('./product-field-consumer')).ProductFieldConsumerFixture
@@ -214,8 +217,9 @@ const rtl = query.get('rtl') === 'true'
 document.documentElement.dir = rtl ? 'rtl' : 'ltr'
 document.documentElement.lang = query.get('locale') || (rtl ? 'ar' : 'en')
 const mode = query.get('pilot')
+const mounted = query.get('mounted')
 const density = query.get('density') || resolveBootDensity(query.get('auth') === 'true' ? true : query.get('auth') === 'false' ? false : undefined, query.get('persisted') === 'true' ? 'synthetic-session' : null)
-const fixtureTheme = { ...theme, rtl, images: { ...(query.get('surface') === 'shell-navigation' ? { logos: { logotype: `${import.meta.env.BASE_URL}brand/ordering/1.3.0/assets/logos/ordering-lockup-color${query.get('mode') === 'dark' ? '-on-dark' : ''}.svg` } } : {}), ...(['entity-selectors', 'entity-consumers', 'selection-trees', 'tree-consumers'].includes(query.get('surface')) ? { dummies: { businessLogo: storeDummy, product: productDummy } } : {}), general: { ...(query.get('surface')?.startsWith('feedback') ? { notFound, logotype: `${import.meta.env.BASE_URL}brand/ordering/1.3.0/assets/logos/ordering-lockup-color${query.get('mode') === 'dark' ? '-on-dark' : ''}.svg` } : {}), ...(['outbound-links', 'outbound-link-consumers'].includes(query.get('surface')) ? { personalization } : {}) } } }
+const fixtureTheme = { ...theme, rtl, images: { ...(query.get('surface') === 'shell-navigation' ? { logos: { logotype: `${import.meta.env.BASE_URL}brand/ordering/1.3.0/assets/logos/ordering-lockup-color${query.get('mode') === 'dark' ? '-on-dark' : ''}.svg` } } : {}), ...(['entity-selectors', 'entity-consumers', 'selection-trees', 'tree-consumers'].includes(query.get('surface')) ? { dummies: { businessLogo: storeDummy, product: productDummy } } : {}), general: { ...(query.get('surface')?.startsWith('feedback') ? { logotype: `${import.meta.env.BASE_URL}brand/ordering/1.3.0/assets/logos/ordering-lockup-color${query.get('mode') === 'dark' ? '-on-dark' : ''}.svg` } : {}) } } }
 
 const FoundationControls = () => {
   const [currentTheme, { update, merge }] = useDashboardTheme()
@@ -224,7 +228,7 @@ const FoundationControls = () => {
       <h1>Ordering.co theme integration</h1>
       <p>Local fonts and existing theme operations.</p>
       <code>order_id: 123</code>
-      <Button color='primary' onClick={() => update(mergeThemePrimary(currentTheme, '#123456'))}>Apply fixture tenant</Button>
+      <Button variant='primary' onClick={() => update(mergeThemePrimary(currentTheme, '#123456'))}>Apply fixture tenant</Button>
       <Button onClick={() => merge({ rtl: !currentTheme.rtl })}>Toggle fixture direction</Button>
       <Button onClick={() => merge({ fonts: { ...currentTheme.fonts, primary: { name: 'Fixture Tenant One', weights: [400, 600] } } })}>Apply first fixture font</Button>
       <Button onClick={() => merge({ fonts: { ...currentTheme.fonts, primary: { name: 'Fixture Tenant Two', weights: [400, 700] } } })}>Apply second fixture font</Button>
@@ -244,7 +248,7 @@ const IconsFixture = () => {
       <X title='Close preview' data-testid='labelled-icon' />
       <button aria-label='Search orders'><Search /></button>
       <div data-testid='search-consumer' style={{ width: 260 }}>
-        <SearchBar search={search} onSearch={setSearch} placeholder='Search test records' />
+        <SearchField value={search} onChange={setSearch} label='Search test records' placeholder='Search test records' clearLabel='Clear search' />
       </div>
       <output data-testid='search-value'>{JSON.stringify(search)}</output>
     </main>
@@ -272,25 +276,42 @@ const CoordinatedThemeFixture = () => {
     <main>
       <FixtureLanguageDirection />
       <output data-testid='coordinated-ready'>{String(ready)}</output>
-      <Button color='primary'>Coordinated appearance</Button>
+      <Button variant='primary'>Coordinated appearance</Button>
     </main>
   )
 }
 
 const fixtureSurfaces = { transition: TransitionFixture, foundations: FoundationControls, icons: IconsFixture, buttons: ButtonsFixture, 'action-probes': ActionProbesFixture, fields: FieldsFixture, selects: SelectsFixture, 'select-consumers': SelectConsumersFixture, 'standard-field-consumers': StandardFieldConsumersFixture, 'search-bar-consumer': SearchBarConsumerFixture, 'pagination-button-consumer': PaginationButtonConsumerFixture, 'tabs-consumers': TabsConsumersFixture, 'scroll-tabs-consumers': ScrollTabsConsumersFixture, 'dialog-consumers': DialogConsumersFixture, 'legacy-confirm-consumers': LegacyConfirmConsumersFixture, 'phone-input-consumers': PhoneInputConsumersFixture, 'confirm-admin-consumers': ConfirmAdminConsumersFixture, 'admin-caller': AdminCallerFixture, 'sidebar-consumers': SidebarConsumersFixture, 'address-sidebar-consumer': AddressSidebarConsumerFixture, 'floating-selectors': FloatingSelectorsFixture, 'c4-linked-consumers': C4LinkedConsumersFixture, 'feedback-consumers': FeedbackConsumersFixture, feedback: FeedbackFixture, 'entity-selectors': EntitySelectorsFixture, 'entity-consumers': EntityConsumersFixture, 'selection-trees': SelectionTreesFixture, 'tree-consumers': TreeConsumersFixture, schedules: SchedulesFixture, 'schedule-consumers': ScheduleConsumersFixture, 'scroll-containers': ScrollContainersFixture, 'scroll-consumers': ScrollConsumersFixture, 'identity-business-preview': IdentityBusinessPreviewFixture, 'home-page': HomePageFixture, 'download-products': DownloadProductsFixture, 'messages-shell': MessagesShellFixture, 'profile-sessions': ProfileSessionsFixture, identity: IdentityFixture, 'identity-payment': IdentityPaymentFixture, 'identity-pdf': IdentityPdfFixture, 'auth-forms': AuthFormsFixture, 'shell-controller': ShellControllerFixture, 'shell-navigation': ShellNavigationFixture, 'outbound-links': OutboundLinksFixture, 'outbound-link-consumers': OutboundLinkConsumersFixture, 'technical-tables': TechnicalTablesFixture, 'technical-table-consumers': TechnicalTableConsumersFixture, 'bill-rows': BillRowsFixture, 'bill-row-consumers': BillRowConsumersFixture, spreadsheet: SpreadsheetFixture, 'spreadsheet-consumers': SpreadsheetConsumersFixture, media: MediaFixture, 'media-consumers': MediaConsumersFixture, 'html-editor': HtmlEditorFixture, 'orders-list-styles': OrdersListStylesFixture, 'order-details-d1-styles': OrderDetailsD1StylesFixture, 'order-details-d2-styles': OrderDetailsD2StylesFixture, 'details-d3-styles': DetailsD3StylesFixture, 'orders-delivery-maps-styles': OrdersDeliveryMapsStylesFixture, 'delivery-1-styles': Delivery1StylesFixture, 'delivery-2-styles': Delivery2StylesFixture, 'delivery-3-styles': Delivery3StylesFixture, 'create-custom-order-1-styles': CreateCustomOrder1StylesFixture, 'create-custom-order-2-styles': CreateCustomOrder2StylesFixture, 'all-in-one-appointments-styles': AllInOneAppointmentsStylesFixture, 'print-order-documents': PrintOrderDocumentsFixture, 'product-field-consumer': ProductFieldConsumerFixture, coordination: CoordinatedThemeFixture }
 const FixtureSurface = fixtureSurfaces[query.get('surface')]
+// Named fixtures exercise dashboard consumers with the same root-scoped candidates as the app.
+if (FixtureSurface) await import('../../../src/brand/candidates.css')
 let dashboardFixtureTheme = FixtureSurface && createDashboardTheme(fixtureTheme, { mode: query.get('mode') || 'light' })
 if (dashboardFixtureTheme && query.has('tenant')) dashboardFixtureTheme = mergeThemePrimary(dashboardFixtureTheme, query.get('tenant'))
 
 // redesign Q2-09 (386740ca): the boot loader draws Home's content only on Home and reads the route from the address
 // bar; the harness is served under a base path (/pilot/), so it says which screen it stands for: the Home boot.
 const BOOT_ROUTE = '/home'
+const bootVariant = query.get('variant') || 'home'
+const controlSurface = query.get('surface') === 'control'
+const bootDensitySurface = !FixtureSurface && !query.get('surface') && !mode && !mounted && bootVariant === 'home'
+// The loader consumes candidate tokens inside its brand scope. Keep the control beside it
+// free of those tokens, including when the same document mounts a light or dark pilot.
+if (!FixtureSurface || mounted) {
+  const { default: candidates } = await import('../../../src/brand/candidates.css?inline')
+  const style = document.createElement('style')
+  style.textContent = candidates.replace(/^:root,\s*/m, '')
+  document.head.appendChild(style)
+}
+
+const BrandScope = ({ mode = 'light', children }) => (
+  <div data-ordering-brand data-od-theme={mode}>{children}</div>
+)
 
 const Pilot = ({ mode }) => (
   <ThemeProvider theme={createOrderingTheme(fixtureTheme, { mode })}>
-    <div data-ordering-brand data-od-theme={mode}>
+    <BrandScope mode={mode}>
       <AppBootLoader variant='home' density={density} route={BOOT_ROUTE} />
-    </div>
+    </BrandScope>
   </ThemeProvider>
 )
 
@@ -298,15 +319,22 @@ createRoot(document.getElementById('root')).render(
   <ThemeProvider theme={fixtureTheme}>
     {FixtureSurface
       ? <DashboardThemeProvider theme={dashboardFixtureTheme}><FixtureSurface /></DashboardThemeProvider>
-      : query.get('surface') === 'control'
-        ? <div id='control'><FeedbackFixtureProvider><PageNotFound /></FeedbackFixtureProvider><SpinnerLoader content='Loading dashboard' /></div>
-        : mode ? <Pilot mode={mode} /> : <AppBootLoader variant={query.get('variant') || 'home'} density={density} route={BOOT_ROUTE} content='Loading dashboard' />}
+      : controlSurface
+        ? (
+          <div id='control'>
+            <FeedbackFixtureProvider><PageNotFound /></FeedbackFixtureProvider>
+            <BrandScope><SpinnerLoader content='Loading dashboard' /></BrandScope>
+          </div>
+          )
+        : mode || bootDensitySurface
+          ? <Pilot mode={mode || 'light'} />
+          : <BrandScope><AppBootLoader variant={bootVariant} density={density} route={BOOT_ROUTE} content='Loading dashboard' /></BrandScope>}
   </ThemeProvider>
 )
 
-if (query.get('mounted')) {
+if (mounted) {
   const sibling = document.createElement('div')
   sibling.id = 'brand-sibling'
   document.body.appendChild(sibling)
-  createRoot(sibling).render(<Pilot mode={query.get('mounted')} />)
+  createRoot(sibling).render(<Pilot mode={mounted} />)
 }

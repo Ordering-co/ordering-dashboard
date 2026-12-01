@@ -126,7 +126,7 @@ const DriverSelectorUI = (props) => {
     const _driversOptionList = [
       {
         value: 'default',
-        content: c18 ? <span>{t('SELECT_DRIVER', 'Select driver')}</span> : <Option padding='0px'><span>{t('SELECT_DRIVER', 'Select driver')}</span></Option>,
+        content: c18 ? <span>{t('SELECT_DRIVER', 'Select driver')}</span> : <Option padding='0'><span>{t('SELECT_DRIVER', 'Select driver')}</span></Option>,
         color: 'primary',
         disabled: true,
         showDisable: true
@@ -277,7 +277,7 @@ const DriverSelectorUI = (props) => {
             <FirstSelect
               defaultValue={defaultOption || 'default'}
               options={driversOptionList}
-              optionInnerMaxHeight='200px'
+              optionInnerMaxHeight='calc(var(--od-space-6) * 6)'
               onChange={(driverId) => changeDriver(driverId)}
               isShowSearchBar
               searchBarPlaceholder={t('SEARCH', 'Search')}
@@ -293,7 +293,7 @@ const DriverSelectorUI = (props) => {
             <Select
               defaultValue={defaultOption || 'default'}
               options={driversOptionList}
-              optionInnerMaxHeight='200px'
+              optionInnerMaxHeight='calc(var(--od-space-6) * 6)'
               onChange={(driverId) => changeDriver(driverId)}
               isShowSearchBar
               searchBarIsNotLazyLoad
@@ -313,8 +313,8 @@ const DriverSelectorUI = (props) => {
             ariaLabel={t('DRIVER', 'Driver')}
             defaultValue='default'
             options={driversLoading}
-            optionInnerMargin='10px'
-            optionInnerMaxHeight='200px'
+            optionInnerMargin='var(--od-x-space-2-5)'
+            optionInnerMaxHeight='calc(var(--od-space-6) * 6)'
             className='driver-select'
           />
         </>

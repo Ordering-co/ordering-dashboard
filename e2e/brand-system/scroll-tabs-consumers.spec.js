@@ -85,29 +85,35 @@ for (const mode of ['light', 'dark']) {
       const card = payment.getByText('Card payments', { exact: true })
       const ach = payment.getByText('ACH Bank transfer', { exact: true })
 
+      // PaymentOptionSquare is a Product Tabs now, which reports a change only: clicking the active tab emits nothing
+      // (the legacy tab buttons also re-emitted the active one). Every emitted value is still the bare method string.
+      await card.click()
+      expect(await readPaymentState(page)).toEqual({ events: [], isLoading: false, methodSelected: 'card_payments' })
+      await ach.click()
       await card.click()
       await ach.click()
-      expect(await readPaymentState(page)).toEqual({ events: ['card_payments', 'ach_bank_transfer'], isLoading: false, methodSelected: 'ach_bank_transfer' })
+      expect(await readPaymentState(page)).toEqual({ events: ['ach_bank_transfer', 'card_payments', 'ach_bank_transfer'], isLoading: false, methodSelected: 'ach_bank_transfer' })
       await expect(payment.getByText('Pay with Bank Account', { exact: true })).toBeVisible()
       await payment.getByRole('button', { name: 'Toggle payment loading', exact: true }).click()
       await expect(card).toHaveCount(0)
       await expect(ach).toHaveCount(0)
-      expect(await readPaymentState(page)).toEqual({ events: ['card_payments', 'ach_bank_transfer'], isLoading: true, methodSelected: 'ach_bank_transfer' })
+      expect(await readPaymentState(page)).toEqual({ events: ['ach_bank_transfer', 'card_payments', 'ach_bank_transfer'], isLoading: true, methodSelected: 'ach_bank_transfer' })
     })
 
     test('adds one-shot PaymentOptionSquare keyboard activation without changing its scalar contract', async ({ page }) => {
       await page.goto(fixtureUrl(`surface=scroll-tabs-consumers&mode=${mode}`))
       const payment = page.getByTestId('payment-square-tabs-consumer')
-      const card = payment.getByRole('button', { name: 'Card payments', exact: true })
-      const gift = payment.getByRole('button', { name: 'Gift Cards', exact: true })
+      // the options are Product Tabs (role=tab, aria-selected) instead of buttons with aria-pressed; Enter on the active tab emits nothing
+      const card = payment.getByRole('tab', { name: 'Card payments', exact: true })
+      const gift = payment.getByRole('tab', { name: 'Gift Cards', exact: true })
 
-      await expect(card).toHaveAttribute('aria-pressed', 'true')
+      await expect(card).toHaveAttribute('aria-selected', 'true')
       await card.focus()
       await card.press('Enter')
       await gift.focus()
       await gift.press('Space')
-      expect(await readPaymentState(page)).toEqual({ events: ['card_payments', 'gift_cards'], isLoading: false, methodSelected: 'gift_cards' })
-      await expect(gift).toHaveAttribute('aria-pressed', 'true')
+      expect(await readPaymentState(page)).toEqual({ events: ['gift_cards'], isLoading: false, methodSelected: 'gift_cards' })
+      await expect(gift).toHaveAttribute('aria-selected', 'true')
       await expect(gift).toBeFocused()
     })
   })
@@ -119,7 +125,7 @@ test.describe('real scroll tab consumers touch targets', () => {
   test('keeps both real navigation actions keyboard reachable and at least 44px tall', async ({ page }) => {
     await page.goto(fixtureUrl('surface=scroll-tabs-consumers&mode=light'))
     const productTab = page.getByTestId('product-form-tabs-consumer').getByRole('button', { name: 'Fixture option 2', exact: true })
-    const paymentTab = page.getByTestId('payment-square-tabs-consumer').getByRole('button', { name: 'Card payments', exact: true })
+    const paymentTab = page.getByTestId('payment-square-tabs-consumer').getByRole('tab', { name: 'Card payments', exact: true }) // Product Tabs
 
     for (const tab of [productTab, paymentTab]) {
       await tab.scrollIntoViewIfNeeded()

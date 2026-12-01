@@ -5,6 +5,7 @@ import { useSession } from '../../../contexts/SessionContext'
 import {
   discardBuilderThemeDraft,
   getBuilderPageFailure,
+  getBuilderFranchiseStoreCount,
   getBuilderTheme,
   getBuilderThemeSchema,
   publishBuilderTheme,
@@ -73,7 +74,8 @@ export const RESOLVE_DELAY = 300
  * (`.out_of_range`) comes at the closest limit instead, and saves there.
  */
 export const BuilderThemeEditor = (props) => {
-  const { UIComponent, productId, themeId, onPageFailure } = props
+  const { UIComponent, productId, themeId, onPageFailure, product } = props
+  const franchiseId = product?.franchise_id ?? null
 
   const [ordering] = useApi()
   const [{ token }] = useSession()
@@ -82,9 +84,10 @@ export const BuilderThemeEditor = (props) => {
   const [edits, setEdits] = useState({})
   const [fieldErrors, setFieldErrors] = useState({})
   const [editorAction, setEditorAction] = useState(null)
-  const [resolution, setResolution] = useState({ resolved: null, sources: {}, aliases: {}, loading: false, error: false })
+  const [resolvedDraft, setResolvedDraft] = useState(null)
+  // How many enabled stores the website's franchise has (its screens suggest a layout by it); null while unknown
+  const [franchiseStores, setFranchiseStores] = useState({ total: null, loading: false, error: false })
   const loadRequest = useRef(0)
-  const resolveRequest = useRef(0)
 
   const failPage = (response) => {
     const pageFailure = getBuilderPageFailure(response)
@@ -156,26 +159,31 @@ export const BuilderThemeEditor = (props) => {
 
   const hasEdits = Object.keys(edits).length > 0
 
-  // What the theme resolves to: the theme's own until there are changes, then the API's with them
+  // Keep a resolve response tied to the theme and edits sent with it. Returning
+  // to a saved value removes its edit, but the previous response may still have it.
   const theme = themeState.theme
+  const resolvedCurrentDraft = resolvedDraft?.theme === theme && resolvedDraft?.edits === edits ? resolvedDraft : null
+  const resolutionFromSaved = !!theme && hasEdits && !resolvedCurrentDraft?.result
+  const answer = resolvedCurrentDraft?.result ?? theme
+  const resolution = {
+    resolved: answer?.resolved ?? null,
+    sources: answer?.sources || {},
+    aliases: answer?.aliases || {},
+    ...(resolutionFromSaved && { fromSaved: true }),
+    loading: !!theme && hasEdits && !resolvedCurrentDraft,
+    error: hasEdits && (resolvedCurrentDraft?.error ?? false)
+  }
   useEffect(() => {
-    const requestId = ++resolveRequest.current
-    if (!theme) return
-    if (!hasEdits) {
-      setResolution({ resolved: theme.resolved ?? null, sources: theme.sources || {}, aliases: theme.aliases || {}, loading: false, error: false })
-      return
-    }
-    setResolution(prev => ({ ...prev, loading: true }))
+    if (!theme || !hasEdits) return
+    let active = true
     const timer = setTimeout(async () => {
       const response = await resolveBuilderTheme(ordering, token, productId, themeId, edits)
-      if (requestId !== resolveRequest.current) return
-      if (response.error) {
-        setResolution(prev => ({ ...prev, loading: false, error: true }))
-        return
-      }
-      setResolution({ resolved: response.result?.resolved ?? null, sources: response.result?.sources || {}, aliases: response.result?.aliases || {}, loading: false, error: false })
+      if (active) setResolvedDraft({ theme, edits, result: response.error ? null : response.result, error: response.error })
     }, RESOLVE_DELAY)
-    return () => clearTimeout(timer)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
   }, [theme, edits])
 
   /** Saves the changes; a theme shown converted (`upgraded_from`) saves converted, with or without them. */
@@ -237,11 +245,26 @@ export const BuilderThemeEditor = (props) => {
     load()
   }, [token, productId, themeId, ordering.root])
 
+  // One request for a page of one, whose pagination has the total
+  useEffect(() => {
+    if (!token || franchiseId === null) {
+      setFranchiseStores({ total: null, loading: false, error: false })
+      return undefined
+    }
+    let stale = false
+    setFranchiseStores({ total: null, loading: true, error: false })
+    getBuilderFranchiseStoreCount(ordering, token, franchiseId).then(({ error, total }) => {
+      if (!stale) setFranchiseStores({ total, loading: false, error })
+    })
+    return () => { stale = true }
+  }, [token, ordering?.root, franchiseId])
+
   return (
     <>
       {UIComponent && (
         <UIComponent
           {...props}
+          franchiseStores={franchiseStores}
           schemaState={schemaState}
           themeState={themeState}
           current={current}

@@ -97,7 +97,7 @@ describe('OrderToPrintTicket print contract', () => {
     expect(document).toHaveTextContent('Comment: Keep this printable comment with the product')
 
     const subtotal = screen.getByText('Subtotal')
-    expect(getComputedStyle(subtotal).width).toBe('70%')
+    expect(getComputedStyle(subtotal).inlineSize).toBe('70%')
     expect(getComputedStyle(document).fontFamily).toContain('arial')
     expect(getComputedStyle(document).overflowWrap).toBe('anywhere')
   })

@@ -14,15 +14,11 @@
   font-family: var(--od-font-sans);
 }
 
-/*
- * The hosts (Shared/UI SideBar and Modal) draw their close button absolutely at the inline end of the first line, as far from the
- * panel's edge as this padding and up to a 44px target wide: the head keeps that room free, so «⋯» sits beside the close, never under it.
- */
+/* The host (a Product Sheet) draws its own header and close button, so the head has nothing to reserve. */
 .lld-head {
   display: flex;
   align-items: center;
   gap: var(--od-space-2);
-  padding-inline-end: calc(var(--od-x-target-coarse) + var(--od-space-2));
 }
 
 .lld-title {

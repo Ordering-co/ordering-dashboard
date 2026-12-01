@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import { useLanguage } from '../../../../../index'
+import { InlineNotice, SegmentedControl } from '../../Shared/Product'
 import { McpCopyButton } from './shared'
 import { buildMcpSetupPrompt } from './setupPrompt'
 import {
@@ -14,10 +15,7 @@ import {
 } from './utils'
 import {
   CodeBlock,
-  GuideTab,
-  GuideTabs,
   GuideActions,
-  Notice,
   OptionLabel,
   PromptRow,
   SetupSection,
@@ -58,9 +56,9 @@ export const McpSetupGuide = ({ status }) => {
           <Code>{buildClaudeCodeJson(url)}</Code>
           <OptionLabel>{t('MCP_GUIDE_CLAUDE_COMMAND_HELP', 'Or run this command in the project folder')}</OptionLabel>
           <Code>{buildClaudeCodeCommand(url)}</Code>
-          <Notice $tone='info'>
+          <InlineNotice tone='info' live={false}>
             {t('MCP_GUIDE_CLAUDE_HEADER_WARNING', 'Do not paste the key itself in --header: it stays in your shell history. The single quotes keep _env_ as it is, and Claude Code reads the variable when it connects.').replace('_env_', `\${${MCP_ENV_VAR}}`)}
-          </Notice>
+          </InlineNotice>
         </li>
         <li>
           <h3>{t('MCP_GUIDE_CHECK_TITLE', 'Check the connection')}</h3>
@@ -79,9 +77,9 @@ export const McpSetupGuide = ({ status }) => {
           <Code>{buildCodexToml(url)}</Code>
           <OptionLabel>{t('MCP_GUIDE_CODEX_COMMAND_HELP', 'Or run this command')}</OptionLabel>
           <Code>{buildCodexCommand(url)}</Code>
-          <Notice $tone='info'>
+          <InlineNotice tone='info' live={false}>
             {t('MCP_GUIDE_CODEX_ENV_NOTE', 'Codex reads the key from _env_ on every request and sends it as a bearer token. The key is not written in config.toml.').replace('_env_', MCP_ENV_VAR)}
-          </Notice>
+          </InlineNotice>
         </li>
         <li>
           <h3>{t('MCP_GUIDE_CHECK_TITLE', 'Check the connection')}</h3>
@@ -106,9 +104,9 @@ export const McpSetupGuide = ({ status }) => {
         <GuideActions>
           <McpCopyButton text={buildMcpSetupPrompt()} buttonText={t('MCP_COPY_CONNECT_PROMPT', 'Copy prompt to connect')} />
         </GuideActions>
-        <Notice $tone='info'>
+        <InlineNotice tone='info' live={false}>
           {t('MCP_INSTALL_BOUNDARY', 'Browser success confirms credential delivery. The terminal verifies detected client registrations; only a tool call in your client proves the connection. A remote installer configures its own machine.')}
-        </Notice>
+        </InlineNotice>
         <p>{t('MCP_REST_OPTION', 'MCP read is the default. REST is a separate option checked by default, with broad user permissions and no expiry. Uncheck it if unnecessary; MCP read does not restrict REST.')}</p>
         <p>
           <a href={languageState?.language?.code === 'es' ? 'https://docs.ordering.co/es/docs/developers/mcp/' : 'https://docs.ordering.co/docs/developers/mcp/'} target='_blank' rel='noopener noreferrer'>{t('MCP_FULL_GUIDE', 'Complete guide')}</a>
@@ -121,10 +119,12 @@ export const McpSetupGuide = ({ status }) => {
         <details>
           <summary>{t('MCP_MANUAL_SETUP', 'Manual configuration')}</summary>
           <p>{t('MCP_GUIDE_HELP', 'Pick your assistant. The steps already use the URL of this project.')}</p>
-          <GuideTabs>
-            <GuideTab type='button' aria-pressed={client === 'claude'} $active={client === 'claude'} onClick={() => setClient('claude')}>Claude Code</GuideTab>
-            <GuideTab type='button' aria-pressed={client === 'codex'} $active={client === 'codex'} onClick={() => setClient('codex')}>Codex</GuideTab>
-          </GuideTabs>
+          <SegmentedControl
+            label={t('MCP_GUIDE_HELP', 'Pick your assistant. The steps already use the URL of this project.')}
+            value={client}
+            onValueChange={setClient}
+            options={[{ value: 'claude', label: 'Claude Code' }, { value: 'codex', label: 'Codex' }]}
+          />
           {clients[client]}
         </details>
       </SetupSection>

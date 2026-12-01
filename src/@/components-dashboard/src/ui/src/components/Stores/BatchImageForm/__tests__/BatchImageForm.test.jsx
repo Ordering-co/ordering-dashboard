@@ -20,11 +20,6 @@ vi.mock('../../../../../../index', () => ({
   DragAndDrop: ({ children }) => <div>{children}</div>,
   BatchImageForm: ({ UIComponent, ...props }) => <UIComponent {...props} />
 }))
-vi.mock('../../../Shared', () => ({
-  Alert: ({ open, title, content }) => (
-    open ? <div role='alertdialog' aria-label={title}>{[].concat(content).join(' | ')}</div> : null
-  )
-}))
 
 import { BatchImageForm } from '../index'
 
@@ -45,6 +40,20 @@ const renderForm = (props = {}) => renderWithProviders(
 describe('BatchImageForm UI', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it('accepts WebP files named for a product and retains the size limit', () => {
+    const upload = vi.fn()
+    const { container } = renderForm({ products: [{ id: 42 }], handleUploadImages: upload })
+    const input = container.querySelector('input[type=file]')
+    expect(input).toHaveAttribute('accept', expect.stringContaining('image/webp'))
+    const file = new File(['image'], '42.webp', { type: 'image/webp' })
+    fireEvent.change(input, { target: { files: [file] } })
+    expect(upload).toHaveBeenLastCalledWith([file])
+    const oversized = new File([new Uint8Array(2049 * 1024)], '42.webp', { type: 'image/webp' })
+    fireEvent.change(input, { target: { files: [oversized] } })
+    expect(upload).toHaveBeenLastCalledWith([])
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('The maximum image size is 2 megabytes')
   })
 
   it('D16a: Save takes the event from its click, not from the global, and does not submit the form', () => {

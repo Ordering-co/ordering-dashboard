@@ -1,12 +1,11 @@
 import React from 'react'
 import { useLanguage, DriversGroupOrders as DriversGroupOrdersController } from '../../../../../index'
 import { useTheme } from 'styled-components'
-import { Input, Checkbox } from '../../../styles'
+import { Checkbox, TextField } from '../../Shared/Product'
 
 import {
   GroupOrdersContainer,
   FieldWrapper,
-  UseMapsApiCheckboxContainer,
   MapsApiDescriptionContainer,
   MaxTimeInputsContainer,
   IconImage,
@@ -35,85 +34,79 @@ const DriversGroupOrdersUI = (props) => {
     <GroupOrdersContainer>
       <h1>{t('GROUP_ORDERS', 'Group orders')}</h1>
       <FieldWrapper>
-        <label htmlFor='drivers-group-orders-max-orders'>{t('MAX_NUMBER_ORDERS', 'Maximum number of orders')}</label>
-        <Input
+        <TextField
           id='drivers-group-orders-max-orders'
+          label={t('MAX_NUMBER_ORDERS', 'Maximum number of orders')}
           value={changesState?.orders_group_max_orders ?? curDriversGroup?.orders_group_max_orders ?? 0}
-          onChange={e => onChangeNumberInput('orders_group_max_orders', e.target.value)}
+          onChange={value => onChangeNumberInput('orders_group_max_orders', value)}
         />
       </FieldWrapper>
       <FieldWrapper as='fieldset'>
         <legend>{t('MAX_TIME_BETWEEN_ORDER', 'Maximum time between orders')}</legend>
         <MaxTimeInputsContainer>
-          <Input
+          <TextField
             aria-label={t('HOURS', 'Hours')}
             value={maxTimeBetweenOrder?.hour ?? ''}
-            onChange={e => handleChangeMaxTimeBetweenOrder(e.target.value, 'hour')}
+            onChange={value => handleChangeMaxTimeBetweenOrder(value, 'hour')}
           />
           <strong aria-hidden='true'>&#8282;</strong>
-          <Input
+          <TextField
             aria-label={t('MINUTES', 'Minutes')}
             value={maxTimeBetweenOrder?.minute ?? ''}
-            onChange={e => handleChangeMaxTimeBetweenOrder(e.target.value, 'minute')}
-            maxlength='2'
+            onChange={value => handleChangeMaxTimeBetweenOrder(value, 'minute')}
+            maxLength={2}
           />
           <strong aria-hidden='true'>&#8282;</strong>
-          <Input
+          <TextField
             aria-label={t('SECONDS', 'Seconds')}
             value={maxTimeBetweenOrder?.second ?? ''}
-            onChange={e => handleChangeMaxTimeBetweenOrder(e.target.value, 'second')}
-            maxlength='2'
+            onChange={value => handleChangeMaxTimeBetweenOrder(value, 'second')}
+            maxLength={2}
           />
         </MaxTimeInputsContainer>
       </FieldWrapper>
       <FieldWrapper>
-        <label htmlFor='drivers-group-orders-max-distance-pickup'>{t('MAX_DISTANCE_BETWEEN_BUSINESS', 'Maximum distance between businesses in meters')}</label>
         <MaxTimeBusinessInputContainer>
           <IconImage
             aria-hidden='true'
             url={theme.images?.icons?.shopToShop}
           />
-          <Input
+          <TextField
             id='drivers-group-orders-max-distance-pickup'
+            label={t('MAX_DISTANCE_BETWEEN_BUSINESS', 'Maximum distance between businesses in meters')}
             value={changesState?.orders_group_max_distance_between_pickup ?? curDriversGroup?.orders_group_max_distance_between_pickup ?? ''}
-            onChange={e => onChangeNumberInput('orders_group_max_distance_between_pickup', e.target.value)}
+            onChange={value => onChangeNumberInput('orders_group_max_distance_between_pickup', value)}
           />
         </MaxTimeBusinessInputContainer>
       </FieldWrapper>
       <FieldWrapper>
-        <label htmlFor='drivers-group-orders-max-distance-delivery'>{t('MAX_DISTANCE_BETWEEN_DELIVERY', 'Maximum distance between deliveries in meters')}</label>
         <MaxTimeBusinessInputContainer>
           <IconImage
             aria-hidden='true'
             url={theme.images?.icons?.homeToHome}
           />
-          <Input
+          <TextField
             id='drivers-group-orders-max-distance-delivery'
+            label={t('MAX_DISTANCE_BETWEEN_DELIVERY', 'Maximum distance between deliveries in meters')}
             value={changesState?.orders_group_max_distance_between_delivery ?? curDriversGroup?.orders_group_max_distance_between_delivery ?? ''}
-            onChange={e => onChangeNumberInput('orders_group_max_distance_between_delivery', e.target.value)}
+            onChange={value => onChangeNumberInput('orders_group_max_distance_between_delivery', value)}
           />
         </MaxTimeBusinessInputContainer>
       </FieldWrapper>
       <FieldWrapper>
-        <UseMapsApiCheckboxContainer>
-          <Checkbox
-            id='drivers-group-orders-use-maps-api'
-            aria-describedby='drivers-group-orders-use-maps-api-hint'
-            checked={changesState?.orders_group_use_maps_api ?? curDriversGroup?.orders_group_use_maps_api ?? false}
-            onChange={e => handleChangesState({ orders_group_use_maps_api: e.target.checked })}
-          />
-          <MapsApiDescriptionContainer>
-            <label htmlFor='drivers-group-orders-use-maps-api'>
-              {t('USE_MAPS_API', 'Use maps api')}
-            </label>
-            <p id='drivers-group-orders-use-maps-api-hint'>
-              <span>{t('GOOGLE_MAPS_EXTRA_COST', 'Using this generates extra charges on your Google Maps usage.')}</span>
-              <a href='https://console.cloud.google.com/home/dashboard' target='_blank' rel='noopener noreferrer'>
-                {t('GO_TO_GOOGLE_CONSOLE', 'Go to Google Console')}
-              </a>
-            </p>
-          </MapsApiDescriptionContainer>
-        </UseMapsApiCheckboxContainer>
+        <Checkbox
+          aria-describedby='drivers-group-orders-use-maps-api-hint'
+          checked={Boolean(changesState?.orders_group_use_maps_api ?? curDriversGroup?.orders_group_use_maps_api)}
+          onCheckedChange={checked => handleChangesState({ orders_group_use_maps_api: checked })}
+        >
+          {t('USE_MAPS_API', 'Use maps api')}
+        </Checkbox>
+        <MapsApiDescriptionContainer id='drivers-group-orders-use-maps-api-hint'>
+          <span>{t('GOOGLE_MAPS_EXTRA_COST', 'Using this generates extra charges on your Google Maps usage.')}</span>
+          <a href='https://console.cloud.google.com/home/dashboard' target='_blank' rel='noopener noreferrer'>
+            {t('GO_TO_GOOGLE_CONSOLE', 'Go to Google Console')}
+          </a>
+        </MapsApiDescriptionContainer>
       </FieldWrapper>
       {/* (changesState?.type === 0 || (typeof changesState?.type === 'undefined' && driversGroup?.type === 0)) */}
       {(changesState?.orders_group_use_maps_api || (typeof changesState?.orders_group_use_maps_api === 'undefined' && curDriversGroup?.orders_group_use_maps_api)) && (
@@ -126,24 +119,24 @@ const DriversGroupOrdersUI = (props) => {
                 url={theme.images?.icons?.shopToShop}
               />
               <MaxTimeInputsContainer>
-                <Input
+                <TextField
                   aria-label={t('HOURS', 'Hours')}
                   value={maxTimeBetweenBusiness?.hour ?? ''}
-                  onChange={e => handleChangeMaxTimeBetweenBusiness(e.target.value, 'hour')}
+                  onChange={value => handleChangeMaxTimeBetweenBusiness(value, 'hour')}
                 />
                 <strong aria-hidden='true'>&#8282;</strong>
-                <Input
+                <TextField
                   aria-label={t('MINUTES', 'Minutes')}
                   value={maxTimeBetweenBusiness?.minute ?? ''}
-                  onChange={e => handleChangeMaxTimeBetweenBusiness(e.target.value, 'minute')}
-                  maxlength='2'
+                  onChange={value => handleChangeMaxTimeBetweenBusiness(value, 'minute')}
+                  maxLength={2}
                 />
                 <strong aria-hidden='true'>&#8282;</strong>
-                <Input
+                <TextField
                   aria-label={t('SECONDS', 'Seconds')}
                   value={maxTimeBetweenBusiness?.second ?? ''}
-                  onChange={e => handleChangeMaxTimeBetweenBusiness(e.target.value, 'second')}
-                  maxlength='2'
+                  onChange={value => handleChangeMaxTimeBetweenBusiness(value, 'second')}
+                  maxLength={2}
                 />
               </MaxTimeInputsContainer>
             </FieldRowContainer>
@@ -156,24 +149,24 @@ const DriversGroupOrdersUI = (props) => {
                 url={theme.images?.icons?.homeToHome}
               />
               <MaxTimeInputsContainer>
-                <Input
+                <TextField
                   aria-label={t('HOURS', 'Hours')}
                   value={maxTimeBetweenDelivery?.hour ?? ''}
-                  onChange={e => handleChangeMaxTimeBetweenDelivery(e.target.value, 'hour')}
+                  onChange={value => handleChangeMaxTimeBetweenDelivery(value, 'hour')}
                 />
                 <strong aria-hidden='true'>&#8282;</strong>
-                <Input
+                <TextField
                   aria-label={t('MINUTES', 'Minutes')}
                   value={maxTimeBetweenDelivery?.minute ?? ''}
-                  onChange={e => handleChangeMaxTimeBetweenDelivery(e.target.value, 'minute')}
-                  maxlength='2'
+                  onChange={value => handleChangeMaxTimeBetweenDelivery(value, 'minute')}
+                  maxLength={2}
                 />
                 <strong aria-hidden='true'>&#8282;</strong>
-                <Input
+                <TextField
                   aria-label={t('SECONDS', 'Seconds')}
                   value={maxTimeBetweenDelivery?.second ?? ''}
-                  onChange={e => handleChangeMaxTimeBetweenDelivery(e.target.value, 'second')}
-                  maxlength='2'
+                  onChange={value => handleChangeMaxTimeBetweenDelivery(value, 'second')}
+                  maxLength={2}
                 />
               </MaxTimeInputsContainer>
             </FieldRowContainer>

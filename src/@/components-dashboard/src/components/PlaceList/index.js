@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
@@ -29,7 +29,9 @@ export const PlaceList = (props) => {
   const [selectedZoneDropdown, setSelectedZoneDropdown] = useState(null)
   const [selectedZoneList, setSelectedZoneList] = useState([])
   const [selectedCountries, setSelectedCountries] = useState([])
-  const [startSeveralDeleteStart, setStartSeveralDeleteStart] = useState(false)
+  const [bulkDeleteKind, setBulkDeleteKind] = useState(null)
+  const [isDeletingCity, setIsDeletingCity] = useState(false)
+  const cityDeleteInFlight = useRef(false)
 
   /**
    * Method to get the countries from API
@@ -134,22 +136,22 @@ export const PlaceList = (props) => {
         const countries = countriesState.countries.filter(country => country.id !== countryId)
         setCountriesState({ ...countriesState, countries })
         showToast(ToastType.Success, t('COUNTRY_DELETED', 'Country deleted'))
-        if (startSeveralDeleteStart) {
+        if (bulkDeleteKind === 'countries') {
           const contriesList = [...selectedCountries]
           contriesList.shift()
           if (contriesList.length === 0) {
-            setStartSeveralDeleteStart(false)
+            setBulkDeleteKind(null)
           }
           setSelectedCountries(contriesList)
         }
         setActionState({ ...actionState, loading: false })
       } else {
         setActionState({ ...actionState, loading: false, error: result })
-        setStartSeveralDeleteStart(false)
+        if (bulkDeleteKind === 'countries') setBulkDeleteKind(null)
       }
     } catch (err) {
       setActionState({ loading: false, error: [err.message] })
-      setStartSeveralDeleteStart(false)
+      if (bulkDeleteKind === 'countries') setBulkDeleteKind(null)
     }
   }
 
@@ -188,36 +190,35 @@ export const PlaceList = (props) => {
   /**
    * Method to delete the city from API
    */
-  const handleDeleteCity = async (countryId, cityId) => {
+  const handleDeleteCity = async (countryId, cityId, fromBulk = false) => {
+    if (cityDeleteInFlight.current || (!fromBulk && bulkDeleteKind === 'cities')) return
+    cityDeleteInFlight.current = true
+    setIsDeletingCity(true)
     try {
       showToast(ToastType.Info, t('LOADING', 'Loading'))
       setActionState({ ...actionState, loading: true })
       const { content: { error, result } } = await ordering.countries(countryId).cities(cityId).delete()
       if (!error) {
-        const countries = countriesState.countries.map(country => {
-          if (parseInt(country.id) === parseInt(countryId)) {
-            const cities = country.cities.filter(city => city.id !== cityId)
-            country.cities = cities
-          }
-          return country
-        })
-        setCountriesState({ ...countriesState, countries })
+        setCountriesState(previous => ({
+          ...previous,
+          countries: previous.countries.map(country => Number(country.id) === Number(countryId)
+            ? { ...country, cities: country.cities.filter(city => city.id !== cityId) }
+            : country)
+        }))
         showToast(ToastType.Success, t('CITY_REMOVED', 'City removed'))
-        if (startSeveralDeleteStart) {
-          const cityList = [...selectedCityList]
-          cityList.shift()
-          if (cityList.length === 0) {
-            setStartSeveralDeleteStart(false)
-          }
-          setSelectedCityList(cityList)
-        }
+        if (bulkDeleteKind === 'cities' && selectedCityList.length === 1) setBulkDeleteKind(null)
+        setSelectedCityList(previous => previous.filter(city => city.id !== cityId))
+        setActionState({ ...actionState, loading: false })
       } else {
         setActionState({ ...actionState, loading: false, error: result })
-        setStartSeveralDeleteStart(false)
+        if (bulkDeleteKind === 'cities') setBulkDeleteKind(null)
       }
     } catch (err) {
       setActionState({ loading: false, error: [err.message] })
-      setStartSeveralDeleteStart(false)
+      if (bulkDeleteKind === 'cities') setBulkDeleteKind(null)
+    } finally {
+      cityDeleteInFlight.current = false
+      setIsDeletingCity(false)
     }
   }
 
@@ -297,29 +298,31 @@ export const PlaceList = (props) => {
   }
 
   const handleCheckboxClick = (city) => {
-    const found = selectedCityList.find(_city => _city?.id === city.id)
-    if (!found) {
-      setSelectedCityList([...selectedCityList, city])
-    } else {
-      const cities = selectedCityList.filter(_city => _city.id !== city.id)
-      setSelectedCityList(cities)
-    }
+    if (bulkDeleteKind === 'cities') return
+    setSelectedCityList(previous => previous.some(selected => selected.id === city.id)
+      ? previous.filter(selected => selected.id !== city.id)
+      : [...previous, city])
   }
 
-  const handleAllCheckboxClick = () => {
-    const cities = countriesState.countries?.reduce((_cities, country) => [..._cities, ...country?.cities], [])
-    if (cities.length === selectedCityList.length) {
-      setSelectedCityList([])
-    } else {
-      setSelectedCityList(cities)
-    }
+  const handleAllCheckboxClick = (checked, visibleCities) => {
+    if (bulkDeleteKind === 'cities') return
+    setSelectedCityList(previous => {
+      const selection = new Map(previous.map(city => [city.id, city]))
+      for (const city of visibleCities) {
+        if (checked) selection.set(city.id, city)
+        else selection.delete(city.id)
+      }
+      return [...selection.values()]
+    })
   }
 
   /**
    * Method to delete the several cities from API
    */
   const handleSeveralDeleteCities = () => {
-    setStartSeveralDeleteStart(true)
+    if (selectedCityList.length > 0 && !cityDeleteInFlight.current) {
+      setBulkDeleteKind(previous => previous ?? 'cities')
+    }
   }
 
   /**
@@ -423,21 +426,21 @@ export const PlaceList = (props) => {
         setDropdownOptionsState({ ...dropdownOptionsState, options: dropdownOptions })
         showToast(ToastType.Success, t('ZONE_REMOVED', 'Zone removed'))
 
-        if (startSeveralDeleteStart) {
+        if (bulkDeleteKind === 'zones') {
           const zoneList = [...selectedZoneList]
           zoneList.shift()
           if (zoneList.length === 0) {
-            setStartSeveralDeleteStart(false)
+            setBulkDeleteKind(null)
           }
           setSelectedZoneList(zoneList)
         }
       } else {
         setActionState({ ...actionState, loading: false, error: content.result })
-        setStartSeveralDeleteStart(false)
+        if (bulkDeleteKind === 'zones') setBulkDeleteKind(null)
       }
     } catch (err) {
       setActionState({ loading: false, error: [err.message] })
-      setStartSeveralDeleteStart(false)
+      if (bulkDeleteKind === 'zones') setBulkDeleteKind(null)
     }
   }
 
@@ -464,23 +467,23 @@ export const PlaceList = (props) => {
    * Method to delete the several cities from API
    */
   const handleSeveralDeleteZones = () => {
-    setStartSeveralDeleteStart(true)
+    if (selectedZoneList.length > 0) setBulkDeleteKind(previous => previous ?? 'zones')
   }
 
   useEffect(() => {
-    if (!startSeveralDeleteStart || selectedZoneList.length === 0) return
+    if (bulkDeleteKind !== 'zones' || selectedZoneList.length === 0) return
     handleDeleteZone(selectedZoneList[0]?.id)
-  }, [selectedZoneList, startSeveralDeleteStart])
+  }, [selectedZoneList, bulkDeleteKind])
 
   useEffect(() => {
-    if (!startSeveralDeleteStart || selectedCityList.length === 0) return
-    handleDeleteCity(selectedCityList[0]?.country_id, selectedCityList[0]?.id)
-  }, [selectedCityList, startSeveralDeleteStart])
+    if (bulkDeleteKind !== 'cities' || selectedCityList.length === 0) return
+    handleDeleteCity(selectedCityList[0]?.country_id, selectedCityList[0]?.id, true)
+  }, [selectedCityList, bulkDeleteKind])
 
   useEffect(() => {
-    if (!startSeveralDeleteStart || selectedCountries.length === 0) return
+    if (bulkDeleteKind !== 'countries' || selectedCountries.length === 0) return
     handleDeleteCountry(selectedCountries[0]?.id)
-  }, [selectedCountries, startSeveralDeleteStart])
+  }, [selectedCountries, bulkDeleteKind])
 
   useEffect(() => {
     setChangesState({})
@@ -518,10 +521,13 @@ export const PlaceList = (props) => {
           handleSaveCity={handleSaveCity}
           handleAddCity={handleAddCity}
           selectedCityList={selectedCityList}
+          isDeletingCities={isDeletingCity || bulkDeleteKind === 'cities'}
           handleCheckboxClick={handleCheckboxClick}
           handleAllCheckboxClick={handleAllCheckboxClick}
           handleSeveralDeleteCities={handleSeveralDeleteCities}
-          handleSeveralDeleteCountries={() => setStartSeveralDeleteStart(true)}
+          handleSeveralDeleteCountries={() => {
+            if (selectedCountries.length > 0) setBulkDeleteKind(previous => previous ?? 'countries')
+          }}
           handleUpdateDropdown={handleUpdateDropdown}
           openZoneDropdown={openZoneDropdown}
           setOpenZonedropdown={setOpenZonedropdown}

@@ -1,6 +1,5 @@
 // Actual style facades, distinct from the Shared component barrel's Tabs.
-export { Button, IconButton, ButtonLink, LinkButton } from '../../../src/@/components-dashboard/src/ui/src/styles/Buttons'
-export { Input, TextArea } from '../../../src/@/components-dashboard/src/ui/src/styles/Inputs'
+export { Button, IconButton, ButtonLink, LinkButton, Input, TextArea } from './control-fixture-seams'
 export { Switch } from '../../../src/@/components-dashboard/src/ui/src/styles/Switch'
 export { Tabs, Tab } from '../../../src/@/components-dashboard/src/ui/src/styles/Tabs'
 export { Checkbox } from '../../../src/@/components-dashboard/src/ui/src/styles/Checkbox'

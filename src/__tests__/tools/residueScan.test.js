@@ -3,8 +3,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { formatRatchet, loadFamilies, ratchet } from '../../../scripts/redesign/gates.mjs'
 import {
   ALIASES,
+  BASELINE_PATH,
   REPO_ROOT,
   ScanError,
   check,
@@ -31,8 +33,9 @@ describe('residue scan: barrels (fixture)', () => {
     })
   })
 
-  it('reports the chain and the importing files of a hit', () => {
-    const hit = run(['/good']).routes['/good'].legacy[0]
+  it('reports the chains and importing files for module and package hits', () => {
+    const { routes } = run(['/good', '/pkg'])
+    const [hit] = routes['/good'].legacy
     expect(hit.importers).toEqual(['@/components-dashboard/src/ui/components/Wanted/index.js'])
     expect(hit.importerCount).toBe(1)
     expect(hit.chain).toEqual([
@@ -40,6 +43,11 @@ describe('residue scan: barrels (fixture)', () => {
       '@/components-dashboard/src/ui/components/Wanted/index.js',
       '@/components-dashboard/src/ui/styles/Buttons/index.js'
     ])
+    const [pkg] = routes['/pkg'].legacy
+    const importer = '@/components-dashboard/src/ui/components/Starred/index.js'
+    expect(pkg.importers).toEqual([importer])
+    expect(pkg.importerCount).toBe(1)
+    expect(pkg.chain).toEqual(['pages/Pkg/index.js', importer])
   })
 
   it('does not enter the barrel file itself (reached files = page + the defining module + its imports)', () => {
@@ -75,6 +83,19 @@ describe('residue scan: the gate (fixture)', () => {
     ])
     const covered = check(run(['/good']), exceptions(fixture('exceptions.json')))
     expect(covered).toMatchObject({ ok: true, residue: [], stale: [] })
+  })
+
+  it('keeps a clean route below the fixture maximum and reports a regression at that limit', () => {
+    const result = run(['/clean', '/good', '/pkg'])
+    const comparisonDebt = Math.max(...['/good', '/pkg'].map(path => result.routes[path].legacy.length))
+    expect(result.routes['/clean'].legacy.length).toBeLessThan(comparisonDebt)
+    expect(result.routes['/good'].legacy.length).toBe(comparisonDebt)
+    const baseline = { routes: { '/clean': [], '/good': [], '/pkg': ['pkg-legacy'] } }
+    const verdict = ratchet({ result, baseline, exceptions: [], full: true })
+    expect(verdict.ok).toBe(false)
+    expect(verdict.regressions).toEqual([
+      expect.objectContaining({ route: '/good', legacy: 'legacy-button' })
+    ])
   })
 
   it('an exception that is no longer reachable FAILS (it expired)', () => {
@@ -119,32 +140,48 @@ describe('residue scan: the real repo', () => {
     }
   })
 
-  it('legacy-modules.json: every entry matches something, and the required ones are there', () => {
+  it('legacy-modules.json: required entries and exceptions resolve and retired IDs stay absent', () => {
     const legacy = loadLegacy()
-    expect(legacy.map(l => l.id)).toEqual(expect.arrayContaining([
-      'legacy-button', 'legacy-inputs', 'legacy-modal', 'legacy-confirm', 'legacy-sidebar-panel',
-      'legacy-pagination', 'legacy-searchbar', 'pkg-react-bootstrap', 'pkg-react-datepicker',
-      'pkg-react-date-range', 'pkg-react-bootstrap-icons', 'pkg-meronex-icons', 'pkg-react-loading-skeleton'
+    const legacyIds = legacy.map(l => l.id)
+    expect(legacyIds).toEqual(expect.arrayContaining([
+      'legacy-modal', 'legacy-confirm', 'legacy-sidebar-panel', 'pkg-meronex-icons'
     ]))
+    expect(legacyIds).not.toContain('legacy-pagination')
+    expect(legacyIds).not.toContain('legacy-searchbar')
     expect(() => loadExceptions({ legacy })).not.toThrow()
   })
 
-  it('/stores/list has more legacy modules than /orders, and /orders still imports the legacy Button', () => {
-    const result = scan({ routes: ['/orders', '/stores/list'] })
-    const orders = result.routes['/orders']
-    const stores = result.routes['/stores/list']
-    expect(stores.legacy.length).toBeGreaterThan(orders.legacy.length)
-    const button = legacyOf(result, '/orders', 'legacy-button')
-    expect(button).toBeTruthy()
-    expect(button.importers.some(f => f.includes('/components/Orders/'))).toBe(true)
-    expect(button.chain[0]).toBe('pages/OrdersList/index.js')
-    expect(button.chain.at(-1)).toBe('@/components-dashboard/src/ui/src/styles/Buttons/index.js')
-    // Following names, not barrels: /orders reaches a fraction of the tree, not all of it.
-    expect(orders.reachedFiles).toBeLessThan(1000)
-    expect(orders.unresolved).toEqual([])
-    // The shell navigation is not a legacy module.
-    const sidebar = legacyOf(result, '/orders', 'legacy-sidebar-panel')
-    expect(sidebar?.importers ?? []).not.toContain('@/components-dashboard/src/ui/src/components/Shared/SideBar/SidebarNav.jsx')
+  it('scans live Orders routes and traces real legacy hits whenever the scan finds them', () => {
+    const result = scan()
+    const { routes: ordersPaths, dirs: ordersDirs } = loadFamilies({ appRoutes: new Set(result.knownRoutes) }).orders
+    expect(ordersPaths.length, 'no Orders routes are configured').toBeGreaterThan(0)
+    for (const path of ordersPaths) {
+      const route = result.routes[path]
+      expect(route, `Orders route ${path} was not scanned`).toBeDefined()
+      expect(route.reachedFiles, path).toBeLessThan(1000)
+      expect(route.unresolved, path).toEqual([])
+      const ownLegacyImporters = route.legacy
+        .flatMap(hit => hit.importers)
+        .filter(file => ordersDirs.some(dir => `src/${file}`.startsWith(`${dir}/`)))
+      expect(ownLegacyImporters, path).toEqual([])
+    }
+    const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+    const exceptions = loadExceptions({ legacy: result.legacy })
+    const verdict = ratchet({ result, baseline, exceptions, full: true })
+    expect(verdict.ok, formatRatchet(verdict)).toBe(true)
+    for (const route of Object.values(result.routes)) {
+      // The fixture above covers both chain shapes even when the live scan has no hits.
+      for (const hit of route.legacy) {
+        expect(route.reachedFiles, route.path).toBeLessThan(1000)
+        expect(route.unresolved, route.path).toEqual([])
+        expect(hit.importerCount).toBe(hit.importers.length)
+        expect(route.entries.map(entry => entry.file.replace(/^src\//, ''))).toContain(hit.chain[0])
+        // Module hits terminate in a source file. Package hits end at the importing file.
+        expect(hit.chain.slice(-2).some(file => hit.importers.includes(file))).toBe(true)
+      }
+    }
+    const sidebarImporters = Object.values(result.routes).flatMap(route => legacyOf(result, route.path, 'legacy-sidebar-panel')?.importers ?? [])
+    expect(sidebarImporters).not.toContain('@/components-dashboard/src/ui/src/components/Shared/SideBar/SidebarNav.jsx')
   }, 60000)
 
   it('every route of App.js resolves to a page or is listed as a redirect', () => {

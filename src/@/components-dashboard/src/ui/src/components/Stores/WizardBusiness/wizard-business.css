@@ -1,0 +1,7 @@
+/* redesign stores (): the tutorial sheet keeps the 500px the SideBar had, from the Sheet's own phone breakpoint up;
+   below it the Sheet's full width rule applies, as for every other sheet. The extra class beats the Sheet's inline-size. */
+@media (min-width: 768px) {
+  .odc-sheet.odc-wizard-sheet[data-side] {
+    inline-size: var(--od-x-store-panel);
+  }
+}

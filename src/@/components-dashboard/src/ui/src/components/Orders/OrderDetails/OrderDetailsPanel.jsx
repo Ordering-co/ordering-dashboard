@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, useUtils, useSession, useApi } from '../../../../../index'
 import { OrderDetailsHeader } from '../OrderDetailsHeader'
-import { AssignCommentDialog, Button, ConfirmDialog, Dialog, EmptyState, IconButton, Sheet, TabPanel, Tabs, useSplitView } from '../../Shared/Product'
+import { AssignCommentDialog, Button, ConfirmDialog, Dialog, EmptyState, IconButton, InlineNotice, Sheet, TabPanel, Tabs, useSplitView } from '../../Shared/Product'
 import { Search, TriangleAlert, X } from '../../Shared/Icon'
 import { OrderToPrint } from '../OrderToPrint'
 import { OrderToPrintTicket } from '../OrderToPrintTicket'
@@ -455,6 +455,16 @@ const OrderDetailsUI = (props) => {
             setIsExpand={setExpanded}
             getPluginRefundProvider={props.getPluginRefundProvider}
           />
+          {/* a refresh that failed keeps the order on screen and says it may be out of date (it retries by itself) */}
+          {orderError && (
+            <InlineNotice
+              tone='warning'
+              icon={TriangleAlert}
+              action={<Button size='sm' onClick={() => props.handleRetryOrder?.()}>{t('TRY_AGAIN', 'Try again')}</Button>}
+            >
+              {t('ORDER_REFRESH_ERROR', 'We couldn’t refresh this order. It may be out of date.')}
+            </InlineNotice>
+          )}
           {/* parity audit 2 (B1, B8): one Messages controller for the route, Activity and Chat. */}
           <OrderMessagesProvider order={order} handleUpdateOrderForUnreadCount={props.handleUpdateOrderForUnreadCount}>
           <Tabs

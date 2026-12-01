@@ -5,16 +5,7 @@
   "typography"
  ],
  "rules": [
-  {
-   "id": "c1-productdetailsadvanced-propertyoption-label-first-child-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDetailsAdvanced/styles.js",
-   "component": "PropertyOption",
-   "property": "font-size",
-   "context": "label:first-child",
-   "match": "14px",
-   "replace": "var(--od-type-control-size)"
-  },
+
   {
    "id": "c1-productdetailsadvanced-option-root-14px",
    "kind": "static-declaration",
@@ -55,26 +46,8 @@
    "match": "14px",
    "replace": "var(--od-type-control-value-size)"
   },
-  {
-   "id": "c1-productdetailsadvanced-priceperunit-label-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDetailsAdvanced/styles.js",
-   "component": "PricePerUnit",
-   "property": "font-size",
-   "context": "label",
-   "match": "14px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
-   "id": "c1-productdetailsadvanced-priceperunit-select-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDetailsAdvanced/styles.js",
-   "component": "PricePerUnit",
-   "property": "font-size",
-   "context": ".select",
-   "match": "14px",
-   "replace": "var(--od-type-control-value-size)"
-  },
+
+
   {
    "id": "c1-productdetailscategories-container-h1-20px",
    "kind": "static-declaration",
@@ -125,36 +98,9 @@
    "match": "14px",
    "replace": "var(--od-type-control-size)"
   },
-  {
-   "id": "c1-productdetatilsinformation-inventorywrapper-span-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDetatilsInformation/styles.js",
-   "component": "InventoryWrapper",
-   "property": "font-size",
-   "context": "> span",
-   "match": "16px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
-   "id": "c1-productdetatilsinformation-wrapper-span-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDetatilsInformation/styles.js",
-   "component": "Wrapper",
-   "property": "font-size",
-   "context": "> span",
-   "match": "16px",
-   "replace": "var(--od-type-control-size)"
-  },
-  {
-   "id": "c1-productdetatilsinformation-regularwrapper-span-14px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDetatilsInformation/styles.js",
-   "component": "RegularWrapper",
-   "property": "font-size",
-   "context": "> span",
-   "match": "14px",
-   "replace": "var(--od-type-control-size)"
-  },
+
+
+
   {
    "id": "c1-productdetatilsinformation-colorwrapper-label-14px",
    "kind": "static-declaration",
@@ -257,17 +203,7 @@
   }
  ],
  "preservations": [
-  {
-   "id": "c1-pres-productdetatilsinformation-shapeboxwrapper-svg-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDetatilsInformation/styles.js",
-   "component": "ShapeBoxWrapper",
-   "property": "font-size",
-   "context": "svg",
-   "match": "16px",
-   "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "Verified: RecordCircleFill/Circle inside each shape box, icon-only node."
-  },
+
   {
    "id": "c1-pres-productmetafields-metacontainer-meta-value---svg-20px",
    "kind": "static-declaration",
@@ -275,7 +211,7 @@
    "component": "MetaContainer",
    "property": "font-size",
    "context": ".meta_value > svg",
-   "match": "20px",
+   "match": "calc(2 * var(--od-x-space-2-5))",
    "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
    "evidence": "Verified: the node is a single BsTrash icon with no text."
   },
@@ -286,7 +222,7 @@
    "component": "ModalHeader",
    "property": "font-size",
    "context": "svg",
-   "match": "16px",
+   "match": "var(--od-font-size-3)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:76. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -297,7 +233,7 @@
    "component": "ProductInfo",
    "property": "font-size",
    "context": "h1",
-   "match": "20px",
+   "match": "calc(2 * var(--od-x-space-2-5))",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:166. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -308,7 +244,7 @@
    "component": "ProductInfo",
    "property": "font-size",
    "context": ".price-wrapper > span",
-   "match": "14px",
+   "match": "var(--od-font-size-2)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:176. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -319,7 +255,7 @@
    "component": "ProductInfo",
    "property": "font-size",
    "context": ".price-wrapper > .price-discount",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:185. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -330,7 +266,7 @@
    "component": "ProductInfo",
    "property": "font-size",
    "context": "p",
-   "match": "13px",
+   "match": "var(--od-x-type-ui-size)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:190. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -341,7 +277,7 @@
    "component": "SkuContent",
    "property": "font-size",
    "context": "h2",
-   "match": "16px",
+   "match": "var(--od-font-size-3)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:209. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -352,7 +288,7 @@
    "component": "SkuContent",
    "property": "font-size",
    "context": "p",
-   "match": "14px",
+   "match": "var(--od-font-size-2)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:215. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -363,7 +299,7 @@
    "component": "SectionTitle",
    "property": "font-size",
    "context": "<root>",
-   "match": "14px",
+   "match": "var(--od-font-size-2)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:238. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -374,7 +310,7 @@
    "component": "Tab",
    "property": "font-size",
    "context": "<root>",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:266. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -385,7 +321,7 @@
    "component": "IngredientContainer",
    "property": "font-size",
    "context": "> span",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:294. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -396,7 +332,7 @@
    "component": "OptionTitle",
    "property": "font-size",
    "context": "<root>",
-   "match": "14px",
+   "match": "var(--od-font-size-2)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:330. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -407,7 +343,7 @@
    "component": "OptionTitle",
    "property": "font-size",
    "context": "span > &:not(:first-child)",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:338. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -418,21 +354,11 @@
    "component": "OptionFlag",
    "property": "font-size",
    "context": "<root>",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:344. One of the 22 declarations of the storefront simulation, preserved whole."
   },
-  {
-   "id": "c1-pres-productdesktoppreview-iconcontrol-svg-25px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDesktopPreview/styles.js",
-   "component": "IconControl",
-   "property": "font-size",
-   "context": "svg",
-   "match": "25px",
-   "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
-   "evidence": "ProductDesktopPreview/styles.js:397. One of the 22 declarations of the storefront simulation, preserved whole."
-  },
+
   {
    "id": "c1-pres-productdesktoppreview-suoptiontext-root-12px",
    "kind": "static-declaration",
@@ -440,7 +366,7 @@
    "component": "SuoptionText",
    "property": "font-size",
    "context": "<root>",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:426. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -451,7 +377,7 @@
    "component": "QuantityControl",
    "property": "font-size",
    "context": "<root>",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:456. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -462,7 +388,7 @@
    "component": "QuantityControl",
    "property": "font-size",
    "context": "svg",
-   "match": "16px",
+   "match": "var(--od-font-size-3)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:461. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -473,21 +399,11 @@
    "component": "PositionControl",
    "property": "font-size",
    "context": "<root>",
-   "match": "18px",
+   "match": "var(--od-font-size-4)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:488. One of the 22 declarations of the storefront simulation, preserved whole."
   },
-  {
-   "id": "c1-pres-productdesktoppreview-positioncontrol-svg-16px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/ProductDesktopPreview/styles.js",
-   "component": "PositionControl",
-   "property": "font-size",
-   "context": "svg",
-   "match": "16px",
-   "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
-   "evidence": "ProductDesktopPreview/styles.js:492. One of the 22 declarations of the storefront simulation, preserved whole."
-  },
+
   {
    "id": "c1-pres-productdesktoppreview-suboptionprice-root-14px",
    "kind": "static-declaration",
@@ -495,7 +411,7 @@
    "component": "SuboptionPrice",
    "property": "font-size",
    "context": "<root>",
-   "match": "14px",
+   "match": "var(--od-font-size-2)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:518. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -506,7 +422,7 @@
    "component": "ProductActions",
    "property": "font-size",
    "context": "div.price",
-   "match": "14px",
+   "match": "var(--od-font-size-2)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:555. One of the 22 declarations of the storefront simulation, preserved whole."
   },
@@ -517,7 +433,7 @@
    "component": "ProductActions",
    "property": "font-size",
    "context": "button.add",
-   "match": "12px",
+   "match": "var(--od-font-size-1)",
    "reason": "This declaration belongs to a MINIATURE SIMULATION of the customer-facing product modal, not to a dashboard surface. Verified by the coordinator: ProductDesktopPreview is mounted inside a Modal titled 'Preview' from ProductSummary/index.js, with a desktop/mobile toggle, a 325x650 phone frame driven by mask-image, and zero onChange handlers against three defaultChecked/defaultValue, i.e. a read-only mock. Applying dashboard roles would destroy the very fidelity the component exists to provide. Same treatment as Stores/BusinessPreview in batch b2.",
    "evidence": "ProductDesktopPreview/styles.js:590. One of the 22 declarations of the storefront simulation, preserved whole."
   }

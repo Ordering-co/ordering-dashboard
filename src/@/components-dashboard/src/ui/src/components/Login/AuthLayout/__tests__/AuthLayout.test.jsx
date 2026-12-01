@@ -57,4 +57,15 @@ describe('AuthLayout', () => {
     expect(container.querySelectorAll('main')).toHaveLength(1)
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: 'Form' }))
   })
+
+  // the breakpoints are in auth-layout.css, hooked by the className the styled components add with `attrs`; the hooks
+  // have to reach the DOM or the hero, the form padding and the mobile logo lose their media rules.
+  it('keeps the classes that auth-layout.css hooks its breakpoints on', () => {
+    configs = {}
+    const { container } = renderWithProviders(<AuthLayout><h1>Form</h1></AuthLayout>)
+
+    expect(container.querySelector('aside.odc-auth-hero')).not.toBeNull()
+    expect(container.querySelector('main.odc-auth-form-side')).not.toBeNull()
+    expect(container.querySelector('.odc-auth-mobile-logo')).not.toBeNull()
+  })
 })

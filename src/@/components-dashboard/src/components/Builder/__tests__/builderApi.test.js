@@ -5,10 +5,12 @@ import {
   buildProductsWhere,
   createBuilderProduct,
   getBuilderBaseUrl,
+  getBuilderAppMigration,
   getBuilderCatalog,
   getBuilderErrorKind,
   getBuilderProduct,
   listBuilderProducts,
+  runBuilderAppMigration,
   updateBuilderProductStatus
 } from '../builderApi'
 
@@ -115,5 +117,27 @@ describe('builderApi', () => {
     expect(getBuilderErrorKind({ error: true, status: 403, errorCodes: ['auth:00'] })).toBe('no_access')
     expect(getBuilderErrorKind({ error: true, status: 404, errorCodes: ['product.not_found'] })).toBe('not_found')
     expect(getBuilderErrorKind({ error: true, status: 500, errorCodes: [] })).toBe('error')
+  })
+
+  it('reads the preview of an app\'s migration and runs it with the confirmation', async () => {
+    respond({ error: false, result: { status: 'eligible' } })
+    await expect(getBuilderAppMigration(ordering, 'jwt', 12)).resolves.toMatchObject({ error: false, result: { status: 'eligible' } })
+    const preview = lastCall()
+    expect(preview.url.pathname).toBe('/v400/en/development/dashboard/builder/apps/12/migration')
+    expect(preview.options.method).toBe('GET')
+    expect(preview.options.body).toBeUndefined()
+    expect(preview.options.headers.Authorization).toBe('Bearer jwt')
+
+    respond({ error: true, result: ['already'], error_codes: ['app_migration.already_migrated'], product_id: 31 }, { ok: false, status: 409 })
+    await expect(runBuilderAppMigration(ordering, 'jwt', 12)).resolves.toMatchObject({
+      error: true,
+      status: 409,
+      errorCodes: ['app_migration.already_migrated'],
+      productId: 31
+    })
+    const run = lastCall()
+    expect(run.url.pathname).toBe('/v400/en/development/dashboard/builder/apps/12/migration')
+    expect(run.options.method).toBe('POST')
+    expect(JSON.parse(run.options.body)).toEqual({ confirm: true })
   })
 })

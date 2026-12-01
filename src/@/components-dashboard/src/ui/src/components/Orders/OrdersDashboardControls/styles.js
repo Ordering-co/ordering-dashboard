@@ -1,45 +1,46 @@
 import styled, { css } from 'styled-components'
+import { minWidth, maxWidth } from '../../../../../utils/breakpoints'
 
 export const OrderDashboardControlsContainer = styled.div`
   display: flex;
-  margin-top: 10px;
+  margin-top: var(--od-x-space-2-5);
 
   > div {
     > button {
       flex: 0 0 auto;
-      min-height: 44px;
-      height: auto;
-      max-width: 100%;
+      min-block-size: var(--od-x-target-coarse);
+      block-size: auto;
+      max-inline-size: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
       ${props => props.theme?.rtl
 ? css`
-        margin-left: 14px;
+        margin-left: var(--od-x-space-3-5);
       `
 : css`
-        margin-right: 14px;
+        margin-right: var(--od-x-space-3-5);
       `}
   
       svg {
         ${props => props.theme?.rtl
 ? css`
-          margin-right: 5px;
+          margin-right: var(--od-x-space-1-5);
         `
 : css`
-          margin-left: 5px;
+          margin-left: var(--od-x-space-1-5);
         `}
       }
     }
   }
 
-  @media (min-width: 992px) {
-    margin: 0px;
+  @media ${minWidth(992)} {
+    margin: 0;
   }
 
-  /* redesign tramo A r3 (W0-QA1-02): on a phone the controls wrap to a second row; Export is a 32px button with a 44px
-     area (6px above and below it), so the rows are 8px apart and the list does not start under that area. */
-  @media (max-width: 767px) {
-    margin-bottom: 8px;
+  /* redesign tramo A r3 (W0-QA1-02): on a phone the controls wrap to a second row; Export is a control-height button with a 44px
+     area, so the rows are one space step apart and the list does not start under that area. */
+  @media ${maxWidth(767)} {
+    margin-bottom: var(--od-space-2);
   }
 `
 
@@ -47,29 +48,29 @@ export const InnerContnet = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  min-width: 0;
-  width: 100%;
+  min-inline-size: 0;
+  inline-size: 100%;
 
-  @media (max-width: 767px) {
-    row-gap: 8px;
+  @media ${maxWidth(767)} {
+    row-gap: var(--od-space-2);
   }
 `
 
 export const WrapOrderStatusTypeSelector = styled.div`
-  margin: 0 7px;
+  margin: 0 var(--od-x-space-1-5);
   > div {
     > div:first-child {
-      border-color: ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.secundary};
-      border-radius: ${props => props.theme?.ordering?.radius?.component ?? '8px'};
-      background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors?.secundary};
+      border-color: var(--od-border);
+      border-radius: var(--od-radius-component);
+      background-color: var(--od-surface-subtle);
       > div:first-child {
-        padding-top: 4px;
-        padding-bottom: 4px;
+        padding-top: var(--od-space-1);
+        padding-bottom: var(--od-space-1);
         > div:first-child {
           > div {
             border: none !important;
             p {
-              color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.secundaryContrast} !important;
+              color: var(--od-text-muted) !important;
               padding: 0 !important;
             }
           }
@@ -79,7 +80,7 @@ export const WrapOrderStatusTypeSelector = styled.div`
 
     .list-wrapper {
       > div {
-        padding: 0 10px;
+        padding: 0 var(--od-x-space-2-5);
       }
     }
   }

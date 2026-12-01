@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // redesign stores add (2.3-B): the delivery zone of the new-store form. Presentational: the page keeps the zone, this piece
 // draws it. It keeps what main did (a zone starts as a polygon, a change of type empties the shape, the shape of the map goes to
-// `data` as the map reports it, a distance is `{ distance, unit }`) and closes G5-28 (the old card header was a div with onClick).
+// `data` as the map reports it) and closes G5-28 (the old card header was a div with onClick). «Distance from store» is a circle centered
+// on the store (type 1, circle_center 'business', data { center: the pin, radio: km }): the API refuses to create a type 5.
 const mocks = vi.hoisted(() => ({
   sdk: { status: 'ready', generation: 0 },
   useGoogleMapsSdk: null,
@@ -46,7 +47,6 @@ const Harness = ({ initial = null, ...props }) => {
       apiKey='key-1'
       location={{ lat: 4, lng: 4 }}
       currency='$'
-      distanceUnit='km'
       {...props}
     />
   )
@@ -110,7 +110,7 @@ describe('the zone', () => {
   it('draws name, the four types in order, minimum and fee, with the currency in the hint and no fixed placeholder', () => {
     setup({ initial: polygonZone })
     expect(field(/Name/)).toHaveValue('Downtown')
-    const types = ['Circle', 'Polygon', 'Everywhere', 'Distance based'].map(name => screen.getByRole('button', { name }))
+    const types = ['Circle', 'Polygon', 'Everywhere', 'Distance from store'].map(name => screen.getByRole('button', { name }))
     expect(types[1]).toHaveAttribute('aria-pressed', 'true')
     expect(types[0]).toHaveAttribute('aria-pressed', 'false')
     expect(types[0].compareDocumentPosition(types[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -158,33 +158,93 @@ describe('the zone', () => {
   })
 })
 
-describe('distance based', () => {
-  it('asks the distance with the unit and keeps it as { distance, unit }, like main', async () => {
-    const { user } = setup({ initial: { ...polygonZone, type: 5, data: null }, distanceUnit: 'mi' })
-    const distance = field(/Distance from store \(mi\)/)
-    await user.type(distance, '7')
-    expect(latest.data).toEqual({ distance: '7', unit: 'mi' })
-    expect(distance).toHaveValue('7')
+describe('distance from the store (a circle centered on the store)', () => {
+  const storeZone = { ...polygonZone, type: 1, circle_center: 'business', data: { center: { lat: 4, lng: 4 }, radio: null } }
+  const radiusField = () => screen.getByRole('textbox', { name: /Distance from store \(km\)/ })
+
+  it('is not offered as «Distance based» any more', () => {
+    setup({ initial: polygonZone })
+    expect(screen.queryByRole('button', { name: 'Distance based' })).toBeNull()
   })
 
-  it('draws the radius on the map without a way to clear it, and Everywhere draws no map', async () => {
-    const { user } = setup({ initial: { ...polygonZone, type: 5, data: { distance: '4', unit: 'km' } } })
-    expect(screen.getByTestId('zone-map')).toHaveAttribute('data-type', '5')
-    expect(lastMapProps().distance).toBe('4')
+  it('choosing it makes a circle with circle_center business, centered on the pin of the store, asking for the radius in km', async () => {
+    const { user } = setup({ initial: polygonZone })
+    await user.click(screen.getByRole('button', { name: 'Distance from store' }))
+    expect(latest).toEqual({ ...polygonZone, type: 1, circle_center: 'business', data: { center: { lat: 4, lng: 4 }, radio: null } })
+    expect(screen.getByRole('button', { name: 'Distance from store' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Circle' })).toHaveAttribute('aria-pressed', 'false')
+    expect(radiusField()).toBeInTheDocument()
+  })
+
+  it('without a pin the center is where the map opens', async () => {
+    const { user } = setup({ initial: polygonZone, location: undefined })
+    await user.click(screen.getByRole('button', { name: 'Distance from store' }))
+    expect(latest.data.center).toEqual({ lat: 40.77473399999999, lng: -73.9653844 })
+  })
+
+  it('the radius typed is data.radio in km, keeping the center', async () => {
+    const { user } = setup({ initial: storeZone })
+    await user.type(radiusField(), '7.5')
+    expect(latest).toMatchObject({ type: 1, circle_center: 'business', data: { center: { lat: 4, lng: 4 }, radio: 7.5 } })
+    expect(radiusField()).toHaveValue('7.5')
+  })
+
+  it('draws a circle around the pin of the store at that radius, with no way to clear or move it', async () => {
+    setup({ initial: { ...storeZone, data: { center: { lat: 4, lng: 4 }, radio: 4 } } })
+    const props = lastMapProps()
+    expect(props.type).toBe(5)
+    expect(props.data).toEqual({ distance: 4, unit: 'km' })
+    expect(props.location).toEqual({ lat: 4, lng: 4 })
     expect(screen.queryByRole('button', { name: 'Clear shape' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Everywhere' }))
-    expect(screen.queryByTestId('zone-map')).toBeNull()
-    expect(field(/Name/)).toBeInTheDocument()
+    // what the map reports of that circle is not the shape of the zone
+    act(() => props.handleData({ distance: 4.0001, unit: 'km' }))
+    expect(latest.data).toEqual({ center: { lat: 4, lng: 4 }, radio: 4 })
+  })
+
+  it('moving the pin moves the center, keeps the radius and does not clear the map', () => {
+    const zone = { ...storeZone, data: { center: { lat: 1, lng: 1 }, radio: 4 } }
+    const onZoneChange = vi.fn()
+    const { rerender } = render(<StoreAddZone zone={zone} onZoneChange={onZoneChange} deliveryAllowed apiKey='k' location={{ lat: 1, lng: 1 }} />)
+    const firstKey = lastMapProps()
+    expect(onZoneChange).not.toHaveBeenCalled()
+    rerender(<StoreAddZone zone={zone} onZoneChange={onZoneChange} deliveryAllowed apiKey='k' location={{ lat: 9, lng: 9 }} />)
+    expect(onZoneChange).toHaveBeenCalledTimes(1)
+    expect(onZoneChange.mock.calls[0][0](zone)).toEqual({ ...zone, data: { center: { lat: 9, lng: 9 }, radio: 4 } })
+    expect(lastMapProps().clearState).toBe(false)
+    expect(lastMapProps().location).toEqual({ lat: 9, lng: 9 })
+    expect(firstKey).not.toBe(lastMapProps())
+  })
+
+  it('going back to another type drops circle_center and empties the shape', async () => {
+    const { user } = setup({ initial: { ...storeZone, data: { center: { lat: 4, lng: 4 }, radio: 4 } } })
+    await user.click(screen.getByRole('button', { name: 'Polygon' }))
+    expect(latest.type).toBe(2)
+    expect(latest.circle_center).toBeUndefined()
+    expect(latest.data).toBeNull()
+    expect(JSON.parse(JSON.stringify(latest))).not.toHaveProperty('circle_center')
     expect(screen.queryByRole('textbox', { name: /Distance from store/ })).toBeNull()
   })
 
-  it('shows the distance range error only when asked to', () => {
-    const problems = { zoneDistance: 'invalid' }
-    const { rerender } = render(<StoreAddZone zone={{ ...polygonZone, type: 5, data: { distance: '120', unit: 'km' } }} onZoneChange={() => {}} deliveryAllowed apiKey='k' distanceUnit='km' problems={problems} showErrors={false} />)
-    expect(screen.queryByText('Enter a distance from 1 to 99')).toBeNull()
-    rerender(<StoreAddZone zone={{ ...polygonZone, type: 5, data: { distance: '120', unit: 'km' } }} onZoneChange={() => {}} deliveryAllowed apiKey='k' distanceUnit='km' problems={problems} showErrors />)
-    expect(screen.getByText('Enter a distance from 1 to 99')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: /Distance from store/ })).toHaveAttribute('aria-invalid', 'true')
+  it('a fixed circle has no radius field and no circle_center', async () => {
+    const { user } = setup({ initial: polygonZone })
+    await user.click(screen.getByRole('button', { name: 'Circle' }))
+    expect(latest.circle_center).toBeUndefined()
+    expect(screen.queryByRole('textbox', { name: /Distance from store/ })).toBeNull()
+  })
+
+  it('Everywhere draws no map', async () => {
+    const { user } = setup({ initial: { ...storeZone, data: { center: { lat: 4, lng: 4 }, radio: 4 } } })
+    await user.click(screen.getByRole('button', { name: 'Everywhere' }))
+    expect(screen.queryByTestId('zone-map')).toBeNull()
+  })
+
+  it('shows the radius error only when asked to', () => {
+    const problems = { zoneRadius: 'required' }
+    const { rerender } = render(<StoreAddZone zone={storeZone} onZoneChange={() => {}} deliveryAllowed apiKey='k' problems={problems} showErrors={false} />)
+    expect(screen.queryByText('Enter a radius greater than 0.')).toBeNull()
+    rerender(<StoreAddZone zone={storeZone} onZoneChange={() => {}} deliveryAllowed apiKey='k' problems={problems} showErrors />)
+    expect(screen.getByText('Enter a radius greater than 0.')).toBeInTheDocument()
+    expect(radiusField()).toHaveAttribute('aria-invalid', 'true')
   })
 })
 

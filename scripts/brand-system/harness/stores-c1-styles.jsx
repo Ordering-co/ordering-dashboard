@@ -1,12 +1,13 @@
 import React from 'react'
+// the tokenised styles read the --od-x-* candidates, which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
 
 import {
   PropertyOption,
   Option,
   OptionCenter,
   LabelCustom,
-  WeightWrapper,
-  PricePerUnit
+  WeightWrapper
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/ProductDetailsAdvanced/styles'
 import {
   Container as PdcContainer,
@@ -17,7 +18,6 @@ import {
   UploadImageIcon,
   InputWrapper,
   InventoryWrapper,
-  Wrapper,
   RegularWrapper,
   ColorWrapper,
   ShapeWrapper,
@@ -44,10 +44,10 @@ import {
   ProductInfo,
   OptionTitle,
   OptionFlag,
-  IconControl,
   SuoptionText,
   QuantityControl,
   PositionControl,
+  PositionMark,
   SuboptionPrice,
   ProductActions
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/ProductDesktopPreview/styles'
@@ -81,13 +81,11 @@ import {
 //   carries a literal `select` className (verified in
 //   `styles/Select/FirstSelect/index.test.jsx`: `expect(root).toHaveClass
 //   ('select')`), so a `div.select` stands in for it, the same convention
-//   `PricePerUnit` below and the b7/b8 fixtures use for that same shared
+//   the b7/b8 fixtures use for that same shared
 //   `Select`.
-// - ProductDetailsAdvanced/styles.js's `PricePerUnit` is a DEAD EXPORT per
-//   the assignment: grepping the repo shows it is never imported anywhere.
-//   Mounted anyway, per its declared CSS shape (`label` then `.select` as
-//   plain descendants), with this note — no live consumer to check nesting
-//   against.
+// - ProductDetailsAdvanced/styles.js lost `PricePerUnit` and ProductDetatilsInformation/styles.js lost
+//   `Wrapper` (both were dead exports; moved those folders to tokens and Product), so their
+//   rows (pda-priceperunit-, pdi-wrapper-) are no longer mounted here.
 // - ProductDetailsCategories/styles.js's `Container`'s `h1` and
 //   `HeaderTitleContainer`'s `h2` are ORPHANED SELECTORS per the assignment:
 //   ProductDetailsCategories/index.js renders no `<h1>` or `<h2>` anywhere
@@ -113,11 +111,6 @@ import {
 //   `ShapeBoxWrapper svg` is a genuine descendant
 //   (`<ShapeBoxWrapper><div />{cond ? <RecordCircleFill /> : <Circle
 //   />}</ShapeBoxWrapper>`) — mounted the same way.
-// - ProductDetatilsInformation/styles.js's `Wrapper` is a DEAD EXPORT per the
-//   assignment: its import is commented out in index.js
-//   (`// Wrapper,`). Mounted anyway, per its declared CSS shape (`button`
-//   then `> span` as a genuine direct-child pair per the rule text) with this
-//   note — no live consumer to check nesting against.
 // - ProductMainDetails/styles.js's `Container > h1` is a genuine direct child
 //   (`<Container maxLimit={...}><h1>...</h1><TabsConatiner>...
 //   </TabsConatiner>{...}</Container>`). `Tab` is already `as='button'
@@ -188,12 +181,9 @@ import {
 //   className='add'>{...}</Button>` (mounted with a literal `<button
 //   className='add'>`, `Button` being out of batch).
 // - `QuantityControl` and `PositionControl` both declare their OWN root
-//   font-size directly (12px / 18px, not nested rules) alongside a nested
-//   `svg {}` rule — both root and icon are genuine: `<QuantityControl>
-//   <BsDashCircle />{quantity}<BsPlusCircle /></QuantityControl>` and
-//   `<PositionControl><BsCircleHalf /><BsCircleFill /><BsCircleHalf
-//   /></PositionControl>` — mounted with decorative svgs standing in for
-//   those `react-bootstrap-icons` components.
+//   font-size directly (12px / 18px, not nested rules). `QuantityControl`
+//   keeps a nested `svg {}` rule, mounted with decorative svgs; the half and
+//   whole marks of `PositionControl` are `PositionMark` spans now.
 // - `OptionTitle`'s `<root>` (14px, on the `h3` itself) is genuine
 //   (`<OptionTitle><span>{option.name}</span></OptionTitle>`), but its
 //   `span > &:not(:first-child)` rule NEVER RESOLVES in the live render: this
@@ -203,14 +193,7 @@ import {
 //   testid, plus a SYNTHETIC PROBE second sibling span carrying
 //   `pdp-optiontitle-span-not-first-child` — this second span does not exist
 //   in the live UI.
-// - `IconControl`'s `svg {}` rule ALSO NEVER RESOLVES in the live render:
-//   index.js only ever places a `Checkbox` or a `RadioButton` inside
-//   `IconControl` (`<IconControl>{cond ? <Checkbox .../> : <RadioButton
-//   .../>}</IconControl>`), and both render as a native `<input
-//   type='checkbox'>` (`components/Shared/UI/Checkbox.jsx`'s
-//   `NativeInput`-based `Checkbox`/`RadioButton`) — never an `<svg>`. Mounted
-//   a SYNTHETIC PROBE `<IconControl><svg /></IconControl>` carrying
-//   `pdp-iconcontrol-svg` — this svg does not exist in the live UI.
+// - `IconControl`'s dead `svg {}` rule was deleted; it only ever wraps a native checkbox or radio, so there is no probe for it.
 // - `Tab` here is NOT converted to a native button, unlike
 //   `ProductMainDetails`'s `Tab` above: index.js renders it as a plain
 //   `<Tab active={...} onClick={...}>{...}</Tab>` div with no button
@@ -228,7 +211,6 @@ export const StoresC1StylesFixture = () => {
 
         <div data-testid='product-details-advanced-group' aria-label='Product details advanced'>
           <PropertyOption>
-            <label data-testid='pda-propertyoption-label-first-child'>Featured</label>
             <input type='checkbox' aria-label='Featured' defaultChecked readOnly />
           </PropertyOption>
           <Option data-testid='pda-option-root'>No apply</Option>
@@ -238,11 +220,6 @@ export const StoresC1StylesFixture = () => {
             <input type='text' aria-label='Weight' placeholder='0.00' readOnly />
             <div className='select' data-testid='pda-weightwrapper-select'>grams</div>
           </WeightWrapper>
-          {/* PricePerUnit is a DEAD EXPORT — see file header. Mounted per its declared CSS shape. */}
-          <PricePerUnit>
-            <label data-testid='pda-priceperunit-label'>Price per unit</label>
-            <div className='select' data-testid='pda-priceperunit-select'>kg</div>
-          </PricePerUnit>
         </div>
 
         <PdcContainer>
@@ -268,16 +245,9 @@ export const StoresC1StylesFixture = () => {
             <input type='text' aria-label='Name' defaultValue='' readOnly />
           </InputWrapper>
           <InventoryWrapper>
-            <span data-testid='pdi-inventorywrapper-span'>Inventory</span>
             <input type='checkbox' aria-label='Inventory' readOnly />
           </InventoryWrapper>
-          {/* Wrapper is a DEAD EXPORT (import commented out in index.js) — see file header. Mounted per its declared CSS shape. */}
-          <Wrapper>
-            <button type='button'>Change</button>
-            <span data-testid='pdi-wrapper-span'>Synthetic label</span>
-          </Wrapper>
           <RegularWrapper>
-            <span data-testid='pdi-regularwrapper-span'>Regular Price</span>
             <input type='checkbox' aria-label='Regular Price' readOnly />
           </RegularWrapper>
           <ColorWrapper>
@@ -374,11 +344,6 @@ export const StoresC1StylesFixture = () => {
 
         <OptionFlag data-testid='pdp-optionflag-root'>Required</OptionFlag>
 
-        {/* SYNTHETIC PROBE — see file header: IconControl only ever renders a Checkbox/RadioButton (native input), never an svg. */}
-        <IconControl>
-          <svg data-testid='pdp-iconcontrol-svg' viewBox='0 0 16 16' width='25' height='25' aria-hidden='true' focusable='false'><circle cx='8' cy='8' r='6' fill='none' stroke='currentColor' /></svg>
-        </IconControl>
-
         <SuoptionText data-testid='pdp-suoptiontext-root'>
           <div><label htmlFor='synthetic-suboption'>Extra cheese</label></div>
         </SuoptionText>
@@ -390,9 +355,9 @@ export const StoresC1StylesFixture = () => {
         </QuantityControl>
 
         <PositionControl data-testid='pdp-positioncontrol-root'>
-          <svg data-testid='pdp-positioncontrol-svg' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M8 2a6 6 0 000 12z' /></svg>
-          <svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><circle cx='8' cy='8' r='6' /></svg>
-          <svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M8 2a6 6 0 010 12z' /></svg>
+          <PositionMark data-half='' className='reverse' />
+          <PositionMark />
+          <PositionMark data-half='' />
         </PositionControl>
 
         <SuboptionPrice data-testid='pdp-suboptionprice-root'>+ $2.00</SuboptionPrice>

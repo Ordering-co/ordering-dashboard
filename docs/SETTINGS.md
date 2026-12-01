@@ -54,7 +54,6 @@ These stay outside the hub on purpose. Do not move them in without a product dec
 | Surface | Where it stays | Why |
 | --- | --- | --- |
 | Dashboard theme (`dashboard_theme`) | My Products > Dashboard | `notification_toast` is rehomed into Notifications. |
-| School module toggle | Schools tab | `schools` is not a hub category. |
 | Delivery-company plugin credentials | Connect | DoorDash, Uber Direct, and similar plugin categories are filtered out of Apps & developers. |
 | Gift card inventory | Orders > Gift cards (`/gift-cards`) | Inventory, not project config. Configs are Settings > Payments. |
 | Logs Audit | `/settings/logs` | Out of scope. |
@@ -208,3 +207,7 @@ pnpm exec vitest --run src/@/components-dashboard/src/utils/__tests__/settingsIa
 7. Replacing hub query params when opening a nested loyalty or payment sidebar.
 8. Editing only `en` copy. Update every locale in `i18n/config.json`.
 9. Treating `key_basic` / `key_pro` / `key_enterprise` as plan products. They are API parent folders. Every project fetches all of them.
+
+## Optional dashboard modules and product applicability
+
+Administrators manage optional modules under **Dashboard → Modules**. The Schools page reuses the same toggle and is absent from navigation when disabled. The **Applies in** note under a setting describes what the declaring products use it for. It does not change setting availability, permissions or values. The per-site **Sign-up, profile and address fields** editor does not control checkout. Order checkout fields are in their own sections under **Orders & checkout**.

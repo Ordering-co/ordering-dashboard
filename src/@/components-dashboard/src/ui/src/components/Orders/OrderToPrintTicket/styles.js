@@ -3,23 +3,23 @@ import styled from 'styled-components'
 export const PrintContainer = styled.div`
   display: none;
   font-family: arial !important;
-  color: #000 !important;
-  padding: 80px 50px;
-  max-width: 420px;
+  color: var(--od-ink-950) !important;
+  padding: var(--od-space-8) var(--od-space-7);
+  max-width: var(--od-x-dialog-sm);
   box-sizing: border-box;
   overflow-wrap: anywhere;
 
   > h1 {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: var(--od-x-type-title-size);
+    font-weight: var(--od-font-weight-bold);
     margin: 0;
   }
 
   @media print {
     display: block;
-    width: 100%;
+    inline-size: 100%;
     overflow: visible;
-    background: #FFF;
+    background: var(--od-white);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
 
@@ -28,7 +28,7 @@ export const PrintContainer = styled.div`
 `
 
 export const PrintTextContainer = styled.p`
-  font-size: 16px;
+  font-size: var(--od-font-size-3);
   overflow-wrap: anywhere;
 `
 export const PrintProductsContainer = styled.div`
@@ -48,25 +48,25 @@ export const PrintProducts = styled.div`
 
 export const Products = styled.div`
   display: flex;
-  width: 100%;
+  inline-size: 100%;
   min-width: 0;
 `
 
 export const ProdcutCommentsContainer = styled.div`
-  font-size: 16px;
-  width: 100%;
+  font-size: var(--od-font-size-3);
+  inline-size: 100%;
   min-width: 0;
 `
 
 export const ProductComments = styled.div`
-  margin-inline-start: 10px;
+  margin-inline-start: var(--od-x-space-2-5);
   overflow-wrap: anywhere;
 `
 
 export const InfoContainer = styled.div`
   display: flex;
   align-items: flex-start;
-  width: 100%;
+  inline-size: 100%;
   min-width: 0;
   break-inside: avoid;
   page-break-inside: avoid;
@@ -75,10 +75,10 @@ export const InfoContainer = styled.div`
 export const InsideInfo = styled.div`
   display: flex;
   justify-content: flex-start;
-  font-size: 16px;
-  width: 70%;
+  font-size: var(--od-font-size-3);
+  inline-size: 70%;
   min-width: 0;
-  padding-inline-end: 8px;
+  padding-inline-end: var(--od-space-2);
   font-weight: bold;
   overflow-wrap: anywhere;
 `
@@ -86,8 +86,8 @@ export const InsideInfo = styled.div`
 export const InsideInfo2 = styled.div`
   display: flex;
   justify-content: flex-end;
-  font-size: 16px;
-  width: 30%;
+  font-size: var(--od-font-size-3);
+  inline-size: 30%;
   min-width: 0;
   text-align: end;
   overflow-wrap: anywhere;

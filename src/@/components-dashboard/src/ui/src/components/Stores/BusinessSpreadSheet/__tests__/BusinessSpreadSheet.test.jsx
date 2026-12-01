@@ -27,7 +27,6 @@ vi.mock('../../../../../../index', () => ({
   )
 }))
 vi.mock('../../../Shared', () => ({
-  Alert: () => null,
   SpreadSheetEditor: () => <div data-testid='sheet' />
 }))
 

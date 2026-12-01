@@ -1,46 +1,43 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import Skeleton from 'react-loading-skeleton'
-import { List as MenuIcon, ArrowRepeat, BoxArrowUpRight, Whatsapp } from 'react-bootstrap-icons'
 import { WhatsAppBotsList as WhatsAppBotsListController, useLanguage } from '../../../../../index'
 import { addQueryToUrl, removeQueryToUrl, URL_CHANGE_EVENT } from '../../../utils'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { Button, IconButton, Switch } from '../../../styles'
-import { NotFoundSource, Pagination } from '../../Shared'
+import {
+  Avatar,
+  Button,
+  DataTable,
+  EmptyState,
+  IconButton,
+  PageHeader,
+  Pagination,
+  RecordCardList,
+  Status,
+  Switch
+} from '../../Shared/Product'
+import { useIsPhone } from '../../Shared/Product/useIsPhone'
+import { ExternalLink, Menu as MenuIcon, MessageSquare, Plus, RefreshCw, TriangleAlert } from '../../Shared/Icon'
 import { useOpenFromQuery } from '../../../hooks/useOneShotQuery'
 import { WhatsAppBotPanel } from './WhatsAppBotPanel'
 import { WhatsAppBotCreate } from './WhatsAppBotCreate'
 import { WhatsAppBotTest } from './WhatsAppBotTest'
-
-import {
-  Container,
-  HeaderContainer,
-  HeaderActions,
-  HeaderTitleContainer,
-  CountBadge,
-  Description,
-  TableWrapper,
-  BotsTable,
-  BotIdentity,
-  BrandLogo,
-  BotName,
-  PhoneCell,
-  StatusBadge,
-  StatusControl,
-  ToggleError,
-  TestListButton,
-  ErrorBox,
-  PaginationWrapper
-} from './styles'
+import './whatsapp-bots.css'
 
 const SKELETON_ROWS = 3
+const PAGE_SIZES = [10, 25, 50]
 
-const getInitials = (name = '') => name
-  .split(/\s+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map(word => word[0].toUpperCase())
-  .join('')
+// «Showing _from_–_to_ of _total_»: the translated text with its figures set in the node Pagination gives
+const fill = (template, values) => template.split(/(_[a-z]+_)/).map((part, index) => {
+  const name = part.match(/^_([a-z]+)_$/)?.[1]
+  return name && values[name] !== undefined ? <React.Fragment key={index}>{values[name]}</React.Fragment> : part
+})
+
+// The card is a link to `?id=` (as the delivery services cards are): a middle click works; a plain click goes through `onOpen`.
+const hrefFor = (id) => {
+  const params = new URLSearchParams(window.location.search)
+  params.set('id', id)
+  return `${window.location.pathname}?${params}`
+}
 
 const botIdFromSearch = (search) => {
   const id = new URLSearchParams(search || '').get('id')
@@ -79,6 +76,7 @@ const WhatsAppBotsUI = (props) => {
     reloadBotSettings,
     loadBrands,
     loadMoreBrands,
+    addBrand,
     createBot,
     botId,
     connectionState,
@@ -99,6 +97,7 @@ const WhatsAppBotsUI = (props) => {
   } = props
   const { loading, error, bots, pagination } = botsState
   const [, t] = useLanguage()
+  const isPhone = useIsPhone()
   const [{ isCollapse }, { handleMenuCollapse }] = useInfoShare()
   const [createOpen, setCreateOpen] = useState(false)
   const [testPhone, setTestPhone] = useState(null)
@@ -120,187 +119,223 @@ const WhatsAppBotsUI = (props) => {
   useOpenFromQuery('add', openCreate, { ready: !loading, accept: (value) => value === '1' })
 
   const isEmpty = !loading && !error && bots.length === 0
-  const total = pagination?.total ?? 0
-  const refreshPage = () => getBots(pagination?.currentPage || 1)
+  const total = pagination?.total
+  const currentPage = Number(pagination?.currentPage ?? 1)
+  const showPagination = total > 0 || (total == null && (bots.length > 0 || currentPage > 1))
+  const refreshPage = () => getBots(currentPage)
   const botLabel = (id) => t('WHATSAPP_BOT_NAME', 'WhatsApp bot #_id_').replace('_id_', id)
 
+  const openRow = (bot) => {
+    setCreateOpen(false)
+    addQueryToUrl({ id: bot.id })
+  }
+
+  // ---- the cells (the table and the phone cards draw the same ones) ----
+  const statusWord = (bot) => (
+    <Status
+      family={bot.enabled ? 'done' : 'cancel'}
+      label={bot.enabled ? t('ENABLED', 'Enabled') : t('DISABLED', 'Disabled')}
+    />
+  )
+
+  const enabledSwitch = (bot) => (
+    <Switch
+      label={bot.enabled ? t('DISABLE', 'Disable') : t('ENABLE', 'Enable')}
+      checked={Boolean(bot.enabled)}
+      disabled={toggleState.savingId === bot.id}
+      onCheckedChange={(enabled) => setBotEnabled(bot.id, enabled)}
+    />
+  )
+
+  const toggleError = (bot) => toggleState.error?.id === bot.id && (
+    <p className='odc-wab-toggle-error' role='alert'>
+      {t('WHATSAPP_BOT_UPDATE_ERROR', 'The bot could not be updated.')}
+    </p>
+  )
+
+  const testButton = (bot) => bot.phone && (
+    <Button size='sm' icon={ExternalLink} onClick={() => setTestPhone(bot.phone)}>
+      {t('WHATSAPP_TEST_AGENT', 'Test WhatsApp Agent')}
+    </Button>
+  )
+
+  const columns = [
+    {
+      id: 'bot',
+      header: t('WHATSAPP_BOT', 'Bot'),
+      rowHeader: true,
+      wrap: true,
+      locked: true,
+      skeleton: { lines: 2, lead: 'business' },
+      cell: bot => {
+        const title = bot.brand?.name || botLabel(bot.id)
+        return (
+          <span className='odc-wab-who'>
+            <Avatar kind='business' name={bot.brand?.name} src={bot.brand?.logo || undefined} />
+            <span className='odc-wab-name'>
+              <span className='odc-wab-title'>{title}</span>
+              {bot.brand?.name && <span className='odc-wab-sub'>{botLabel(bot.id)}</span>}
+            </span>
+          </span>
+        )
+      }
+    },
+    {
+      id: 'phone',
+      header: t('WHATSAPP_NUMBER', 'WhatsApp number'),
+      skeleton: { lines: 1 },
+      cell: bot => bot.phone
+        ? <bdi dir='ltr' className='odc-wab-phone odc-figure'>{bot.phone}</bdi>
+        : <span className='odc-wab-muted'>{t('WHATSAPP_BOT_NO_PHONE', 'No number yet')}</span>
+    },
+    {
+      id: 'test',
+      header: '',
+      srHeader: t('ACTIONS', 'Actions'),
+      skeleton: { lines: 1 },
+      cell: testButton
+    },
+    {
+      id: 'status',
+      header: t('STATUS', 'Status'),
+      skeleton: { lines: 1, lead: 'dot' },
+      cell: bot => (
+        <>
+          <span className='odc-wab-status'>
+            {statusWord(bot)}
+            {enabledSwitch(bot)}
+          </span>
+          {toggleError(bot)}
+        </>
+      )
+    }
+  ]
+
+  // phone: the same data as cards (nothing sideways, nothing out of reach)
+  const toCard = (bot) => {
+    const title = bot.brand?.name || botLabel(bot.id)
+    return {
+      id: bot.id,
+      href: hrefFor(bot.id),
+      label: title,
+      title: <span className='odc-wab-card-name' dir='auto' title={title}>{title}</span>,
+      status: statusWord(bot),
+      from: (
+        <span className='odc-wab-card-meta'>
+          {bot.brand?.name && <span>{botLabel(bot.id)}</span>}
+          {bot.phone
+            ? <bdi dir='ltr' className='odc-wab-phone odc-figure'>{bot.phone}</bdi>
+            : <span>{t('WHATSAPP_BOT_NO_PHONE', 'No number yet')}</span>}
+        </span>
+      ),
+      active: String(bot.id) === String(openBot?.id),
+      actions: (
+        <div className='odc-wab-card-actions' data-card-actions='' onClick={event => event.stopPropagation()}>
+          {enabledSwitch(bot)}
+          {testButton(bot)}
+          {toggleError(bot)}
+        </div>
+      ),
+      onOpen: () => openRow(bot)
+    }
+  }
+
   return (
-    <Container>
-      <HeaderContainer>
-        <HeaderTitleContainer>
-          {isCollapse && (
-            <IconButton color='black' onClick={() => handleMenuCollapse(false)}>
-              <MenuIcon />
-            </IconButton>
-          )}
-          <h1>{t('CONNECT_WHATSAPP_BOTS', 'WhatsApp bots')}</h1>
-          {!loading && !error && total > 0 && <CountBadge>{total}</CountBadge>}
-        </HeaderTitleContainer>
-        <HeaderActions>
-          <Button color='primary' borderRadius='8px' onClick={openCreate}>
+    <div className='odc-root odc-wab-frame'>
+      <PageHeader
+        title={t('CONNECT_WHATSAPP_BOTS', 'WhatsApp bots')}
+        count={!loading && !error && total > 0 ? total : undefined}
+        countLabel={`${t('CONNECT_WHATSAPP_BOTS', 'WhatsApp bots')}: ${total}`}
+        description={t('WHATSAPP_BOTS_DESCRIPTION', 'WhatsApp numbers that take orders through the guided webview.')}
+        leading={isCollapse && <IconButton icon={MenuIcon} label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)} />}
+        actions={(
+          <Button icon={RefreshCw} busy={loading} onClick={refreshPage}>
+            {t('REFRESH', 'Refresh')}
+          </Button>
+        )}
+        primaryAction={(
+          <Button variant='primary' icon={Plus} onClick={openCreate}>
             {t('ADD_WHATSAPP_BOT', 'Add WhatsApp bot')}
           </Button>
-          <Button
-            color='lightPrimary'
-            borderRadius='8px'
-            className={loading ? 'loading' : ''}
-            disabled={loading}
-            onClick={refreshPage}
-          >
-            {t('REFRESH', 'Refresh')}
-            <ArrowRepeat size={16} style={{ marginLeft: 5 }} />
-          </Button>
-        </HeaderActions>
-      </HeaderContainer>
-      <Description>
-        {t('WHATSAPP_BOTS_DESCRIPTION', 'WhatsApp numbers that take orders through the guided webview.')}
-      </Description>
+        )}
+      />
 
       {error && (
-        <ErrorBox role='alert'>
-          <p>{t('WHATSAPP_BOTS_LOAD_ERROR', 'The WhatsApp bots could not be loaded.')} {error.map(code => t(code, code)).join(', ')}</p>
-          <Button color='primary' borderRadius='8px' onClick={refreshPage}>
-            {t('RETRY', 'Retry')}
-          </Button>
-        </ErrorBox>
+        <EmptyState
+          tone='error'
+          icon={TriangleAlert}
+          title={`${t('WHATSAPP_BOTS_LOAD_ERROR', 'The WhatsApp bots could not be loaded.')} ${error.map(code => t(code, code)).join(', ')}`}
+          action={<Button onClick={refreshPage}>{t('RETRY', 'Retry')}</Button>}
+        />
       )}
 
       {isEmpty && (
-        <NotFoundSource content={t('WHATSAPP_BOTS_EMPTY', 'There are no WhatsApp bots yet.')} />
+        <EmptyState
+          icon={MessageSquare}
+          title={t('WHATSAPP_BOTS_EMPTY', 'There are no WhatsApp bots yet.')}
+          action={<Button icon={Plus} onClick={openCreate}>{t('ADD_WHATSAPP_BOT', 'Add WhatsApp bot')}</Button>}
+        />
       )}
 
-      {!error && !isEmpty && (
-        <TableWrapper>
-          <BotsTable>
-            <thead>
-              <tr>
-                <th>{t('WHATSAPP_BOT', 'Bot')}</th>
-                <th>{t('WHATSAPP_NUMBER', 'WhatsApp number')}</th>
-                <th />
-                <th className='status'>{t('STATUS', 'Status')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && [...Array(SKELETON_ROWS).keys()].map(index => (
-                <tr key={index}>
-                  <td>
-                    <BotIdentity>
-                      <Skeleton width={40} height={40} borderRadius={8} />
-                      <BotName>
-                        <Skeleton width={140} />
-                        <Skeleton width={70} height={12} />
-                      </BotName>
-                    </BotIdentity>
-                  </td>
-                  <td><Skeleton width={130} /></td>
-                  <td><Skeleton width={168} height={36} borderRadius={8} /></td>
-                  <td className='status'>
-                    <StatusControl>
-                      <Skeleton width={72} height={24} borderRadius={8} />
-                      <Skeleton width={25} height={14} borderRadius={15} />
-                    </StatusControl>
-                  </td>
-                </tr>
-              ))}
-              {!loading && bots.map(bot => {
-                const title = bot.brand?.name || botLabel(bot.id)
-                const selected = String(bot.id) === String(botId)
-                return (
-                  <tr
-                    key={bot.id}
-                    className={selected ? 'selected' : ''}
-                    onClick={() => {
-                      setCreateOpen(false)
-                      addQueryToUrl({ id: bot.id })
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        setCreateOpen(false)
-                        addQueryToUrl({ id: bot.id })
-                      }
-                    }}
-                    tabIndex={0}
-                    aria-selected={selected}
-                  >
-                    <td>
-                      <BotIdentity>
-                        <BrandLogo aria-hidden='true'>
-                          {bot.brand?.logo
-                            ? <img src={bot.brand.logo} alt='' loading='lazy' />
-                            : bot.brand?.name ? getInitials(bot.brand.name) : <Whatsapp />}
-                        </BrandLogo>
-                        <BotName>
-                          <span className='title'>{title}</span>
-                          {bot.brand?.name && <span className='subtitle'>{botLabel(bot.id)}</span>}
-                        </BotName>
-                      </BotIdentity>
-                    </td>
-                    <td>
-                      {bot.phone
-                        ? (
-                          <PhoneCell>
-                            <Whatsapp aria-hidden='true' />
-                            <span>{bot.phone}</span>
-                          </PhoneCell>
-                          )
-                        : <span className='muted'>{t('WHATSAPP_BOT_NO_PHONE', 'No number yet')}</span>}
-                    </td>
-                    <td
-                      onClick={(event) => event.stopPropagation()}
-                      onKeyDown={(event) => event.stopPropagation()}
-                    >
-                      {bot.phone && (
-                        <TestListButton
-                          type='button'
-                          onClick={() => setTestPhone(bot.phone)}
-                        >
-                          <BoxArrowUpRight aria-hidden='true' />
-                          {t('WHATSAPP_TEST_AGENT', 'Test WhatsApp Agent')}
-                        </TestListButton>
-                      )}
-                    </td>
-                    <td
-                      className='status'
-                      onClick={(event) => event.stopPropagation()}
-                      onKeyDown={(event) => event.stopPropagation()}
-                    >
-                      <StatusControl>
-                        <StatusBadge active={bot.enabled}>
-                          {bot.enabled ? t('ENABLED', 'Enabled') : t('DISABLED', 'Disabled')}
-                        </StatusBadge>
-                        <Switch
-                          notAsync
-                          ariaLabel={bot.enabled ? t('DISABLE', 'Disable') : t('ENABLE', 'Enable')}
-                          defaultChecked={bot.enabled}
-                          disabled={toggleState.savingId === bot.id}
-                          onChange={(enabled) => setBotEnabled(bot.id, enabled)}
-                        />
-                      </StatusControl>
-                      {toggleState.error?.id === bot.id && (
-                        <ToggleError role='alert'>
-                          {t('WHATSAPP_BOT_UPDATE_ERROR', 'The bot could not be updated.')}
-                        </ToggleError>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </BotsTable>
-        </TableWrapper>
-      )}
-
-      {!error && total > 0 && (
-        <PaginationWrapper>
-          <Pagination
-            currentPage={pagination.currentPage}
-            totalPages={pagination.totalPages}
-            defaultPageSize={pagination.pageSize}
-            handleChangePage={(page) => getBots(page)}
-            handleChangePageSize={(size) => getBots(1, size)}
+      {!error && !isEmpty && (isPhone
+        ? (
+          <div
+            className='odc-wab-cards'
+            onKeyDown={event => {
+              if (event.key !== ' ' || event.altKey || event.ctrlKey || event.metaKey) return
+              if (!event.target.matches('a.odc-order-card-link')) return
+              event.preventDefault()
+              event.target.click()
+            }}
+          >
+            <RecordCardList
+              label={t('CONNECT_WHATSAPP_BOTS', 'WhatsApp bots')}
+              items={loading ? [] : bots.map(toCard)}
+              loading={loading}
+              loadingLabel={t('LOADING', 'Loading')}
+              skeletonCount={SKELETON_ROWS}
+            />
+          </div>
+          )
+        : (
+          <DataTable
+            label={t('CONNECT_WHATSAPP_BOTS', 'WhatsApp bots')}
+            columns={columns}
+            rows={bots}
+            getRowId={bot => bot.id}
+            activeRowId={openBot?.id}
+            onOpenRow={openRow}
+            openRowOnSpace
+            loading={loading}
+            loadingLabel={t('LOADING', 'Loading')}
+            skeletonRows={SKELETON_ROWS}
           />
-        </PaginationWrapper>
+          ))}
+
+      {!error && pagination && showPagination && (
+        <div className='odc-wab-foot'>
+          <Pagination
+            page={currentPage}
+            pageSize={pagination.pageSize}
+            total={total}
+            pageCount={pagination.totalPages}
+            itemCount={total == null ? bots.length : undefined}
+            pageSizeOptions={PAGE_SIZES}
+            onPageChange={(page) => getBots(page)}
+            onPageSizeChange={(size) => getBots(1, size)}
+            showPageInput
+            label={t('PAGINATION', 'Pagination')}
+            previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+            nextLabel={t('NEXT_PAGE', 'Next page')}
+            pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+            pageLabel={t('PAGE', 'Page')}
+            pageOfLabel={(pages, figureOf) => fill(t('PAGE_OF_TOTAL', 'of _total_'), { total: figureOf(pages) })}
+            rangeLabel={(from, to, count, figureOf) => count == null
+              ? bots.length > 0 && fill(t('SHOWING_RANGE_WITHOUT_TOTAL', 'Showing _from_–_to_'), { from: figureOf(from), to: figureOf(to) })
+              : fill(t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_'), { from: figureOf(from), to: figureOf(to), total: figureOf(count) })}
+            pageStatusLabel={(current, pages) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(pages ?? current))}
+          />
+        </div>
       )}
       <WhatsAppBotPanel
         open={Boolean(botId)}
@@ -344,6 +379,7 @@ const WhatsAppBotsUI = (props) => {
         createState={createState}
         loadBrands={loadBrands}
         loadMoreBrands={loadMoreBrands}
+        addBrand={addBrand}
         createBot={createBot}
         onCreated={(draft, id) => {
           if (draft.authType !== 'business_login' || !(Number(id) > 0)) return
@@ -357,7 +393,7 @@ const WhatsAppBotsUI = (props) => {
         phone={testPhone}
         onClose={() => setTestPhone(null)}
       />
-    </Container>
+    </div>
   )
 }
 

@@ -1,3 +1,5 @@
+import settings from '~/config'
+
 // Reading a theme schema in nodes (api-core docs/THEMES_V2_SCHEMA_FORMAT.md):
 // a node has `$value` (its default); anything else is a group. What the editor
 // shows comes from `$extensions["co.ordering.editor"]` and the root `editor`
@@ -70,6 +72,33 @@ export const componentGroupsOf = (schema, name) => (schema?.editor?.sections || 
 /** Whether a section's group shows in pages or components instead of its own section. */
 export const isPlacedElsewhere = (schema, group) => pagesOfGroup(schema, group).length > 0 || componentsOfGroup(schema, group).length > 0
 
+/**
+ * Whether a group of a section applies to the website (`site`: what the website has, by setting path, as
+ * `{ 'site.mode': 'franchise' }`). The schema says which sites a group is for in
+ * `site.$extensions["co.ordering.applies_when"].groups["<section>.<group>"]`: for each setting, the values it
+ * may have, all of them holding. It applies when nothing says otherwise: no `site` (unknown website), no block,
+ * no entry for the group. A setting the website has no value for takes the schema's default.
+ */
+export const appliesTo = (schema, site, sectionKey, groupKey) => {
+  const rules = schema?.site?.$extensions?.['co.ordering.applies_when']?.groups?.[`${sectionKey}.${groupKey}`]
+  if (!isObject(site) || !isObject(rules)) return true
+  return Object.entries(rules).every(([path, allowed]) => {
+    const value = site[path] !== undefined ? site[path] : getAt(schema, path)?.$value
+    return !Array.isArray(allowed) || value === undefined || allowed.some(item => JSON.stringify(item) === JSON.stringify(value))
+  })
+}
+
+/**
+ * What a Builder product's website has, for `appliesTo`: its saved settings (`site.<key>`) and its type
+ * (`site.mode`), which is the franchise or the store it shows, else the marketplace.
+ */
+export const siteValuesOf = (product) => isObject(product)
+  ? {
+      ...Object.fromEntries(Object.entries(isObject(product.settings) ? product.settings : {}).map(([key, value]) => [`site.${key}`, value])),
+      'site.mode': product.franchise_id ? 'franchise' : product.business_id ? 'single_store' : 'marketplace'
+    }
+  : undefined
+
 /** A node's `$type`, or the nearest group's above it. */
 export const typeOf = (schema, path) => {
   const keys = splitPath(path)
@@ -110,8 +139,98 @@ export const formatText = (t, text, { fallback, choose = {}, values = {} } = {})
     const item = Array.isArray(value) ? value[choose[param] ?? 0] : value
     result = result.split(param).join(item ? formatText(t, item) : '')
   })
-  Object.entries(values).forEach(([param, value]) => { result = result.split(param).join(String(value)) })
+  // `text.values`: what a caller that builds a text (a count, a store's name) fills in; the option's `values` win
+  Object.entries({ ...text.values, ...values }).forEach(([param, value]) => { result = result.split(param).join(String(value)) })
   return result
+}
+
+/* Screen designs that depend on the website's franchise */
+
+export const STORE_SELECTOR_LAYOUT = 'components.store_selector.base.layout'
+
+/** From this many stores, the nearest store (with Change store) is the layout to suggest; under it, the store cards. */
+export const STORE_SELECTOR_MANY_STORES = 9
+
+/**
+ * The store selector's options with «Recommended» on the one that suits the franchise's number of stores
+ * (`total`; unknown, nothing is marked), and a line that says so. It only suggests: the schema's value and default stay.
+ */
+export const withStoreSelectorRecommendation = (schema, total, t) => {
+  const node = getAt(schema, STORE_SELECTOR_LAYOUT)
+  if (!isNode(node) || !Number.isInteger(total) || total < 0) return schema
+  const editor = editorOf(node)
+  const target = total >= STORE_SELECTOR_MANY_STORES ? 'nearest' : 'cards'
+  const suggested = Array.isArray(editor.options) ? editor.options.find(option => option.value === target) : null
+  if (!suggested) return schema
+  const badge = { key: 'BUILDER_THEME_RECOMMENDED', default: 'Recommended' }
+  const info = total === 1
+    ? { key: 'BUILDER_THEME_STORE_SELECTOR_RECOMMENDED_ONE', default: 'You have 1 store: we recommend _option_.' }
+    : { key: 'BUILDER_THEME_STORE_SELECTOR_RECOMMENDED', default: 'You have _count_ stores: we recommend _option_.' }
+  const next = {
+    ...node,
+    $extensions: {
+      ...node.$extensions,
+      [EDITOR]: {
+        ...editor,
+        options: editor.options.map(option => (option === suggested ? { ...option, badge } : option)),
+        info: { ...info, values: { _count_: total, _option_: formatText(t, suggested.label, { fallback: target }) } }
+      }
+    }
+  }
+  const [root, name, base, key] = STORE_SELECTOR_LAYOUT.split('.')
+  return { ...schema, [root]: { ...schema[root], [name]: { ...schema[root][name], [base]: { ...schema[root][name][base], [key]: next } } } }
+}
+
+export const FRANCHISE_HOME = 'components.landing.base.franchise_home'
+
+/** The franchise home, with its own name (the landing's Layout is another setting), and what the website has to be. */
+export const withFranchiseHome = (schema, site) => {
+  const node = getAt(schema, FRANCHISE_HOME)
+  if (!isNode(node)) return schema
+  const franchise = site?.['site.mode'] === 'franchise'
+  // A website whose type is unknown (no `site`) shows it as the schema says; a store or marketplace has no franchise home
+  const editor = isObject(site) && !franchise
+    ? { ...editorOf(node), hidden: true }
+    : {
+        ...editorOf(node),
+        label: { key: 'BUILDER_THEME_SCREENS_FRANCHISE_HOME', default: 'Franchise home' },
+        info: { key: 'BUILDER_THEME_SCREENS_FRANCHISE_HOME_INFO', default: 'The design of your franchise’s home page. Applies with Full Website.' }
+      }
+  const next = { ...node, $extensions: { ...node.$extensions, [EDITOR]: editor } }
+  const [root, name, base, key] = FRANCHISE_HOME.split('.')
+  // Its Screen designs card applies to a franchise whatever its experience, so the card shows the notice instead of vanishing
+  const rules = schema.site?.$extensions?.['co.ordering.applies_when']
+  const { 'site.experience': _experience, ...own } = rules?.groups?.['screens.franchise_home'] || {}
+  const appliesWhen = rules?.groups?.['screens.franchise_home']
+    ? { ...schema.site, $extensions: { ...schema.site.$extensions, 'co.ordering.applies_when': { ...rules, groups: { ...rules.groups, 'screens.franchise_home': own } } } }
+    : schema.site
+  return { ...schema, site: appliesWhen, [root]: { ...schema[root], [name]: { ...schema[root][name], [base]: { ...schema[root][name][base], [key]: next } } } }
+}
+
+/** A franchise's home applies with Full Website: the notice for a franchise on another experience. */
+export const franchiseHomeNotice = (site, schema, t) => {
+  if (site?.['site.mode'] !== 'franchise') return null
+  const experience = site['site.experience'] !== undefined ? site['site.experience'] : getAt(schema, 'site.experience')?.$value
+  return experience === undefined || experience === 'full_website'
+    ? null
+    : t('BUILDER_THEME_SCREENS_FRANCHISE_HOME_NEEDS_FULL_WEBSITE', 'Choose Full Website in Site settings to use it.')
+}
+
+const projectComponents = ['app_design']
+
+const hideNode = (item) => ({ ...item, $extensions: { ...item.$extensions, [EDITOR]: { ...editorOf(item), hidden: true } } })
+
+export const withProjectComponents = (schema, project) => {
+  const code = String(project ?? '').trim().toLowerCase()
+  const names = projectComponents.filter(name => {
+    const allowedProjects = settings.dashboard_project_allowlists?.[name]
+    const allowed = code && Array.isArray(allowedProjects) && allowedProjects.includes(code)
+    return !allowed && isObject(schema?.components?.[name])
+  })
+  if (!names.length) return schema
+  const components = { ...schema.components }
+  names.forEach(name => { components[name] = hideNode(components[name]) })
+  return { ...schema, components }
 }
 
 /* Where values live in the theme */
@@ -128,6 +247,36 @@ export const themePathOf = (path) => {
   }
   return keys
 }
+
+/**
+ * The values a platform has of its own for a card's path: for
+ * `components.<c>.base.<prop>`, the schema's `components.<c>.platforms.<p>.<prop>`
+ * (the theme keeps it in `platforms.<p>.components.<c>.base.<prop>`, as `themePathOf` says).
+ */
+export const platformPathsOf = (schema, path) => {
+  const keys = splitPath(path)
+  if (keys[0] !== 'components' || keys[2] !== 'base' || keys.length !== 4) return []
+  return (Array.isArray(schema?.platforms) ? schema.platforms : [])
+    .map(platform => ['components', keys[1], 'platforms', platform, keys[3]])
+    .filter(phone => isNode(getAt(schema, phone)))
+    .map(joinPath)
+}
+
+const setAt = (tree, keys, update) => (keys.length ? { ...tree, [keys[0]]: setAt(tree[keys[0]], keys.slice(1), update) } : update(tree))
+
+/**
+ * A platform's value shown next to its base one (Screen designs): when the schema gives it no label of its
+ * own, it reads as the base's with the platform ("Name size (On phones)"). Only the nodes named in `paths` change.
+ */
+export const withPlatformLabels = (schema, paths) => paths.reduce((next, phonePath) => {
+  const keys = splitPath(phonePath)
+  const base = getAt(next, ['components', keys[1], 'base', keys[4]])
+  const baseLabel = labelOf(next, ['components', keys[1], 'base', keys[4]])
+  const platformLabel = schema?.editor?.labels?.platforms?.[keys[3]]
+  if (editorOf(getAt(next, keys)).label || !isNode(base) || !baseLabel || !platformLabel) return next
+  const label = { key: 'BUILDER_THEME_PLATFORM_VALUE_LABEL', default: '_name_ (_platform_)', params: { _name_: baseLabel, _platform_: platformLabel } }
+  return setAt(next, keys, node => ({ ...node, $extensions: { ...node.$extensions, [EDITOR]: { ...editorOf(node), label } } }))
+}, schema)
 
 export const getIn = (tree, keys) => keys.reduce((node, key) => (isObject(node) ? node[key] : undefined), tree)
 
@@ -169,6 +318,44 @@ export const parseRole = (value) => {
 
 export const toAlias = (scale, level) => `{${scale}.${level}}`
 
+const inheritedPath = (ctx, keys) => {
+  if (ctx.sources?.[joinPath(keys)] !== 'inherited') return null
+  const index = keys[0] === 'platforms' ? 2 : 0
+  if (keys[index] !== 'components') return null
+  const parent = engineOf(getAt(ctx.schema, ['components', keys[index + 1]])).inherits
+  return parent ? [...keys.slice(0, index + 1), parent, ...keys.slice(index + 2)] : null
+}
+
+const editedOnPath = (edits, keys) => keys.some((_, index) => {
+  const path = keys.slice(0, index + 1)
+  return hasIn(edits, path) && (index === keys.length - 1 || !isObject(getIn(edits, path)))
+})
+
+// The saved resolution remains valid for unrelated edits. A changed value,
+// its inherited source, or a changed alias/Identity token needs a fresh answer.
+const affectsSavedResolution = (ctx, keys, seen = new Set()) => {
+  const path = joinPath(keys)
+  if (seen.has(path)) return false
+  seen.add(path)
+  if (editedOnPath(ctx.edits, keys)) return true
+  const parent = inheritedPath(ctx, keys)
+  if (parent && affectsSavedResolution(ctx, parent, seen)) return true
+
+  const node = getAt(ctx.schema, keys)
+  const follows = engineOf(node).follows
+  const identity = follows === 'radius' ? 'radius' : follows && `${follows}_style`
+  if (identity && ctx.edits?.tokens?.[identity] !== undefined) return true
+  const alias = parseAlias(ctx.aliases?.[path] ?? getIn(ctx.current, keys) ?? node?.$value)
+  if (alias && affectsSavedResolution(ctx, ['tokens', ...alias], seen)) return true
+  const served = getIn(ctx.resolved, keys)
+  return isObject(served) && Object.keys(served).some(key => affectsSavedResolution(ctx, [...keys, key], seen))
+}
+
+export const readResolved = (ctx, keys) => {
+  const served = getIn(ctx.resolved, keys)
+  return served !== undefined && ctx.resolutionFromSaved && affectsSavedResolution(ctx, keys) ? undefined : served
+}
+
 /**
  * A value with its token aliases followed (`{space.none}` → 0), with the
  * changes not saved yet; what `resolve` served (`ctx.resolved`, the theme's
@@ -179,7 +366,7 @@ export const resolveValue = (ctx, value, seen = []) => {
   if (!alias) return value
   const path = `tokens.${alias[0]}.${alias[1]}`
   if (seen.includes(path)) return null
-  const served = getIn(ctx.resolved, splitPath(path))
+  const served = readResolved(ctx, splitPath(path))
   if (served !== undefined && !hasIn(ctx.edits, splitPath(path))) return served
   const node = getAt(ctx.schema, path)
   if (!isNode(node)) return null
@@ -187,12 +374,16 @@ export const resolveValue = (ctx, value, seen = []) => {
 }
 
 /** The value a condition reads: what `resolve` served for the path, else the theme's, aliases followed. */
-export const resolvedAt = (ctx, path) => {
+export const resolvedAt = (ctx, path, seen = []) => {
   const keys = splitPath(path)
-  const served = getIn(ctx.resolved, themePathOf(keys))
+  const themeKeys = themePathOf(keys)
+  const served = readResolved(ctx, themeKeys)
   const node = getAt(ctx.schema, keys)
-  if (served !== undefined && !hasIn(ctx.edits, themePathOf(keys))) return served
-  return resolveValue(ctx, readTheme(ctx, themePathOf(keys), isNode(node) ? node.$value : undefined).value)
+  if (served !== undefined && !hasIn(ctx.edits, themeKeys)) return served
+  const read = readTheme(ctx, themeKeys, isNode(node) ? node.$value : undefined)
+  const parent = ctx.resolutionFromSaved && !read.edited && !read.own ? inheritedPath(ctx, themeKeys) : null
+  if (parent && !seen.includes(joinPath(parent))) return resolvedAt(ctx, parent, [...seen, joinPath(themeKeys)])
+  return resolveValue(ctx, read.value)
 }
 
 /** Whether a condition (`{ path, op, value? }`) holds; none always does. */

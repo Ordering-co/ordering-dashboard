@@ -1,7 +1,7 @@
 /* Scoped SelectUsers surface. Tailwind utilities only; Preflight stays off. */
 .od-ui:where(.od-select-users) {
   box-sizing: border-box;
-  margin-top: 27px;
+  margin-top: var(--od-space-5);
   color: var(--od-entity-selector-text);
   font-family: var(--od-entity-selector-font);
   font-size: var(--od-entity-selector-font-size);
@@ -10,19 +10,19 @@
 .od-ui:where(.od-select-users) > .od-button {
   width: 100%;
   min-height: var(--od-entity-selector-touch-target);
-  margin-top: 20px;
+  margin-top: var(--od-x-space-4-5);
 }
 
 .od-ui:where(.od-entity-selector-search) {
-  margin-bottom: 15px;
+  margin-bottom: var(--od-space-4);
 }
 
 .od-ui:where(.od-entity-selector-row) {
   @apply od-flex od-items-center;
   box-sizing: border-box;
   min-height: var(--od-entity-selector-touch-target);
-  padding: 15px 0;
-  border-bottom: 1px solid var(--od-entity-selector-border);
+  padding: var(--od-space-4) 0;
+  border-bottom: var(--od-x-hairline) solid var(--od-entity-selector-border);
   color: var(--od-entity-selector-text);
   font-family: var(--od-entity-selector-font);
   font-size: var(--od-entity-selector-font-size);
@@ -30,11 +30,11 @@
 
 .od-ui:where(.od-select-users-row) > span.name {
   min-width: 0;
-  margin-inline-start: 14px;
+  margin-inline-start: var(--od-x-space-3-5);
   overflow-wrap: anywhere;
 }
 
 .od-ui:where(.od-select-users-pagination) {
   @apply od-flex od-justify-end;
-  margin-top: 15px;
+  margin-top: var(--od-space-4);
 }

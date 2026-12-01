@@ -101,7 +101,7 @@ export const Confirm = React.forwardRef(function OrderingConfirm ({
           <DialogPrimitive.Popup
             ref={combineRefs(forwardedRef, popupRef)}
             className='od-ui od-dialog-popup'
-            style={{ ...style, width: width || '70%', maxWidth: 'calc(100vw - 32px)' }}
+            style={{ ...style, width: width || '70%', maxWidth: 'calc(100vw - var(--od-space-6))' }}
             dir={dir}
             initialFocus={layer.isActive ? closeRef : false}
             finalFocus={finalFocus}

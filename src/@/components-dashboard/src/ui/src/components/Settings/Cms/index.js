@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, PagesList as PagesListController } from '../../../../../index'
-import { Modal } from '../../Shared'
 import { Ellipsis, Menu as MenuIcon } from '../../Shared/Icon'
 import {
   Button,
   ConfirmDialog,
   DataTable,
+  Dialog,
   EmptyState,
   IconButton,
   Menu,
@@ -219,11 +219,13 @@ const CmsUI = (props) => {
         onCancel={() => setConfirm({ open: false, pageId: null })}
       />
       {openModal && (
-        <Modal
-          width='70%'
+        <Dialog
           open={openModal}
-          onClose={() => setOpenModal(false)}
-          closeOnBackdrop={false}
+          size='lg'
+          title={t('STATIC_PAGE', 'Static page')}
+          closeLabel={t('CLOSE', 'Close')}
+          scrimDismissible={false}
+          onOpenChange={next => { if (!next) setOpenModal(false) }}
         >
           <PageForm
             pageId={curPageId}
@@ -231,7 +233,7 @@ const CmsUI = (props) => {
             handleSuccessUpdate={handleUpdatePageList}
             handleCancel={() => setOpenModal(false)}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

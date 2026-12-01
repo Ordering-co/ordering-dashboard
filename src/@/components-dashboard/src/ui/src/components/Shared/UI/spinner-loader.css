@@ -21,18 +21,18 @@
 
 .od-ui:where(.od-spinner-loader-logo) img {
   display: block;
-  max-width: min(100%, 320px);
-  max-height: 150px;
+  max-width: min(100%, var(--od-x-loader-logo-max-width));
+  max-height: var(--od-x-loader-logo-max-height);
 }
 
 .od-ui:where(.od-spinner-loader-content) {
   margin: 0;
-  padding-bottom: 50px;
+  padding-bottom: var(--od-space-7);
   color: var(--od-spinner-loader-text);
   font-family: var(--od-spinner-loader-font);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: var(--od-x-type-title-size);
+  font-weight: var(--od-font-weight-regular);
+  line-height: var(--od-line-heading);
   text-align: center;
   text-transform: capitalize;
   overflow-wrap: anywhere;
@@ -42,15 +42,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 108px;
-  height: 108px;
+  width: var(--od-x-loader-spinner);
+  height: var(--od-x-loader-spinner);
 }
 
 .od-ui:where(.od-spinner-loader-spinner) .spinner-content,
 .od-ui:where(.od-spinner-loader-spinner) .spinner-content > div {
   box-sizing: border-box;
-  width: 108px;
-  height: 108px;
+  width: var(--od-x-loader-spinner);
+  height: var(--od-x-loader-spinner);
 }
 
 .od-ui:where(.od-spinner-loader-spinner) .spinner-content {
@@ -60,11 +60,11 @@
 }
 
 .od-ui:where(.od-spinner-loader-spinner) .spinner-content > div {
-  border: 8px solid transparent;
+  border: var(--od-space-2) solid transparent;
   border-top-color: var(--od-spinner-loader-action);
   border-bottom-color: var(--od-spinner-loader-action);
   border-radius: 50%;
-  animation: od-spinner-loader-spin 1.8518518518518516s linear infinite;
+  animation: od-spinner-loader-spin var(--od-x-spin-slow) linear infinite;
 }
 
 @keyframes od-spinner-loader-spin {
@@ -72,7 +72,7 @@
 }
 
 @media (min-width: 768px) {
-  .od-ui:where(.od-spinner-loader-content) { font-size: 32px; }
+  .od-ui:where(.od-spinner-loader-content) { font-size: var(--od-font-size-6); }
 }
 
 @media (prefers-reduced-motion: reduce) {

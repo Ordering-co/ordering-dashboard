@@ -44,6 +44,10 @@
   "dashboard_project_allowlists": {
     "backoffice_businesses": [],
     "white_label_sites": [],
-    "driver_plate": []
+    "driver_plate": [],
+    "app_design": []
+  },
+  "onboarding": {
+    "convex_site_url": ""
   }
 }

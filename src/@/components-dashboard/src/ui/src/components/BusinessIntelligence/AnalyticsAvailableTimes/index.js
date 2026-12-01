@@ -1,4 +1,6 @@
 import React, { useRef, useState } from 'react'
+import { Dialog, Skeleton, IconButton } from '../../Shared/Product'
+import { Download as BsDownload, Maximize2 as BsArrowsAngleExpand } from '../../Shared/Icon'
 import { useLanguage, useUtils } from '../../../../../index'
 import {
   Container,
@@ -7,13 +9,8 @@ import {
   BarChartWrapper,
   EmptyContent
 } from './styles'
-import BsDownload from '@meronex/icons/bs/BsDownload'
-import BsArrowsAngleExpand from '@meronex/icons/bs/BsArrowsAngleExpand'
 import { Bar } from 'react-chartjs-2'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import moment from 'moment'
-import { Modal } from '../../Shared'
 import { GraphLoadingMessage } from '../GraphLoadingMessage'
 
 export const AnalyticsAvailableTimes = (props) => {
@@ -183,25 +180,23 @@ export const AnalyticsAvailableTimes = (props) => {
     if (availableTimesList?.data?.available?.length > 0 || availableTimesList?.data?.not_available?.length > 0) setIsShowPreview(true)
   }
 
+  const actionsDisabled = !(availableTimesList?.data?.available?.length > 0 || availableTimesList?.data?.not_available?.length > 0)
+
   return (
     <>
-      <Container>
+      <Container aria-busy={availableTimesList?.loading}>
         <ChartHeaderContainer>
           <p>{t('AVAILABLE_TIMES', 'Available Times')}</p>
-          <ActionBlock disabled={!(availableTimesList?.data?.available?.length > 0 || availableTimesList?.data?.not_available?.length > 0)}>
-            <button type='button' aria-label={t('EXPAND', 'Expand')} onClick={previewChart}>
-              <BsArrowsAngleExpand />
-            </button>
-            <button type='button' aria-label={t('DOWNLOAD_CSV', 'Download CSV')} onClick={downloadCSV}>
-              <BsDownload className='download-view' />
-            </button>
+          <ActionBlock>
+            <IconButton icon={BsArrowsAngleExpand} label={t('EXPAND', 'Expand')} disabled={actionsDisabled} onClick={previewChart} />
+            <IconButton icon={BsDownload} label={t('DOWNLOAD_CSV', 'Download CSV')} disabled={actionsDisabled} onClick={downloadCSV} />
           </ActionBlock>
         </ChartHeaderContainer>
         {
           availableTimesList?.loading
             ? (
             <div>
-              <Skeleton height={150} />
+              <Skeleton shape='box' block='var(--od-x-chart-height-compact)' />
               <GraphLoadingMessage />
             </div>
               )
@@ -219,18 +214,17 @@ export const AnalyticsAvailableTimes = (props) => {
         }
       </Container>
       {isShowPreview && (
-        <Modal
-          width='70%'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          closeLabel={t('CLOSE', 'Close')}
           title={t('AVAILABLE_TIMES', 'Available Times')}
           open={isShowPreview}
-          onClose={() => setIsShowPreview(false)}
+          onOpenChange={setIsShowPreview}
         >
           <BarChartWrapper>
             <Bar data={data} options={options} />
           </BarChartWrapper>
-        </Modal>
+        </Dialog>
       )}
     </>
   )

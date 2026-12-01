@@ -1,15 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { useTheme } from 'styled-components'
-import FiMoreVertical from '@meronex/icons/fi/FiMoreVertical'
-import RiCheckboxBlankLine from '@meronex/icons/ri/RiCheckboxBlankLine'
-import RiCheckboxFill from '@meronex/icons/ri/RiCheckboxFill'
-import { Switch, LinkButton } from '../../../styles'
-import { CitySelector, Confirm, Pagination, SideBar } from '../../Shared'
+import { Switch } from '../../../styles'
+import { CitySelector } from '../../Shared'
+import { Button, Checkbox, ConfirmDialog, Menu, Pagination, Skeleton } from '../../Shared/Product'
+import { Ellipsis } from '../../Shared/Icon'
 import { CountrySelector } from '../CountrySelector'
 import { ZoneDropdownDetails } from '../ZoneDropdownDetails'
 
@@ -23,8 +18,17 @@ import {
   CityName,
   CountryName,
   CheckboxWrapper,
-  PagesBottomContainer
+  PagesBottomContainer,
+  ZoneSheet
 } from './styles'
+
+const PAGE_SIZES = [10, 25, 50] // main's page sizes
+
+// «Showing _from_–_to_ of _total_» with each number in its own node
+const fill = (template, values) => template.split(/(_[a-z]+_)/).map((part, index) => {
+  const name = part.match(/^_([a-z]+)_$/)?.[1]
+  return name && values[name] !== undefined ? <React.Fragment key={index}>{values[name]}</React.Fragment> : part
+})
 
 export const DropdownOptionList = (props) => {
   const {
@@ -50,7 +54,6 @@ export const DropdownOptionList = (props) => {
   const history = useHistory()
   const query = new URLSearchParams(useLocation().search)
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [cities, setCities] = useState([])
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
 
@@ -59,7 +62,7 @@ export const DropdownOptionList = (props) => {
   const [dropdownOptionsPerPage, setDropdownOptionsPerPage] = useState(10)
   // Get current cities
   const [currentDropdownOptions, setCurrentDropdownOptions] = useState([])
-  const [totalPages, setTotalPages] = useState(null)
+  const [totalOptions, setTotalOptions] = useState(0)
 
   const handleChangePage = (page) => {
     setCurrentPage(page)
@@ -73,20 +76,16 @@ export const DropdownOptionList = (props) => {
 
   useEffect(() => {
     if (dropdownOptionsState.loading) return
-    let _totalPages
     let dropdownOptions = []
     if (searchValue) {
       dropdownOptions = dropdownOptionsState.options.filter(option => option.name?.toLowerCase().includes(searchValue?.toLowerCase()))
     } else {
       dropdownOptions = [...dropdownOptionsState.options]
     }
-    if (dropdownOptions.length > 0) {
-      _totalPages = Math.ceil(dropdownOptions.length / dropdownOptionsPerPage)
-    }
     const indexOfLastPost = currentPage * dropdownOptionsPerPage
     const indexOfFirstPost = indexOfLastPost - dropdownOptionsPerPage
     const _currentDropdownOptions = dropdownOptions.slice(indexOfFirstPost, indexOfLastPost)
-    setTotalPages(_totalPages)
+    setTotalOptions(dropdownOptions.length)
     setCurrentDropdownOptions(_currentDropdownOptions)
   }, [dropdownOptionsState, currentPage, dropdownOptionsPerPage, searchValue])
 
@@ -139,34 +138,29 @@ export const DropdownOptionList = (props) => {
   return (
     <>
       <DropdownOptionsContainer>
-        <DropdownOptionWrapper isHeader>
+        <DropdownOptionWrapper data-header>
           <DropdownOptionName>
-            <CheckboxWrapper
-              onClick={() => handleAllCheckboxZoneClick()}
-              active={!dropdownOptionsState.loading && selectedZoneList.length === dropdownOptionsState.options.length}
-            >
-              {!dropdownOptionsState.loading && selectedZoneList.length === dropdownOptionsState.options.length
-                ? (
-                <RiCheckboxFill />
-                  )
-                : (
-                <RiCheckboxBlankLine />
-                  )}
+            <CheckboxWrapper>
+              <Checkbox
+                label={t('SELECT_ALL', 'Select all')}
+                checked={!dropdownOptionsState.loading && selectedZoneList.length === dropdownOptionsState.options.length}
+                onCheckedChange={() => handleAllCheckboxZoneClick()}
+              />
             </CheckboxWrapper>
             <span>{t('ZONE', 'Zone')}</span>
           </DropdownOptionName>
-          <CountryName isHeader>{t('COUNTRY', 'Country')}</CountryName>
-          <CityName isHeader>{t('CITY', 'City')}</CityName>
-          <ActionsContainer isHeader>{t('ACTIONS', 'Actions')}</ActionsContainer>
+          <CountryName data-header>{t('COUNTRY', 'Country')}</CountryName>
+          <CityName data-header>{t('CITY', 'City')}</CityName>
+          <ActionsContainer data-header>{t('ACTIONS', 'Actions')}</ActionsContainer>
         </DropdownOptionWrapper>
         {dropdownOptionsState.loading
           ? (
               [...Array(10).keys()].map(i => (
-            <DropdownOptionWrapper key={i}>
-              <DropdownOptionName><Skeleton width={100} /></DropdownOptionName>
-              <CountryName><Skeleton width={100} /></CountryName>
-              <CityName><Skeleton width={100} /></CityName>
-              <ActionsContainer><Skeleton width={100} /></ActionsContainer>
+            <DropdownOptionWrapper key={i} className='odc-root' aria-busy='true'>
+              <DropdownOptionName><Skeleton size='var(--od-space-9)' /></DropdownOptionName>
+              <CountryName><Skeleton size='var(--od-space-9)' /></CountryName>
+              <CityName><Skeleton size='var(--od-space-9)' /></CityName>
+              <ActionsContainer><Skeleton size='var(--od-space-9)' /></ActionsContainer>
             </DropdownOptionWrapper>
               ))
             )
@@ -177,22 +171,16 @@ export const DropdownOptionList = (props) => {
                 {currentDropdownOptions.map(dropdownOption => (
                   <DropdownOptionWrapper
                     key={dropdownOption.id}
-                    active={selectedZoneDropdown?.id === dropdownOption.id}
+                    data-active={selectedZoneDropdown?.id === dropdownOption.id ? '' : undefined}
                     onClick={e => handleClickZoneDropdown(e, dropdownOption)}
                   >
                     <DropdownOptionName>
-                      <CheckboxWrapper
-                        className='zone-checkbox'
-                        onClick={() => handleCheckboxZoneClick(dropdownOption)}
-                        active={selectedZoneList.find(_zone => _zone?.id === dropdownOption.id)}
-                      >
-                        {selectedZoneList.find(_zone => _zone?.id === dropdownOption.id)
-                          ? (
-                          <RiCheckboxFill />
-                            )
-                          : (
-                          <RiCheckboxBlankLine />
-                            )}
+                      <CheckboxWrapper className='zone-checkbox'>
+                        <Checkbox
+                          label={dropdownOption?.name}
+                          checked={!!selectedZoneList.find(_zone => _zone?.id === dropdownOption.id)}
+                          onCheckedChange={() => handleCheckboxZoneClick(dropdownOption)}
+                        />
                       </CheckboxWrapper>
                       <span>{dropdownOption?.name}</span>
                     </DropdownOptionName>
@@ -210,30 +198,22 @@ export const DropdownOptionList = (props) => {
                       />
                     </CityName>
                     <ActionsContainer>
-                      <EnableWrapper className='zone-enabled'>
+                      <EnableWrapper className='zone-enabled' data-odc-no-open='' onClick={e => e.stopPropagation()}>
                         <span>{t('ENABLE', 'Enable')}</span>
                         <Switch
                           defaultChecked={dropdownOption?.enabled}
                           onChange={enabled => handleUpdateDropdown(dropdownOption.id, { enabled })}
                         />
                       </EnableWrapper>
-                      <ActionSelectorWrapper className='zone-actions'>
-                        <DropdownButton
-                          menuAlign={theme?.rtl ? 'left' : 'right'}
-                          title={<FiMoreVertical />}
-                          id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                        >
-                          <Dropdown.Item
-                            onClick={() => handleOpenZoneDropdownDetails(dropdownOption)}
-                          >
-                            {t('EDIT', 'Edit')}
-                          </Dropdown.Item>
-                          <Dropdown.Item
-                            onClick={() => onDeleteZone(dropdownOption.id)}
-                          >
-                            {t('DELETE', 'Delete')}
-                          </Dropdown.Item>
-                        </DropdownButton>
+                      <ActionSelectorWrapper className='zone-actions' data-odc-no-open='' onClick={e => e.stopPropagation()}>
+                        <Menu
+                          icon={Ellipsis}
+                          label={`${t('ACTIONS', 'Actions')}: ${dropdownOption?.name ?? ''}`}
+                          items={[
+                            { key: 'edit', label: t('EDIT', 'Edit'), onSelect: () => handleOpenZoneDropdownDetails(dropdownOption) },
+                            { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: () => onDeleteZone(dropdownOption.id) }
+                          ]}
+                        />
                       </ActionSelectorWrapper>
                     </ActionsContainer>
                   </DropdownOptionWrapper>
@@ -245,18 +225,28 @@ export const DropdownOptionList = (props) => {
 
         {!dropdownOptionsState.loading && (
           <PagesBottomContainer>
-            <LinkButton
+            <Button
+              variant='link'
               onClick={() => handleOpenZoneDropdownDetails(null)}
             >
               {t('ADD_NEW_ZONE_DROPDOWN ', 'Add new zone dropdown')}
-            </LinkButton>
+            </Button>
             {currentDropdownOptions?.length > 0 && (
               <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                handleChangePage={handleChangePage}
-                defaultPageSize={dropdownOptionsPerPage}
-                handleChangePageSize={handleChangePageSize}
+                page={currentPage}
+                pageSize={dropdownOptionsPerPage}
+                total={totalOptions}
+                pageSizeOptions={PAGE_SIZES}
+                onPageChange={handleChangePage}
+                onPageSizeChange={(size) => handleChangePageSize(size)}
+                showPageInput
+                label={t('PAGINATION', 'Pagination')}
+                previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+                nextLabel={t('NEXT_PAGE', 'Next page')}
+                pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+                pageLabel={t('PAGE', 'Page')}
+                rangeLabel={(from, to, total, figureOf) => fill(t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_'), { from: figureOf(from), to: figureOf(to), total: figureOf(total) })}
+                pageStatusLabel={(current, pages) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(pages))}
               />
             )}
           </PagesBottomContainer>
@@ -264,14 +254,14 @@ export const DropdownOptionList = (props) => {
       </DropdownOptionsContainer>
 
       {openZoneDropdown && (
-        <SideBar
-          sidebarId='city-details'
-          defaultSideBarWidth={550}
+        <ZoneSheet
           open={openZoneDropdown}
-          onClose={() => handleCloseZoneDetail()}
-          showExpandIcon
+          title={selectedZoneDropdown?.name ?? t('ADD_NEW_ZONE_DROPDOWN ', 'Add new zone dropdown')}
+          closeLabel={t('CLOSE', 'Close')}
+          onOpenChange={() => handleCloseZoneDetail()}
         >
           <ZoneDropdownDetails
+            hideHeader
             zoneDropdown={selectedZoneDropdown}
             cities={cities}
             changesState={changesState}
@@ -280,19 +270,20 @@ export const DropdownOptionList = (props) => {
             handleSaveZone={handleSaveZone}
             handleAddZone={handleAddZone}
           />
-        </SideBar>
+        </ZoneSheet>
       )}
 
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={t('WEB_APPNAME', 'Ordering')}
+        confirmLabel={t('DELETE', 'Delete')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

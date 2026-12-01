@@ -1,7 +1,7 @@
 import React from 'react'
 import { useForm } from 'react-hook-form'
 import { StripeRedirectForm as StripeRedirectFormController, useSession, useLanguage } from '../../../../../../index'
-import { Button, Input } from '../../../../styles'
+import { Button, TextField } from '../../../Shared/Product'
 
 import {
   FormRedirect,
@@ -44,45 +44,37 @@ const StripeRedirectFormUI = (props) => {
           )}
         </FormGroup>
 
-        <FormGroup>
-          <label htmlFor='stripe_redirect_name'>{t('ACCOUNT_HOLDER', 'Account holder')}</label>
-          <Input
-            id='stripe_redirect_name'
-            name='name'
-            defaultValue={user?.name}
-            placeholder={t('TYPE_ACCOUNT_HOLDER', 'Type an Account holder')}
-            ref={
-              register({
-                required: true
-              })
-            }
-            autoComplete='off'
-          />
-          {errors.name && errors.name.type === 'required' && (
-            <ErrorMessage>{t('FIELD_REQUIRED', 'This field is required')}</ErrorMessage>
-          )}
-        </FormGroup>
+        <TextField
+          id='stripe_redirect_name'
+          name='name'
+          label={t('ACCOUNT_HOLDER', 'Account holder')}
+          defaultValue={user?.name}
+          placeholder={t('TYPE_ACCOUNT_HOLDER', 'Type an Account holder')}
+          ref={
+            register({
+              required: true
+            })
+          }
+          autoComplete='off'
+          error={errors.name && errors.name.type === 'required' ? t('FIELD_REQUIRED', 'This field is required') : undefined}
+        />
 
-        <FormGroup>
-          <label htmlFor='stripe_redirect_email'>{t('EMAIL', 'Email')}</label>
-          <Input
-            id='stripe_redirect_email'
-            name='email'
-            type='email'
-            defaultValue={user?.email}
-            placeholder={t('TYPE_AN_EMAIL', 'Type an email')}
-            ref={
-              register({
-                required: true
-              })
-            }
-            autoComplete='off'
-          />
-          {errors.email && errors.email.type === 'required' && (
-            <ErrorMessage>{t('FIELD_REQUIRED', 'This field is required')}</ErrorMessage>
-          )}
-        </FormGroup>
-        <Button borderRadius='8px' color='primary' type='submit' disabled={formState.isSubmitting}>
+        <TextField
+          id='stripe_redirect_email'
+          name='email'
+          type='email'
+          label={t('EMAIL', 'Email')}
+          defaultValue={user?.email}
+          placeholder={t('TYPE_AN_EMAIL', 'Type an email')}
+          ref={
+            register({
+              required: true
+            })
+          }
+          autoComplete='off'
+          error={errors.email && errors.email.type === 'required' ? t('FIELD_REQUIRED', 'This field is required') : undefined}
+        />
+        <Button variant='primary' type='submit' disabled={formState.isSubmitting}>
           {formState.isSubmitting ? t('LOADING', 'Loading...') : t('OK', 'OK')}
         </Button>
       </FormRedirect>

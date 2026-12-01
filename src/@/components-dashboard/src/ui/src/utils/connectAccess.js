@@ -1,10 +1,8 @@
 export const POS_SETUP_CALL_URL =
   'https://calendly.com/mauricio-ordering/meet?back=1'
 
-export const POS_SETUP_CALL_PROVIDERS = [
-  { name: 'Checkmate', logoKey: 'ItsaCheckmateLogo', aliases: ['checkmate', 'itsacheckmate'] },
-  { name: 'Deliverect', logoKey: 'deliverect', aliases: ['deliverect'] }
-]
+// No POS is set up through a call any more: Deliverect and Checkmate connect a store on their own, from their plugin's setup page.
+export const POS_SETUP_CALL_PROVIDERS = []
 
 export const SALES_CHANNEL_CONTACT_URL = 'https://www.ordering.co/contact/'
 

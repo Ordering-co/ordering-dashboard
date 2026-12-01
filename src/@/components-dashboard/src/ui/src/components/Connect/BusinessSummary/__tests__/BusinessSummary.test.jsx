@@ -1,12 +1,12 @@
 // redesign 5.1 copy: labels in sentence case (C14), approved with the catalog sync on 2026-10-06.
 import React from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 import theme from '~/theme.json'
 import checkmateLogo from '~/assets/images/ItsaCheckmateLogo.png'
 import deliverectLogo from '~/assets/images/deliverect.png'
-import { POS_SETUP_CALL_URL } from '../../../../utils/connectAccess'
+import { POS_SETUP_CALL_PROVIDERS, POS_SETUP_CALL_URL } from '../../../../utils/connectAccess'
 
 const state = vi.hoisted(() => ({ level: 2 }))
 
@@ -21,17 +21,7 @@ vi.mock('~components', () => ({
 vi.mock('posthog-js/react', () => ({
   useActiveFeatureFlags: () => []
 }))
-vi.mock('~ui', () => ({
-  Confirm: ({ open, content, onAccept }) => open
-    ? (
-      <div role='dialog'>
-        <p>{content}</p>
-        <button onClick={onAccept}>Accept</button>
-      </div>
-      )
-    : null,
-  Alert: () => null,
-  Modal: () => null,
+vi.mock('../../../../hooks/useWindowSize', () => ({
   useWindowSize: () => ({ width: 1200 })
 }))
 
@@ -60,16 +50,59 @@ describe('POS setup calls', () => {
     state.level = 2
   })
 
-  it('shows both booking links with existing logos for admins', () => {
+  it.each([0, 2])('shows no booking link and no setup-call card for level %s: neither Checkmate nor Deliverect', (level) => {
+    state.level = level
+    renderSummary()
+    expect(screen.queryByRole('img', { name: 'Checkmate' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Deliverect' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Contact admin' })).not.toBeInTheDocument()
+    expect(document.querySelector('.connect-pos-wrapper')).not.toBeInTheDocument()
+  })
+
+  it('lists the API-provided Checkmate and Deliverect like any integration, with no setup-call entry', () => {
+    const props = renderSummary({
+      integrationsList: {
+        thirdPartyIntegrations: [
+          { id: 1, name: 'ItsaCheckmate', plugin_id: 1, plugin: { key: 'itsacheckmate_integration' } },
+          { id: 2, name: 'Deliverect POS', plugin_root: 'deliverect_plugin', plugin_id: 2 }
+        ]
+      }
+    })
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Contact admin' })).not.toBeInTheDocument()
+    expect(screen.getByText('Deliverect POS')).toBeInTheDocument()
+    const row = within(screen.getByText('ItsaCheckmate').closest('.connect-pos-wrapper'))
+    fireEvent.click(row.getByRole('button', { name: 'Connect' }))
+    expect(props.handleConnectBusiness).toHaveBeenCalledWith(1, { enabled: true }, expect.any(Function))
+  })
+
+  it('does not add or replace integrations in Sales channels', () => {
+    const props = renderSummary({ fromSalesChannels: true, integrationsList: { thirdPartyIntegrations: [{ id: 2, name: 'Deliverect', plugin_id: 2 }] } })
+    expect(screen.queryByRole('link', { name: /Connect (Checkmate|Deliverect)/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Checkmate')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+    expect(props.handleConnectBusiness).toHaveBeenCalledWith(2, { enabled: true }, expect.any(Function))
+  })
+})
+
+// No POS is set up through a call today (POS_SETUP_CALL_PROVIDERS is empty), but the mechanism stays in the product: one made-up
+// provider in the real list for these tests, taken out after each of them. Its logo is any image the theme has.
+describe('POS setup calls, with a setup-call provider in the list', () => {
+  beforeEach(() => {
+    state.level = 2
+    POS_SETUP_CALL_PROVIDERS.push({ name: 'Callpos', logoKey: 'ItsaCheckmateLogo', aliases: ['callpos'] })
+  })
+  afterEach(() => {
+    POS_SETUP_CALL_PROVIDERS.length = 0
+  })
+
+  it('shows the booking link with its logo for admins', () => {
     state.level = 0
     const props = renderSummary()
-    expect(screen.getByRole('img', { name: 'Checkmate' })).toHaveAttribute('src', checkmateLogo)
-    expect(screen.getByRole('img', { name: 'Deliverect' })).toHaveAttribute('src', deliverectLogo)
-    const links = [
-      screen.getByRole('link', { name: 'Connect Checkmate' }),
-      screen.getByRole('link', { name: 'Connect Deliverect' })
-    ]
-    expect(links).toHaveLength(2)
+    expect(screen.getByRole('img', { name: 'Callpos' })).toHaveAttribute('src', checkmateLogo)
+    const links = [screen.getByRole('link', { name: 'Connect Callpos' })]
+    expect(screen.getAllByRole('link')).toHaveLength(1)
     links.forEach(link => {
       expect(link).toHaveAttribute('href', POS_SETUP_CALL_URL)
       expect(link).toHaveAttribute('target', '_blank')
@@ -85,11 +118,10 @@ describe('POS setup calls', () => {
   it.each([2, undefined, 1])('shows only disabled Contact admin buttons for non-admin level %s', (level) => {
     state.level = level
     const props = renderSummary()
-    expect(screen.getByRole('img', { name: 'Checkmate' })).toHaveAttribute('src', checkmateLogo)
-    expect(screen.getByRole('img', { name: 'Deliverect' })).toHaveAttribute('src', deliverectLogo)
+    expect(screen.getByRole('img', { name: 'Callpos' })).toHaveAttribute('src', checkmateLogo)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     const buttons = screen.getAllByRole('button', { name: 'Contact admin' })
-    expect(buttons).toHaveLength(2)
+    expect(buttons).toHaveLength(1)
     buttons.forEach(button => {
       expect(button).toBeDisabled()
       expect(button).not.toHaveAttribute('href')
@@ -101,29 +133,30 @@ describe('POS setup calls', () => {
     expect(props.handleSync).not.toHaveBeenCalled()
   })
 
-  it('replaces API-provided Checkmate and Deliverect setup entries without duplicates', () => {
+  it('replaces the API-provided setup entry of the provider without duplicates, and lists the rest like any integration', () => {
     renderSummary({
       integrationsList: {
         thirdPartyIntegrations: [
-          { id: 1, name: 'ItsaCheckmate', plugin_id: 1 },
-          { id: 2, name: 'Deliverect POS', plugin_root: 'deliverect_plugin', plugin_id: 2 }
+          { id: 1, name: 'Callpos POS', plugin_id: 1 },
+          { id: 2, name: 'ItsaCheckmate', plugin_id: 2 },
+          { id: 3, name: 'Deliverect POS', plugin_root: 'deliverect_plugin', plugin_id: 3 }
         ]
       },
-      businessState: { business: { third_party_integrations: [{ third_party_integration_id: 1 }, { third_party_integration_id: 2 }] } }
+      businessState: { business: { third_party_integrations: [{ third_party_integration_id: 1 }] } }
     })
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Contact admin' })).toHaveLength(2)
-    expect(screen.queryByText('ItsaCheckmate')).not.toBeInTheDocument()
-    expect(screen.queryByText('Deliverect POS')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Setup' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Contact admin' })).toHaveLength(1)
+    expect(screen.queryByText('Callpos POS')).not.toBeInTheDocument()
+    expect(screen.getByText('ItsaCheckmate')).toBeInTheDocument()
+    expect(screen.getByText('Deliverect POS')).toBeInTheDocument()
   })
 
   it('does not add or replace integrations in Sales channels', () => {
-    const props = renderSummary({ fromSalesChannels: true, integrationsList: { thirdPartyIntegrations: [{ id: 2, name: 'Deliverect', plugin_id: 2 }] } })
-    expect(screen.queryByRole('link', { name: /Connect (Checkmate|Deliverect)/ })).not.toBeInTheDocument()
-    expect(screen.queryByText('Checkmate')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
-    expect(props.handleConnectBusiness).toHaveBeenCalledWith(2, { enabled: true }, expect.any(Function))
+    const props = renderSummary({ fromSalesChannels: true, integrationsList: { thirdPartyIntegrations: [{ id: 1, name: 'Callpos POS', plugin_id: 1 }] } })
+    expect(screen.queryByRole('link', { name: 'Connect Callpos' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Callpos')).not.toBeInTheDocument()
+    fireEvent.click(within(screen.getByText('Callpos POS').closest('.connect-pos-wrapper')).getByRole('button', { name: 'Connect' }))
+    expect(props.handleConnectBusiness).toHaveBeenCalledWith(1, { enabled: true }, expect.any(Function))
   })
 })
 
@@ -166,6 +199,26 @@ describe('POS integration actions', () => {
   }
   const businessState = { business: { third_party_integrations: [{ third_party_integration_id: 5 }] } }
 
+  it('keeps plugin setup open when the scrim is clicked and closes from the dialog button', async () => {
+    state.level = 0
+    const setupUrl = 'https://example.com/setup'
+    const handleSync = vi.fn().mockResolvedValue(setupUrl)
+    renderSummary({ integrationsList, businessState, handleSync })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Setup' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Existing' })
+    const iframe = within(dialog).getByTitle('Existing')
+    expect(iframe).toHaveAttribute('src', setupUrl)
+
+    fireEvent.click(dialog.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(screen.getByRole('dialog', { name: 'Existing' })).toBe(dialog)
+    expect(within(dialog).getByTitle('Existing')).toBe(iframe)
+    expect(handleSync).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Existing' })).not.toBeInTheDocument())
+  })
+
   it('gives an admin Install, Connect and Setup and never shows Contact Us', async () => {
     state.level = 0
     const props = renderSummary({ integrationsList, businessState })
@@ -173,7 +226,7 @@ describe('POS integration actions', () => {
     expect(screen.queryByRole('button', { name: 'Contact administrator' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Install' }))
     expect(props.handleInstallPosIntegration).not.toHaveBeenCalled()
-    expect(screen.getByRole('dialog')).toHaveTextContent('This installs Install POS for the whole project and connects it to this store.')
+    expect(screen.getByRole('alertdialog', { name: 'Ordering' })).toHaveTextContent('This installs Install POS for the whole project and connects it to this store.')
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Accept' })))
     expect(props.handleInstallPosIntegration).toHaveBeenCalledWith(expect.objectContaining({ id: 3, plugin_root: 'install-root' }))
     fireEvent.click(within(screen.getByText('Connect POS').closest('.connect-pos-wrapper')).getByRole('button', { name: 'Connect' }))
@@ -187,7 +240,10 @@ describe('POS integration actions', () => {
     const installed = { id: 430, key: 'square_pos_integration', name: 'Square', plugin_id: 2477, plugin: { root: 'https://square.test' } }
     const updateBusiness = vi.fn()
     const handleInstallPosIntegration = vi.fn(async () => ({ installed: true, integration: installed }))
-    const handleConnectBusiness = vi.fn((id, data, callback) => callback())
+    let finishConnection
+    const handleConnectBusiness = vi.fn((id, data, callback) => new Promise(resolve => {
+      finishConnection = () => { callback(); resolve() }
+    }))
     const catalogSquare = { id: 'catalog:square_pos_integration', key: 'square_pos_integration', name: 'Square', plugin_id: null, plugin_root: 'https://square.test', source: 'catalog' }
     renderSummary({
       integrationsList: { thirdPartyIntegrations: [catalogSquare] },
@@ -197,12 +253,25 @@ describe('POS integration actions', () => {
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'Install' }))
-    expect(screen.getByRole('dialog')).toHaveTextContent('This installs Square for the whole project and connects it to this store.')
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Accept' })))
+    const dialog = screen.getByRole('alertdialog', { name: 'Ordering' })
+    expect(dialog).toHaveTextContent('This installs Square for the whole project and connects it to this store.')
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' })
+    await waitFor(() => expect(cancel).toHaveFocus())
+    fireEvent.click(document.querySelector('.odc-overlay-backdrop'))
+    expect(dialog).toBeInTheDocument()
 
-    expect(handleInstallPosIntegration).toHaveBeenCalledWith(catalogSquare)
+    const accept = within(dialog).getByRole('button', { name: 'Accept' })
+    expect(accept).toHaveAttribute('data-variant', 'primary')
+    await act(async () => fireEvent.click(accept))
+    expect(accept).toHaveAttribute('aria-busy', 'true')
+    expect(cancel).toBeDisabled()
+    fireEvent.click(accept)
+    expect(handleInstallPosIntegration).toHaveBeenCalledExactlyOnceWith(catalogSquare)
     expect(handleConnectBusiness).toHaveBeenCalledWith(430, { enabled: true }, expect.any(Function))
-    expect(updateBusiness).toHaveBeenCalled()
+
+    await act(async () => finishConnection())
+    expect(updateBusiness).toHaveBeenCalledOnce()
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
   })
 
   it('does not connect the store when the install fails or is still finishing', async () => {
@@ -239,7 +308,7 @@ describe('POS integration actions', () => {
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'Install' }))
-    expect(screen.getByRole('dialog')).toHaveTextContent('This installs Square for the whole project. This store stays connected to Simphony.')
+    expect(screen.getByRole('alertdialog', { name: 'Ordering' })).toHaveTextContent('This installs Square for the whole project. This store stays connected to Simphony.')
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Accept' })))
 
     expect(handleInstallPosIntegration).toHaveBeenCalledWith(square)
@@ -260,7 +329,7 @@ describe('POS integration actions', () => {
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'Install' }))
-    expect(screen.getByRole('dialog')).toHaveTextContent('This installs Rappi for the whole project and connects it to this store.')
+    expect(screen.getByRole('alertdialog', { name: 'Ordering' })).toHaveTextContent('This installs Rappi for the whole project and connects it to this store.')
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Accept' })))
 
     expect(handleConnectBusiness).toHaveBeenCalledWith(67, { enabled: true }, expect.any(Function))
@@ -314,12 +383,14 @@ describe('POS integration actions', () => {
 describe('no automatic sync form (P10)', () => {
   it.each([0, 2])('never shows the menu sync options, the schedule, Sync now, Save or Delete for level %s', async (level) => {
     state.level = level
-    renderSummary()
+    const { handleSelectedItem } = renderSummary()
     for (const text of ['Menu Sync & Send Order', 'Menu Sync', 'Sync automatically', 'Daily', 'Weekly', 'Monthly', 'Manual only', 'Sync now', 'Disconnect', 'Save']) {
       expect(screen.queryByText(text)).not.toBeInTheDocument()
     }
-    fireEvent.click(document.getElementById('dropdown-menu-align-right'))
-    expect(await screen.findByText('Custom fields')).toBeInTheDocument()
-    expect(screen.queryByText('Delete')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
+    const customFields = await screen.findByRole('menuitem', { name: 'Custom fields' })
+    expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument()
+    fireEvent.click(customFields)
+    expect(handleSelectedItem).toHaveBeenCalledExactlyOnceWith('custom_fields')
   })
 })

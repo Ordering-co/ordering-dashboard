@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useUtils, useLanguage, DashboardBusinessList as BusinessListController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../Product/Feedback'
 import { useTheme } from 'styled-components'
 import { ContactOrdersSheet } from '../../Orders' // redesign W1-1 (T1-2)
 import { PaginationButton } from '../PaginationButton'
@@ -78,7 +77,8 @@ export const ChatBusinessesListUI = (props) => {
 
   return (
     <Container>
-      <CustomersListConatainer>
+      <CustomersListConatainer aria-busy={businessList.loading}>
+        {businessList.loading && <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>}
         {businessList.loading
           ? (
             <>
@@ -87,13 +87,12 @@ export const ChatBusinessesListUI = (props) => {
                   key={i}
                 >
                   <WrapperImage isSkeleton>
-                    <Skeleton width={45} height={45} />
+                    <Skeleton block='100%' shape='box' />
                   </WrapperImage>
                   <InfoContainer>
                     <div>
-                      <Skeleton width={100} />
+                      <Skeleton size='var(--od-space-12)' />
                     </div>
-                    <Skeleton width={100} />
                   </InfoContainer>
                 </Card>
               ))}

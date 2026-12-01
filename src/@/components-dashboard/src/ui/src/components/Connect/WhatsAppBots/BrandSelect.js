@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { forwardRef, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown } from 'react-bootstrap-icons'
+import { Check, ChevronDown, Plus } from '../../Shared/Icon'
+import { Button as ProductButton } from '../../Shared/Product'
 import {
   BrandTrigger,
   BrandTriggerLabel,
@@ -23,7 +24,7 @@ const labelOf = (brand, disabledLabel) => (
  * the current brand, disabled brands that cannot be chosen, and the next
  * page when the list reaches the end.
  */
-export const BrandSelect = (props) => {
+export const BrandSelect = forwardRef((props, forwardedRef) => {
   const {
     value,
     onChange,
@@ -33,6 +34,8 @@ export const BrandSelect = (props) => {
     loadingMore = false,
     hasNextPage = false,
     onLoadMore,
+    onCreateBrand,
+    createBrandLabel,
     placeholder,
     loadingLabel,
     loadingMoreLabel,
@@ -45,6 +48,7 @@ export const BrandSelect = (props) => {
   const [activeIndex, setActiveIndex] = useState(-1)
   const [box, setBox] = useState(null)
   const triggerRef = useRef(null)
+  const menuRef = useRef(null)
   const listRef = useRef(null)
   const optionRefs = useRef([])
   const typeaheadRef = useRef('')
@@ -85,24 +89,26 @@ export const BrandSelect = (props) => {
       if (index >= 0) optionRefs.current[index]?.focus()
     })
     const onPointer = (event) => {
-      if (triggerRef.current?.contains(event.target) || listRef.current?.contains(event.target)) return
+      if (triggerRef.current?.contains(event.target) || menuRef.current?.contains(event.target)) return
       close()
     }
+    // Capture + stopPropagation: Escape closes only this menu, not the Sheet or Dialog it sits in (their own Escape runs later).
     const onKey = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault()
+        event.stopPropagation()
         close()
         triggerRef.current?.focus()
       }
     }
     window.addEventListener('pointerdown', onPointer)
-    window.addEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('pointerdown', onPointer)
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
@@ -158,7 +164,7 @@ export const BrandSelect = (props) => {
   }
 
   const menu = open && box && createPortal(
-    <BrandMenu style={{ top: box.top, left: box.left, width: box.width }}>
+    <BrandMenu ref={menuRef} className='odc-root' style={{ top: box.top, left: box.left, width: box.width }}>
       <BrandList
         ref={listRef}
         id={listboxId}
@@ -201,7 +207,7 @@ export const BrandSelect = (props) => {
               onClick={() => choose(brand)}
             >
               <BrandCheck aria-hidden='true'>
-                {selectedOption ? <Check size={16} /> : null}
+                {selectedOption ? <Check /> : null}
               </BrandCheck>
               <span>{brand.name}</span>
             </BrandOption>
@@ -214,14 +220,35 @@ export const BrandSelect = (props) => {
           </BrandMore>
         )}
       </BrandList>
+      {onCreateBrand && (
+        // redesign an action, not a brand, so it sits outside the listbox (not an option value); DOM order after
+        // the list keeps it one Tab away from the last option.
+        <ProductButton
+          type='button'
+          variant='ghost'
+          size='sm'
+          icon={Plus}
+          onClick={() => { close(); onCreateBrand() }}
+          style={{ width: '100%', justifyContent: 'flex-start', borderRadius: 0, borderBlockStart: 'var(--od-x-hairline) solid var(--od-border)' }}
+        >
+          {createBrandLabel}
+        </ProductButton>
+      )}
     </BrandMenu>,
-    document.body
+    // Inside the dialog host (as P/Tooltip does), not <body>: there it sits above the Sheet and outside the inert subtree.
+    triggerRef.current?.closest('.od-dialog-shared-host') ?? document.body
   )
+
+  const setTriggerRef = (node) => {
+    triggerRef.current = node
+    if (typeof forwardedRef === 'function') forwardedRef(node)
+    else if (forwardedRef) forwardedRef.current = node
+  }
 
   return (
     <>
       <BrandTrigger
-        ref={triggerRef}
+        ref={setTriggerRef}
         type='button'
         id={controlId}
         disabled={disabled || showLoading}
@@ -244,9 +271,11 @@ export const BrandSelect = (props) => {
         <BrandTriggerLabel>
           {showLoading ? loadingLabel : (display || placeholder)}
         </BrandTriggerLabel>
-        {loadingMore ? <BrandSpinner /> : <ChevronDown size={16} />}
+        {loadingMore ? <BrandSpinner /> : <ChevronDown />}
       </BrandTrigger>
       {menu}
     </>
   )
-}
+})
+
+BrandSelect.displayName = 'BrandSelect'

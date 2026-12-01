@@ -141,6 +141,17 @@ const nav = () => screen.getByRole('navigation', { name: 'Menu' })
 const sectionButton = name => screen.getByRole('button', { name })
 const panelOf = button => document.getElementById(button.getAttribute('aria-controls'))
 
+it('keeps a regular navigation badge out of the rail', () => {
+  setup({
+    mode: 'rail',
+    groups: [{ key: 'operate', label: 'Operate', items: [link('home', 'Home', '/home', 'home', false, { icon: 'House', badge: 'New' })] }]
+  })
+
+  const home = screen.getByRole('link', { name: 'Home' })
+  expect(home).not.toHaveAccessibleDescription()
+  expect(home.querySelector('.odc-nav-new-dot')).not.toBeInTheDocument()
+})
+
 beforeEach(() => {
   runtime.logout.mockClear()
 })
@@ -340,10 +351,11 @@ describe('SidebarNav · header, tools and assistant', () => {
     const user = userEvent.setup()
     const toggle = vi.fn()
     setup({ assistant: { isAvailable: true, isOpen: true, toggle } })
-    const button = screen.getByRole('button', { name: 'Mia' })
+    const button = screen.getByRole('button', { name: 'Ask AI' })
     expect(button).toHaveAttribute('aria-pressed', 'true')
     expect(button).toHaveAttribute('aria-keyshortcuts', 'Meta+J Control+J')
-    expect(button).toHaveAttribute('title', expect.stringContaining('⌘J / Ctrl+J'))
+    expect(button).toHaveAttribute('title', 'Ask AI (⌘J / Ctrl+J)')
+    expect(button.querySelector('svg')).toHaveClass('lucide-sparkles')
     expect(within(button).getByText('Beta')).toHaveAttribute('aria-hidden', 'true')
     await user.click(button)
     expect(toggle).toHaveBeenCalledOnce()

@@ -1,7 +1,7 @@
 /* Scoped CitySelector surface. Tailwind utilities only; Preflight stays off. */
 .od-ui:where(.od-city-selector-option) {
   box-sizing: border-box;
-  max-width: 300px;
+  max-width: var(--od-x-city-option-max);
   overflow: hidden;
   color: var(--od-entity-selector-text);
   font-family: var(--od-entity-selector-font);
@@ -11,7 +11,7 @@
 }
 
 .od-ui:where(.od-city-selector-placeholder) {
-  max-width: 200px;
+  max-width: var(--od-x-city-placeholder-max);
 }
 
 .od-ui:where(.od-city-selector-loading) {

@@ -30,9 +30,6 @@ vi.mock('../../../../../../contexts/ToastContext', () => ({
 vi.mock('../../../../../../contexts/LanguageContext', () => ({ useLanguage: () => [{ dictionary: {} }, translate] }))
 
 vi.mock('../../../Shared', () => ({
-  Alert: ({ content, open }) => open
-    ? <div role='alertdialog' data-testid='legacy-alert'>{(Array.isArray(content) ? content : [content]).filter(Boolean).join(' ')}</div>
-    : null,
   NotFoundSource: ({ content }) => <div>{content}</div>
 }))
 

@@ -195,7 +195,8 @@ const ROWS = {
     h3: [],
     hint: true
   },
-  popup_order_types: { fields: ['Title Menu options'], checks: [], h3: ORDER_TYPES, hint: false },
+  // OrderType (shared with the legacy page) paints a Product TextField for each of the three texts of every type
+  popup_order_types: { fields: ['Title Menu options', ...ORDER_TYPES.flatMap(() => ['Title', 'Description', 'Call to action'])], checks: [], h3: ORDER_TYPES, hint: false },
   third_party_code: { fields: ['Head', 'Body'], checks: [], h3: [], hint: false },
   smart_banners: { fields: ['Android id', 'Apple id'], checks: [], h3: [], hint: false },
   order_tracking: {
@@ -699,7 +700,7 @@ describe('7 · AdvancedSettings (legacy) paints as before', () => {
   })
   const render = (overrides) => renderWithProviders(<AdvancedSettings {...props(overrides)} />, { theme: dashboardTheme })
   const count = (level) => screen.queryAllByRole('heading', { level }).length
-  const boxes = () => document.querySelectorAll('svg.bi-square, svg.bi-check-square-fill').length
+  const boxes = () => screen.queryAllByRole('checkbox').length
 
   it('a website: one h1, the h2 of the sections, the h3 of their blocks and the «Hidden» boxes', () => {
     render({})

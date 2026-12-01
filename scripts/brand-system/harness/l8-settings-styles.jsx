@@ -1,4 +1,6 @@
 import React from 'react'
+// the migrated rows size their text with --od-x-type-* tokens, which the app loads with candidates.css.
+import '../../../src/brand/candidates.css'
 
 import {
   CardFooter as AulCardFooter,
@@ -6,11 +8,9 @@ import {
   CardMeta as AulCardMeta,
   CardTitle as AulCardTitle,
   Container as AulContainer,
-  EmptyState as AulEmptyState,
   FooterMeta as AulFooterMeta,
   LimitCard as AulLimitCard,
   LimitList as AulLimitList,
-  Notice as AulNotice,
   RefreshButton as AulRefreshButton,
   SearchWrapper as AulSearchWrapper,
   StatusBadge as AulStatusBadge,
@@ -18,22 +18,17 @@ import {
   ToolbarActions as AulToolbarActions
 } from '../../../src/@/components-dashboard/src/ui/src/components/Settings/ApiUsageLimits/styles'
 import {
-  Chip as McpChip,
   CodeBlock as McpCodeBlock,
   ComingSoon as McpComingSoon,
   Container as McpContainer,
   CopyRow as McpCopyRow,
   DataNotice as McpDataNotice,
-  EmptyState as McpEmptyState,
   Field as McpField,
   FieldHelp as McpFieldHelp,
-  GuideTab as McpGuideTab,
   Header as McpHeader,
   InactiveToggle as McpInactiveToggle,
   LinkAction as McpLinkAction,
-  Notice as McpNotice,
   OptionLabel as McpOptionLabel,
-  ScopeOption as McpScopeOption,
   ScopePill as McpScopePill,
   Section as McpSection,
   SectionHeader as McpSectionHeader,
@@ -95,16 +90,11 @@ import {
 // The markup follows the product's own index.js / McpSetupGuide.js /
 // McpTokenForm.js, not an idealised version of it.
 //
-// Two nodes need a word, because the rule does not name a plain element:
+// One node needs a word, because the rule does not name a plain element:
 //   - `mcp-steps-step` is the first <li> of Steps. The rule's site is the
 //     `> li::before` pseudo-element that numbers the step, so the spec reads it
 //     with getComputedStyle(node, '::before') and not with toHaveCSS.
-//   - `mcp-steps-dead-code` is the preserved dead selector `Steps > li > code`.
-//     The product renders no such node (McpSetupGuide puts only h3, p, a Code
-//     block that draws <pre>, OptionLabel and Notice in each <li>). It is mounted
-//     here literally, as a direct <code> child of an <li>, only to prove that the
-//     selector exists and that its 12.5px survives every role moving. It is
-//     fixture-only markup and must never be read as product markup.
+//     (`mcp-steps-dead-code`, the preserved dead selector `Steps > li > code`, went with .)
 //
 // Inputs and the search field are plain elements on purpose. ApiUsageLimits wraps
 // the shared SearchBar, whose own `> input` rule also sets a font size; mounting
@@ -134,11 +124,6 @@ export const L8SettingsStylesFixture = () => (
           </AulRefreshButton>
         </AulToolbarActions>
       </AulToolbar>
-      <AulNotice role='status' data-testid='aul-notice'>Usage data may be a few minutes old.</AulNotice>
-      <AulEmptyState>
-        <h3 data-testid='aul-empty-title'>This project has no active usage limits.</h3>
-        <p data-testid='aul-empty-text'>When a limit applies to this project, it shows here with its current usage.</p>
-      </AulEmptyState>
       <AulLimitList>
         <AulLimitCard>
           <AulCardHeader>
@@ -176,15 +161,6 @@ export const L8SettingsStylesFixture = () => (
           <h2 data-testid='mcp-section-header-title'>Your MCP keys</h2>
           <button type='button' data-testid='mcp-section-header-button'>Create key</button>
         </McpSectionHeader>
-        <McpNotice data-testid='mcp-notice' role='status'>
-          <span>None of your keys works anymore.</span>
-          <button type='button' data-testid='mcp-notice-button'>Create key</button>
-        </McpNotice>
-        <McpEmptyState>
-          <h3 data-testid='mcp-empty-title'>You have no MCP keys yet</h3>
-          <p data-testid='mcp-empty-text'>Create a key, then follow the guide below.</p>
-          <button type='button' data-testid='mcp-empty-button'>Create key</button>
-        </McpEmptyState>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           <McpTokenCard>
             <McpTokenMain>
@@ -219,10 +195,6 @@ export const L8SettingsStylesFixture = () => (
 
       <McpSection>
         <h2>Setup guide</h2>
-        <div role='tablist' style={{ display: 'flex', gap: 4 }}>
-          <McpGuideTab type='button' role='tab' aria-selected='true' $active data-testid='mcp-guide-tab'>Claude Code</McpGuideTab>
-          <McpGuideTab type='button' role='tab' aria-selected='false'>Codex</McpGuideTab>
-        </div>
         <McpSteps>
           <li data-testid='mcp-steps-step'>
             <h3 data-testid='mcp-steps-title'>Save your key in an environment variable</h3>
@@ -234,8 +206,6 @@ export const L8SettingsStylesFixture = () => (
           <li>
             <h3>Add the Ordering server</h3>
             <McpOptionLabel data-testid='mcp-option-label'>Or run this command in the project folder</McpOptionLabel>
-            {/* Preserved dead selector `Steps > li > code`: fixture-only node, see the header. */}
-            <code data-testid='mcp-steps-dead-code'>claude mcp add ordering-test</code>
           </li>
         </McpSteps>
       </McpSection>
@@ -246,17 +216,6 @@ export const L8SettingsStylesFixture = () => (
         <input id='l8-settings-mcp-name' type='text' defaultValue='Claude Code – laptop' />
         <McpFieldHelp data-testid='mcp-field-help'>A label to recognize the key in your list.</McpFieldHelp>
       </McpField>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <McpChip type='button' $active aria-pressed='true' data-testid='mcp-chip'>7 days</McpChip>
-        <McpChip type='button' aria-pressed='false'>30 days</McpChip>
-      </div>
-      <McpScopeOption $active>
-        <input type='radio' name='l8-settings-mcp-scope' defaultChecked />
-        <div>
-          <strong data-testid='mcp-scope-option-title'>Read</strong>
-          <span data-testid='mcp-scope-option-text'>The assistant can read data but not change it.</span>
-        </div>
-      </McpScopeOption>
       <McpDataNotice data-testid='mcp-data-notice'>
         <h3 data-testid='mcp-data-notice-title'>Before you create a key</h3>
         <p>The assistant works with your permissions.</p>
@@ -268,9 +227,6 @@ export const L8SettingsStylesFixture = () => (
 
       {/* One-time secret (McpTokenForm) */}
       <McpSecretView>
-        <McpNotice role='alert'>
-          <strong>Copy this key now. You will not see this key again.</strong>
-        </McpNotice>
         <McpCopyRow>
           <code data-testid='mcp-secret-code'>mcp_test_xxx_not_a_real_key</code>
         </McpCopyRow>

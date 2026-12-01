@@ -3,7 +3,7 @@ import React from 'react'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 import { variables } from '~/brand/ordering.tokens.generated'
@@ -14,7 +14,7 @@ vi.mock('../../../../../index', () => ({
   ToastType: { Error: 'error' },
   DragAndDrop: ({ children }) => <div>{children}</div>,
   // Same contract as the real ExamineClick: hidden file input whose own click does not bubble.
-  ExamineClick: ({ childId, childRef, children }) => (
+  ExamineClick: ({ childId, childRef, children, accept, onFiles }) => (
     <div>
       <input
         type='file'
@@ -22,18 +22,19 @@ vi.mock('../../../../../index', () => ({
         data-testid='file-input'
         ref={(e) => childRef && childRef(e)}
         onClick={(e) => e.stopPropagation()}
-        onChange={() => {}}
+        accept={accept}
+        onChange={(event) => onFiles(event.target.files)}
         style={{ display: 'none' }}
       />
       {children}
     </div>
   )
 }))
-vi.mock('../../Shared', () => ({
-  ImageCrop: () => null,
-  Modal: ({ children }) => <div>{children}</div>,
-  Alert: () => null
-}))
+vi.mock('../../Shared', () => ({ ImageCrop: () => null }))
+vi.mock('../../Builder/ThemeSchemaEditor/imageResize', async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, convertWebpForUpload: vi.fn(async file => new File(['png-bytes'], 'icon.png', { type: 'image/png' })) }
+})
 
 import { ImageBox } from './ImageBox'
 
@@ -91,6 +92,18 @@ describe('ImageBox keyboard access', () => {
   it('is not a button when it is not editable', () => {
     renderWithProviders(<ImageBox id='logo' title='Logo' ratio='1:1' editable={false} />)
     expect(screen.queryByRole('button', { name: 'Logo' })).toBeNull()
+  })
+})
+
+describe('ImageBox app image contract', () => {
+  it('accepts WebP and sends PNG to a PNG-only resource', async () => {
+    const save = vi.fn()
+    renderWithProviders(<ImageBox id='icon' title='Icon' ratio='1:1' disableCrop extensionFile='png' mimeTypeAccept='image/png' handleChangePhoto={save} />)
+    const input = screen.getByTestId('file-input')
+    expect(input).toHaveAttribute('accept', 'image/png, image/webp')
+    fireEvent.change(input, { target: { files: [new File(['webp'], 'icon.webp', { type: 'image/webp' })] } })
+    await waitFor(() => expect(save).toHaveBeenCalled())
+    expect(save.mock.calls[0][0]).toMatchObject({ name: 'icon.png', type: 'image/png', size: 9 })
   })
 })
 

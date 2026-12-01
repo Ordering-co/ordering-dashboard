@@ -105,8 +105,9 @@ describe('Create custom order batch 1 accessibility and preserved payloads', () 
 
   it('names the cash amount field through its own label', () => {
     renderWithProviders(<PaymentOptionCash orderTotal={20} onChangeData={vi.fn()} setErrorCash={vi.fn()} />)
-    const label = screen.getByText(/Don't have exact amount/)
-    expect(label.tagName).toBe('LABEL')
+    // redesign the Product field puts the words in a span inside its <label>
+    const label = screen.getByText(/Don't have exact amount/).closest('label')
+    expect(label).not.toBeNull()
     expect(screen.getByLabelText(/Don't have exact amount/)).toBeInTheDocument()
   })
 
@@ -123,7 +124,8 @@ describe('Create custom order batch 1 accessibility and preserved payloads', () 
     )
 
     expect(screen.getByRole('textbox', { name: 'Discount coupon' })).toHaveValue('WELCOME')
-    fireEvent.click(within(screen.getByRole('textbox', { name: 'Discount coupon' }).closest('div')).getByRole('button', { name: 'Apply' }))
+    // redesign the Product field frames the textbox in its own div, so the button is looked up in the row
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
     expect(handleButtonApplyClick).toHaveBeenCalled()
   })
 })

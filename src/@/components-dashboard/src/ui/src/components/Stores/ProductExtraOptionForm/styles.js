@@ -1,31 +1,29 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+// redesign the rules under a media query (a breakpoint is a length the template cannot hold) live in this sheet
+import './option-form-responsive.css'
 
-export const OptionContainer = styled.form`
+export const OptionContainer = styled.form.attrs({ className: 'od-extra-option-form' })`
   display: flex;
   flex-direction: column;
-  width: 100%;
-
-  @media (min-width: 576px) {
-    flex-direction: row;
-  }
+  inline-size: 100%;
 `
 
 export const OptionImage = styled.div`
-  width: 95px;
-  height: 95px;
+  inline-size: calc(9.5 * var(--od-x-space-2-5));
+  block-size: calc(9.5 * var(--od-x-space-2-5));
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--od-space-2);
   overflow: hidden;
   cursor: -webkit-grab;
   cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
-  margin: 0px auto 15px auto;
+  filter: drop-shadow(0 var(--od-x-hairline) var(--od-space-1) color-mix(in srgb, var(--od-text) 10%, transparent));
+  margin: 0 auto calc(1.5 * var(--od-x-space-2-5)) auto;
 
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-space-2);
+    block-size: 100%;
     overflow: hidden;
   };
 
@@ -36,9 +34,9 @@ export const OptionImage = styled.div`
 
 export const UploadImageIconContainer = styled.div`
   position: absolute;
-  top: 0px;
-  background: rgba(0,0,0,0.2);
-  padding: 4px;
+  inset-block-start: 0;
+  background: var(--od-x-scrim);
+  padding: var(--od-space-1);
 `
 
 export const UploadImageIcon = styled.div`
@@ -46,185 +44,76 @@ export const UploadImageIcon = styled.div`
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  color: #FFF;
-  border: 1px dashed #fff;
+  color: var(--od-white);
+  border: var(--od-x-hairline) dashed var(--od-white);
   span {
     margin: 0;
   }
 
-  svg {   
-    font-size: ${({ small }) => small ? '16px' : '32px'};
+  svg {
+    inline-size: ${({ small }) => small ? 'var(--od-x-icon)' : 'calc(2 * var(--od-x-icon))'};
+    block-size: ${({ small }) => small ? 'var(--od-x-icon)' : 'calc(2 * var(--od-x-icon))'};
   }
 `
 
-export const OptionInfoContainer = styled.div`
+export const OptionInfoContainer = styled.div.attrs({ className: 'od-extra-option-info' })`
   flex: 1;
-  @media (min-width: 576px) {
-    ${props => props.theme?.rtl
-? css`
-      margin-right: 20px;
-    `
-: css`
-      margin-left: 20px;
-    `}
-  }
 `
 
-export const OptionContent = styled.div`
+export const OptionContent = styled.div.attrs({ className: 'od-extra-option-content' })`
   display: flex;
   flex-direction: column;
-
-  @media (min-width: 1200px) {
-    flex-direction: row;
-  }
 `
 
-export const RightOptionContent = styled.div`
+export const RightOptionContent = styled.div.attrs({ className: 'od-extra-option-right' })`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 10px;
+  margin-top: var(--od-x-space-2-5);
   > div:not(:last-child) {
-    width: 85px;
-  }
-  @media (min-width: 450px) {
-    justify-content: flex-start;
-  }
-  @media (min-width: 1200px) {
-    margin-top: 0px;
+    inline-size: calc(8.5 * var(--od-x-space-2-5));
   }
 `
 
-export const InputWrapper = styled.div`
+export const InputWrapper = styled.div.attrs(({ noMargin }) => ({
+  className: 'od-extra-option-field',
+  'data-no-margin': noMargin ? '' : undefined
+}))`
   flex: 1;
   display: flex;
   flex-direction: column;
-  label {
-    color: ${props => props.theme.colors.headingColor};
-    font-size: var(--od-type-control-size);
-    margin-bottom: 10px;
-  }
-  .default {
-    min-width: 50px;
-    width: 65px;
-    text-align: center;
-    svg {
-      color: ${props => props.theme.colors.secundaryLight};
-    }
-  }
-  ${({ header }) => header && css`
-    input {
-      visibility: hidden;
-      height: 0;
-      padding: 0;
-    }
-    label {
-      margin-bottom: 0;
-    }
-  `}
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 20px;
-  `
-: css`
-    margin-right: 20px;
-  `}
-
-  ${props => props.disabled && css`
-    div{
-      pointer-events: none;
-    }
-  `}
-
-  ${props => props.maxHeight && css`
-    height: 100%;
-    div {
-      margin-top: 10px;
-    }
-  `}
-  
-  .checked {
-    svg {
-      color: ${props => props.theme.colors.primary};
-    }
-  }
-
-  @media (max-width: 1200px) {
-    ${({ noMargin }) => noMargin && css`
-      margin: 0;
-    `}
-  }
+  margin-inline-end: calc(2 * var(--od-x-space-2-5));
 `
 
 export const ActionsContainer = styled.div`
   display: flex;
   align-items: center;
-  margin-top: 27px;
-  padding-top: 6px;
-  padding-bottom: 6px;
-  
-  ${({ primary }) => !primary && css`
-    margin-top: 0px;
-  `}
-
-  ${({ top }) => top && css`
-    margin-top: 30px;
-  `}
-
-  ${props => props.theme?.rtl
-? css`
-    border-right: 1px solid #E9ECEF;
-    padding-right: 20px;
-  `
-: css`
-    border-left: 1px solid #E9ECEF;
-    padding-left: 20px;
-  `}
-
-  > svg {
-    cursor: pointer;
-    font-size: 16px;
-    ${props => props.theme?.rtl
-? css`
-      margin-right: 35px;
-    `
-: css`
-      margin-left: 35px;
-    `}
-  }
-  ${({ header }) => header && css`
-    border-left: none;
-    border-right: none;
-  `}
+  margin-top: calc(3 * var(--od-x-space-2-5));
+  padding-top: var(--od-x-space-1-5);
+  padding-bottom: var(--od-x-space-1-5);
+  border-inline-start-width: var(--od-x-hairline);
+  border-inline-start-style: solid;
+  border-inline-start-color: var(--od-border);
+  padding-inline-start: calc(2 * var(--od-x-space-2-5));
 `
 
 export const EnableWrapper = styled.div`
   display: flex;
   align-items: center;
-  width: fit-content;
+  inline-size: fit-content;
+
+  column-gap: var(--od-x-space-2-5);
 
   span {
     font-size: var(--od-type-control-size);
     color: ${props => props.theme.colors.headingColor};
-
-    ${props => props.theme?.rtl
-? css`
-      padding-left: 10px;
-    `
-: css`
-      padding-right: 10px;
-    `}
   }
 `
 
-export const OptionSettings = styled.div`
+export const OptionSettings = styled.div.attrs({ className: 'od-extra-option-settings' })`
   display: flex;
-  margin: 20px 0;
+  margin: calc(2 * var(--od-x-space-2-5)) 0;
   flex-direction: column;
-
-  @media (min-width: 1200px) {
-    flex-direction: row;
-  }
 `
 
 export const OptionSettingItem = styled.div`
@@ -233,41 +122,22 @@ export const OptionSettingItem = styled.div`
 export const CheckboxWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
-
-  label {
-    cursor: pointer;
-    color: ${props => props.theme.colors.headingColor};
-    font-size: var(--od-type-control-size);
-    margin-bottom: 0px;
-
-    ${props => props.theme?.rtl
-? css`
-      padding-right: 10px;
-    `
-: css`
-      padding-left: 10px;
-    `}
-  }
+  margin-bottom: calc(2 * var(--od-x-space-2-5));
 `
-export const SelectboxGroup = styled.div`
+export const SelectboxGroup = styled.div.attrs({ className: 'od-extra-option-select-group' })`
   display: flex;
   flex-direction: column;
-  max-width: 50%;
-  
+  max-inline-size: 50%;
+
   > div {
-    background: #F8F9FA;
+    background: var(--od-surface-subtle);
     &:first-child {
-      margin-bottom: 20px;
+      margin-bottom: calc(2 * var(--od-x-space-2-5));
     }
   }
 
   > p {
     font-size: var(--od-type-content-size);
     margin: 0;
-  }
-
-  @media (min-width: 1200px) {
-    max-width: initial;
   }
 `

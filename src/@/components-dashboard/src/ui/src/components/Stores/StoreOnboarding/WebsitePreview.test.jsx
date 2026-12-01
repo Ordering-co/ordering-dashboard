@@ -1,11 +1,10 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { render, screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react'
 import { expect, it, vi, afterEach, beforeEach } from 'vitest'
 import { ThemeProvider } from 'styled-components'
 import theme from '~/theme.json'
 import { WebsitePreview } from './WebsitePreview'
 vi.mock('../../../../../contexts/LanguageContext', () => ({ useLanguage: () => [{}, (_, fallback) => fallback] }))
-vi.mock('../../Shared/Modal', () => ({ Modal: ({ open, children }) => open ? <section>{children}</section> : null }))
 const source = { url: 'https://tenant.orderingplus.com', apiRoot: 'https://api.orderingplus.com/v400/es/tenant', code: 'website' }
 const session = { origin: 'http://127.0.0.1:3200', channel: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
 const form = { name: 'Restaurant', email: 'private@example.com', token: 'private-token', categories: [{ name: 'Food', products: [{ name: 'Pizza', price: '12' }] }] }
@@ -40,16 +39,52 @@ it('rejects forged ready messages and sends only the public draft to its owned f
 })
 it('cycles focus across close and device controls and releases its isolated server on close', async () => {
   const rendered = view()
-  await screen.findByTitle('Website preview')
+  const iframe = await screen.findByTitle('Website preview')
+  const dialog = screen.getByRole('dialog', { name: 'Website preview' })
+  expect(screen.getAllByRole('dialog')).toEqual([dialog])
+  expect(dialog).toHaveClass('onboarding-website-preview')
+  expect(dialog).toContainElement(iframe)
+  expect(iframe).toHaveAttribute('tabindex', '-1')
   const close = screen.getByRole('button', { name: 'Close' })
   await waitFor(() => expect(close).toHaveFocus())
   fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
   expect(screen.getByRole('button', { name: 'Web' })).toHaveFocus()
   fireEvent.keyDown(screen.getByRole('button', { name: 'Web' }), { key: 'Tab' })
   expect(close).toHaveFocus()
-  rendered.unmount()
+  message(iframe, 'FOCUS_BACK')
+  expect(screen.getByRole('button', { name: 'Web' })).toHaveFocus()
+  message(iframe, 'FOCUS_NEXT')
+  expect(close).toHaveFocus()
+  rendered.rerender(<ThemeProvider theme={theme}><WebsitePreview open={false} /></ThemeProvider>)
   expect(fetch.mock.calls.find(([url]) => url.endsWith('/release'))[1].body).toBe(JSON.stringify({ channel: session.channel }))
 })
+it.each(['Escape', 'Close', 'iframe Escape'])('ignores the scrim and closes via %s, returning focus', async method => {
+  const Harness = () => {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <button type='button' onClick={() => setOpen(true)}>Open preview</button>
+        <WebsitePreview open={open} onClose={() => setOpen(false)} form={form} appearance={{ preview: source }} />
+      </>
+    )
+  }
+  render(<ThemeProvider theme={theme}><Harness /></ThemeProvider>)
+  const opener = screen.getByRole('button', { name: 'Open preview' })
+  opener.focus()
+  fireEvent.click(opener)
+  const iframe = await screen.findByTitle('Website preview')
+  const dialog = screen.getByRole('dialog', { name: 'Website preview' })
+  const close = screen.getByRole('button', { name: 'Close' })
+  await waitFor(() => expect(close).toHaveFocus())
+  fireEvent.click(dialog.parentElement.querySelector('.odc-overlay-backdrop'))
+  expect(dialog).toBeVisible()
+  if (method === 'iframe Escape') message(iframe, 'ESCAPE')
+  else if (method === 'Escape') fireEvent.keyDown(close, { key: 'Escape' })
+  else fireEvent.click(close)
+  await waitFor(() => expect(opener).toHaveFocus())
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
 it('offers retry after boot failure and retains appearance loading/error states', async () => {
   fetch.mockRejectedValueOnce(new Error('offline'))
   view()

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('config merge', () => {
   afterEach(() => {
@@ -18,5 +18,13 @@ describe('config merge', () => {
     expect(baseConfig.trial_extension).toBeTruthy()
     expect(baseConfig.trial_extension.enabled).toBe(true)
     expect(baseConfig.is_white_label).toBe(false)
+  })
+  it('pins the website-onboarding arrival to a browser-safe config.json value', async () => {
+    const { default: baseConfig } = await import('~/config.json')
+    expect(baseConfig.onboarding.convex_site_url).toMatch(/^(https:\/\/[a-z0-9-]+\.convex\.site)?$/)
+    window.__CONFIG__ = { project: 'x', api: { url: 'https://api.example.invalid' }, onboarding: { convex_site_url: 'https://evil.example.invalid' } }
+    vi.resetModules()
+    const { default: settings } = await import('~/config')
+    expect(settings.onboarding).toEqual(baseConfig.onboarding)
   })
 })

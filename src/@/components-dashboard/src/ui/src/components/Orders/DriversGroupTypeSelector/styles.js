@@ -3,20 +3,20 @@ import styled from 'styled-components'
 export const PlaceholderTitle = styled.div`
   display: flex;
   align-items: center;
-  padding: 10px;
-  line-height:15px;
-  font-size:var(--od-type-control-value-size);
+  padding: var(--od-x-space-2-5);
+  line-height: var(--od-x-leading-ui);
+  font-size: var(--od-type-control-value-size);
 `
 
 export const Option = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px;
-  column-gap: 20px;
+  padding: var(--od-x-space-2-5);
+  column-gap: var(--od-space-4);
 
   svg {
-    margin-inline-end: 5px;
+    margin-inline-end: var(--od-x-space-1-5);
   }
 `
 

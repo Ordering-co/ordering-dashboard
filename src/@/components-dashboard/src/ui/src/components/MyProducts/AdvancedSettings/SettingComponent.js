@@ -2,7 +2,7 @@ import React from 'react'
 import { useLanguage } from '../../../../../index'
 import { Select } from '../../../styles/Select/FirstSelect'
 import { ColorPicker } from '../../Shared'
-import { Input } from '../../../styles'
+import { TextField } from '../../Shared/Product'
 import { HideCheckBox } from './HideCheckBox'
 import { DEFAULT_SETTING_COLOR } from './themeDefaults'
 import { ImageBox } from './ImageBox'
@@ -84,10 +84,10 @@ export const SettingComponent = (props) => {
           )}
           {setting.type === 'input' && (
             <FormControl>
-              <label>{setting.name}</label>
-              <Input
+              <TextField
+                label={setting.name}
                 defaultValue={deepFind(advancedValues, setting?.path)}
-                onChange={(e) => handleUpdateThemeValue(e.target.value, setting?.path)}
+                onChange={(value) => handleUpdateThemeValue(value, setting?.path)}
                 placeholder={setting.name}
               />
             </FormControl>

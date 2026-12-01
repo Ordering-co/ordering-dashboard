@@ -1,305 +1,46 @@
 import styled, { css, keyframes } from 'styled-components'
 
-const WHATSAPP_GREEN = '#25D366'
-
-export const Container = styled.div`
-  flex: 1;
-  padding: 20px;
-  box-sizing: border-box;
-  overflow: hidden;
-`
-
-export const HeaderContainer = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-`
-
-export const HeaderActions = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  button {
-    height: 41px;
-    white-space: nowrap;
-  }
-
-  @keyframes whatsapp-bots-spin {
-    0% { transform: rotate(0) }
-    100% { transform: rotate(360deg) }
-  }
-
-  .loading svg {
-    animation: whatsapp-bots-spin 1.85s linear infinite;
-  }
-`
-
-export const HeaderTitleContainer = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  > h1 {
-    font-size: 20px;
-    margin: 0;
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
-    white-space: nowrap;
-  }
-
-  > button {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: -2px;
-      margin-right: -8px;
-    `
-: css`
-      margin-right: -2px;
-      margin-left: -8px;
-    `}
-
-    svg {
-      width: 25px;
-      height: 25px;
-    }
-  }
-`
-
-export const CountBadge = styled.span`
-  min-width: 24px;
-  padding: 0 8px;
-  border-radius: 7.6px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 22px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: ${props => props.theme.colors.primary};
-  background-color: ${props => props.theme.colors.lightPrimary};
-`
-
-export const Description = styled.p`
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: ${props => props.theme.colors.lightGray};
-`
-
-export const TableWrapper = styled.div`
-  margin-top: 24px;
-  overflow-x: auto;
-`
-
-export const BotsTable = styled.table`
-  width: 100%;
-  min-width: 560px;
-  border-collapse: collapse;
-  color: ${props => props.theme.colors.headingColor};
-
-  th {
-    padding: 0 16px 10px 0;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: start;
-    color: ${props => props.theme.colors.lightGray};
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  }
-
-  td {
-    padding: 14px 16px 14px 0;
-    font-size: 14px;
-    vertical-align: middle;
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  }
-
-  th.status,
-  td.status {
-    width: 168px;
-    padding-right: 0;
-  }
-
-  tbody tr {
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-  }
-
-  tbody tr.selected,
-  tbody tr:hover {
-    background-color: ${props => props.theme.colors.lightPrimary};
-  }
-
-  .muted {
-    color: ${props => props.theme.colors.lightGray};
-  }
-`
-
-export const BotIdentity = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-`
-
-export const BrandLogo = styled.div`
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.primary};
-  background-color: ${props => props.theme.colors.lightPrimary};
-  border: 1px solid ${props => props.theme.colors.borderColor};
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-`
-
-export const BotName = styled.div`
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-
-  .title {
-    font-weight: 600;
-    line-height: 20px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .subtitle {
-    font-size: 12px;
-    line-height: 18px;
-    color: ${props => props.theme.colors.lightGray};
-    font-variant-numeric: tabular-nums;
-  }
-`
-
-export const PhoneCell = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-
-  svg {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    color: ${WHATSAPP_GREEN};
-  }
-`
-
-export const StatusControl = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-`
-
-export const ToggleError = styled.p`
-  margin: 6px 0 0;
-  max-width: 168px;
-  font-size: 12px;
-  line-height: 16px;
-  color: ${props => props.theme.colors.danger};
-`
-
-export const StatusBadge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border-radius: 7.6px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 20px;
-  color: ${props => props.theme.colors.lightGray};
-  background-color: ${props => props.theme.colors.secundary};
-
-  ${({ active }) => active && css`
-    color: ${props => props.theme.colors.success};
-    background-color: ${props => props.theme.colors.lightGreen};
-  `}
-`
-
 export const ErrorBox = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-top: 20px;
-  padding: 15px;
-  border-radius: 8px;
-  background-color: ${props => props.theme.colors.danger100};
-  color: ${props => props.theme.colors.danger};
-  font-size: 14px;
+  gap: var(--od-x-space-2-5);
+  margin-top: var(--od-space-5);
+  padding: var(--od-x-space-3-5);
+  border-radius: var(--od-radius-component);
+  background-color: var(--od-danger-soft);
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-body-size);
 
   p {
     margin: 0;
   }
 `
 
-export const PaginationWrapper = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-`
-
 export const PanelBody = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 16px;
-  width: 100%;
+  gap: var(--od-space-4);
+  inline-size: 100%;
   min-width: 0;
-  padding: 20px;
+  padding: var(--od-space-5);
   box-sizing: border-box;
   container-type: inline-size;
-`
-
-export const PanelTitle = styled.h2`
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.headingColor};
-`
-
-export const EnableRow = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.headingColor};
 `
 
 export const Field = styled.label`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--od-x-space-1-5);
   min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.headingColor};
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  color: var(--od-text);
 
   input:not([type='color']) {
-    width: 100%;
+    inline-size: 100%;
     min-width: 0;
     box-sizing: border-box;
   }
@@ -307,49 +48,49 @@ export const Field = styled.label`
 
 export const Hint = styled.p`
   margin: 0;
-  font-size: 12px;
-  font-weight: 400;
-  color: ${props => props.theme.colors.lightGray};
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-regular);
+  color: var(--od-text-muted);
 `
 
 export const ColorRow = styled.div`
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
+  grid-template-columns: var(--od-x-control-height-lg) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--od-space-2);
   min-width: 0;
 
   input:not([type='color']) {
-    width: 100%;
-    height: 42px;
+    inline-size: 100%;
+    block-size: var(--od-x-control-height-lg);
     min-width: 0;
     box-sizing: border-box;
   }
 `
 
 export const ColorClear = styled.button`
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid #DEE2E6;
-  border-radius: 8px;
-  background: ${props => props.theme.colors.backgroundPage || '#FFF'};
-  color: ${props => props.theme.colors.headingColor};
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 40px;
+  block-size: var(--od-x-control-height-lg);
+  padding: 0 var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  color: var(--od-text);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
   white-space: nowrap;
   cursor: pointer;
 
   &:hover {
-    border-color: ${props => props.theme.colors.primary};
-    color: ${props => props.theme.colors.primary};
+    border-color: var(--od-action-content);
+    color: var(--od-action-content);
   }
 `
 
-export const ColorPair = styled.div`
+export const ColorPair = styled.div.attrs({ className: 'wabot-color-pair' })`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px 16px;
+  gap: var(--od-space-3) var(--od-space-4);
   min-width: 0;
 
   > * {
@@ -359,16 +100,16 @@ export const ColorPair = styled.div`
 
 export const SectionLabel = styled.span`
   display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.headingColor};
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  color: var(--od-text);
 `
 
 export const SkeletonStack = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: 100%;
+  gap: var(--od-space-4);
+  inline-size: 100%;
 
   .sk-line,
   .sk-grow,
@@ -382,7 +123,7 @@ export const SkeletonStack = styled.div`
   }
 
   .sk-line {
-    width: 100%;
+    inline-size: 100%;
   }
 
   .sk-grow {
@@ -399,23 +140,23 @@ export const SkeletonStack = styled.div`
   .sk-line .react-loading-skeleton,
   .sk-grow .react-loading-skeleton {
     display: block;
-    width: 100%;
+    inline-size: 100%;
   }
 
   .sk-hint {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--od-x-space-half);
   }
 `
 
 export const Swatch = styled.input`
-  width: 42px;
-  height: 42px;
+  inline-size: var(--od-x-control-height-lg);
+  block-size: var(--od-x-control-height-lg);
   padding: 0;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-  background: ${props => props.theme.colors.backgroundPage};
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
   cursor: pointer;
 
   &::-webkit-color-swatch-wrapper {
@@ -424,7 +165,7 @@ export const Swatch = styled.input`
 
   &::-webkit-color-swatch {
     border: none;
-    border-radius: 6px;
+    border-radius: var(--od-radius-component);
   }
 `
 
@@ -433,20 +174,20 @@ const selectCaret = (color) => encodeURIComponent(
 )
 
 export const BranchSelect = styled.select`
-  width: 100%;
+  inline-size: 100%;
   box-sizing: border-box;
   appearance: none;
-  background-color: ${props => props.theme.colors.backgroundPage};
-  background-image: url("data:image/svg+xml,${props => selectCaret(props.theme.colors.headingColor || '#1a1a1a')}");
+  background-color: var(--od-bg);
+  background-image: url("data:image/svg+xml,${props => selectCaret(props.theme.colors.headingColor)}");
   background-repeat: no-repeat;
-  background-position: ${props => props.theme?.rtl ? 'left' : 'right'} 15px center;
-  background-size: 12px 8px;
-  color: ${props => props.theme.colors.headingColor};
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-  font-size: 14px;
-  padding: 10px 15px;
-  padding-${props => props.theme?.rtl ? 'left' : 'right'}: 39px;
+  background-position: ${props => props.theme?.rtl ? 'left' : 'right'} var(--od-x-space-3-5) center;
+  background-size: var(--od-x-icon-xs) var(--od-x-dot-lg);
+  color: var(--od-text);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-body-size);
+  padding: var(--od-x-space-2-5) var(--od-x-space-3-5);
+  padding-inline-end: var(--od-space-6);
 
   &::-ms-expand {
     display: none;
@@ -457,17 +198,17 @@ export const BrandTrigger = styled.button`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  width: 100%;
+  gap: var(--od-space-2);
+  inline-size: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding: 10px 15px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-  background: ${props => props.theme.colors.backgroundPage};
-  color: ${props => props.$placeholder ? props.theme.colors.lightGray : props.theme.colors.headingColor};
-  font-size: 14px;
-  font-weight: 400;
+  padding: var(--od-x-space-2-5) var(--od-x-space-3-5);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  color: ${props => props.$placeholder ? 'var(--od-text-muted)' : 'var(--od-text)'};
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-regular);
   text-align: start;
   cursor: pointer;
 
@@ -490,45 +231,45 @@ export const BrandTriggerLabel = styled.span`
 
 export const BrandMenu = styled.div`
   position: fixed;
-  z-index: calc(var(--od-x-layer-chrome) + 100); /* : the 1100 of main, on the chrome role */
+  z-index: calc(var(--od-x-layer-overlay) + 9); /* mounts in the dialog host: the overlay role, the same step as P/menu.css */
   box-sizing: border-box;
-  max-width: calc(100vw - 24px);
-  padding: 4px 0;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-  background: ${props => props.theme.colors.backgroundPage};
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  max-inline-size: calc(100vw - var(--od-space-5));
+  padding: var(--od-space-1) 0;
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  box-shadow: var(--od-x-pop-shadow);
 `
 
 export const BrandList = styled.div`
-  max-height: 192px;
+  max-block-size: calc(var(--od-x-row-compact) * 5.5);
   overflow-y: auto;
 `
 
 export const BrandOption = styled.button`
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 36px;
+  gap: var(--od-space-2);
+  inline-size: 100%;
+  min-block-size: var(--od-x-row-compact);
   box-sizing: border-box;
-  padding: 8px 12px;
+  padding: var(--od-space-2) var(--od-space-3);
   border: 0;
   background: transparent;
-  color: ${props => props.theme.colors.headingColor};
-  font-size: 14px;
-  font-weight: 400;
+  color: var(--od-text);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-regular);
   text-align: start;
   cursor: pointer;
 
   &:hover,
   &:focus-visible {
-    background: ${props => props.theme.colors.lightGray}22;
+    background: var(--od-text-muted)22;
     outline: none;
   }
 
   &[aria-disabled='true'] {
-    color: ${props => props.theme.colors.lightGray};
+    color: var(--od-text-muted);
     cursor: not-allowed;
     opacity: 0.6;
   }
@@ -537,8 +278,8 @@ export const BrandOption = styled.button`
 export const BrandCheck = styled.span`
   display: inline-flex;
   flex: none;
-  width: 16px;
-  color: ${props => props.theme.colors.primary};
+  inline-size: var(--od-x-icon);
+  color: var(--od-action-content);
 `
 
 const brandSpin = keyframes`
@@ -546,29 +287,29 @@ const brandSpin = keyframes`
 `
 
 export const BrandSpinner = styled.span`
-  width: 14px;
-  height: 14px;
+  inline-size: var(--od-x-icon-sm);
+  block-size: var(--od-x-icon-sm);
   flex: none;
-  border: 2px solid ${props => props.theme.colors.borderColor};
-  border-top-color: ${props => props.theme.colors.primary};
+  border: var(--od-x-indicator) solid var(--od-border);
+  border-top-color: var(--od-action-content);
   border-radius: 50%;
-  animation: ${brandSpin} 0.7s linear infinite;
+  animation: ${brandSpin} calc(var(--od-duration-slow) * 2) linear infinite;
 `
 
 export const BrandMore = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 12px;
-  color: ${props => props.theme.colors.lightGray};
-  font-size: 12px;
+  gap: var(--od-space-2);
+  padding: var(--od-space-2) var(--od-space-3);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
 `
 
 export const PanelActions = styled.div`
   display: flex;
   align-items: stretch;
-  gap: 12px;
+  gap: var(--od-space-3);
 
   button {
     flex: 1 1 0;
@@ -577,165 +318,48 @@ export const PanelActions = styled.div`
 `
 
 export const SavedNote = styled.span`
-  font-size: 13px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.success};
-`
-
-export const TranslationsSection = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-`
-
-export const TranslationHeader = styled.div`
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-
-  > div {
-    min-width: 0;
-  }
-
-  h3 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
-  }
-
-  ${Field} {
-    flex: 0 0 160px;
-  }
-`
-
-export const TranslationGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  h4 {
-    margin: 2px 0 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
-  }
-`
-
-export const TranslationField = styled.label`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: ${props => props.theme.colors.headingColor};
-`
-
-export const TranslationFieldMeta = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-`
-
-export const TranslationStatus = styled.span`
-  display: inline-flex;
-  padding: 1px 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  color: ${props => props.$custom ? props.theme.colors.primary : props.theme.colors.lightGray};
-  background-color: ${props => props.$custom ? props.theme.colors.lightPrimary : props.theme.colors.secundary};
-`
-
-export const TranslationTextarea = styled.textarea`
-  width: 100%;
-  min-height: 86px;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  resize: vertical;
-  border: 1px solid ${props => props.$invalid ? props.theme.colors.danger : props.theme.colors.borderColor};
-  border-radius: 8px;
-  background: ${props => props.theme.colors.backgroundPage};
-  color: ${props => props.theme.colors.headingColor};
-  font: inherit;
-  font-weight: 400;
-  line-height: 19px;
-
-  &::placeholder {
-    color: ${props => props.theme.colors.lightGray};
-    opacity: 1;
-  }
-
-  &:focus {
-    outline: 2px solid ${props => props.theme.colors.primary};
-    outline-offset: 1px;
-  }
-`
-
-export const TranslationDetails = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 12px;
-  font-weight: 400;
-  color: ${props => props.theme.colors.lightGray};
-
-  .counter {
-    align-self: flex-end;
-    color: ${props => props.$overLimit ? props.theme.colors.danger : props.theme.colors.lightGray};
-    font-variant-numeric: tabular-nums;
-  }
-
-  .error {
-    color: ${props => props.theme.colors.danger};
-  }
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  color: var(--od-success-functional);
 `
 
 export const ConnectionSection = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--od-x-space-3-5);
   min-width: 0;
-  padding-bottom: 20px;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  padding-bottom: var(--od-space-5);
+  border-bottom: var(--od-x-hairline) solid var(--od-border);
 `
 
 export const SectionHeader = styled.div`
   h3 {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
+    font-size: var(--od-x-type-lead-size);
+    font-weight: var(--od-font-weight-semibold);
+    color: var(--od-text);
   }
 `
 
 export const SectionDescription = styled.p`
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 400;
-  color: ${props => props.theme.colors.lightGray};
+  margin: var(--od-space-1) 0 0;
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  font-weight: var(--od-font-weight-regular);
+  color: var(--od-text-muted);
 `
 
 export const FieldHeading = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--od-space-1);
 `
 
 export const FieldLabelRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--od-space-2);
   min-width: 0;
 
   button {
@@ -744,69 +368,49 @@ export const FieldLabelRow = styled.div`
   }
 `
 
-export const HelpButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: ${props => props.theme.colors.lightGray};
-  cursor: pointer;
-
-  &:hover,
-  &[aria-expanded='true'] {
-    color: ${props => props.theme.colors.headingColor};
-  }
-`
-
 export const ConnectBlock = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
+  gap: var(--od-x-space-2-5);
+  padding: var(--od-x-space-3-5);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
 
   button {
-    width: 100%;
+    inline-size: 100%;
   }
 `
 
 export const ConnectionCard = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--od-x-space-3-5);
   min-width: 0;
-  padding: 14px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
+  padding: var(--od-x-space-3-5);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
 `
 
 export const RecommendedTag = styled.span`
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background-color: ${props => props.theme.colors.lightGreen};
-  color: ${props => props.theme.colors.success};
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
+  padding: var(--od-x-hairline) var(--od-x-space-1-5);
+  border-radius: var(--od-radius-component);
+  background-color: var(--od-success-soft);
+  color: var(--od-success-functional);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
 `
 
 export const PhoneLine = styled.p`
   margin: 0;
-  font-size: 14px;
-  color: ${props => props.theme.colors.headingColor};
+  font-size: var(--od-x-type-body-size);
+  color: var(--od-text);
 
   span {
-    color: ${props => props.theme.colors.lightGray};
+    color: var(--od-text-muted);
   }
 `
 
@@ -814,13 +418,13 @@ export const DiagnoseRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--od-space-3);
   min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-  font-size: 13px;
-  color: ${props => props.theme.colors.lightGray};
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-ui-size);
+  color: var(--od-text-muted);
 `
 
 export const TextLink = styled.button`
@@ -828,17 +432,17 @@ export const TextLink = styled.button`
   padding: 0;
   border: 0;
   background: transparent;
-  color: ${props => props.theme.colors.primary};
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
+  color: var(--od-action-content);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--od-x-space-half);
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme.colors.primary};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-action-content);
+    outline-offset: var(--od-focus-ring-offset);
   }
 
   &:disabled {
@@ -852,9 +456,9 @@ export const TextDanger = styled.button`
   padding: 0;
   border: 0;
   background: transparent;
-  color: ${props => props.theme.colors.danger};
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
   cursor: pointer;
 
   &:disabled {
@@ -867,89 +471,89 @@ export const StatusRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--od-space-3);
 `
 
 export const ConnectionBadge = styled.span`
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 7.6px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 20px;
-  color: ${props => props.theme.colors.lightGray};
-  background-color: ${props => props.theme.colors.secundary};
+  gap: var(--od-space-1);
+  padding: var(--od-x-space-half) var(--od-x-space-2-5);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-body);
+  color: var(--od-text-muted);
+  background-color: var(--od-surface-subtle);
 
   ${({ status }) => status === 'connected' && css`
-    color: ${props => props.theme.colors.success};
-    background-color: ${props => props.theme.colors.lightGreen};
+    color: var(--od-success-functional);
+    background-color: var(--od-success-soft);
   `}
 
   ${({ status }) => status === 'error' && css`
-    color: ${props => props.theme.colors.danger};
-    background-color: ${props => props.theme.colors.danger100};
+    color: var(--od-danger-functional);
+    background-color: var(--od-danger-soft);
   `}
 `
 
 export const ReasonText = styled.p`
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.danger};
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-danger-functional);
 `
 
 export const AuthOptions = styled.fieldset`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--od-space-2);
   margin: 0;
   padding: 0;
   border: none;
 
   legend {
-    margin-bottom: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
+    margin-bottom: var(--od-x-space-1-5);
+    font-size: var(--od-x-type-ui-size);
+    font-weight: var(--od-font-weight-semibold);
+    color: var(--od-text);
   }
 `
 
 export const AuthOption = styled.label`
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--od-x-space-2-5);
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color var(--od-duration-base) var(--od-ease-standard), background-color var(--od-duration-base) var(--od-ease-standard);
 
   input {
-    margin-top: 3px;
-    accent-color: ${props => props.theme.colors.primary};
+    margin-top: var(--od-x-space-half);
+    accent-color: var(--od-action-content);
   }
 
   .option-title {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
+    gap: var(--od-space-2);
+    font-size: var(--od-x-type-body-size);
+    font-weight: var(--od-font-weight-semibold);
+    color: var(--od-text);
   }
 
   .option-description {
     display: block;
-    font-size: 12px;
-    color: ${props => props.theme.colors.lightGray};
+    font-size: var(--od-x-type-caption-size);
+    color: var(--od-text-muted);
   }
 
   ${({ checked }) => checked && css`
-    border-color: ${props => props.theme.colors.primary};
-    background-color: ${props => props.theme.colors.lightPrimary};
+    border-color: var(--od-action-content);
+    background-color: var(--od-action-soft);
   `}
 
   ${({ disabled }) => disabled && css`
@@ -958,66 +562,36 @@ export const AuthOption = styled.label`
   `}
 `
 
-export const InfoGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 16px;
-  min-width: 0;
-`
-
-export const InfoItem = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  font-size: 13px;
-
-  span {
-    color: ${props => props.theme.colors.lightGray};
-  }
-
-  strong {
-    overflow-wrap: anywhere;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: ${props => props.theme.colors.headingColor};
-  }
-
-  &.wide {
-    grid-column: 1 / -1;
-  }
-`
-
 export const PinBar = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
+  gap: var(--od-space-3);
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
 
   .pin-value {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--od-space-2);
     min-width: 0;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--od-x-type-ui-size);
+    font-weight: var(--od-font-weight-semibold);
     font-variant-numeric: tabular-nums;
-    color: ${props => props.theme.colors.headingColor};
+    color: var(--od-text);
   }
 
   .pin-value > span:first-child {
-    font-weight: 400;
-    color: ${props => props.theme.colors.lightGray};
+    font-weight: var(--od-font-weight-regular);
+    color: var(--od-text-muted);
   }
 `
 
 export const FieldGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px 16px;
+  gap: var(--od-space-3) var(--od-space-4);
   min-width: 0;
 
   > * {
@@ -1032,33 +606,33 @@ export const FieldGrid = styled.div`
 export const InlineRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--od-space-2);
 `
 
 export const ConnectionActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--od-space-2);
 
   > button:first-child {
-    flex: 1 1 180px;
+    flex: 1 1 var(--od-x-search-min);
   }
 `
 
 export const DangerButton = styled.button`
-  padding: 0 15px;
-  line-height: 30px;
-  font-size: 14px;
-  border-radius: 8px;
+  padding: 0 var(--od-x-space-3-5);
+  line-height: var(--od-x-leading-ui);
+  font-size: var(--od-x-type-body-size);
+  border-radius: var(--od-radius-component);
   cursor: pointer;
-  color: ${props => props.theme.colors.danger};
+  color: var(--od-danger-functional);
   background: transparent;
-  border: 1px solid ${props => props.theme.colors.danger};
-  transition: background-color 0.2s ease;
+  border: var(--od-x-hairline) solid var(--od-danger-functional);
+  transition: background-color var(--od-duration-base) var(--od-ease-standard);
 
   &:hover:not(:disabled) {
-    background-color: ${props => props.theme.colors.danger100};
+    background-color: var(--od-danger-soft);
   }
 
   &:disabled {
@@ -1068,110 +642,76 @@ export const DangerButton = styled.button`
 `
 
 export const Notice = styled.div`
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.success};
-  background-color: ${props => props.theme.colors.lightGreen};
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-success-functional);
+  background-color: var(--od-success-soft);
 
   ${({ type }) => type === 'error' && css`
-    color: ${props => props.theme.colors.danger};
-    background-color: ${props => props.theme.colors.danger100};
+    color: var(--od-danger-functional);
+    background-color: var(--od-danger-soft);
   `}
 
   ul {
-    margin: 4px 0 0;
-    padding-inline-start: 18px;
+    margin: var(--od-space-1) 0 0;
+    padding-inline-start: var(--od-space-4);
   }
 `
 
 export const Warning = styled.div`
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--od-x-space-2-5);
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid ${props => props.theme.colors.warning};
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.headingColor};
-  background-color: ${props => props.theme.colors.warning100};
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-warning-signal);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
+  background-color: var(--od-warning-soft);
 
   svg {
     flex: none;
-    margin-top: 1px;
-  }
-`
-
-export const TestListButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 8px;
-  background-color: ${WHATSAPP_GREEN};
-  color: #111;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &:hover {
-    filter: brightness(0.95);
+    margin-top: var(--od-x-hairline);
+    color: var(--od-warning-functional);
   }
 `
 
 export const TestModalBody = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--od-x-space-3-5);
 `
 
 export const TestPhone = styled.p`
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
-  font-size: 14px;
+  padding: var(--od-space-3) var(--od-x-space-3-5);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-body-size);
 
   span {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   }
-`
-
-export const TestLink = styled.a`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 42px;
-  border-radius: 8px;
-  background-color: ${WHATSAPP_GREEN};
-  color: #111;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
 `
 
 export const QrBlock = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
+  gap: var(--od-x-space-2-5);
+  padding: var(--od-x-space-3-5);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
 `
 
 export const QrFrame = styled.div`
-  padding: 8px;
-  border-radius: 8px;
-  background-color: #fff;
-  border: 1px solid ${props => props.theme.colors.borderColor};
+  padding: var(--od-space-2);
+  border-radius: var(--od-radius-component);
+  background-color: var(--od-white);
+  border: var(--od-x-hairline) solid var(--od-border);
   line-height: 0;
 `

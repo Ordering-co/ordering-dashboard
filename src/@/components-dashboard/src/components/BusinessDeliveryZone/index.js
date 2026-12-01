@@ -1,9 +1,28 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
+import { isOwnZone } from '../../utils/deliveryZones'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 import { useLanguage } from '../../contexts/LanguageContext'
+
+// What the editor reads of a saved zone besides the list's own fields. `business`/`businesses` are listed because the API stops adding
+// them as soon as `params` is not empty.
+const DETAIL_PARAMS = 'business,businesses,distance_pricing,circle_center,price_percentage_of,link'
+// The API leaves these out of a zone while they are null, so a zone that has been read for them has them as null when they are absent.
+const OPTIONAL_ZONE_KEYS = ['distance_pricing', 'circle_center', 'price_percentage_of']
+// The values of a store's link to a shared zone (`zone.link`); null inherits the zone's own value.
+const LINK_KEYS = ['price', 'minimum', 'price_percentage', 'recipient', 'enabled', 'snooze_until', 'distance_pricing', 'price_percentage_of']
+const LINK_NUMBER_KEYS = ['price', 'minimum', 'price_percentage']
+
+const hasKey = (object, key) => Object.prototype.hasOwnProperty.call(object, key)
+
+// a value of the form as the link holds it: an empty text is null (inherit), a number typed in an input is a number
+const toLinkValue = (key, value) => {
+  if (value === '') return null
+  if (LINK_NUMBER_KEYS.includes(key) && typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value)
+  return value
+}
 
 export const BusinessDeliveryZone = (props) => {
   const {
@@ -18,7 +37,10 @@ export const BusinessDeliveryZone = (props) => {
   const [, { showToast }] = useToast()
   const [, t] = useLanguage()
 
-  const [zoneState, setZoneState] = useState({ zone })
+  // `loading`: the zone is being read for the editor (see the effect below); `detailError`: why that failed (the zone is then the one given)
+  const [zoneState, setZoneState] = useState({ zone, loading: zone?.id != null && business?.id != null, detailError: null })
+  // what the last read (and the saves after it) added to the zone with this id, to give it back when the same zone arrives again
+  const detailRef = useRef({ id: null, extra: null })
   const [formState, setFormState] = useState({ loading: false, changes: {}, error: null })
   const [kmlData, setKmlData] = useState(null)
 
@@ -77,13 +99,38 @@ export const BusinessDeliveryZone = (props) => {
         } else {
           setFormState(prev => ({ ...prev, loading: false, changes: {} }))
         }
+        // The answer may leave out the columns of the distance pricing while they are null (and a shared zone's answer holds the
+        // effective values of this store, never `circle_center`): what the request set (or a change of type reset) is null then.
+        const result = content.result && typeof content.result === 'object' ? content.result : {}
+        const savedZone = zoneState.zone || zone
+        const own = isOwnZone(savedZone)
+        const sent = Object.keys(currentChanges)
+        const optionalKeys = own ? OPTIONAL_ZONE_KEYS : OPTIONAL_ZONE_KEYS.filter(key => key !== 'circle_center')
+        const optionalPatch = {}
+        optionalKeys.forEach(key => {
+          if (hasKey(result, key)) optionalPatch[key] = result[key]
+          else if (sent.includes(key) || (own && sent.includes('type'))) optionalPatch[key] = null
+        })
+        // a copy of the editor's zone taken before the list zone is updated below: without a detail read the editor's zone IS that object
+        const editorZone = { ...savedZone }
         const zones = business.zones.filter(_zone => {
           if (_zone?.id === zone.id) {
-            Object.assign(zone, content.result)
+            Object.assign(zone, content.result, optionalPatch)
           }
           return true
         })
         const _business = { ...business, zones }
+        // the zone of the editor: an own zone is what the answer says; a shared zone keeps the zone's own values (the answer holds the
+        // store's effective ones) and its `link` takes what this store set
+        const linkChanges = {}
+        if (!own) {
+          LINK_KEYS.filter(key => sent.includes(key)).forEach(key => { linkChanges[key] = toLinkValue(key, currentChanges[key]) })
+        }
+        const applySaved = (current) => (own
+          ? { ...current, ...result, ...optionalPatch }
+          : { ...current, link: { ...(current?.link || {}), ...linkChanges } })
+        if (detailRef.current.id === zone.id) detailRef.current.extra = applySaved(detailRef.current.extra)
+        setZoneState(prev => ({ ...prev, zone: applySaved(!prev.zone || prev.zone === zone ? editorZone : prev.zone) }))
         handleSuccessUpdate && handleSuccessUpdate(_business)
         showToast(ToastType.Success, t('DELIVERYZONE_SAVED', 'Delivery zone saved'))
         return { ok: true }
@@ -204,32 +251,18 @@ export const BusinessDeliveryZone = (props) => {
    * Method to change the business dleivey zone name, price, minimum
    * @param {EventTarget} e Related HTML event
    */
-  const handleChangeInput = (e, unit) => {
+  const handleChangeInput = (e) => {
     // G3-20: functional updates (an edit never overwrites another one made in the same tick) that also clear `error`, so the
     // notice of the last request does not reopen while the user types. The event is read now: the updater may run later.
     const { name, value } = e.target
-    if (name === 'distance') {
-      setFormState(prev => ({
-        ...prev,
-        error: null,
-        changes: {
-          ...prev.changes,
-          data: {
-            [name]: value,
-            unit
-          }
-        }
-      }))
-    } else {
-      setFormState(prev => ({
-        ...prev,
-        error: null,
-        changes: {
-          ...prev.changes,
-          [name]: value
-        }
-      }))
-    }
+    setFormState(prev => ({
+      ...prev,
+      error: null,
+      changes: {
+        ...prev.changes,
+        [name]: value
+      }
+    }))
   }
 
   /**
@@ -247,6 +280,17 @@ export const BusinessDeliveryZone = (props) => {
       }
     }))
   }
+
+  /**
+   * Method to change a value of this store's link to a shared zone (price, minimum, price_percentage, recipient, enabled, snooze_until,
+   * distance_pricing, price_percentage_of). On a shared zone the update writes the link: `null` means the store INHERITS the zone's own
+   * value (the zone's values are the keys of `zoneState.zone`, this store's own ones `zoneState.zone.link`). For `distance_pricing`,
+   * `{ included_km: 0, tiers: [] }` (NO_SURCHARGE) means no surcharge for this store. It puts `{ [key]: value }` in the changes, as
+   * handleChangeFormState does.
+   * @param {string} key one of the link's values
+   * @param {*} value the store's own value, or null to inherit
+   */
+  const handleChangeLinkValue = (key, value) => handleChangeFormState({ [key]: value })
 
   const handleUploadKmlFiles = (files) => {
     if (files.length === 1) {
@@ -326,10 +370,56 @@ export const BusinessDeliveryZone = (props) => {
 
   useEffect(() => {
     cleanFormState()
+    // the same zone arriving again (the list was read again) keeps what the editor read of it
+    const kept = zone?.id != null && detailRef.current.id === zone.id ? detailRef.current.extra : null
     setZoneState({
-      zone
+      zone: kept ? { ...zone, ...kept } : zone,
+      loading: !kept && zone?.id != null && business?.id != null,
+      detailError: null
     })
   }, [zone])
+
+  /**
+   * A saved zone is read again for the editor: the list does not bring `distance_pricing`, `circle_center`, `price_percentage_of` nor this
+   * store's `link`. The answer is merged into the zone given; a failed read leaves the zone as it was given (with `detailError`), the form
+   * works without it. An answer for a zone that is not the open one any more is ignored.
+   */
+  useEffect(() => {
+    const zoneId = zone?.id
+    const businessId = business?.id
+    if (zoneId == null || businessId == null) return
+    let stale = false
+    const fail = (error) => {
+      if (stale) return
+      setZoneState(prev => ({ ...prev, loading: false, detailError: error }))
+    }
+    const readZone = async () => {
+      try {
+        const response = await fetch(`${ordering.root}/business/${businessId}/deliveryzones/${zoneId}?params=${DETAIL_PARAMS}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        })
+        const content = await response.json()
+        if (stale) return
+        if (content.error || !content.result || typeof content.result !== 'object') {
+          fail(content.result || [t('UNKNOWN_ERROR', 'Unknown error')])
+          return
+        }
+        const extra = { ...content.result }
+        OPTIONAL_ZONE_KEYS.forEach(key => { if (!hasKey(extra, key)) extra[key] = null })
+        if (!hasKey(extra, 'link')) extra.link = null
+        detailRef.current = { id: zoneId, extra }
+        setZoneState(prev => ({ ...prev, zone: { ...(prev.zone || zone), ...extra }, loading: false, detailError: null }))
+      } catch (err) {
+        fail(err.message)
+      }
+    }
+    readZone()
+    return () => { stale = true }
+  }, [zone?.id, business?.id])
 
   return (
     <>
@@ -342,6 +432,7 @@ export const BusinessDeliveryZone = (props) => {
             kmlData={kmlData}
             handleChangeInput={handleChangeInput}
             handleChangeFormState={handleChangeFormState}
+            handleChangeLinkValue={handleChangeLinkValue}
             handleDiscardChanges={cleanFormState}
             handleDeleteBusinessDeliveryZone={handleDeleteBusinessDeliveryZone}
             handleUpdateBusinessDeliveryZone={handleUpdateBusinessDeliveryZone}

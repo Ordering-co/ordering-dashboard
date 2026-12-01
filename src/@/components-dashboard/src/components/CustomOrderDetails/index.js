@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useEffect, useState, useMemo, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useOrder } from '../../contexts/OrderContext'
@@ -7,6 +7,8 @@ import { useToast, ToastType } from '../../contexts/ToastContext'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { useCustomer } from '../../contexts/CustomerContext'
 import { buildCustomOrderCustomer, getCustomOrderRegisterUrl } from './buildCustomOrderCustomer'
+
+const emptyProductList = { loading: false, products: null, error: false }
 
 /**
  * Component to manage custom order details behavior without UI component
@@ -32,7 +34,8 @@ export const CustomOrderDetails = (props) => {
   const [phone, setPhone] = useState('')
   const [customersPhones, setCustomersPhones] = useState({ users: [], loading: false, error: null })
   const [businessList, setBusinessList] = useState({ loading: false, businesses: [], error: null })
-  const [productList, setProductList] = useState({ loading: false, products: [], error: null })
+  const [productList, setProductList] = useState(emptyProductList)
+  const productRequest = useRef(0)
   const [extraFields, setExtraFields] = useState({})
   const [actionState, setActionState] = useState({ loading: false, error: null })
 
@@ -50,7 +53,7 @@ export const CustomOrderDetails = (props) => {
       clearOrderOptions()
       setSelectedBusiness(null)
       setBusinessList({ loading: false, businesses: [], error: null })
-      setProductList({ loading: false, products: [], error: null })
+      setProductList(emptyProductList)
       setExtraFields({})
     }
     setSelectedUser(user)
@@ -161,62 +164,46 @@ export const CustomOrderDetails = (props) => {
   /**
    * Method to get products list from API
    */
-  const getProducts = async (searchValue) => {
+  const getProducts = async (searchValue = '', { retry = false, reset = false } = {}) => {
+    if (!selectedBusiness?.id || !hasCustomerOptions || orderState?.loading) return
+    const request = ++productRequest.current
+    setProductList(current => ({
+      products: reset ? null : current.products,
+      loading: true,
+      error: retry && current.error
+    }))
+
+    const parameters = { type: orderState.options?.type || 1 }
+
+    const fail = () => {
+      if (request === productRequest.current) {
+        setProductList(current => ({ ...current, loading: false, error: true }))
+      }
+    }
+
     try {
-      setProductList({
-        ...productList,
-        loading: true
-      })
-      let where = null
-      const searchConditions = []
-      const parameters = {
-        type: orderState.options?.type || 1
-      }
-      if (searchValue) {
-        searchConditions.push(
-          {
-            attribute: 'name',
-            value: {
-              condition: 'ilike',
-              value: encodeURI(`%${searchValue}%`)
-            }
-          }
-        )
-      }
-      where = {
-        conditions: searchConditions,
+      const where = {
+        conditions: searchValue
+          ? [{ attribute: 'name', value: { condition: 'ilike', value: encodeURI(`%${searchValue}%`) } }]
+          : [],
         conector: 'OR'
       }
       const { content: { error, result } } = await ordering.businesses(selectedBusiness.id).products().parameters(parameters).where(where).get()
-      if (!error) {
-        if (searchValue) {
-          const newProducts = result.filter(newProduct => !productList.products.some(existingProduct => existingProduct.id === newProduct.id))
-
-          setProductList(prevProductList => ({
-            ...prevProductList,
-            loading: false,
-            products: [...prevProductList.products, ...newProducts]
-          }))
-          return
-        }
-        setProductList({
-          ...productList,
-          loading: false,
-          products: result
-        })
-      } else {
-        setProductList({
-          ...productList,
-          loading: false,
-          error: result
-        })
+      if (request !== productRequest.current) return
+      if (error || !Array.isArray(result)) {
+        fail()
+        return
       }
-    } catch (error) {
-      setProductList({
-        ...productList,
-        loading: false,
-        error: [error?.message]
+      setProductList(current => {
+        // Keep the locally searchable results and supplement them with the server's matches.
+        const cached = current.products ?? []
+        const products = searchValue
+          ? [...cached, ...result.filter(product => !cached.some(existing => existing.id === product.id))]
+          : result
+        return { loading: false, products, error: false }
       })
+    } catch {
+      fail()
     }
   }
 
@@ -291,10 +278,11 @@ export const CustomOrderDetails = (props) => {
   useEffect(() => {
     if (orderState?.loading) return
     if (selectedBusiness?.id && hasCustomerOptions) {
-      getProducts()
+      getProducts('', { reset: true })
     } else {
-      setProductList({ loading: false, products: [], error: null })
+      setProductList(emptyProductList)
     }
+    return () => { productRequest.current++ }
   }, [selectedBusiness, orderState?.options?.type, orderState?.options?.address?.location, orderState?.loading, hasCustomerOptions])
 
   useEffect(() => {

@@ -5,7 +5,7 @@ import './product.css'
 import './feedback.css'
 
 const TITLE_HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']
-const SIZES = ['page']
+const SIZES = ['page', 'inline']
 
 /**
  * Empty, no-results and error states (C10). A 24px Lucide icon, a title that
@@ -16,7 +16,9 @@ const SIZES = ['page']
  * The title is a <p> unless `titleAs` is a heading tag (`'h1'` to `'h6'`; SC-5): a page whose only content is an
  * EmptyState has no heading otherwise. The look is the same; anything else falls back to <p>.
  * `size='page'` (SC-6, of ) is for a state that is the whole page (the 404): its title takes the page title's
- * size instead of the body's. By default, and for any other value, the size is the body's as always.
+ * size instead of the body's. `size='inline'` is for a state that replaces one field, not a whole section: it
+ * reads start-aligned, with a field's padding instead of a page's, and a smaller icon. By default, and for any other value,
+ * the size is the body's, centered, as always.
  */
 export const EmptyState = ({ icon: Icon, title, titleAs, size, description, action, tone = 'empty', className, ...props }) => {
   const Title = TITLE_HEADINGS.includes(titleAs) ? titleAs : 'p'

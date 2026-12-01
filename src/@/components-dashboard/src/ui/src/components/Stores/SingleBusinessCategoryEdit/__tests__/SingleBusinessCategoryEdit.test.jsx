@@ -25,7 +25,6 @@ vi.mock('../../../../../../index', async () => {
   }
 })
 vi.mock('../../../Shared', () => ({
-  Alert: ({ open, content, title }) => (open ? <div role='alertdialog' aria-label={title}>{[].concat(content).join(' ')}</div> : null),
   ColumnAllowSettingPopover: ({ allowColumns, optionsDefault, handleChangeAllowColumns }) => (
     <div data-testid='sheet-columns'>
       {optionsDefault.map(option => (

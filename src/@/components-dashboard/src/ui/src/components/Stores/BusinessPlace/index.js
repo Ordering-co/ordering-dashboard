@@ -1,22 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useId } from 'react'
 import { useLanguage, BusinessPlace as BusinessPlaceController } from '../../../../../index'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { XLg, ThreeDots } from 'react-bootstrap-icons'
-import { useTheme } from 'styled-components'
-import { Button, IconButton, Input } from '../../../styles'
 import { useForm } from 'react-hook-form'
-import { Alert } from '../../Shared'
+import { AlertDialog, Button, Dialog, Menu, TextField } from '../../Shared/Product'
+import { Ellipsis, Trash2 } from '../../Shared/Icon'
 
-import {
-  Container,
-  Header,
-  ActionBlock,
-  ActionSelectorWrapper,
-  Content,
-  ButtonWrapper,
-  HideSubmitBtn
-} from './styles'
-
+// redesign stores: one place (an option of a place group) is a small Product dialog on top of the place-group sheet
+// (a detour from the sheet, never a second side panel). The name is the only field, so the dialog has no styles of its own.
 export const BusinessPlaceUI = (props) => {
   const {
     onClose,
@@ -28,13 +17,11 @@ export const BusinessPlaceUI = (props) => {
     handleDeletePlace
   } = props
 
-  const theme = useTheme()
   const [, t] = useLanguage()
   const formMethods = useForm()
+  const formId = useId()
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
-
-  const buttonRef = useRef(null)
 
   const closeAlert = () => {
     setAlertState({
@@ -59,41 +46,39 @@ export const BusinessPlaceUI = (props) => {
 
   return (
     <>
-      <Container>
-        <Header>
-          <h1>{place ? place?.name : t('NEW_OPTION', 'New option')}</h1>
-          <ActionBlock>
+      <Dialog
+        open
+        size='sm'
+        onOpenChange={(next) => { if (!next) onClose() }}
+        title={place ? (place.name ?? '') : t('NEW_OPTION', 'New option')}
+        closeLabel={t('CLOSE', 'Close')}
+        footer={(
+          <>
             {place && (
-              <ActionSelectorWrapper>
-                <DropdownButton
-                  className='product_actions'
-                  menuAlign={theme?.rtl ? 'left' : 'right'}
-                  title={<ThreeDots />}
-                  id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                >
-                  <Dropdown.Item
-                    onClick={() => handleDeletePlace()}
-                  >
-                    {t('DELETE', 'Delete')}
-                  </Dropdown.Item>
-                </DropdownButton>
-              </ActionSelectorWrapper>
+              <Menu
+                icon={Ellipsis}
+                label={t('MORE_ACTIONS', 'More actions')}
+                items={[{ key: 'delete', label: t('DELETE', 'Delete'), icon: Trash2, tone: 'danger', onSelect: () => handleDeletePlace() }]}
+              />
             )}
-            <IconButton
-              color='black'
-              onClick={() => onClose()}
+            <Button
+              type='submit'
+              form={formId}
+              variant='primary'
+              busy={!!formState?.loading}
+              disabled={Object.keys(formState?.changes).length === 0}
             >
-              <XLg />
-            </IconButton>
-          </ActionBlock>
-        </Header>
-        <Content onSubmit={formMethods.handleSubmit(onSubmit)}>
-          <label>{t('NAME', 'Name')}</label>
-          <Input
-            placeholder={t('NAME', 'Name')}
+              {place ? t('SAVE', 'Save') : t('ADD', 'Add')}
+            </Button>
+          </>
+        )}
+      >
+        <form id={formId} onSubmit={formMethods.handleSubmit(onSubmit)}>
+          <TextField
+            label={t('NAME', 'Name')}
             name='name'
             autoComplete='off'
-            onChange={handleChangeInput}
+            onChange={(value) => handleChangeInput({ target: { name: 'name', value } })}
             value={formState?.changes?.name ?? place?.name ?? ''}
             ref={formMethods.register({
               required: t(
@@ -102,27 +87,15 @@ export const BusinessPlaceUI = (props) => {
               ).replace('_attribute_', t('NAME', 'Name'))
             })}
           />
-          <HideSubmitBtn type='submit' ref={buttonRef} />
-        </Content>
-        <ButtonWrapper>
-          <Button
-            color='primary'
-            borderRadius='8px'
-            disabled={Object.keys(formState?.changes).length === 0}
-            onClick={() => buttonRef.current.click()}
-          >
-            {place ? t('SAVE', 'Save') : t('ADD', 'Add')}
-          </Button>
-        </ButtonWrapper>
-      </Container>
-      <Alert
+        </form>
+      </Dialog>
+      <AlertDialog
         title={t('PLACES', 'Places')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

@@ -38,10 +38,12 @@ import {
 } from '../../../../../utils/settingsCustomSections'
 import { DEFAULT_VISIBLE_DATE_FORMAT } from '../../../../../contexts/UtilsContext'
 import { getSettingsSelectOptions } from '../../../../../utils/settingsSelectOptions'
+import { AppliesIn } from '../SettingsList/AppliesIn'
 import { SettingsSelectUI } from '../SettingsSelectUI'
 import { useSettingsHubForm } from '../SettingsHubForm/SettingsHubFormContext'
 import { Field as ProductField, NumberField, TextField, useFieldFrame } from '../../Shared/Product/Field'
 import { Checkbox } from '../../Shared/Product/Checkbox'
+import { Checkbox as SharedCheckbox } from '../../../styles/Checkbox'
 import { SecretField } from '../../Shared/Product/SecretField'
 import { Switch } from '../../Shared/Product/Switch'
 import { FirstSelect } from '../../Shared/UI/FirstSelect'
@@ -103,8 +105,7 @@ const ConfigToggle = ({ config, handleInputChange, label }) => {
   const { on, off } = getConfigToggleValues(config)
   return (
     <ToggleRow>
-      <input
-        type='checkbox'
+      <SharedCheckbox
         checked={isConfigOn(config)}
         onChange={(event) => handleInputChange(event.target.checked ? on : off, config.id)}
       />
@@ -117,14 +118,14 @@ const ConfigText = ({ config, handleInputChange, type = 'text', label, help, err
   if (!config) return null
   const helpText = help || (SETTINGS_CONFIG_EFFECT[config.key] ? config.description : null)
   return (
-    <Field id={getSettingsFocusId(config.key)} $focused={!!focused}>
+    <Field id={getSettingsFocusId(config.key)} data-focused={focused ? '' : undefined}>
       <FieldLabel htmlFor={`settings-${config.key}`}>{label || config.name}</FieldLabel>
       {helpText && <FieldHelp>{helpText}</FieldHelp>}
       <FieldControl
         id={`settings-${config.key}`}
         type={type}
         value={config.value ?? ''}
-        $invalid={!!error}
+        data-invalid={error ? '' : undefined}
         min={min}
         max={max}
         step={step}
@@ -162,7 +163,7 @@ const DateTimeBlock = ({ configs, handleInputChange, focus }) => {
     <BlockShell blockId='date_time'>
       <Field
         id={getSettingsFocusId('dates_general_format')}
-        $focused={focus === 'dates_general_format'}
+        data-focused={focus === 'dates_general_format' ? '' : undefined}
       >
         <FieldLabel htmlFor='settings-dates_general_format'>
           {t('SETTINGS_DATE_TIME_FORMAT', 'Date and time format')}
@@ -279,11 +280,10 @@ const RecaptchaBlock = ({ configs, handleInputChange, focus }) => {
           <Field
             key={config.key}
             id={getSettingsFocusId(config.key)}
-            $focused={focus === config.key}
+            data-focused={focus === config.key ? '' : undefined}
           >
             <ToggleRow>
-              <input
-                type='checkbox'
+              <SharedCheckbox
                 checked={isConfigOn(config)}
                 onChange={handleToggle(config, on, off)}
               />
@@ -361,8 +361,7 @@ const LocationChecksBlock = ({ configs, handleInputChange }) => {
                 <td>{t(row.labelKey, row.label)}</td>
                 <td>
                   {row.enabled && (
-                    <input
-                      type='checkbox'
+                    <SharedCheckbox
                       checked={isConfigOn(row.enabled)}
                       onChange={(event) => {
                         const { on, off } = getConfigToggleValues(row.enabled)
@@ -590,7 +589,7 @@ const ReservationSettingsBlock = ({ configs, handleInputChange, focus }) => {
 
   return (
     <BlockShell blockId='reservation'>
-      <Field id={getSettingsFocusId(config.key)} $focused={focus === config.key}>
+      <Field id={getSettingsFocusId(config.key)} data-focused={focus === config.key ? '' : undefined}>
       <CompactTable>
         <Table>
           <thead>
@@ -702,7 +701,7 @@ const ProductBlock = ({ blockId, children }) => {
 }
 
 // A row of the block. `configKey` puts the `?focus=` anchor of the legacy field on it (rows that had none keep none).
-const ProductRow = ({ configKey, focused = false, layout, children }) => (
+const ProductRow = ({ configKey, name, focused = false, layout, children }) => (
   <div
     id={configKey ? getSettingsFocusId(configKey) : undefined}
     className='odc-hub-row'
@@ -710,6 +709,8 @@ const ProductRow = ({ configKey, focused = false, layout, children }) => (
     data-focused={focused ? '' : undefined}
   >
     {children}
+    {/* where the setting applies, when a product of the project declares it */}
+    {configKey && <AppliesIn settingKey={configKey} settingName={name} />}
   </div>
 )
 
@@ -809,7 +810,7 @@ const ProductConfigField = ({ config, handleInputChange, kind = 'text', label, h
     )
   }
   return (
-    <ProductRow configKey={config.key} focused={!!focused} layout={kind === 'number' ? 'inline' : undefined}>
+    <ProductRow configKey={config.key} name={name} focused={!!focused} layout={kind === 'number' ? 'inline' : undefined}>
       {control}
     </ProductRow>
   )
@@ -849,7 +850,7 @@ const ProductDateTimeBlock = ({ configs, handleInputChange, focus, fieldErrors }
 
   return (
     <ProductBlock blockId='date_time'>
-      <ProductRow configKey='dates_general_format' focused={focus === 'dates_general_format'} layout='inline'>
+      <ProductRow configKey='dates_general_format' name={label} focused={focus === 'dates_general_format'} layout='inline'>
         <ProductField
           label={label}
           hint={effect ? t(effect.helpKey, effect.help) : undefined}
@@ -941,7 +942,7 @@ const ProductRecaptchaBlock = ({ configs, handleInputChange, focus, fieldErrors 
         const effect = SETTINGS_CONFIG_EFFECT[config.key]
         const hintId = `${baseId}-${config.key}-hint`
         return (
-          <ProductRow key={config.key} configKey={config.key} focused={focus === config.key}>
+          <ProductRow key={config.key} configKey={config.key} name={applySettingsConfigCopy(config, t).name} focused={focus === config.key}>
             <div className='odc-hub-group'>
               <Checkbox
                 aria-describedby={effect ? hintId : undefined}

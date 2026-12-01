@@ -115,3 +115,26 @@
   flex-wrap: wrap;
   gap: var(--od-space-2);
 }
+
+/* Why a store is not sent (or an activation was refused), with the button to the section that fixes it. The panel is narrow:
+   beside the text the button left it a word per line, so the button goes below and the text takes the whole width. */
+.odc-gaw-reason {
+  /* inside the card, not the page: no page gutter (as .odc-dc-section > .odc-notice) */
+  margin-inline: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: var(--od-space-2);
+}
+
+.odc-gaw-reason .odc-notice-text { flex: 1 1 0; }
+
+.odc-gaw-reason .odc-notice-action {
+  flex: 1 0 100%;
+  margin-inline-start: 0;
+}
+
+/* a long section name («Open Delivery, pickup & more» in Greek or Turkish) wraps instead of widening the panel */
+.odc-gaw-reason .odc-notice-action .odc-btn {
+  white-space: normal;
+  text-align: start;
+}

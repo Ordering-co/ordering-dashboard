@@ -1,5 +1,6 @@
+import { Button } from '../../Shared/Product/Button'
+import { Dialog } from '../../Shared/Product/Dialog'
 import styled, { createGlobalStyle } from 'styled-components'
-import { Button as DashboardButton, Input as DashboardInput } from '../../../styles'
 import dashboardTheme from '~/theme.json'
 
 export const PreviewLogo = styled.div`
@@ -16,12 +17,14 @@ export const Shell = styled.div`
   }}
   display:flex;height:100vh;height:100dvh;min-height:0;overflow:hidden;background:var(--page);color:var(--text);font-size:14px;line-height:1.5;
   &, * {box-sizing:border-box;} h1,h2,h3,p{margin:0;} h1{font-size:24px;font-weight:600;line-height:1.4;}h1:focus{outline:none;}h2{font-size:16px;font-weight:600;}h3{font-size:14px;font-weight:600;}
-  button,input,select{font:inherit;}button,a{min-height:44px;}button:disabled{cursor:default;opacity:.5;} :focus-visible{outline:2px solid var(--action);outline-offset:3px;}
-  input,select{min-width:0;width:100%;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:10px 15px;background:var(--page);color:var(--text);}
-  input::placeholder{color:var(--muted);} input:disabled{background:var(--subtle);}input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--action);flex-shrink:0;}input[aria-invalid=true]{border-color:var(--danger);}
+  button,input,select{font:inherit;}button,a{min-height:44px;}button:disabled{cursor:default;opacity:.5;} :focus-visible:not(.od-checkbox){outline:2px solid var(--action);outline-offset:3px;}
+  input:not([type=checkbox]),select{min-width:0;width:100%;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:10px 15px;background:var(--page);color:var(--text);}
+  input::placeholder{color:var(--muted);} input:disabled{background:var(--subtle);}input[aria-invalid=true]{border-color:var(--danger);}
   summary{cursor:pointer;min-height:44px;padding:10px 0;}details[open]>summary{margin-bottom:12px;}ol{padding-inline-start:22px;margin:0;}li+li{margin-top:12px;}fieldset{border:0;padding:0;margin:0;min-width:0;}@media(max-width:760px){flex-direction:column;h1{font-size:20px;}}
 `
-export const Input = styled(DashboardInput)`width:100%;min-height:44px;`
+export const AppearanceInput = styled.input.attrs({ className: 'odc-field-input' })`
+  && { block-size: auto; }
+`
 export const Aside = styled.aside`
   width:248px;flex-shrink:0;overflow:auto;border-inline-end:1px solid var(--border);background:var(--subtle);padding:32px 22px;display:flex;flex-direction:column;gap:28px;
   img{width:154px;height:40px;object-fit:contain;object-position:left;}nav ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px;}nav li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;color:var(--muted);}nav li[aria-current=step]{background:var(--selected);color:var(--action);}nav li span{border:1px solid var(--border);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;flex-shrink:0;font-size:12px;}nav li[aria-current=step] span{border-color:var(--action);background:var(--action);color:var(--contrast);}>p:last-child{margin-top:auto;color:var(--muted);font-size:12px;}
@@ -36,8 +39,6 @@ export const Card = styled.section`>h2{margin-bottom:${p => p.$spacedTitle ? '20
 export const Fields = styled.div`display:grid;gap:24px;`
 export const Field = styled.label`display:grid;gap:8px;font-weight:400;margin:0;small{font-weight:400;color:var(--muted);}`
 export const Row = styled.div`display:flex;gap:12px;align-items:center;flex-wrap:wrap;>*{flex:1;min-width:100px;}`
-export const Button = styled(DashboardButton).attrs(p => ({ color: 'primary', outline: !p.$primary, borderRadius: '8px' }))`display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 18px;min-height:44px;line-height:24px;white-space:normal;overflow:visible;`
-export const TextButton = styled(Button).attrs({ bgtransparent: true })`border:0;color:var(--action);padding:8px;&:hover:not(:disabled){color:var(--action);background:var(--selected)!important;}`
 export const Footer = styled.footer`flex-shrink:0;background:var(--page);border-top:1px solid var(--border);padding:18px 40px;display:flex;justify-content:space-between;align-items:center;gap:14px;z-index:2;>button{min-width:0;}@media(max-width:760px){padding:14px 20px;}`
 export const Choice = styled.label`display:flex;align-items:center;gap:14px;padding:18px;border:1px solid ${p => p.$checked ? 'var(--action)' : 'var(--border)'};border-radius:8px;background:${p => p.$checked ? 'var(--selected)' : 'var(--page)'};cursor:pointer;min-height:64px;margin:0;`
 export const ErrorBox = styled.div`border:1px solid var(--danger);background:var(--danger-bg);color:var(--text);border-radius:8px;padding:14px;margin:20px 0;`
@@ -90,12 +91,28 @@ export const MenuFormFrame = styled.fieldset`min-width:0;border:0;padding:0;marg
 export const MenuToolbar = styled.div`display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;`
 export const MenuCategoryHeader = styled.div`display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;>div:first-child{flex:1;min-width:160px;margin-bottom:0;}`
 export const MenuActions = styled.div`display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;@media(max-width:430px){flex-shrink:1;}`
-export const MenuOptionButton = styled(TextButton)`justify-self:start;`
+export const MenuOptionButton = styled(Button).attrs({ variant: 'link' })`justify-self:start;`
 
-export const WebsiteColorRow = styled.div`display:flex;align-items:center;gap:12px;min-width:0;input[type=color]{width:56px;flex:0 0 56px;padding:4px;}input:last-child{min-width:0;flex:1;}`
-export const WebsitePreviewFrame = styled.div`color:${p => p.theme.colors.headingColor};background:${p => p.theme.colors.backgroundPage};font-size:14px;line-height:1.5;button:focus-visible{outline:2px solid ${p => p.theme.colors.primary};outline-offset:3px;}.preview-note{color:${p => p.theme.colors.secundaryContrast};font-size:12px;}.preview-devices{display:flex;gap:8px;margin:16px 0;button{min-height:44px;display:flex;align-items:center;gap:8px;}}h3{font-size:18px;margin:0 0 12px;}p{overflow-wrap:anywhere;}`
+export const WebsiteColorRow = styled.div`display:flex;align-items:center;gap:12px;min-width:0;input[type=color]{width:56px;flex:0 0 56px;padding:4px;}> .odc-field{min-width:0;flex:1;}`
+export const WebsitePreviewDialog = styled(Dialog)`
+  &.onboarding-website-preview[data-size] {
+    inline-size: var(--od-x-onboarding-website-preview-width);
+    block-size: 90dvh;
+  }
+`
 
-export const WebsitePreviewHeader = styled.div`display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;h2{font-size:20px;margin:0;}button{min-height:44px;}@media(max-width:430px){h2{font-size:18px;}}`
+export const WebsitePreviewFrame = styled.div`
+  p { overflow-wrap: anywhere; }
+  .preview-devices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--od-space-2);
+    margin-block: var(--od-space-4);
+  }
+  .preview-devices button {
+    min-block-size: var(--od-x-target-coarse);
+  }
+`
 
 export const OnboardingSupportOffset = createGlobalStyle`
   ${p => p.$hide ? '.intercom-lightweight-app-launcher,iframe.intercom-launcher-frame{visibility:hidden!important;pointer-events:none!important;}' : ''}

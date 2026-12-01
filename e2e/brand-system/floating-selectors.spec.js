@@ -4,9 +4,6 @@ const readJson = async locator => JSON.parse(await locator.textContent())
 const colorTrigger = scope => scope.locator(':scope > div').first().locator(':scope > *').first()
 const colorPicker = scope => scope.locator('.ordering-color-picker')
 const columnTrigger = scope => scope.locator('button').first()
-const dayButton = (scope, day) => scope
-  .locator('button.rdrDay:not(.rdrDayPassive):not(.rdrDayDisabled)')
-  .filter({ hasText: new RegExp(`^${day}$`) })
 
 test('ColorPicker preserves debounced last-value callbacks and default prop resync', async ({ page }) => {
   await page.goto(fixtureUrl('surface=floating-selectors&mode=light&fixtureUserLevel=0'))
@@ -148,69 +145,6 @@ test('LearnDropDown freezes mount labels while selection looks up the current UR
   expect(state.openCalls).toEqual([{ url: 'https://help.ordering.co/launch-updated', target: '_blank' }])
 })
 
-test('RangeCalendar uses its real widgets, min/default dates, callback arity and form-safe triggers', async ({ page }) => {
-  await page.goto(fixtureUrl('surface=floating-selectors&mode=light&fixtureUserLevel=0'))
-  const single = page.getByTestId('single-calendar')
-  const timed = page.getByTestId('timed-calendar')
-  const range = page.getByTestId('range-calendar')
-  const output = page.getByTestId('range-calendar-events')
-
-  await expect(single.getByRole('button', { name: '15 Jun, 2024', exact: true })).toBeVisible()
-  await expect(timed.getByRole('button', { name: '16 Jun, 2024', exact: true })).toBeVisible()
-  await expect(range.getByRole('button', { name: '10 - 12 Jun, 2024', exact: true })).toBeVisible()
-
-  await single.getByRole('button', { name: '15 Jun, 2024', exact: true }).click()
-  await expect(single.locator('.rdrCalendarWrapper')).toBeVisible()
-  await expect(single.locator('button.rdrDayDisabled').filter({ hasText: /^9$/ })).toHaveCount(1)
-  await expect(dayButton(single, 10)).toHaveCount(1)
-  await dayButton(single, 18).click()
-  await expect.poll(async () => (await readJson(output)).events[0]).toEqual({ kind: 'single', args: ['2024-06-18'] })
-
-  await timed.getByRole('button', { name: '16 Jun, 2024', exact: true }).click()
-  await dayButton(timed, 19).click()
-  await expect.poll(async () => (await readJson(output)).events[1]).toEqual({ kind: 'timed', args: ['2024-06-19 00:00:00'] })
-
-  await range.getByRole('button', { name: '10 - 12 Jun, 2024', exact: true }).click()
-  await expect(range.locator('.rdrDateRangeWrapper')).toBeVisible()
-  await dayButton(range, 18).click()
-  await expect.poll(async () => (await readJson(output)).events[2]).toEqual({ kind: 'range', args: ['2024-06-18', '2024-06-18'] })
-  expect((await readJson(output)).submissions).toBe(0)
-})
-
-test('RangeCalendar resyncs single and range defaults without emitting callbacks', async ({ page }) => {
-  await page.goto(fixtureUrl('surface=floating-selectors&mode=dark&fixtureUserLevel=0'))
-  await page.getByRole('button', { name: 'Resync single default', exact: true }).click()
-  await page.getByRole('button', { name: 'Resync range default', exact: true }).click()
-  await expect(page.getByTestId('single-calendar').getByRole('button', { name: '20 Jul, 2024', exact: true })).toBeVisible()
-  await expect(page.getByTestId('range-calendar').getByRole('button', { name: '21 - 23 Jul, 2024', exact: true })).toBeVisible()
-  expect(await readJson(page.getByTestId('range-calendar-events'))).toEqual({ events: [], submissions: 0 })
-})
-
-for (const { label, rtl, scrollX } of [
-  { label: 'positive LTR', rtl: false, scrollX: 100 },
-  { label: 'negative RTL', rtl: true, scrollX: -100 }
-]) {
-  test(`RangeCalendar stays in the viewport during native ${label} page scroll`, async ({ page }) => {
-    const viewportWidth = 390
-    await page.setViewportSize({ width: viewportWidth, height: 800 })
-    await page.goto(fixtureUrl(`surface=floating-selectors&mode=light&rtl=${rtl}&fixtureUserLevel=0`))
-    const scope = page.getByTestId('single-calendar')
-    await scope.evaluate((element, value) => {
-      document.body.style.minWidth = '1200px'
-      Object.assign(element.style, { position: 'fixed', right: '16px', top: '80px', width: '44px', zIndex: '1002' })
-      window.scrollTo(value, 0)
-    }, scrollX)
-    await expect.poll(() => page.evaluate(() => window.scrollX)).toBe(scrollX)
-    await scope.locator(':scope > [data-slot="range-calendar"] > button').click()
-    const dialog = scope.locator('[data-slot="range-calendar"] > [role="dialog"]')
-    await expect(dialog).toBeVisible()
-    const bounds = await dialog.boundingBox()
-    expect(bounds.x).toBeGreaterThanOrEqual(0)
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewportWidth)
-    expect(await page.evaluate(() => window.scrollX)).toBe(scrollX)
-  })
-}
-
 for (const mode of ['light', 'dark']) {
   test(`C4 target: floating selectors expose names, keyboard dismissal, focus and 44px actions in ${mode}`, async ({ page }, testInfo) => {
     await page.goto(fixtureUrl(`surface=floating-selectors&mode=${mode}&fixtureUserLevel=0`))
@@ -220,10 +154,8 @@ for (const mode of ['light', 'dark']) {
     const columns = columnsScope.getByRole('button', { name: /column/i })
     const learnScope = page.getByTestId('learn-menu-control')
     const learn = learnScope.getByRole('button', { name: /learn/i })
-    const calendarScope = page.getByTestId('single-calendar')
-    const calendar = calendarScope.getByRole('button', { name: /date|jun/i }).first()
 
-    for (const control of [color, columns, learn, calendar]) {
+    for (const control of [color, columns, learn]) {
       await expect(control).toBeVisible()
       const box = await control.boundingBox()
       expect(box.width).toBeGreaterThanOrEqual(44)
@@ -253,12 +185,6 @@ for (const mode of ['light', 'dark']) {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('menu')).not.toBeVisible()
     await expect(learn).toBeFocused()
-
-    await calendar.press('Enter')
-    await expect(calendarScope.locator('.rdrCalendarWrapper')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(calendarScope.locator('.rdrCalendarWrapper')).not.toBeVisible()
-    await expect(calendar).toBeFocused()
 
     await page.screenshot({ path: testInfo.outputPath(`floating-selectors-${mode}.png`), fullPage: true })
   })

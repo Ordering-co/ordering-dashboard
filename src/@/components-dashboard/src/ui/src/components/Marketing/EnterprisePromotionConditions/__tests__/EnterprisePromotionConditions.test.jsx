@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
@@ -8,15 +8,17 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (key, fallback) => fallback]
 }))
 
-vi.mock('../../../Shared', () => ({
-  Modal: ({ open, children }) => open ? <div data-testid='modal'>{children}</div> : null
-}))
-
 vi.mock('../../EnterprisePromotionEditCondition', () => ({ EnterprisePromotionEditCondition: ({ condition, title }) => <div data-testid='single-editor'>{condition}|{title}</div> }))
 vi.mock('../../EnterprisePromotionOrderTypes', () => ({ EnterprisePromotionOrderTypes: () => null }))
 vi.mock('../../EnterprisePromotionPaymethods', () => ({ EnterprisePromotionPaymethods: () => null }))
 vi.mock('../../EnterprisePromotionSchedule', () => ({ EnterprisePromotionSchedule: () => null }))
-vi.mock('../../EnterprisePromotionSpecficProducts', () => ({ EnterprisePromotionSpecficProducts: () => <div data-testid='products-editor' /> }))
+vi.mock('../../EnterprisePromotionSpecficProducts', () => ({
+  EnterprisePromotionSpecficProducts: ({ onSelectBusinesses }) => (
+    <div data-testid='products-editor'>
+      {onSelectBusinesses && <button type='button' onClick={onSelectBusinesses}>Choose businesses</button>}
+    </div>
+  )
+}))
 vi.mock('../../EnterprisePromotionSpecficCategory', () => ({ EnterprisePromotionSpecficCategory: () => null }))
 vi.mock('../../EnterprisePromotionDeliveryzones', () => ({ EnterprisePromotionDeliveryzones: () => null }))
 vi.mock('../../EnterprisePromotionMaxOrders', () => ({ EnterprisePromotionMaxOrders: () => null }))
@@ -24,7 +26,7 @@ vi.mock('../../EnterprisePromotionMaxOrders', () => ({ EnterprisePromotionMaxOrd
 import { EnterprisePromotionConditions } from '../index'
 
 // products and limit are set (active boxes), everything else is unset.
-const renderConditions = () => {
+const renderConditions = (extra = {}) => {
   const handleChangeItem = vi.fn()
   renderWithProviders(
     <EnterprisePromotionConditions
@@ -37,6 +39,7 @@ const renderConditions = () => {
       handleUpdateClick={vi.fn()}
       handleAddPromotion={vi.fn()}
       handleChangeItem={handleChangeItem}
+      {...extra}
     />
   )
   return { handleChangeItem }
@@ -95,14 +98,14 @@ describe('EnterprisePromotionConditions row controls', () => {
     await user.keyboard(' ')
     expect(handleChangeItem).toHaveBeenCalledTimes(1)
     expect(handleChangeItem).toHaveBeenCalledWith({ products: null })
-    expect(screen.queryByTestId('modal')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('click on the active box removes the condition without opening the edit', () => {
     const { handleChangeItem } = renderConditions()
     fireEvent.click(screen.getByRole('checkbox', { name: /^Max\. amount of times that can be used$/ }))
     expect(handleChangeItem).toHaveBeenCalledWith({ limit: null })
-    expect(screen.queryByTestId('modal')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('Enter on the pencil opens the edit once', async () => {
@@ -111,7 +114,7 @@ describe('EnterprisePromotionConditions row controls', () => {
     const pencil = screen.getByRole('button', { name: 'Edit: Product specific' })
     pencil.focus()
     await user.keyboard('{Enter}')
-    expect(screen.getAllByTestId('modal')).toHaveLength(1)
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(screen.getByTestId('products-editor')).toBeInTheDocument()
     expect(handleChangeItem).not.toHaveBeenCalled()
   })
@@ -128,13 +131,62 @@ describe('EnterprisePromotionConditions row controls', () => {
   it('a click on the row still opens the edit', () => {
     renderConditions()
     fireEvent.click(screen.getByText('Schedule limit'))
-    expect(screen.queryByTestId('modal')).not.toBeNull()
+    expect(screen.queryByRole('dialog')).not.toBeNull()
   })
 
   it('a click on the unchecked box does not open the edit', () => {
     renderConditions()
     fireEvent.click(document.querySelectorAll('.condition-checkbox[aria-hidden="true"]')[0])
-    expect(screen.queryByTestId('modal')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('EnterprisePromotionConditions editors in a dialog', () => {
+  it('each editor opens in a dialog named by its condition, closed by its close button', async () => {
+    const user = userEvent.setup()
+    renderConditions()
+    await user.click(screen.getByRole('button', { name: 'Edit: Product specific' }))
+    const dialog = screen.getByRole('dialog', { name: 'Product specific' })
+    expect(within(dialog).getByTestId('products-editor')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('closing the dialog drops the condition staged by the editor, as main did', async () => {
+    const user = userEvent.setup()
+    const handleRemoveKey = vi.fn()
+    renderConditions({ handleRemoveKey })
+    await user.click(screen.getByRole('button', { name: 'Edit: Product specific' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+    expect(handleRemoveKey).toHaveBeenCalledWith('products')
+  })
+
+  it('initialCondition opens that editor at once, in its dialog, with no click', () => {
+    renderConditions({ initialCondition: 'products' })
+    expect(screen.getByRole('dialog', { name: 'Product specific' })).toBeInTheDocument()
+    expect(screen.getByTestId('products-editor')).toBeInTheDocument()
+  })
+
+  it('initialCondition of a single-value condition opens its single editor', () => {
+    renderConditions({ initialCondition: 'limit_per_user' })
+    expect(screen.getByTestId('single-editor')).toHaveTextContent('limit_per_user|Max. amount of times that can be used per user')
+  })
+
+  it('hands the Products editor the way out to the businesses, with its own condition', async () => {
+    const user = userEvent.setup()
+    const onSelectBusinessesFor = vi.fn()
+    renderConditions({ onSelectBusinessesFor })
+    await user.click(screen.getByRole('button', { name: 'Edit: Product specific' }))
+    await user.click(screen.getByRole('button', { name: 'Choose businesses' }))
+    expect(onSelectBusinessesFor).toHaveBeenCalledTimes(1)
+    expect(onSelectBusinessesFor).toHaveBeenCalledWith('products')
+  })
+
+  it('without a host that can take the person to the businesses, the editor gets no way out to offer', async () => {
+    const user = userEvent.setup()
+    renderConditions()
+    await user.click(screen.getByRole('button', { name: 'Edit: Product specific' }))
+    expect(screen.queryByRole('button', { name: 'Choose businesses' })).toBeNull()
   })
 })
 
@@ -170,7 +222,7 @@ describe('EnterprisePromotionConditions focus after removing a condition', () =>
     expect(document.activeElement).toBe(pencil)
     expect(document.activeElement).not.toBe(document.body)
     // It is that row's pencil, not another one, and the edit did not open.
-    expect(screen.queryByTestId('modal')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('a click on a later row\'s box lands on that row\'s pencil', () => {

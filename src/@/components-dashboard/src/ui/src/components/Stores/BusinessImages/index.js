@@ -17,7 +17,7 @@ import './business-images.css'
 // why. Every notice is tied to the action that caused it, so none re-opens on an unrelated change.
 
 const MAX_IMAGE_KB = 2048
-const ACCEPT = 'image/png, image/jpeg, image/jpg'
+const ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 
 const withCount = (template, values) => Object.entries(values)
   .reduce((result, [key, value]) => result.split(`_${key}_`).join(String(value)), template)
@@ -171,7 +171,7 @@ const BusinessImagesUI = (props) => {
         <ImageIcon aria-hidden='true' className='odc-gallery-drop-icon' />
         <p className='odc-gallery-drop-title'>{t('DRAG_DROP', 'Drag and Drop')}</p>
         <p className='odc-gallery-drop-hint' id='odc-gallery-hint'>
-          {t('GALLERY_IMAGES_HINT', 'PNG or JPG, up to 2 MB each. You can add several at once.')}
+          {t('GALLERY_IMAGES_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB each. You can add several at once.')}
         </p>
         <Button
           variant='secondary'

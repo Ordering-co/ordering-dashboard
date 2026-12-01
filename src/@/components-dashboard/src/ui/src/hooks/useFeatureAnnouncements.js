@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 // The contexts directly, not the package index (as useGoogleActionsVisibility)
 import { useApi } from '../../../contexts/ApiContext'
+import { useConfig } from '../../../contexts/ConfigContext'
 import { useSession } from '../../../contexts/SessionContext'
+import { getConnectVisualAccess } from '../../../utils/dashboardFeatureAccess'
 import { canOpenDashboardRoute } from '../../../utils/dashboardNavigation'
 import { getActiveAnnouncements } from '../../../utils/featureAnnouncements'
 import { useGoogleActionsVisibility } from './useGoogleActionsVisibility'
@@ -21,12 +23,15 @@ const readDismissed = (key) => {
 /**
  * The «What's new» cards this person sees on the Home (utils/featureAnnouncements.js), and `dismiss(id)`, which hides one for
  * this project and person in this browser. The context each announcement's `when` reads: `googleActions` (the project's
- * GET google_actions/status, shared with the rest of the dashboard).
+ * GET google_actions/status, shared with the rest of the dashboard) and `connectPosMenuSync` (the project shows POS & menu sync,
+ * as the sidebar and App.js read it).
  */
 export const useFeatureAnnouncements = () => {
   const [ordering] = useApi()
   const [{ user }] = useSession()
   const { status: googleActions } = useGoogleActionsVisibility()
+  const [{ configs }] = useConfig()
+  const { connectPosMenuSync } = getConnectVisualAccess({ configs })
   const key = storageKey(ordering?.project, user?.id)
   const [dismissed, setDismissed] = useState(() => readDismissed(key))
 
@@ -43,7 +48,7 @@ export const useFeatureAnnouncements = () => {
   }, [key])
 
   const announcements = getActiveAnnouncements({
-    context: { googleActions },
+    context: { googleActions, connectPosMenuSync },
     canOpen: (url) => canOpenDashboardRoute(url, user?.level),
     dismissed
   })

@@ -76,3 +76,12 @@ export const Count = ({ value, attention = false, srLabel, className }) => (
     {srLabel && <span className='odc-sr-only'>{srLabel}</span>}
   </span>
 )
+
+/**
+ * «Test» marker next to an order number: the order came from the demo (`order.is_test`), not from a customer.
+ * It has no text of its own: `label` is the translated word. Quiet and outlined, so it never competes with the status.
+ */
+export const TestTag = ({ label, className, ...props }) => {
+  if (label == null) throw new Error('TestTag needs a label')
+  return <span className={cx('odc-test-tag', className)} {...props}>{label}</span>
+}

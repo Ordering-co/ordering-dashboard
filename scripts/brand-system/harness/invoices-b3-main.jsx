@@ -9,6 +9,7 @@ import { createDashboardTheme } from '../../../src/brand/adapter'
 import { ThemeProvider as DashboardThemeProvider } from '../../../src/@/components-dashboard/src/ui/src/contexts/ThemeContext'
 import { InvoicesB3StylesFixture } from './invoices-b3-styles'
 import '../../../src/brand/ordering.tokens.generated.css'
+import '../../../src/brand/candidates.css'
 
 const query = new URLSearchParams(window.location.search)
 const rtl = query.get('rtl') === 'true'

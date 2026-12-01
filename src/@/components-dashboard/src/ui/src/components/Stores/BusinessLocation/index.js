@@ -10,8 +10,9 @@ import { normalizeTimezone } from '../../../../../utils'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { timezones } from '../../../config/constants'
 import { useGoogleMapsSdk } from '../../../hooks/useGoogleMapsSdk'
+import { useStoreTimezone } from '../../../../../utils/useStoreTimezone'
 import { Button, Field, MapFrame, SaveBar, TextArea } from '../../Shared/Product'
-import { fetchTimezone, reverseGeocode } from './geo'
+import { reverseGeocode } from './geo'
 import './business-location.css'
 
 // redesign stores 5.3 (; decision 4; G2-01, G2-03, G2-13, G2-14 in Location): the store's place on Product. The fields
@@ -22,7 +23,7 @@ import './business-location.css'
 //    picking one is a normal pending change of `address` (as in main; R-02 reverses D1): it counts, saves and discards like any
 //    field and never blocks the others, and the field only hints, without an error, to pick a suggestion.
 //    Dragging the pin holds the point and that point's time zone and offers the address at the pin with one click (D2).
-//  - The time zone lookup handles its failures and never runs without a key: the zone stays as it was and the field says so (D3).
+//  - A failed time zone lookup keeps the current zone and the field says so (D3).
 //    An answer that arrives after a newer pick or drag is ignored.
 //  - Entering Location no longer empties what the shared form holds (G2-03): the guard asks before any way out instead.
 
@@ -86,6 +87,7 @@ export const BusinessLocation = (props) => {
   } = props
   const [{ configs }] = useConfig()
   const [, t] = useLanguage()
+  const fetchTimezone = useStoreTimezone()
   const apiKey = configs?.google_maps_api_key?.value
   const sdk = useGoogleMapsSdk(apiKey)
   const mapsReady = sdk.status === 'ready'
@@ -165,7 +167,7 @@ export const BusinessLocation = (props) => {
 
   // ---- time zone of a point (D3) --------------------------------------------------------------------------------------------
   const lookUpTimezone = async (point, ticket) => {
-    const result = await fetchTimezone(point, apiKey)
+    const result = await fetchTimezone(point)
     if (!mounted.current || ticket !== lookup.current) return
     if (result.ok) {
       setTimezoneNotice(null)

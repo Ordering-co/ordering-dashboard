@@ -1,35 +1,35 @@
 import React from 'react'
-import { ExclamationTriangle } from 'react-bootstrap-icons'
-import styled from 'styled-components'
 import { useLanguage } from '../../../../../index'
-import { Confirm } from '../../Shared'
+import { Button, Dialog } from '../../Shared/Product'
+import { TriangleAlert } from '../../Shared/Icon'
 import { Warning } from './styles'
 
-const PinWarning = styled(Warning)`
-  border: 1px solid ${props => props.theme.colors.warning};
-`
-
+// A Dialog, not ConfirmDialog: «Continue» and «Change PIN» are two different answers, and leaving the dialog (Escape, the close
+// button) is a third one (`onClose`), where ConfirmDialog sends Cancel, Escape and the close button to the same handler.
 export const PinMissingConfirm = ({ open, onContinue, onChangePin, onClose }) => {
   const [, t] = useLanguage()
 
   return (
-    <Confirm
+    <Dialog
       open={open}
-      width='440px'
+      size='sm'
       title={t('WHATSAPP_NO_PIN_TITLE', 'No PIN entered')}
-      closeOnBackdrop={false}
-      cancelText={t('CONTINUE', 'Continue')}
-      acceptText={t('WHATSAPP_CHANGE_PIN', 'Change PIN')}
-      onCancel={onContinue}
-      onAccept={onChangePin}
-      onClose={onClose}
+      closeLabel={t('CLOSE', 'Close')}
+      scrimDismissible={false}
+      onOpenChange={(next) => { if (!next) onClose?.() }}
+      footer={(
+        <>
+          <Button onClick={onContinue}>{t('CONTINUE', 'Continue')}</Button>
+          <Button variant='primary' onClick={onChangePin}>{t('WHATSAPP_CHANGE_PIN', 'Change PIN')}</Button>
+        </>
+      )}
     >
-      <PinWarning>
-        <ExclamationTriangle aria-hidden size={18} color='#B88A00' />
+      <Warning>
+        <TriangleAlert className='odc-icon' aria-hidden='true' />
         <span>
           {t('WHATSAPP_NO_PIN_MODAL', "If you don't add a two-step verification PIN, one will be generated automatically. If you already have a PIN for this phone number, you should add it first.")}
         </span>
-      </PinWarning>
-    </Confirm>
+      </Warning>
+    </Dialog>
   )
 }

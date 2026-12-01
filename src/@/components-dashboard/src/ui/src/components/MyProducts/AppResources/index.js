@@ -1,4 +1,5 @@
 import React from 'react'
+import { Button } from '../../Shared/Product'
 import { useLanguage } from '../../../../../index'
 import { BoxLayout } from '../AdvancedSettings/styles'
 import { ImageBox } from '../AdvancedSettings/ImageBox'
@@ -7,7 +8,6 @@ import {
   ImageGroup,
   ButtonWrapper
 } from './styles'
-import { Button } from '../../../styles'
 
 export const AppResources = (props) => {
   const {
@@ -155,8 +155,7 @@ export const AppResources = (props) => {
       </BoxLayout>
       <ButtonWrapper>
         <Button
-          color='primary'
-          borderRadius='8px'
+          variant='primary'
           onClick={() => handleUpdateSiteTheme(advancedValues)}
         >
           {t('SAVE', 'Save')}

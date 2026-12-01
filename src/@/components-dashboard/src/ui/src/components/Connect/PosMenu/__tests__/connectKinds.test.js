@@ -1,5 +1,6 @@
 // redesign SC-A: the integration kind (pos | sales_channel) and what the model does with it.
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect } from 'vitest'
+import { POS_SETUP_CALL_PROVIDERS } from '../../../../utils/connectAccess'
 import { CONNECT_KINDS, connectKind } from '../connectKinds'
 import {
   catalogOptions,
@@ -29,7 +30,7 @@ const doorDash = {
   plugin: null,
   plugin_root: 'https://doordash.plugins.example.com'
 }
-// A call provider (isSetupCallIntegration) whose catalog type is sales_channel
+// Checkmate was a call provider (isSetupCallIntegration) until it got its self-serve plugin; its catalog type here is sales_channel
 const checkmate = {
   id: 42,
   key: 'checkmate_integration',
@@ -62,10 +63,11 @@ describe('connectKind', () => {
       integrationType: 'pos',
       storageKey: 'pos-menu-panel',
       callProviders: true,
-      columns: ['id', 'business', 'pos', 'status'],
+      columns: ['id', 'business', 'pos', 'status', 'changed'],
       lockedColumns: ['id', 'pos'],
       actions: ['sync_menu', 'sync_business'],
-      externalIdEditable: false
+      externalIdEditable: false,
+      integrationFilter: 'pos'
     })
   })
 
@@ -78,8 +80,15 @@ describe('connectKind', () => {
       columns: ['id', 'business', 'pos', 'sales_channels'],
       lockedColumns: ['id'],
       actions: ['push_menu'],
-      externalIdEditable: true
+      externalIdEditable: true,
+      integrationFilter: 'channel'
     })
+  })
+
+  it('the filter by integration is ?pos= on POS and ?channel= on sales channels; importers have none', () => {
+    expect(connectKind('pos').integrationFilter).toBe('pos')
+    expect(connectKind('sales_channel').integrationFilter).toBe('channel')
+    expect(connectKind('importer').integrationFilter).toBeUndefined()
   })
 
   it('is frozen, arrays included', () => {
@@ -233,11 +242,32 @@ describe('catalogOptions by kind', () => {
     expect(installed).toMatchObject({ connected: false, action: 'connect', noteKey: 'POS_MENU_NOTE_INSTALLED' })
   })
 
-  it('without kind it is what it was: the call providers first, then the rest without the call ones', () => {
+  it('without kind it is pos: no call options now, and Checkmate is listed like any other', () => {
     const options = catalogOptions({ business: store, integrations: [...catalog, square] })
-    expect(options.slice(0, 2).map(option => option.kind)).toEqual(['call', 'call'])
-    expect(options.map(option => option.key)).toEqual(['call:checkmate', 'call:deliverect', 'integration:40', 'integration:41', 'integration:10'])
+    expect(options.some(option => option.kind === 'call')).toBe(false)
+    expect(options.map(option => option.key)).toEqual(['integration:40', 'integration:41', 'integration:42', 'integration:10'])
     expect(catalogOptions({ business: store, integrations: [...catalog, square], kind: 'pos' })).toEqual(options)
+  })
+
+  // No POS is set up through a call today (POS_SETUP_CALL_PROVIDERS is empty), but the mechanism stays in the product: one made-up
+  // provider in the real list for these tests, taken out after each of them.
+  describe('with a setup-call provider in the list', () => {
+    const callpos = { id: 43, key: 'callpos_integration', name: 'Callpos POS', type: 'pos', plugin_id: 11, plugin: { key: 'callpos_integration' } }
+    beforeEach(() => { POS_SETUP_CALL_PROVIDERS.push({ name: 'Callpos', logoKey: 'callposLogo', aliases: ['callpos'] }) })
+    afterEach(() => { POS_SETUP_CALL_PROVIDERS.length = 0 })
+
+    it('pos (and no kind) puts the call providers first, then the rest without the call ones', () => {
+      const options = catalogOptions({ business: store, integrations: [...catalog, callpos, square] })
+      expect(options.map(option => option.kind)).toEqual(['call', 'integration', 'integration', 'integration', 'integration'])
+      expect(options.map(option => option.key)).toEqual(['call:callpos', 'integration:40', 'integration:41', 'integration:42', 'integration:10'])
+      expect(catalogOptions({ business: store, integrations: [...catalog, callpos, square], kind: 'pos' })).toEqual(options)
+    })
+
+    it('sales_channel has no call options and does not filter the call integrations out', () => {
+      const options = catalogOptions({ business: store, integrations: [...catalog, callpos], kind: 'sales_channel' })
+      expect(options.some(option => option.kind === 'call')).toBe(false)
+      expect(options.map(option => option.key)).toEqual(['integration:40', 'integration:41', 'integration:42', 'integration:43'])
+    })
   })
 })
 

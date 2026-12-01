@@ -263,7 +263,7 @@ describe('GiftCardEditor · the image (GC-17)', () => {
   const pick = (file) => fireEvent.change(fileInput(), { target: { files: [file] } })
   const sized = (type, megabytes) => new File([new Uint8Array(Math.round(megabytes * 1024 * 1024))], 'card', { type })
 
-  it('only png and jpeg are accepted', async () => {
+  it('gif is not accepted', async () => {
     renderEditor()
     pick(sized('image/gif', 0.01))
     expect(await screen.findByText('Only images can be accepted')).toBeInTheDocument()
@@ -288,6 +288,15 @@ describe('GiftCardEditor · the image (GC-17)', () => {
     pick(sized('image/png', 0.5))
     await screen.findByRole('dialog', { name: 'Image crop' })
     expect(screen.queryByText('Only images can be accepted')).not.toBeInTheDocument()
+    expect(screen.queryByText('The maximum image size is 2 megabytes')).not.toBeInTheDocument()
+  })
+
+  it('accepts WebP under 2 MB and rejects an oversized WebP', async () => {
+    renderEditor()
+    pick(sized('image/webp', 3))
+    expect(await screen.findByText('The maximum image size is 2 megabytes')).toBeInTheDocument()
+    pick(sized('image/webp', 0.5))
+    expect(await screen.findByRole('dialog', { name: 'Image crop' })).toBeInTheDocument()
     expect(screen.queryByText('The maximum image size is 2 megabytes')).not.toBeInTheDocument()
   })
 

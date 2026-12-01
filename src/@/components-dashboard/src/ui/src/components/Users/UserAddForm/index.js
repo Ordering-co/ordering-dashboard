@@ -33,7 +33,7 @@ import './user-add-form.css'
 // the first, the API error in the form) and that its own title is opt-in (`showTitle`).
 
 const FIT_TRIGGER = { fitTrigger: true } // the C18 select as wide as its field
-const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg'
+const IMAGE_ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 
 /** The C18 select tied to the label of its `P/Field` (the trigger is a `div[role=button]`, which a `<label for>` cannot point at). */
 const FramedSelect = ({ placeholder, defaultValue, options, onChange, isDisabled, isShowSearchBar, searchValue, handleChangeSearch }) => {
@@ -243,7 +243,7 @@ const UserAddFormUI = (props) => {
               <Button ref={photoButtonRef} icon={ImageIcon} disabled={formState?.loading} onClick={() => fileRef.current?.click()}>
                 {t('USER_FORM_ADD_PHOTO', 'Add photo')}
               </Button>
-              <p className='odc-uf-hint'>{t('USER_FORM_ADD_PHOTO_HINT', 'JPG or PNG, up to 2 MB.')}</p>
+              <p className='odc-uf-hint'>{t('USER_FORM_ADD_PHOTO_HINT', 'JPG, PNG or WebP, up to 2 MB.')}</p>
               {photoError && <p className='odc-uf-photo-error' role='alert'>{photoError}</p>}
             </div>
             <input

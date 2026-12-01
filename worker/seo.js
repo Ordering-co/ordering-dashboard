@@ -1,5 +1,5 @@
 import { stripAutologinTokenFromUrl } from '../src/utils/stripAutologinQuery.js'
-import { isOfficialOrderingDashboardHost } from '../src/utils/sourceDownloadsProject.js'
+import { isOfficialOrderingDashboardHost } from '../src/utils/dashboardProject.js'
 
 const ORDERING_DOMAINS = ['tryordering.com', 'ordering.co', 'orderingplus.com']
 export { isOfficialOrderingDashboardHost }

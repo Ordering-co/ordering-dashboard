@@ -3,6 +3,7 @@ import { tokens } from '../../src/brand/ordering.tokens.generated'
 import localeConfig from '../../i18n/config.json'
 import translations from '../../i18n/translations.json'
 
+const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(part => parseInt(part, 16)).join(', ')})`
 const header = scope => scope.locator('[role="button"][aria-haspopup="listbox"], [role="combobox"]').first()
 const read = async (page, testId) => JSON.parse(await page.getByTestId(testId).textContent())
 const waitSearch = async (page, testId, kind, args) => expect.poll(async () => {
@@ -25,7 +26,6 @@ const effectiveColors = locator => locator.evaluate(element => {
   }
   return { background, foreground: getComputedStyle(element).color }
 })
-const visibleTextbox = scope => scope.locator('input[type="text"]:visible').first()
 const focusByKeyboard = async (page, target) => {
   for (let index = 0; index < 100 && !await target.evaluate(element => element === document.activeElement); index += 1) await page.keyboard.press('Tab')
   await expect(target).toBeFocused()
@@ -50,20 +50,22 @@ test('CitySelector preserves controller wiring, scalar and multi payloads, loadi
 
   const multi = page.getByTestId('city-multi')
   await header(multi).press('Enter')
-  await expect(multi.getByRole('textbox')).toHaveAccessibleName(translations.SEARCH.en)
-  await expect(multi.getByText('Items per page', { exact: true })).toHaveCount(0)
-  await multi.getByRole('button', { name: 'Page 2', exact: true }).click()
-  await expect(multi.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page')
-  await visibleTextbox(multi).fill('Fixture')
-  await expect(multi.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page')
+  const search = multi.getByRole('searchbox', { name: translations.SEARCH.en })
+  const pager = multi.getByRole('navigation', { name: 'Pagination', exact: true })
+  const currentPage = pager.getByRole('textbox', { name: 'Page', exact: true })
+  await expect(pager.getByText('Items per page', { exact: true })).toHaveCount(0)
+  await pager.getByRole('button', { name: 'Next page', exact: true }).click()
+  await expect(currentPage).toHaveValue('2')
+  await search.fill('Fixture')
+  await expect(currentPage).toHaveValue('2')
   await multi.getByRole('option', { name: 'Fixture City 6', exact: true }).click()
   await expect.poll(async () => (await read(page, 'city-events')).find(event => event.source === 'multi')).toEqual({ source: 'multi', args: [6, 'city_id'] })
 
   const add = page.getByTestId('city-add-mode')
   await header(add).press('Enter')
-  await visibleTextbox(add).fill('Only matching')
+  await add.getByRole('searchbox', { name: translations.SEARCH.en }).fill('Only matching')
   await expect.poll(async () => (await read(page, 'city-events')).find(event => event.source === 'add')).toEqual({ source: 'add', args: [91, 'city_id'] })
-  await expect(page.getByTestId('city-loading').locator('.react-loading-skeleton')).toHaveCount(1)
+  await expect(page.getByTestId('city-loading').locator('.odc-skeleton')).toHaveCount(1)
 })
 
 test('RecipientSelect preserves level gate, value precedence, inherit null, Sponsor label and disabled state', async ({ page }) => {
@@ -109,7 +111,7 @@ test('SelectBusinesses preserves local/server search, image data, row and bulk p
 
   await server.getByPlaceholder('Search', { exact: true }).fill('Blue')
   await waitSearch(page, 'business-events', 'server-search', ['Blue'])
-  await server.getByRole('button', { name: 'Page 3', exact: true }).click()
+  await server.getByRole('button', { name: 'Next page', exact: true }).click()
   await server.getByRole('button', { name: 'Add', exact: true }).click()
   const events = await read(page, 'business-events')
   expect(events.filter(event => ['select', 'all', 'none', 'save', 'business-page', 'add'].includes(event.kind))).toEqual([
@@ -189,10 +191,10 @@ test('SelectUsers preserves forced controller props, search threshold, all-state
   await main.getByPlaceholder('Search', { exact: true }).fill('Ada')
   await waitSearch(page, 'user-events', 'user-search', ['Ada'])
   await main.getByRole('checkbox', { name: 'Ada Lovelace', exact: true }).click()
-  await main.getByRole('button', { name: 'Page 3', exact: true }).click()
-  const pageSize = main.locator('[data-slot="pagination-size"] [role="button"][aria-haspopup="listbox"]')
+  await main.getByRole('button', { name: 'Next page', exact: true }).click()
+  const pageSize = main.getByRole('button', { name: 'Items per page 10', exact: true })
   await pageSize.click()
-  await main.getByRole('option', { name: '25', exact: true }).click()
+  await page.getByRole('menu').getByRole('menuitemradio', { name: '25', exact: true }).click()
   await main.getByRole('button', { name: 'Save', exact: true }).click()
   const events = await read(page, 'user-events')
   expect(events).toEqual(expect.arrayContaining([
@@ -208,7 +210,7 @@ test('SelectUsers preserves forced controller props, search threshold, all-state
   const allCheckbox = all.getByRole('checkbox', { name: 'All', exact: true })
   await expect(allCheckbox).toBeChecked()
   await expect(all.getByText('Ada Lovelace', { exact: true })).toHaveCount(0)
-  await expect(all.locator('[data-slot="pagination"]')).toHaveCount(0)
+  await expect(all.getByRole('navigation', { name: 'Pagination', exact: true })).toHaveCount(0)
   const allEventsBefore = (await read(page, 'user-events')).filter(event => event.kind === 'users-all').length
   await allCheckbox.click()
   await expect(all.getByText('Ada Lovelace', { exact: true })).toBeVisible()
@@ -243,22 +245,24 @@ for (const mode of ['light', 'dark']) {
       const rowColors = await effectiveColors(row)
       expect.soft(contrast(rowColors.foreground, rowColors.background)).toBeGreaterThanOrEqual(4.5)
     }
-    for (const skeleton of await page.locator('.react-loading-skeleton').all()) {
-      const palette = await skeleton.evaluate(element => ({ base: getComputedStyle(element).getPropertyValue('--base-color').trim(), highlight: getComputedStyle(element).getPropertyValue('--highlight-color').trim() }))
-      expect(palette.base.toLowerCase()).toBe(semantic.border.default.toLowerCase())
-      expect(palette.highlight.toLowerCase()).toBe(semantic.surface.default.toLowerCase())
+    for (const skeleton of await page.locator('.odc-skeleton').all()) {
+      await expect(skeleton).toHaveCSS('background-color', rgb(semantic.border.default))
+      await expect(skeleton).toHaveAttribute('aria-hidden', 'true')
     }
     await page.evaluate(() => document.activeElement?.blur())
     const keyboardTargets = [
       header(page.getByTestId('city-default')),
       header(page.getByTestId('city-multi')),
-      page.getByTestId('business-local').getByRole('textbox'),
+      page.getByTestId('business-local').getByRole('searchbox', { name: translations.SEARCH.en }),
       page.getByTestId('business-local').getByRole('button', { name: 'Select all', exact: true }),
       page.getByTestId('business-local').getByRole('checkbox', { name: 'Blue Plate', exact: true })
     ]
     for (const control of keyboardTargets) {
       await focusByKeyboard(page, control)
-      const focus = await control.evaluate(element => ({ style: getComputedStyle(element).outlineStyle, width: parseFloat(getComputedStyle(element).outlineWidth) }))
+      const focus = await control.evaluate(element => {
+        const style = getComputedStyle(element.closest('.odc-search') || element)
+        return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) }
+      })
       expect.soft(focus.style).toBe('solid')
       expect.soft(focus.width).toBeGreaterThanOrEqual(2)
     }
@@ -295,8 +299,7 @@ for (const width of [320, 390]) {
         }
       }
       await assertPopupFits()
-      await expect(city.getByRole('textbox')).toHaveAccessibleName(translations.SEARCH.ar)
-      await visibleTextbox(city).fill('localized')
+      await city.getByRole('searchbox', { name: translations.SEARCH.ar }).fill('localized')
       await assertPopupFits()
       await city.scrollIntoViewIfNeeded()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)

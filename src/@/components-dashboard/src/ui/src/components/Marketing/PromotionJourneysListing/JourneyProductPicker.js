@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronRight } from 'react-bootstrap-icons'
+
+import { Checkbox } from '../../../styles/Checkbox'
 
 import {
   BusinessProductsListing as BusinessProductsListingController,
   useApi,
   useLanguage
 } from '../../../../../index'
+import { Check, ChevronRight, ExternalLink, FilterX, Package, RefreshCw } from '../../Shared/Icon'
+import { Button, EmptyState } from '../../Shared/Product'
 import {
   ProductCategory,
   ProductCategoryChildren,
@@ -157,8 +160,7 @@ const CategoryNode = ({
           <ChevronRight aria-hidden='true' />
         </ProductCategoryToggle>
         <ProductCategorySelection $disabled={categorySelectionDisabled}>
-          <input
-            type='checkbox'
+          <Checkbox
             disabled={categorySelectionDisabled}
             checked={selectionState === 'all'}
             aria-checked={selectionState === 'partial' ? 'mixed' : selectionState === 'all'}
@@ -178,8 +180,7 @@ const CategoryNode = ({
             const selected = !!selectedProductsIds[product.id]
             return (
               <ProductOption key={product.id} role='treeitem' selected={selected} $depth={depth + 1}>
-                <input
-                  type='checkbox'
+                <Checkbox
                   checked={selected}
                   onChange={() => toggleProduct(product)}
                   aria-label={`${selected ? t('REMOVE', 'Remove') : t('SELECT', 'Select')} ${product.name}`}
@@ -212,10 +213,12 @@ const CategoryNode = ({
 
 export const JourneyProductPickerUI = ({
   businessId,
+  businessSlug,
   businessState,
   categoryState,
   errors,
   getPageProducts,
+  onReload,
   searchValue,
   selectedProductsIds,
   setSelectedProductsIds,
@@ -345,6 +348,17 @@ export const JourneyProductPickerUI = ({
     getPageProducts(isInitialPage, isInitialPage ? 1 : undefined, pageSize || SNAPSHOT_PAGE_SIZE)
   }
 
+  // (dead end 6): the catalog opens in a new tab, so this tab keeps the promotion draft and the selection as they are.
+  const catalogRef = businessSlug || resolvedBusinessId
+  const openCatalog = () => window.open(`/stores/products/${encodeURIComponent(catalogRef)}`, '_blank', 'noopener,noreferrer')
+  const searchRef = useRef(null)
+  const clearSearch = () => {
+    setSearch('')
+    setSearchValue?.('')
+    // the «Clear search» button leaves with the empty state: the focus goes to the field that was cleared
+    searchRef.current?.focus()
+  }
+
   const loadMoreProducts = () => {
     if (currentPage <= 0 || currentPage >= totalPages) return
     if (!hasCurrentPagingScope) {
@@ -373,6 +387,7 @@ export const JourneyProductPickerUI = ({
         <ProductSelectionCount>{selectedCount} {t('SELECTED', 'selected')}</ProductSelectionCount>
       </ProductPickerHeader>
       <ProductPickerSearch
+        ref={searchRef}
         type='search'
         value={search}
         onChange={event => setSearch(event.target.value)}
@@ -411,8 +426,7 @@ export const JourneyProductPickerUI = ({
                     <ProductCategoryChildren role='group'>
                       {visibleUnavailableSelections.map(product => (
                         <ProductOption key={product.id} role='treeitem' selected $depth={1}>
-                          <input
-                            type='checkbox'
+                          <Checkbox
                             checked
                             onChange={() => {
                               const next = { ...selectedProductsIds }
@@ -431,7 +445,29 @@ export const JourneyProductPickerUI = ({
               </ProductList>
                   )
                 : !catalogIncomplete && !hasProductError
-                    ? <ProductPickerEmpty>{t('NO_PRODUCTS_FOUND', 'No products found.')}</ProductPickerEmpty>
+                    ? hasActiveSearch
+                      ? (
+                        <EmptyState
+                          size='inline'
+                          icon={FilterX}
+                          title={t('NO_PRODUCTS_FOUND', 'No products found.')}
+                          action={<Button icon={FilterX} onClick={clearSearch}>{t('CLEAR_SEARCH', 'Clear search')}</Button>}
+                        />
+                        )
+                      : (
+                        <EmptyState
+                          size='inline'
+                          icon={Package}
+                          title={t('NO_PRODUCTS_FOUND', 'No products found.')}
+                          description={t('QUICK_OFFER_STORE_NO_PRODUCTS_HINT', 'This store has no products yet. Add them in its catalog, which opens in a new tab so your promotion stays here, then reload this list.')}
+                          action={(
+                            <>
+                              {catalogRef && <Button variant='primary' icon={ExternalLink} onClick={openCatalog}>{t('QUICK_OFFER_OPEN_STORE_CATALOG', 'Open store catalog')}</Button>}
+                              {onReload && <Button icon={RefreshCw} onClick={onReload}>{t('RELOAD', 'Reload')}</Button>}
+                            </>
+                          )}
+                        />
+                        )
                     : null}
               {hasProductError && (
                 <ProductPickerEmpty role='alert'>
@@ -467,10 +503,15 @@ const JourneyProductPickerControllerUI = props => (
 export const JourneyProductPicker = ({ businessId, businessSlug, ...props }) => {
   const [ordering] = useApi()
   const [isInitialRender, setIsInitialRender] = useState(false)
+  // a new key remounts the controller, which fetches the store's categories and products again; the selection lives in the parent
+  const [reloadKey, setReloadKey] = useState(0)
 
   return (
     <BusinessProductsListingController
+      key={reloadKey}
       {...props}
+      businessSlug={businessSlug}
+      onReload={() => setReloadKey(key => key + 1)}
       ordering={ordering}
       slug={businessSlug || String(businessId)}
       businessId={businessId}

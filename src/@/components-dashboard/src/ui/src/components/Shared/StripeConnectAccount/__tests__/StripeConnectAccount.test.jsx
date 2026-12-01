@@ -1,6 +1,6 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
 const showToast = vi.fn()
@@ -24,22 +24,6 @@ vi.mock('../../../../../../index', () => ({
       handleDisconnect={canDisconnect ? handleDisconnect : undefined}
     />
   )
-}))
-
-vi.mock('../../Confirm', () => {
-  const Dialog = ({ open, content, onAccept }) => open
-    ? (
-      <div role='alertdialog'>
-        {Array.isArray(content) ? content.join(' ') : content}
-        <button type='button' onClick={onAccept}>Accept</button>
-      </div>
-      )
-    : null
-  return { Alert: Dialog, Confirm: Dialog }
-})
-
-vi.mock('../../../../styles', () => ({
-  Button: ({ children, color, ...props }) => <button type='button' {...props}>{children}</button>
 }))
 
 import { StripeConnectAccount, getStripeConnectAccountStatus } from '../index'
@@ -100,7 +84,13 @@ describe('StripeConnectAccount card', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Connect with Stripe' }))
 
-    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Stripe Connect payouts are off')
+    const alert = await screen.findByRole('alertdialog', { name: 'Stripe account' })
+    expect(alert).toHaveAccessibleDescription('Stripe Connect payouts are off')
+    fireEvent.click(alert.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(alert).toBeVisible()
+    fireEvent.click(within(alert).getByRole('button', { name: 'Accept' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(handleOpenStripe).toHaveBeenCalledOnce()
   })
 
   it('shows a connected account that can receive payments', () => {
@@ -156,10 +146,23 @@ describe('StripeConnectAccount card', () => {
     handleDisconnect.mockResolvedValue({ error: false, result: true })
     renderWithProviders(<StripeConnectAccount ownerType='business' ownerId={41} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
-    expect(handleDisconnect).not.toHaveBeenCalled()
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Disconnect this Stripe account?')
+    const disconnect = screen.getByRole('button', { name: 'Disconnect' })
+    fireEvent.click(disconnect)
+    const dialog = screen.getByRole('alertdialog', { name: 'Stripe account' })
+    expect(dialog).toHaveTextContent('Disconnect this Stripe account?')
+    fireEvent.click(dialog.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(dialog).toBeVisible()
 
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(handleDisconnect).not.toHaveBeenCalled()
+
+    fireEvent.click(disconnect)
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(handleDisconnect).not.toHaveBeenCalled()
+
+    fireEvent.click(disconnect)
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }))
     await waitFor(() => expect(showToast).toHaveBeenCalledWith('success', 'Stripe account disconnected'))
     expect(handleDisconnect).toHaveBeenCalledTimes(1)

@@ -4,24 +4,20 @@ import {
   useUtils
 } from '../../../../../index'
 import { useTheme } from 'styled-components'
-import { Button, DefaultSelect } from '../../../styles'
+import { Store } from '../../Shared/Icon'
+import { Button, EmptyState, SelectField } from '../../Shared/Product'
 import { SelectBusinessProducts } from '../../Shared'
+import { businessIdsOf } from './businessIds'
+import './specific-picker.css'
 
-import {
-  Container,
-  BusinessSelectorContainer,
-  Label,
-  NoSelectedBusiness,
-  Option,
-  BusinessSelectWrapper
-} from './styles'
-
+// redesign (create-flow dead end 5): with no business on the offer the picker says so and `onSelectBusinesses` takes the person to the
+// businesses section; the draft stays in the form and the host brings them back here (see businessIds.js for which businesses count).
 export const EnterprisePromotionSpecficProducts = (props) => {
   const {
-    formState,
     promotionState,
     handleChangeItem,
     onClickDone,
+    onSelectBusinesses,
     selectedProductsIds,
     setSelectedProductsIds,
     businessesList
@@ -31,32 +27,24 @@ export const EnterprisePromotionSpecficProducts = (props) => {
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
 
-  const [businessOptions, setBusinessOptions] = useState([])
-  const [selectedBusinessSlug, setSelectedBusinessSlug] = useState(null)
+  const [chosenSlug, setChosenSlug] = useState(null)
 
-  useEffect(() => {
-    let businessIds = []
-    if (Object.keys(promotionState?.promotion).length) {
-      businessIds = promotionState?.promotion.businesses?.reduce((ids, business) => [...ids, business.id], [])
-    } else {
-      businessIds = formState?.changes?.businesses ? [...formState?.changes?.businesses] : []
-    }
-    const _businessOptions = businessesList.businesses.filter(business => businessIds.includes(business.id)).map(business => {
-      return {
-        value: business.slug,
-        content: (
-          <Option>
-            <img src={optimizeImage(business?.logo || theme.images?.dummies?.businessLogo, 'h_50,c_limit')} alt='' />
-            <span><b>{business?.name}</b>{business?.city?.name}</span>
-          </Option>
-        )
-      }
-    })
-    setBusinessOptions(_businessOptions)
-    if (_businessOptions.length) {
-      setSelectedBusinessSlug(_businessOptions[0]?.value)
-    }
-  }, [])
+  const businessIds = businessIdsOf(props)
+  const businessOptions = businessesList.businesses.filter(business => businessIds.includes(business.id)).map(business => ({
+    value: business.slug,
+    keywords: [business?.name, business?.city?.name].filter(Boolean),
+    label: (
+        <span className='odc-promo-pick-option'>
+          <img
+            className='odc-promo-pick-logo'
+            src={optimizeImage(business?.logo || theme.images?.dummies?.businessLogo, 'h_50,c_limit')}
+            alt=''
+          />
+          <span className='odc-promo-pick-name'><b>{business?.name}</b>{business?.city?.name}</span>
+        </span>
+    )
+  }))
+  const selectedBusinessSlug = chosenSlug ?? businessOptions[0]?.value ?? null
 
   useEffect(() => {
     const filteredProducts = []
@@ -76,52 +64,51 @@ export const EnterprisePromotionSpecficProducts = (props) => {
   }, [])
 
   return (
-    <Container>
-      <h1>{t('PRODUCT_SPECIFIC', 'Product specific')}</h1>
-      <Label>{t('MOBILE_BUSINESS_LIST_SELECT_RESTAURANT', 'Select Business')}</Label>
-      <BusinessSelectorContainer>
-        <BusinessSelectWrapper>
-          <DefaultSelect
-            defaultValue={selectedBusinessSlug}
-            placeholder={t('MOBILE_BUSINESS_LIST_SELECT_RESTAURANT', 'Select Business')}
-            options={businessOptions}
-            onChange={val => setSelectedBusinessSlug(val)}
-            optionInnerMaxHeight='300px'
-          />
-        </BusinessSelectWrapper>
-      </BusinessSelectorContainer>
+    <div className='odc-promo-pick'>
       {selectedBusinessSlug
         ? (
-        <>
-          <Label>{t('SELECT_PRODUCT_INCLUDE', 'Select product to include')}</Label>
-          <SelectBusinessProducts
-            slug={selectedBusinessSlug}
-            selectedProductsIds={selectedProductsIds}
-            setSelectedProductsIds={setSelectedProductsIds}
-            include
-          />
-          <Label>{t('SELECT_PRODUCT_EXCLUDE', 'Select product to exclude')}</Label>
-          <SelectBusinessProducts
-            slug={selectedBusinessSlug}
-            selectedProductsIds={selectedProductsIds}
-            setSelectedProductsIds={setSelectedProductsIds}
-            include={false}
-          />
-        </>
+          <>
+            <SelectField
+              label={t('MOBILE_BUSINESS_LIST_SELECT_RESTAURANT', 'Select Business')}
+              placeholder={t('MOBILE_BUSINESS_LIST_SELECT_RESTAURANT', 'Select Business')}
+              options={businessOptions}
+              value={selectedBusinessSlug}
+              onValueChange={val => setChosenSlug(val)}
+            />
+            <p className='odc-promo-pick-label'>{t('SELECT_PRODUCT_INCLUDE', 'Select product to include')}</p>
+            <SelectBusinessProducts
+              slug={selectedBusinessSlug}
+              selectedProductsIds={selectedProductsIds}
+              setSelectedProductsIds={setSelectedProductsIds}
+              include
+            />
+            <p className='odc-promo-pick-label'>{t('SELECT_PRODUCT_EXCLUDE', 'Select product to exclude')}</p>
+            <SelectBusinessProducts
+              slug={selectedBusinessSlug}
+              selectedProductsIds={selectedProductsIds}
+              setSelectedProductsIds={setSelectedProductsIds}
+              include={false}
+            />
+          </>
           )
         : (
-        <NoSelectedBusiness>
-          {t('SELECT_BUSINESS_BEFORE_PRODUCT', 'Please select a business before selecting your products.')}
-        </NoSelectedBusiness>
+          <EmptyState
+            icon={Store}
+            size='inline'
+            title={t('SELECT_BUSINESS_BEFORE_PRODUCT', 'Please select a business before selecting your products.')}
+            action={onSelectBusinesses && (
+              <Button onClick={() => onSelectBusinesses()}>
+                {t('SELECT_BUSINESSES', 'Choose businesses')}
+              </Button>
+            )}
+          />
           )}
 
-      <Button
-        borderRadius='8px'
-        color='primary'
-        onClick={() => onClickDone()}
-      >
-        {t('DONE', 'Done')}
-      </Button>
-    </Container>
+      <div className='odc-promo-pick-foot'>
+        <Button variant='primary' onClick={() => onClickDone()}>
+          {t('DONE', 'Done')}
+        </Button>
+      </div>
+    </div>
   )
 }

@@ -25,7 +25,7 @@ vi.mock('../../../../../../index', () => ({
   useConfig: () => [{ configs: runtime.configs }],
   useLanguage: () => [{ dictionary: {} }, (_key, fallback) => fallback],
   useSession: () => [{ user: runtime.user }],
-  useUtils: () => [{ parsePrice: value => `$${value}`, parseDate: value => `date(${value})` }]
+  useUtils: () => [{ parsePrice: value => `$${value}`, parseDate: (value, options) => `date(${value}${options?.utc === false ? ' local' : ''})` }]
 }))
 vi.mock('react-to-print', () => ({
   useReactToPrint: (options) => {
@@ -33,7 +33,7 @@ vi.mock('react-to-print', () => ({
     return options.content()?.kind === 'ticket' ? runtime.printTicket : runtime.printNormal
   }
 }))
-vi.mock('../../../Shared', () => ({
+vi.mock('../../../Shared/ConfirmAdmin', () => ({
   ConfirmAdmin: ({ open, onClose, onConfirm, title, description, confirmLabel }) => open
     ? (
       <div role='dialog' aria-label='Confirm admin' data-title={title} data-description={description} data-confirm-label={confirmLabel}>
@@ -139,6 +139,26 @@ describe('OrderDetailsHeader · identity and metadata line', () => {
     expect(badge).toHaveAttribute('data-family', 'pending')
   })
 
+  // an order the demo placed carries a «Test» tag beside its number; a normal one carries none
+  it('marks an order the demo placed with a «Test» tag, beside the number and before the status', () => {
+    renderHeader({ order: { ...baseOrder, is_test: true } })
+    const tag = screen.getByText('Test')
+    expect(tag).toHaveClass('odc-test-tag')
+    expect(tag.previousElementSibling).toHaveClass('odc-od-title')
+    expect(tag.nextElementSibling).toHaveClass('odc-od-head-status')
+  })
+
+  it('draws no tag and no stray «0» when is_test is the number 0', () => {
+    renderHeader({ order: { ...baseOrder, is_test: 0 } })
+    expect(screen.queryByText('Test')).not.toBeInTheDocument()
+    expect(screen.queryByText('0')).not.toBeInTheDocument()
+  })
+
+  it('draws no «Test» tag on a normal order', () => {
+    renderHeader()
+    expect(screen.queryByText('Test')).not.toBeInTheDocument()
+  })
+
   it('keeps the appointment wording for service orders and hides the delivery type', () => {
     renderHeader({ isServiceOrder: true })
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Appointment No. 42')
@@ -154,6 +174,35 @@ describe('OrderDetailsHeader · identity and metadata line', () => {
     expect(meta).toHaveTextContent('ordering-web')
     expect(meta).toHaveTextContent('External ID')
     expect(within(meta).getByText('EXT-9')).toBeInTheDocument()
+  })
+
+  it('leads the line with the requested time, emphasised, in place of the created time', () => {
+    renderHeader({ order: { ...baseOrder, delivery_datetime_utc: '2026-10-07 02:00' } })
+    const meta = screen.getByTestId('order-meta')
+    expect(meta).toHaveTextContent('Requested for date(2026-10-07 02:00)')
+    expect(meta).not.toHaveTextContent('Created at')
+    expect(within(meta).getByText('date(2026-10-07 02:00)')).toHaveClass('odc-od-meta-value')
+    expect(meta.querySelector(':scope > span')).toHaveTextContent('Requested for')
+  })
+
+  it('shows the business time right after the requested time, in the business clock', () => {
+    renderHeader({ order: { ...baseOrder, delivery_datetime_utc: '2026-10-07 02:00', delivery_datetime: '2026-10-07 12:00' } })
+    const items = [...screen.getByTestId('order-meta').querySelectorAll(':scope > span')]
+    expect(items[0]).toHaveTextContent('Requested for date(2026-10-07 02:00)')
+    expect(items[1]).toHaveTextContent('Business time date(2026-10-07 12:00 local)')
+    expect(items[1].querySelector('.odc-od-meta-value')).toBeNull()
+  })
+
+  it('has no business time item when the order does not carry one', () => {
+    renderHeader({ order: { ...baseOrder, delivery_datetime_utc: '2026-10-07 02:00' } })
+    expect(screen.getByTestId('order-meta')).not.toHaveTextContent('Business time')
+  })
+
+  it('catering says "Placed to" for the requested time', () => {
+    renderHeader({ order: { ...baseOrder, delivery_type: 7, delivery_datetime_utc: '2026-10-07 02:00' } })
+    const meta = screen.getByTestId('order-meta')
+    expect(meta).toHaveTextContent('Placed to date(2026-10-07 02:00)')
+    expect(meta).not.toHaveTextContent('Requested for')
   })
 
   it('does not show the external id unless change_order_id is on', () => {

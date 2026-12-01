@@ -26,7 +26,7 @@ const confirmAdminStyle = (theme, props = {}) => {
     'focus-offset': roles.focusOffset,
     'touch-target': roles.touchTarget,
     'tab-color': props.active ? roles.text : roles.textMuted,
-    'tab-border-width': props.active ? '1px' : '0px',
+    'tab-border-width': props.active ? 'var(--od-x-hairline)' : '0',
     'resend-color': props.disabled ? roles.textMuted : roles.actionContent,
     'resend-cursor': props.disabled ? 'not-allowed' : 'pointer'
   })
@@ -83,8 +83,8 @@ export const Tab = styled(TabActionBridge).attrs({
 })`
   ${props => confirmAdminStyle(props.theme, props)}
   ${props => props.theme?.rtl
-? css`margin-left: 15px;`
-: css`margin-right: 15px;`}
+? css`margin-left: var(--od-space-4);`
+: css`margin-right: var(--od-space-4);`}
 `
 
 export const CountdownTimer = styled.div.attrs({

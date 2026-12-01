@@ -1,0 +1,48 @@
+/*
+ * The wide layouts of the option panel (styles.js has the rest). A breakpoint cannot be a var(), so it lives here. Every selector
+ * sits under .product-extra-options so it wins over the styled-components classes of the same elements.
+ */
+
+/* the close button is the dialog's own X on a narrow screen; in the side panel (from 1000px) it is this one */
+.product-extra-options .pxo-close {
+  display: none;
+}
+
+@media (min-width: 450px) {
+  .product-extra-options .pxo-option-image {
+    width: calc(var(--od-space-5) + var(--od-x-space-3-5));
+    height: calc(var(--od-space-5) + var(--od-x-space-3-5));
+  }
+
+  .product-extra-options .pxo-qty {
+    min-width: var(--od-x-extra-qty-col-wide);
+  }
+
+  .product-extra-options .pxo-add-form > input {
+    width: var(--od-x-extra-qty-col-wide);
+  }
+
+  .product-extra-options .pxo-drag img {
+    margin-inline-end: calc(var(--od-space-5) - var(--od-space-1));
+  }
+}
+
+@media (min-width: 1000px) {
+  .product-extra-options {
+    width: 0;
+    border-inline-start: var(--od-x-hairline) solid var(--od-border);
+  }
+
+  .product-extra-options .pxo-close {
+    display: inline-flex;
+    margin-inline-start: var(--od-x-space-2-5);
+  }
+}
+
+/* the option detail and the custom fields keep the 70% of the screen they had in the old modal (from 768px; below, the dialog is a sheet) */
+@media (min-width: 768px) {
+  .odc-dialog.pxo-wide-dialog[data-size] {
+    inline-size: 70vw;
+    max-inline-size: calc(100vw - 2 * var(--od-x-viewport-gap));
+  }
+}

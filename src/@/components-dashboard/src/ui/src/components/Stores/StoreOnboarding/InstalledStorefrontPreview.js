@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
-import { Button } from '../../../styles'
+import { Button } from '../../Shared/Product/Button'
 import { useStoreOnboardingLanguage } from '../../../../../utils/useStoreOnboardingLanguage'
 import { storefrontDraftBusiness } from '../../../../../utils/storeOnboardingStorefrontPreview'
 

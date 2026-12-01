@@ -1,6 +1,7 @@
 /* eslint-disable import/first */
 import React from 'react'
-import { act, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // redesign UC-B1 (M-C3, decision 4A): wallet controller waits for the user, exposes walletUsers/refreshWallet
@@ -17,8 +18,13 @@ vi.mock('../../../contexts/ToastContext', () => ({
   useToast: () => [null, { showToast: mocks.showToast }]
 }))
 vi.mock('../../../contexts/LanguageContext', () => ({ useLanguage: () => [null, (_key, fallback) => fallback] }))
+vi.mock('../../../index', () => ({
+  useLanguage: () => [null, (key, fallback) => fallback ?? key],
+  useUtils: () => [{ parsePrice: value => String(value) }]
+}))
 
 import { UserWallet } from '..'
+import { CustomerCashWalletDetails } from '../../../ui/src/components/Users/CustomerCashWalletDetails'
 
 const WALLET = { id: 9, type: 'cash', balance: 10 }
 const OTHER_WALLET = { id: 8, type: 'credit_point', balance: 3 }
@@ -142,6 +148,28 @@ describe('UserWallet (UC-B1)', () => {
         expect(ui.current[key]).toBeDefined()
       }
     })
+  })
+
+  it.each([
+    ['Add', '01.200'],
+    ['Reduce', '-01.200']
+  ])('shows a decimal comma in the %s form and posts the canonical string with its zeros', async (action, expectedAmount) => {
+    const user = userEvent.setup()
+    render(<UserWallet UIComponent={CustomerCashWalletDetails} walletType='cash' userId={4} />)
+    await screen.findByText('10')
+    const amount = screen.getByRole('textbox', { name: `Indicate the amount to ${action.toLowerCase()}` })
+
+    expect(amount).toHaveAttribute('inputmode', 'decimal')
+    await user.type(amount, '01,')
+    expect(amount).toHaveValue('01,')
+    await user.type(amount, '200')
+    expect(amount).toHaveValue('01,200')
+    fireEvent.change(amount, { target: { value: '01,200.3' } })
+    expect(amount).toHaveValue('01,200')
+
+    await user.click(screen.getByRole('button', { name: action }))
+    const [, options] = fetchMock.mock.calls.find(([, opts]) => opts?.method === 'POST')
+    expect(JSON.parse(options.body)).toEqual({ amount: expectedAmount })
   })
 
   describe('handleAddWalletMoney', () => {

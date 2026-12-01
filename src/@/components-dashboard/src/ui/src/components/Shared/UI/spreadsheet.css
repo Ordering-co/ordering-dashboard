@@ -28,7 +28,7 @@
 }
 
 .od-ui:where(.od-spreadsheet-scrollport) > div {
-  min-width: 900px !important;
+  min-width: var(--od-x-spreadsheet-min-width) !important;
 }
 
 .od-ui:where(.od-spreadsheet-scrollport) > div > div {
@@ -50,19 +50,19 @@
 }
 
 .od-ui:where(.od-spreadsheet-scrollport) .handsontable table {
-  min-width: 900px;
+  min-width: var(--od-x-spreadsheet-min-width);
   color: var(--od-entity-selector-text);
   background: var(--od-entity-selector-surface);
   font-family: var(--od-entity-selector-font);
 }
 
 .od-ui:where(.od-spreadsheet-scrollport) .handsontable table td {
-  padding: 15px;
+  padding: var(--od-space-4);
   color: var(--od-entity-selector-text) !important;
   background: var(--od-entity-selector-surface);
   border: 0 !important;
-  border-bottom: 1px solid var(--od-entity-selector-border) !important;
-  font-size: 13px;
+  border-bottom: var(--od-stroke) solid var(--od-entity-selector-border) !important;
+  font-size: var(--od-x-type-ui-size);
   text-align: start !important;
   overflow-wrap: anywhere;
 }
@@ -71,15 +71,15 @@
   color: var(--od-entity-selector-text);
   background: var(--od-entity-selector-surface);
   border: 0 !important;
-  border-bottom: 1px solid var(--od-entity-selector-border-strong) !important;
+  border-bottom: var(--od-stroke) solid var(--od-entity-selector-border-strong) !important;
   text-align: start;
 }
 
 .od-ui:where(.od-spreadsheet-scrollport) .handsontable table th > div {
-  padding: 15px !important;
+  padding: var(--od-space-4) !important;
   color: var(--od-entity-selector-text) !important;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-bold);
 }
 
 .od-ui:where(.od-spreadsheet-scrollport) .handsontable td.current,
@@ -96,10 +96,10 @@
 .od-ui:where(.od-spreadsheet-menu-host) .htContextMenu,
 .od-ui:where(.od-spreadsheet-menu-host) .htDropdownMenu {
   z-index: calc(var(--od-x-layer-overlay) + 102);
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - var(--od-space-5));
   color: var(--od-entity-selector-text);
   background: var(--od-entity-selector-surface);
-  border: 1px solid var(--od-entity-selector-border);
+  border: var(--od-stroke) solid var(--od-entity-selector-border);
   border-radius: var(--od-entity-selector-radius-component);
   pointer-events: auto;
 }
@@ -138,7 +138,7 @@
 
 @media (min-width: 768px) {
   .od-ui:where(.od-spreadsheet) .ht_master .wtHolder {
-    max-height: calc(100vh - 230px);
+    max-height: calc(100vh - var(--od-x-spreadsheet-chrome));
   }
 }
 
@@ -155,13 +155,13 @@
   .od-ui:where(.od-spreadsheet-menu-host) .htContextMenu td,
   .od-ui:where(.od-spreadsheet-menu-host) .htDropdownMenu td {
     box-sizing: border-box;
-    padding-block: 10px !important;
+    padding-block: var(--od-x-space-2-5) !important;
   }
 
   .od-ui:where(.od-spreadsheet-menu-host) .htContextMenu,
   .od-ui:where(.od-spreadsheet-menu-host) .htDropdownMenu {
     right: auto !important;
-    left: 12px !important;
+    left: var(--od-space-3) !important;
   }
 
   .od-ui:where(.od-spreadsheet-menu-host) .htContextMenu .ht_master .wtHolder,
@@ -176,14 +176,14 @@
   .od-ui:where(.od-spreadsheet) *,
   .od-ui:where(.od-spreadsheet) *::before,
   .od-ui:where(.od-spreadsheet) *::after {
-    transition-duration: 0s !important;
-    animation-duration: 0s !important;
+    transition-duration: var(--od-x-duration-none) !important;
+    animation-duration: var(--od-x-duration-none) !important;
   }
 
   .od-ui:where(.od-spreadsheet-menu-host) *,
   .od-ui:where(.od-spreadsheet-menu-host) *::before,
   .od-ui:where(.od-spreadsheet-menu-host) *::after {
-    transition-duration: 0s !important;
-    animation-duration: 0s !important;
+    transition-duration: var(--od-x-duration-none) !important;
+    animation-duration: var(--od-x-duration-none) !important;
   }
 }

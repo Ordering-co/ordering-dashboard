@@ -7,6 +7,7 @@
  * The decisions are pure functions (tested); `readImage` and `renderCrop`
  * use the browser's image decoding and canvas.
  */
+import { JPEG_BACKGROUND_COLOR } from '../../../../../utils/themeEditorContent'
 
 /** Formats a canvas can crop and save again. SVG and ICO are never cropped; GIF may be animated. */
 export const CROPPABLE_FORMATS = ['jpg', 'png', 'webp', 'avif']
@@ -236,15 +237,15 @@ export const renderCrop = async ({ file, image, rect, hints, limits, formats }) 
   if (format === 'jpg' && transparent) {
     // Only when the slot takes nothing with transparency: lay it on white, not black
     context.globalCompositeOperation = 'destination-over'
-    context.fillStyle = '#FFFFFF'
+    context.fillStyle = JPEG_BACKGROUND_COLOR
     context.fillRect(0, 0, size.width, size.height)
   }
 
   let blob = await encodeWithin(canvas, format, targets)
   if (!blob && format === 'webp') {
     // This browser can't save WebP
-    format = !alpha && allowed.includes('jpg') ? 'jpg' : 'png'
-    blob = await encodeWithin(canvas, format, targets)
+    format = !alpha && allowed.includes('jpg') ? 'jpg' : allowed.includes('png') ? 'png' : null
+    blob = format ? await encodeWithin(canvas, format, targets) : null
   }
   if (blob && format === 'png' && blob.size > targets.hard && allowed.includes('webp')) {
     // A PNG over the API's limit: WebP keeps the transparency at a fraction of the weight
@@ -256,6 +257,62 @@ export const renderCrop = async ({ file, image, rect, hints, limits, formats }) 
   }
   if (!blob) throw new Error('image.encode_failed')
 
-  if (keepOriginal({ whole, resized, outputBytes: blob.size, originalBytes: file.size })) return file
-  return new window.File([blob], renamed(file.name, format), { type: blob.type, lastModified: Date.now() })
+  if (allowed.includes(source) && keepOriginal({ whole, resized, outputBytes: blob.size, originalBytes: file.size })) return file
+  const names = (formats || []).map(value => String(value).toLowerCase().replace(/^\./, ''))
+  const extension = format === 'jpg' && names.includes('jpeg') && !names.includes('jpg') ? 'jpeg' : format
+  return new window.File([blob], renamed(file.name, extension), { type: blob.type, lastModified: Date.now() })
+}
+
+/** Match BuilderHelper: extension and MIME restrictions both apply; mimetype takes precedence over legacy mimes. */
+export const rasterFormatsForRules = (rules = {}) => {
+  rules = rules || {}
+  const list = value => [].concat(value || []).flatMap(item => String(item).split(',')).map(item => item.trim().toLowerCase()).filter(Boolean)
+  const extensions = list(rules.extension).map(normalizeFormat)
+  const mimeTypes = list(rules.mimetype ?? rules.mimetypes)
+  const mimes = mimeTypes.length ? [] : list(rules.mimes).map(normalizeFormat)
+  const imageExtensions = ['png', 'jpg', 'webp', 'gif', 'avif', 'bmp', 'tif', 'tiff']
+  if ((extensions.length && extensions.some(ext => !imageExtensions.includes(ext))) ||
+      (mimeTypes.length && mimeTypes.some(mime => !mime.startsWith('image/'))) ||
+      (mimes.length && mimes.some(ext => !imageExtensions.includes(ext)))) return []
+  if (!extensions.length && !mimeTypes.length && !mimes.length) return []
+  return ['png', 'jpg', 'webp'].filter(format =>
+    (!extensions.length || extensions.includes(format)) &&
+    (!mimeTypes.length || mimeTypes.some(mime => FROM_MIME[mime] === format)) &&
+    (!mimes.length || mimes.includes(format)))
+}
+
+/** WebP may be picked for raster-only slots; the output still follows the API's formats. */
+export const webpInputFormats = (formats) => {
+  const normalized = (formats || []).map(normalizeFormat)
+  return normalized.some(format => format === 'png' || format === 'jpg') && !normalized.includes('webp')
+    ? [...formats, 'webp']
+    : formats || []
+}
+
+/** Convert only a WebP rejected by a raster output contract, retaining its pixel dimensions. */
+export const convertWebpForUpload = async (file, formats, { extensions = formats || [] } = {}) => {
+  const allowed = (formats || []).map(normalizeFormat)
+  if (fileFormat(file) !== 'webp' || allowed.includes('webp')) return file
+  const format = allowed.includes('png') ? 'png' : allowed.includes('jpg') ? 'jpg' : null
+  if (!format) return file
+  const read = await readImage(file)
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = read.width
+    canvas.height = read.height
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('image.encode_failed')
+    if (format === 'jpg') {
+      context.fillStyle = JPEG_BACKGROUND_COLOR
+      context.fillRect(0, 0, canvas.width, canvas.height)
+    }
+    context.drawImage(read.image, 0, 0)
+    const blob = await encode(canvas, format, 0.92)
+    if (!blob) throw new Error('image.encode_failed')
+    const names = extensions.map(ext => String(ext).trim().toLowerCase().replace(/^\./, ''))
+    const outputExtension = format === 'jpg' && names.includes('jpeg') && !names.includes('jpg') ? 'jpeg' : format
+    return new window.File([blob], renamed(file.name, outputExtension), { type: blob.type, lastModified: file.lastModified })
+  } finally {
+    URL.revokeObjectURL(read.url)
+  }
 }

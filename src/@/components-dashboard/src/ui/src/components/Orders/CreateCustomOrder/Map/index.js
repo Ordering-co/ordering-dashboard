@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react'
 import { useConfig, useLanguage, useOrder } from '../../../../../../index'
 import GoogleMapReact, { fitBounds } from 'google-map-react'
+import { variables } from '~/brand/ordering.tokens.generated'
 import { InterActOrderMarker } from '../../InterActOrderMarker'
 import { EmptyState } from '../../../Shared/Product'
 import { MapPin } from '../../../Shared/Icon'
@@ -8,6 +9,13 @@ import { StepBoundary } from '../../../Shared/Product/Wizard/StepBoundary'
 import { useGoogleMapsFailure } from '../../../Shared/Product/Wizard/useGoogleMapsFailure'
 
 import { Container } from './styles'
+
+// The Google API takes plain color strings, not CSS variables: the delivery zone reads the token's value when it is drawn
+// (so the tenant theme and dark mode are followed), and its released value when there is no stylesheet (tests).
+const readToken = (name) => {
+  const value = typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return value || variables.light[name]
+}
 
 // redesign fix-qa: E3. The classes the map needs; a blocked or half-loaded Google script leaves `window.google` without them.
 const mapsReady = (maps) => typeof maps?.LatLngBounds === 'function' && typeof maps?.LatLng === 'function'
@@ -49,19 +57,6 @@ const MapView = (props) => {
     lng: !isInvalidDefaultLocation ? defaultLongitude : -73.9678064
   }
 
-  const greenFillStyle = {
-    fillColor: '#008000',
-    fillOpacity: 0.3,
-    strokeColor: '#008000',
-    strokeOpacity: 0.8,
-    strokeWeight: 2
-  }
-
-  const units = {
-    mi: 1609,
-    km: 1000
-  }
-
   const defaultZoom = 10
   const [mapLoaded, setMapLoaded] = useState(true)
   const [mapCenter, setMapCenter] = useState(defaultCenter)
@@ -78,6 +73,14 @@ const MapView = (props) => {
 
   const mapFit = () => {
     const bounds = new window.google.maps.LatLngBounds()
+    const zoneColor = readToken('--od-success-signal')
+    const greenFillStyle = {
+      fillColor: zoneColor,
+      fillOpacity: 0.3,
+      strokeColor: zoneColor,
+      strokeOpacity: 0.8,
+      strokeWeight: 2
+    }
 
     if (!business?.location) {
       setMapCenter(customerLocation)
@@ -100,26 +103,15 @@ const MapView = (props) => {
     const _circleZones = []
     const _polygonZones = []
     if (map && maps && business?.zones && deliveryType === 1) {
-      const center = business?.location
       for (const deliveryZone of business.zones) {
-        if (deliveryZone.type === 1 && deliveryZone?.data?.center && deliveryZone?.data?.radio) {
+        // A circle centered on each store (`circle_center: 'business'`) is drawn around this store: its `data.center` is only a placeholder.
+        const circleCenter = deliveryZone?.circle_center === 'business' ? business.location : deliveryZone?.data?.center
+        if (deliveryZone.type === 1 && circleCenter && deliveryZone?.data?.radio) {
           const newCircleZone = new window.google.maps.Circle({
             ...greenFillStyle,
             editable: false,
-            center: deliveryZone?.data.center,
+            center: circleCenter,
             radius: deliveryZone?.data.radio * 1000
-          })
-          newCircleZone.setMap(map)
-          bounds.union(newCircleZone.getBounds())
-          map.fitBounds(bounds)
-          _circleZones.push(newCircleZone)
-        }
-        if (deliveryZone.type === 5 && deliveryZone?.data?.distance) {
-          const newCircleZone = new window.google.maps.Circle({
-            ...greenFillStyle,
-            editable: false,
-            center,
-            radius: deliveryZone?.data.distance * units[deliveryZone?.data?.unit]
           })
           newCircleZone.setMap(map)
           bounds.union(newCircleZone.getBounds())

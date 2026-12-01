@@ -1,6 +1,5 @@
 import styled, { css } from 'styled-components'
-
-import { getOrderingAction } from '~/brand/adapter'
+import { minWidth, maxWidth } from '../../../../../utils/breakpoints'
 
 // redesign deliveries F2-B1 (decision 4): the dispatch card no longer uses OrderCard, OrderSelectButton, CardHeading, OrderHeader, Timer,
 // ViewDetails, InfoItemContainer, WrapperImage, CardContent, UnreadMessageCounter or Timestatus: it is drawn by delivery-card.css (tokens only).
@@ -9,13 +8,13 @@ import { getOrderingAction } from '~/brand/adapter'
 // them together with those entries.
 
 export const OrdersListContainer = styled.div`
-  height: calc(100% - 200px);
-  padding: 0 12px 15px 12px;
+  block-size: calc(100% - var(--od-x-map-height-compact));
+  padding: 0 var(--od-space-3) var(--od-space-4) var(--od-space-3);
   box-sizing: border-box;
   overflow-x: hidden;
 
-  @media (min-width: 1024px) and (max-width: 1300px) {
-    height: calc(100% - 230px);
+  @media ${minWidth(1024)} and ${maxWidth(1300)} {
+    block-size: calc(100% - var(--od-x-map-height-compact) - var(--od-space-5));
   }
 `
 export const OrderNunberContainer = styled.div`
@@ -27,15 +26,15 @@ export const OrderCard = styled.div`
   position: relative;
   display: grid;
   gap: var(--od-space-1);
-  min-width: 0;
-  border-radius: ${props => props.theme?.ordering?.radius?.panel ?? '8px'};
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.secundary};
+  min-inline-size: 0;
+  border-radius: var(--od-radius-panel);
+  border: var(--od-x-hairline) solid var(--od-border);
   margin-bottom: var(--od-space-2);
   padding: var(--od-x-space-2-5) var(--od-space-3);
   padding-inline-start: var(--od-space-5);
 
   &:hover:not([data-skeleton]) {
-    background-color: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.lightPrimary};
+    background-color: var(--od-action-soft);
   }
 
   /* redesign tramo B r1 fixes (W1-QB1-03, W1-PB1-02): the mouse acts on the card itself, as in main */
@@ -44,20 +43,20 @@ export const OrderCard = styled.div`
   }
 
   ${({ active }) => active && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.lightPrimary};
-    border: 1px solid ${props => getOrderingAction(props.theme) ?? props.theme.colors.primary};
+    background-color: var(--od-action-soft);
+    border: var(--od-x-hairline) solid var(--od-action);
   `}
 
   p,
   h2 {
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
-    margin: 0px;
+    color: var(--od-text);
+    margin: 0;
   }
-  
+
   /* redesign W1-3 (W1-D-1, decision 11): the heading is in the interface font; only the figure (.odc-mono) is in mono */
   h2 {
     font-size: var(--od-type-identifier-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   }
 `
 
@@ -68,9 +67,9 @@ export const OrderCard = styled.div`
 export const OrderSelectButton = styled.button`
   position: absolute;
   inset: 0;
-  z-index: 1;
-  width: 100%;
-  min-height: 100%;
+  z-index: var(--od-x-layer-raised);
+  inline-size: 100%;
+  min-block-size: 100%;
   padding: 0;
   border: 0;
   border-radius: inherit;
@@ -78,8 +77,8 @@ export const OrderSelectButton = styled.button`
   pointer-events: none;
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? getOrderingAction(props.theme)};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 `
 
@@ -89,11 +88,11 @@ export const CardHeading = styled.div`
   flex-wrap: wrap;
   align-items: center;
   column-gap: var(--od-space-3);
-  min-width: 0;
+  min-inline-size: 0;
 
   h2 {
     flex: 1 1 auto;
-    min-width: 0;
+    min-inline-size: 0;
   }
 `
 
@@ -103,7 +102,7 @@ export const OrderHeader = styled.div`
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: var(--od-space-3);
-  min-width: 0;
+  min-inline-size: 0;
 
   > div {
     display: flex;
@@ -118,7 +117,7 @@ export const OrderHeader = styled.div`
 
   > p {
     font-size: var(--od-type-content-size);
-    color: ${props => props.theme.colors.colorPage};
+    color: var(--od-text);
   }
 `
 export const Timer = styled.div`
@@ -136,7 +135,7 @@ export const Timer = styled.div`
   }
 
   .bold {
-    font-weight: 500;
+    font-weight: var(--od-font-weight-medium);
     font-size: var(--od-type-secondary-size);
     font-family: inherit;
     font-variant-ligatures: normal;
@@ -145,16 +144,16 @@ export const Timer = styled.div`
     line-height: var(--od-x-leading-ui);
   }
 
-  .in_time{
-    color: ${props => props.theme?.ordering?.semantic?.state?.success?.functional ?? 'var(--od-success-functional)'};
+  .in_time {
+    color: var(--od-x-timer-ok);
   }
 
   .at_risk {
-    color: ${props => props.theme?.ordering?.semantic?.state?.warning?.functional ?? 'var(--od-warning-functional)'};
+    color: var(--od-warning-functional);
   }
-  
+
   .delayed {
-    color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? 'var(--od-danger-functional)'};
+    color: var(--od-danger-functional);
   }
 `
 
@@ -164,12 +163,12 @@ export const ViewDetails = styled.button.attrs({ type: 'button' })`
   align-items: center;
   justify-content: center;
   position: relative;
-  z-index: 2;
+  z-index: calc(var(--od-x-layer-raised) + 1);
   /* redesign W1-3 (T1-3-4): drawn at 44 (the 44px minimum the card always had), and the card keeps its compact height because the box
      takes back what it adds above and below the 24px line (the margin), so it grows into the padding of the card, not the rows */
-  min-width: 44px;
-  min-height: 44px;
-  margin-block: calc((var(--od-x-target-fine) - 44px) / 2);
+  min-inline-size: var(--od-x-target-coarse);
+  min-block-size: var(--od-x-target-coarse);
+  margin-block: calc((var(--od-x-target-fine) - var(--od-x-target-coarse)) / 2);
   padding: 0 var(--od-space-2);
   border: 0;
   background: transparent;
@@ -184,66 +183,65 @@ export const ViewDetails = styled.button.attrs({ type: 'button' })`
   }
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? getOrderingAction(props.theme)};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 `
 
 export const InfoItemContainer = styled.div`
-  width: 100%;
+  inline-size: 100%;
   box-sizing: border-box;
   margin: 0;
-  min-width: 0;
+  min-inline-size: 0;
   p {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 125px;
-
+    max-inline-size: var(--od-x-cell-person);
   }
   display: flex;
   align-items: center;
 
   div.info {
-    margin-inline-start: 10px;
+    margin-inline-start: var(--od-x-space-2-5);
     p {
-      margin: 0px;
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+      margin: 0;
+      color: var(--od-text);
       font-size: var(--od-type-secondary-size);
     }
     p.bold {
       font-size: var(--od-type-content-size);
-      font-weight: 500;
+      font-weight: var(--od-font-weight-medium);
     }
   }
-  @media (min-width: 1300px) {
-    width: 50%;
+  @media ${minWidth(1300)} {
+    inline-size: 50%;
     margin: 0;
   }
 `
 
 export const WrapperImage = styled.div`
   flex: none;
-  max-width: 32px;
-  max-height: 32px;
-  height: 32px;
-  width: 32px;
+  max-inline-size: var(--od-x-avatar-lg);
+  max-block-size: var(--od-x-avatar-lg);
+  block-size: var(--od-x-avatar-lg);
+  inline-size: var(--od-x-avatar-lg);
   ${({ isSkeleton }) => !isSkeleton && css`
-    border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? 'var(--od-border)'};
-    border-radius: ${props => props.theme?.ordering?.radius?.panel ?? '10px'};
+    border: var(--od-x-hairline) solid var(--od-border);
+    border-radius: var(--od-radius-panel);
   `}
 
   img {
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    block-size: 100%;
     border-radius: inherit;
     object-fit: cover;
   }
 
   svg {
-    width: 100%;
-    height: 100%;
-    padding: 6px;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--od-x-space-1-5);
     box-sizing: border-box;
     border-radius: 50%;
   }
@@ -254,7 +252,7 @@ export const CardContent = styled.div`
   flex-direction: column;
   gap: var(--od-space-1);
 
-  @media (min-width: 1300px) {
+  @media ${minWidth(1300)} {
     flex-direction: row;
   }
 `
@@ -266,30 +264,30 @@ export const UnreadMessageCounter = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.lightPrimary};
-  border-radius: ${props => props.theme?.ordering?.radius?.component ?? '8px'};
+  background-color: var(--od-action-soft);
+  border-radius: var(--od-radius-component);
   font-size: var(--od-type-identifier-size);
   font-family: var(--od-type-identifier-font);
   font-variant-ligatures: var(--od-type-identifier-ligatures);
-  height: 24px;
+  block-size: var(--od-x-avatar);
   /* redesign tramo B r1 fixes (W1-QB1-04, decision 30): the same class as «View details»: a count is not the primary action */
   color: var(--od-action-content);
-  padding: 0 10px;
+  padding: 0 var(--od-x-space-2-5);
 `
 export const Timestatus = styled.div`
   position: absolute;
-  width: 4px;
+  inline-size: var(--od-space-1);
   /* redesign W1-3 (W1-A0-02): the bar takes the height of the card, not a fixed 130px */
   inset-block: var(--od-space-2);
-  border-radius: ${props => props.theme?.ordering?.radius?.round ?? '20px'};
+  border-radius: var(--od-radius-round);
   inset-inline-start: var(--od-x-space-2-5);
  ${({ timeState }) => timeState === 'in_time' && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.state?.success?.signal ?? 'var(--od-success-signal)'};
+    background-color: var(--od-success-signal);
   `}
   ${({ timeState }) => timeState === 'at_risk' && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.state?.warning?.signal ?? 'var(--od-warning-signal)'};
+    background-color: var(--od-warning-signal);
   `}
   ${({ timeState }) => timeState === 'delayed' && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.state?.danger?.signal ?? 'var(--od-danger-signal)'};
+    background-color: var(--od-danger-signal);
   `}
 `

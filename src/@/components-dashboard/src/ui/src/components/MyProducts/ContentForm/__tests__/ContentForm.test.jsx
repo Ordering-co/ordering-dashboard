@@ -14,7 +14,6 @@ vi.mock('../../../../../../index', async () => {
     HtmlEditor: ({ UIComponent, ...props }) => <UIComponent {...props} imageListState={{ images: [], loading: false }} insertImageState={{ loading: false, change: {} }} />
   }
 })
-vi.mock('../../../Shared', () => ({ Alert: () => null }))
 // CodeMirror needs a real layout engine; here each language tab is a textarea that reports what is typed.
 vi.mock('../../../Shared/RichHtmlEditor/CodeEditor', () => ({
   default: ({ label, value, onChange }) => <textarea aria-label={label} defaultValue={value} onChange={(event) => onChange(event.target.value)} />

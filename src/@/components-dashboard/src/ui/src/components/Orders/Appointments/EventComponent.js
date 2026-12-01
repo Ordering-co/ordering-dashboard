@@ -27,7 +27,7 @@ const EventLine = styled.span`
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 0.25em;
+  column-gap: var(--od-space-1);
   margin-inline-start: var(--od-space-2);
   overflow: hidden;
   font-size: var(--od-type-secondary-size);
@@ -37,7 +37,7 @@ const EventLine = styled.span`
 const EventHours = styled.span`
   display: inline-flex;
   flex-wrap: wrap;
-  column-gap: 0.25em;
+  column-gap: var(--od-space-1);
   max-inline-size: 100%;
 
   > span {
@@ -46,7 +46,7 @@ const EventHours = styled.span`
 `
 const EventName = styled.span`
   flex: 1 1 0;
-  min-inline-size: min(4em, 100%);
+  min-inline-size: min(var(--od-space-7), 100%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

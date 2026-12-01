@@ -1,8 +1,10 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useLanguage, ExamineClick, DragAndDrop, useToast, ToastType } from '../../../../../index'
 import { bytesConverter, validImageSize } from '../../../utils'
-import { Image as DumyPhoto } from 'react-bootstrap-icons'
-import { ImageCrop, Modal, Alert } from '../../Shared'
+import { Image as DumyPhoto } from '../../Shared/Icon'
+import { ImageCrop } from '../../Shared'
+import { Dialog, AlertDialog } from '../../Shared/Product'
+import { convertWebpForUpload, rasterFormatsForRules, webpInputFormats } from '../../Builder/ThemeSchemaEditor/imageResize'
 import {
   ImageBoxContainer,
   UploadImageIconContainer,
@@ -43,6 +45,13 @@ export const ImageBox = (props) => {
   const [cropState, setCropState] = useState({ name: null, data: null, open: false })
   const [picture, setPicture] = useState('')
   const childId = `examine-file-${id}`
+  // The old app default is PNG output; a website or an explicit API rule owns its own output formats.
+  const outputFormats = rasterFormatsForRules({ extension: props.extensionFile, mimetype: props.mimeTypeAccept })
+  const originalFormats = String(extensionFile || '').split(',').map(ext => ext.trim()).filter(Boolean)
+  const inputFormats = outputFormats.includes('png') || outputFormats.includes('jpg') ? webpInputFormats(originalFormats.length ? originalFormats : outputFormats) : originalFormats
+  const inputAccept = inputFormats.includes('webp') && !String(mimeTypeAccept || '').includes('image/webp')
+    ? `${mimeTypeAccept || ''}, image/webp`.replace(/^, /, '')
+    : mimeTypeAccept
 
   const handleChangeImage = (croppedImg) => {
     handleChangePhoto(croppedImg, path)
@@ -81,13 +90,13 @@ export const ImageBox = (props) => {
     const fileExtension = normalizeExt(selectedFile.name?.split('.').pop()?.toLowerCase())
 
     const allowedExtensions = extensionFile
-      ? extensionFile.toLowerCase().split(',').map(ext => normalizeExt(ext.trim()))
+      ? inputFormats.map(ext => normalizeExt(ext.toLowerCase().trim()))
       : []
     const isValidExtension = allowedExtensions.length === 0 || allowedExtensions.includes(fileExtension)
 
     if (extensionFile && fileExtension && !isValidExtension) {
       const errorMessage = t('ERROR_IMAGE_EXTENSION', 'Invalid file type. Allowed format is :ext:')
-        .replace(':ext:', extensionFile.toUpperCase())
+        .replace(':ext:', inputFormats.join(', ').toUpperCase())
 
       if (!useAlertToast) {
         setAlertState({ open: true, content: [errorMessage] })
@@ -114,13 +123,30 @@ export const ImageBox = (props) => {
       return
     }
 
+    let uploadFile
+    try {
+      uploadFile = await convertWebpForUpload(fileCleaned, outputFormats, { extensions: originalFormats })
+    } catch {
+      const message = t('BUILDER_SAVE_ERROR', 'We couldn’t save it. Try again.')
+      if (!useAlertToast) setAlertState({ open: true, content: [message] })
+      else showToast(ToastType.Error, [message])
+      resetInputFile()
+      return
+    }
+    const outputSizeError = validateFileSize(uploadFile, fileSize)
+    if (outputSizeError) {
+      if (!useAlertToast) setAlertState({ open: true, content: [outputSizeError] })
+      else showToast(ToastType.Error, [outputSizeError])
+      resetInputFile()
+      return
+    }
     const reader = new window.FileReader()
-    reader.readAsDataURL(fileCleaned)
+    reader.readAsDataURL(uploadFile)
     reader.onload = () => {
       if (!disableCrop) {
         setCropState({ name, data: reader.result, open: true })
       } else {
-        handleChangePhoto(fileCleaned, path)
+        handleChangePhoto(uploadFile, path)
         setPicture(reader.result)
       }
     }
@@ -163,11 +189,11 @@ export const ImageBox = (props) => {
             childId={childId}
             onFiles={files => handleFiles(files, 'logo')}
             childRef={(e) => { imageRef.current = e }}
-            accept={mimeTypeAccept}
+            accept={inputAccept}
           >
             <DragAndDrop
               onDrop={dataTransfer => handleFiles(dataTransfer.files, 'logo')}
-              accept={mimeTypeAccept}
+              accept={inputAccept}
             >
               {picture && <img src={picture} alt='logo image' loading='lazy' />}
               <UploadImageIconContainer bgimage={picture}>
@@ -189,16 +215,16 @@ export const ImageBox = (props) => {
       <ImgInfoWrapper>
         <h4>{title}</h4>
         <p>{ratio}</p>
-        <p>{t('FORMAT', 'Format')}: {extensionFile.toUpperCase()}</p>
+        <p>{t('FORMAT', 'Format')}: {inputFormats.join(', ').toUpperCase()}</p>
       </ImgInfoWrapper>
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          scrimDismissible={false}
+          size='lg'
           title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          onOpenChange={() => setCropState({ ...cropState, open: false })}
         >
           <ImageCrop
             useCloudinaryUrl
@@ -206,16 +232,15 @@ export const ImageBox = (props) => {
             photo={cropState?.data}
             handleChangePhoto={handleChangeImage}
           />
-        </Modal>
+        </Dialog>
       )}
-      <Alert
+      <AlertDialog
         title={t('ORDERING', 'Ordering.co')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </div>
   )

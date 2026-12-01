@@ -1,0 +1,21 @@
+/*
+ * Page rules of the open source code page () that a JS template cannot hold: breakpoints (an @media width is a literal that
+ * only CSS may hold, the literal guard allows it there), reading measures and the viewport cap (the guard reads `width: 75ch` and
+ * `100%` in a template as a numeric size, and in CSS a `ch` length needs a token). Classes that out-rank a styled-components rule of the same element are doubled, so the
+ * order the two sheets are injected in does not matter. Values: --od-* only.
+ */
+
+.odc-osc-page { max-block-size: 100vh; }
+.odc-osc-content > p,
+.odc-osc-quickstart > p { max-inline-size: var(--od-x-measure-prose); }
+.odc-osc-state p { max-inline-size: var(--od-x-measure-state); }
+
+@media (max-width: 600px) {
+  .odc-osc-page.odc-osc-page { padding: calc(var(--od-space-4) + var(--od-space-1)) var(--od-space-4); }
+  .odc-osc-product.odc-osc-product { padding: var(--od-space-4); }
+  .odc-osc-actions .odc-osc-action.odc-osc-action { inline-size: 100%; }
+}
+
+@media (max-width: 850px) {
+  .odc-osc-grid.odc-osc-grid { grid-template-columns: minmax(0, 1fr); }
+}

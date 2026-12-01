@@ -1,11 +1,9 @@
 import React, { useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import FaTrash from '@meronex/icons/fa/FaTrash'
 import { useWindowSize } from '../../../hooks/useWindowSize'
-import { Button } from '../../../styles/Buttons'
 import { Button as ProductButton } from '../../Shared/Product'
 import { Trash2 } from '../../Shared/Icon'
-import { ConfirmAdmin } from '../../Shared'
+import { ConfirmAdmin } from '../../Shared/ConfirmAdmin'
 
 export const OrderDelete = (props) => {
   const {
@@ -13,8 +11,8 @@ export const OrderDelete = (props) => {
     // redesign fix-qa E5: how many orders are selected, so the confirmation can say it. Optional: without
     // it the confirmation names «the selected orders».
     count,
-    // 'selection' = the Product button of the orders list selection bar; anything else keeps
-    // the legacy button (order detail, /all-in-one).
+    // 'selection' = the small danger button of the orders list selection bar; anything else is the
+    // regular button with the text before the icon (the orders dashboard controls).
     triggerVariant
   } = props
   const { width } = useWindowSize()
@@ -62,16 +60,13 @@ export const OrderDelete = (props) => {
           </ProductButton>
           )
         : (
-          <Button
-            type='button'
-            borderRadius='8px'
-            color='secundary'
+          <ProductButton
+            iconEnd={Trash2}
             aria-label={t('DELETE', 'Delete')}
             onClick={() => handleModalOpen()}
           >
             {width > 600 && t('DELETE', 'Delete')}
-            <FaTrash aria-hidden='true' />
-          </Button>
+          </ProductButton>
           )}
 
       <ConfirmAdmin

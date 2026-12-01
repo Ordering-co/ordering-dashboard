@@ -1,18 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { AlertDialog, Button, ConfirmDialog, IconButton, Menu, Skeleton } from '../../Shared/Product'
+import { CalendarDays, Ellipsis, Maximize2, Minimize2 } from '../../Shared/Icon'
 import { useLocation } from 'react-router-dom'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { ThreeDots, Calendar4Event, ArrowsAngleContract, ArrowsAngleExpand } from 'react-bootstrap-icons'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { useTheme } from 'styled-components'
 import { useLanguage, useSession, UserDetails as UserDetailsController } from '../../../../../index'
-import { Confirm, Personalization, SideBar, Alert } from '../../Shared'
+import { Personalization, SideBar } from '../../Shared'
 import { UserDetailsMenu } from '../UserDetailsMenu'
 import { UserProfileForm } from '../UserProfileForm'
 import { ProfessionalSchedule } from '../ProfessionalSchedule'
 import { ProfessionalBusinessService } from '../ProfessionalBusinessService'
 import { UserMetaFields } from '../UserMetaFields'
-import { Button, IconButton, Switch } from '../../../styles'
+import { Switch } from '../../../styles'
 import { addQueryToUrl } from '../../../utils'
 
 import {
@@ -38,25 +35,45 @@ export const ProfessionalDetailUI = (props) => {
   } = props
 
   const query = new URLSearchParams(useLocation().search)
-  const theme = useTheme()
   const [adminUserState] = useSession()
   const [, t] = useLanguage()
   const { width } = useWindowSize()
   const [currentMenuSelected, setCurrentMenuSelected] = useState('profile')
   const [extraSelected, setExtraSelected] = useState(null)
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const deleteInFlight = useRef(false)
+  const actionsTriggerRef = useRef(null)
+  const pendingDelete = useRef(null)
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [isExpand, setIsExpand] = useState(false)
 
-  const onDeleteCustomer = () => {
-    setConfirm({
-      open: true,
-      content: t('QUESTION_DELETE_USER', 'Are you sure that you want to delete this user?'),
-      handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
-        handleDeleteUser()
-      }
-    })
+  const openDeleteDialog = () => {
+    if (deleteInFlight.current) return
+    pendingDelete.current = handleDeleteUser
+    // The menu item disappears when selected, so the dialog should restore the menu trigger.
+    actionsTriggerRef.current?.focus()
+    setDeleteOpen(true)
+  }
+
+  const closeDeleteDialog = () => {
+    if (deleteInFlight.current) return
+    pendingDelete.current = null
+    setDeleteOpen(false)
+  }
+
+  const confirmDelete = async () => {
+    const deleteUser = pendingDelete.current
+    if (!deleteUser || deleteInFlight.current) return
+    deleteInFlight.current = true
+    setDeleteBusy(true)
+    try {
+      await deleteUser()
+    } finally {
+      deleteInFlight.current = false
+      setDeleteBusy(false)
+      closeDeleteDialog()
+    }
   }
 
   const handleOpenExtra = (index) => {
@@ -112,14 +129,14 @@ export const ProfessionalDetailUI = (props) => {
         <UserName>
           {userState?.loading
             ? (
-            <Skeleton width={150} />
+            <Skeleton size='calc(6 * var(--od-space-6))' />
               )
             : (
             <span className='customer-name'>{userState.user?.name} {userState.user?.lastname}</span>
               )}
           {userState?.loading
             ? (
-            <Skeleton width={50} style={{ margin: '0px 5px' }} />
+            <Skeleton size='calc(2 * var(--od-space-6))' />
               )
             : (
             <>
@@ -135,44 +152,32 @@ export const ProfessionalDetailUI = (props) => {
 
         <CalendarSyncWrapper>
           <Button
-            borderRadius='8px'
-            color='lightPrimary'
+            variant='primary'
             onClick={handleGoogleCalendarSync}
           >
             <span>{t('CALENDAR_SYNC', 'Calendar sync')}</span>
-            <Calendar4Event />
+            <CalendarDays />
           </Button>
         </CalendarSyncWrapper>
         <RightHeader>
           {width > 576 && (
             <IconButton
-              color='black'
+              icon={isExpand ? Minimize2 : Maximize2}
+              label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
               onClick={expandSidebar}
-            >
-              {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-            </IconButton>
+            />
           )}
           {adminUserState.user?.id !== userState.user?.id && (
             <ActionSelectorWrapper>
-              <DropdownButton
-                menuAlign={theme?.rtl ? 'left' : 'right'}
-                title={<ThreeDots />}
-                id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-              >
-                <Dropdown.Item onClick={() => handleOpenExtra('custom_fields')}>
-                  {t('CUSTOM_FIELDS', 'Custom fields')}
-                </Dropdown.Item>
-                {/* {!isWhiteLabel && (
-                  <Dropdown.Item onClick={() => handleOpenExtra('personalization')}>
-                    {t('PERSONALIZATION', 'Personalization')}
-                  </Dropdown.Item>
-                )} */}
-                {adminUserState?.user?.level === 0 && (
-                  <Dropdown.Item onClick={() => onDeleteCustomer()}>
-                    {t('DELETE', 'Delete')}
-                  </Dropdown.Item>
-                )}
-              </DropdownButton>
+              <Menu
+                icon={Ellipsis}
+                label={t('MORE_ACTIONS', 'More actions')}
+                triggerProps={{ ref: actionsTriggerRef }}
+                items={[
+                  { key: 'custom_fields', label: t('CUSTOM_FIELDS', 'Custom fields'), onSelect: () => handleOpenExtra('custom_fields') },
+                  ...(adminUserState?.user?.level === 0 ? [{ key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: openDeleteDialog }] : [])
+                ]}
+              />
             </ActionSelectorWrapper>
           )}
         </RightHeader>
@@ -237,25 +242,30 @@ export const ProfessionalDetailUI = (props) => {
           </SideBarWrapper>
         </SideBar>
       )}
-      <Confirm
-        width='700px'
+      <ConfirmDialog
+        open={deleteOpen}
+        tone='danger'
+        busy={deleteBusy}
+        size='lg'
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
-      <Alert
+        closeLabel={t('CLOSE', 'Close')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        scrimDismissible={false}
+        returnFocus={actionsTriggerRef}
+        preferReturnFocus
+        onCancel={closeDeleteDialog}
+        onConfirm={confirmDelete}
+      >
+        {t('QUESTION_DELETE_USER', 'Are you sure that you want to delete this user?')}
+      </ConfirmDialog>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

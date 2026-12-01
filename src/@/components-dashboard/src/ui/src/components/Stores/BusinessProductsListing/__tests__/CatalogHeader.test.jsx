@@ -40,12 +40,18 @@ const base = () => ({
   setOpenSidebar: vi.fn(),
   onImportSuccess: vi.fn(),
   onRefresh: vi.fn(),
-  onOpenSite: vi.fn(),
+  onPreview: vi.fn(),
   onOpenStore: vi.fn()
 })
 
-const draw = (props = {}) => {
-  const all = { ...base(), ...props }
+// the item of useStorePreviewActions (overflowItem); `previewDisabled` is its pending / no-address state
+const draw = ({ previewDisabled, ...props } = {}) => {
+  const defaults = base()
+  const all = {
+    ...defaults,
+    previewItem: { key: 'preview', label: 'Preview', disabled: previewDisabled, onSelect: defaults.onPreview },
+    ...props
+  }
   return { ...render(<CatalogHeader {...all} />), ...all }
 }
 
@@ -133,25 +139,25 @@ describe('title: the store selector', () => {
   })
 })
 
-// redesign tanda AB (C-5): off the phone too, Refresh, Importers, Add category, Use weekly template and Store website are items of the
+// redesign tanda AB (C-5): off the phone too, Refresh, Importers, Add category, Use weekly template and Preview are items of the
 // «More actions» menu; the primary «Add product» and Learn stay in view.
 describe('actions', () => {
-  it('has Refresh, Importers, Add category and Store website in the menu, and the primary Add product in view', async () => {
+  it('has Refresh, Importers, Add category and Preview in the menu, and the primary Add product in view', async () => {
     const user = userEvent.setup()
-    const { onRefresh, onAddCategory, onAddProduct, onOpenSite } = draw()
+    const { onRefresh, onAddCategory, onAddProduct, onPreview } = draw()
     await user.click(screen.getByRole('button', { name: 'Add product' }))
     expect(onAddProduct).toHaveBeenCalledTimes(1)
     const items = await openMore(user)
-    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Importers', 'Refresh', 'Store website'])
+    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Importers', 'Refresh', 'Preview'])
     await user.click(screen.getByRole('menuitem', { name: 'Refresh' }))
     await openMore(user)
     await user.click(screen.getByRole('menuitem', { name: 'Add category' }))
     await openMore(user)
-    await user.click(screen.getByRole('menuitem', { name: 'Store website' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Preview' }))
     expect(onRefresh).toHaveBeenCalledTimes(1)
     expect(onAddCategory).toHaveBeenCalledTimes(1)
-    expect(onOpenSite).toHaveBeenCalledTimes(1)
-    ;['Refresh', 'Importers', 'Add category', 'Store website'].forEach(name => {
+    expect(onPreview).toHaveBeenCalledTimes(1)
+    ;['Refresh', 'Importers', 'Add category', 'Preview'].forEach(name => {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     })
   })
@@ -240,11 +246,18 @@ describe('actions', () => {
     expect(screen.getByRole('button', { name: 'Add product' })).toBeDisabled()
   })
 
-  it('Store website is disabled in the menu without a URL', async () => {
+  it('Preview is disabled in the menu while it cannot open', async () => {
     const user = userEvent.setup()
-    draw({ siteDisabled: true })
+    draw({ previewDisabled: true })
     await openMore(user)
-    expect(screen.getByRole('menuitem', { name: 'Store website' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('menuitem', { name: 'Preview' })).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('has no Preview item when the page gives none', async () => {
+    const user = userEvent.setup()
+    draw({ previewItem: null })
+    const items = await openMore(user)
+    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Importers', 'Refresh'])
   })
 
   it('Refresh waits in the menu while the store loads', async () => {
@@ -290,22 +303,22 @@ describe('actions', () => {
 })
 
 // , P-1: on the phone the five secondary actions took three rows before the breadcrumb. Add category, Use weekly template, Importers,
-// Refresh and Store website go to the «More actions» menu of the PageHeader (as S/StoresList/StoresHeader does); Learn and the primary
+// Refresh and Preview go to the «More actions» menu of the PageHeader (as S/StoresList/StoresHeader does); Learn and the primary
 // «Add product» stay in view. Since tanda AB (C-5) the desktop does the same (the describe above).
 describe('phone: secondary actions in the «More actions» menu', () => {
-  it('has no Refresh, Importers, Add category or Store website button on the row', () => {
+  it('has no Refresh, Importers, Add category or Preview button on the row', () => {
     draw({ isPhone: true })
-    ;['Refresh', 'Importers', 'Add category', 'Store website', 'Use weekly template'].forEach(name => {
+    ;['Refresh', 'Importers', 'Add category', 'Preview', 'Use weekly template'].forEach(name => {
       expect(screen.queryByRole('button', { name })).toBeNull()
     })
     expect(screen.getByRole('button', { name: 'More actions' })).toHaveAttribute('aria-haspopup', 'menu')
   })
 
-  it('the menu has Add category, Importers, Refresh and Store website, in that order', async () => {
+  it('the menu has Add category, Importers, Refresh and Preview, in that order', async () => {
     const user = userEvent.setup()
     draw({ isPhone: true })
     const items = await openMore(user)
-    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Importers', 'Refresh', 'Store website'])
+    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Importers', 'Refresh', 'Preview'])
   })
 
   it('has Use weekly template second, only when the page says so, and it calls onUseTemplate', async () => {
@@ -313,7 +326,7 @@ describe('phone: secondary actions in the «More actions» menu', () => {
     const onUseTemplate = vi.fn()
     draw({ isPhone: true, showWeeklyTemplate: true, onUseTemplate })
     const items = await openMore(user)
-    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Use weekly template', 'Importers', 'Refresh', 'Store website'])
+    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Use weekly template', 'Importers', 'Refresh', 'Preview'])
     await user.click(screen.getByRole('menuitem', { name: 'Use weekly template' }))
     expect(onUseTemplate).toHaveBeenCalledTimes(1)
   })
@@ -325,9 +338,9 @@ describe('phone: secondary actions in the «More actions» menu', () => {
     expect(screen.getByRole('menuitem', { name: 'Use weekly template' })).toHaveAttribute('aria-disabled', 'true')
   })
 
-  it('Add category, Refresh and Store website call their handlers', async () => {
+  it('Add category, Refresh and Preview call their handlers', async () => {
     const user = userEvent.setup()
-    const { onAddCategory, onRefresh, onOpenSite } = draw({ isPhone: true })
+    const { onAddCategory, onRefresh, onPreview } = draw({ isPhone: true })
     await openMore(user)
     await user.click(screen.getByRole('menuitem', { name: 'Add category' }))
     expect(onAddCategory).toHaveBeenCalledTimes(1)
@@ -335,8 +348,8 @@ describe('phone: secondary actions in the «More actions» menu', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Refresh' }))
     expect(onRefresh).toHaveBeenCalledTimes(1)
     await openMore(user)
-    await user.click(screen.getByRole('menuitem', { name: 'Store website' }))
-    expect(onOpenSite).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('menuitem', { name: 'Preview' }))
+    expect(onPreview).toHaveBeenCalledTimes(1)
   })
 
   // tanda Y review (finding 4): the desktop Refresh is `busy` during a reload; the menu item waits too
@@ -350,14 +363,14 @@ describe('phone: secondary actions in the «More actions» menu', () => {
     expect(onRefresh).not.toHaveBeenCalled()
   })
 
-  it('Store website is disabled in the menu without a URL', async () => {
+  it('Preview is disabled in the menu while it cannot open', async () => {
     const user = userEvent.setup()
-    const { onOpenSite } = draw({ isPhone: true, siteDisabled: true })
+    const { onPreview } = draw({ isPhone: true, previewDisabled: true })
     await openMore(user)
-    const item = screen.getByRole('menuitem', { name: 'Store website' })
+    const item = screen.getByRole('menuitem', { name: 'Preview' })
     expect(item).toHaveAttribute('aria-disabled', 'true')
     await user.click(item)
-    expect(onOpenSite).not.toHaveBeenCalled()
+    expect(onPreview).not.toHaveBeenCalled()
   })
 
   it('Importers opens the panel and tells the page (setOpenSidebar); the host stays mounted outside the actions', async () => {
@@ -399,13 +412,13 @@ describe('phone: secondary actions in the «More actions» menu', () => {
   it('off the phone the same menu holds the secondary actions, and only Learn and Add product stay in view', async () => {
     const user = userEvent.setup()
     draw({ isPhone: false, showWeeklyTemplate: true, onUseTemplate: vi.fn() })
-    ;['Refresh', 'Importers', 'Add category', 'Use weekly template', 'Store website'].forEach(name => {
+    ;['Refresh', 'Importers', 'Add category', 'Use weekly template', 'Preview'].forEach(name => {
       expect(screen.queryByRole('button', { name })).toBeNull()
     })
     expect(screen.getByRole('button', { name: 'Add product' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /learn/i })).toBeInTheDocument()
     const items = await openMore(user)
-    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Use weekly template', 'Importers', 'Refresh', 'Store website'])
+    expect(items.map(item => item.textContent.trim())).toEqual(['Add category', 'Use weekly template', 'Importers', 'Refresh', 'Preview'])
   })
 })
 

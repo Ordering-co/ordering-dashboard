@@ -1,12 +1,12 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button } from '../../../styles'
-import { Schedule } from '../../Shared'
+import { getScheduleLabels } from '../../../utils/scheduleLabels'
+import { Button, ScheduleEditor } from '../../Shared/Product'
+import '../EnterprisePromotionEditCondition/condition-editor.css'
 
-import {
-  ScheduleContainer
-} from './styles'
-
+// redesign (promotions-enterprise): the schedule limit of a promotion on the Product ScheduleEditor. It is the same
+// controller (K/Schedule) as the legacy Schedule: the same `scheduleList` in and the same `{ schedule }` staged out. The dialog that
+// Conditions opens for it brings the title.
 export const EnterprisePromotionSchedule = (props) => {
   const {
     promotionState,
@@ -17,21 +17,19 @@ export const EnterprisePromotionSchedule = (props) => {
   const [, t] = useLanguage()
 
   return (
-    <ScheduleContainer>
-      <h1>{t('SCHEDULE_LIMIT', 'Schedule limit')}</h1>
-      <Schedule
+    <div className='odc-pcond'>
+      <ScheduleEditor
         scheduleList={
           promotionState.promotion?.schedule
         }
         handleChangeScheduleState={val => handleChangeItem({ schedule: val })}
+        labels={getScheduleLabels(t)}
       />
-      <Button
-        borderRadius='8px'
-        color='primary'
-        onClick={() => onClickDone()}
-      >
-        {t('DONE', 'Done')}
-      </Button>
-    </ScheduleContainer>
+      <div className='odc-pcond-actions'>
+        <Button variant='primary' onClick={() => onClickDone()}>
+          {t('DONE', 'Done')}
+        </Button>
+      </div>
+    </div>
   )
 }

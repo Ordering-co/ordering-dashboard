@@ -13,7 +13,7 @@ const REQUIRED_KEYS = ['name', 'slug', 'email', 'payments']
 const withCount = (template, values) => Object.entries(values)
   .reduce((result, [key, value]) => result.split(`_${key}_`).join(String(value)), template)
 
-export const StoreAddSummary = ({ form, schedule, paymethods, paymethodIds, zone, gallery, cities, cityId, problems, showErrors, status, errorText, onCreate, onCancel }) => {
+export const StoreAddSummary = ({ form, schedule, paymethods, paymethodIds, zone, gallery, cities, cityId, problems, showErrors, status, errorText, onCreate, onCancel, showProductsNextStep = true }) => {
   const [, t] = useLanguage()
   const id = useId()
   const busy = status === 'creating' || status === 'finishing'
@@ -104,7 +104,7 @@ export const StoreAddSummary = ({ form, schedule, paymethods, paymethodIds, zone
         </ul>
         {/* review 6: once the store exists the outcome above has the actions; Cancel here would undo nothing */}
         {!done && <div className='odc-sadd-summary-wide'>{actions}</div>}
-        {!done && <p className='odc-sadd-summary-next'>{t('STORE_ADD_NEXT', 'Next: add your menu in Products.')}</p>}
+        {!done && showProductsNextStep && <p className='odc-sadd-summary-next'>{t('STORE_ADD_NEXT', 'Next: add your menu in Products.')}</p>}
       </aside>
       {!done && <div className='odc-sadd-bar' role='group' aria-label={t('CREATE_STORE', 'Create store')}>{actions}</div>}
     </>

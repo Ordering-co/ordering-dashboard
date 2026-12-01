@@ -291,6 +291,51 @@ export const FilterPopover = ({
   )
 }
 
+/** Short, contextual help opened by a button, including on touch screens. */
+export const HelpPopover = ({ label, trigger, children }) => {
+  const dir = useProductDir()
+  const triggerRef = useRef(null)
+  const [open, setOpen] = useState(false)
+  const { layer, popupRef, lastFocusedRef, portalStyle, onOpenChangeComplete } = useOverlayLayer(open, { modal: false })
+  const tabOut = usePopoverTabOut({ getOpener: () => triggerRef.current, close: () => setOpen(false), layer })
+
+  const handleOpenChange = (next, details) => {
+    if (!next && details.reason === 'escape-key' && !layer.isActive) {
+      details.cancel()
+      return
+    }
+    tabOut.reset()
+    setOpen(next)
+  }
+
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
+      <PopoverPrimitive.Trigger ref={triggerRef} render={trigger} />
+      <PopoverPrimitive.Portal container={layer.host} className='odc-root odc-overlay-portal' style={portalStyle} dir={dir}>
+        <PopoverPrimitive.Positioner
+          side='bottom'
+          collisionBoundary={triggerRef.current?.closest('.odc-sheet') ?? undefined}
+          sideOffset={sideOffset}
+          collisionPadding={tokenPx('--od-x-viewport-gap')}
+          className='odc-orders-popover-positioner'
+        >
+          <PopoverPrimitive.Popup
+            ref={popupRef}
+            aria-label={label}
+            className='odc-orders-popover'
+            style={{ maxInlineSize: 'var(--od-x-popover)' }}
+            finalFocus={tabOut.finalFocus}
+            onFocusCapture={event => { lastFocusedRef.current = event.target }}
+            onKeyDown={tabOut.onKeyDown}
+          >
+            <PopoverPrimitive.Description render={<span />}>{children}</PopoverPrimitive.Description>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  )
+}
+
 /**
  * Short text for the ids a filter holds: the names when there are two or fewer,
  * else how many. `nameOf(id)` returns the readable name or nothing; the id is the

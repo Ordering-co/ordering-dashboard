@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   triggerImport: vi.fn(),
   reset: vi.fn(),
+  retryJob: vi.fn(),
   state: { isImporting: false, status: 'idle', error: null, result: null, startedAt: null },
   stores: []
 }))
@@ -31,7 +32,7 @@ vi.mock('~components', () => ({
 }))
 vi.mock('react-router-dom', () => ({ useHistory: () => ({ push: vi.fn() }) }))
 vi.mock('../useMenuImport', () => ({
-  useMenuImport: () => ({ triggerImport: mocks.triggerImport, reset: mocks.reset, ...mocks.state })
+  useMenuImport: () => ({ triggerImport: mocks.triggerImport, reset: mocks.reset, retryJob: mocks.retryJob, ...mocks.state })
 }))
 vi.mock('../logMenuImportSync', async (importActual) => ({
   ...(await importActual()),
@@ -183,11 +184,23 @@ describe('MenuImportDialog — several stores', () => {
   // review of #437 (2)
   it('a queued import says it is still running, with Check products and no Retry', async () => {
     const user = userEvent.setup()
-    const { dialog } = await importInto(user, { jobId: 'job-9', total: 3 }, 'queued')
+    const { dialog } = await importInto(user, { jobId: null, total: 3 }, 'queued')
     expect(within(dialog).getByRole('status')).toHaveTextContent('The import is still running')
     expect(within(dialog).getByText('The menu is still being imported into 3 stores. Check the products in a few minutes before importing again.')).toBeInTheDocument()
     const foot = dialog.querySelector('.odc-overlay-foot')
     expect([...foot.querySelectorAll('button')].map((button) => button.textContent)).toEqual(['Close', 'Check products'])
+  })
+
+  it('shows confirmed image progress and retries the job from the same dialog', async () => {
+    const user = userEvent.setup()
+    const { dialog } = await importInto(user, {
+      jobId: 'job-9', total: 3, canRetryJob: true, imageProgress: { total: 10, stored: 8, pending: 2 }
+    }, 'images-pending')
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Menu images are pending')
+    expect(within(dialog).getByText('8 of 10 images stored')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Retry' }))
+    expect(mocks.retryJob).toHaveBeenCalledTimes(1)
+    expect(mocks.triggerImport).toHaveBeenCalledTimes(1)
   })
 
   // review of #437 (3)

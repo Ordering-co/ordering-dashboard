@@ -3,8 +3,8 @@ import styled from 'styled-components'
 export const Option = styled.div`
   display: flex;
   align-items: center;
-  column-gap: 10px;
+  column-gap: var(--od-x-space-2-5);
   font-size: var(--od-type-control-value-size);
-  line-height: 2;
-  font-weight: 500;
+  line-height: var(--od-x-leading-body);
+  font-weight: var(--od-font-weight-medium);
 `

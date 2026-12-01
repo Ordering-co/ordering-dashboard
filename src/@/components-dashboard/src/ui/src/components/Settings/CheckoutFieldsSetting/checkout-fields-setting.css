@@ -1,0 +1,10 @@
+/*
+ * Settings › CheckoutFieldsSetting: the media query of a channel row. Values: --od-x-* only; the breakpoint is the one literal a media query may hold.
+ * With touch or on a phone the row is reached with a 44 px area.
+ */
+
+@media (pointer: coarse), (max-width: 767px) {
+  .odc-checkout-fields-setting-site-item {
+    min-block-size: var(--od-x-target-coarse);
+  }
+}

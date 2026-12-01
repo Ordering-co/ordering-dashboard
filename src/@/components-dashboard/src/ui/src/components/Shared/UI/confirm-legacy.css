@@ -8,8 +8,8 @@
 .od-ui:where(.od-confirm-legacy-dialog) {
   @apply od-box-border;
   width: var(--od-confirm-legacy-width);
-  max-height: calc(var(--vh, 1vh) * 100 - 32px);
-  padding: 20px;
+  max-height: calc(var(--vh, 1vh) * 100 - var(--od-space-6));
+  padding: var(--od-x-space-4-5);
   overflow: auto;
   background: var(--od-confirm-legacy-surface);
   border-radius: var(--od-confirm-legacy-radius-panel);
@@ -17,45 +17,45 @@
 
 .od-ui:where(.od-confirm-legacy-actions) {
   @apply od-flex od-justify-between;
-  margin: 30px 0 0;
+  margin: var(--od-space-6) 0 0;
 }
 
 .od-ui:where(.od-confirm-legacy-actions) button {
   width: 100%;
-  min-height: 45px;
+  min-height: var(--od-x-target-coarse);
   height: auto;
-  border-radius: 32px;
+  border-radius: var(--od-radius-round);
   opacity: 1;
 }
 
 .od-ui:where(.od-confirm-legacy-title) {
   margin-top: 0;
   color: var(--od-confirm-legacy-text);
-  letter-spacing: 0;
+  letter-spacing: normal;
   text-align: left;
   opacity: 1;
 }
 
 .od-ui:where(.od-confirm-legacy-content) {
   color: var(--od-confirm-legacy-text);
-  letter-spacing: 0;
+  letter-spacing: normal;
   text-align: left;
   opacity: 1;
 }
 
 .od-ui:where(.od-confirm-legacy-content) ul {
-  padding-left: 30px;
+  padding-left: calc(var(--od-space-6) - var(--od-x-space-half));
 }
 
 .od-ui:where(.od-confirm-legacy-content) ul li {
-  margin-top: 7px;
-  margin-bottom: 7px;
+  margin-top: var(--od-space-2);
+  margin-bottom: var(--od-space-2);
 }
 
 .od-ui:where(.od-confirm-legacy-icon) {
   float: right;
   color: var(--od-confirm-legacy-text);
-  font-size: 30px;
+  font-size: var(--od-font-size-6);
   cursor: pointer;
 }
 

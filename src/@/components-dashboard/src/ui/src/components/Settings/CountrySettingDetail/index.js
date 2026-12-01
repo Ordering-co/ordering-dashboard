@@ -1,19 +1,16 @@
+import { CircleAlert } from '../../Shared/Icon'
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { NotFoundSource } from '../../Shared'
+import { PasswordField, Skeleton, TextField, EmptyState } from '../../Shared/Product'
 import { SettingsSelectUI } from '../SettingsSelectUI'
 
 import {
   SettingsListContainer,
-  GeneralContainer,
-  GeneralTitle,
   FormContainer,
-  FormGroupText,
   SkeletonWrapper
 } from './styles'
 
+// The panel title (the country) is the Sheet's: the detail is only the fields of the country's configs.
 export const CountrySettingDetail = (props) => {
   const {
     selectedCountryId,
@@ -26,39 +23,32 @@ export const CountrySettingDetail = (props) => {
   return (
     <>
       <SettingsListContainer>
-        <GeneralTitle>
-          <p>{t('SETTINGS', 'All Settings')}</p>
-        </GeneralTitle>
         {
           countryConfigState.loading
             ? (
             <SkeletonWrapper>
               {[...Array(6).keys()].map(i => (
                 <div key={i}>
-                  <Skeleton height={14} width={200} />
-                  <Skeleton height={30} />
+                  <Skeleton size='40%' />
+                  <Skeleton block='var(--od-x-control-height)' />
                 </div>
               ))}
             </SkeletonWrapper>
               )
             : (
-            <GeneralContainer>
+            <div>
               <FormContainer>
                 {
                   countryConfigState.configs.length > 0 && countryConfigState.configs.map((config, i) => (
                     <div key={i}>
                       {
                         config.type === 1 && (
-                          <FormGroupText className='form-group'>
-                            <label>{config?.name}</label>
-                            <input
-                              type='text'
-                              defaultValue={config?.value}
-                              onChange={(e) => handleChangeConfig(e.target.value, selectedCountryId, config?.id)}
-                              className='form-control'
-                              placeholder={config?.name}
-                            />
-                          </FormGroupText>
+                          <TextField
+                            label={config?.name ?? ''}
+                            defaultValue={config?.value}
+                            onChange={(value) => handleChangeConfig(value, selectedCountryId, config?.id)}
+                            placeholder={config?.name}
+                          />
                         )
                       }
                       {
@@ -72,30 +62,26 @@ export const CountrySettingDetail = (props) => {
                       }
                       {
                         config.type === 7 && (
-                          <FormGroupText className='form-group'>
-                            <label>{config?.name}</label>
-                            <input
-                              type='password'
-                              defaultValue={config?.value}
-                              onChange={(e) => handleChangeConfig(e.target.value, selectedCountryId, config?.id)}
-                              className='form-control'
-                              placeholder={config?.name}
-                            />
-                          </FormGroupText>
+                          <PasswordField
+                            label={config?.name ?? ''}
+                            defaultValue={config?.value}
+                            onChange={(value) => handleChangeConfig(value, selectedCountryId, config?.id)}
+                            placeholder={config?.name}
+                            showLabel={t('SHOW', 'Show')}
+                            hideLabel={t('HIDE', 'Hide')}
+                          />
                         )
                       }
                     </div>
                   ))
                 }
               </FormContainer>
-            </GeneralContainer>
+            </div>
               )
         }
         {
           !countryConfigState.loading && countryConfigState.error && (
-            <NotFoundSource
-              content={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')}
-            />
+            <EmptyState icon={CircleAlert} tone='error' title={t('NOT_FOUND_CONFIG', 'Sorry, we couldn\'t find the config.')} />
           )
         }
       </SettingsListContainer>

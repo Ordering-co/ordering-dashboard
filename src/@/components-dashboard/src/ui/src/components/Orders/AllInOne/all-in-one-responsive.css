@@ -1,0 +1,30 @@
+/* redesign : the rules of /all-in-one under a media query. A breakpoint is a length a styled-components template cannot
+   hold (the literal guard), so they live here, next to styles.js, which imports it. Each selector repeats its stable class
+   (aio-page, aio-subfilter, aio-subfilter-status; set by .attrs in styles.js) so it outranks the rule it overrides in the template
+   whichever sheet loads last; they are the same rules that used to be nested under those templates. */
+
+/* redesign all-in-one B2 (decision 1, AIO-03): from 1024px the page is a column (head, notice, board) that does not scroll;
+   the board takes what is left and the orders scroll inside it (all-in-one-board.css). Below, the page scrolls as before. */
+@media (min-width: 1024px) {
+  .aio-page.aio-page {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+/* redesign tramo A r3 (W0-QA1-02): on a phone the row wraps; the controls drop under the Status pill instead of sitting on top of it. */
+@media (max-width: 767px) {
+  .aio-subfilter.aio-subfilter {
+    flex-wrap: wrap;
+    row-gap: var(--od-space-2);
+  }
+
+  /* the Status pill is never squeezed under the neighbouring controls. `flex: 1` gave the wrapper a basis of zero and it shrank to
+     38px while the pill, 84px wide, ran under «Create custom order». On a phone it keeps its basis (the inline size in styles.js)
+     and never goes below its pill, and the row wraps (.aio-subfilter above). */
+  .aio-subfilter-status.aio-subfilter-status {
+    flex: 1 0 auto;
+    min-inline-size: fit-content;
+  }
+}

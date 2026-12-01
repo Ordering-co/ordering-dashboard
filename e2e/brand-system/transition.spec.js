@@ -237,7 +237,7 @@ test('SchoolModuleToggle preserves permission, saving and enable branches', asyn
   expect(await readJson(page.getByTestId('school-events'))).toEqual({ disable: 0, enable: 1 })
 })
 
-test('new Button preserves native required validation and default submit behavior', async ({ page }) => {
+test('shared Button and Input preserve native required validation and default submit behavior', async ({ page }) => {
   await page.goto(transitionUrl('light'))
   const form = page.getByTestId('button-contract')
   const input = form.getByRole('textbox', { name: 'Fixture required value', exact: true })
@@ -253,8 +253,20 @@ test('new Button preserves native required validation and default submit behavio
   await expect(page.getByTestId('submit-events')).toHaveText('0')
   await input.fill('Ready')
   expect(await input.evaluate(element => element.checkValidity())).toBe(true)
-  await submit.click()
+  await input.press('Enter')
   await expect(page.getByTestId('submit-events')).toHaveText('1')
+  await submit.click()
+  await expect(page.getByTestId('submit-events')).toHaveText('2')
+
+  const extended = form.getByRole('button', { name: 'Extended fixture', exact: true })
+  await expect(extended).toHaveAttribute('title', 'From fixture attrs')
+  await expect(extended).toHaveCSS('letter-spacing', '1px')
+  await expect(extended).toHaveCSS('text-decoration-line', 'underline')
+  const anchor = form.getByRole('link', { name: 'Anchor fixture', exact: true })
+  await expect(anchor).toHaveAttribute('href', '#fixture-target')
+  await anchor.press('Enter')
+  await expect(page).toHaveURL(/#fixture-target$/)
+  await expect(page.getByTestId('submit-events')).toHaveText('2')
 })
 
 test('theme, tenant and RTL update the same mounted controls and open portals', async ({ page }) => {

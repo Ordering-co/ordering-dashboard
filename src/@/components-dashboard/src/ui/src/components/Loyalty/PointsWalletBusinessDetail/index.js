@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage, useUtils, PointsWalletBusinessDetail as PointsWalletBusinessDetailController } from '../../../../../index'
 import { useForm } from 'react-hook-form'
-import { Alert } from '../../Shared'
-import { Button, RadioGroup, Switch, TextField } from '../../Shared/Product'
+import { AlertDialog, Button, RadioGroup, Switch, TextField } from '../../Shared/Product'
 import './points-wallet-business-detail.css'
 
 // the wallet rules (general, or one store's) in Product pieces: P/TextField for the rates, the maximum and the days,
@@ -267,14 +266,13 @@ const PointsWalletBusinessDetailUI = (props) => {
           {walletData ? t('SAVE', 'Save') : t('ADD', 'Add')}
         </Button>
       </div>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('POINTS_WALLET', 'Points wallet')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </form>
   )

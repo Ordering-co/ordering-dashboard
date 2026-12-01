@@ -73,6 +73,27 @@ describe('DriversGroupPickList', () => {
     expect(screen.getByText('Nothing matches your search')).toBeInTheDocument()
   })
 
+  it('an emptyNotice takes the place of the empty title, but never of the no-match message', () => {
+    const emptyNotice = <a href='/stores/add'>Add a store</a>
+    draw({ empty: true, emptyNotice })
+    expect(screen.getByRole('link', { name: 'Add a store' })).toBeInTheDocument()
+    expect(screen.queryByText('No drivers yet')).not.toBeInTheDocument()
+    cleanup()
+    draw({ empty: true, emptyNotice, search: 'zz', onSearch: vi.fn() })
+    expect(screen.getByText('Nothing matches your search')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('`searched` overrides the text of the field: the empty rows answer what was last asked', () => {
+    const emptyNotice = <a href='/stores/add'>Add a store</a>
+    draw({ empty: true, emptyNotice, search: '', onSearch: vi.fn(), searched: true })
+    expect(screen.getByText('Nothing matches your search')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    cleanup()
+    draw({ empty: true, emptyNotice, search: 'zz', onSearch: vi.fn(), searched: false })
+    expect(screen.getByRole('link', { name: 'Add a store' })).toBeInTheDocument()
+  })
+
   it('says when the list could not load, as an alert', () => {
     draw({ error: true })
     expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the drivers.")

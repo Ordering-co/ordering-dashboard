@@ -1,9 +1,9 @@
 import React from 'react'
+import { Button, IconButton } from '../../Shared/Product'
+import { Menu as MenuIcon, Info as InfoCircle } from '../../Shared/Icon'
 import { useLanguage, useSession } from '../../../../../index'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { List as MenuIcon, InfoCircle } from 'react-bootstrap-icons'
-import { SearchBar } from '../../Shared'
-import { Button, IconButton } from '../../../styles'
+import { MarketingSearch } from '../MarketingSearch'
 
 import {
   CampaignHeaderContainer,
@@ -37,20 +37,18 @@ export const CampaignHeader = (props) => {
       <HeaderSection>
         {isCollapse && (
           <IconButton
-            color='black'
+            icon={MenuIcon}
+            label={t('OPEN_MENU', 'Open menu')}
             onClick={() => handleMenuCollapse(false)}
-          >
-            <MenuIcon />
-          </IconButton>
+          />
         )}
         <HeaderTitle>{t('CAMPAIGN', 'Campaign')}</HeaderTitle>
         {sessionState?.user?.level === 0 && (
           <InfoWrapper>
             <IconButton
-              color='primary'
-            >
-              <InfoCircle />
-            </IconButton>
+              icon={InfoCircle}
+              label={t('INFORMATION', 'Information')}
+            />
             <InfoContent>
               {t('MARKETING_INFO', 'Create campaigns to reach your customer with news, offers and new products. Need help with the set-up? Contact our team here:')}
               <a href={'https://www.ordering.co/support/'} target='_blank' rel='noopener noreferrer'>{t('CUSTOMER_SUPPORT', 'Customer support')}</a>
@@ -61,26 +59,18 @@ export const CampaignHeader = (props) => {
       <TopRightSection>
         <WrapperSearch>
           <Button
-            borderRadius='8px'
-            color='lightPrimary'
+            variant='secondary'
             onClick={() => handleReloadCampaigns()}
           >
             {t('REFRESH', 'Refresh')}
           </Button>
           <Button
-            borderRadius='8px'
-            color='lightPrimary'
+            variant='secondary'
             onClick={() => handleOpenDetail({})}
           >
             {t('ADD_CAMPAIGN', 'Add Campaign')}
           </Button>
-          <SearchBar
-            isCustomLayout
-            lazyLoad
-            onSearch={handleChangeSearch}
-            search={searchValue}
-            placeholder={t('SEARCH', 'Search')}
-          />
+          <MarketingSearch search={searchValue} onSearch={handleChangeSearch} />
         </WrapperSearch>
       </TopRightSection>
     </CampaignHeaderContainer>

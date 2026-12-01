@@ -1,0 +1,33 @@
+/*
+ * The custom fields dialogs of the option form keep the 70% of the screen they had in the old modal (from 768px; below, the dialog is
+ * a sheet). A breakpoint cannot be a var(), so it lives here. `[data-size]` keeps this rule above `.odc-dialog[data-size='lg']`.
+ */
+
+@media (min-width: 768px) {
+  .odc-dialog.pxod-wide-dialog[data-size] {
+    inline-size: 70vw;
+    max-inline-size: calc(100vw - 2 * var(--od-x-viewport-gap));
+  }
+}
+
+/*
+ * Modifier options under 768px (the dialog is a sheet, about 340px of content): the row of a suboption (image, name, price, preselect,
+ * enable and menu) does not fit in one line, so the name used to be squeezed to nothing. The name takes its own line, the rest wraps
+ * below it, and the column header goes (every field keeps its aria-label). A breakpoint cannot be a var(), so it lives here.
+ */
+@media (max-width: 767px) {
+  .pxod-sub-head.pxod-sub-head {
+    display: none;
+  }
+
+  .pxod-sub-add.pxod-sub-add,
+  .draggable-suboption.draggable-suboption {
+    flex-wrap: wrap;
+    row-gap: var(--od-x-space-2-5);
+  }
+
+  .pxod-sub-add.pxod-sub-add > :first-child,
+  .draggable-suboption.draggable-suboption > :first-child {
+    flex: 1 1 100%;
+  }
+}

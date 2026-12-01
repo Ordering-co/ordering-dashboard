@@ -1,0 +1,333 @@
+{
+  "routes": {
+    "*": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/all-in-one": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/appointments": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/assistant": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/builder": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/builder/:productId": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/cart-recovery/open-carts": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/cart-recovery/recovery-actions": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/connect/delivery-services": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/connect/importers": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/connect/order-with-google": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/connect/pos-menu": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/connect/sales-channels": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/connect/whatsapp-bots": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/deliveries": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/delivery/drivers-companies": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/delivery/drivers-groups": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/delivery/drivers-list": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/delivery/drivers-managers": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/delivery/drivers-time-display": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/driver-store-status": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/drivers-dashboard": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/free-downloads": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/gift-cards": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/home": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/intelligence/business": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/intelligence/business-payments": {
+      "literalCount": 2,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/intelligence/drivers": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/intelligence/invoice": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/intelligence/reports": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/intelligence/reviews": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/login": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/marketing/ad-banners": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/marketing/campaign": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/marketing/promotions-enterprise": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/marketing/referrals": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/messages": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/my-products": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/my-products/dashboard": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/my-products/franchises-website": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/my-products/ordering-website": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/my-products/ordering-website-2": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/open-source-code": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/ordering-products": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/orders": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/password/forgot": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/password/reset": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/profile": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/reset_password": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/schools": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/settings": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/settings/logs": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/stores/add": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/stores/brand": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/stores/devices": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/stores/list": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/stores/markups": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/stores/products/:store?": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/support": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/users/admins": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/users/business-owners": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/users/callcenter-agents": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/users/customers": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    },
+    "/users/professionals": {
+      "literalCount": 0,
+      "hasProduct": true,
+      "legacyCount": 0
+    }
+  },
+  "sharedDebt": {
+    "UI/Schools": 76,
+    "UI/Schools/SchoolUserStudents": 5,
+    "UI/Settings/FilterSettings": 36,
+    "UI/TrialExtension/TrialExtensionHomeCard": 2
+  },
+  "legacyImporters": {
+    "pkg-meronex-icons": []
+  }
+}

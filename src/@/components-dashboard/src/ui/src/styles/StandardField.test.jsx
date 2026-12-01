@@ -31,8 +31,10 @@ describe('StandardField class contracts', () => {
       </ThemeProvider>
     )
 
-    expect(getComputedStyle(screen.getByTestId('single-select')).width).toBe('100%')
-    expect(getComputedStyle(screen.getByTestId('multi-select')).width).toBe('100%')
+    // inline-size is the logical equivalent of width (same computed size); jsdom does not map it to
+    // the `width` IDL property, so it is read back via getPropertyValue instead.
+    expect(getComputedStyle(screen.getByTestId('single-select')).getPropertyValue('inline-size')).toBe('100%')
+    expect(getComputedStyle(screen.getByTestId('multi-select')).getPropertyValue('inline-size')).toBe('100%')
     expect(getComputedStyle(screen.getByTestId('single-trigger')).minHeight).toBe('32px')
     expect(getComputedStyle(screen.getByTestId('multi-trigger')).minHeight).toBe('32px')
   })
@@ -60,11 +62,11 @@ describe('StandardField class contracts', () => {
     expect(firstRoot).toHaveClass('select')
     expect(multiRoot).toHaveClass('multi-select')
     expect(legacyTrigger).toHaveClass('select')
-    expect(getComputedStyle(firstRoot).width).toBe('100%')
+    expect(getComputedStyle(firstRoot).getPropertyValue('inline-size')).toBe('100%')
     expect(getComputedStyle(firstRoot.firstElementChild).minHeight).toBe('32px')
-    expect(getComputedStyle(multiRoot).width).toBe('100%')
+    expect(getComputedStyle(multiRoot).getPropertyValue('inline-size')).toBe('100%')
     expect(getComputedStyle(multiRoot.firstElementChild).minHeight).toBe('32px')
-    expect(getComputedStyle(legacyTrigger).width).toBe('100%')
+    expect(getComputedStyle(legacyTrigger).getPropertyValue('inline-size')).toBe('100%')
     expect(getComputedStyle(legacyTrigger.firstElementChild).minHeight).toBe('32px')
   })
 
@@ -126,9 +128,9 @@ describe('StandardField class contracts', () => {
       </ThemeProvider>
     )
 
-    expect(getComputedStyle(screen.getByTestId('similar-hook')).width).toBe('')
+    expect(getComputedStyle(screen.getByTestId('similar-hook')).getPropertyValue('inline-size')).toBe('')
     expect(getComputedStyle(screen.getByTestId('similar-child')).minHeight).toBe('')
-    expect(getComputedStyle(screen.getByTestId('outside-hook')).width).toBe('')
+    expect(getComputedStyle(screen.getByTestId('outside-hook')).getPropertyValue('inline-size')).toBe('')
     expect(getComputedStyle(screen.getByTestId('outside-child')).minHeight).toBe('')
   })
 })

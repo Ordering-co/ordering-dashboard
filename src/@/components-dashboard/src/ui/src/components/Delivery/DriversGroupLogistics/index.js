@@ -1,25 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../../../../../index'
-import { Circle, RecordCircleFill, ChevronRight } from 'react-bootstrap-icons'
-import { useWindowSize } from '../../../hooks/useWindowSize'
-import { Button } from '../../../styles'
-import { SideBar, Modal } from '../../Shared'
-import { ArrowLeft } from '../../Shared/Icon'
-import { Button as ProductButton } from '../../Shared/Product/Button'
+import { ArrowLeft, ChevronRight } from '../../Shared/Icon'
+import { Button as ProductButton, Dialog, RadioGroup } from '../../Shared/Product'
 import { DriversGroupOrders } from '../DriversGroupOrders'
 import { DriversGroupAutoassign } from '../DriversGroupAutoassign'
 import { DriversMarkAsBusy } from '../DriversMarkAsBusy'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
-
-import {
-  LogisticsContainer,
-  OrderStatusGroup,
-  OrderStatusWrapper,
-  RadioButton,
-  LogisticsConfigsContainer,
-  LogisticsConfigItem
-} from './styles'
+import './drivers-group-logistics.css'
 
 // redesign DG-B4 (decision 1): the sub-panels `?config=` can open
 const CONFIG_PANELS = ['GROUP_ORDERS', 'AUTOASSIGN_SETTINGS', 'MARK_DRIVER_BUSY']
@@ -27,8 +15,9 @@ const CONFIG_PANELS = ['GROUP_ORDERS', 'AUTOASSIGN_SETTINGS', 'MARK_DRIVER_BUSY'
 /**
  * `inline` (opt-in, redesign DG-B4): the group panel draws the three sub-panels (Group orders, Autoassign settings, Mark drivers
  * as busy) inside this section, in place of the list of entries, with «← Advanced logistics» to go back; there is no SideBar and no
- * Modal and `handleParentSidebarMove` is never called. `?config=` still opens them (and going back takes it out of the URL).
- * Save stays under the sub-panel, so what is changed there can be saved there. Without `inline` this is the component of main.
+ * Dialog and `handleParentSidebarMove` is never called. `?config=` still opens them (and going back takes it out of the URL).
+ * Save stays under the sub-panel, so what is changed there can be saved there. Without `inline` (the group opens in a side panel of its
+ * own) a sub-panel would be a panel over a panel, so it opens in a Dialog; the parent side bar no longer has to make room for it.
  */
 export const DriversGroupLogistics = (props) => {
   const {
@@ -36,14 +25,12 @@ export const DriversGroupLogistics = (props) => {
     driversGroupState,
     changesState,
     handleChangesState,
-    handleParentSidebarMove,
     handleUpdateDriversGroup,
     actionDisabled
   } = props
 
   const routerSearch = useLocation().search
   const [, t] = useLanguage()
-  const { width } = useWindowSize()
 
   const isStartInStatus = (status) => (
     (changesState?.orders_group_start_in_status && changesState?.orders_group_start_in_status === status) ||
@@ -55,19 +42,7 @@ export const DriversGroupLogistics = (props) => {
     { status: 4, label: t('PREPARATION_COMPLETED', 'Preparation completed') }
   ]
 
-  const startInStatusRefs = useRef([])
-
-  const handleStartInStatusKeyDown = (event, index) => {
-    let nextIndex = index
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % startInStatusOptions.length
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + startInStatusOptions.length) % startInStatusOptions.length
-    else if (event.key === 'Home') nextIndex = 0
-    else if (event.key === 'End') nextIndex = startInStatusOptions.length - 1
-    else return
-    event.preventDefault()
-    handleChangesState({ orders_group_start_in_status: startInStatusOptions[nextIndex].status })
-    startInStatusRefs.current[nextIndex]?.focus()
-  }
+  const startInStatusValue = startInStatusOptions.find(option => isStartInStatus(option.status))?.status ?? ''
 
   const [showConfig, setShowConfig] = useState(null)
   const [openConfig, setOpenConfig] = useState(false)
@@ -84,9 +59,6 @@ export const DriversGroupLogistics = (props) => {
     lastConfig.current = option
     setShowConfig(option)
     setOpenConfig(true)
-    if (!inline && width >= 1200) {
-      handleParentSidebarMove(700)
-    }
 
     if (!isInitialRender) {
       addQueryToUrl({ config: option })
@@ -94,7 +66,6 @@ export const DriversGroupLogistics = (props) => {
   }
 
   const handleCloseSidebar = () => {
-    if (!inline) handleParentSidebarMove(0)
     setShowConfig(null)
     setOpenConfig(false)
   }
@@ -112,15 +83,6 @@ export const DriversGroupLogistics = (props) => {
     else if (focusPending.current === 'entry' && !subPanelOpen) entryRefs.current[lastConfig.current]?.focus()
     focusPending.current = null
   }, [subPanelOpen])
-
-  useEffect(() => {
-    if (inline) return
-    if (width < 1200) {
-      handleParentSidebarMove(0)
-    } else {
-      if (openConfig) handleParentSidebarMove(700)
-    }
-  }, [width, openConfig, inline])
 
   useEffect(() => {
     setOpenConfig(false)
@@ -144,14 +106,14 @@ export const DriversGroupLogistics = (props) => {
   }, [])
 
   const saveButton = (
-    <Button
-      borderRadius='8px'
-      color='primary'
+    <ProductButton
+      className='dgl-save'
+      variant='primary'
       disabled={Object.keys(changesState).length === 0}
       onClick={() => handleUpdateDriversGroup(changesState)}
     >
       {t('SAVE', 'Save')}
-    </Button>
+    </ProductButton>
   )
 
   const configPanel = (
@@ -168,34 +130,29 @@ export const DriversGroupLogistics = (props) => {
     </>
   )
 
-  const sideBar = openConfig && (
-    <SideBar
-      isBorderShow
-      sidebarId='logistic-details'
-      defaultSideBarWidth={700}
-      open={openConfig}
-      onClose={() => handleCloseSidebar()}
+  const configTitles = {
+    GROUP_ORDERS: t('GROUP_ORDERS', 'Group Orders'),
+    AUTOASSIGN_SETTINGS: t('AUTOASSIGN_SETTINGS', 'Autoassign settings'),
+    MARK_DRIVER_BUSY: t('MARK_DRIVER_BUSY', 'Mark drivers as busy')
+  }
+  const dialog = (
+    <Dialog
+      open={openConfig && CONFIG_PANELS.includes(showConfig)}
+      onOpenChange={() => handleCloseSidebar()}
+      size='lg'
+      scrimDismissible={false}
+      title={configTitles[showConfig ?? lastConfig.current] ?? ''}
+      closeLabel={t('CLOSE', 'Close')}
+      footer={saveButton}
     >
       {configPanel}
-    </SideBar>
-  )
-  const modal = (
-    <Modal
-      width='70%'
-      height='70vh'
-      open={openConfig}
-      onClose={() => handleCloseSidebar()}
-    >
-      {configPanel}
-    </Modal>
+    </Dialog>
   )
 
   // redesign DG-B4: inline, an open sub-panel takes the place of the list of entries (an unknown `?config=` leaves the list)
   if (subPanelOpen) {
     return (
-      <LogisticsContainer
-        disabled={actionDisabled}
-      >
+      <div className='dgl-container' aria-disabled={actionDisabled || undefined}>
         <div>
           <ProductButton ref={backRef} variant='ghost' icon={ArrowLeft} onClick={handleBack}>
             {t('ADVANCED_LOGISTICS', 'Advanced logistics')}
@@ -203,84 +160,63 @@ export const DriversGroupLogistics = (props) => {
         </div>
         {configPanel}
         {saveButton}
-      </LogisticsContainer>
+      </div>
     )
   }
 
   return (
-    <LogisticsContainer
-      disabled={actionDisabled}
-    >
-      <OrderStatusGroup role='radiogroup' aria-label={t('ORDERS_GROUP_START_IN_STATUS', 'Start group in status')}>
-        {startInStatusOptions.map((option, index) => (
-          <OrderStatusWrapper
-            key={option.status}
-            as='button'
-            type='button'
-            role='radio'
-            aria-checked={Boolean(isStartInStatus(option.status))}
-            tabIndex={isStartInStatus(option.status) || (index === 0 && !startInStatusOptions.some(item => isStartInStatus(item.status))) ? 0 : -1}
-            onClick={() => handleChangesState({ orders_group_start_in_status: option.status })}
-            onKeyDown={event => handleStartInStatusKeyDown(event, index)}
-            ref={element => { startInStatusRefs.current[index] = element }}
-          >
-            <RadioButton active={isStartInStatus(option.status)}>
-              {isStartInStatus(option.status)
-                ? (
-                  <RecordCircleFill />
-                  )
-                : (
-                  <Circle />
-                  )}
-            </RadioButton>
-            <span>{option.label}</span>
-          </OrderStatusWrapper>
-        ))}
-      </OrderStatusGroup>
+    <div className='dgl-container' aria-disabled={actionDisabled || undefined}>
+      <RadioGroup
+        label={t('ORDERS_GROUP_START_IN_STATUS', 'Start group in status')}
+        hideLabel
+        options={startInStatusOptions.map(option => ({ value: option.status, label: option.label }))}
+        value={startInStatusValue}
+        onValueChange={status => handleChangesState({ orders_group_start_in_status: status })}
+      />
 
-      <LogisticsConfigsContainer>
+      <div className='dgl-entries'>
         {(changesState?.type === 0 || (typeof changesState?.type === 'undefined' && driversGroupState.driversGroup?.type === 0)) && (
-          <LogisticsConfigItem
-            as='button'
+          <button
             type='button'
+            className='dgl-entry'
             aria-expanded={openConfig && showConfig === 'GROUP_ORDERS'}
-            active={showConfig === 'GROUP_ORDERS'}
+            data-active={showConfig === 'GROUP_ORDERS'}
             ref={element => { entryRefs.current.GROUP_ORDERS = element }}
             onClick={() => handleOpenConfig('GROUP_ORDERS')}
           >
-            <span>{t('GROUP_ORDERS', 'Group Orders')}</span>
-            <ChevronRight aria-hidden='true' />
-          </LogisticsConfigItem>
+            <span>{configTitles.GROUP_ORDERS}</span>
+            <ChevronRight className='odc-icon odc-icon-flip' aria-hidden='true' />
+          </button>
         )}
-        <LogisticsConfigItem
-          as='button'
+        <button
           type='button'
+          className='dgl-entry'
           aria-expanded={openConfig && showConfig === 'AUTOASSIGN_SETTINGS'}
-          active={showConfig === 'AUTOASSIGN_SETTINGS'}
+          data-active={showConfig === 'AUTOASSIGN_SETTINGS'}
           ref={element => { entryRefs.current.AUTOASSIGN_SETTINGS = element }}
           onClick={() => handleOpenConfig('AUTOASSIGN_SETTINGS')}
         >
-          <span>{t('AUTOASSIGN_SETTINGS', 'Autoassign settings')}</span>
-          <ChevronRight aria-hidden='true' />
-        </LogisticsConfigItem>
+          <span>{configTitles.AUTOASSIGN_SETTINGS}</span>
+          <ChevronRight className='odc-icon odc-icon-flip' aria-hidden='true' />
+        </button>
         {(changesState?.type === 0 || (typeof changesState?.type === 'undefined' && driversGroupState.driversGroup?.type === 0)) && (
-          <LogisticsConfigItem
-            as='button'
+          <button
             type='button'
+            className='dgl-entry'
             aria-expanded={openConfig && showConfig === 'MARK_DRIVER_BUSY'}
-            active={showConfig === 'MARK_DRIVER_BUSY'}
+            data-active={showConfig === 'MARK_DRIVER_BUSY'}
             ref={element => { entryRefs.current.MARK_DRIVER_BUSY = element }}
             onClick={() => handleOpenConfig('MARK_DRIVER_BUSY')}
           >
-            <span>{t('MARK_DRIVER_BUSY', 'Mark drivers as busy')}</span>
-            <ChevronRight aria-hidden='true' />
-          </LogisticsConfigItem>
+            <span>{configTitles.MARK_DRIVER_BUSY}</span>
+            <ChevronRight className='odc-icon odc-icon-flip' aria-hidden='true' />
+          </button>
         )}
-      </LogisticsConfigsContainer>
+      </div>
       {saveButton}
 
-      {/* redesign DG-B4: inline never draws a SideBar or a Modal, whatever `?config=` says */}
-      {!inline && (width >= 1200 ? sideBar : modal)}
-    </LogisticsContainer>
+      {/* redesign DG-B4: inline never draws a Dialog, whatever `?config=` says */}
+      {!inline && dialog}
+    </div>
   )
 }

@@ -8,35 +8,36 @@ const BUSINESS_PARAMS = ['id', 'name', 'logo', 'slug', 'city', 'enabled', 'googl
 /**
  * The stores of the project on Google Actions Center: a page of
  * GET backoffice/businesses (the list of Connect › POS & menu sync: by id,
- * with the city) with each store's `google_actions`, of the Active or
- * Inactive tab, filtered by state (`google_actions_status`) and name. The project status (counts, feed) is
+ * with the city) with each store's `google_actions` (`off` for one deactivated), of one
+ * Google state (`google_actions_status`): the chosen `filter`, else
+ * `baseStatus` (`activated`, every store on Google, for the page's list;
+ * `not_activated` for the picker that activates one), and by name. The project status (counts, feed) is
  * not fetched here: the caller passes it as `statusState`, from the request
  * the whole dashboard shares.
  */
 export const GoogleActionsStores = (props) => {
-  const { UIComponent, defaultPageSize = 10, defaultFilter = null } = props
+  const { UIComponent, defaultPageSize = 10, defaultFilter = null, baseStatus = 'activated' } = props
   const [ordering] = useApi()
   const [{ token }] = useSession()
   const [storesState, setStoresState] = useState({ loading: true, stores: [], error: null })
   const [pagination, setPagination] = useState({ currentPage: 1, pageSize: defaultPageSize, totalPages: 1, total: 0 })
   const [filter, setFilter] = useState(defaultFilter)
   const [searchValue, setSearchValue] = useState('')
-  const [activeState, setActiveState] = useState(true)
 
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
 
   const getStores = async (page = 1, pageSize = pagination.pageSize) => {
     try {
       setStoresState(prev => ({ ...prev, loading: true, error: null }))
-      const conditions = [{ attribute: 'enabled', value: activeState }]
-      if (searchValue) conditions.push({ attribute: 'name', value: { condition: 'ilike', value: `%${searchValue}%` } })
       const query = new URLSearchParams({
         params: BUSINESS_PARAMS.join(','),
         page: String(page),
-        page_size: String(pageSize),
-        where: JSON.stringify({ conector: 'AND', conditions })
+        page_size: String(pageSize)
       })
-      if (filter) query.set('google_actions_status', filter)
+      if (searchValue) {
+        query.set('where', JSON.stringify({ conector: 'AND', conditions: [{ attribute: 'name', value: { condition: 'ilike', value: `%${searchValue}%` } }] }))
+      }
+      query.set('google_actions_status', filter || baseStatus)
       const response = await fetch(`${ordering.root}/backoffice/businesses?${query.toString()}`, { method: 'GET', headers })
       const content = await response.json()
       if (content.error) {
@@ -57,7 +58,7 @@ export const GoogleActionsStores = (props) => {
 
   useEffect(() => {
     getStores(1)
-  }, [filter, searchValue, activeState])
+  }, [filter, searchValue])
 
   return (
     <>
@@ -68,9 +69,7 @@ export const GoogleActionsStores = (props) => {
           pagination={pagination}
           filter={filter}
           searchValue={searchValue}
-          activeState={activeState}
-          handleChangeActiveState={setActiveState}
-          handleChangeFilter={(value) => setFilter(prev => (prev === value ? null : value))}
+          handleChangeFilter={(value) => setFilter(value || null)}
           handleChangeSearch={setSearchValue}
           handleChangePage={(page) => getStores(page)}
           handleChangePageSize={(pageSize) => getStores(1, pageSize)}
@@ -86,5 +85,7 @@ GoogleActionsStores.propTypes = {
   statusState: PropTypes.object,
   defaultPageSize: PropTypes.number,
   /** The state the list opens filtered on (`google_actions_status`), or null */
-  defaultFilter: PropTypes.string
+  defaultFilter: PropTypes.string,
+  /** The state listed with no filter: `activated` (every store on Google) or `not_activated` */
+  baseStatus: PropTypes.oneOf(['activated', 'not_activated'])
 }

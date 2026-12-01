@@ -15,6 +15,8 @@ const fixtureFlagsDirectory = resolve(dirname(phoneRequire.resolve('country-flag
 const fixtureFlagFiles = readdirSync(fixtureFlagsDirectory).filter(name => /^[A-Z]{2}\.svg$/.test(name)).sort()
 // The fixture seams: which harness module a real dashboard module gets in place of an import, decided per importing file.
 const redirectFixtureSeam = (source, importer) => {
+  // ImporterStorePanel pulls the run status, the import dialogs and the logs hook, which read the SDK from ~components; the fixture SDK answers them (no request is made: no fixture opens a dialog or presses «Check now»)
+  if (importer?.includes('/Connect/Importers/') && source === '~components') return resolve(root, 'scripts/brand-system/harness/language.js')
   if (importer?.endsWith('/components/HelmetTags/index.js') && source === '~components') return resolve(root, 'scripts/brand-system/harness/identity-language.js')
   const profileOwners = ['ProfilePage', 'Sessions'].some(name => importer?.endsWith(`/Profile/${name}/index.js`) || importer?.endsWith(`/Shared/UI/${name}.jsx`))
   const messagesOwners = ['MessagesListing', 'ChatContactList', 'ChatBusinessesList'].some(name => importer?.endsWith(`/Messages/${name}/index.js`) || importer?.endsWith(`/Shared/UI/${name}.jsx`)) ||
@@ -104,6 +106,8 @@ const redirectFixtureSeam = (source, importer) => {
     if (isEditorDialog && source === '../../../../utils') return resolve(root, `src/@/components-dashboard/src/ui/src/utils/${importer.includes('InsertVideo') ? 'formatUrlVideo' : 'bytesConverter'}.js`)
     if (['/Shared/UI/AutoScroll.jsx', '/Shared/AutoScroll/index.js'].some(file => importer.endsWith(file)) && source === '../../../contexts/ThemeContext') return resolve(root, 'scripts/brand-system/harness/scroll-container-language.jsx')
     if (importer.endsWith('/Users/OccupationsFilter/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
+    const delivery1Owners = ['/Delivery/DriverGroupSetting/index.js', '/Delivery/DriversAdvancedLogs/index.js']
+    if (delivery1Owners.some(file => importer.endsWith(file)) && [sdkEntry, sdkEntry.slice(0, -3)].includes(resolved)) return resolve(root, 'scripts/brand-system/harness/delivery-1-language.js')
     const scheduleLanguage = resolve(root, 'scripts/brand-system/harness/schedule-language.jsx')
     const scheduleConsumers = resolve(root, 'scripts/brand-system/harness/schedule-consumer-seams.jsx')
     const scheduleOwners = ['Schedule', 'ScheduleCopyTimes']
@@ -121,16 +125,15 @@ const redirectFixtureSeam = (source, importer) => {
     if (entityOwners.some(name => importer.endsWith(`/Shared/UI/${name}.jsx`) || importer.endsWith(`/Shared/${name}/index.js`)) && [sdkEntry, sdkEntry.slice(0, -3)].includes(resolved)) return resolve(root, 'scripts/brand-system/harness/entity-selector-language.jsx')
     if (importer.endsWith('/Marketing/EnterprisePromotionDetails/index.js') && [sdkEntry, sdkEntry.slice(0, -3)].includes(resolved)) return resolve(root, 'scripts/brand-system/harness/entity-consumer-seams.jsx')
     if (importer.endsWith('/Marketing/EnterprisePromotionDetails/index.js') && source === '../EnterprisePromotionGeneralDetails') return resolve(root, 'scripts/brand-system/harness/entity-consumer-seams.jsx')
-    if (importer.endsWith('/Marketing/EnterprisePromotionRules/index.js') && source === '../EnterprisePromotionConditions') return resolve(root, 'scripts/brand-system/harness/entity-consumer-seams.jsx')
+    // Details also hosts Conditions (the products-without-business round trip)
+    if (['/Marketing/EnterprisePromotionRules/index.js', '/Marketing/EnterprisePromotionDetails/index.js'].some(file => importer.endsWith(file)) && source === '../EnterprisePromotionConditions') return resolve(root, 'scripts/brand-system/harness/entity-consumer-seams.jsx')
     if (['/Marketing/EnterprisePromotionDetails/index.js', '/Marketing/EnterprisePromotionRules/index.js', '/Settings/ZoneDropdownDetails/index.js', ...entityOwners.map(name => `/Shared/${name}/index.js`)].some(file => importer.endsWith(file)) && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
     const feedbackProviders = ['/components/Banners/Banners.jsx', '/Shared/UI/DisabledFeatureAlert.jsx', '/Shared/UI/Toast.jsx', '/components/WebsocketConnectionBanner/WebsocketConnectionBanner.jsx', '/components/NotNetworkConnectivity/NotNetworkConnectivity.jsx', '/components/Banners/index.js', '/components/DisabledFeatureAlert/index.js', '/components/PageNotFound/index.js', '/components/PageNotFound/PageNotFound.jsx', '/styles/Toast/index.js', '/components/WebsocketConnectionBanner/index.js']
     if (feedbackProviders.some(file => importer.endsWith(file)) && [sdkEntry, sdkEntry.slice(0, -3)].includes(resolved)) return resolve(root, 'scripts/brand-system/harness/feedback-language.js')
     if (importer.endsWith('/Users/UsersExportCSV/index.js') && [sdkEntry, sdkEntry.slice(0, -3)].includes(resolved)) return feedbackConsumers
     if (importer.endsWith('/Users/UsersExportCSV/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
     if (importer.endsWith('/Billing/BillingPaymentOptions/Stripe/PaymentCard.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/ui/src/utils/getIconCard.js')
-    if (['/Shared/RangeCalendar/index.js', '/Shared/UI/RangeCalendar.jsx'].some(file => importer.endsWith(file)) && [sdkEntry, sdkEntry.slice(0, -3)].includes(resolved)) return resolve(root, 'scripts/brand-system/harness/calendar-language.js')
-    if (importer.endsWith('/Shared/RangeCalendar/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/ui/src/utils/getLocale.js')
-    if (['/Shared/RangeCalendar/index.js', '/Shared/ColumnAllowSettingPopover/index.js'].some(file => importer.endsWith(file)) && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'src/@/components-dashboard/src/ui/src/styles/Buttons/index.js')
+    if (importer.endsWith('/Shared/ColumnAllowSettingPopover/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/control-fixture-seams.jsx')
     if (importer.endsWith('/Marketing/CampaignSignUpOption/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
     const moreBranches = resolve(root, 'scripts/brand-system/harness/more-business-branches.jsx')
     if (importer.endsWith('/Stores/BusinessDetails/index.js') && (source === '../index' || source === '../../../utils')) return moreBranches
@@ -138,11 +141,9 @@ const redirectFixtureSeam = (source, importer) => {
     if (['/Stores/BusinessWhiteLabel/index.js', '/Shared/Personalization/index.js'].some(file => importer.endsWith(file)) && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
     if (importer.endsWith('/Settings/AddressFieldsSetting/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
     if (importer.endsWith('/Settings/AddressFieldsSetting/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/ui/src/utils/getCodeNames.js')
-    if (importer.endsWith('/Shared/SideBar/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'src/@/components-dashboard/src/ui/src/styles/Buttons/index.js')
     if (importer.endsWith('/Users/UsersDeleteButton/index.js') && resolved === sharedEntry) return resolve(root, 'scripts/brand-system/harness/admin-shared.js')
     if (importer.endsWith('/Users/UsersDeleteButton/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
-    if (importer.endsWith('/Shared/ConfirmAdmin/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/ui/src/utils/formatSeconds.js')
-    if (importer.endsWith('/Shared/ConfirmAdmin/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/styles.js')
+    if (importer.endsWith('/Shared/UI/ConfirmAdmin.jsx') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/ui/src/utils/formatSeconds.js')
     if (importer.endsWith('/Shared/InputPhoneNumber/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/ui/src/utils/findExitingCode.js')
     if (importer.endsWith('/Orders/CreateCustomOrder/ProductForm/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/ui/src/utils/scrollTo.js')
     const tabsStyleConsumers = ['/Orders/CreateCustomOrder/ProductForm/index.js', '/Orders/CreateCustomOrder/PaymentOptionSquare/index.js']
@@ -152,8 +153,8 @@ const redirectFixtureSeam = (source, importer) => {
     if (importer.endsWith('/Schools/SchoolUserStudents/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/shared.js')
     if (importer.endsWith('/Settings/SettingsSelectUI/index.js') && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/utils')) return resolve(root, 'src/@/components-dashboard/src/utils/settingsAccess.js')
     if (resolved === resolve(root, 'src/@/components-dashboard/src/components/Schools/SchoolModuleToggle')) return resolve(root, 'scripts/brand-system/harness/pilot-controller.jsx')
-    const buttonOnlyStyles = ['/MyProducts/OrderingWebsite/styles.js', '/Shared/Modal/index.js', '/Shared/NotFoundSource/index.js']
-    if (buttonOnlyStyles.some(file => importer.endsWith(file)) && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'src/@/components-dashboard/src/ui/src/styles/Buttons/index.js')
+    const buttonOnlyStyles = ['/Shared/NotFoundSource/index.js']
+    if (buttonOnlyStyles.some(file => importer.endsWith(file)) && resolved === resolve(root, 'src/@/components-dashboard/src/ui/src/styles')) return resolve(root, 'scripts/brand-system/harness/control-fixture-seams.jsx')
   }
   if (importer && source.startsWith('.') && resolve(importer.split('/').slice(0, -1).join('/'), source) === sharedEntry) {
     return resolve(root, 'scripts/brand-system/harness/shared.js')
@@ -271,9 +272,6 @@ export default defineConfig({
       'posthog-js',
       'posthog-js/react',
       // Discovered at run time by a cold run and out of the scan's reach from the harness pages.
-      '@meronex/icons/bs/BsDot',
-      '@meronex/icons/md/MdKeyboardArrowLeft',
-      '@meronex/icons/md/MdKeyboardArrowRight',
       '@sentry/react',
       'chartjs-adapter-moment',
       'firebase/app',

@@ -1,95 +1,43 @@
 import styled, { css } from 'styled-components'
-import { darken } from 'polished'
-
-export const Container = styled.div`
-  width: 100%;
-`
-
-export const SkeletonWrapper = styled.div`
-  width: 100%;
-  padding: 20px;
-  box-sizing: border-box;
-  flex-direction: column;
-  > span {
-    width: 100%;
-  }
-`
-
-export const EditCategoryContent = styled.div`
-  padding: 20px;
-  box-sizing: border-box;
-  width: 100%;
-  overflow-x: hidden;
-`
-
-export const HeaderContainer = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-`
+import './category-info-responsive.css' // the @media rule of HeaderImage (the literal guard keeps breakpoints out of the templates)
 
 export const BusinessEnableWrapper = styled.div`
   display: flex;
   align-items: center;
-  width: fit-content;
+  inline-size: fit-content;
+  padding-top: calc(2 * var(--od-x-space-2-5));
 
   span {
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
     font-size: var(--od-type-control-size);
 
     ${props => props.theme?.rtl
 ? css`
-      padding-left: 20px;
+      padding-left: calc(2 * var(--od-x-space-2-5));
     `
 : css`
-      padding-right: 20px;
+      padding-right: calc(2 * var(--od-x-space-2-5));
     `}
-  }
-`
-
-export const CategoryTypeImage = styled.div`
-  margin-top: 48px;
-  height: 240px;
-  width: 240px;
-  position: relative;
-  border-radius: 8px;
-  overflow: hidden;
-  cursor: -webkit-grab;
-  cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
-
-  ${({ disabled }) => disabled && css`
-    pointer-events: none;
-  `}
-  img,
-  div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
-    overflow: hidden;
-  };
-
-  img{
-    object-fit: cover;
   }
 `
 
 export const BtnWrapper = styled.div`
   position: sticky;
-  top: 100%;
+  inset-block-start: 100%;
   display: flex;
   align-items: center;
-  margin-top: 15px;
+  gap: calc(6 * var(--od-x-space-2-5));
+  margin-top: var(--od-space-5);
 
   button {
-    height: 42px;
+    block-size: calc(4 * var(--od-x-space-2-5) + var(--od-x-space-half));
   }
 `
 
 export const UploadImageIconContainer = styled.div`
   position: absolute;
-  top: 0px;
-  background: rgba(0,0,0,0.2);
+  inset-block-start: 0;
+  background: var(--od-x-scrim);
 `
 
 export const UploadImageIcon = styled.div`
@@ -97,49 +45,44 @@ export const UploadImageIcon = styled.div`
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  color: #FFF;
+  color: var(--od-white);
   span {
     margin: 0;
   }
 
   svg {
-    width: 25px;
-    height: 25px;
+    inline-size: calc(2.5 * var(--od-x-space-2-5));
+    block-size: calc(2.5 * var(--od-x-space-2-5));
   }
 `
 
 export const CategoryNameWrapper = styled.div`
-  margin-top: 20px;
+  margin-top: calc(2 * var(--od-x-space-2-5));
 
   label {
-    width: 100%;
+    inline-size: 100%;
     font-size: var(--od-type-control-size);
     color: ${props => props.theme.colors.headingColor};
-    margin-bottom: 12px;
-  }
-
-  input, textarea {
-    font-size: var(--od-type-control-value-size);
-    width: 100%;
+    margin-bottom: var(--od-space-3);
   }
 `
 
 export const RibbonTextWrapper = styled(CategoryNameWrapper)`
-  margin-top: 20px;
+  margin-top: calc(2 * var(--od-x-space-2-5));
 `
 
 export const ParentCategorySelectWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-top: 30px;
+  margin-top: calc(3 * var(--od-x-space-2-5));
 
   label {
     font-size: var(--od-type-control-size);
-    margin-bottom: 12px;
+    margin-bottom: var(--od-space-3);
   }
   .select {
-    padding-top: 4px;
-    padding-bottom: 4px;
+    padding-top: var(--od-space-1);
+    padding-bottom: var(--od-space-1);
     border: none;
     background-color: ${props => props.theme.colors.secundary};
   }
@@ -152,169 +95,44 @@ export const Option = styled.div`
   font-size: var(--od-type-control-value-size);
   color: ${props => props.theme.colors.secundaryContrast};
 `
-export const RightHeader = styled.div`
-  display: flex;
-  align-items: center;
-`
 
-export const ActionSelectorWrapper = styled.div`
-  button {
-    display: flex;
-    background: ${props => props.theme.colors.secundary};
-    border: none;
-    padding: 5px;
-    border-radius: 8px;
-
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-      font-size: 20px;
-    }
-
-    &:after {
-      display: none;
-    }
-
-    &:hover {
-      background: ${props => darken(0.04, props.theme.colors.secundary)} !important;
-    }
-    &:active {
-      background: ${props => darken(0.1, props.theme.colors.secundary)} !important;
-    }
-  }
-
-  .show {
-    button {
-      background: ${props => props.theme.colors.secundary} !important;
-    }
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-      }
-      .dropdown-item:last-child {
-        color: ${props => props.theme.colors.danger};
-      }
-    }
-  }
-`
-export const InfoConatiner = styled.div`
-  height: 100%;
-  overflow-x: hidden;
-  h1 {
-    color: ${props => props.theme.colors.headingColor};
-    font-size: var(--od-type-title-size);
-    font-weight: 700;
-  }
-  @media (min-width: 1000px) {
-    padding: 20px;
-  }
-`
-export const GenerateButtonWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 20px 0;
-
-  > button {
-    height: 42px;
-  }
-`
-export const SkipButton = styled.div`
-  appearance: none;
-  background: none;
-  border: 0;
-  font-family: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  font-size: var(--od-type-control-size);
-  font-weight: 600;
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 60px;
-  `
-: css`
-    margin-right: 60px;
-  `}
-
-  &:hover {
-    color: ${props => props.theme.colors.primary};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
-    border-radius: ${props => props.theme?.ordering?.radius?.control ?? '4px'};
-  }
-
-  @media (pointer: coarse) {
-    min-height: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
-    min-width: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
-  }
-`
-
-export const HeaderImage = styled.div`
-  width: 100%;
-  height: 150px;
+export const HeaderImage = styled.div.attrs({ className: 'odc-bpci-header' })`
+  inline-size: 100%;
+  block-size: calc(15 * var(--od-x-space-2-5));
   position: relative;
-  margin-top: 15px;
-  border-radius: 8px;
+  margin-top: calc(1.5 * var(--od-x-space-2-5));
+  border-radius: var(--od-space-2);
   overflow: hidden;
-  cursor: -webkit-grab;
   cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
-
-  ${({ isEdit }) => !isEdit && css`
-    pointer-event: none;
-  `}
+  box-shadow: var(--od-shadow-1);
 
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-space-2);
+    block-size: 100%;
     overflow: hidden;
   };
 
   img{
     object-fit: cover;
   }
-
-  @media (min-width: 768px) {
-    height: 180px;
-  }
 `
 
 export const LogoImage = styled.div`
-  transform: translate3d(20px, -30px, 0px);
-  height: 60px;
-  width: 60px;
-  border-radius: 8px;
+  transform: translate3d(calc(2 * var(--od-x-space-2-5)), calc(-3 * var(--od-x-space-2-5)), 0);
+  block-size: calc(6 * var(--od-x-space-2-5));
+  inline-size: calc(6 * var(--od-x-space-2-5));
+  border-radius: var(--od-space-2);
   overflow: hidden;
-  cursor: -webkit-grab;
   cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
-
-  ${({ isEdit }) => !isEdit && css`
-    pointer-event: none;
-  `}
+  box-shadow: var(--od-shadow-1);
 
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-space-2);
+    block-size: 100%;
     overflow: hidden;
   };
 
@@ -324,28 +142,24 @@ export const LogoImage = styled.div`
 `
 
 export const SkeletonImgWrapper = styled.div`
-  span{
-    height: 100%;
-    position: relative;
-    top: -2.5px;
-  }
+  block-size: 100%;
 `
 
 export const SwitchWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-top: 35px;
+  margin-top: calc(3.5 * var(--od-x-space-2-5));
 
   > span {
     font-size: var(--od-type-control-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
 
     ${props => props.theme?.rtl
 ? css`
-      margin-left: 20px;
+      margin-left: calc(2 * var(--od-x-space-2-5));
     `
 : css`
-      margin-right: 20px;
+      margin-right: calc(2 * var(--od-x-space-2-5));
     `}
   }
 `
@@ -358,18 +172,18 @@ export const ColorShapeWrapper = styled.div`
 `
 
 export const ColorWrapper = styled.div`
-  margin-top: 24px;
+  margin-top: var(--od-space-5);
 
   > label {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-control-size);
-    margin-bottom: 7px;
+    margin-bottom: calc(0.7 * var(--od-x-space-2-5));
   }
 `
 
 export const ShapeWrapper = styled(ColorWrapper)`
   > label {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-control-size);
   }
 `
@@ -379,6 +193,33 @@ export const ShapeContentWrapper = styled.div`
   align-items: center;
 `
 
+// The radio-like mark under each ribbon shape: a ring (an inset line in the text colour), with a dot inside when the shape is the chosen one.
+export const ShapeMark = styled.span`
+  display: grid;
+  place-items: center;
+  inline-size: var(--od-x-icon);
+  block-size: var(--od-x-icon);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: currentColor;
+  box-sizing: border-box;
+  border-radius: var(--od-radius-round);
+  color: ${props => props.theme.colors.secundaryLight};
+  transition: all calc(var(--od-duration-base) + var(--od-duration-fast)) linear;
+
+  &[data-active] {
+    color: ${props => props.theme.colors.primary};
+  }
+
+  &[data-active]::after {
+    content: '';
+    width: var(--od-x-dot-lg);
+    height: var(--od-x-dot-lg);
+    border-radius: var(--od-radius-round);
+    background: currentColor;
+  }
+`
+
 export const ShapeBoxWrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -386,39 +227,29 @@ export const ShapeBoxWrapper = styled.div`
   cursor: pointer;
 
   > div {
-    width: 76px;
-    height: 36px;
-    border: 1px solid ${props => props.theme.colors.borderColor};
-    margin-bottom: 15px;
-    transition: all 0.3s linear;
-  }
-
-  svg {
-    font-size: 16px;
-    color: ${props => props.theme.colors.secundaryLight};
-    transition: all 0.3s linear;
+    inline-size: calc(7.6 * var(--od-x-space-2-5));
+    block-size: var(--od-x-row-compact);
+    border: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+    margin-bottom: calc(1.5 * var(--od-x-space-2-5));
+    transition: all calc(var(--od-duration-base) + var(--od-duration-fast)) linear;
   }
 
   ${({ shapeRect }) => shapeRect && css`
      > div {
-       border-radius: 7.6px;
+       border-radius: calc(0.76 * var(--od-x-space-2-5));
      }
-    margin: 0px 20px;
+    margin: 0 calc(2 * var(--od-x-space-2-5));
   `}
 
   ${({ round }) => round && css`
      > div {
-       border-radius: 50px;
+       border-radius: var(--od-radius-round);
      }
   `}
 
   ${({ active }) => active && css`
     > div {
-      border: 1px solid ${props => props.theme.colors.primary};
-    }
-
-    svg {
-      color: ${props => props.theme.colors.primary};
+      border: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
     }
   `}
 `

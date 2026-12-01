@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useTheme } from 'styled-components'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
 import { useLanguage, CampaignDetail as CampaignDetailController } from '../../../../../index'
-import { ArrowsAngleContract, ArrowsAngleExpand, InfoCircle, ThreeDots } from 'react-bootstrap-icons'
-import { Confirm, Alert } from '../../Shared'
+import { Ellipsis, Info, Trash2 } from '../../Shared/Icon'
+import { AlertDialog, ConfirmDialog, InlineNotice, Menu } from '../../Shared/Product'
+import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { CampaignDetailGeneral } from '../CampaignDetailGeneral'
 import { CampaignEmail } from '../CampaignEmail'
 import { CampaignSMS } from '../CampaignSMS'
@@ -13,20 +12,8 @@ import { CampaignNotification } from '../CampaignNotification'
 import { CampaignPopup } from '../CampaignPopup'
 import { CampaignWebHook } from '../CampaignWebHook'
 import { addQueryToUrl } from '../../../utils'
-import { IconButton } from '../../../styles'
-import { useWindowSize } from '../../../hooks/useWindowSize'
 
-import {
-  CampaignDetailContainer,
-  DetailsHeader,
-  LeftHeader,
-  CampaignName,
-  RightHeader,
-  ActionSelectorWrapper,
-  Tabs,
-  Tab,
-  ContentWrapper
-} from './styles'
+import './campaign-detail.css'
 
 const CampaignDetailUI = (props) => {
   const {
@@ -38,14 +25,14 @@ const CampaignDetailUI = (props) => {
   } = props
 
   const query = new URLSearchParams(useLocation().search)
-  const theme = useTheme()
   const [, t] = useLanguage()
-  const { width } = useWindowSize()
+  const contactError = [contactState?.error].flat(Infinity)
+    .map(error => typeof error === 'string' ? error : error?.message)
+    .find(message => typeof message === 'string' && message.trim())
 
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [selectedOption, setSelectedOption] = useState('general')
-  const [isExpand, setIsExpand] = useState(false)
 
   const closeAlert = () => {
     setAlertState({
@@ -59,23 +46,11 @@ const CampaignDetailUI = (props) => {
     { key: 'content', name: t('CONTENT', 'Content'), enabled: true }
   ]
 
-  const onClickDeteteCampaign = () => {
-    setConfirm({
-      open: true,
-      content: t('QUESTION_DELETE_ITEM', 'Are you sure to delete this _item_?').replace('_item_', t('CAMPAIGN', 'Campaign')),
-      handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
-        handleDeleteCampaign()
-      }
-    })
-  }
+  const onClickDeteteCampaign = () => setConfirmOpen(true)
 
-  const expandSidebar = () => {
-    const element = document.getElementById('campaignDetail')
-    if (!element) return
-    if (isExpand) element.style.width = '550px'
-    else element.style.width = 'var(--app-width, 100vw)'
-    setIsExpand(prev => !prev)
+  const handleConfirmDelete = () => {
+    setConfirmOpen(false)
+    handleDeleteCampaign()
   }
 
   useEffect(() => {
@@ -112,97 +87,89 @@ const CampaignDetailUI = (props) => {
 
   return (
     <>
-      <CampaignDetailContainer>
-        <DetailsHeader>
-          <LeftHeader>
-            {(formState?.changes?.name || campaignState?.campaign?.name) && (
-              <CampaignName>{formState?.changes?.name ?? campaignState?.campaign?.name}</CampaignName>
-            )}
-          </LeftHeader>
-          <RightHeader>
-            {width > 576 && (
-              <IconButton
-                color='black'
-                onClick={expandSidebar}
-              >
-                {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-              </IconButton>
-            )}
-            {!isAddMode && (
-              <ActionSelectorWrapper>
-                <DropdownButton
-                  menuAlign={theme?.rtl ? 'left' : 'right'}
-                  title={<ThreeDots />}
-                  id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                >
-                  {/* <Dropdown.Item onClick={() => handleAddCampaign(true)}>
-                    {t('DUPLICATE', 'Duplicate')}
-                  </Dropdown.Item> */}
-                  <Dropdown.Item onClick={onClickDeteteCampaign}>
-                    {t('DELETE', 'Delete')}
-                  </Dropdown.Item>
-                </DropdownButton>
-              </ActionSelectorWrapper>
-            )}
-          </RightHeader>
-        </DetailsHeader>
+      <div className='odc-campaign-detail'>
+        {/* only CampaignPanel mounts this detail; its RecordPanel already names the campaign and opens it as a page,
+            so the name and the expand button of the old header (which looked for a #campaignDetail that no longer exists) are gone */}
+        {!isAddMode && (
+          <div className='odc-campaign-detail-header'>
+            <div className='odc-campaign-detail-right'>
+              <Menu
+                label={t('MORE_ACTIONS', 'More actions')}
+                icon={Ellipsis}
+                items={[{
+                  key: 'delete',
+                  label: t('DELETE', 'Delete'),
+                  icon: Trash2,
+                  tone: 'danger',
+                  onSelect: onClickDeteteCampaign
+                }]}
+              />
+            </div>
+          </div>
+        )}
         {campaignState?.campaign?.status === 'ended' && (
-          <div className='info-campaign-ended'>
-            <IconButton
-              color='primary'
-              isDisabled
-            >
-              <InfoCircle />
-            </IconButton>
+          <div className='odc-campaign-detail-ended'>
+            <Info className='odc-icon' aria-hidden='true' />
             <p>{t('CAMPAIGN_ENDED_INFO', 'Information not editable when campaign has ended')}</p>
           </div>
         )}
-        <Tabs>
+        <div className='odc-campaign-detail-tabs'>
           {contentOptionList.map(option => (
             option.enabled && (
-              <Tab
+              <button
                 key={option.key}
-                active={selectedOption === option.key}
+                type='button'
+                className='odc-campaign-detail-tab'
+                data-active={selectedOption === option.key ? '' : undefined}
                 aria-pressed={selectedOption === option.key}
                 onClick={() => handleTabClick(option.key)}
               >
                 {option.name}
-              </Tab>
+              </button>
             )
           ))}
-        </Tabs>
+        </div>
         {selectedOption === 'general' && <CampaignDetailGeneral {...props} />}
         {selectedOption === 'content' && (
-          <ContentWrapper isDisabled={!!campaignState?.campaign?.status}>
+          <div
+            className='odc-campaign-detail-content'
+            data-disabled={campaignState?.campaign?.status ? '' : undefined}
+            aria-busy={contactState?.loading || undefined}
+          >
             {contactState?.changes?.contact_type === 'email' && <CampaignEmail {...props} />}
             {contactState?.changes?.contact_type === 'sms' && <CampaignSMS {...props} />}
             {contactState?.changes?.contact_type === 'whatsapp' && <CampaignWhatsapp {...props} />}
             {contactState?.changes?.contact_type === 'notification' && <CampaignNotification {...props} />}
             {contactState?.changes?.contact_type === 'popup' && <CampaignPopup {...props} />}
             {contactState?.changes?.contact_type === 'webhook' && <CampaignWebHook {...props} />}
-          </ContentWrapper>
+            {contactState?.error && (
+              <InlineNotice tone='danger' role='alert' className='odc-campaign-contact-error'>
+                {t('USER_SAVE_ERROR', "We couldn't save the changes. Try again.")}
+                {contactError && <> {translateApiMessage(t, contactError)}</>}
+              </InlineNotice>
+            )}
+          </div>
         )}
-      </CampaignDetailContainer>
-      <Alert
+      </div>
+      <AlertDialog
         title={t('CAMPAIGN', 'Campaign')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
+        onClose={closeAlert}
       />
-      <Confirm
-        width='700px'
+      <ConfirmDialog
+        open={confirmOpen}
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmOpen(false)}
+      >
+        {t('QUESTION_DELETE_ITEM', 'Are you sure to delete this _item_?').replace('_item_', t('CAMPAIGN', 'Campaign'))}
+      </ConfirmDialog>
     </>
   )
 }

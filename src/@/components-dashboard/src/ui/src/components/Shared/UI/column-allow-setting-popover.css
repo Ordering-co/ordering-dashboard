@@ -13,14 +13,14 @@
   z-index: calc(var(--od-x-layer-chrome) + 1);
   box-sizing: border-box;
   width: max-content;
-  max-width: min(250px, calc(100vw - 16px));
+  max-width: min(var(--od-x-popover), calc(100vw - var(--od-x-viewport-gap)));
   overflow-y: auto;
   overscroll-behavior: contain;
   white-space: normal;
-  padding: 15px;
+  padding: var(--od-space-4);
   color: var(--od-column-popover-text);
   background: var(--od-column-popover-surface);
-  border: 1px solid var(--od-column-popover-border);
+  border: var(--od-x-hairline) solid var(--od-column-popover-border);
   border-radius: var(--od-column-popover-radius);
   box-shadow: var(--od-column-popover-shadow);
 }
@@ -28,15 +28,15 @@
 .od-ui:where(.od-column-popover-item) {
   @apply od-flex od-w-full od-items-center;
   min-height: var(--od-column-popover-touch-target);
-  padding: 7px;
+  padding: var(--od-space-2);
   color: var(--od-column-popover-text);
   background: transparent !important;
   border: 0;
   border-radius: var(--od-column-popover-radius);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 18px;
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-regular);
+  line-height: var(--od-x-leading-body);
   text-align: start;
   transition:
     background-color var(--od-column-popover-duration) var(--od-column-popover-easing),
@@ -56,7 +56,7 @@
   inset: auto;
   z-index: auto;
   justify-content: flex-start;
-  padding: 7px;
+  padding: var(--od-space-2);
   transform: none;
 }
 
@@ -70,8 +70,8 @@
 }
 
 .od-ui:where(.od-column-popover-item) svg {
-  width: 24px;
-  height: 24px;
+  width: var(--od-x-icon-lg);
+  height: var(--od-x-icon-lg);
   flex: none;
 }
 
@@ -84,16 +84,16 @@
 }
 
 .od-ui:where(.od-column-popover-title) {
-  padding: 0 7px;
+  padding: 0 var(--od-space-2);
   color: var(--od-column-popover-text);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-body);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .od-ui:where(.od-column-popover-item) {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

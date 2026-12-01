@@ -19,12 +19,10 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (key, fallback) => DICTIONARY[key] ?? fallback],
   useConfig: () => [{ configs: {} }],
   useSession: () => mocks.session,
+  useApi: () => [{ project: 'acme' }],
   DriversGroupDetails: (props) => mocks.Controller(props)
 }))
 vi.mock('../../../Shared', () => ({
-  Alert: (props) => (props.open ? <div data-testid='global-alert'>{[].concat(props.content).join(' | ')}</div> : null),
-  SearchBar: () => null,
-  Pagination: () => null,
   Modal: () => null,
   Schedule: () => null
 }))
@@ -78,7 +76,7 @@ const draw = changes => render(wrap(<DriversGroupAddForm changes={{ administrato
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 const describedBy = element => element.getAttribute('aria-describedby')
 const messageOf = element => document.getElementById(describedBy(element))
-const noGlobalAlert = () => expect(screen.queryByTestId('global-alert')).toBeNull()
+const noGlobalAlert = () => expect(screen.queryByRole('alertdialog')).toBeNull()
 
 beforeEach(() => {
   mocks.add = vi.fn()
@@ -246,7 +244,7 @@ describe('DriversGroupAddForm required checks ()', () => {
     await screen.findByText('Select at least one business.')
     const group = screen.getByRole('group', { name: 'Businesses' })
     await waitFor(() => expect(group).toContainElement(document.activeElement))
-    expect(document.activeElement).toHaveAttribute('type', 'checkbox')
+    expect(document.activeElement).toHaveAttribute('role', 'checkbox')
   })
 
   it('on Save with only the time zone missing, the focus goes to the select', async () => {
@@ -268,7 +266,7 @@ describe('DriversGroupAddForm required checks ()', () => {
     const stores = screen.getByRole('group', { name: 'Businesses' })
     fireEvent.click(within(stores).getByRole('checkbox'))
     await waitFor(() => expect(screen.queryByText('Select at least one business.')).toBeNull())
-    expect(screen.queryByRole('group', { name: 'Businesses' })).toBeNull()
+    expect(stores).not.toHaveAttribute('aria-describedby')
   })
 
   it('an error of a field that stops existing goes away (drivers list to companies)', async () => {
@@ -285,7 +283,7 @@ describe('DriversGroupAddForm required checks ()', () => {
   it('the Alert stays for an error of the API', async () => {
     mocks.apiError = ['The API said no']
     draw({ type: 0, name: 'North', drivers: [1], business: [2] })
-    expect(await screen.findByTestId('global-alert')).toHaveTextContent('The API said no')
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('The API said no')
   })
 
   it('with everything it adds the group, as before', async () => {

@@ -2,9 +2,9 @@ import styled from 'styled-components'
 import React from 'react'
 
 export const WrapperMap = styled.div`
-  width: 100%;
-  height: 100%;
-  background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? '#EEE'};
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--od-surface-subtle);
   position: relative;
   /* redesign deliveries F2-B2 (decision 1, DV-01): a column. The map frame grows; the drivers strip is the second child, in the flow. */
   display: flex;
@@ -25,21 +25,23 @@ export const WrapperMap = styled.div`
 `
 export const WrapperOnlineDrivers = styled.div`
   position: absolute;
-  bottom: 10px;
-  inset-inline-start: 10px;
-  background: ${props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'};
-  border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.borderColor};
-  border-radius: ${props => props.theme?.ordering?.radius?.panel ?? '10px'};
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[2] ?? '0px 3px 6px #00000029'};
-  max-width: calc(100% - 20px);
-  padding: 10px 20px;
+  inset-block-end: var(--od-x-space-2-5);
+  inset-inline-start: var(--od-x-space-2-5);
+  background: var(--od-surface);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-panel);
+  box-shadow: var(--od-shadow-2);
+  max-inline-size: calc(100% - 2 * var(--od-x-space-2-5));
+  padding: var(--od-x-space-2-5) calc(2 * var(--od-x-space-2-5));
   box-sizing: border-box;
   overflow-y: hidden;
   & > p {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-section-title-size);
-    color: ${props => props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors.primary};
-    margin: 0 0 5px 0;
+    color: var(--od-x-tenant-action, var(--od-action-content));
+    margin: 0 0 calc(var(--od-x-space-2-5) / 2) 0;
   }
 `
 export const OnlineDrivers = styled.div`
@@ -47,25 +49,26 @@ export const OnlineDrivers = styled.div`
 `
 export const WrapDriverInfo = styled.div`
   display: flex;
-  column-gap: 10px;
+  column-gap: var(--od-x-space-2-5);
   align-items: center;
-  margin-inline: 10px;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+  margin-inline: var(--od-x-space-2-5);
+  color: var(--od-text);
   min-width: 0;
 `
 export const WrapperDriverImage = styled.div`
-  width: 50px;
-  height: 50px;
-  background: ${props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'};
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[1] ?? '0px 3px 6px #00000029'};
-  border-radius: ${props => props.theme?.ordering?.radius?.component ?? '6px'};
-  flex: 0 0 50px;
+  --odc-driver-photo: calc(5 * var(--od-x-space-2-5));
+  inline-size: var(--odc-driver-photo);
+  block-size: var(--odc-driver-photo);
+  background: var(--od-surface);
+  box-shadow: var(--od-shadow-1);
+  border-radius: var(--od-radius-component);
+  flex: 0 0 var(--odc-driver-photo);
 
   svg {
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    block-size: 100%;
     border-radius: 100%;
-    padding: 3px;
+    padding: calc(var(--od-x-space-half) * 1.5);
     box-sizing: border-box;
     border: none;
     background: none;
@@ -73,15 +76,15 @@ export const WrapperDriverImage = styled.div`
 `
 const DriverImgStyled = styled.div`
   display: flex;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   box-sizing: border-box;
   position: relative;
   background-repeat: no-repeat, repeat;
   background-size: cover;
   object-fit: cover;
   background-position: center;
-  border-radius: ${props => props.theme?.ordering?.radius?.component ?? '5px'};
+  border-radius: var(--od-radius-component);
 `
 export const DriverImage = (props) => {
   return (
@@ -97,10 +100,10 @@ export const DriverImage = (props) => {
 export const DriverInfo = styled.div`
   min-width: 0;
   p {
-    margin: 0px;
+    margin: 0;
     &:first-child {
       font-size: var(--od-type-content-size);
-      font-weight: 600;
+      font-weight: var(--od-font-weight-semibold);
       overflow-wrap: anywhere;
     }
 

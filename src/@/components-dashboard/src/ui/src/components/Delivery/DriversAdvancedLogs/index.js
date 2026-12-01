@@ -1,22 +1,22 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useLanguage, useUtils, DriversAdvancedLogs as DriversAdvancedLogsController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Pagination } from '../../Shared'
+import { EmptyState, Pagination, Skeleton } from '../../Shared/Product'
+import { useOverflowEdges } from '../../Shared/Product/useOverflowEdges'
 import { getAttributeName } from '../../../utils'
 import { parseLogData } from '../../../../../utils/safeJsonParse'
 import { humanizeEvent } from '../DriversGroupLogs/humanizeEvent'
-import {
-  DriversAdvacedLogsContainer,
-  TableWrapper,
-  Table,
-  UserInfoContainer,
-  DateTimeWrapper,
-  NoData,
-  WrapperPagination,
-  DataListTable,
-  EventTypeContainer
-} from './styles'
+import './drivers-advanced-logs.css'
+
+// the table keeps its semantics (named table, scoped headers, a list of details) and is drawn with Product tokens
+// (drivers-advanced-logs.css); the foot is P/Pagination and the loading rows are P/Skeleton, in place of the legacy ones.
+const PAGE_SIZE = 10
+const SKELETON_ROWS = 10
+
+// «Showing _from_–_to_ of _total_»: the numbers become .odc-figure nodes and keep their direction in RTL
+const fillTemplate = (template, values, figure) => template.split(/(_[a-z]+_)/).map((part, index) => {
+  const name = part.match(/^_([a-z]+)_$/)?.[1]
+  return name && values[name] !== undefined ? <React.Fragment key={index}>{figure(values[name])}</React.Fragment> : part
+})
 
 export const DriversAdvancedLogsUI = (props) => {
   const {
@@ -28,15 +28,11 @@ export const DriversAdvancedLogsUI = (props) => {
 
   const [, t] = useLanguage()
   const [{ parseDate }] = useUtils()
+  const scrollRef = useRef(null)
+  useOverflowEdges(scrollRef)
 
-  const handleChangePage = (page) => {
-    getDriversAdvancedLogs(page, 10)
-  }
-
-  const handleChangePageSize = (pageSize) => {
-    const expectedPage = Math.ceil(paginationProps.from / pageSize)
-    getDriversAdvancedLogs(expectedPage, pageSize)
-  }
+  const pageSize = paginationProps.pageSize ?? PAGE_SIZE
+  const handleChangePage = (page) => getDriversAdvancedLogs(page, pageSize)
 
   const getValidLogData = (data) => parseLogData(data)
 
@@ -49,15 +45,24 @@ export const DriversAdvancedLogsUI = (props) => {
     }
   }, [logsList.logs, paginationProps])
 
+  const hasLogs = logsList.logs.length > 0
+
   return (
-    <>
-      <DriversAdvacedLogsContainer
-        disabled={actionDisabled}
-      >
-        <TableWrapper>
-          {(logsList.loading || logsList.logs.length > 0)
-            ? (
-            <Table aria-label={t('ADVANCED_LOGS', 'Advanced logs')}>
+    <div
+      className='odc-root odc-dal'
+      inert={actionDisabled ? '' : undefined}
+      aria-disabled={actionDisabled ? 'true' : undefined}
+    >
+      {(logsList.loading || hasLogs)
+        ? (
+          <div
+            ref={scrollRef}
+            className='odc-dal-scroll odc-fade-x'
+            role='region'
+            tabIndex={0}
+            aria-label={t('LOGS_TABLE_SCROLL_REGION', 'Logs table, scrolls sideways')}
+          >
+            <table className='odc-dal-table' aria-label={t('ADVANCED_LOGS', 'Advanced logs')}>
               <thead>
                 <tr>
                   <th scope='col'>{t('EVENTS_TYPE', 'Events type')}</th>
@@ -66,70 +71,62 @@ export const DriversAdvancedLogsUI = (props) => {
                 </tr>
               </thead>
               <tbody>
-              {logsList.loading
-                ? (
-                    [...Array(10).keys()].map(i => (
+                {logsList.loading
+                  ? [...Array(SKELETON_ROWS).keys()].map(i => (
                     <tr key={i}>
-                      <td>
-                        <UserInfoContainer>
-                          <p><Skeleton width={100} /></p>
-                          <p><Skeleton width={120} /></p>
-                        </UserInfoContainer>
-                      </td>
-                      <td>
-                        <DataListTable as='div'><Skeleton width={100} /></DataListTable>
-                      </td>
-                      <td>
-                        <DateTimeWrapper>
-                          <Skeleton />
-                        </DateTimeWrapper>
-                      </td>
+                      <td><Skeleton size='60%' /></td>
+                      <td><Skeleton size='80%' /></td>
+                      <td><Skeleton /></td>
                     </tr>
                     ))
-                  )
-                : (
-                    !logsList.error && logsList.logs?.map(log => (
+                  : !logsList.error && logsList.logs?.map(log => (
                     <tr key={log.id}>
                       <th scope='row'>
-                        <EventTypeContainer>
-                          <p>{t((log?.event || '').toUpperCase(), humanizeEvent(log?.event))}</p>
-                        </EventTypeContainer>
+                        {t((log?.event || '').toUpperCase(), humanizeEvent(log?.event))}
                       </th>
                       <td>
-                        <DataListTable as='ul'>
+                        <ul className='odc-dal-details'>
                           {log?.data && getValidLogData(log?.data).map((item, i) => (
                             <li key={i}>{getAttributeName(item, { parseDate, t })}</li>
                           ))}
-                        </DataListTable>
+                        </ul>
                       </td>
                       <td>
-                        <DateTimeWrapper>
-                          {parseDate(log.created_at)}
-                        </DateTimeWrapper>
+                        <span className='odc-dal-date odc-mono'>{parseDate(log.created_at)}</span>
                       </td>
                     </tr>
-                    ))
-                  )}
+                    ))}
               </tbody>
-            </Table>
-              )
-            : (
-            <NoData>{t('NO_DATA', 'No data')}</NoData>
-              )}
-        </TableWrapper>
-        {logsList?.logs.length > 0 && (
-          <WrapperPagination>
-            <Pagination
-              isHidePagecontrol
-              currentPage={paginationProps.currentPage}
-              totalPages={paginationProps.totalPages}
-              handleChangePage={handleChangePage}
-              handleChangePageSize={handleChangePageSize}
-            />
-          </WrapperPagination>
-        )}
-      </DriversAdvacedLogsContainer>
-    </>
+            </table>
+          </div>
+          )
+        : <EmptyState title={t('NO_DATA', 'No data')} />}
+      {hasLogs && (
+        <div className='odc-dal-foot'>
+          <Pagination
+            page={paginationProps.currentPage}
+            pageSize={pageSize}
+            total={paginationProps.totalItems}
+            pageCount={paginationProps.totalPages}
+            itemCount={logsList.logs.length}
+            onPageChange={handleChangePage}
+            busy={logsList.loading}
+            showPageInput
+            label={t('PAGINATION', 'Pagination')}
+            previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+            nextLabel={t('NEXT_PAGE', 'Next page')}
+            pageLabel={t('PAGE', 'Page')}
+            pageOfLabel={(totalPages, figure) => fillTemplate(t('PAGE_OF_TOTAL', 'of _total_'), { total: totalPages }, figure)}
+            rangeLabel={(from, to, count, figure) => fillTemplate(
+              count == null ? t('SHOWING_RANGE_WITHOUT_TOTAL', 'Showing _from_–_to_') : t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_'),
+              { from: paginationProps.from ?? from, to: paginationProps.to ?? to, total: count },
+              figure
+            )}
+            pageStatusLabel={(current, count) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(count))}
+          />
+        </div>
+      )}
+    </div>
   )
 }
 

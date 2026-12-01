@@ -1,33 +1,37 @@
 import styled from 'styled-components'
 
 export const SelectWrapper = styled.div`
-  width: 100%;
-  margin-bottom: 20px;
+  inline-size: 100%;
+  margin-bottom: var(--od-space-4);
 
   .select-wrapper {
     .select {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      padding: 6px 0;
+      border-width: var(--od-x-hairline);
+      border-style: solid;
+      border-color: var(--od-border);
+      padding: var(--od-x-space-1-5) 0;
       font-size: var(--od-type-control-value-size);
 
       .header {
         font-size: var(--od-type-control-value-size);
-        padding: 4px 0;
+        padding: var(--od-space-1) 0;
       }
     }
 
     .list .option {
       font-size: var(--od-type-control-size);
-      padding: 10px;
+      padding: var(--od-x-space-2-5);
     }
 
     .custom-option {
-      border-top: 1px solid ${props => props.theme.colors.borderColor};
-      color: ${props => props.theme.colors.primary};
+      border-top-width: var(--od-x-hairline);
+      border-top-style: solid;
+      border-top-color: var(--od-border);
+      color: var(--od-action-content);
     }
   }
 `
 export const Option = styled.div`
   font-size: var(--od-type-control-value-size);
-  padding: 4px 0;
+  padding: var(--od-space-1) 0;
 `

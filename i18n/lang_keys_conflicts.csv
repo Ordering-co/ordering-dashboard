@@ -1,5 +1,5 @@
 key,value,app_uses,submodule_uses
-"LOADING","Loading",0,433
+"LOADING","Loading",0,488
 "LOADING","loading",0,7
 "LOADING","Loading...",0,2
 "VALIDATION_ERROR_REQUIRED","The link type is required",0,1
@@ -20,7 +20,7 @@ key,value,app_uses,submodule_uses
 "VALIDATION_ERROR_REQUIRED","Date condition is required",0,1
 "VALIDATION_ERROR_REQUIRED","Date is required",0,1
 "VALIDATION_ERROR_REQUIRED","URL is required",0,1
-"VALIDATION_ERROR_REQUIRED","The _attribute_ field is required.",0,2
+"VALIDATION_ERROR_REQUIRED","The _attribute_ field is required.",0,1
 "VALIDATION_ERROR_REQUIRED","Name is required",0,12
 "VALIDATION_ERROR_REQUIRED","The name field is required.",0,1
 "VALIDATION_ERROR_REQUIRED","The code field is required.",0,1
@@ -48,7 +48,7 @@ key,value,app_uses,submodule_uses
 "SYSTEM_PLUGIN_INSTALLED","Installed",0,1
 "ERROR_NOT_FOUND_ADDRESS","The Address was not found",0,1
 "ERROR_NOT_FOUND_ADDRESS","Error, address not found",0,1
-"PICKUP","Pickup",0,22
+"PICKUP","Pickup",0,23
 "PICKUP","PickUP",0,3
 "PICKUP","Pick up",0,1
 "EAT_IN","Eat in",0,16
@@ -80,9 +80,9 @@ key,value,app_uses,submodule_uses
 "DELIVERY_COMPLETED_BY_DRIVER","Delivery Completed by Driver",0,2
 "DELIVERY_FAILED_BY_DRIVER","Delivery Failed by driver",0,1
 "DELIVERY_FAILED_BY_DRIVER","Delivery failed by driver",0,5
-"TRY_AGAIN","Try again",0,60
+"TRY_AGAIN","Try again",0,69
 "TRY_AGAIN","Please try again",0,1
-"NAME","Name",0,113
+"NAME","Name",0,112
 "NAME","Promotion name",0,1
 "NOT_AVAILABLE","Not Available",0,4
 "NOT_AVAILABLE","Not available",0,1
@@ -90,17 +90,15 @@ key,value,app_uses,submodule_uses
 "NOT_BUSY","Not Busy",0,1
 "CUSTOMER_SATISFACTION","Customer satisfaction",0,1
 "CUSTOMER_SATISFACTION","Customer safisfaction",0,1
-"ORDERS","Orders",0,52
+"ORDERS","Orders",0,53
 "ORDERS","orders",0,1
 "TOTALS","totals",0,2
 "TOTALS","Totals",0,2
 "SELECT_ALL","Select All",0,1
-"SELECT_ALL","Select all",0,49
+"SELECT_ALL","Select all",0,50
 "SELECT_NONE","Select None",0,1
-"SELECT_NONE","Select none",0,23
-"COUNTRY","Country",0,8
-"COUNTRY","Zone",0,1
-"DRIVER_GROUP","Driver group",0,15
+"SELECT_NONE","Select none",0,22
+"DRIVER_GROUP","Driver group",0,16
 "DRIVER_GROUP","Driver Group",0,1
 "TO","To",0,20
 "TO","to",0,2
@@ -110,13 +108,13 @@ key,value,app_uses,submodule_uses
 "ID","Id",0,1
 "PERCENTAGE","Percentage",0,10
 "PERCENTAGE","%",0,1
-"HOUR","Hour",0,9
+"HOUR","Hour",0,10
 "HOUR","hour",0,1
 "PREPAID_TOTAL","Prepaid Total",0,1
 "PREPAID_TOTAL","Prepaid total",0,1
 "SELECT_PAYMENT_METHOD","Select a payment method",0,1
 "SELECT_PAYMENT_METHOD","Select payment method",0,2
-"PAYMENT_METHODS","Payment methods",0,12
+"PAYMENT_METHODS","Payment methods",0,14
 "PAYMENT_METHODS","Payment Methods",0,1
 "DISCOUNT","Discount",0,15
 "DISCOUNT","discount",0,1
@@ -129,25 +127,25 @@ key,value,app_uses,submodule_uses
 "USER","User",0,12
 "USER","USER",0,1
 "POINTS_WALLET","Points Wallet",0,8
-"POINTS_WALLET","Points wallet",0,8
+"POINTS_WALLET","Points wallet",0,9
 "DELIVERY_FEE","Delivery Fee",0,5
-"DELIVERY_FEE","Delivery fee",0,10
-"OPEN_CARTS","Open carts",0,7
-"OPEN_CARTS","Open Carts",0,2
+"DELIVERY_FEE","Delivery fee",0,11
+"OPEN_CARTS","Open carts",0,6
+"OPEN_CARTS","Open Carts",0,1
 "INGREDIENTS","Ingredients",0,7
 "INGREDIENTS","ingredients",0,2
 "SPECIAL_COMMENT","Special Comment",0,1
-"SPECIAL_COMMENT","Special comment",0,2
-"MINUTES","Minutes",0,21
+"SPECIAL_COMMENT","Special comment",0,4
+"MINUTES","Minutes",0,18
 "MINUTES","minutes",0,7
 "CUSTOM_FIELDS","Custom fields",0,26
-"CUSTOM_FIELDS","Custom Fields",0,6
-"WEB_APPNAME","Ordering",0,79
+"CUSTOM_FIELDS","Custom Fields",0,9
+"WEB_APPNAME","Ordering",0,70
 "WEB_APPNAME","ORDERING",0,2
 "WEB_APPNAME","Ordering.co",0,1
 "IMPORTER_ERROR_GLORIAFOOD_INVALID_KEY","GloriaFood Restaurant Key is required. Generate it in Restaurant Admin → 3rd party integrations → Fetch Menu.",0,1
 "IMPORTER_ERROR_GLORIAFOOD_INVALID_KEY","Check your GloriaFood Restaurant Key and try again.",0,1
-"MORE_INFO","More info",0,5
+"MORE_INFO","More info",0,6
 "MORE_INFO","More Info",0,6
 "METTERS","meters",0,1
 "METTERS","Meters",0,1
@@ -160,7 +158,7 @@ key,value,app_uses,submodule_uses
 "API_KEY","Api key",0,1
 "DRIVER_MANAGER","Driver manager",0,11
 "DRIVER_MANAGER","Driver Manager",0,2
-"CUSTOM","Custom",0,5
+"CUSTOM","Custom",0,6
 "CUSTOM","custom",0,1
 "MINIMUM","Minimum",0,5
 "MINIMUM","Min",0,1
@@ -171,21 +169,25 @@ key,value,app_uses,submodule_uses
 "MAX_NUMBER_ORDERS","Maximum number of orders",0,1
 "MAX_NUMBER_ORDERS","Maximum Number of Orders",0,1
 "DELIVERY_ZONE","Delivery zone",0,1
-"DELIVERY_ZONE","Delivery zones",0,2
+"DELIVERY_ZONE","Delivery zones",0,1
+"KEY","Fallback",0,1
+"KEY","Key",0,10
+"KEY","Write a key",0,1
+"KEY","key",0,4
 "OR","or",0,2
 "OR","Or",0,1
 "SELECT_OPTION","Select option",0,3
 "SELECT_OPTION","Select an option",0,10
 "SELECT_OPTION","Select a option",0,6
 "URL","URL",0,4
-"URL","Url",0,8
-"SCHEDULE_LIMIT","Schedule limit",0,2
+"URL","Url",0,10
+"SCHEDULE_LIMIT","Schedule limit",0,1
 "SCHEDULE_LIMIT","Schedule",0,1
 "OFFER_LIMIT_TIMES_PER_USER","Max. amount of times that can be used per user",0,1
 "OFFER_LIMIT_TIMES_PER_USER","Uses per customer",0,1
 "MAX_AMOUNT_TO_DISCOUNT","Maximum discount limit",0,1
 "MAX_AMOUNT_TO_DISCOUNT","Maximum discount",0,1
-"FRONT_MAIN_EMAIL_ORDER_TYPE","Order Type",0,2
+"FRONT_MAIN_EMAIL_ORDER_TYPE","Order Type",0,1
 "FRONT_MAIN_EMAIL_ORDER_TYPE","Order type",0,1
 "MIN","Min",0,6
 "MIN","min",0,1
@@ -252,13 +254,10 @@ key,value,app_uses,submodule_uses
 "FALSE","false",0,8
 "FALSE","False",0,2
 "FALSE","fase",0,4
-"KEY","Key",0,10
-"KEY","Write a key",0,1
-"KEY","key",0,4
 "BUSINESS_PHONE","Business cellphone",0,1
 "BUSINESS_PHONE","Business Phone",0,1
 "SETTINGS","Settings",0,15
-"SETTINGS","All settings",0,7
+"SETTINGS","All settings",0,8
 "SETTINGS","All Settings",0,5
 "SYNC_DEC_SECOND","Deliverect integrates all your <span>online orders</span> to your <span>existing POS</span> or our <span>Delivery Manger app.</span> Restaurants large and small rely on Deliverect to reduce failures and order mistakes while speeding up order preparation.",0,1
 "SYNC_DEC_SECOND","Deliverect integrates all your <span>online orders</span> to your <span>existing POS</span> or our <span>Delivery Manager app.</span> Restaurants large and small rely on Deliverect to reduce failures and order mistakes while speeding up order preparation.",0,1

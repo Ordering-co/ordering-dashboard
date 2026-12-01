@@ -1,18 +1,18 @@
-import React, { useEffect, useId, useState } from 'react'
-import { ExclamationTriangle, Whatsapp } from 'react-bootstrap-icons'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { chosenBranchMode, chosenLanguageCode, createBotPayload } from '../../../../../components/WhatsAppBotsList/botCreate'
 import { digitsOnly } from '../../../../../components/WhatsAppBotsList/botConnection'
 import { ToastType, useLanguage, useToast } from '../../../../../index'
-import { Button, Input } from '../../../styles'
-import { ToggleSwitchContainer, Slider } from '../../../styles/Switch/styles'
-import { SideBar } from '../../Shared'
+import { DEFAULT_BOT_PRIMARY, DEFAULT_BOT_SECONDARY } from '../../../../../utils/whatsAppBotContent'
+import { MessageSquare, Store, TriangleAlert } from '../../Shared/Icon'
+import { Button, ConfirmDialog, EmptyState, Sheet, Switch, TextField } from '../../Shared/Product'
 import { BrandSelect } from './BrandSelect'
+import { CreateBrandDialog } from './CreateBrandDialog'
 import { FieldHelp } from './FieldHelp'
 import { PinMissingConfirm } from './PinMissingConfirm'
 import { ColorField, SettingsSkeleton } from './WhatsAppBotPanel'
+import './whatsapp-bot-panels.css'
 import {
   PanelBody,
-  PanelTitle,
   Field,
   Hint,
   BranchSelect,
@@ -31,12 +31,9 @@ import {
   FieldHeading,
   ConnectionBadge,
   ConnectBlock,
-  EnableRow,
   Warning
 } from './styles'
 
-const DEFAULT_PRIMARY = '#c4271b'
-const DEFAULT_SECONDARY = '#ffc72c'
 const AUTH_MANUAL = 'manual'
 const AUTH_BUSINESS_LOGIN = 'business_login'
 
@@ -69,7 +66,7 @@ const emptyDraft = () => ({
 })
 
 export const WhatsAppBotCreate = (props) => {
-  const { open, brandsState, createState, loadBrands, loadMoreBrands, createBot, onCreated, onClose } = props
+  const { open, brandsState, createState, loadBrands, loadMoreBrands, addBrand, createBot, onCreated, onClose } = props
   const { loading, loaded, error, brands, loadingMore = false, hasNextPage = false } = brandsState
   const [, t] = useLanguage()
   const toastApi = useToast()
@@ -77,11 +74,16 @@ export const WhatsAppBotCreate = (props) => {
   const uid = useId()
   const [draft, setDraft] = useState(emptyDraft)
   const [pinPrompt, setPinPrompt] = useState(false)
+  const [createBrandOpen, setCreateBrandOpen] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const brandSelectRef = useRef(null)
 
   useEffect(() => {
     if (!open) return
     setDraft(emptyDraft())
     setPinPrompt(false)
+    setCreateBrandOpen(false)
+    setConfirmDiscard(false)
     loadBrands()
   }, [open])
 
@@ -94,7 +96,26 @@ export const WhatsAppBotCreate = (props) => {
   const isBusinessLogin = draft.authType === AUTH_BUSINESS_LOGIN
   const basicsReady = Boolean(draft.franchiseId) && Boolean(chosenLanguageCode(draft.languageCode)) && Boolean(chosenBranchMode(draft.branchSelectionMode))
 
+  // The scrim, Escape, Cancel and the close button ask first when the form holds something typed or chosen; the draft is lost otherwise.
+  const dirty = JSON.stringify(draft) !== JSON.stringify(emptyDraft())
+  const requestClose = () => {
+    if (dirty && !saving) {
+      setConfirmDiscard(true)
+      return
+    }
+    onClose()
+  }
+
   const notify = (message) => showToast?.(ToastType.Info, message, 5000)
+
+  // redesign the quick-create dialog hands back the new brand (its own onSelectedBrand). It joins the picker's
+  // options without a refetch, becomes the draft's brand and every other value the user already typed stays; the focus
+  // return of CreateBrandDialog (`returnFocus={brandSelectRef}`) sends the focus to the picker once it closes.
+  const handleBrandCreated = (brand) => {
+    addBrand?.(brand)
+    update('franchiseId', String(brand.id))
+    setCreateBrandOpen(false)
+  }
 
   const createAndClose = async () => {
     const created = await createBot(draft)
@@ -125,52 +146,66 @@ export const WhatsAppBotCreate = (props) => {
   }
 
   return (
-    <SideBar open={open} onClose={onClose} defaultSideBarWidth={640} sidebarId='whatsapp_bot_create'>
+    <>
+    <Sheet
+      open={open}
+      onOpenChange={(next) => { if (!next) requestClose() }}
+      title={t('ADD_WHATSAPP_BOT', 'Add WhatsApp bot')}
+      closeLabel={t('CLOSE', 'Close')}
+      className='wabot-sheet'
+      id='whatsapp_bot_create'
+    >
       <PanelBody as='form' onSubmit={submit}>
-        <PanelTitle>{t('ADD_WHATSAPP_BOT', 'Add WhatsApp bot')}</PanelTitle>
         {(loading || !loaded) && !error && <SettingsSkeleton />}
         {error && (
           <ErrorBox role='alert'>
             <p>{t('WHATSAPP_BOT_BRANDS_ERROR', 'The brands could not be loaded.')} {error.map(code => t(code, code)).join(', ')}</p>
-            <Button type='button' color='primary' borderRadius='8px' onClick={loadBrands}>
+            <Button variant='primary' onClick={loadBrands}>
               {t('RETRY', 'Retry')}
             </Button>
           </ErrorBox>
         )}
-        {loaded && !loading && !error && brands.length === 0 && (
-          <Hint>{t('WHATSAPP_BOT_NO_BRANDS', 'There are no brands yet.')}</Hint>
-        )}
-        {loaded && !loading && !error && brands.length > 0 && (
+        {loaded && !loading && !error && (
           <>
             <Field as='div'>
               {t('WHATSAPP_BOT_BRAND', 'Brand')}
-              <BrandSelect
-                aria-label={t('WHATSAPP_BOT_BRAND', 'Brand')}
-                value={draft.franchiseId}
-                brands={brands}
-                loading={loading}
-                loadingMore={loadingMore}
-                hasNextPage={hasNextPage}
-                onLoadMore={loadMoreBrands}
-                placeholder={t('WHATSAPP_BOT_SELECT_BRAND', 'Select a brand')}
-                loadingLabel={t('WHATSAPP_BOT_BRANDS_LOADING', 'Loading brands...')}
-                loadingMoreLabel={t('WHATSAPP_BOT_BRANDS_LOADING_MORE', 'Loading more brands...')}
-                disabledLabel={t('WHATSAPP_BOT_BRAND_DISABLED_LABEL', 'Disabled')}
-                onChange={(franchiseId) => update('franchiseId', franchiseId)}
-              />
+              {brands.length === 0
+                ? (
+                  <EmptyState
+                    size='inline'
+                    icon={Store}
+                    title={t('WHATSAPP_BOT_NO_BRANDS', 'There are no brands yet.')}
+                    description={t('WHATSAPP_BOT_NO_BRANDS_HINT', 'Each bot answers for one brand.')}
+                    action={
+                      <Button variant='primary' size='sm' onClick={() => setCreateBrandOpen(true)}>
+                        {t('CREATE_BRAND', 'Create brand')}
+                      </Button>
+                    }
+                  />
+                  )
+                : (
+                  <BrandSelect
+                    ref={brandSelectRef}
+                    aria-label={t('WHATSAPP_BOT_BRAND', 'Brand')}
+                    value={draft.franchiseId}
+                    brands={brands}
+                    loading={loading}
+                    loadingMore={loadingMore}
+                    hasNextPage={hasNextPage}
+                    onLoadMore={loadMoreBrands}
+                    placeholder={t('WHATSAPP_BOT_SELECT_BRAND', 'Select a brand')}
+                    loadingLabel={t('WHATSAPP_BOT_BRANDS_LOADING', 'Loading brands...')}
+                    loadingMoreLabel={t('WHATSAPP_BOT_BRANDS_LOADING_MORE', 'Loading more brands...')}
+                    disabledLabel={t('WHATSAPP_BOT_BRAND_DISABLED_LABEL', 'Disabled')}
+                    onChange={(franchiseId) => update('franchiseId', franchiseId)}
+                    onCreateBrand={() => setCreateBrandOpen(true)}
+                    createBrandLabel={t('CREATE_BRAND', 'Create brand')}
+                  />
+                  )}
             </Field>
-            <EnableRow>
-              <span>{t('WHATSAPP_ENABLE_AGENT', 'Enable Agent')}</span>
-              <ToggleSwitchContainer>
-                <input
-                  type='checkbox'
-                  aria-label={t('WHATSAPP_ENABLE_AGENT', 'Enable Agent')}
-                  checked={draft.enabled}
-                  onChange={(event) => update('enabled', event.target.checked)}
-                />
-                <Slider />
-              </ToggleSwitchContainer>
-            </EnableRow>
+            <Switch checked={draft.enabled} onCheckedChange={(value) => update('enabled', value)}>
+              {t('WHATSAPP_ENABLE_AGENT', 'Enable Agent')}
+            </Switch>
             <Field as='div'>
               {t('WHATSAPP_BOT_BRANCH_LABEL', 'Branch selection')}
               <BranchSelect
@@ -214,13 +249,13 @@ export const WhatsAppBotCreate = (props) => {
                 <ColorField
                   label={t('WHATSAPP_BOT_PRIMARY_COLOR', 'Primary color')}
                   value={draft.primaryColor}
-                  fallback={DEFAULT_PRIMARY}
+                  fallback={DEFAULT_BOT_PRIMARY}
                   onChange={(value) => update('primaryColor', value)}
                 />
                 <ColorField
                   label={t('WHATSAPP_BOT_SECONDARY_COLOR', 'Secondary color')}
                   value={draft.secondaryColor}
-                  fallback={DEFAULT_SECONDARY}
+                  fallback={DEFAULT_BOT_SECONDARY}
                   onChange={(value) => update('secondaryColor', value)}
                 />
               </ColorPair>
@@ -265,7 +300,7 @@ export const WhatsAppBotCreate = (props) => {
               </AuthOptions>
               {isManual && (
                 <Warning>
-                  <ExclamationTriangle aria-hidden size={18} color='#B88A00' />
+                  <TriangleAlert className='wabot-warning-icon' />
                   <span>
                     {t('WHATSAPP_AUTH_CHANGE_WARNING', 'Changing the authentication method may cause the agent to stop working with the current configuration. If you start a new configuration, make sure to complete it.')}
                   </span>
@@ -274,8 +309,7 @@ export const WhatsAppBotCreate = (props) => {
               {isBusinessLogin && (
                 <ConnectBlock>
                   <ConnectionBadge>{t('WHATSAPP_STATUS_NOT_CONNECTED', 'Not connected')}</ConnectionBadge>
-                  <Button type='button' color='primary' borderRadius='8px' disabled={saving} onClick={connect}>
-                    <Whatsapp aria-hidden='true' style={{ marginRight: 8 }} />
+                  <Button variant='primary' icon={MessageSquare} disabled={saving} onClick={connect}>
                     {saving
                       ? t('WHATSAPP_CONNECTING', 'Connecting')
                       : t('WHATSAPP_CONNECT_BUTTON', 'Connect with WhatsApp Business')}
@@ -287,78 +321,78 @@ export const WhatsAppBotCreate = (props) => {
                   {isManual && (
                     <>
                       <LabeledField label={t('WHATSAPP_PHONE_NUMBER_ID', 'Phone number ID')} help={t('WHATSAPP_PHONE_ID_HINT', 'Meta phone number ID for this WhatsApp line')}>
-                        <Input
+                        <TextField
                           inputMode='numeric'
                           aria-label={t('WHATSAPP_PHONE_NUMBER_ID', 'Phone number ID')}
                           value={draft.phoneNumberId}
-                          onChange={(event) => update('phoneNumberId', digitsOnly(event.target.value))}
+                          onChange={(value) => update('phoneNumberId', digitsOnly(value))}
                         />
                       </LabeledField>
                       <LabeledField label={t('WHATSAPP_COUNTRY_CODE', 'Country code')} help={t('WHATSAPP_COUNTRY_HINT', 'Phone number country code, such as 1 for the US or 44 for the UK')}>
-                        <Input
+                        <TextField
                           inputMode='numeric'
                           maxLength={3}
                           aria-label={t('WHATSAPP_COUNTRY_CODE', 'Country code')}
                           value={draft.countryCode}
-                          onChange={(event) => update('countryCode', digitsOnly(event.target.value))}
+                          onChange={(value) => update('countryCode', digitsOnly(value))}
                         />
                       </LabeledField>
                       <LabeledField label={t('WHATSAPP_PHONE', 'Phone number')} help={t('WHATSAPP_PHONE_HINT', 'WhatsApp Business phone number without the country code')}>
-                        <Input
+                        <TextField
                           inputMode='numeric'
                           maxLength={12}
                           aria-label={t('WHATSAPP_PHONE', 'Phone number')}
                           value={draft.phoneNumber}
-                          onChange={(event) => update('phoneNumber', digitsOnly(event.target.value))}
+                          onChange={(value) => update('phoneNumber', digitsOnly(value))}
                         />
                       </LabeledField>
                       <LabeledField label={t('WHATSAPP_ACCESS_TOKEN', 'Access token')} help={t('WHATSAPP_TOKEN_HINT', 'WhatsApp Business API access token')}>
-                        <Input
+                        <TextField
                           type='password'
                           autoComplete='new-password'
                           spellCheck={false}
                           maxLength={512}
                           aria-label={t('WHATSAPP_ACCESS_TOKEN', 'Access token')}
                           value={draft.accessToken}
-                          onChange={(event) => update('accessToken', event.target.value)}
+                          onChange={(value) => update('accessToken', value)}
                         />
                       </LabeledField>
                       <LabeledField label={t('WHATSAPP_WABA_ID', 'WhatsApp Business Account ID')} help={t('WHATSAPP_WABA_HINT', 'WhatsApp Business Account ID')}>
-                        <Input
+                        <TextField
                           aria-label={t('WHATSAPP_WABA_ID', 'WhatsApp Business Account ID')}
                           value={draft.wabaId}
-                          onChange={(event) => update('wabaId', event.target.value)}
+                          onChange={(value) => update('wabaId', value)}
                         />
                       </LabeledField>
                     </>
                   )}
                   {isBusinessLogin && (
                     <LabeledField label={t('WHATSAPP_PIN', 'Two-step verification PIN')} help={t('WHATSAPP_PIN_HINT', 'Six digits. If you leave it empty, Meta registration uses a generated PIN that you can download later.')}>
-                      <Input
+                      <TextField
                         type='password'
                         inputMode='numeric'
                         autoComplete='new-password'
                         maxLength={6}
                         aria-label={t('WHATSAPP_PIN', 'Two-step verification PIN')}
                         value={draft.pin}
-                        onChange={(event) => update('pin', digitsOnly(event.target.value).slice(0, 6))}
+                        onChange={(value) => update('pin', digitsOnly(value).slice(0, 6))}
                       />
                     </LabeledField>
                   )}
                   <LabeledField label={t('WHATSAPP_WELCOME_MESSAGE', 'Welcome message')} help={t('WHATSAPP_WELCOME_HINT', 'First message sent when a customer starts a conversation')}>
-                    <Input
+                    <TextField
                       maxLength={2000}
                       aria-label={t('WHATSAPP_WELCOME_MESSAGE', 'Welcome message')}
                       value={draft.welcomeMessage}
-                      onChange={(event) => update('welcomeMessage', event.target.value)}
+                      onChange={(value) => update('welcomeMessage', value)}
                     />
                   </LabeledField>
                   <LabeledField label={t('WHATSAPP_FALLBACK_MESSAGE', 'Fallback support message')} help={t('WHATSAPP_FALLBACK_HINT', 'Message sent when no location is available or the customer asks for support')}>
-                    <Input
+                    <TextField
                       maxLength={2000}
                       aria-label={t('WHATSAPP_FALLBACK_MESSAGE', 'Fallback support message')}
                       value={draft.fallbackSupportMessage}
-                      onChange={(event) => update('fallbackSupportMessage', event.target.value)}
+                      onChange={(value) => update('fallbackSupportMessage', value)}
                     />
                   </LabeledField>
                 </FieldGrid>
@@ -370,25 +404,43 @@ export const WhatsAppBotCreate = (props) => {
               </ErrorBox>
             )}
             <PanelActions>
-              <Button type='button' color='primary' borderRadius='8px' outline onClick={onClose}>
+              <Button onClick={requestClose}>
                 {t('CANCEL', 'Cancel')}
               </Button>
-              <Button type='submit' color='primary' borderRadius='8px' disabled={saving || (!isBusinessLogin && !ready)}>
+              <Button type='submit' variant='primary' disabled={saving || (!isBusinessLogin && !ready)}>
                 {saving ? t('WHATSAPP_BOT_CREATING', 'Creating') : t('CREATE', 'Create')}
               </Button>
             </PanelActions>
           </>
         )}
       </PanelBody>
-        <PinMissingConfirm
-          open={pinPrompt}
-          onContinue={() => {
-            setPinPrompt(false)
-            createAndClose()
-          }}
-          onChangePin={() => setPinPrompt(false)}
-          onClose={() => setPinPrompt(false)}
-        />
-      </SideBar>
+    </Sheet>
+    <PinMissingConfirm
+      open={pinPrompt}
+      onContinue={() => {
+        setPinPrompt(false)
+        createAndClose()
+      }}
+      onChangePin={() => setPinPrompt(false)}
+      onClose={() => setPinPrompt(false)}
+    />
+    <CreateBrandDialog
+      open={createBrandOpen}
+      onClose={() => setCreateBrandOpen(false)}
+      onCreated={handleBrandCreated}
+      returnFocus={brandSelectRef}
+    />
+    <ConfirmDialog
+      open={confirmDiscard}
+      title={t('ORDER_PANEL_DISCARD_TITLE', 'Discard your changes?')}
+      confirmLabel={t('DISCARD', 'Discard')}
+      cancelLabel={t('KEEP_EDITING', 'Keep editing')}
+      closeLabel={t('CLOSE', 'Close')}
+      onConfirm={() => { setConfirmDiscard(false); onClose() }}
+      onCancel={() => setConfirmDiscard(false)}
+    >
+      {t('DRIVERS_DISCARD_BODY', 'What you changed here is not saved yet.')}
+    </ConfirmDialog>
+    </>
   )
 }

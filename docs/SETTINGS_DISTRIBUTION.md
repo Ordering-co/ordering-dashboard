@@ -28,7 +28,7 @@ Settings were split by **API parent folder** (`key_basic`, `key_pro`, `key_enter
 | Old page | Old URL | What it really was | Who saw it |
 | --- | --- | --- | --- |
 | Basic | `/settings/basic` | Formats, maps, order types, Stripe | Everyone |
-| Standard | `/settings/standard` | Checkout form fields | Everyone |
+| Standard | `/settings/standard` | Per-site sign-up, profile and address fields | Everyone |
 | Operation | `/settings/operation` | Guest checkout fields | Everyone |
 | Pages | `/settings/pages` | Website pages | Everyone |
 | All-in-one | `/all-settings` | Dump of many categories | Everyone |
@@ -93,6 +93,7 @@ These tabs used to **edit** project configs. They now **link** to the hub. That 
 | Gift card **configs** | Gift card settings page **and** Settings | Settings > Payments > Gift cards. `/gift-cards` stays **inventory** only |
 | Delivery company **configs** | My addons / addon page | Settings > Drivers > Delivery companies |
 | Delivery company **list** | Mixed with configs | Delivery tab (operations) |
+| School module on/off | Schools | Settings in Dashboard → Modules. Direct visits to Schools reuse the same administrator toggle. |
 | Appointments **list** | Mixed with configs | Orders |
 | Professionals **list** | Mixed with configs | Users |
 
@@ -103,7 +104,6 @@ These are not project-config lists. Do not move them into `/settings`.
 | Surface | Stays here | Why |
 | --- | --- | --- |
 | Dashboard theme | My Products > Dashboard | Look of the dashboard, not a marketplace config |
-| School module on/off | Schools tab | Module switch, not a Settings category |
 | DoorDash, Uber Direct, and similar **credentials** | Connect | Plugin credentials for delivery companies |
 | Gift card **inventory** | Orders > Gift cards | Stock, not configs |
 | Logs Audit | `/settings/logs` | Separate tool. Not part of the hub |

@@ -41,6 +41,7 @@ import {
   getProductApp,
   getProductDomains,
   getProductHasThemes,
+  getProductIsFullWebsite,
   getProductKind,
   getStatusLabel,
   getTypeLabel,
@@ -50,6 +51,10 @@ import {
 } from '../utils'
 import { BuilderThemeEditorView, BuilderWebThemes } from '../BuilderWebTheme'
 import { BuilderWebSiteSettings } from '../BuilderWebSite'
+import { BuilderWebPages } from '../BuilderWebPages'
+import { BuilderWebNavigation } from '../BuilderWebNavigation'
+import { BuilderWebModals } from '../BuilderWebModals'
+import { BuilderWebImport } from '../BuilderWebImport'
 import { BuilderAppGeneral } from './BuilderAppGeneral'
 import { BuilderWebOverview } from './BuilderWebOverview'
 import { BuilderChecksPanel } from './BuilderChecksPanel'
@@ -96,6 +101,10 @@ const BuilderProductDetailUI = (props) => {
     mergeProduct,
     updateApp,
     updatePlatform,
+    siteHasModals,
+    websitesState,
+    loadWebsites,
+    linkWebsite,
     failPage,
     latestBuildsState,
     reloadLatestBuilds,
@@ -134,7 +143,7 @@ const BuilderProductDetailUI = (props) => {
   const isWeb = !!product && getProductKind(product) === 'web'
   // The Theme tab follows `has_themes`, not the kind: a website, or an app like the Marketplace App
   const hasThemes = !!product && getProductHasThemes(product)
-  const webTabItems = getWebDetailTabs(hasThemes)
+  const webTabItems = getWebDetailTabs(hasThemes, isWeb && getProductIsFullWebsite(product), isWeb && !!siteHasModals)
   const appTabItems = getAppDetailTabs(hasThemes)
   const tab = isWeb ? getWebDetailTab(rawTab, webTabItems) : getDetailTab(rawTab, appTabItems)
   const editingTheme = hasThemes && tab === 'theme' && editingThemeId
@@ -146,6 +155,7 @@ const BuilderProductDetailUI = (props) => {
   const platformOrder = platformRows.map(row => row.platform)
   // A website at its own domain can't go to draft or be archived until the domain is removed (product.domain_configured)
   const ownDomain = isWeb ? getOwnDomain(product) : null
+  const archiveDomain = archiveOpen && isWeb ? getProductDomains(product)[0]?.domain : null
   const statusLockMessage = t('BUILDER_STATUS_DOMAIN_LOCK', 'A website with its own domain can’t be moved to draft or archived. Remove the domain first.')
 
   const goToTab = (next, group = null) => {
@@ -412,8 +422,29 @@ const BuilderProductDetailUI = (props) => {
     )
   }
 
+  const fullWebsite = isWeb && getProductIsFullWebsite(product)
   const webTabs = webTabItems.map(item => ({ value: item.value, label: item.label(t) }))
   const appTabs = appTabItems.map(item => ({ value: item.value, label: item.label(t) }))
+
+  const webSections = isWeb && (
+    <Tabs label={t('BUILDER_WEB_SECTIONS', 'Website sections')} value={tab} onValueChange={(next) => goToTab(next)} items={webTabs}>
+      <TabPanel value={tab} className='odc-bd-panel'>
+        {tab === 'general' && <BuilderWebOverview product={product} onPageFailure={failPage} onOwnDomainChange={handleOwnDomainChange} />}
+        {tab === 'site' && <BuilderWebSiteSettings product={product} onPageFailure={failPage} onProductChange={mergeProduct} />}
+        {tab === 'pages' && <BuilderWebPages product={product} onPageFailure={failPage} />}
+        {tab === 'navigation' && <BuilderWebNavigation product={product} onPageFailure={failPage} onProductChange={mergeProduct} />}
+        {tab === 'modals' && <BuilderWebModals product={product} onPageFailure={failPage} onProductChange={mergeProduct} onGoToSettings={() => goToTab('site')} />}
+        {tab === 'theme' && (
+          <>
+            <InlineNotice tone='info' icon={Info} live={false}>
+              {t('BUILDER_HINT_THEME', 'How your website looks. Your customers see the active theme; changes reach them after you publish.')}
+            </InlineNotice>
+            <BuilderWebThemes product={product} onPageFailure={failPage} onEditTheme={editTheme} />
+          </>
+        )}
+      </TabPanel>
+    </Tabs>
+  )
 
   return (
     <div className='odc-root odc-bd-page'>
@@ -500,20 +531,9 @@ const BuilderProductDetailUI = (props) => {
               </div>
 
               {isWeb && (
-                <Tabs label={t('BUILDER_WEB_SECTIONS', 'Website sections')} value={tab} onValueChange={(next) => goToTab(next)} items={webTabs}>
-                  <TabPanel value={tab} className='odc-bd-panel'>
-                    {tab === 'general' && <BuilderWebOverview product={product} onPageFailure={failPage} onOwnDomainChange={handleOwnDomainChange} />}
-                    {tab === 'site' && <BuilderWebSiteSettings product={product} onPageFailure={failPage} onProductChange={mergeProduct} onGoToTheme={() => goToTab('theme')} />}
-                    {tab === 'theme' && (
-                      <>
-                        <InlineNotice tone='info' icon={Info} live={false}>
-                          {t('BUILDER_HINT_THEME', 'How your website looks. Your customers see the active theme; changes reach them after you publish.')}
-                        </InlineNotice>
-                        <BuilderWebThemes product={product} onPageFailure={failPage} onEditTheme={editTheme} />
-                      </>
-                    )}
-                  </TabPanel>
-                </Tabs>
+                fullWebsite
+                  ? <BuilderWebImport product={product} formatDate={formatDate} onApplied={reloadProduct} onGoToSettings={() => goToTab('site')}>{webSections}</BuilderWebImport>
+                  : webSections
               )}
 
               {!app && !isWeb && (
@@ -545,7 +565,15 @@ const BuilderProductDetailUI = (props) => {
                     <TabPanel value={tab} className='odc-bd-panel'>
                       <InlineNotice tone='info' icon={Info} live={false}>{tabHints[tab]}</InlineNotice>
                       {tab === 'general' && (
-                        <BuilderAppGeneral app={app} updateApp={updateApp} updatePlatform={updatePlatform} />
+                        <BuilderAppGeneral
+                          app={app}
+                          product={product}
+                          updateApp={updateApp}
+                          updatePlatform={updatePlatform}
+                          websitesState={websitesState}
+                          loadWebsites={loadWebsites}
+                          linkWebsite={linkWebsite}
+                        />
                       )}
                       {tab === 'theme' && <BuilderWebThemes product={product} onPageFailure={failPage} onEditTheme={editTheme} />}
                       {tab === 'appearance' && <BuilderAppColors {...tabProps} />}
@@ -587,10 +615,12 @@ const BuilderProductDetailUI = (props) => {
         onCancel={() => setArchiveOpen(false)}
       >
         <p>
-          {isWeb
+          {archiveDomain
             ? t('BUILDER_ARCHIVE_HELP_WEB', 'For now this only labels the website as archived. It stays online at _domain_; you can bring it back at any time.')
-              .replace('_domain_', getProductDomains(product)[0]?.domain || '')
-            : t('BUILDER_ARCHIVE_HELP_BUILDS', 'Archived apps can’t build from here. Installed apps keep working, and you can bring it back at any time.')}
+              .replace('_domain_', archiveDomain)
+            : isWeb
+              ? t('BUILDER_ARCHIVE_HELP_WEB_WITHOUT_ADDRESS', 'You can restore this website at any time.')
+              : t('BUILDER_ARCHIVE_HELP_BUILDS', 'Archived apps can’t build from here. Installed apps keep working, and you can bring it back at any time.')}
         </p>
       </ConfirmDialog>
 

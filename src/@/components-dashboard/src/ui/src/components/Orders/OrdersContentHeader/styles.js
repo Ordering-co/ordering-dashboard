@@ -1,16 +1,17 @@
 import styled, { css } from 'styled-components'
+import { minWidth, maxWidth } from '../../../../../utils/breakpoints'
 
 export const OrderContentHeaderContainer = styled.div`
   display: flex;
   justify-content: space-between;
-  min-width: 300px;
-  width: 100%;
+  min-inline-size: var(--od-x-drawer);
+  inline-size: 100%;
 
-  @media (max-width: 768px) {
+  @media ${maxWidth(768)} {
     flex-direction: column;
   }
 
-  @media (max-width: 1200px) {
+  @media ${maxWidth(1200)} {
     ${({ isDisableControl }) => !isDisableControl && css`
       flex-direction: column;
     `}
@@ -20,46 +21,46 @@ export const HeaderSection = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: fit-content;
-  padding-bottom: 15px;
+  inline-size: fit-content;
+  padding-bottom: var(--od-space-4);
   > button {
-    margin-inline-start: -8px;
-    margin-inline-end: 8px;
+    margin-inline-start: calc(var(--od-space-2) * -1);
+    margin-inline-end: var(--od-space-2);
 
     svg {
-      width: 25px;
-      height: 25px;
+      inline-size: var(--od-x-icon-lg);
+      block-size: var(--od-x-icon-lg);
     }
 
     &.tour_btn {
-      margin-inline-start: 8px;
-      margin-inline-end: -8px;
+      margin-inline-start: var(--od-space-2);
+      margin-inline-end: calc(var(--od-space-2) * -1);
       svg {
-        width: 20px;
-        height: 20px;
+        inline-size: var(--od-x-icon-md);
+        block-size: var(--od-x-icon-md);
       }
     }
   }
 `
 export const HeaderTitle = styled.p`
-  color: ${(props) => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+  color: var(--od-text);
   font-size: var(--od-type-title-size);
-  font-weight: bold;
-  margin: 0px;
+  font-weight: var(--od-font-weight-bold);
+  margin: 0;
   text-transform: capitalize;
   white-space: nowrap;
 
-  @media (max-width: 560px) {
-    width: calc(100% - 50px);
+  @media ${maxWidth(560)} {
+    inline-size: calc(100% - var(--od-x-avatar-lg) * 1.5);
   }
 `
 export const TopRightSection = styled.div`
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   flex-direction: column-reverse;
   flex-wrap: nowrap;
-  margin: 0px 0px 10px;
-  margin-inline-start: 15px;
+  margin: 0 0 var(--od-x-space-2-5);
+  margin-inline-start: var(--od-space-4);
 
   ${({ isCustomLayout }) => !isCustomLayout && css`
     justify-content: flex-end;
@@ -67,35 +68,35 @@ export const TopRightSection = styled.div`
 
   ${({ isCustomLayout }) => isCustomLayout && css`
     .websocket-container {
-      padding-bottom: 10px;
+      padding-bottom: var(--od-x-space-2-5);
     }
   `}
 
-  @media (min-width: 799px) {
+  @media ${minWidth(799)} {
     flex-direction: ${({ isCustomLayout }) => (isCustomLayout) ? 'column-reverse' : 'row'};
     align-items: ${({ isCustomLayout }) => (isCustomLayout) ? 'flex-start' : 'center'};
   }
 `
 
 export const WrapperHeaderFilterGroup = styled.div`
-  width: 100%;
-  max-width: 850px;
+  inline-size: 100%;
+  max-inline-size: var(--od-x-page-content);
 `
 
 export const WrapperConnectionStatus = styled.div`
   display: flex;
   .websocket-container {
-    padding-bottom: 0px !important;
+    padding-bottom: 0 !important;
   }
 `
 
 export const SLAControlsWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-top: 10px;
+  margin-top: var(--od-x-space-2-5);
 
-  @media (min-width: 768px) {
-    margin-top: 0px;
+  @media ${minWidth(768)} {
+    margin-top: 0;
   }
 `
 
@@ -103,35 +104,35 @@ export const WrapperSearchAndFilter = styled.div`
   position: relative;
   display: flex;
   align-items: center;
-  margin-top: 10px;
+  margin-top: var(--od-x-space-2-5);
 
   ${({ fullWidth }) => fullWidth && css`
-    width: 100%;
+    inline-size: 100%;
     > div {
-      width: 100%;
+      inline-size: 100%;
 
       input {
-        width: 100%;
+        inline-size: 100%;
       }
     }
   `}
 
   input {
-    background: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors.secundary};
+    background: var(--od-surface-subtle);
     border: none;
   }
 
   > button {
-    margin-inline-start: 8px;
+    margin-inline-start: var(--od-space-2);
   }
 
-  @media (min-width: 760px) {
-    margin: 20px 0 10px 0;
+  @media ${minWidth(760)} {
+    margin: var(--od-x-page-gutter) 0 var(--od-x-space-2-5) 0;
   }
 
-  @media (min-width: 992px) {
+  @media ${minWidth(992)} {
     ${({ fullWidth }) => !fullWidth && css`
-      margin: 0px;
+      margin: 0;
     `}
   }
 `

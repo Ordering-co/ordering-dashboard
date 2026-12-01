@@ -1,4 +1,5 @@
 import React from 'react'
+import { Tooltip } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Tooltip'
 
 import {
   Tab as ActiveStateTab,
@@ -40,10 +41,7 @@ import {
 } from '../../../src/@/components-dashboard/src/ui/src/components/Users/UserMetaFields/styles'
 import { Camera } from '../../../src/@/components-dashboard/src/ui/src/components/Users/UserProfileForm/styles'
 import { Option as TypeSelectorOption } from '../../../src/@/components-dashboard/src/ui/src/components/Users/UserTypeSelector/styles'
-import {
-  HeaderTitleContainer,
-  InfoContent
-} from '../../../src/@/components-dashboard/src/ui/src/components/Users/UsersListingHeader/styles'
+import { HeaderTitleContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Users/UsersListingHeader/styles'
 
 // Presentation-only fixture: the real Users styled surfaces, no controller,
 // SDK, account or network. Every interactive node here is a native <button>
@@ -161,10 +159,9 @@ export const UsersA1StylesFixture = () => {
         </button>
       </HeaderTitleContainer>
 
-      <div style={{ position: 'relative' }}>
+      <Tooltip content={<span data-testid='listing-header-info-content'>Includes disabled accounts</span>}>
         <button type='button' aria-label='User count info' data-testid='listing-header-info-trigger'>i</button>
-        <InfoContent data-testid='listing-header-info-content'>Includes disabled accounts</InfoContent>
-      </div>
+      </Tooltip>
     </main>
   )
 }

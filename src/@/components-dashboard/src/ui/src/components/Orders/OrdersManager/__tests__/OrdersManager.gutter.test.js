@@ -3,6 +3,7 @@
 // screen. The rule lives next to the container; from 768px up the padding is the one of today.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+/* eslint-disable no-template-curly-in-string */
 import { describe, expect, it } from 'vitest'
 
 const source = readFileSync(path.join(__dirname, '../styles.js'), 'utf8')
@@ -11,16 +12,16 @@ const cards = readFileSync(path.join(__dirname, '../../../Shared/Product/record-
 
 describe('OrdersListContainer · mobile gutter (5.6-B)', () => {
   it('keeps the padding of today outside the phone media query', () => {
-    expect(container).toMatch(/\n {2}padding: 20px;/)
-    expect(container).toMatch(/isSelectedOrders && css`\n {4}margin-top: 0px;\n {4}padding: 20px 0 0 0;\n {2}`/)
+    expect(container).toMatch(/\n {2}padding: var\(--od-x-page-gutter\);/)
+    expect(container).toMatch(/isSelectedOrders && css`\n {4}margin-top: 0;\n {4}padding: var\(--od-x-page-gutter\) 0 0 0;\n {2}`/)
   })
 
   it('pads the inline sides with the mobile gutter token below 768px, for the page and for the lateral bars', () => {
-    const phone = container.match(/@media \(max-width: 767px\)\s*{([\s\S]*?)\n {2}}/)
+    const phone = container.match(/@media \$\{maxWidth\(767\)\}\s*{([\s\S]*?)\n {2}}/)
     expect(phone).not.toBeNull()
     expect(phone[1]).toMatch(/padding-inline:\s*var\(--od-x-page-gutter-mobile\)/)
     // Declared after the lateral-bar override, so it wins there too (the cards bleed out of it as well).
-    expect(container.indexOf('@media (max-width: 767px)')).toBeGreaterThan(container.indexOf('isSelectedOrders && css'))
+    expect(container.indexOf('@media ${maxWidth(767)}')).toBeGreaterThan(container.indexOf('isSelectedOrders && css'))
   })
 
   it('is the same token the cards bleed out of', () => {

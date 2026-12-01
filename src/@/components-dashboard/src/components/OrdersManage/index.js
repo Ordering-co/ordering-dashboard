@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useWebsocket } from '../../contexts/WebsocketContext'
+import { useResync } from '../../utils/useResync'
 import { useConfig } from '../../contexts/ConfigContext'
 import { isOrderStatusRegressionError } from '../../utils'
 import { useLanguage } from '../../contexts/LanguageContext'
@@ -548,12 +549,21 @@ export const OrdersManage = (props) => {
     handleChangeMultiOrderStatus(selectedOrderIds[0])
   }, [selectedOrderIds, startMulitOrderStatusChange])
 
-  useEffect(() => {
-    if (loading) return
+  const loadManageData = () => {
     if (!getDriversByControls && (user?.level === 0 || user?.level === 2 || user?.level === 5)) {
       getDrivers()
     }
     getControlsOrders()
+  }
+
+  // what changed while the socket was down only comes back by asking again
+  useResync(() => {
+    if (!loading) loadManageData()
+  })
+
+  useEffect(() => {
+    if (loading) return
+    loadManageData()
 
     return () => {
       if (requestsState.drivers) {

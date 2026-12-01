@@ -1,14 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Circle, RecordCircleFill } from 'react-bootstrap-icons'
 import { useWindowSize } from '../../../hooks/useWindowSize'
+import { RadioGroup } from '../../Shared/Product'
 import { DriversGroupAutoassignService } from '../DriversGroupAutoassignService'
 
-import {
-  LogisticsContainer,
-  OrderStatusWrapper,
-  RadioButton
-} from './styles'
+import { LogisticsContainer } from './styles'
 
 export const DriversGroupsLogisticsService = (props) => {
   const {
@@ -36,57 +32,24 @@ export const DriversGroupsLogisticsService = (props) => {
     setOpenConfig(false)
   }, [driversGroupState.driversGroup?.id])
 
+  const startStatus = typeof changesState?.orders_group_start_in_status === 'undefined'
+    ? driversGroupState.driversGroup?.orders_group_start_in_status
+    : changesState.orders_group_start_in_status
+
   return (
     <LogisticsContainer
       disabled={actionDisabled}
     >
-      <label>{t('WHEN_WOULD_LIKE_AUTOMATIC_ASSIGNMENT', 'When should this automatic assignment process begin?')}</label>
-      <OrderStatusWrapper
-        onClick={() => handleChangesState({ orders_group_start_in_status: 7 })}
-      >
-        <RadioButton
-          active={
-            (changesState?.orders_group_start_in_status && changesState?.orders_group_start_in_status === 7) ||
-            (typeof changesState?.orders_group_start_in_status === 'undefined' && driversGroupState.driversGroup?.orders_group_start_in_status === 7)
-          }
-        >
-          {
-            ((changesState?.orders_group_start_in_status && changesState?.orders_group_start_in_status === 7) ||
-              (typeof changesState?.orders_group_start_in_status === 'undefined' && driversGroupState.driversGroup?.orders_group_start_in_status === 7)
-            )
-              ? (
-                <RecordCircleFill />
-                )
-              : (
-                <Circle />
-                )
-          }
-        </RadioButton>
-        <span>{t('ACCEPT_BY_BUSINESS', 'Accepted by the business')}</span>
-      </OrderStatusWrapper>
-      <OrderStatusWrapper
-        onClick={() => handleChangesState({ orders_group_start_in_status: 4 })}
-      >
-        <RadioButton
-          active={
-            (changesState?.orders_group_start_in_status && changesState?.orders_group_start_in_status === 4) ||
-            (typeof changesState?.orders_group_start_in_status === 'undefined' && driversGroupState.driversGroup?.orders_group_start_in_status === 4)
-          }
-        >
-          {
-            ((changesState?.orders_group_start_in_status && changesState?.orders_group_start_in_status === 4) ||
-              (typeof changesState?.orders_group_start_in_status === 'undefined' && driversGroupState.driversGroup?.orders_group_start_in_status === 4)
-            )
-              ? (
-                <RecordCircleFill />
-                )
-              : (
-                <Circle />
-                )
-          }
-        </RadioButton>
-        <span>{t('READY_FOR_PICKUP', 'Ready for pickup')}</span>
-      </OrderStatusWrapper>
+      <RadioGroup
+        label={t('WHEN_WOULD_LIKE_AUTOMATIC_ASSIGNMENT', 'When should this automatic assignment process begin?')}
+        disabled={actionDisabled}
+        value={startStatus ?? null}
+        onValueChange={status => handleChangesState({ orders_group_start_in_status: status })}
+        options={[
+          { value: 7, label: t('ACCEPT_BY_BUSINESS', 'Accepted by the business') },
+          { value: 4, label: t('READY_FOR_PICKUP', 'Ready for pickup') }
+        ]}
+      />
       <DriversGroupAutoassignService {...props} />
     </LogisticsContainer>
   )

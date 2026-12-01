@@ -166,7 +166,7 @@ const BusinessTypeDetailUI = (props) => {
         <ImageField
           key={`type-image-${resetKey}`}
           label={labels.image}
-          hint={t('STORE_IMAGE_HINT', 'PNG or JPG, up to 2 MB. Drag an image here or choose one.')}
+          hint={t('STORE_IMAGE_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB. Drag an image here or choose one.')}
           changeLabel={t('BUSINESS_TYPE_CHANGE_IMAGE', 'Change category image')}
           changeText={t('CHANGE', 'Change')}
           cropTitle={t('IMAGE_CROP', 'Image crop')}

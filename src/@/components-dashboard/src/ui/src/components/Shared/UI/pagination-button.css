@@ -1,11 +1,11 @@
 .od-ui:where(.od-compact-pagination) {
   @apply od-flex od-items-center;
-  margin-top: 5px;
+  margin-top: var(--od-x-space-1-5);
 }
 
 .od-ui:where(.od-compact-pagination-state) {
   @apply od-flex;
-  min-width: 140px;
+  min-width: var(--od-x-pagination-state-min);
   color: var(--od-compact-pagination-text);
   font-family: var(--od-compact-pagination-font);
   font-size: var(--od-compact-pagination-font-size);
@@ -17,11 +17,11 @@
   height: var(--od-compact-pagination-compact-height);
   min-width: var(--od-compact-pagination-compact-height);
   min-height: var(--od-compact-pagination-compact-height);
-  margin: 0 5px;
+  margin: 0 var(--od-x-space-1-5);
   padding: 0;
   color: var(--od-compact-pagination-text);
   background: transparent;
-  border: 1px solid var(--od-compact-pagination-border);
+  border: var(--od-x-hairline) solid var(--od-compact-pagination-border);
   border-radius: var(--od-compact-pagination-radius-round);
   cursor: pointer;
   outline: none;
@@ -49,8 +49,8 @@
 }
 
 .od-ui:where(.od-compact-pagination-button) svg {
-  width: 16px;
-  height: 16px;
+  width: var(--od-x-icon);
+  height: var(--od-x-icon);
 }
 
 @media (pointer: coarse) {
@@ -63,5 +63,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .od-ui:where(.od-compact-pagination-button) { transition-property: none; transition-duration: 0s; }
+  .od-ui:where(.od-compact-pagination-button) { transition-property: none; transition-duration: var(--od-x-duration-none); }
 }

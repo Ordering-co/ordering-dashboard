@@ -93,8 +93,8 @@
     },
     {
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriverTemporalSchedule/index.js",
-      "line-text": "handleSelectDriverTemporary(driverSchedule?.id, true, moment(date).utc().format('YYYY-MM-DD HH:mm:ss'))",
-      "reason": "Fixed date format in logic (API value, chart axis, parse or comparison); the review confirms whether it is visible; migrated in W4-4",
+      "line-text": "handleSelectDriverTemporary(driverSchedule?.id, true, moment(localDateTime).utc().format('YYYY-MM-DD HH:mm:ss'))",
+      "reason": "Fixed date format in logic (API value, chart axis, parse or comparison); the review confirms whether it is visible; migrated in W4-4;  renamed the local variable when the legacy react-datepicker field became Product DatePicker + TimeField",
       "wave": "W4-4"
     },
     {
@@ -150,13 +150,6 @@
       "line-text": "const API_DATE_FORMAT = 'YYYY-MM-DD HH:mm:ss'",
       "reason": "Fixed date format in logic (API value, chart axis, parse or comparison); the review confirms whether it is visible; migrated in W5",
       "wave": "W5"
-    },
-    {
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/RangeCalendar.jsx",
-      "line-text": "const dateFormat = withTime ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD'",
-      "reason": "Fixed date format in logic (API value, chart axis, parse or comparison); the review confirms whether it is visible; migrated in W6-2",
-      "wave": "W6-2",
-      "count": 2
     },
     {
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/Schedule.jsx",

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useApi } from '../../contexts/ApiContext'
 import { useSession } from '../../contexts/SessionContext'
@@ -23,8 +23,9 @@ export const DriversGroupsList = (props) => {
 
   const [driversGroupsState, setDriversGroupsState] = useState({ groups: [], loading: false, error: null })
   const [driversManagersList, setDriversManagersList] = useState({ managers: [], loading: false, error: null })
-  const [businessesList, setBusinessesList] = useState({ businesses: [], loading: false, error: null })
+  const [businessesList, setBusinessesList] = useState({ businesses: [], loading: !isHeaderComponent, error: null })
   const [businessesSearchValue, setBusinessesSearchValue] = useState('')
+  const businessesRequest = useRef(0)
   const BUSINESSES_PAGE_SIZE = 10
   const [businessesPaginationProps, setBusinessesPaginationProps] = useState({
     currentPage: 1,
@@ -32,7 +33,7 @@ export const DriversGroupsList = (props) => {
     totalPages: null,
     totalItems: null
   })
-  const [paymethodsList, setPaymethodsList] = useState({ paymethods: [], loading: false, error: null })
+  const [paymethodsList, setPaymethodsList] = useState({ paymethods: [], loading: !isHeaderComponent, error: null })
   const [driversList, setDriversList] = useState({ drivers: [], loading: false, error: null })
   const [driversCompanyList, setDriversCompanyList] = useState({ companies: [], loading: false, error: null })
   const [searchValue, setSearchValue] = useState('')
@@ -211,11 +212,12 @@ export const DriversGroupsList = (props) => {
    * Method to get businesses from API with pagination and search
    */
   const getBusinesses = async (page, pageSize, search) => {
-    try {
-      const safePage = Number(page) >= 1 ? Number(page) : 1
-      const safePageSize = Number(pageSize) >= 1 ? Number(pageSize) : BUSINESSES_PAGE_SIZE
+    const requestId = ++businessesRequest.current
+    const safePage = Number(page) >= 1 ? Number(page) : 1
+    const safePageSize = Number(pageSize) >= 1 ? Number(pageSize) : BUSINESSES_PAGE_SIZE
 
-      setBusinessesList({ ...businessesList, loading: true })
+    try {
+      setBusinessesList(current => ({ ...current, loading: true, error: null }))
 
       const conditions = []
       if (search && String(search).trim()) {
@@ -246,6 +248,7 @@ export const DriversGroupsList = (props) => {
           `${ordering.root}/backoffice/businesses?params=id,name,logo&page=${safePage}&page_size=${safePageSize}${whereParam}`,
           requestOptions
         )
+        if (response.ok === false) throw new Error('Could not load stores')
         content = await response.json()
       } else {
         let fetchEndpoint = ordering
@@ -266,20 +269,14 @@ export const DriversGroupsList = (props) => {
         content = response.content
       }
 
-      if (content?.error) {
-        setBusinessesList({ loading: false, error: null, businesses: [] })
-        setBusinessesPaginationProps({
-          currentPage: 1,
-          pageSize: BUSINESSES_PAGE_SIZE,
-          totalPages: null,
-          totalItems: null
-        })
-        return
+      if (requestId !== businessesRequest.current) return
+      if (content?.error || !Array.isArray(content?.result)) {
+        throw new Error('Could not load stores')
       }
 
-      const result = Array.isArray(content?.result) ? content.result : []
-      const totalItems = content?.pagination?.total ?? result.length
-      const totalPages = content?.pagination?.total_pages ?? Math.max(1, Math.ceil(totalItems / safePageSize))
+      const result = content.result
+      const totalItems = content.pagination?.total ?? (content.pagination?.total_pages == null ? result.length : null)
+      const totalPages = content.pagination?.total_pages ?? Math.max(1, Math.ceil(totalItems / safePageSize))
 
       setBusinessesList({ loading: false, error: null, businesses: result })
       setBusinessesPaginationProps({
@@ -289,10 +286,11 @@ export const DriversGroupsList = (props) => {
         totalItems
       })
     } catch (err) {
-      setBusinessesList({ loading: false, error: null, businesses: [] })
+      if (requestId !== businessesRequest.current) return
+      setBusinessesList({ loading: false, error: true, businesses: [] })
       setBusinessesPaginationProps({
-        currentPage: 1,
-        pageSize: BUSINESSES_PAGE_SIZE,
+        currentPage: safePage,
+        pageSize: safePageSize,
         totalPages: null,
         totalItems: null
       })
@@ -343,7 +341,7 @@ export const DriversGroupsList = (props) => {
    */
   const getPaymethods = async () => {
     try {
-      setPaymethodsList({ ...paymethodsList, loading: true })
+      setPaymethodsList(current => ({ ...current, loading: true, error: null }))
       const requestOptions = {
         method: 'GET',
         headers: {
@@ -353,13 +351,14 @@ export const DriversGroupsList = (props) => {
       }
       const response = await fetch(`${ordering.root}/paymethods?params=name,gateway&where={%22enabled%22:true}`, requestOptions)
       const content = await response.json()
-      if (!content.error) {
-        setPaymethodsList({ ...paymethodsList, paymethods: content.result, loading: false })
+      if (response.ok !== false && !content?.error && Array.isArray(content?.result)) {
+        setPaymethodsList({ paymethods: content.result, loading: false, error: null })
       } else {
-        setPaymethodsList({ ...paymethodsList, loading: false, error: content.result }) // redesign (AD-6)
+        const error = content?.result
+        setPaymethodsList({ paymethods: [], loading: false, error: Array.isArray(error) && error.length ? error : true })
       }
     } catch (err) {
-      setPaymethodsList({ ...paymethodsList, loading: false, error: [err.message] })
+      setPaymethodsList({ paymethods: [], loading: false, error: [err.message] })
     }
   }
 

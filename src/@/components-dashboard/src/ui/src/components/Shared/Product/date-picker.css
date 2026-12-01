@@ -34,7 +34,7 @@
 
 /* ── Disabled days: focusable (aria-disabled), never chosen, never only a colour: struck through ── */
 .odc-dr-day[data-disabled] {
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   text-decoration: line-through;
   cursor: not-allowed;
 }

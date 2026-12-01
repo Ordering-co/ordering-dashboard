@@ -3,20 +3,21 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../../../../index'
 import { Button, ChecklistPopover, FilterBar, FilterChips, SearchField } from '../../Shared/Product'
 import { pillValue } from '../../Shared/Product/filterValueText'
-import { MessageSquare, Users } from '../../Shared/Icon'
+import { MessageSquare, Sparkles, Users } from '../../Shared/Icon'
 import { audienceLabel, channelLabel, filterOptions } from './campaignData'
+import { originLabel, originOptions } from './campaignOrigin'
 
 // redesign CA-B3 (decision 2; defects M-CA6, auditor #8): the one-row filter bar of the campaigns list: search (name or channel text, the
-// controller's job), the Channel and Audience pills (each a list of checks), one chip per active value and «Clear filters». It holds no
+// controller's job), the Channel, Audience and Origin pills (each a list of checks), one chip per active value and «Clear filters». It holds no
 // filter state: it shows what K/CampaignListing holds and reports each action once. No Status pill: the raw `status` is not what the
 // table shows for a dynamic campaign (Active/Paused come from `enabled`), so a Status filter would mislead.
 //
 // @param {string}   [props.search]    The search text the controller holds ('' = none).
 // @param {Function} props.onSearch    `(text: string) => void`, called after the wait the search of today had (at once on Enter and on clear).
-// @param {object}   [props.values]    `{ contact_type: string[], audience_type: string[] }`: the raw values the API filters by. A key that is
-//                                     missing is an empty list.
-// @param {Function} props.onChange    `(next: { contact_type, audience_type }) => void`: ALWAYS both keys, complete.
-// @param {Function} props.onClear     `() => void`: «Clear filters» (the host empties the search and both lists).
+// @param {object}   [props.values]    `{ contact_type: string[], audience_type: string[], origin: string[] }`: the raw values the API filters by.
+//                                     A key that is missing is an empty list (an empty Origin list is «All»).
+// @param {Function} props.onChange    `(next: { contact_type, audience_type, origin }) => void`: ALWAYS the three keys, complete.
+// @param {Function} props.onClear     `() => void`: «Clear filters» (the host empties the search and the three lists).
 // @param {React.ReactNode} [props.tools] CM-1: the column manager, in the bar's `tools` slot (the end of the search row, as /orders).
 
 // The wait before the search text reaches the controller: each change of it is a request of the list (SearchBar lazyLoad: 750 ms)
@@ -28,8 +29,9 @@ export const CampaignsFilters = ({ search = '', onSearch, values, onChange, onCl
   const [, t] = useLanguage()
   const channels = idsOf(values, 'contact_type')
   const audiences = idsOf(values, 'audience_type')
+  const origins = idsOf(values, 'origin')
   const options = filterOptions(t)
-  const write = (patch) => onChange?.({ contact_type: channels, audience_type: audiences, ...patch })
+  const write = (patch) => onChange?.({ contact_type: channels, audience_type: audiences, origin: origins, ...patch })
 
   // ---- search: typed here, sent after a wait (at once on Enter and on clear). A value set from outside shows unless the user is typing.
   const [searchText, setSearchText] = useState(search || '')
@@ -72,6 +74,7 @@ export const CampaignsFilters = ({ search = '', onSearch, values, onChange, onCl
   // ---- pills ------------------------------------------------------------------------------------------------------------
   const channelPill = t('CAMPAIGNS_FILTER_CHANNEL', 'Channel')
   const audiencePill = t('CAMPAIGNS_FILTER_AUDIENCE', 'Audience')
+  const originPill = t('CAMPAIGNS_FILTER_ORIGIN', 'Origin')
   const toggle = (ids, id) => (ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id])
   const pickerLabels = {
     searchLabel: t('SEARCH', 'Search'),
@@ -105,6 +108,17 @@ export const CampaignsFilters = ({ search = '', onSearch, values, onChange, onCl
         onClear={() => write({ audience_type: [] })}
         {...pickerLabels}
       />
+      <ChecklistPopover
+        icon={Sparkles}
+        label={originPill}
+        value={pillValue(origins, (id) => originLabel(t, id))}
+        priority='secondary'
+        items={originOptions(t)}
+        selected={origins}
+        onToggle={(id) => write({ origin: toggle(origins, id) })}
+        onClear={() => write({ origin: [] })}
+        {...pickerLabels}
+      />
     </>
   )
 
@@ -118,7 +132,8 @@ export const CampaignsFilters = ({ search = '', onSearch, values, onChange, onCl
   }
   const chips = [
     ...channels.map(id => ({ key: `contact_type:${id}`, label: `${channelPill}: ${channelLabel(t, id)}`, onRemove: () => write({ contact_type: channels.filter(item => item !== id) }) })),
-    ...audiences.map(id => ({ key: `audience_type:${id}`, label: `${audiencePill}: ${audienceLabel(t, id)}`, onRemove: () => write({ audience_type: audiences.filter(item => item !== id) }) }))
+    ...audiences.map(id => ({ key: `audience_type:${id}`, label: `${audiencePill}: ${audienceLabel(t, id)}`, onRemove: () => write({ audience_type: audiences.filter(item => item !== id) }) })),
+    ...origins.map(id => ({ key: `origin:${id}`, label: `${originPill}: ${originLabel(t, id)}`, onRemove: () => write({ origin: origins.filter(item => item !== id) }) }))
   ]
   const narrowing = Boolean(searchText || search) || chips.length > 0
 

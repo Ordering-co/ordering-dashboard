@@ -1,15 +1,13 @@
-import React, { useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { CheckCircleFill, DashCircle } from 'react-bootstrap-icons'
+import React, { useRef, useState } from 'react'
+import { CircleCheck, CircleMinus } from '../Icon'
 import {
   useLanguage,
   useToast,
   ToastType,
   StripeConnectAccount as StripeConnectAccountController
 } from '../../../../../index'
-import { Alert, Confirm } from '../Confirm'
-import { Button } from '../../../styles'
+import { getApiMessageDefault, translateApiMessage } from '../../../../../utils/translateApiMessage'
+import { Button, Dialog, Skeleton, InlineNotice, StatusBadge } from '../Product'
 import {
   AccountActions,
   AccountBadge,
@@ -21,7 +19,6 @@ import {
   AccountHeader,
   AccountHelp,
   AccountId,
-  AccountNotice,
   AccountTitle
 } from './styles'
 
@@ -35,6 +32,11 @@ export const getStripeConnectAccountStatus = (account) => {
   return account.details_submitted ? 'review' : 'pending'
 }
 
+// redesign Status/StatusBadge has no neutral family, so the «none» (not connected) status keeps
+// the local tokenized AccountBadge (also used for «Test mode», which is not a status at all). «review» (submitted, not ready)
+// keeps the pending tone it had: Product's review family means a status regression and adds its icon.
+const STATUS_TO_FAMILY = { ready: 'done', pending: 'pending', review: 'pending' }
+
 const StripeConnectAccountUI = (props) => {
   const {
     ownerType,
@@ -46,8 +48,10 @@ const StripeConnectAccountUI = (props) => {
   } = props
 
   const [, t] = useLanguage()
+  const cancelRef = useRef(null)
   const [, { showToast }] = useToast()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
+  const alertMessages = [alertState.content].flat(2).filter(message => typeof message === 'string' && message)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [blockedUrl, setBlockedUrl] = useState(null)
 
@@ -112,20 +116,30 @@ const StripeConnectAccountUI = (props) => {
   }
 
   return (
-    <AccountCard>
+    <AccountCard aria-busy={accountState.loading}>
       <AccountHeader>
         <AccountTitle>{t('STRIPE_CONNECT_ACCOUNT_TITLE', 'Stripe account')}</AccountTitle>
         {!accountState.loading && !accountState.error && (
           <AccountBadges>
             {account?.sandbox && <AccountBadge>{t('STRIPE_CONNECT_ACCOUNT_TEST_MODE', 'Test mode')}</AccountBadge>}
-            <AccountBadge $tone={status === 'ready' ? 'ready' : status === 'none' ? undefined : 'pending'}>
-              {statusCopy[status]}
-            </AccountBadge>
+            {STATUS_TO_FAMILY[status]
+              ? <StatusBadge family={STATUS_TO_FAMILY[status]} label={statusCopy[status]} />
+              : <AccountBadge>{statusCopy[status]}</AccountBadge>}
           </AccountBadges>
         )}
       </AccountHeader>
 
-      {accountState.loading && <Skeleton height={18} count={3} />}
+      {accountState.loading && (
+        <>
+          <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+          <AccountId aria-hidden='true'><Skeleton size='40%' /></AccountId>
+          <AccountChecks aria-hidden='true'>
+            {['charges', 'payouts', 'details'].map(key => (
+              <AccountCheck key={key}><Skeleton size='var(--od-space-16)' /></AccountCheck>
+            ))}
+          </AccountChecks>
+        </>
+      )}
 
       {!accountState.loading && accountState.error && (
         <AccountError role='alert'>{accountState.error.join(' ')}</AccountError>
@@ -140,20 +154,20 @@ const StripeConnectAccountUI = (props) => {
                 <AccountChecks>
                   {checks.map(check => (
                     <AccountCheck key={check.key} $ok={check.ok}>
-                      {check.ok ? <CheckCircleFill aria-hidden='true' /> : <DashCircle aria-hidden='true' />}
+                      {check.ok ? <CircleCheck aria-hidden='true' /> : <CircleMinus aria-hidden='true' />}
                       <span>{check.label}</span>
                     </AccountCheck>
                   ))}
                 </AccountChecks>
                 {needsInformation && (
-                  <AccountNotice>
+                  <InlineNotice tone='info'>
                     {t('STRIPE_CONNECT_ACCOUNT_REQUIREMENTS', 'Stripe is asking this account for more information.')}
-                  </AccountNotice>
+                  </InlineNotice>
                 )}
                 {isNotReady && !canContinue && (
-                  <AccountNotice>
+                  <InlineNotice tone='info'>
                     {t('STRIPE_CONNECT_ACCOUNT_FINISH_ON_STRIPE', 'This account cannot receive payments yet. Its owner completes it from their own Stripe dashboard.')}
-                  </AccountNotice>
+                  </InlineNotice>
                 )}
               </>
               )
@@ -165,17 +179,17 @@ const StripeConnectAccountUI = (props) => {
               )}
 
           {blockedUrl && (
-            <AccountNotice>
+            <InlineNotice tone='info'>
               {!isDriver && `${t('STRIPE_CONNECT_ACCOUNT_BLOCKED', 'Your browser blocked the Stripe window.')} `}
               <a href={blockedUrl} target='_blank' rel='noopener noreferrer'>
                 {t('STRIPE_CONNECT_ACCOUNT_OPEN', 'Open Stripe')}
               </a>
-            </AccountNotice>
+            </InlineNotice>
           )}
 
           <AccountActions>
             {(status === 'none' || canContinue) && (
-              <Button color='primary' disabled={actionState.loading} onClick={onOpenStripe}>
+              <Button variant='primary' disabled={actionState.loading} onClick={onOpenStripe}>
                 {status !== 'none'
                   ? t('STRIPE_CONNECT_ACCOUNT_CONTINUE', 'Continue in Stripe')
                   : isDriver
@@ -184,12 +198,12 @@ const StripeConnectAccountUI = (props) => {
               </Button>
             )}
             {isDriver && status !== 'ready' && (
-              <Button color='secundary' disabled={actionState.loading} onClick={onCopyLink}>
+              <Button disabled={actionState.loading} onClick={onCopyLink}>
                 {t('STRIPE_CONNECT_ACCOUNT_COPY_LINK', 'Copy onboarding link')}
               </Button>
             )}
             {account && handleDisconnect && (
-              <Button color='secundary' disabled={actionState.loading} onClick={() => setConfirmOpen(true)}>
+              <Button disabled={actionState.loading} onClick={() => setConfirmOpen(true)}>
                 {t('STRIPE_CONNECT_ACCOUNT_DISCONNECT', 'Disconnect')}
               </Button>
             )}
@@ -197,25 +211,35 @@ const StripeConnectAccountUI = (props) => {
         </>
       )}
 
-      <Alert
-        title={t('STRIPE_CONNECT_ACCOUNT_TITLE', 'Stripe account')}
-        content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <Dialog
         open={alertState.open}
-        onClose={closeAlert}
-        onAccept={closeAlert}
-        closeOnBackdrop={false}
-      />
-      <Confirm
-        width='700px'
+        size='sm'
+        role='alertdialog'
+        scrimDismissible={false}
         title={t('STRIPE_CONNECT_ACCOUNT_TITLE', 'Stripe account')}
-        content={t('STRIPE_CONNECT_ACCOUNT_DISCONNECT_CONFIRM', 'Disconnect this Stripe account? Its share of new orders will wait until an account is connected again.')}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        description={alertMessages.length > 0 && alertMessages.map((message, index) => (
+          <p key={index}>{translateApiMessage(t, message, message, getApiMessageDefault(message))}</p>
+        ))}
+        onOpenChange={next => { if (!next) closeAlert() }}
+        footer={<Button variant='primary' onClick={closeAlert}>{t('ACCEPT', 'Accept')}</Button>}
+      />
+      <Dialog
+        size='lg'
+        title={t('STRIPE_CONNECT_ACCOUNT_TITLE', 'Stripe account')}
+        closeLabel={t('CLOSE', 'Close')}
+        description={t('STRIPE_CONNECT_ACCOUNT_DISCONNECT_CONFIRM', 'Disconnect this Stripe account? Its share of new orders will wait until an account is connected again.')}
         open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onCancel={() => setConfirmOpen(false)}
-        onAccept={onDisconnect}
-        closeOnBackdrop={false}
+        role='alertdialog'
+        scrimDismissible={false}
+        initialFocus={cancelRef}
+        onOpenChange={next => { if (!next) setConfirmOpen(false) }}
+        footer={(
+          <>
+            <Button ref={cancelRef} onClick={() => setConfirmOpen(false)}>{t('CANCEL', 'Cancel')}</Button>
+            <Button variant='danger' onClick={onDisconnect}>{t('ACCEPT', 'Accept')}</Button>
+          </>
+        )}
       />
     </AccountCard>
   )

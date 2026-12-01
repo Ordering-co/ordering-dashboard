@@ -21,7 +21,7 @@ import './store-add-images.css'
 // JSON drops it, as if nothing had been picked.
 
 const MAX_IMAGE_KB = 2048
-const ACCEPT = 'image/png, image/jpeg, image/jpg'
+const ACCEPT = 'image/png, image/jpeg, image/jpg, image/webp'
 
 const withCount = (template, values) => Object.entries(values)
   .reduce((result, [key, value]) => result.split(`_${key}_`).join(String(value)), template)
@@ -67,6 +67,7 @@ export const StoreAddImages = ({ form, changeFields, gallery = [], onGalleryChan
   // review 8: an empty image offers «Upload», a set one «Change»
   const imageField = ({ name, label, hint, aspectRatio, changeLabel, uploadLabel, removeLabel }) => (
     <ImageField
+      accept='image/png, image/jpeg, image/jpg, image/webp'
       label={label}
       hint={hint}
       error={imageErrors[name]}
@@ -173,7 +174,7 @@ export const StoreAddImages = ({ form, changeFields, gallery = [], onGalleryChan
           {imageField({
             name: 'logo',
             label: t('BUSINESS_LOGO', 'Business logo'),
-            hint: t('STORE_ADD_LOGO_HINT', '512 × 512 px · PNG, JPG'),
+            hint: t('STORE_ADD_LOGO_WEBP_HINT', '512 × 512 px · PNG, JPG, WebP'),
             aspectRatio: 1,
             changeLabel: t('STORE_CHANGE_LOGO', 'Change logo'),
             uploadLabel: t('STORE_ADD_UPLOAD_LOGO', 'Upload logo'),
@@ -182,7 +183,7 @@ export const StoreAddImages = ({ form, changeFields, gallery = [], onGalleryChan
           {imageField({
             name: 'header',
             label: t('HOMEPAGE_BACKGROUND', 'Homepage background'),
-            hint: t('STORE_ADD_BACKGROUND_HINT', '1350 × 400 px · PNG, JPG'),
+            hint: t('STORE_ADD_BACKGROUND_WEBP_HINT', '1350 × 400 px · PNG, JPG, WebP'),
             aspectRatio: 1350 / 400,
             changeLabel: t('STORE_ADD_CHANGE_BACKGROUND', 'Change homepage background'),
             uploadLabel: t('STORE_ADD_UPLOAD_BACKGROUND', 'Upload homepage background'),
@@ -204,7 +205,7 @@ export const StoreAddImages = ({ form, changeFields, gallery = [], onGalleryChan
             <ImageIcon aria-hidden='true' className='odc-sadd-img-drop-icon' />
             <p className='odc-sadd-img-drop-title'>{t('DRAG_AND_DROP', 'Drag and drop')}</p>
             <p className='odc-sadd-img-drop-hint' id={`${id}-hint`}>
-              {t('GALLERY_IMAGES_HINT', 'PNG or JPG, up to 2 MB each. You can add several at once.')}
+              {t('GALLERY_IMAGES_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB each. You can add several at once.')}
             </p>
             <Button
               variant='secondary'

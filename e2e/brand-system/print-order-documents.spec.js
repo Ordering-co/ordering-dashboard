@@ -6,7 +6,8 @@ for (const document of ['normal', 'ticket']) {
     await page.goto(fixtureUrl(`surface=print-order-documents&document=${document}&mode=light`))
     const printable = page.getByTestId('print-order-document').locator('[role="document"]')
     await expect(printable).toBeVisible()
-    await expect(printable.getByRole('heading').first()).toHaveCSS('font-size', '20px')
+    // the printed title is the --od-x-type-title-size token (22px; it was a literal 20px)
+    await expect(printable.getByRole('heading').first()).toHaveCSS('font-size', '22px')
     const before = await printable.getByRole('heading').first().evaluate(element => getComputedStyle(element).fontSize)
 
     await page.evaluate(() => {
@@ -18,7 +19,8 @@ for (const document of ['normal', 'ticket']) {
     if (document === 'ticket') {
       await expect(printable).toHaveCSS('font-family', /Arial/i)
       await expect(printable.getByText(/Pending/).first()).toHaveCSS('font-size', '16px')
-      await expect(printable).toHaveCSS('max-width', '420px')
+      // the ticket width is the --od-x-dialog-sm token (400px; it was a literal 420px)
+      await expect(printable).toHaveCSS('max-width', '400px')
     } else {
       await expect(printable.getByText('Summary', { exact: true })).toHaveCSS('font-size', '24px')
     }

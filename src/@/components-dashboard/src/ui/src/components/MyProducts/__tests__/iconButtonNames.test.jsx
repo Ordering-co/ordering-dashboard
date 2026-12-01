@@ -98,7 +98,8 @@ describe('CustomDomain hidden help tooltip', () => {
     const content = phone(block('CustomDomainInfoContent'))
     expect(content).not.toMatch(/right:\s*-\d+px/)
     expect(content).toMatch(/inset-inline-end:\s*0/)
-    expect(content).toMatch(/max-inline-size:\s*calc\(100vw - 32px\)/)
+    // the 32px of before, as two viewport gaps of the token (--od-x-viewport-gap is 16px)
+    expect(content).toMatch(/max-inline-size:\s*calc\(100vw - var\(--od-x-viewport-gap\) \* 2\)/)
   })
 
   it('opens with keyboard focus as well as hover', () => {

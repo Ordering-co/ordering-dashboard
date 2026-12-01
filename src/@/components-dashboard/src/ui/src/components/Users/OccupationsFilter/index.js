@@ -1,9 +1,7 @@
 import React from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Button, Skeleton } from '../../Shared/Product'
 import { useLanguage } from '../../../../../index'
 import { DragScroll } from '../../Shared'
-import { Button } from '../../../styles'
 import {
   Container,
   SkeletonWrapper
@@ -33,7 +31,7 @@ export const OccupationsFilter = (props) => {
               occupationsState.occupations.length > 0 && (
             <>
               <Button
-                color={selectedOccupation ? 'secundaryDark' : 'primary'}
+                variant={selectedOccupation ? 'secondary' : 'primary'}
                 onClick={() => handleSelectOccupation(null)}
               >
                 {t('ALL', 'All')}
@@ -41,7 +39,7 @@ export const OccupationsFilter = (props) => {
               {occupationsState.occupations.map(occupation => (
                 <Button
                   key={occupation.id}
-                  color={selectedOccupation === occupation.id ? 'primary' : 'secundaryDark'}
+                  variant={selectedOccupation === occupation.id ? 'primary' : 'secondary'}
                   onClick={() => handleSelectOccupation(occupation.id)}
                 >
                   {occupation.name}

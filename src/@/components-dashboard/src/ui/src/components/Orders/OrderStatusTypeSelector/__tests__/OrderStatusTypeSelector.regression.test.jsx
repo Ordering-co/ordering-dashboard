@@ -30,8 +30,8 @@ vi.mock('../../../../styles/Select/FirstSelect', () => ({
 }))
 vi.mock('../../../../styles/MultiSelect', () => ({ MultiSelect: () => null }))
 
-vi.mock('../../../Shared', () => ({
-  Alert: ({ open, content }) => open ? <div data-testid='alert'>{content.join(',')}</div> : null
+vi.mock('../../../Shared/Product', () => ({
+  AlertDialog: ({ open, content }) => open ? <div data-testid='alert'>{content.join(',')}</div> : null
 }))
 
 vi.mock('../../OrderStatusRegressionModal', () => ({

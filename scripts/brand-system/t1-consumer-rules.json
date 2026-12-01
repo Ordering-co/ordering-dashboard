@@ -32,9 +32,10 @@
       "targetImported": "Columns3",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "other"
         ],
-        "min": 1
+        "min": 1,
+        "max": 1
       }
     },
     {
@@ -86,46 +87,14 @@
       }
     },
     {
-      "id": "c4-range-calendar",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/RangeCalendar.jsx",
-      "source": "react-bootstrap-icons",
-      "imported": "Calendar4",
-      "local": "Calendar4",
-      "targetSource": "../Icon",
-      "targetImported": "CalendarDays",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
       "id": "c4-columns-legacy-button",
       "kind": "import-specifier",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/ColumnAllowSettingPopover.jsx",
       "source": "../../../styles",
       "imported": "IconButton",
       "local": "IconButton",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "IconButton",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c4-range-legacy-button",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/RangeCalendar.jsx",
-      "source": "../../../styles",
-      "imported": "Button",
-      "local": "Button",
-      "targetSource": "../../../styles/Buttons",
-      "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
           "jsx-element"
@@ -156,7 +125,7 @@
       "source": "../../../styles",
       "imported": "Button",
       "local": "Button",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
@@ -172,7 +141,7 @@
       "source": "../../../styles",
       "imported": "Button",
       "local": "Button",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
@@ -204,7 +173,7 @@
       "source": "../../../styles",
       "imported": "Button",
       "local": "Button",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
@@ -236,7 +205,7 @@
       "source": "../../../styles",
       "imported": "Button",
       "local": "Button",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
@@ -268,7 +237,7 @@
       "source": "../../../styles",
       "imported": "Button",
       "local": "Button",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
@@ -312,15 +281,15 @@
     {
       "id": "c7-selectbusinesscategories-chevron",
       "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/SelectBusinessCategories.jsx",
+      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/select-business-categories-styles.js",
       "source": "@meronex/icons/go/GoTriangleDown",
       "imported": "default",
-      "local": "GoTriangleDown",
+      "local": "ChevronDown",
       "targetSource": "../Icon",
       "targetImported": "ChevronDown",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "styled-component"
         ],
         "min": 1
       }
@@ -344,15 +313,15 @@
     {
       "id": "c7-selectbusinessproducts-chevron",
       "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/SelectBusinessProducts.jsx",
+      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/select-business-products-styles.js",
       "source": "@meronex/icons/go/GoTriangleDown",
       "imported": "default",
-      "local": "GoTriangleDown",
+      "local": "ChevronDown",
       "targetSource": "../Icon",
       "targetImported": "ChevronDown",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "styled-component"
         ],
         "min": 1
       }
@@ -396,7 +365,7 @@
       "source": "../../../styles",
       "imported": "Button",
       "local": "Button",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
@@ -416,9 +385,10 @@
       "targetImported": "SquarePlus",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "other"
         ],
-        "min": 1
+        "min": 1,
+        "max": 1
       }
     },
     {
@@ -432,9 +402,10 @@
       "targetImported": "CirclePlus",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "other"
         ],
-        "min": 1
+        "min": 1,
+        "max": 1
       }
     },
     {
@@ -448,9 +419,10 @@
       "targetImported": "CircleMinus",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "other"
         ],
-        "min": 1
+        "min": 1,
+        "max": 1
       }
     },
     {
@@ -464,9 +436,10 @@
       "targetImported": "Trash2",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "other"
         ],
-        "min": 1
+        "min": 1,
+        "max": 1
       }
     },
     {
@@ -512,9 +485,10 @@
       "targetImported": "Copy",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "other"
         ],
-        "min": 1
+        "min": 1,
+        "max": 1
       }
     },
     {
@@ -582,86 +556,6 @@
       }
     },
     {
-      "id": "c10-insertlink-button",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertLink.jsx",
-      "source": "../../../../styles",
-      "imported": "Button",
-      "local": "Button",
-      "targetSource": "../../../../styles/Buttons",
-      "targetImported": "Button",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertvideo-button",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertVideo.jsx",
-      "source": "../../../../styles",
-      "imported": "Button",
-      "local": "Button",
-      "targetSource": "../../../../styles/Buttons",
-      "targetImported": "Button",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertvideo-input",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertVideo.jsx",
-      "source": "../../../../styles",
-      "imported": "Input",
-      "local": "Input",
-      "targetSource": "../../../../styles/Inputs",
-      "targetImported": "Input",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertimage-button",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertImage.jsx",
-      "source": "../../../../styles",
-      "imported": "Button",
-      "local": "Button",
-      "targetSource": "../../../../styles/Buttons",
-      "targetImported": "Button",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertimage-input",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertImage.jsx",
-      "source": "../../../../styles",
-      "imported": "Input",
-      "local": "Input",
-      "targetSource": "../../../../styles/Inputs",
-      "targetImported": "Input",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
       "id": "c10-insertimage-bytesconverter",
       "kind": "import-specifier",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertImage.jsx",
@@ -673,70 +567,6 @@
       "consumerUsage": {
         "allowed": [
           "call-argument"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertvideo-formaturlvideo",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertVideo.jsx",
-      "source": "../../../../utils",
-      "imported": "formatUrlVideo",
-      "local": "formatUrlVideo",
-      "targetSource": "../../../../utils/formatUrlVideo",
-      "targetImported": "formatUrlVideo",
-      "consumerUsage": {
-        "allowed": [
-          "call-argument"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertimage-alert",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertImage.jsx",
-      "source": "../../../Shared",
-      "imported": "Alert",
-      "local": "Alert",
-      "targetSource": "../../Confirm",
-      "targetImported": "Alert",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertimage-confirm",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertImage.jsx",
-      "source": "../../../Shared",
-      "imported": "Confirm",
-      "local": "Confirm",
-      "targetSource": "../../Confirm",
-      "targetImported": "Confirm",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertimage-xlg",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertImage.jsx",
-      "source": "react-bootstrap-icons",
-      "imported": "XLg",
-      "local": "XLg",
-      "targetSource": "../../Icon",
-      "targetImported": "X",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
         ],
         "min": 1
       }
@@ -758,33 +588,17 @@
       }
     },
     {
-      "id": "c10-insertlink-checkbox",
+      "id": "c10-insertvideo-formaturlvideo",
       "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertLink.jsx",
-      "source": "../../../../styles",
-      "imported": "Checkbox",
-      "local": "Checkbox",
-      "targetSource": "../../../../styles/Checkbox",
-      "targetImported": "Checkbox",
+      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertVideo.jsx",
+      "source": "../../../../utils",
+      "imported": "formatUrlVideo",
+      "local": "formatUrlVideo",
+      "targetSource": "../../../../utils/formatUrlVideo",
+      "targetImported": "formatUrlVideo",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
-        ],
-        "min": 1
-      }
-    },
-    {
-      "id": "c10-insertlink-input",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/HtmlEditor/InsertLink.jsx",
-      "source": "../../../../styles",
-      "imported": "Input",
-      "local": "Input",
-      "targetSource": "../../../../styles/Inputs",
-      "targetImported": "Input",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
+          "call-argument"
         ],
         "min": 1
       }
@@ -796,31 +610,14 @@
       "source": "../../../styles",
       "imported": "Button",
       "local": "Button",
-      "targetSource": "../../../styles/Buttons",
+      "targetSource": "../Product/Button",
       "targetImported": "Button",
       "consumerUsage": {
         "allowed": [
           "jsx-element"
         ],
-        "min": 2,
-        "max": 2
-      }
-    },
-    {
-      "id": "c11-iconbutton",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/ImageCrop.jsx",
-      "source": "../../../styles",
-      "imported": "IconButton",
-      "local": "IconButton",
-      "targetSource": "../../../styles/Buttons",
-      "targetImported": "IconButton",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 2,
-        "max": 2
+        "min": 4,
+        "max": 4
       }
     },
     {
@@ -834,7 +631,7 @@
       "targetImported": "RotateCw",
       "consumerUsage": {
         "allowed": [
-          "jsx-element"
+          "other"
         ],
         "min": 1,
         "max": 1
@@ -1045,54 +842,20 @@
       }
     },
     {
-      "id": "l2-download-PurchasedProductsList-IconButton",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/PurchasedProductsList.jsx",
-      "source": "../../../styles",
-      "imported": "IconButton",
-      "local": "IconButton",
-      "targetSource": "../../../styles/Buttons",
-      "targetImported": "IconButton",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 2,
-        "max": 2
-      }
-    },
-    {
       "id": "l2-download-PurchasedProductsList-SideBar",
       "kind": "import-specifier",
       "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/PurchasedProductsList.jsx",
       "source": "../../Shared",
       "imported": "SideBar",
-      "local": "SideBar",
-      "targetSource": "../SideBar",
-      "targetImported": "SideBar",
+      "local": "Sheet",
+      "targetSource": "../Product/Sheet",
+      "targetImported": "Sheet",
       "consumerUsage": {
         "allowed": [
           "jsx-element"
         ],
         "min": 2,
         "max": 2
-      }
-    },
-    {
-      "id": "l2-download-PurchasedProductsList-Button",
-      "kind": "import-specifier",
-      "file": "src/@/components-dashboard/src/ui/src/components/Shared/UI/PurchasedProductsList.jsx",
-      "source": "../../../styles",
-      "imported": "Button",
-      "local": "Button",
-      "targetSource": "../../../styles/Buttons",
-      "targetImported": "Button",
-      "consumerUsage": {
-        "allowed": [
-          "jsx-element"
-        ],
-        "min": 6,
-        "max": 6
       }
     },
     {

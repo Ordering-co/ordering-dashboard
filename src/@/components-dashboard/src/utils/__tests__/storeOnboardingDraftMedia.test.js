@@ -22,6 +22,16 @@ it('commits one shared image before compact metadata and rehydrates logo, catego
   expect(typing.ready).toBeNull()
   expect(put).toHaveBeenCalledOnce()
 })
+it('stores the cover like the logo and rehydrates it, and accepts a draft saved without one', async () => {
+  const draft = createDraft('owner@example.com'); draft.form.logo = image; draft.form.header = 'data:image/jpeg;base64,Y292ZXI='
+  const storage = createDraftMedia('project:user'); const encoded = storage.encode(draft); await encoded.ready
+  expect(JSON.stringify(encoded.draft)).not.toContain('data:image')
+  expect(encoded.draft.form.header).toMatch(/^ordering-media:/)
+  expect(await createDraftMedia('project:user').load(encoded.draft)).toEqual(draft)
+  const old = createDraft('owner@example.com'); delete old.form.header
+  const legacy = createDraftMedia('project:user').encode(old)
+  expect(legacy.draft.form.header).toBeUndefined()
+})
 it('keeps owner isolation and fails on missing persisted images rather than silently dropping them', async () => {
   const draft = createDraft('owner@example.com'); draft.form.logo = image
   const storage = createDraftMedia('tenantA:user'); const encoded = storage.encode(draft); await encoded.ready

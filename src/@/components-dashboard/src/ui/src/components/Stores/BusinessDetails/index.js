@@ -16,8 +16,9 @@ import { canRegisterStores } from '../../../../../utils/storeAdd'
 
 import { StoreEditorHeader } from './StoreEditorHeader'
 import { StoreOverview } from './StoreOverview'
+import { StorePreviewOverlays, useStorePreviewActions } from './StorePreviewControls'
 import { StoreSectionBody } from './StoreSectionBody'
-import { STORE_OVERVIEW_ID, STORE_SECTION_QUERY_KEYS, buildStoreSectionGroups, useStoreSections } from './storeSections'
+import { STORE_OVERVIEW_ID, STORE_SECTION_QUERY_KEYS, buildStoreNavItems, buildStoreSectionGroups, useStoreSections } from './storeSections'
 import { BarContainer } from './styles'
 
 // redesign SL-F2 (B2)
@@ -137,10 +138,13 @@ export const BusinessDetailsUI = (props) => {
 
   const handleClose = () => requestLeave(() => actionSidebar(false))
 
-  const handleOpenSite = () => {
-    if (!storeUrl || loading) return
-    window.open(storeUrl, '_blank', 'noopener,noreferrer')
-  }
+  const isWhiteLabelModule = !!configs?.white_label_module?.value
+  const preview = useStorePreviewActions({
+    business,
+    enabled: open && !loading,
+    legacyUrl: storeUrl,
+    onCreateSite: () => requestLeave(() => history.push('/builder?add=1'))
+  })
 
   // G5-48: it used to go without a word, dropping what the form held
   const handleOpenCategories = () => {
@@ -341,9 +345,10 @@ export const BusinessDetailsUI = (props) => {
   // marked even when the menu hides it by config (Custom fields from the ⋯ menu on a project with no `show_metafields`, G1-26),
   // except a section reachable by URL only (Places, ).
   const groupLabels = Object.fromEntries(buildStoreSectionGroups(t).map(group => [group.id, group.label]))
-  const navItems = sections
-    .filter(section => section.enabled || (section.id === selectedItem && !URL_ONLY_SECTION_KEYS.includes(section.id)))
-    .map(({ id, label, group }) => ({ id, label, group: groupLabels[group] }))
+  const navItems = buildStoreNavItems(
+    sections.filter(section => section.enabled || (section.id === selectedItem && !URL_ONLY_SECTION_KEYS.includes(section.id))),
+    groupLabels
+  )
 
   const sectionNav = showNav && (
     <div className='odc-se-nav' ref={navRef}>
@@ -351,6 +356,7 @@ export const BusinessDetailsUI = (props) => {
         className='odc-se-sections'
         label={t('STORE_SECTIONS', 'Store sections')}
         compactLabel={t('SECTION', 'Section')}
+        variant='icons'
         items={navItems}
         value={selectedItem ?? STORE_OVERVIEW_ID}
         onValueChange={handleChooseSection}
@@ -383,8 +389,9 @@ export const BusinessDetailsUI = (props) => {
         business={business}
         handleChangeActiveBusiness={handleChangeActiveBusiness}
         onOpenCategories={handleOpenCategories}
-        storeUrl={storeUrl}
-        onOpenSite={handleOpenSite}
+        previewItem={preview.overflowItem}
+        previewTrigger={preview.overflowTrigger}
+        preview={preview}
         isAllowRegisteredBusiness={isAllowRegisteredBusiness}
         handleDuplicateBusiness={handleDuplicateBusiness}
         handleDeleteBusiness={handleDeleteBusiness}
@@ -457,10 +464,10 @@ export const BusinessDetailsUI = (props) => {
                     loading={loading}
                     business={business}
                     isAdmin={isAdmin}
-                    isWhiteLabelModule={!!configs?.white_label_module?.value}
+                    isWhiteLabelModule={isWhiteLabelModule}
                     is12Hours={String(configs?.format_time?.value) === '12'}
                     storeUrl={storeUrl}
-                    onOpenSite={handleOpenSite}
+                    preview={preview}
                     formState={formState}
                     setFormState={setFormState}
                     handleUpdateBusinessClick={handleUpdateBusinessClick}
@@ -473,6 +480,7 @@ export const BusinessDetailsUI = (props) => {
             {!sectionOpen && sectionNav}
           </div>
           )}
+      <StorePreviewOverlays preview={preview} business={business} />
       <LeaveDialog
         open={leave.dialog.open}
         saving={leave.dialog.saving}

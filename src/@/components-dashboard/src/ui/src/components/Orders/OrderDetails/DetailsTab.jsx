@@ -7,7 +7,7 @@ import { getOrderStatusFamily } from '../../../utils/orderStatusFamily'
 import { ConfigFileContext } from '../../../contexts/ConfigFileContext'
 import { OrderRoute } from '../../Shared/Product/OrderRoute'
 import { Ban, CircleAlert, CircleCheck } from '../../Shared/Icon'
-import { formatOrderEta, getOrderEta, getOrderEtaMoment, SLA_PARSE_OPTIONS } from '../OrdersTable/orderEta'
+import { formatOrderEta, getOrderEta, getOrderEtaMoment, isRequestedTimeEtaEnabled, SLA_PARSE_OPTIONS } from '../OrdersTable/orderEta'
 import { ProductItemAccordion } from '../ProductItemAccordion'
 import { useOrderMessages } from './OrderMessages'
 import { OrderBill } from '../OrderBill'
@@ -16,7 +16,6 @@ import './details-tab.css'
 
 // Statuses whose reject reason the old status block already showed (kept as they were).
 const REJECT_REASON_STATUSES = [6, 9, 10, 11, 12, 14]
-const CATERING_TYPES = [7, 8]
 const SPOT_TYPES = [3, 4]
 
 const EmptyValue = ({ label }) => (
@@ -66,6 +65,7 @@ const OrderRouteFromMessages = ({ order, messages }) => {
   const family = getOrderStatusFamily(status)
   const closed = family === 'done' || family === 'cancel'
   const formatTime = configs?.format_time?.value
+  const requestedTimeEta = isRequestedTimeEtaEnabled(configs)
   const timeFormat = String(formatTime) === '12' ? 'hh:mm A' : 'HH:mm'
   const loading = !!messages?.loading
 
@@ -146,11 +146,11 @@ const OrderRouteFromMessages = ({ order, messages }) => {
     const flow = getRouteFlow(order?.delivery_type)
     const milestones = ROUTE_MILESTONES[flow]
     const closing = events.find(event => getStatusStage(event.status, flow) === milestones.length - 1)
-    const eta = getOrderEta(order, { parseDate })
+    const eta = getOrderEta(order, { parseDate, requestedTimeEta })
     if (!closing || !eta) return t('ROUTE_NOTE_LATE', 'Late.')
     const closedAt = moment(parseDate(closing.createdAt, { outputFormat: 'YYYY-MM-DD HH:mm:ss' }))
     const minutesLate = Math.floor(closedAt.diff(eta, 'seconds') / 60)
-    const etaText = formatOrderEta(order, { parseDate, formatTime })
+    const etaText = formatOrderEta(order, { parseDate, formatTime, requestedTimeEta })
     if (!closedAt.isValid() || minutesLate < 1 || !etaText) return t('ROUTE_NOTE_LATE', 'Late.')
     return t('ROUTE_NOTE_LATE_BY', '_step_ _time_ late (ETA _eta_).')
       .replace('_step_', labels[milestones[milestones.length - 1]])
@@ -180,9 +180,9 @@ const OrderRouteFromMessages = ({ order, messages }) => {
       return closedReason ? { tone: 'late', icon: CircleAlert, children: closedReason } : null
     }
     if (order?.time_status === 'delayed') {
-      const remaining = Math.ceil(getOrderEtaMoment(order, parseDate, SLA_PARSE_OPTIONS).diff( // redesign tramo A r2 (W0-PA1-04)
+      const remaining = Math.ceil(getOrderEtaMoment(order, parseDate, SLA_PARSE_OPTIONS, requestedTimeEta).diff( // redesign tramo A r2 (W0-PA1-04)
         moment().utc(), 'seconds') / 60)
-      const eta = formatOrderEta(order, { parseDate, formatTime })
+      const eta = formatOrderEta(order, { parseDate, formatTime, requestedTimeEta })
       const delayed = remaining < 0 && eta
         ? t('ROUTE_NOTE_DELAYED_BY', 'Delayed _time_ past the estimated delivery time (_eta_).')
           .replace('_time_', formatDuration(remaining, t))
@@ -316,28 +316,16 @@ export const DetailsTab = (props) => {
 
   const noData = t('NO_DATA', 'No data')
   const viewOnly = readOnlyAdmin || readOnlyDeliveryManager || readOnlyBusinessOwner
-  const isCatering = CATERING_TYPES.includes(order?.delivery_type)
   const products = order?.products ?? []
-  const eta = formatOrderEta(order, { parseDate, formatTime: configs?.format_time?.value })
+  const eta = formatOrderEta(order, { parseDate, formatTime: configs?.format_time?.value, requestedTimeEta: isRequestedTimeEtaEnabled(configs) })
   const student = order?.student
 
   const facts = []
   if (order?.cloned_order_id) {
     facts.push(<Fact key='cloned' label={t('CLONED_FROM_ORDER_NO', 'Cloned from order No')}>{ltr(order.cloned_order_id)}</Fact>)
   }
-  if (isCatering && order?.created_at) {
+  if (order?.created_at) {
     facts.push(<Fact key='created' label={t('CREATED_AT', 'Created at')}>{figure(parseDate(order.created_at))}</Fact>)
-  }
-  if (order?.delivery_datetime_utc) {
-    // redesign fix-qa E6 (main: OrderDetails/index.js:435-440): catering orders say "Placed to"
-    facts.push(
-      <Fact key='requested' label={isCatering ? t('PLACED_TO', 'Placed to') : t('REQUESTED_FOR', 'Requested for')}>
-        {figure(parseDate(order.delivery_datetime_utc))}
-      </Fact>
-    )
-  }
-  if (order?.delivery_datetime) {
-    facts.push(<Fact key='business-time' label={t('BUSINESS_TIME', 'Business time')}>{figure(parseDate(order.delivery_datetime, { utc: false }))}</Fact>)
   }
   if (order?.delivery_type === 9 && order?.reservation) {
     facts.push(

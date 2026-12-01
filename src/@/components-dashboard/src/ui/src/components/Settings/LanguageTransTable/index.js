@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, LanguageTransTable as LanguageTransTableController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Alert, Pagination } from '../../Shared'
-import { LinkButton } from '../../../styles'
+import { AlertDialog, Button, Pagination, Skeleton } from '../../Shared/Product'
 import { addQueryToUrl } from '../../../utils'
 
 import {
@@ -14,6 +11,8 @@ import {
   TableBody,
   TransBottomContainer
 } from './styles'
+
+const PAGE_SIZES = [10, 25, 50] // the sizes of main's pagination
 
 const LanguageTransTableUI = (props) => {
   const {
@@ -44,6 +43,7 @@ const LanguageTransTableUI = (props) => {
   // Get current products
   const [currentPages, setCurrentPages] = useState([])
   const [totalPages, setTotalPages] = useState(null)
+  const [totalItems, setTotalItems] = useState(0)
 
   let timeout = null
 
@@ -75,7 +75,8 @@ const LanguageTransTableUI = (props) => {
   const handleClickOutside = (e) => {
     if (!isShowCreation) return
     const outsideDropdown = !translationCreateRef.current?.contains(e.target) && !buttonAddKeyRef.current?.contains(e.target)
-    if (outsideDropdown && !e.target.closest('.popup-component')) {
+    // a click inside a dialog (the legacy popup, or a Product one such as the alert below) is not a click outside the new row
+    if (outsideDropdown && !e.target.closest('.popup-component, .odc-overlay-portal')) {
       if (Object.keys(creationFormState?.changes).length > 0 && !creationFormState?.loading) {
         handleUpdateClick()
       } else {
@@ -102,6 +103,7 @@ const LanguageTransTableUI = (props) => {
     const indexOfFirstPost = indexOfLastPost - translationPerPage
     const _currentProducts = translations.slice(indexOfFirstPost, indexOfLastPost)
     setTotalPages(_totalPages)
+    setTotalItems(translations.length)
     setCurrentPages(_currentProducts)
   }, [translationList, currentPage, translationPerPage, searchValue])
 
@@ -140,13 +142,13 @@ const LanguageTransTableUI = (props) => {
             (translationList?.loading)
               ? (
                   [...Array(5).keys()].map(i => (
-                <TableBody key={i}>
+                <TableBody key={i} aria-busy='true'>
                   <tr>
                     <td>
-                      <Skeleton width={200} height={25} />
+                      <Skeleton size='60%' block='var(--od-x-control-height-sm)' />
                     </td>
-                    <td style={{ paddingLeft: '20px', paddingRight: '20px' }}>
-                      <Skeleton width={300} height={25} />
+                    <td className='skeleton-cell'>
+                      <Skeleton size='80%' block='var(--od-x-control-height-sm)' />
                     </td>
                   </tr>
                 </TableBody>
@@ -201,29 +203,43 @@ const LanguageTransTableUI = (props) => {
         </TranslationTable>
         {!translationList.loading && (
           <TransBottomContainer>
-            <LinkButton ref={buttonAddKeyRef} onClick={() => setIsShowCreation(true)}>
+            <Button variant='link' ref={buttonAddKeyRef} onClick={() => setIsShowCreation(true)}>
               {t('ADD_NEW_KEY', 'Add new key')}
-            </LinkButton>
+            </Button>
             {currentPages?.length > 0 && (
               <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                handleChangePage={handleChangePage}
-                defaultPageSize={translationPerPage}
-                handleChangePageSize={handleChangePageSize}
+                page={currentPage}
+                pageSize={translationPerPage}
+                total={totalItems}
+                itemCount={currentPages.length}
+                pageSizeOptions={PAGE_SIZES}
+                onPageChange={handleChangePage}
+                onPageSizeChange={(size) => handleChangePageSize(size)}
+                showPageInput
+                label={t('PAGINATION', 'Pagination')}
+                previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+                nextLabel={t('NEXT_PAGE', 'Next page')}
+                pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+                pageLabel={t('PAGE', 'Page')}
+                rangeLabel={(from, to, total) => t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_')
+                  .replace('_from_', String(from))
+                  .replace('_to_', String(to))
+                  .replace('_total_', String(total))}
+                pageStatusLabel={(current, total) => t('PAGE_STATUS', 'Page _page_ of _total_')
+                  .replace('_page_', String(current))
+                  .replace('_total_', String(total))}
               />
             )}
           </TransBottomContainer>
         )}
       </TranslationTableContainer>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('TRANSLATIONS', 'Translations')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

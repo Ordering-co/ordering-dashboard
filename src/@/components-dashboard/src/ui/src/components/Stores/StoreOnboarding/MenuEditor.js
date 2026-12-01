@@ -1,9 +1,10 @@
+import { Button } from '../../Shared/Product/Button'
 import React, { useEffect, useRef, useState } from 'react'
 import { useStoreOnboardingLanguage } from '../../../../../utils/useStoreOnboardingLanguage'
 import { menuItemFields, newKey } from '../../../../../utils/storeOnboarding'
 import { BusinessProductAddFormUI } from '../BusinessProductAddForm'
 import { BusinessProductsCategoyInfo } from '../BusinessProductsCategoyInfo'
-import { Card, Fields, Button, TextButton, ErrorBox, MenuItem, MenuFormFrame, MenuToolbar, MenuCategoryHeader, MenuActions } from './styles'
+import { Card, Fields, ErrorBox, MenuItem, MenuFormFrame, MenuToolbar, MenuCategoryHeader, MenuActions } from './styles'
 
 const NativeMenuForm = ({ target, onSave, onSaved, onCancel }) => {
   const [, t] = useStoreOnboardingLanguage()
@@ -54,7 +55,7 @@ const NativeMenuForm = ({ target, onSave, onSaved, onCancel }) => {
         ? <BusinessProductsCategoyInfo {...props} isAddMode category={target.item} parentCategories={[]} />
         : <BusinessProductAddFormUI {...props} />}
     </MenuFormFrame>
-    <TextButton disabled={saving} onClick={onCancel}>{t('CANCEL', 'Cancel')}</TextButton>
+    <Button variant='link' disabled={saving} onClick={onCancel}>{t('CANCEL', 'Cancel')}</Button>
   </Card>
 }
 
@@ -90,7 +91,7 @@ export const MenuEditor = ({ categories, mode, disabled, onChange, onEditingChan
     {!categories.length && <Card>
       <h2>{t('STORE_ONBOARDING_FIRST_CATEGORY_TITLE', 'Start with a category')}</h2>
       <p>{t('STORE_ONBOARDING_FIRST_CATEGORY_HINT', 'Create a category before adding its products.')}</p>
-      <MenuActions><Button $primary disabled={disabled} onClick={() => open('category')}>+ {t('ADD_CATEGORY', 'Add category')}</Button></MenuActions>
+      <MenuActions><Button variant='primary' disabled={disabled} onClick={() => open('category')}>+ {t('ADD_CATEGORY', 'Add category')}</Button></MenuActions>
     </Card>}
     {categories.map((category, ci) => <Card key={category.key}>
       <MenuCategoryHeader>
@@ -99,17 +100,17 @@ export const MenuEditor = ({ categories, mode, disabled, onChange, onEditingChan
           <div><h2>{category.name || t('STORE_ONBOARDING_FIRST_CATEGORY_TITLE', 'Start with a category')}</h2>{category.description && <p>{category.description}</p>}</div>
         </MenuItem>
         <MenuActions>
-          <Button $primary disabled={disabled || !category.name.trim()} onClick={() => open('product', category)}>+ {t('ADD_PRODUCT', 'Add product')}</Button>
-          <TextButton disabled={disabled} aria-label={`${t('EDIT', 'Edit')} ${category.name}`} onClick={() => open('category', category)}>{t('EDIT', 'Edit')}</TextButton>
-          <TextButton disabled={disabled} aria-label={`${t('DELETE_CATEGORY', 'Delete category')} ${ci + 1}`} onClick={() => remove(category)}>{t('DELETE', 'Delete')}</TextButton>
+          <Button variant='primary' disabled={disabled || !category.name.trim()} onClick={() => open('product', category)}>+ {t('ADD_PRODUCT', 'Add product')}</Button>
+          <Button variant='link' disabled={disabled} aria-label={`${t('EDIT', 'Edit')} ${category.name}`} onClick={() => open('category', category)}>{t('EDIT', 'Edit')}</Button>
+          <Button variant='link' disabled={disabled} aria-label={`${t('DELETE_CATEGORY', 'Delete category')} ${ci + 1}`} onClick={() => remove(category)}>{t('DELETE', 'Delete')}</Button>
         </MenuActions>
       </MenuCategoryHeader>
       {category.products.map((product, pi) => <MenuItem className='product-row' key={product.key}>
         {product.images && <img src={product.images} alt={product.name || t('PRODUCT_NAME', 'Product name')} />}
         <div><strong>{product.name || t('STORE_ONBOARDING_FINISH_PRODUCT', 'Finish this product')}</strong><p>{product.price}</p></div>
         <MenuActions>
-          <TextButton disabled={disabled || !category.name.trim()} aria-label={`${t('EDIT', 'Edit')} ${product.name || t('PRODUCT_NAME', 'Product name')}`} onClick={() => open('product', category, product)}>{t('EDIT', 'Edit')}</TextButton>
-          <TextButton disabled={disabled} aria-label={`${t('DELETE_PRODUCT', 'Delete product')} ${pi + 1}`} onClick={() => remove(category, product)}>{t('DELETE', 'Delete')}</TextButton>
+          <Button variant='link' disabled={disabled || !category.name.trim()} aria-label={`${t('EDIT', 'Edit')} ${product.name || t('PRODUCT_NAME', 'Product name')}`} onClick={() => open('product', category, product)}>{t('EDIT', 'Edit')}</Button>
+          <Button variant='link' disabled={disabled} aria-label={`${t('DELETE_PRODUCT', 'Delete product')} ${pi + 1}`} onClick={() => remove(category, product)}>{t('DELETE', 'Delete')}</Button>
         </MenuActions>
       </MenuItem>)}
       {!category.products.length && <p>{t('STORE_ONBOARDING_FIRST_PRODUCT_HINT', 'Add the first product to this category.')}</p>}

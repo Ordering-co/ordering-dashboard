@@ -1,7 +1,7 @@
 import React from 'react'
+import { Button, TextField } from '../../Shared/Product'
 import { useLanguage } from '../../../../../index'
 import { Businesses } from './Businesses'
-import { Button, Input } from '../../../styles'
 import {
   AddBannerContainer,
   FormController,
@@ -28,10 +28,10 @@ export const AddBanner = (props) => {
   return (
     <AddBannerContainer>
       <FormController>
-        <label>{t('NAME', 'Name')}</label>
-        <Input
+        <TextField
+          label={t('NAME', 'Name')}
           defaultValue={changesState.changes?.name || ''}
-          onChange={e => handleChangeItem({ name: e.target.value })}
+          onChange={name => handleChangeItem({ name })}
         />
       </FormController>
       {(defaultPosition === 'web_business_page' || defaultPosition === 'app_business_page') && (
@@ -50,8 +50,7 @@ export const AddBanner = (props) => {
         </BusinessesWrapper>
       )}
       <Button
-        color='primary'
-        borderRadius='8px'
+        variant='primary'
         disabled={Object.keys(changesState.changes).length === 0 || changesState.loading}
         onClick={() => handleAddBanner()}
       >

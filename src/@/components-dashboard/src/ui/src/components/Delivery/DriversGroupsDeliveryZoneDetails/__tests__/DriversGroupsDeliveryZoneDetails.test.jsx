@@ -80,6 +80,20 @@ describe('zone editor header', () => {
   })
 })
 
+describe('what the form is given', () => {
+  // the stores of the group (with their location) are where a circle centered on each store is drawn, and the zone is what the
+  // list read with `circle_center`: both reach the form as they are
+  it('hands the group and the zone, with its circle_center, to the form', () => {
+    const drivergroup = { id: 232, business: [{ id: 1, location: { lat: 1, lng: 2 } }] }
+    const converted = { id: 12, name: 'Near', type: 1, circle_center: 'business', data: { center: { lat: 1, lng: 2 }, radio: 3 } }
+    setup({ drivergroup, zone: converted, driverGroupsZones: { zones: [converted] } })
+    const given = infoProps.mock.calls.at(-1)[0]
+    expect(given.drivergroup).toBe(drivergroup)
+    expect(given.zone).toBe(converted)
+    expect(given.zone.circle_center).toBe('business')
+  })
+})
+
 describe('zone ⋯ menu (M-DG28)', () => {
   it('is absent when adding a zone', () => {
     setup({ zone: undefined })

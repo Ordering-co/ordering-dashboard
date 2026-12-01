@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage, useUtils } from '~components'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { Button, IconButton, InlineNotice, Skeleton, Status } from '../../Shared/Product'
-import { ChevronRight, ExternalLink } from '../../Shared/Icon'
+import { ChevronRight } from '../../Shared/Icon'
 import { isFutureApi } from '../SnoozeComponent/utils'
 import { formatClock, storeOpenNow } from '../StoresList/storeOpenNow'
 import { overviewFacts, snoozeUntilText, todayHoursText } from './storeOverviewModel'
@@ -25,10 +25,10 @@ import './store-editor.css'
 // @param {boolean}  props.loading
 // @param {object}   [props.business]
 // @param {boolean}  props.isAdmin                  `user.level === 0`
-// @param {boolean}  props.isWhiteLabelModule       `configs.white_label_module`: no link to the public site.
+// @param {boolean}  props.isWhiteLabelModule       `configs.white_label_module`: no public address under the slug (the Preview is there either way).
 // @param {boolean}  [props.is12Hours]              The project writes times in 12 hours (`format_time` = 12).
 // @param {string}   [props.storeUrl]
-// @param {Function} props.onOpenSite
+// @param {object}   [props.preview]              `useStorePreviewActions`: only the address under the slug is read from it (the «Preview» button is in the header, ).
 // @param {object}   props.formState
 // @param {Function} props.setFormState
 // @param {Function} props.handleUpdateBusinessClick  `(changes, { keepPendingChanges }) => Promise<{ ok, error }>`.
@@ -63,7 +63,7 @@ export const StoreOverview = ({
   isWhiteLabelModule,
   is12Hours,
   storeUrl,
-  onOpenSite,
+  preview,
   formState,
   setFormState,
   handleUpdateBusinessClick,
@@ -112,15 +112,7 @@ export const StoreOverview = ({
 
   // ── Slug ── redesign stores 5.1b (decision 4): the one slug editor, `S/StoreSlugField`, with its own «Save»
   const saveSlug = (slug) => handleUpdateBusinessClick({ slug }, { keepPendingChanges: true })
-  const previewButton = !isWhiteLabelModule && (
-    <IconButton
-      icon={ExternalLink}
-      label={t('PREVIEW', 'Preview')}
-      disabled={!storeUrl}
-      onClick={onOpenSite}
-    />
-  )
-
+  const previewUrl = !preview || preview.legacy ? storeUrl : preview.single?.url
   if (loading) {
     return (
       <div className='odc-se-overview' aria-busy='true'>
@@ -280,10 +272,8 @@ export const StoreOverview = ({
           formState={formState}
           setFormState={setFormState}
           onSave={saveSlug}
-          hint={storeUrl && !isWhiteLabelModule ? storeUrl.replace(/^https?:\/\//, '') : undefined}
-        >
-          {previewButton}
-        </StoreSlugField>
+          hint={previewUrl && !isWhiteLabelModule ? previewUrl.replace(/^https?:\/\//, '') : undefined}
+        />
       </div>
 
       {business?.description && (

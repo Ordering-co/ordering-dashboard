@@ -1,10 +1,8 @@
 /* eslint-disable import/first */
 // redesign F6a (D-15): the amount of a refund (wallet form and plugin partial refund) is a brand field, like the
-// fields of Edit customer: the field border of C2/C3 (--od-x-field-border), the brand focus ring and radius, the
-// control height (44px below 768px). The shared `styles/Input` is not touched: the orders surface scopes it.
+// fields of Edit customer. It is the Product TextField now, which owns the field border, focus ring, radius and control
+// height; the form only keeps the `.odc-refund-amount` wrapper that places it.
 import React from 'react'
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -34,13 +32,6 @@ import { OrderBill } from '..'
 import { RefundToWallet } from '../RefundToWallet'
 
 afterEach(() => document.getElementById('app-modals')?.remove())
-
-const css = readFileSync(path.resolve(__dirname, '../refund-dialogs.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-const rules = css.split('}').map(block => block.split('{')).filter(parts => parts.length === 2)
-const declarationsOf = selector => rules
-  .filter(([selectors]) => selectors.split(',').map(item => item.trim()).includes(selector))
-  .map(([, declarations]) => declarations)
-  .join(';')
 
 describe('refund amount field · brand field standard', () => {
   it('the wallet form amount is inside the governed refund field scope', async () => {
@@ -75,23 +66,5 @@ describe('refund amount field · brand field standard', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Refund order #42' })
     await user.click(within(dialog).getByRole('radio', { name: 'Refund only an amount' }))
     expect(within(dialog).getByRole('textbox', { name: 'Amount' }).closest('.odc-refund-amount')).not.toBeNull()
-  })
-
-  it('the scope gives the field the brand roles: field border, focus ring, radius, control height', () => {
-    const roles = declarationsOf('.odc-refund-amount .od-field')
-    expect(roles).toContain('--od-field-border: var(--od-x-field-border)')
-    expect(roles).toContain('--od-field-focus: var(--od-focus-ring-color)')
-    expect(roles).toContain('--od-field-focus-width: var(--od-focus-ring-width)')
-    expect(roles).toContain('--od-field-radius: var(--od-radius-component)')
-    expect(roles).toContain('--od-field-surface: var(--od-bg)')
-    expect(roles).toContain('--od-field-text: var(--od-text)')
-    expect(roles).toContain('--od-field-font: var(--od-font-sans)')
-    expect(declarationsOf('.odc-refund-amount .od-field-input')).toMatch(/min-block-size:\s*var\(--od-x-control-height\)/)
-  })
-
-  it('reaches 44px on a coarse pointer and below 768px of screen (C3)', () => {
-    const coarse = css.match(/@media \(pointer: coarse\), \(max-width: 767px\) \{([\s\S]*?\n)\}/)
-    expect(coarse).not.toBeNull()
-    expect(coarse[1]).toMatch(/\.odc-refund-amount \.od-field-input[\s\S]*min-block-size:\s*var\(--od-x-target-coarse\)/)
   })
 })

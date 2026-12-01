@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useApi, useConfig, useLanguage, useSession } from '../../../../../index'
 import { listSchools } from '../../../../../components/Schools/schoolApi'
 import { SCHOOL_VERTICAL } from '../../../../../constants/school'
-import { SCHOOL_MODULE_CONFIG_KEY } from '../../../../../utils/dashboardFeatureAccess'
+import { DASHBOARD_FEATURE_RULES } from '../../../../../utils/dashboardFeatureAccess'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { addQueryToUrl, isDashboardFeatureEnabled, removeQueryToUrl } from '../../../utils'
 import { GraduationCap, Menu as MenuIcon, TriangleAlert } from '../../Shared/Icon'
@@ -231,7 +231,8 @@ export const SchoolsManagement = (props) => {
   const [, t] = useLanguage()
   const [{ isCollapse }, { handleMenuCollapse }] = useInfoShare()
 
-  const isModuleEnabled = isDashboardFeatureEnabled({ featureKey: 'schools', configs })
+  const module = DASHBOARD_FEATURE_RULES.schools
+  const isModuleEnabled = isDashboardFeatureEnabled({ featureKey: module.key, configs })
   const isAdmin = user?.level === 0
   const openMenu = isCollapse ? () => handleMenuCollapse(false) : undefined
 
@@ -245,9 +246,9 @@ export const SchoolsManagement = (props) => {
                 a heading (P/EmptyState draws its title in a <p>, X-SC5) */}
             <PageHeader
               leading={openMenu && <IconButton icon={MenuIcon} label={t('OPEN_MENU', 'Open menu')} onClick={openMenu} />}
-              title={t('SCHOOLS', 'Schools')}
+              title={module.title(t)}
             />
-            <SchoolModuleDisabledPanel config={configs?.[SCHOOL_MODULE_CONFIG_KEY]} isAdmin={isAdmin} />
+            <SchoolModuleDisabledPanel module={module} config={configs?.[module.configKey]} isAdmin={isAdmin} />
           </>
           )}
     </div>

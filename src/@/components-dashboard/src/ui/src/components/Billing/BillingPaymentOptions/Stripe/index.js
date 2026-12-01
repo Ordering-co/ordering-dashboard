@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import React, { useEffect, useRef, useState } from 'react'
+import { Skeleton } from '../../../Shared/Product/Feedback'
 import {
   useLanguage,
   useToast,
   ToastType
 } from '~components'
 import { BillingPaymentOptionStripe as PaymentOptionStripeController } from '../../../../../../components/BillingPaymentOptionStripe'
-import { Confirm } from '~ui'
+import { ConfirmDialog } from '../../../Shared/Product/Dialog'
 import { PaymentCard } from './PaymentCard'
 import { ElementsForm } from './ElementsForm'
 
@@ -32,21 +31,21 @@ const PaymentOptionStripeUI = (props) => {
   const [, { showToast }] = useToast()
   const [, t] = useLanguage()
 
-  const [confirm, setConfirm] = useState({
-    open: false,
-    content: null,
-    handleOnAccept: null
-  })
+  const [cardToDelete, setCardToDelete] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const deletingRef = useRef(false)
 
-  const handleDeleteCard = (card) => {
-    setConfirm({
-      open: true,
-      content: t('DELETE_CARD_QUESTION', 'Are you sure you want to delete?'),
-      handleOnAccept: () => {
-        deleteCard(card)
-        setConfirm({ ...confirm, open: false })
-      }
-    })
+  const handleDeleteCard = async () => {
+    if (deletingRef.current || !cardToDelete) return
+    deletingRef.current = true
+    setIsDeleting(true)
+    try {
+      await deleteCard(cardToDelete)
+    } finally {
+      setCardToDelete(null)
+      setIsDeleting(false)
+      deletingRef.current = false
+    }
   }
 
   useEffect(() => {
@@ -62,11 +61,11 @@ const PaymentOptionStripeUI = (props) => {
   }, [cardsList, cardDefaultState])
 
   return (
-    <OptionStripeContainer>
+    <OptionStripeContainer aria-busy={cardsList.loading}>
       {cardsList.loading &&
         [...Array(2).keys()].map((i) => (
           <BlockLoading key={i}>
-            <Skeleton height={50} />
+            <Skeleton block='var(--od-touch-target-minimum)' shape='box' />
           </BlockLoading>
         ))}
 
@@ -115,21 +114,26 @@ const PaymentOptionStripeUI = (props) => {
             cardsLength={cardsList.cards?.length}
             cardSelected={cardSelected}
             handleCardClick={handleCardClick}
-            handleDeleteCard={() => handleDeleteCard(card)}
+            handleDeleteCard={() => setCardToDelete(card)}
           />
         ))
       }
 
-      <Confirm
+      <ConfirmDialog
+        open={!!cardToDelete}
         title={t('CARD', 'Card')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        closeLabel={t('CLOSE', 'Close')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        size='sm'
+        tone='danger'
+        busy={isDeleting}
+        scrimDismissible={false}
+        onCancel={() => setCardToDelete(null)}
+        onConfirm={handleDeleteCard}
+      >
+        {t('DELETE_CARD_QUESTION', 'Are you sure you want to delete?')}
+      </ConfirmDialog>
     </OptionStripeContainer>
   )
 }

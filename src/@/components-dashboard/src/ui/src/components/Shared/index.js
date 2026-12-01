@@ -11,14 +11,11 @@ import { LinkableText } from './LinkableText'
 import { LearnDropDown } from './LearnDropDown'
 import { Modal } from './Modal'
 import { NotFoundSource } from './NotFoundSource'
-import { Pagination } from './Pagination'
 import { PaginationButton } from './PaginationButton'
 import { Personalization } from './Personalization'
 import { ProtectedRoute } from './ProtectedRoute'
 import { PushTokens } from './PushTokens'
 import { Schedule } from './Schedule'
-import { SearchBar } from './SearchBar'
-import { RangeCalendar } from './RangeCalendar'
 import { Tabs, Tab } from './Tabs'
 
 import { SelectBusinessCategories } from './SelectBusinessCategories'
@@ -56,14 +53,11 @@ export {
   LearnDropDown,
   Modal,
   NotFoundSource,
-  Pagination,
   PaginationButton,
   Personalization,
   ProtectedRoute,
   PushTokens,
   Schedule,
-  SearchBar,
-  RangeCalendar,
   Tabs,
   Tab,
 

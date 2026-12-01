@@ -11,9 +11,6 @@ vi.mock('../../../../../../index', () => ({
 }))
 
 vi.mock('../../../Shared', () => ({
-  Alert: ({ content, open }) => open
-    ? <div role='alert'>{(Array.isArray(content) ? content : [content]).filter(Boolean).join(' ')}</div>
-    : null,
   ColorPicker: () => null,
   NotFoundSource: () => null
 }))
@@ -338,7 +335,7 @@ describe('SettingsListUI', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
       expect(handleClickUpdate).toHaveBeenCalledTimes(1)
-      expect(screen.queryByRole('alert')).toBeNull()
+      expect(screen.queryByRole('alertdialog')).toBeNull()
       expect(screen.queryByText('This field is required')).toBeNull()
     })
 
@@ -544,6 +541,51 @@ describe('SettingsListUI', () => {
       await act(async () => { answer = await holder.entry.current.save() })
       expect(answer).toEqual({ ok: false })
       expect(handleClickUpdate).not.toHaveBeenCalled()
+    })
+  })
+
+  // the guest-checkout order types row (the bug screenshot, a native checkbox with a black check on
+  // blue) now renders the shared od-checkbox, with the same checked state, onChange and keyboard behaviour.
+  describe('guest-checkout order types checkboxes', () => {
+    const guestCheckoutConfig = {
+      id: 30,
+      key: 'allowed_order_types_guest_checkout',
+      name: 'Set guest checkout order types',
+      type: 3,
+      value: 'delivery',
+      options: [
+        { text: 'delivery', value: 'delivery' },
+        { text: 'pickup', value: 'pickup' }
+      ]
+    }
+
+    const renderGuestCheckout = (handleCheckBoxChange = vi.fn()) => {
+      const view = renderWithProviders(
+        <SettingsListUI {...listProps({ configs: [guestCheckoutConfig] })} handleCheckBoxChange={handleCheckBoxChange} />
+      )
+      return { ...view, handleCheckBoxChange }
+    }
+
+    it('renders the shared od-checkbox, checked from the stored value', () => {
+      renderGuestCheckout()
+      const delivery = screen.getByLabelText('delivery')
+      const pickup = screen.getByLabelText('pickup')
+      expect(delivery).toHaveClass('od-checkbox')
+      expect(delivery).toBeChecked()
+      expect(pickup).toHaveClass('od-checkbox')
+      expect(pickup).not.toBeChecked()
+    })
+
+    it('calls handleCheckBoxChange on click and accepts keyboard focus', async () => {
+      const { handleCheckBoxChange } = renderGuestCheckout()
+      const pickup = screen.getByLabelText('pickup')
+      await userEvent.click(pickup)
+      expect(handleCheckBoxChange).toHaveBeenCalledTimes(1)
+      expect(handleCheckBoxChange.mock.calls[0][1]).toBe(true)
+      expect(handleCheckBoxChange.mock.calls[0][2]).toBe('delivery')
+
+      pickup.focus()
+      expect(pickup).toHaveFocus()
     })
   })
 })

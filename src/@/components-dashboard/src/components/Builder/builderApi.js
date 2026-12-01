@@ -23,7 +23,10 @@ export const BUILDER_ERROR_CODES = {
   baseNotOffered: 'builder_base.not_offered',
   appNotFound: 'app.not_found',
   // A website with its own domain can't leave active, or move between draft and archived
-  domainConfigured: 'product.domain_configured'
+  domainConfigured: 'product.domain_configured',
+  // A legacy app (`builder/apps/{id}`) that moved to its successor, or an empty one that is not made here any more
+  appMigrated: 'app.migrated',
+  appRetired: 'app.retired'
 }
 
 const jsonHeaders = (token) => ({
@@ -57,6 +60,12 @@ const request = async (url, options) => {
       checks: body?.checks,
       // Where a domain's CNAME record must point (domain.cname_missing)
       cnameTarget: body?.cname_target,
+      // The website of this project that holds the domain (domain.held_by_site)
+      heldBy: body?.held_by ? { siteId: body.held_by.site_id, name: body.held_by.name } : null,
+      // The TXT record that proves ownership to move a domain (domain.held_by_other_project, domain.txt_missing)
+      txt: body?.txt ?? null,
+      // The Builder product a migrated app became (app_migration.already_migrated)
+      productId: body?.product_id,
       // What a product misses besides its apps' checks (product.incomplete), like `name`
       missing: body?.missing,
       // Each problem of a theme by path (theme.invalid): `[{ path, code }]`
@@ -100,13 +109,13 @@ export const buildProductsWhere = ({ search, productTypes = BUILDER_PRODUCT_TYPE
 export const getBuilderCatalog = (ordering, token) =>
   request(`${getBuilderBaseUrl(ordering)}/catalog?kind=app,web`, { method: 'GET', headers: jsonHeaders(token) })
 
-export const listBuilderProducts = (ordering, token, { page = 1, pageSize = 10, search, productTypes, productStatuses } = {}) => {
+export const listBuilderProducts = (ordering, token, { page = 1, pageSize = 10, search, productTypes, productStatuses, signal } = {}) => {
   const query = new URLSearchParams({
     page: String(page),
     page_size: String(Math.min(pageSize, BUILDER_PAGE_SIZE_MAX)),
     where: JSON.stringify(buildProductsWhere({ search, productTypes, productStatuses }))
   })
-  return request(`${getBuilderBaseUrl(ordering)}/products?${query.toString()}`, { method: 'GET', headers: jsonHeaders(token) })
+  return request(`${getBuilderBaseUrl(ordering)}/products?${query.toString()}`, { method: 'GET', headers: jsonHeaders(token), ...(signal && { signal }) })
 }
 
 export const getBuilderProduct = (ordering, token, productId) =>
@@ -140,7 +149,7 @@ export const updateBuilderProductStatus = (ordering, token, productId, productSt
  * its `settings` (`site` of its schema), merged key by key, a null taking a
  * key's default back. Only what is given is sent; `name` always is.
  */
-export const updateBuilderProduct = (ordering, token, productId, { name, businessId, franchiseId, settings }) =>
+export const updateBuilderProduct = (ordering, token, productId, { name, businessId, franchiseId, settings, webSiteId }) =>
   request(`${getBuilderBaseUrl(ordering)}/products/${encodeURIComponent(productId)}`, {
     method: 'PUT',
     headers: jsonHeaders(token),
@@ -148,7 +157,8 @@ export const updateBuilderProduct = (ordering, token, productId, { name, busines
       name,
       ...(businessId !== undefined ? { business_id: businessId } : {}),
       ...(franchiseId !== undefined ? { franchise_id: franchiseId } : {}),
-      ...(settings !== undefined ? { settings } : {})
+      ...(settings !== undefined ? { settings } : {}),
+      ...(webSiteId !== undefined ? { web_site_id: webSiteId } : {})
     })
   })
 
@@ -176,10 +186,12 @@ export const getBuilderScopeFranchisesUrl = (ordering) => `${backofficeUrl(order
 
 /**
  * The `where` of a picker: the enabled ones, and with a search, those whose
- * name or slug has it, or whose id it is.
+ * name or slug has it, or whose id it is. With `franchiseId`, only the
+ * stores of that franchise.
  */
-export const buildScopeWhere = (search) => {
+export const buildScopeWhere = (search, franchiseId) => {
   const conditions = [{ attribute: 'enabled', value: true }]
+  if (franchiseId !== undefined && franchiseId !== null && franchiseId !== '') conditions.push({ attribute: 'franchise_id', value: franchiseId })
   const text = String(search ?? '').trim()
   if (text) {
     const matches = [
@@ -193,27 +205,67 @@ export const buildScopeWhere = (search) => {
   return { conditions, conector: 'AND' }
 }
 
-const scopeListQuery = ({ page = 1, pageSize = BUILDER_SCOPE_PAGE_SIZE, search } = {}) => new URLSearchParams({
+const scopeListQuery = ({ page = 1, pageSize = BUILDER_SCOPE_PAGE_SIZE, search, franchiseId } = {}) => new URLSearchParams({
   params: BUILDER_SCOPE_FIELDS.join(','),
   page: String(Math.max(1, page)),
   page_size: String(Math.min(Math.max(1, pageSize), BUILDER_SCOPE_PAGE_SIZE)),
   orderBy: 'name',
-  where: JSON.stringify(buildScopeWhere(search))
+  where: JSON.stringify(buildScopeWhere(search, franchiseId))
 }).toString()
 
-const scopeItemQuery = () => new URLSearchParams({ params: BUILDER_SCOPE_FIELDS.join(',') }).toString()
+const scopeItemQuery = (fields = BUILDER_SCOPE_FIELDS) => new URLSearchParams({ params: fields.join(',') }).toString()
 
 /**
  * A page of the project's enabled stores, by name, `GET /{internal_name}/businesses`
  * (backoffice, forced pagination). Answers `result` and `pagination`
- * (`current_page`, `page_size`, `total_pages`, `total`).
+ * (`current_page`, `page_size`, `total_pages`, `total`). `options.franchiseId`
+ * keeps only the stores of that franchise.
  */
 export const listBuilderScopeBusinesses = (ordering, token, options) =>
   request(`${backofficeUrl(ordering)}/businesses?${scopeListQuery(options)}`, { method: 'GET', headers: jsonHeaders(token) })
 
+/** The total of a page of one, or null when the request failed or says none. */
+const paginationTotal = (response) => {
+  const raw = response.pagination?.total
+  const total = response.error || raw === undefined || raw === null || raw === '' ? NaN : Number(raw)
+  return Number.isFinite(total) ? total : null
+}
+
+/**
+ * How many enabled stores a franchise has: a page of one (the smallest the list takes), whose pagination
+ * has the total. Answers `{ error, total }`; `total` is null when it can't be known.
+ */
+export const getBuilderFranchiseStoreCount = async (ordering, token, franchiseId) => {
+  const response = await listBuilderScopeBusinesses(ordering, token, { franchiseId, page: 1, pageSize: 1 })
+  const total = paginationTotal(response)
+  return total === null ? { error: true, total: null } : { error: false, total }
+}
+
+/** How a franchise matches its items between stores (`product_matching`); `shared_menu` is the default and needs no keys. */
+export const FRANCHISE_MATCHING_STRATEGIES = ['shared_menu', 'franchise_key', 'sku', 'external_id']
+
+/**
+ * What a franchise's item matching needs, for the website settings: its `product_matching`
+ * (`GET {root}/franchises/{id}`) and, with a strategy that matches by key, how many items have no key
+ * or a duplicated one in some store (`GET …/catalog-keys?status=issues`, a page of one, its pagination
+ * has the total). Only an administrator can read the keys. Answers `{ error, strategy, issues }`;
+ * `issues` is null with `shared_menu` (nothing to audit) and when it can't be known.
+ */
+export const getBuilderFranchiseMatching = async (ordering, token, franchiseId) => {
+  const base = `${ordering.root}/franchises/${encodeURIComponent(franchiseId)}`
+  const franchise = await request(base, { method: 'GET', headers: jsonHeaders(token) })
+  const strategy = franchise.error ? null : franchise.result?.product_matching ?? 'shared_menu'
+  if (!FRANCHISE_MATCHING_STRATEGIES.includes(strategy)) return { error: true, strategy: null, issues: null }
+  if (strategy === 'shared_menu') return { error: false, strategy, issues: null }
+  const query = new URLSearchParams({ status: 'issues', strategy, page: '1', page_size: '1' })
+  const audit = await request(`${base}/catalog-keys?${query.toString()}`, { method: 'GET', headers: jsonHeaders(token) })
+  const issues = paginationTotal(audit)
+  return issues === null ? { error: true, strategy: null, issues: null } : { error: false, strategy, issues }
+}
+
 /** One store by its id, enabled or not, for a scope that isn't on a loaded page. */
-export const getBuilderScopeBusiness = (ordering, token, businessId) =>
-  request(`${backofficeUrl(ordering)}/businesses/${encodeURIComponent(businessId)}?${scopeItemQuery()}`, { method: 'GET', headers: jsonHeaders(token) })
+export const getBuilderScopeBusiness = (ordering, token, businessId, { fields } = {}) =>
+  request(`${backofficeUrl(ordering)}/businesses/${encodeURIComponent(businessId)}?${scopeItemQuery(fields)}`, { method: 'GET', headers: jsonHeaders(token) })
 
 /** A page of the project's enabled franchises, by name (see getBuilderScopeFranchisesUrl). */
 export const listBuilderScopeFranchises = (ordering, token, options) =>
@@ -222,6 +274,18 @@ export const listBuilderScopeFranchises = (ordering, token, options) =>
 /** One franchise by its id, enabled or not (see getBuilderScopeFranchisesUrl). */
 export const getBuilderScopeFranchise = (ordering, token, franchiseId) =>
   request(`${getBuilderScopeFranchisesUrl(ordering)}/${encodeURIComponent(franchiseId)}?${scopeItemQuery()}`, { method: 'GET', headers: jsonHeaders(token) })
+
+/** The most stores the public franchise route answers per page. */
+export const BUILDER_FRANCHISE_PUBLIC_PAGE_SIZE = 100
+
+/**
+ * A page of the franchise's stores as its website reads them: `GET {root}/franchises/{id}/businesses`,
+ * anonymous (no Authorization, like the website), only the stores that are open and have a menu. By default only their ids come.
+ */
+export const listBuilderFranchisePublicBusinesses = (ordering, franchiseId, page = 1, { fields = 'id', signal } = {}) => {
+  const query = new URLSearchParams({ params: fields, page: String(Math.max(1, page)), page_size: String(BUILDER_FRANCHISE_PUBLIC_PAGE_SIZE) })
+  return request(`${ordering.root}/franchises/${encodeURIComponent(franchiseId)}/businesses?${query.toString()}`, { method: 'GET', headers: { 'Content-Type': 'application/json' }, signal })
+}
 
 const productUrl = (ordering, productId) => `${getBuilderBaseUrl(ordering)}/products/${encodeURIComponent(productId)}`
 
@@ -255,12 +319,13 @@ export const getBuilderProductDomain = (ordering, token, productId) =>
 /**
  * Sets the website's own domain, or changes it: the previous one stops
  * serving it. Its CNAME record must already point to `cname_target`.
+ * `transfer` confirms moving a domain another website holds.
  */
-export const saveBuilderProductDomain = (ordering, token, productId, domain) =>
+export const saveBuilderProductDomain = (ordering, token, productId, domain, transfer = false) =>
   request(`${productUrl(ordering, productId)}/domain`, {
     method: 'PUT',
     headers: jsonHeaders(token),
-    body: JSON.stringify({ domain })
+    body: JSON.stringify(transfer ? { domain, transfer: true } : { domain })
   })
 
 /** Drops the own domain: the website stays at its temporary one. */
@@ -389,6 +454,22 @@ export const uploadBuilderThemeImage = (ordering, token, productId, themeId, key
   body.append('key', key)
   body.append('file', file)
   return request(`${themeUrl(ordering, productId, themeId)}/images`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body
+  })
+}
+
+/**
+ * Uploads the file of a website setting that is an image (`site.brand.logo`: `key`
+ * is its path in the schema) and answers its `{ url }`, to set in the settings.
+ * Same refusals as the theme's upload (`formats`, `maxBytes`…).
+ */
+export const uploadBuilderProductImage = (ordering, token, productId, key, file) => {
+  const body = new FormData()
+  body.append('key', key)
+  body.append('file', file)
+  return request(`${productUrl(ordering, productId)}/images`, {
     method: 'POST',
     headers: authHeaders(token),
     body
@@ -565,6 +646,54 @@ export const saveBuilderAppCredentials = (ordering, token, productId, appId, pla
     body
   })
 }
+
+/**
+ * A legacy app's move to the base that replaces it (api-core
+ * `builder/apps/{app_id}/migration`). The GET is the preview, without
+ * writes: `status` (`eligible`, `migrated`, `not_eligible`), `reasons` when it
+ * is not eligible, `from` and `to` (the bases), `version` (`from`, `to`),
+ * `moved` and `not_moved` (what the app has, each `{ kind, code, name,
+ * platform }` with a `note` or a `reason`), `missing` (what the new app requires
+ * and this app will not have, the same shape; an older API does not send it) and
+ * `warnings`. The POST runs it and
+ * answers the same report, final, with `status: 'migrated'` and `product_id`;
+ * a second one is a 409 `app_migration.already_migrated` whose `product_id`
+ * comes as `productId`. Nothing is undone afterwards.
+ */
+export const getBuilderAppMigration = (ordering, token, appId) =>
+  request(`${getBuilderBaseUrl(ordering)}/apps/${encodeURIComponent(appId)}/migration`, { method: 'GET', headers: jsonHeaders(token) })
+
+export const runBuilderAppMigration = (ordering, token, appId) =>
+  request(`${getBuilderBaseUrl(ordering)}/apps/${encodeURIComponent(appId)}/migration`, {
+    method: 'POST',
+    headers: jsonHeaders(token),
+    body: JSON.stringify({ confirm: true })
+  })
+
+/*
+ * A Full Website's own pages: `{root}/sites/{site_id}/pages`, the site being the Builder product. The list is
+ * paged. A page is `{ id, site_id, slug, name, enabled, public, seo_title, seo_description, seo_image, sections, translations }`.
+ * A refusal is a 400 (`page.invalid`, `slug.unique`, `sections.invalid`, `translations.invalid`) or a 404 (`site.not_found`,
+ * `page.not_found`); `errorCodes` carries them.
+ */
+const sitePagesUrl = (ordering, siteId) => `${ordering.root}/sites/${encodeURIComponent(siteId)}/pages`
+
+/** Every page of the list: it is paged, so it is read at 50 a page until `pagination.total_pages`. */
+export const listBuilderSitePages = (ordering, token, siteId) =>
+  listAllPages(sitePagesUrl(ordering, siteId), token)
+
+export const getBuilderSitePage = (ordering, token, siteId, pageId) =>
+  request(`${sitePagesUrl(ordering, siteId)}/${encodeURIComponent(pageId)}`, { method: 'GET', headers: jsonHeaders(token) })
+
+export const createBuilderSitePage = (ordering, token, siteId, page) =>
+  request(sitePagesUrl(ordering, siteId), { method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(page) })
+
+/** Only the fields sent change: `sections` replaces the whole list, and each language sent replaces its translation. */
+export const updateBuilderSitePage = (ordering, token, siteId, pageId, changes) =>
+  request(`${sitePagesUrl(ordering, siteId)}/${encodeURIComponent(pageId)}`, { method: 'PUT', headers: jsonHeaders(token), body: JSON.stringify(changes) })
+
+export const deleteBuilderSitePage = (ordering, token, siteId, pageId) =>
+  request(`${sitePagesUrl(ordering, siteId)}/${encodeURIComponent(pageId)}`, { method: 'DELETE', headers: jsonHeaders(token) })
 
 /**
  * Page-level state of a failed response: the module is off, the user can't

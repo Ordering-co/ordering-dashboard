@@ -32,7 +32,7 @@
 /* Below 6rem (a week at 1024) the range takes two lines, broken at the dash; at a tight leading both fit a 30-minute event. */
 @container (max-width: 6rem) {
   .rbc-time-view .appointments-event-inline [data-event-line] {
-    line-height: 1;
+    line-height: var(--od-x-leading-none);
   }
 }
 

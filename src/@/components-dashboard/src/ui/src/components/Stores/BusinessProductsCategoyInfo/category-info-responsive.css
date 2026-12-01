@@ -1,0 +1,10 @@
+/* redesign : the rule of the category header image under a media query. A breakpoint is a length a styled-components
+   template cannot hold (the literal guard), so it lives here, next to styles.js, which imports it. The selector repeats the stable
+   class (odc-bpci-header, set by .attrs in styles.js) so it outranks the rule it overrides in the template whichever sheet loads
+   last; it is the same rule that used to be nested under HeaderImage. */
+
+@media (min-width: 768px) {
+  .odc-bpci-header.odc-bpci-header {
+    block-size: calc(18 * var(--od-x-space-2-5));
+  }
+}

@@ -1,4 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react'
+import { Dialog, Skeleton, IconButton } from '../../Shared/Product'
+import { Maximize2 as BsArrowsAngleExpand, Download as BsDownload } from '../../Shared/Icon'
 import 'chartjs-adapter-moment'
 import moment from 'moment'
 import {
@@ -8,13 +10,8 @@ import {
   ActionBlock,
   EmptyContent
 } from './styles'
-import BsArrowsAngleExpand from '@meronex/icons/bs/BsArrowsAngleExpand'
-import BsDownload from '@meronex/icons/bs/BsDownload'
 import { Line } from 'react-chartjs-2'
 import { useLanguage } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Modal } from '../../Shared'
 import { GraphLoadingMessage } from '../GraphLoadingMessage'
 
 export const AnalyticsSpendTimes = (props) => {
@@ -265,18 +262,16 @@ export const AnalyticsSpendTimes = (props) => {
     updateTimeAxes()
   }, [filterList])
 
+  const actionsDisabled = chartDataList?.data?.length === 0
+
   return (
     <>
-      <Container>
+      <Container aria-busy={chartDataList?.loading}>
         <ChartHeaderContainer>
           <p>{t('TIMES', 'Times')}</p>
-          <ActionBlock disabled={chartDataList?.data.length === 0}>
-            <button type='button' aria-label={t('EXPAND', 'Expand')} onClick={previewChart}>
-              <BsArrowsAngleExpand />
-            </button>
-            <button type='button' aria-label={t('DOWNLOAD_CSV', 'Download CSV')} onClick={downloadCSV}>
-              <BsDownload className='download-view' />
-            </button>
+          <ActionBlock>
+            <IconButton icon={BsArrowsAngleExpand} label={t('EXPAND', 'Expand')} disabled={actionsDisabled} onClick={previewChart} />
+            <IconButton icon={BsDownload} label={t('DOWNLOAD_CSV', 'Download CSV')} disabled={actionsDisabled} onClick={downloadCSV} />
           </ActionBlock>
         </ChartHeaderContainer>
         <ChartContentWrapper>
@@ -284,7 +279,7 @@ export const AnalyticsSpendTimes = (props) => {
             chartDataList?.loading
               ? (
               <div>
-                <Skeleton height={150} />
+                <Skeleton shape='box' block='var(--od-x-chart-height-compact)' />
                 <GraphLoadingMessage />
               </div>
                 )
@@ -295,18 +290,17 @@ export const AnalyticsSpendTimes = (props) => {
         </ChartContentWrapper>
       </Container>
       {isShowPreview && (
-        <Modal
-          width='70%'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
+          closeLabel={t('CLOSE', 'Close')}
           title={t('TIMES', 'Times')}
           open={isShowPreview}
-          onClose={() => setIsShowPreview(false)}
+          onOpenChange={setIsShowPreview}
         >
           <ChartContentWrapper>
             <Line data={defaultData} options={options} />
           </ChartContentWrapper>
-        </Modal>
+        </Dialog>
       )}
     </>
   )

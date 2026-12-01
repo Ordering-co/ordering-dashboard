@@ -5,13 +5,14 @@
 // that the draft is written at the same paths as the legacy page. What is painted where: AppAdvancedParity.test.jsx.
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import theme from '~/theme.json'
 import { createDashboardTheme } from '~/brand/adapter'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
+const cropSeen = vi.hoisted(() => ({ photo: null }))
 const translate = (_key, text) => text
 
 vi.mock('../../../../../../index', () => ({
@@ -23,7 +24,11 @@ vi.mock('../../../../../../index', () => ({
   ExamineClick: ({ children }) => <>{children}</>,
   DragAndDrop: ({ children }) => <>{children}</>
 }))
-vi.mock('../../../Shared/UI/ImageCrop', () => ({ ImageCrop: () => null }))
+vi.mock('../../../Shared/UI/ImageCrop', () => ({ ImageCrop: ({ photo }) => { cropSeen.photo = photo; return null } }))
+vi.mock('../../../Builder/ThemeSchemaEditor/imageResize', async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, convertWebpForUpload: vi.fn(async () => new File(['png-bytes'], 'image.png', { type: 'image/png' })) }
+})
 
 import { AdvancedSection } from '../../OrderingWebsite/SectionsEditor/AdvancedSection'
 import { getImageError } from '../../OrderingWebsite/SectionsEditor/ProductSettingList'
@@ -54,7 +59,17 @@ describe('· the Advanced sections only an app has', () => {
   it('homepage: the homepage image, with the format ImageBox gives an app (PNG)', () => {
     show('homepage', { isKiosk: true })
     expect(screen.getByText('Homepage image')).toBeInTheDocument()
-    expect(screen.getByText('1350 x 400 px · Format: PNG')).toBeInTheDocument()
+    expect(screen.getByText('1350 x 400 px · Format: PNG, WEBP')).toBeInTheDocument()
+  })
+
+  it('accepts a WebP and opens the existing crop with PNG data', async () => {
+    const user = userEvent.setup()
+    const view = show('homepage', { isKiosk: true })
+    const input = document.querySelector('input[type=file]')
+    expect(input.getAttribute('accept')).toContain('image/webp')
+    await user.upload(input, new File(['webp'], 'image.webp', { type: 'image/webp' }))
+    await waitFor(() => expect(cropSeen.photo).toBe('data:image/png;base64,cG5nLWJ5dGVz'))
+    expect(view.onWrite).not.toHaveBeenCalled()
   })
 
   it('an app image takes what ImageBox took for an app: PNG only (the legacy rule), and the same size limit', () => {
@@ -73,7 +88,7 @@ describe('· the Advanced sections only an app has', () => {
     expect(box).toHaveAttribute('aria-checked', 'false')
     await user.click(box)
     expect(view.last().my_products.components.images.components.homepage_image_fullscreen).toBe(true)
-    expect(screen.getAllByText(/Format: PNG/)).toHaveLength(2)
+    expect(screen.getAllByText(/Format: PNG, WEBP/)).toHaveLength(2)
   })
 
   it('a franchise app has no «Homepage image fullscreen» (as the legacy page)', () => {

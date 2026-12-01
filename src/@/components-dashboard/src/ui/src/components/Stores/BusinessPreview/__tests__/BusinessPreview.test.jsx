@@ -1,7 +1,7 @@
 /* eslint-disable import/first */
 import React from 'react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 
 import { renderWithProviders, defaultTheme } from '~/__tests__/helpers/testUtils'
 
@@ -23,7 +23,6 @@ vi.mock('../../../../hooks/useWindowSize', () => ({
 }))
 
 vi.mock('../../../Shared', () => ({
-  SearchBar: () => null,
   DragScroll: ({ children }) => <div>{children}</div>
 }))
 
@@ -102,5 +101,17 @@ describe('BusinessPreview', () => {
 
     expect(screen.getByText('Burger')).toBeInTheDocument()
     expect(screen.queryByText('SOLD OUT')).not.toBeInTheDocument()
+  })
+
+  it('clears the preview search and returns keyboard focus to its input', () => {
+    renderPreview()
+
+    const search = screen.getByRole('searchbox', { name: 'Search' })
+    fireEvent.change(search, { target: { value: 'burger' } })
+    const clear = screen.getByRole('button', { name: 'Clear search' })
+    clear.focus()
+    fireEvent.click(clear)
+    expect(search).toHaveValue('')
+    expect(search).toHaveFocus()
   })
 })

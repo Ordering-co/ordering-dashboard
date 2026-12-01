@@ -1,0 +1,342 @@
+/*
+ *   · /builder/:productId?tab=pages and ?tab=navigation: a Full Website's own pages (list and editor) and its
+ * navigation (header and footer links). They sit in the Builder panel like the website settings (builder-site.css) and
+ * reuse the schema editor's card and section rows (theme-editor.css: odc-te-card, odc-te-section).
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties. Prefix: odc-bp-*.
+ */
+
+.odc-bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+}
+
+.odc-bp-page .odc-notice {
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.odc-bp-page .odc-te-card-head h3 {
+  font-size: var(--od-x-type-section-size);
+}
+
+/* Title of the tab or the editor, and its actions */
+.odc-bp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-3);
+}
+
+.odc-bp-head h2 {
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-section-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
+  overflow-wrap: anywhere;
+}
+
+.odc-bp-head p {
+  margin: var(--od-x-space-half) 0 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-bp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--od-space-2);
+}
+
+/* ── List of pages ── */
+.odc-bp-list {
+  margin: 0;
+  padding: var(--od-space-2) 0;
+  list-style: none;
+}
+
+.odc-bp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2) var(--od-space-3);
+  min-block-size: var(--od-x-control-height-lg);
+  padding: var(--od-space-2) var(--od-space-5);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-bp-row:first-child {
+  border-block-start: 0;
+}
+
+.odc-bp-row-main {
+  display: flex;
+  flex: 1 1 calc(var(--od-space-10) * 1.5);
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.odc-bp-row-name {
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--od-action-content);
+  font: inherit;
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.odc-bp-row-name:hover {
+  text-decoration: underline;
+}
+
+.odc-bp-row-name:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+  border-radius: var(--od-radius-control);
+}
+
+.odc-bp-row-meta {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.odc-bp-row-end {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  margin-inline-start: auto;
+}
+
+/* ── Editor ── */
+.odc-bp-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+  padding: var(--od-space-2) var(--od-space-5) var(--od-space-5);
+}
+
+.odc-bp-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--od-space-3) var(--od-space-6);
+}
+
+.odc-bp-switch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-x-space-half);
+}
+
+.odc-bp-help {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* The language the texts are written in */
+.odc-bp-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--od-space-3);
+}
+
+.odc-bp-language > :first-child {
+  flex: 0 1 calc(var(--od-space-10) * 2.5);
+  min-inline-size: 0;
+}
+
+.odc-bp-fields .odc-notice {
+  margin: 0;
+}
+
+/* An image as a link, with what it shows */
+.odc-bp-image {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-bp-image-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-bp-image-row > :first-child {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.odc-bp-thumb {
+  flex: none;
+  inline-size: calc(var(--od-x-avatar) * 2);
+  block-size: calc(var(--od-x-avatar) * 2);
+  border-radius: var(--od-radius-control);
+  background: var(--od-surface-subtle);
+  object-fit: cover;
+}
+
+.odc-bp-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.odc-bp-group legend {
+  margin-block-end: var(--od-space-2);
+  padding: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+}
+
+.odc-bp-pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  padding: var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-control);
+}
+
+.odc-bp-pair-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Sections of a page, and links of a menu: rows of odc-te-section with a body that opens under them ── */
+.odc-bp-sections {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-bp-sections > .odc-te-section {
+  padding-inline: var(--od-space-5);
+}
+
+.odc-bp-toggle {
+  display: inline-flex;
+  flex: 1 1 calc(var(--od-space-10) * 1.1);
+  align-items: center;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--od-text);
+  font: inherit;
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+.odc-bp-toggle:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+  border-radius: var(--od-radius-control);
+}
+
+.odc-bp-toggle > svg {
+  flex: none;
+  transition: rotate var(--od-duration-fast) var(--od-ease-standard);
+}
+
+.odc-bp-toggle[aria-expanded='true'] > svg {
+  rotate: 0.5turn;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odc-bp-toggle > svg {
+    transition: none;
+  }
+}
+
+.odc-bp-toggle-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.odc-bp-toggle-hint {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-regular);
+  overflow-wrap: anywhere;
+}
+
+.odc-te-section[data-hidden='true'] .odc-bp-toggle-text {
+  color: var(--od-text-muted);
+}
+
+.odc-bp-section-body {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+  padding-block: var(--od-space-2) var(--od-space-4);
+  padding-inline: var(--od-space-2);
+}
+
+.odc-bp-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-3);
+  padding: var(--od-space-3) var(--od-space-5) var(--od-space-4);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-bp-empty {
+  margin: 0;
+  padding: var(--od-space-4) var(--od-space-5);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* A link's fields: its type and where it goes side by side when there is room */
+.odc-bp-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--od-space-10) * 2), 1fr));
+  gap: var(--od-space-3);
+}
+
+.odc-bp-line {
+  margin: 0;
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+@media (max-width: 767px) {
+  .odc-bp-row,
+  .odc-bp-fields,
+  .odc-bp-add,
+  .odc-bp-sections > .odc-te-section {
+    padding-inline: var(--od-space-4);
+  }
+}

@@ -4,8 +4,9 @@ import {
   DriverGroupDeliveryDetails as DriverGroupDeliveryDetailsController
 } from '../../../../../index'
 import { DriverGroupDeliveryZoneList } from '../DriversGroupDeliveryZoneList'
-import { Button } from '../../../styles'
-import { Alert } from '../../Shared'
+import { Button } from '../../Shared/Product/Button'
+import { Dialog } from '../../Shared/Product/Dialog'
+import { getApiMessageDefault, translateApiMessage } from '../../../../../utils/translateApiMessage'
 
 import {
   Container
@@ -31,6 +32,8 @@ const DriverGroupDeliveryDetailsUI = (props) => {
 
   const [, t] = useLanguage()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
+  const alertContent = alertState.content
+  const translateAlert = message => translateApiMessage(t, message, message, getApiMessageDefault(message))
 
   useEffect(() => {
     if (!actionState?.error) return
@@ -58,21 +61,32 @@ const DriverGroupDeliveryDetailsUI = (props) => {
         isOpenDetails={isOpenDetails}
       />
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         disabled={actionState?.loading || (Object?.keys(formState?.changes)?.length === 0 && !zoneListState?.isDirty)}
         onClick={() => onDeliveryStateSave()}
       >
         {t('SAVE', 'Save')}
       </Button>
-      <Alert
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={alertState?.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <Dialog
         open={alertState?.open}
-        onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
+        title={t('WEB_APPNAME', 'Ordering')}
+        closeLabel={t('CLOSE', 'Close')}
+        size='sm'
+        scrimDismissible={false}
+        role='alertdialog'
+        description={typeof alertContent === 'string'
+          ? translateAlert(alertContent)
+          : Array.isArray(alertContent) && (
+            <ul>
+              {alertContent.flat().map((message, index) => typeof message === 'string' && (
+                <li key={index}>{translateAlert(message)}</li>
+              ))}
+            </ul>
+          )}
+        onOpenChange={next => { if (!next) setAlertState({ open: false, content: [] }) }}
+        footer={
+          <Button variant='primary' onClick={() => setAlertState({ open: false, content: [] })}>{t('ACCEPT', 'Accept')}</Button>
+        }
       />
     </Container>
   )

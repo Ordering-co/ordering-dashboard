@@ -11,14 +11,17 @@ const evidence = resolve('.local/redesign-evidence/brand-system/l0-l1')
 // immutable and version their complete rendered contract with the new owners.
 const feedbackEvidence = resolve('e2e/brand-system/baselines/l2-feedback')
 // redesign Q2-09 (386740ca, db497d81): the Home boot skeleton marks the screen it stands for (data-screen) and its
-// sidebar is the real one's 248px (--od-x-sidebar, preservation boot-layout-afce4cf5), not 240px. As C5 did, the L0/L1
+// sidebar is the real one's 248px (--od-x-sidebar), up from 240px. As C5 did, the L0/L1
 // evidence stays immutable and the redesign owns the new complete contract of the two Home densities. It was recorded
 // with BRAND_CAPTURE_BASELINE=1 and diffed against L0/L1 property by property: only data-screen and the widths and
 // origins that follow the 8px of the sidebar changed (redesign/pilot-orders/evidence/e2e-stage-close.md in the archive tag).
-// bugs H #76a (aea9ea87d) gave the skeleton's content column data-testid='boot-content' (and makes it a
+// bugs H #76a gave the skeleton's content column data-testid='boot-content' (and makes it a
 // div inside the shell, which these standalone densities are not). Re-recorded the same way; the only difference in
 // the four files is that attribute on the <main>, and the four screenshots are byte-identical
 // (redesign/pages/brand-specs-drift-3/evidence/boot-contract-diff.txt in the archive tag).
+// and the shared-token sweep: the boot baselines pick up the added candidate declarations
+// without changing rendered styles. The spinner now uses 28px (desktop) or 22px (phone) for its heading
+// and 48px of bottom padding. Its local brand scope keeps the feedback control outside the pilot's scope.
 const redesignEvidence = resolve('e2e/brand-system/baselines/boot-loader')
 const shots = resolve('.local/redesign-evidence/brand-system/contracts')
 const capture = process.env.BRAND_CAPTURE_BASELINE === '1'
@@ -91,7 +94,10 @@ for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(fixtureUrl(`surface=control&mounted=${mode}&density=full`))
-      await expect(page.locator('#brand-sibling [data-testid="boot-home"]')).toBeVisible()
+      const pilot = page.locator('#brand-sibling [data-testid="boot-home"]')
+      await expect(pilot).toBeVisible()
+      await expect(pilot).toHaveCSS('--od-x-sidebar', '248px')
+      await expect(page.locator('#control')).toHaveCSS('--od-x-sidebar', '')
       await settleContract(page)
       expect(await normalizeCompiledAssets(page, await renderedContract(page))).toEqual(JSON.parse(readFileSync(resolve(feedbackEvidence, `control-${width}.json`), 'utf8')))
     })

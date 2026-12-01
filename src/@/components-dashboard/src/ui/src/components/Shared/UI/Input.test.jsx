@@ -145,7 +145,9 @@ describe('Ordering.co Input wrapper', () => {
     expect(screen.getByTestId('themed-left')).toHaveStyle({ color: '#123456', borderColor: '#123456' })
     expect(screen.getByTestId('right-group')).toHaveClass('od-input-group-left', 'od-input-group-right')
     expect(screen.getByTestId('rtl-right-group')).toHaveClass('od-input-group-right')
-    expect(screen.getByTestId('rtl-right-group')).toHaveStyle({ borderLeftWidth: '1px', borderRightWidth: '0' })
+    // borderLeftWidth is var(--od-x-hairline), the same 1px as before; jsdom does not resolve var(),
+    // so the token text is asserted instead of the resolved pixels.
+    expect(screen.getByTestId('rtl-right-group')).toHaveStyle({ borderLeftWidth: 'var(--od-x-hairline)', borderRightWidth: '0' })
     expect(screen.getByLabelText('Extended primary')).toHaveStyle({ color: 'rgb(1, 2, 3)', marginLeft: '9px' })
   })
 })

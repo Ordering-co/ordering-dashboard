@@ -14,16 +14,16 @@ const renderUI = (overrides = {}, customTheme = theme) => renderWithProviders(<S
 beforeEach(() => { state.collapsed = false; state.collapse.mockClear(); state.language = { code: 'en' }; state.apiLabels = {} })
 afterEach(() => vi.restoreAllMocks())
 describe('public repository presentation', () => {
-  it('puts Dev Quick Start before seven products and the optional plugin', () => {
+  it('puts Dev Quick Start before five products and the optional plugin', () => {
     renderUI()
-    expect(within(screen.getByRole('region', { name: 'Products' })).getAllByRole('article')).toHaveLength(7)
+    expect(within(screen.getByRole('region', { name: 'Products' })).getAllByRole('article')).toHaveLength(5)
     expect(within(screen.getByRole('region', { name: 'Optional tools' })).getAllByRole('article')).toHaveLength(1)
     const articles = screen.getAllByRole('article')
     expect(articles[0]).toHaveAccessibleName('Dev Quick Start')
     expect(articles.at(-1)).toHaveAccessibleName('MCP plugin and skill')
     const quickstart = articles[0]
     expect(within(quickstart).getByText(QUICKSTART_SETUP_PROMPT).closest('details')).toBeNull()
-    expect(within(quickstart).getByText(/configures all seven/)).toHaveTextContent(/asks which to start locally/)
+    expect(within(quickstart).getByText(/use a product’s setup prompt/)).toHaveTextContent(/run it locally/)
     expect(screen.queryByText(/Download source code|checksum|ZIP|Published \(CST/)).not.toBeInTheDocument()
     expect(screen.getByText(/Creating a fork requires your own GitHub account/)).toBeInTheDocument()
     expect(screen.getByText(/appropriate permissions/)).toBeInTheDocument()
@@ -43,7 +43,7 @@ describe('public repository presentation', () => {
       expect(link.getAttribute('href')).toMatch(/^https:\/\/github.com\/Ordering-co\//)
     }
   })
-  it('copies all nine exact clone commands, including six pinned submodule checkouts', async () => {
+  it('copies all seven clone commands, including four pinned submodule checkouts', async () => {
     const user = userEvent.setup()
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     renderUI()
@@ -55,8 +55,8 @@ describe('public repository presentation', () => {
       expect(writeText).toHaveBeenLastCalledWith(repository.cloneCommand)
       expect(within(article).getByRole('status', { name: 'Clone command' })).toHaveTextContent('Copied')
     }
-    expect(repos.filter(repo => repo.cloneCommand.includes('--recurse-submodules'))).toHaveLength(6)
-    expect(writeText).toHaveBeenCalledTimes(9)
+    expect(repos.filter(repo => repo.cloneCommand.includes('--recurse-submodules'))).toHaveLength(4)
+    expect(writeText).toHaveBeenCalledTimes(7)
   })
   it('keeps copy failure text selectable and retries successfully with keyboard focus', async () => {
     const user = userEvent.setup()
@@ -108,7 +108,8 @@ describe('public repository presentation', () => {
     expect(links.length).toBeGreaterThan(8)
     for (const link of links) {
       const style = window.getComputedStyle(link)
-      expect(style.minHeight).toBe('44px')
+      // jsdom does not resolve var(); the token is --od-touch-target-minimum (44px)
+      expect(style.minHeight).toBe('var(--od-touch-target-minimum)')
       expect(style.display).toBe('inline-flex')
       expect(style.alignItems).toBe('center')
       expect(style.textDecoration).toContain('underline')
@@ -142,7 +143,7 @@ describe('public repository presentation', () => {
     expect(button).toBeEnabled()
     expect(within(article).getByRole('status', { name: 'Setup prompt' })).toHaveTextContent('Copied')
   })
-  it('copies the canonical connection prompt and seven exact setup prompts as primary actions', async () => {
+  it('copies the canonical connection prompt and five exact setup prompts as primary actions', async () => {
     const user = userEvent.setup()
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     renderUI()
@@ -161,7 +162,7 @@ describe('public repository presentation', () => {
       await user.click(within(article).getByText('View setup prompt'))
       expect(within(article).getByText(repository.setupPrompt)).toBeVisible()
     }
-    expect(screen.getAllByRole('button', { name: 'Copy setup prompt' })).toHaveLength(8)
+    expect(screen.getAllByRole('button', { name: 'Copy setup prompt' })).toHaveLength(6)
     expect(screen.getByText(/it does not replace sign-in or configure the products/)).toBeInTheDocument()
   })
   it.each(['es', 'ar'])('uses the bundled %s translations with no API labels', locale => {
@@ -170,7 +171,7 @@ describe('public repository presentation', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(labels.SOURCE_CODE_PAGE_TITLE[locale])
     expect(labels).toHaveProperty('SOURCE_CODE_OPTIONAL_TOOLS')
     expect(screen.getByRole('region', { name: labels.SOURCE_CODE_OPTIONAL_TOOLS[locale] })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: labels.SOURCE_CODE_COPY_PROMPT[locale] })).toHaveLength(8)
+    expect(screen.getAllByRole('button', { name: labels.SOURCE_CODE_COPY_PROMPT[locale] })).toHaveLength(6)
   })
   it('preserves nonempty namespaced API labels', () => {
     state.apiLabels = { DASHBOARD_SOURCE_CODE_PAGE_TITLE: 'Controlled title' }

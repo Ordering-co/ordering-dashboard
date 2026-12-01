@@ -411,8 +411,8 @@ describe('ChatTab · a person without a name (R1 Q-07)', () => {
       return css.slice(start, css.indexOf('}', start))
     }
     const shown = ":root:has(button[aria-controls='assistant_panel'][aria-expanded='false'])"
-    // from 768px: room at the right of the field row (Mia is anchored to the physical right, also in RTL), the thread keeps its height
-    expect(ruleAfter(0, ':root:not([dir=\'rtl\']):has(button[aria-controls=\'assistant_panel\'][aria-expanded=\'false\']) .odt-chat[data-layout=\'standalone\'] .odt-chat-row {')).toMatch(/padding-right:\s*var\(--od-x-launcher-inline-clearance\)/)
+    // from 768px: room at the right of the field row, at least the launcher's measured width (it follows its translated label) (Mia is anchored to the physical right, also in RTL), the thread keeps its height
+    expect(ruleAfter(0, ':root:not([dir=\'rtl\']):has(button[aria-controls=\'assistant_panel\'][aria-expanded=\'false\']) .odt-chat[data-layout=\'standalone\'] .odt-chat-row {')).toMatch(/padding-right:\s*max\(var\(--od-x-launcher-inline-clearance\), calc\(var\(--assistant-launcher-space, calc\(var\(--od-space-1\) \* 0\)\) - var\(--od-space-5\) - var\(--od-space-4\)\)\)/)
     // on a phone the row is the full width: room under the composer, as the order panel's foot does (details-tab.css, fix-qa E6)
     const phone = css.indexOf('@media (max-width: 767px)', css.indexOf("odt-chat[data-layout='standalone'] .odt-chat-row {"))
     expect(phone).toBeGreaterThan(-1)

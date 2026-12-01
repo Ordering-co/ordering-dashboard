@@ -15,8 +15,10 @@ import './drivers-group-pick-list.css'
  * - `status`: a node next to the actions (the stores selected count of D-12), announced politely by its owner.
  * - `message`: a node above the rows (the add form's `selectionError`); `groupProps` go on the fieldset (the add form's
  *   `aria-describedby` and `tabIndex`: the one group the message describes); `listProps` go on the rows' container.
- * - `loading` + `loadingLabel`: skeleton rows; `error` + `errorTitle`: the list could not load; `empty`: nothing to pick from
- *   (`emptyTitle`) or nothing matches the search (`noMatchTitle`, when `search` has text).
+ * - `loading` + `loadingLabel`: skeleton rows; `error` + `errorTitle` + optional `errorAction`: the list could not load; `empty`: nothing to pick from
+ *   (`emptyTitle`) or nothing matches the search (`noMatchTitle`, when `search` has text). `emptyNotice`: a node that
+ *   takes the place of the `emptyTitle` state when the list is empty and nothing is searched, for a list whose way out is a link to
+ *   create what is missing; a search that finds nothing never shows it (it says only that nothing matches).
  * - `children`: the rows (`DriversGroupPickRow`); `footer`: the pagination.
  */
 export const DriversGroupPickList = ({
@@ -39,14 +41,17 @@ export const DriversGroupPickList = ({
   loadingLabel,
   error = false,
   errorTitle,
+  errorAction,
   empty = false,
   emptyTitle,
+  emptyNotice,
   noMatchTitle,
+  searched,
   footer,
   className,
   children
 }) => {
-  const searching = typeof search === 'string' && search.trim() !== ''
+  const searching = searched ?? (typeof search === 'string' && search.trim() !== '')
   let body
   if (loading) {
     body = (
@@ -61,9 +66,11 @@ export const DriversGroupPickList = ({
       </div>
     )
   } else if (error) {
-    body = <EmptyState tone='error' icon={CircleAlert} title={errorTitle} />
+    body = <EmptyState tone='error' icon={CircleAlert} title={errorTitle} action={errorAction} />
   } else if (empty) {
-    body = <EmptyState icon={searching ? Search : undefined} title={searching ? noMatchTitle : emptyTitle} />
+    body = !searching && emptyNotice
+      ? emptyNotice
+      : <EmptyState icon={searching ? Search : undefined} title={searching ? noMatchTitle : emptyTitle} />
   } else {
     body = <ul className='gpl-rows' {...listProps}>{children}</ul>
   }
@@ -99,12 +106,13 @@ export const DriversGroupPickList = ({
  * One row: the checkbox, an optional medium (P/Avatar), the title and a muted line, and `extra` at the end (the temporary driver
  * of a driver). The title is the checkbox's label: clicking it toggles, as main's <label htmlFor>.
  */
-export const DriversGroupPickRow = ({ checked, onCheckedChange, disabled = false, media, title, meta, extra }) => {
+export const DriversGroupPickRow = ({ checked, onCheckedChange, checkboxRef, disabled = false, media, title, meta, extra }) => {
   const id = useId()
   const titleId = `${id}-title`
   return (
     <li className='gpl-row' data-disabled={disabled ? '' : undefined}>
       <Checkbox
+        ref={checkboxRef}
         id={id}
         checked={Boolean(checked)}
         disabled={disabled}

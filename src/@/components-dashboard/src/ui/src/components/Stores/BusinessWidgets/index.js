@@ -4,7 +4,7 @@ import { useTheme } from 'styled-components'
 import { useStoreWebsiteUrl } from '../../../hooks/useWebsiteUrl'
 import { useProjectState } from '../../../contexts/ProjectContext'
 import { Button, CopyButton, InlineNotice, RadioGroup, Skeleton } from '../../Shared/Product'
-import { HTACCESS, PAYPAL_SCRIPT, widgetBot, widgetInline, widgetPopup } from './snippets'
+import { HTACCESS, PAYPAL_SCRIPT, widgetBot, widgetInline, widgetPopup } from '../../../../../utils/businessWidgetSnippetsContent'
 import './widgets.css'
 
 // redesign stores 5.15a (; G5-04, G5-05): the website widgets of a store, each snippet copyable.

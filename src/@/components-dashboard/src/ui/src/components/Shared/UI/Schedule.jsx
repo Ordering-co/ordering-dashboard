@@ -5,10 +5,11 @@ import {
   useUtils,
   Schedule as ScheduleController
 } from '../../../../../index'
+import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { Checkbox } from '../../../styles/Checkbox'
-import { IconButton } from '../../../styles/Buttons'
-import { Alert, Confirm } from '../Confirm'
-import { ScheduleCopyTimes } from '../ScheduleCopyTimes'
+import { Button, IconButton } from '../Product/Button'
+import { Dialog } from '../Product/Dialog'
+import { ScheduleCopyTimes } from './ScheduleCopyTimes'
 import { Select as DefaultSelect } from '../../../styles/Select'
 
 import {
@@ -58,6 +59,7 @@ const ScheduleUI = (props) => {
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
 
+  const cancelDeleteRef = useRef(null)
   const minuteOptions = useRef([])
   const hourOptions = useRef([])
   const [isOpenCopytimes, setIsOpenCopytimes] = useState(null)
@@ -179,7 +181,7 @@ const ScheduleUI = (props) => {
                             options={hourOptions.current}
                             defaultValue={lapse?.open?.hour}
                             onChange={val => handleChangeScheduleTime(val, daysOfWeekIndex, index, true, 'hour')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <SelectWrapper
@@ -195,7 +197,7 @@ const ScheduleUI = (props) => {
                             options={minuteOptions.current}
                             defaultValue={lapse?.open?.minute}
                             onChange={val => handleChangeScheduleTime(val, daysOfWeekIndex, index, true, 'minute')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <SplitLine />
@@ -212,7 +214,7 @@ const ScheduleUI = (props) => {
                             options={hourOptions.current}
                             defaultValue={lapse?.close?.hour}
                             onChange={val => handleChangeScheduleTime(val, daysOfWeekIndex, index, false, 'hour')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <SelectWrapper
@@ -228,7 +230,7 @@ const ScheduleUI = (props) => {
                             options={minuteOptions.current}
                             defaultValue={lapse?.close?.minute}
                             onChange={val => handleChangeScheduleTime(val, daysOfWeekIndex, index, false, 'minute')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <TrashIconWrapper
@@ -236,13 +238,11 @@ const ScheduleUI = (props) => {
                         >
                           {!disableSchedule && (
                             <IconButton
-                              type='button'
-                              aria-label={`${t('DELETE', 'Delete')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]} ${index + 1}`}
+                              icon={Trash}
+                              label={`${t('DELETE', 'Delete')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]} ${index + 1}`}
                               data-schedule-action='delete'
                               onClick={() => onClickDelete(daysOfWeekIndex, index)}
-                            >
-                              <Trash />
-                            </IconButton>
+                            />
                           )}
                         </TrashIconWrapper>
                       </LapseRow>
@@ -262,7 +262,7 @@ const ScheduleUI = (props) => {
                             options={hourOptions.current}
                             defaultValue={addScheduleTime?.open?.hour}
                             onChange={val => handleChangeAddScheduleTime(val, true, 'hour')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <SelectWrapper
@@ -278,7 +278,7 @@ const ScheduleUI = (props) => {
                             options={minuteOptions.current}
                             defaultValue={addScheduleTime?.open?.minute}
                             onChange={val => handleChangeAddScheduleTime(val, true, 'minute')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <SplitLine />
@@ -295,7 +295,7 @@ const ScheduleUI = (props) => {
                             options={hourOptions.current}
                             defaultValue={addScheduleTime?.close?.hour}
                             onChange={val => handleChangeAddScheduleTime(val, false, 'hour')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <SelectWrapper
@@ -311,26 +311,22 @@ const ScheduleUI = (props) => {
                             options={minuteOptions.current}
                             defaultValue={addScheduleTime?.close?.minute}
                             onChange={val => handleChangeAddScheduleTime(val, false, 'minute')}
-                            optionInnerMaxHeight='300px'
+                            optionInnerMaxHeight='var(--od-x-select-list-max)'
                           />
                         </SelectWrapper>
                         <AddScheduleIconWrapper>
                           <IconButton
-                            type='button'
-                            aria-label={`${t('APPLY', 'Apply')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]}`}
+                            icon={PlusCircleFill}
+                            label={`${t('APPLY', 'Apply')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]}`}
                             data-schedule-action='apply-manual'
                             onClick={() => handleAddSchedule(daysOfWeekIndex)}
-                          >
-                            <PlusCircleFill />
-                          </IconButton>
+                          />
                           <IconButton
-                            type='button'
-                            aria-label={`${t('CANCEL', 'Cancel')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]}`}
+                            icon={DashCircleFill}
+                            label={`${t('CANCEL', 'Cancel')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]}`}
                             data-schedule-action='cancel-manual'
                             onClick={() => handleOpenAddSchedule(null)}
-                          >
-                            <DashCircleFill />
-                          </IconButton>
+                          />
                         </AddScheduleIconWrapper>
                       </LapseRow>
                     )}
@@ -347,13 +343,11 @@ const ScheduleUI = (props) => {
                     isHide={!schedule?.enabled}
                   >
                     <IconButton
-                      type='button'
-                      aria-label={`${t('ADD', 'Add')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]}`}
+                      icon={PlusSquare}
+                      label={`${t('ADD', 'Add')} ${t('SCHEDULE', 'Schedule')}: ${daysOfWeek[daysOfWeekIndex]}`}
                       data-schedule-action='add'
                       onClick={() => handleAddSchedule(daysOfWeekIndex)}
-                    >
-                      <PlusSquare />
-                    </IconButton>
+                    />
                   </IconWrapper>
                   <ScheduleCopyTimes
                     label={`${t('COPY_TIMES_TO', 'Copy times to')}: ${daysOfWeek[daysOfWeekIndex]}`}
@@ -373,25 +367,35 @@ const ScheduleUI = (props) => {
           </TimeScheduleItemContainer>
         ))}
       </ScheduleContainer>
-      <Alert
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <Dialog
         open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
-      />
-      <Confirm
-        width='700px'
+        size='sm'
+        role='alertdialog'
+        scrimDismissible={false}
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        description={translateApiMessage(t, alertState.content[0], alertState.content[0])}
+        onOpenChange={next => { if (!next) closeAlert() }}
+        footer={<Button variant='primary' onClick={closeAlert}>{t('ACCEPT', 'Accept')}</Button>}
+      />
+      <Dialog
+        size='lg'
+        title={t('WEB_APPNAME', 'Ordering')}
+        closeLabel={t('CLOSE', 'Close')}
+        description={confirm.content}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
+        role='alertdialog'
+        scrimDismissible={false}
+        initialFocus={cancelDeleteRef}
+        onOpenChange={next => { if (!next) setConfirm({ ...confirm, open: false }) }}
+        footer={(
+          <>
+            <Button ref={cancelDeleteRef} onClick={() => setConfirm({ ...confirm, open: false })}>
+              {t('CANCEL', 'Cancel')}
+            </Button>
+            <Button variant='danger' onClick={confirm.handleOnAccept}>{t('ACCEPT', 'Accept')}</Button>
+          </>
+        )}
       />
     </>
   )

@@ -1,21 +1,8 @@
-import React, { useState, useEffect, useId } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Input, TextArea, Button } from '../../../styles'
-import { X as CloseIcon } from 'react-bootstrap-icons'
-import { Alert } from '../../Shared'
-
-import {
-  Container,
-  InputWrapper,
-  EmailPreviewWrapper,
-  EmailPreviewHeader,
-  PointGroup,
-  EmailPreviewContent,
-  ButtonWrapper,
-  PopupContent,
-  HeaderWrapper,
-  PopupButtonWrapper
-} from './styles'
+import { AlertDialog, TextArea, TextField } from '../../Shared/Product'
+import { PopupPreview, SaveFoot } from '../CampaignEmail/ContactParts'
+import '../CampaignEmail/campaign-contact.css'
 
 export const CampaignPopup = (props) => {
   const {
@@ -32,7 +19,6 @@ export const CampaignPopup = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const fieldId = useId() // redesign CA-R2 (P7): ties each visible label to its field
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
 
@@ -89,77 +75,40 @@ export const CampaignPopup = (props) => {
     if (typeof onConfigStateChange === 'function') onConfigStateChange(true)
   }, [])
 
-  const popupPreview = (
-    <EmailPreviewWrapper>
-      <EmailPreviewHeader>
-        <PointGroup>
-          <div />
-          <div />
-          <div />
-        </PointGroup>
-      </EmailPreviewHeader>
-      <EmailPreviewContent>
-        <PopupContent>
-          <HeaderWrapper>
-            <h1>{contactState?.changes?.contact_data?.title || ''}</h1>
-            <CloseIcon />
-          </HeaderWrapper>
-          <p>{contactState?.changes?.contact_data?.body || ''}</p>
-          <PopupButtonWrapper>
-            <Button color='primary' borderRadius='8px'>{t('DONE', 'Done')}</Button>
-          </PopupButtonWrapper>
-        </PopupContent>
-      </EmailPreviewContent>
-    </EmailPreviewWrapper>
-  )
+  const popupPreview = <PopupPreview title={contactState?.changes?.contact_data?.title || ''} body={contactState?.changes?.contact_data?.body || ''} />
 
   // redesign CA-B2 (decision 3): facsimile only, read-only
   if (previewOnly) return popupPreview
 
   return (
     <>
-      <Container>
-        <InputWrapper>
-          <label htmlFor={`${fieldId}-title`}>{t('TITLE', 'Title')}</label>
-          <Input
-            name='title'
-            id={`${fieldId}-title`}
-            placeholder={t('TITLE', 'Title')}
-            defaultValue={contactState?.changes?.contact_data?.title || ''}
-            onChange={handleChangeData}
-          />
-        </InputWrapper>
-        <InputWrapper>
-          <label htmlFor={`${fieldId}-body`}>{t('MESSAGES', 'Messages')}</label>
-          <TextArea
-            name='body'
-            id={`${fieldId}-body`}
-            placeholder={t('WRITE_MESSAGE', 'Write a message')}
-            defaultValue={contactState?.changes?.contact_data?.body || ''}
-            onChange={handleChangeData}
-          />
-        </InputWrapper>
+      <div className='odc-ccontact'>
+        <TextField
+          label={t('TITLE', 'Title')}
+          name='title'
+          placeholder={t('TITLE', 'Title')}
+          defaultValue={contactState?.changes?.contact_data?.title || ''}
+          onChange={value => handleChangeData({ target: { name: 'title', value } })}
+        />
+        <TextArea
+          label={t('MESSAGES', 'Messages')}
+          name='body'
+          placeholder={t('WRITE_MESSAGE', 'Write a message')}
+          defaultValue={contactState?.changes?.contact_data?.body || ''}
+          onChange={value => handleChangeData({ target: { name: 'body', value } })}
+        />
         {popupPreview}
-      </Container>
+      </div>
       {!hideActions && (
         <>
-          <ButtonWrapper>
-            <Button
-              color='primary'
-              onClick={() => handleSaveNotification()}
-              disabled={contactState.loading}
-            >
-              {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
-            </Button>
-          </ButtonWrapper>
-          <Alert
+          <SaveFoot isAddMode={isAddMode} loading={contactState.loading} onSave={handleSaveNotification} />
+          <AlertDialog
             title={t('CAMPAIGN', 'Campaign')}
             content={alertState.content}
-            acceptText={t('ACCEPT', 'Accept')}
+            confirmLabel={t('ACCEPT', 'Accept')}
+            closeLabel={t('CLOSE', 'Close')}
             open={alertState.open}
-            onClose={() => closeAlert()}
-            onAccept={() => closeAlert()}
-            closeOnBackdrop={false}
+            onClose={closeAlert}
           />
         </>
       )}

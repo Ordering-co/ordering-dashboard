@@ -3,7 +3,7 @@
 // add, StoreAddGoogle, with main's controller behind it. The checkboxes are Product's (role checkbox, named by their text).
 import React from 'react'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
-import { screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
+import { act, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
 import theme from '~/theme.json'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
@@ -12,6 +12,14 @@ const mockPlaces = vi.hoisted(() => ({
   fetchGoogleBusiness: vi.fn(),
   fetchGoogleAddress: vi.fn(),
   searchNearbyBusinesses: vi.fn()
+}))
+
+vi.mock('../../../../../../contexts/ApiContext', () => ({
+  useApi: () => [{ project: 'test-project' }]
+}))
+
+vi.mock('../../../../../../contexts/SessionContext', () => ({
+  useSession: () => [{ token: 'dashboard-session' }]
 }))
 
 vi.mock('../../../../../../contexts/ConfigContext', () => ({
@@ -44,13 +52,13 @@ import { StoreAddGoogle } from '../StoreAddGoogle'
 const lapses = [{ open: { hour: 9, minute: 0 }, close: { hour: 17, minute: 0 } }]
 const business = {
   placeId: 'biz-1',
-  name: 'Joe’s Pizza',
-  phone: '+1 212-366-1182',
-  address: '7 Carmine St, New York',
+  name: 'Sample Pizza',
+  phone: '+1 212-555-0100',
+  address: '123 Example Street, New York',
   location: { lat: 40.73, lng: -74 },
   zipcode: '10014',
   schedule: Array.from({ length: 7 }, () => ({ enabled: true, lapses })),
-  website: 'https://joespizzanyc.com/',
+  website: 'https://pizza.example.test/',
   mapsUrl: 'https://maps.google.com/?cid=1',
   category: 'Pizza restaurant',
   status: 'CLOSED_PERMANENTLY',
@@ -78,7 +86,7 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
     mockConfigs.current = { google_maps_api_key: { value: 'key' } }
     Object.values(mockPlaces).forEach(mock => mock.mockReset())
     global.fetch = vi.fn(async (url) => {
-      if (`${url}`.includes('/timezone/')) return { ok: true, json: async () => ({ timeZoneId: 'America/New_York' }) }
+      if (`${url}`.startsWith('/api/store-timezone?')) return { ok: true, json: async () => ({ timezone: 'America/Toronto' }) }
       return { ok: true, blob: async () => new Blob(['image'], { type: 'image/jpeg' }) }
     })
   })
@@ -118,7 +126,7 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
 
     expect(await screen.findByText('Is this your business?')).toBeInTheDocument()
     expect(screen.getByText('Pizza restaurant')).toBeInTheDocument()
-    expect(screen.getByText('https://joespizzanyc.com/')).toHaveAttribute('href', 'https://joespizzanyc.com/')
+    expect(screen.getByText('https://pizza.example.test/')).toHaveAttribute('href', 'https://pizza.example.test/')
     expect(screen.getByText('Google lists this business as permanently closed.')).toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
 
@@ -126,18 +134,18 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
 
     expect(await screen.findByText('Using data from Google')).toBeInTheDocument()
     expect(onChange).toHaveBeenCalledWith({
-      phone: '+1 212-366-1182',
-      address: '7 Carmine St, New York',
+      phone: '+1 212-555-0100',
+      address: '123 Example Street, New York',
       location: { lat: 40.73, lng: -74 },
-      timezone: 'America/New_York',
+      timezone: 'America/Toronto',
       schedule: business.schedule
     })
     expect(onAppliedChange).toHaveBeenCalledWith(expect.not.objectContaining({ name: expect.anything() }))
 
-    expect(screen.getByText(/Google suggests: Joe’s Pizza/)).toBeInTheDocument()
+    expect(screen.getByText(/Google suggests: Sample Pizza/)).toBeInTheDocument()
     fireEvent.click(screen.getByText('Use'))
 
-    expect(onChange).toHaveBeenLastCalledWith({ name: 'Joe’s Pizza' })
+    expect(onChange).toHaveBeenLastCalledWith({ name: 'Sample Pizza' })
     expect(screen.queryByText(/Google suggests/)).not.toBeInTheDocument()
   })
 
@@ -194,7 +202,7 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
 
   it('lists the businesses at a chosen address instead of using the address as a business', async () => {
     mockPlaces.fetchGoogleAddress.mockResolvedValue({ address: '7 Carmine St', location: { lat: 1, lng: 2 } })
-    mockPlaces.searchNearbyBusinesses.mockResolvedValue([{ placeId: 'biz-1', name: 'Joe’s Pizza', address: '7 Carmine St', category: 'Pizza restaurant' }])
+    mockPlaces.searchNearbyBusinesses.mockResolvedValue([{ placeId: 'biz-1', name: 'Sample Pizza', address: '7 Carmine St', category: 'Pizza restaurant' }])
     mockPlaces.fetchGoogleBusiness.mockResolvedValue(business)
     renderSearch()
 
@@ -203,7 +211,7 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
     expect(await screen.findByText('Businesses at this address')).toBeInTheDocument()
     expect(mockPlaces.searchNearbyBusinesses).toHaveBeenCalledWith({ lat: 1, lng: 2 })
 
-    fireEvent.click(screen.getByText('Joe’s Pizza'))
+    fireEvent.click(screen.getByText('Sample Pizza'))
 
     expect(await screen.findByText('Is this your business?')).toBeInTheDocument()
     expect(mockPlaces.fetchGoogleBusiness).toHaveBeenCalledWith({ placeId: 'biz-1' })
@@ -257,7 +265,7 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
     renderSearch({ initialBusiness: business, onChange })
 
     expect(await screen.findByText('Using data from Google')).toBeInTheDocument()
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ name: 'Joe’s Pizza' }))
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ name: 'Sample Pizza' }))
     expect(mockPlaces.fetchGoogleBusiness).not.toHaveBeenCalled()
   })
 
@@ -311,8 +319,27 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ timezone: 'Africa/Johannesburg' }))
   })
 
+  it('ignores an earlier timezone lookup after confirming a different business', async () => {
+    let resolveEarlierLookup
+    global.fetch = vi.fn()
+      .mockReturnValueOnce(new Promise(resolve => { resolveEarlierLookup = resolve }))
+      .mockResolvedValueOnce(Response.json({ timezone: 'America/Chicago' }))
+    mockPlaces.fetchGoogleBusiness.mockResolvedValue({ ...business, name: 'New shop', location: { lat: 41.88, lng: -87.63 } })
+    const onChange = vi.fn()
+    renderSearch({ initialBusiness: business, onChange })
+
+    fireEvent.click(screen.getByText('pick business'))
+    fireEvent.click(await screen.findByText('Yes, use this data'))
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
+      name: 'New shop', timezone: 'America/Chicago'
+    })))
+
+    await act(async () => resolveEarlierLookup(Response.json({ timezone: 'America/New_York' })))
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
   it('uses the previous default timezone when the project has none configured', async () => {
-    global.fetch = vi.fn(async () => ({ ok: true, json: async () => ({ status: 'REQUEST_DENIED' }) }))
+    global.fetch = vi.fn(async () => new Response(null, { status: 502 }))
     const onChange = vi.fn()
     renderSearch({ initialBusiness: business, values: { timezone: '' }, onChange })
 
@@ -323,7 +350,7 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
   it('drops photos still downloading when the user switches to another business', async () => {
     let finishDownload
     global.fetch = vi.fn((url) => {
-      if (`${url}`.includes('/timezone/')) return Promise.resolve({ ok: true, json: async () => ({ timeZoneId: 'America/New_York' }) })
+      if (`${url}`.startsWith('/api/store-timezone?')) return Promise.resolve({ ok: true, json: async () => ({ timezone: 'America/Toronto' }) })
       return new Promise(resolve => { finishDownload = () => resolve({ ok: true, blob: async () => new Blob(['image'], { type: 'image/jpeg' }) }) })
     })
     const onPhotos = vi.fn()
@@ -344,7 +371,7 @@ describe('StoreAddGoogle (main\'s GoogleBusinessSearch on Product)', () => {
 
   it('reports photos that could not be copied', async () => {
     global.fetch = vi.fn(async (url) => {
-      if (`${url}`.includes('/timezone/')) return { ok: true, json: async () => ({}) }
+      if (`${url}`.startsWith('/api/store-timezone?')) return { ok: true, json: async () => ({}) }
       return { ok: false, status: 403 }
     })
     const onPhotos = vi.fn()

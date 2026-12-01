@@ -1,45 +1,44 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+
+// redesign tokens only. The holder and the email are Product TextFields, the action a Product Button; the native
+// select keeps its react-hook-form ref (it takes the field look from the tokens here).
+const fieldBox = `
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding-inline: var(--od-x-space-2-5);
+  border: var(--od-x-hairline) solid var(--od-x-field-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  color: var(--od-text);
+`
 
 export const FormRedirect = styled.form`
   display: flex;
   flex-direction: column;
-  padding-left: 10px;
-  ${props => props.theme?.rtl && css`
-    padding-right: 10px;
-    padding-left: 0px;
-  `}
-  button {
-    width: 100%;
-    padding-top: 8px;
-    padding-bottom: 8px;
-    margin-top: 10px;
+  gap: var(--od-space-3);
+  padding-inline-start: var(--od-x-space-2-5);
 
-    &:disabled {
-      opacity: 0.5;
-    }
+  button[type='submit'] {
+    inline-size: 100%;
   }
 
   .StripeElement,
   .StripeElementIdeal {
-    display: block;
-    margin: 0 10px;
-    padding: 10px 14px;
-    box-shadow: rgba(50, 50, 93, 0.14902) 0px 1px 3px,
-      rgba(0, 0, 0, 0.0196078) 0px 1px 0px;
-    border-radius: 4px;
-    background: white;
+    ${fieldBox}
+    margin-inline: var(--od-x-space-2-5);
+    padding-block: var(--od-x-space-2-5);
+    padding-inline: var(--od-x-space-3-5);
   }
 
   .StripeElement--focus,
   .StripeElementIdeal--focus {
-    box-shadow: rgba(50, 50, 93, 0.109804) 0px 4px 6px,
-      rgba(0, 0, 0, 0.0784314) 0px 1px 3px;
-    -webkit-transition: all 150ms ease;
-    transition: all 150ms ease;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 
   .StripeElement.loading {
-    height: 41.6px;
+    block-size: var(--od-x-control-height-lg);
     opacity: 0.6;
   }
 
@@ -51,24 +50,29 @@ export const FormRedirect = styled.form`
 export const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: 10px;
 
   label {
-    margin-bottom: 5px;
+    margin: 0 0 var(--od-x-space-1-5);
+    color: var(--od-text);
+    font-size: var(--od-type-control-size);
+    font-weight: var(--od-font-weight-medium);
   }
 
   select {
-    padding: 7px 5px;
-    margin-top: 8px;
-    min-height: 44px;
+    ${fieldBox}
+    min-block-size: var(--od-touch-target-minimum);
+    padding-block: var(--od-x-space-1-5);
     font-size: var(--od-type-control-size);
-    border-radius: 7.6px;
-    border: 1px solid #DBDCDB;
+  }
+
+  select:focus-visible {
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 `
 
 export const ErrorMessage = styled.p`
-  color: #D81212;
-  margin: 10px 0 0 0;
-  font-weight: bold;
+  color: var(--od-danger-functional);
+  margin: var(--od-x-space-1-5) 0 0;
+  font-weight: var(--od-font-weight-semibold);
 `

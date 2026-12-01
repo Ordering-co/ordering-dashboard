@@ -155,7 +155,7 @@ button.odc-rp-day {
   flex: none;
   justify-content: flex-start;
   gap: var(--od-x-space-1-5);
-  border-color: var(--od-border);
+  border-color: var(--od-x-field-border);
   background: var(--od-surface-subtle);
   font-size: var(--od-x-type-ui-size);
   font-weight: var(--od-font-weight-medium);

@@ -12,6 +12,7 @@ export const SETTINGS_ORDER_TYPE_SELECT_KEYS = [
   'filter_order_options',
   'allowed_order_types_guest_checkout',
   'default_order_type',
+  'store_entry_order_type',
   'order_types_allowed',
   'unaddressed_order_types_allowed'
 ]

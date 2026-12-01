@@ -3,6 +3,9 @@
   "routes": [
     "/driver-store-status",
     "/free-downloads",
+    "/password/forgot",
+    "/password/reset",
+    "/reset_password",
     "/support"
   ]
 }

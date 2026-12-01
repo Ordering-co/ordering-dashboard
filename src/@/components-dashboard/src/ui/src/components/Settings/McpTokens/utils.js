@@ -61,6 +61,7 @@ export const getMcpExpirationOptions = ({ defaultDays = 7, maxDays = 365 } = {})
 
 /** Whole days between 1 and max, or null. */
 export const clampMcpExpirationDays = (value, maxDays = 365) => {
+  if (!/^\d+$/.test(String(value))) return null
   const days = Number(value)
   if (!Number.isInteger(days) || days < 1 || days > maxDays) return null
   return days

@@ -1,50 +1,53 @@
 import React from 'react'
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+
+// OrderContactInformation draws itself with its own classes; what stays here is what OrderToPrint (the printed order) and
+// CompanySelector import, plus the pieces the guards of the order details pin.
 
 export const BusinessInfo = styled.div`
   display: flex;
   align-items: center;
-  padding: 15px 0;
+  padding: var(--od-x-space-3-5) 0;
   position: relative;
-  min-width: 0;
+  min-inline-size: 0;
 
   > svg {
     position: absolute;
-    top: 32px;
-    inset-inline-end: 10px;
-    transition: all 0.3s;
+    inset-block-start: var(--od-space-6);
+    inset-inline-end: var(--od-x-space-2-5);
+    transition: all var(--od-duration-base) var(--od-ease-standard);
   }
 `
 
 export const PhotoWrapper = styled.div`
-  max-width: 48px;
-  max-height: 48px;
-  height: 48px;
-  width: 48px;
+  max-inline-size: calc(var(--od-x-avatar-lg) * 1.5);
+  max-block-size: calc(var(--od-x-avatar-lg) * 1.5);
+  block-size: calc(var(--od-x-avatar-lg) * 1.5);
+  inline-size: calc(var(--od-x-avatar-lg) * 1.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[1] ?? '0px 1px 4px rgba(0, 0, 0, 0.1)'};
-  border-radius: ${props => props.theme?.ordering?.radius?.component ?? '7.6px'};
+  box-shadow: var(--od-shadow-1);
+  border-radius: var(--od-radius-component);
 
   svg {
-    width: 40px;
-    height: 40px;
+    inline-size: calc(var(--od-x-avatar-lg) * 1.25);
+    block-size: calc(var(--od-x-avatar-lg) * 1.25);
     border-radius: 50%;
   }
 `
 
 const PhotoStyled = styled.div`
   display: flex;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   box-sizing: border-box;
   position: relative;
   background-repeat: no-repeat, repeat;
   background-size: cover;
   object-fit: cover;
   background-position: center;
-  border-radius: 10px;
+  border-radius: var(--od-radius-panel);
 `
 
 export const Photo = (props) => {
@@ -60,75 +63,46 @@ export const Photo = (props) => {
 
 export const InfoContent = styled.div`
   flex: 1;
-  min-width: 0;
+  min-inline-size: 0;
   > div {
     display: flex;
     align-items: center;
-    min-width: 0;
+    min-inline-size: 0;
 
     > p {
       display: flex;
-      margin: 0px;
-      font-weight: 400;
-      min-width: 0;
+      margin: 0;
+      font-weight: var(--od-font-weight-regular);
+      min-inline-size: 0;
       overflow-wrap: anywhere;
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+      color: var(--od-text);
     }
   }
 
   > p {
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};
+    color: var(--od-text-muted);
     font-size: var(--od-type-secondary-size);
-    margin: 0px;
+    margin: 0;
   }
 
   .name-small {
     font-size: var(--od-type-secondary-size);
   }
 
-  margin-inline-start: 15px;
+  margin-inline-start: var(--od-x-space-3-5);
 `
 
 export const CustomerInfo = styled(BusinessInfo)``
 
-export const ActionIconWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  height: 100%;
-  gap: 4px;
-  position: relative;
-  z-index: 1;
-
-  > button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  > .down-arrow {
-    transition: all 0.3s;
-    margin: 0 10px;
-  }
-  .edit-icon {
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.secundaryLight};
-    cursor: pointer;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .down-arrow {
-      transition: none;
-    }
-  }
-`
-
 export const ReviewWrapper = styled.div`
-  margin-top: 23px;
+  margin-top: var(--od-space-5);
   label {
     font-size: var(--od-type-control-size);
-    font-weight: 500;
-    margin-bottom: 12px;
+    font-weight: var(--od-font-weight-medium);
+    margin-bottom: var(--od-space-3);
   }
   textarea {
-    width: 100%;
+    inline-size: 100%;
   }
 `
 
@@ -142,25 +116,25 @@ export const DriverInfo = styled(BusinessInfo)``
 export const CompanySelectorContainer = styled.div`
   display: flex;
   flex-direction: column;
-  margin-top: 23px;
-  margin-bottom: 13px;
+  margin-top: var(--od-space-5);
+  margin-bottom: var(--od-space-3);
   > p {
     font-size: var(--od-type-control-size);
     margin-top: 0;
-    margin-bottom: 15px;
+    margin-bottom: var(--od-x-space-3-5);
   }
   > div {
-    width: 100%;
-    border-radius: 8px;
-    background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors?.secundary};
+    inline-size: 100%;
+    border-radius: var(--od-radius-component);
+    background-color: var(--od-surface-subtle);
 
     > div {
       &:first-child {
         border: none;
-        height: 50px;
+        block-size: var(--od-x-row-comfortable);
       }
       > div:first-child {
-        color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+        color: var(--od-text);
       }
     }
   }
@@ -168,67 +142,67 @@ export const CompanySelectorContainer = styled.div`
 export const DriverSelectorContainer = styled.div`
   display: flex;
   flex-direction: column;
-  margin-top: 23px;
-  margin-bottom: 13px;
+  margin-top: var(--od-space-5);
+  margin-bottom: var(--od-space-3);
   > p {
     font-size: var(--od-type-control-size);
     margin-top: 0;
-    margin-bottom: 15px;
+    margin-bottom: var(--od-x-space-3-5);
   }
   > div {
-    width: 100%;
-    border-radius: 8px;
-    background-color: ${props => props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors?.secundary};
+    inline-size: 100%;
+    border-radius: var(--od-radius-component);
+    background-color: var(--od-surface-subtle);
 
     > div {
       > div {
         &:first-child {
           border: none;
-          height: 50px;
+          block-size: var(--od-x-row-comfortable);
         }
         > div:first-child {
-          color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+          color: var(--od-text);
         }
       }
     }
   }
 `
 export const CutsomerDetail = styled.div`
-  border-bottom: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.secundary};
-  padding-bottom: 15px;
-  margin-bottom: 15px;
-  width: 100%;
+  border-bottom: var(--od-stroke) solid var(--od-border);
+  padding-bottom: var(--od-x-space-3-5);
+  margin-bottom: var(--od-x-space-3-5);
+  inline-size: 100%;
 `
 
 export const CustomerInfoTable = styled.table`
-  width: 100%;
+  inline-size: 100%;
   table-layout: fixed;
 
   tr {
     td {
-      color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};
+      color: var(--od-text-muted);
       font-size: var(--od-type-secondary-size);
-      margin: 0px;
-      padding-block: 4px;
+      margin: 0;
+      padding-block: var(--od-space-1);
       vertical-align: top;
       overflow-wrap: anywhere;
       word-break: break-word;
 
       &:first-child {
-        width: 34%;
-        padding-inline-end: 12px;
-        color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+        inline-size: 34%;
+        padding-inline-end: var(--od-space-3);
+        color: var(--od-text);
       }
 
       > a {
-        color: ${props => props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors?.primary};
-        transition: all 0.3s linear;
+        color: var(--od-action-content);
+        transition: all var(--od-duration-base) linear;
         &:hover {
-          color: ${props => props.theme?.ordering?.semantic?.action?.hover ?? props.theme.colors?.headingColor};
+          color: var(--od-action-hover);
         }
         &:focus-visible {
-          outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-          outline-offset: 2px;
+          outline: var(--od-focus-ring-width) solid var(--od-focus);
+          outline-offset: var(--od-focus-ring-offset);
         }
       }
     }
@@ -241,128 +215,62 @@ export const CustomerInfoTable = styled.table`
   }
 `
 
-export const ToggleItemWrapper = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px;
-  border-bottom: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.secundary};
-
-  > .disclosure-button {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: ${props => props.theme?.ordering?.radius?.component ?? '6px'};
-    background: transparent;
-    color: inherit;
-    text-align: start;
-    cursor: pointer;
-
-    .down-arrow {
-      margin: 0 10px;
-      transition: transform 0.3s;
-    }
-
-    &:hover {
-      background: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.secundary};
-    }
-
-    &:focus-visible {
-      outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-      outline-offset: -2px;
-    }
-  }
-
-  ${({ active }) => active && css`
-    border-bottom: none;
-    .down-arrow {
-      transform: rotateZ(180deg);
-    }
-  `}
-
-  @media (prefers-reduced-motion: reduce) {
-    > .disclosure-button .down-arrow {
-      transition: none;
-    }
-  }
-`
 export const ReviewButton = styled.button.attrs({ type: 'button' })`
   cursor: pointer;
-  min-height: 44px;
-  padding: 0 8px;
+  min-block-size: var(--od-touch-target-minimum);
+  padding: 0 var(--od-space-2);
   border: 0;
-  border-radius: ${props => props.theme?.ordering?.radius?.control ?? '4px'};
+  border-radius: var(--od-radius-control);
   background: transparent;
-  color: ${props => props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors.primary};
+  color: var(--od-action-content);
   font-size: var(--od-type-control-size);
   text-decoration: underline;
 
   &:hover {
-    background: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.secundary};
+    background: var(--od-action-soft);
   }
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus);
+    outline-offset: var(--od-focus-ring-offset);
   }
 `
 
 export const CustomerEditWrapper = styled.div`
   input {
-    width: 100%;
-    margin-bottom: 12px;
+    inline-size: 100%;
+    margin-bottom: var(--od-space-3);
   }
   .input-autocomplete {
-    width: 100%;
-    background: ${props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'};
-    border: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
-    border-radius: 8px;
+    inline-size: 100%;
+    background: var(--od-surface);
+    border: var(--od-stroke) solid var(--od-border);
+    border-radius: var(--od-radius-component);
     font-size: var(--od-type-control-value-size);
-    padding: 10px 15px;
+    padding: var(--od-x-space-2-5) var(--od-x-space-3-5);
     outline: none;
     ::placeholder {
-      color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.secundaryLight};
+      color: var(--od-text-muted);
     }
 
     &:-ms-input-placeholder {
-      color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.secundaryLight};
+      color: var(--od-text-muted);
     }
 
     &::-ms-input-placeholder { /* Microsoft Edge */
-      color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.secundaryLight};
+      color: var(--od-text-muted);
     }
     &:focus {
-      border-color: ${props => props.theme?.ordering?.semantic?.action?.focus ?? '#CCC'};
-      outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-      outline-offset: 2px;
+      border-color: var(--od-focus);
+      outline: var(--od-focus-ring-width) solid var(--od-focus);
+      outline-offset: var(--od-focus-ring-offset);
     }
   }
   button {
-    margin-top: 10px;
+    margin-top: var(--od-x-space-2-5);
     display: block;
-    height: 44px;
-    border-radius: 8px;
+    block-size: var(--od-x-row-comfortable);
+    border-radius: var(--od-radius-component);
     margin-inline-start: auto;
-  }
-`
-export const WrapperMap = styled.div`
-  width: 100%;
-  height: 150px;
-  margin-bottom: 10px;
-
-  > div {
-    position: relative !important;
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 8px;
-  }
-
-  @media (min-width: 768px) {
-    height: 200px;
   }
 `

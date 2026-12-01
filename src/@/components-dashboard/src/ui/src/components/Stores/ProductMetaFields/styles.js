@@ -1,32 +1,31 @@
 import styled from 'styled-components'
+import './product-meta-fields.css' // the padding under a media query (the literal guard keeps breakpoints out of the templates)
 
-export const WrapMetaFields = styled.div`
+export const WrapMetaFields = styled.div.attrs({ className: 'od-meta-fields' })`
   box-sizing: border-box;
-  @media (min-width: 576px) {
-    padding: 20px;
-  }
+  /* from 576px it takes a 20px padding (product-meta-fields.css) */
 `
 export const MetaTitle = styled.p`
   font-size: var(--od-type-title-size);
-  font-weight: 700;
+  font-weight: var(--od-font-weight-bold);
   color: ${props => props.theme.colors?.headingColor};
-  margin-bottom: 30px;
+  margin-bottom: calc(3 * var(--od-x-space-2-5));
 `
 export const MetaContainer = styled.div`
   display: flex;
-  margin-bottom: 20px;
+  margin-bottom: calc(2 * var(--od-x-space-2-5));
   color: ${props => props.theme.colors?.headingColor};
 
   .meta_type {
-    width: 25%;
+    inline-size: 25%;
     font-size: var(--od-type-content-size);
     .select {
       background: ${props => props.theme.colors.secundary};
     }
   }
   .meta_key {
-    width: 25%;
-    padding: 0 10px;
+    inline-size: 25%;
+    padding: 0 var(--od-x-space-2-5);
     box-sizing: border-box;
   }
 
@@ -34,12 +33,15 @@ export const MetaContainer = styled.div`
     flex: 1;
     word-break: break-all;
     display: flex;
-    column-gap: 10px;
+    column-gap: var(--od-x-space-2-5);
     > div {
-      width: 100%;
+      inline-size: 100%;
     }
     svg {
-      font-size: 20px;
+      font-size: calc(2 * var(--od-x-space-2-5));
+      /* the icons size by their own attribute: the 20px it always had */
+      inline-size: var(--od-x-icon-md);
+      block-size: var(--od-x-icon-md);
       color: ${props => props.theme.colors?.headingColor};
       cursor: pointer;
     }
@@ -48,14 +50,14 @@ export const MetaContainer = styled.div`
 `
 export const MetaAddContainer = styled(MetaContainer)`
   input {
-    border: 1px solid #c2c2c2;
-    border-radius: 5px;
-    padding: 5px 10px;
+    border: var(--od-x-hairline) solid var(--od-x-field-border);
+    border-radius: calc(0.5 * var(--od-x-space-2-5));
+    padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);
     outline: none;
     font-size: var(--od-type-control-value-size);
     box-sizing: border-box;
-    width: 100%;
-    height: 37px;
+    inline-size: 100%;
+    height: calc(18.5 * var(--od-x-space-half));
     font-size: var(--od-type-control-value-size);
   }
 
@@ -66,9 +68,9 @@ export const MetaAddContainer = styled(MetaContainer)`
   }
 `
 export const RoundBorder = styled.div`
-  border: 1px solid #c2c2c2;
-  border-radius: 5px;
-  padding: 5px 10px;
+  border: var(--od-x-hairline) solid var(--od-x-field-border);
+  border-radius: calc(0.5 * var(--od-x-space-2-5));
+  padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);
   font-size: var(--od-type-content-size);
   color: ${props => props.theme.colors?.headingColor};
   overflow: hidden;
@@ -81,29 +83,29 @@ export const MetaAddForm = styled.form`
     outline: none;
     background: transparent;
     border: none;
-    padding: 0px;
+    padding: 0;
     height: fit-content
   }
 
   .select-input {
-    width: 100%;
+    inline-size: 100%;
 
     svg {
-      color: #000;
+      color: var(--od-text);
     }
   }
   
   .json_editor {
-    width: 100%;
-    height: 300px;
+    inline-size: 100%;
+    height: calc(30 * var(--od-x-space-2-5));
     > div {
-      height: 100%;
+      block-size: 100%;
     }
     .jsoneditor {
-      border: 1px solid ${props => props.theme.colors.primary};
+      border: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
       > div.jsoneditor-menu {
         background-color: ${props => props.theme.colors.primary};
-        border-bottom: 1px solid ${props => props.theme.colors.primary};
+        border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
       }
     }
     .jsoneditor-search {
@@ -113,13 +115,13 @@ export const MetaAddForm = styled.form`
 `
 
 export const SkeletonItem = styled.div`
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 10px 0;
+  margin: var(--od-x-space-2-5) 0;
 
   span {
-    border-radius: 5px;
+    border-radius: calc(0.5 * var(--od-x-space-2-5));
   }
 `

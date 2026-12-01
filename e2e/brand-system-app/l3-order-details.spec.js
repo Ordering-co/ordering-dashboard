@@ -73,10 +73,8 @@ const defineOrderDetailCase = (name, viewport, pointer) => {
     await expect(print).toHaveAttribute('aria-expanded', 'true')
     const normalPrint = page.getByRole('menuitem', { name: 'Normal', exact: true })
     await expect(page.getByRole('menuitem', { name: 'Ticket', exact: true })).toBeVisible()
-    // redesign 5.3: the delivery time moved from the status block to the «Business time» fact of the Details tab.
-    // redesign W0 T0-45 (W0-E-07, decision 13): the fixture has no `dates_general_format`, so `parseDate` paints the default 'DD MMM YYYY'
-    // (the month is an Intl word, English here) and the 24h time: '2026-09-13 12:30' is '13 Sep 2026 12:30' (the business time keeps utc: false). No ISO.
-    const statusCopy = detail.getByText('13 Sep 2026 12:30', { exact: true }).first()
+    const statusCopy = detail.locator('.odt-kv > div').filter({ has: page.getByText('Created at', { exact: true }) }).locator('dd bdi')
+    await expect(detail.getByTestId('order-meta')).toContainText('Business time 13 Sep 2026 12:30')
     await expect(normalPrint).toBeVisible()
     await expect(normalPrint).toHaveCSS('font-size', tokens.font.size.productUi)
     await expect(statusCopy).toHaveCSS('font-size', tokens.font.size.productContent)

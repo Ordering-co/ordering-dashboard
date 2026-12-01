@@ -5,17 +5,15 @@ import {
   useUtils,
   useConfig
 } from '../../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { useTheme } from 'styled-components'
-import { Alert } from '../../../Shared'
-import { Checkbox } from '../../../../styles'
+import { AlertDialog, Checkbox, Skeleton } from '../../../Shared/Product'
 
 import {
   Container,
   SectionLeft,
   SectionWrapper,
-  SectionLeftText
+  SectionLeftText,
+  Wallets,
+  Points
 } from './styles'
 
 const PaymentOptionWalletUI = (props) => {
@@ -29,7 +27,6 @@ const PaymentOptionWalletUI = (props) => {
     deletetWalletSelected
   } = props
 
-  const theme = useTheme()
   const [, t] = useLanguage()
   const [{ configs }] = useConfig()
   const [{ parsePrice }] = useUtils()
@@ -92,74 +89,69 @@ const PaymentOptionWalletUI = (props) => {
   }, [errorState])
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <Wallets>
       {!walletsState.loading &&
         !walletsState.error &&
         walletsState.result?.length > 0 &&
         (
           <>
-            {walletsState.result?.map((wallet, idx) => wallet.valid && wallet.balance > 0 && walletName[wallet.type]?.isActive && (
-              <Container
-                key={wallet.id}
-                isBottomBorder={idx === walletsState.result?.length - 1}
-              >
-                <SectionLeft>
-                  <Checkbox
-                    name={`payment_option_${wallet.type}`}
-                    id={`custom-checkbox-${idx}`}
-                    disabled={(cart?.balance === 0 && !checkedState[idx]) || wallet.balance === 0}
-                    defaultChecked={checkedState[idx]}
-                    value={`payment_option_${wallet.type}`}
-                    onChange={() => handleOnChange(idx, wallet)}
-                  />
-                  <SectionLeftText>
-                    <label
-                      style={{
-                        color: (cart?.balance === 0 && !checkedState[idx]) || wallet.balance === 0
-                          ? theme?.ordering?.semantic?.text?.muted ?? theme.colors.darkGray
-                          : theme?.ordering?.semantic?.text?.default ?? 'black'
-                      }}
-                      htmlFor={`custom-checkbox-${idx}`}
-                    >
-                      {walletName[wallet.type]?.name}
-                    </label>
-                  </SectionLeftText>
-                </SectionLeft>
-                <div>
-                  {wallet.type === 'cash' && (
-                    <span>{parsePrice(wallet?.balance)}</span>
-                  )}
-                  {wallet.type === 'credit_point' && (
-                    <span>
-                      <span style={{ color: theme?.ordering?.semantic?.action?.default ?? theme.colors.primary }}>{`${wallet?.balance} ${t('POINTS', 'Points')}`}</span> {wallet?.balance > 0 && `= ${parsePrice(wallet?.balance / wallet?.redemption_rate)}`}
-                    </span>
-                  )}
-                </div>
-              </Container>
-            ))}
+            {walletsState.result?.map((wallet, idx) => {
+              if (!(wallet.valid && wallet.balance > 0 && walletName[wallet.type]?.isActive)) return null
+              const isDisabled = (cart?.balance === 0 && !checkedState[idx]) || wallet.balance === 0
+              return (
+                <Container
+                  key={wallet.id}
+                  isBottomBorder={idx === walletsState.result?.length - 1}
+                >
+                  <SectionLeft>
+                    <Checkbox
+                      id={`custom-checkbox-${idx}`}
+                      disabled={isDisabled}
+                      checked={!!checkedState[idx]}
+                      onCheckedChange={() => handleOnChange(idx, wallet)}
+                    />
+                    <SectionLeftText data-disabled={isDisabled ? '' : undefined}>
+                      <label htmlFor={`custom-checkbox-${idx}`}>
+                        {walletName[wallet.type]?.name}
+                      </label>
+                    </SectionLeftText>
+                  </SectionLeft>
+                  <div>
+                    {wallet.type === 'cash' && (
+                      <span>{parsePrice(wallet?.balance)}</span>
+                    )}
+                    {wallet.type === 'credit_point' && (
+                      <span>
+                        <Points>{`${wallet?.balance} ${t('POINTS', 'Points')}`}</Points> {wallet?.balance > 0 && `= ${parsePrice(wallet?.balance / wallet?.redemption_rate)}`}
+                      </span>
+                    )}
+                  </div>
+                </Container>
+              )
+            })}
           </>
         )}
 
       {walletsState?.loading && (
-        <>
+        <Wallets aria-busy='true'>
+          <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
           {[...Array(2).keys()].map(i => (
             <SectionWrapper key={i}>
-              <Skeleton height={40} />
+              <Skeleton block='var(--od-x-control-height-lg)' />
             </SectionWrapper>
           ))}
-        </>
+        </Wallets>
       )}
 
-      <Alert
+      <AlertDialog
         title={t('WALLET_ERROR_MESSAGES', 'Wallet')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
-    </div>
+    </Wallets>
   )
 }
 

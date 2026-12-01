@@ -2,8 +2,8 @@
 // (hideActions, previewOnly, onConfigStateChange). Defaults must keep today's render.
 import React, { useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { fireEvent, screen } from '@testing-library/react'
 import { renderWithProviders, defaultTheme } from '~/__tests__/helpers/testUtils'
 
 const project = vi.hoisted(() => ({ subdomain: 'ordering' }))
@@ -24,6 +24,11 @@ vi.mock('../../Shared', () => ({
   Modal: () => null
 }))
 
+// redesign the six editors now mount their own alert as Product AlertDialog (was the legacy Shared Alert)
+vi.mock('../../Shared/Product', async (importOriginal) => ({
+  ...(await importOriginal()),
+  AlertDialog: ({ open, content }) => <div data-testid='own-alert'>{open ? content : ''}</div>
+}))
 vi.mock('../../Settings/SettingsList', () => ({
   SettingsList: ({ category }) => <div data-testid='settings-list'>{(category?.configs ?? []).map(config => config.key).join(',')}</div>
 }))
@@ -385,12 +390,16 @@ describe('channel editors: Tech Support link', () => {
   })
 
   Object.entries(unset).forEach(([name, { Editor, categoryList }]) => {
-    it.each([['with', 'ordering'], ['without', undefined]])(`${name} opens the Ordering.co contact page, %s a subdomain`, async (_label, subdomain) => {
-      project.subdomain = subdomain
+    it.each([['with', 'ordering'], ['without', undefined]])(`${name} links to the Ordering.co contact page, %s a subdomain`, async (_label, subdomain) => {
+      const user = userEvent.setup()
       const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+      project.subdomain = subdomain
       renderWithProviders(<Editor {...baseProps} categoryList={categoryList} />, { theme })
-      await userEvent.click(screen.getByRole('button', { name: 'Tech Support' }))
-      expect(open).toHaveBeenCalledWith('https://www.ordering.co/contact/', '_blank', 'noopener,noreferrer')
+      const button = screen.getByRole('button', { name: 'Tech Support' })
+      expect(button).toHaveAttribute('type', 'button')
+      await user.click(button)
+      expect(button).toHaveFocus()
+      expect(open).toHaveBeenCalledExactlyOnceWith('https://www.ordering.co/contact/', '_blank', 'noopener,noreferrer')
     })
   })
 })

@@ -1,6 +1,7 @@
 /* eslint-disable import/first */
 import React from 'react'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
@@ -32,7 +33,8 @@ import { RefundToWallet } from '../RefundToWallet'
 const actionStatus = { loading: false }
 
 describe('OrderBill refund accessibility and payloads', () => {
-  it('submits the unchanged partial provider amount through named native controls', () => {
+  it('submits the unchanged partial provider amount through named native controls', async () => {
+    const user = userEvent.setup()
     const handleRefundPaymentsPlugin = vi.fn()
     const order = {
       id: 42,
@@ -64,9 +66,11 @@ describe('OrderBill refund accessibility and payloads', () => {
     const amountMode = within(dialog).getByRole('radio', { name: 'Refund only an amount' })
     expect(totalMode).toHaveAttribute('tabindex', '0')
     expect(amountMode).toHaveAttribute('tabindex', '-1')
-    fireEvent.keyDown(totalMode, { key: 'ArrowDown' })
+    // Product RadioGroup (Base UI): the arrows move the choice from the focused radio
+    totalMode.focus()
+    await user.keyboard('{ArrowDown}')
     expect(amountMode).toBeChecked()
-    expect(amountMode).toHaveAttribute('tabindex', '0')
+    await waitFor(() => expect(amountMode).toHaveAttribute('tabindex', '0'), { timeout: 3000 })
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Amount' }), { target: { value: '25.5' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Refund' }))
 
@@ -77,6 +81,7 @@ describe('OrderBill refund accessibility and payloads', () => {
 
   // the picker refunds whole products with a quantity; add-ons are not offered
   it('keeps the Braintree item-refund payload and exposes every item control by name', async () => {
+    const user = userEvent.setup()
     const handleOrderRefund = vi.fn()
     const order = {
       id: 77,
@@ -123,16 +128,20 @@ describe('OrderBill refund accessibility and payloads', () => {
     const totalMode = within(dialog).getByRole('radio', { name: 'Refund all' })
     const amountMode = within(dialog).getByRole('radio', { name: 'Refund only an amount' })
     const itemsMode = within(dialog).getByRole('radio', { name: 'Refund specific items' })
-    fireEvent.keyDown(totalMode, { key: 'ArrowDown' })
+    // the select gives the focus back to its trigger once its list closes; the arrows start after that
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Refund types' })).toHaveFocus(), { timeout: 3000 })
+    totalMode.focus()
+    await user.keyboard('{ArrowDown}')
     expect(amountMode).toBeChecked()
-    fireEvent.keyDown(amountMode, { key: 'ArrowDown' })
+    await user.keyboard('{ArrowDown}')
     expect(itemsMode).toBeChecked()
-    expect([totalMode, amountMode, itemsMode].filter(control => control.tabIndex === 0)).toHaveLength(1)
+    await waitFor(() => expect([totalMode, amountMode, itemsMode].filter(control => control.tabIndex === 0)).toHaveLength(1), { timeout: 3000 })
 
     expect(within(dialog).queryByRole('button', { name: 'Expand Build your own pizza' })).toBeNull()
     expect(within(dialog).queryByRole('checkbox', { name: 'Refund Extra cheese' })).toBeNull()
     fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Refund Build your own pizza' }))
-    fireEvent.change(within(dialog).getByRole('spinbutton', { name: 'Qty Build your own pizza' }), { target: { value: '1' } })
+    // Product NumberField: a text input described as a number field (no spinbutton role)
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Qty Build your own pizza' }), { target: { value: '1' } })
     // redesign 5.4: the form of the wallet refund submits with Continue (the plugin's partial dialog keeps Refund).
     fireEvent.click(within(dialog).getByRole('button', { name: 'Continue' }))
     expect(handleOrderRefund).not.toHaveBeenCalled()

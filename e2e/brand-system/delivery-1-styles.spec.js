@@ -1,11 +1,12 @@
 import { expect, fixtureUrl, test } from './fixtures'
 
-const setRoleSizes = (page, sizes) => page.evaluate(values => {
-  for (const [role, value] of Object.entries(values)) document.documentElement.style.setProperty(`--od-type-${role}-size`, value)
+const setRoleSizes = (surface, sizes) => surface.evaluate((scope, values) => {
+  for (const [role, value] of Object.entries(values)) scope.style.setProperty(`--od-x-type-${role}-size`, value)
 }, sizes)
-const restoreRoleSizes = (page, roles) => page.evaluate(values => {
-  for (const role of values) document.documentElement.style.removeProperty(`--od-type-${role}-size`)
+const restoreRoleSizes = (surface, roles) => surface.evaluate((scope, values) => {
+  for (const role of values) scope.style.removeProperty(`--od-x-type-${role}-size`)
 }, roles)
+const logTime = surface => surface.getByText('2026-09-15 15:30:42', { exact: true })
 
 for (const mode of ['light', 'dark']) {
   test(`Delivery-1 families use governed ${mode} states and separated actions`, async ({ page }, testInfo) => {
@@ -14,9 +15,9 @@ for (const mode of ['light', 'dark']) {
 
     // redesign W1-8: the store status title and table moved to P/PageHeader and P/DataTable (gallery and their own specs)
     // redesign driver-store-status (decision 1): its KPI cards became P/Metric (gallery and its own tests)
-    await expect(surface.getByTestId('log-time')).toHaveCSS('font-size', '13px')
-    await expect(surface.getByTestId('log-time')).toHaveCSS('direction', 'ltr')
-    expect(await surface.getByTestId('log-time').evaluate(node => getComputedStyle(node).fontFamily)).toContain('JetBrains Mono')
+    await expect(logTime(surface)).toHaveCSS('font-size', '13px')
+    await expect(logTime(surface)).toHaveCSS('direction', 'ltr')
+    expect(await logTime(surface).evaluate(node => getComputedStyle(node).fontFamily)).toContain('JetBrains Mono')
 
     await page.screenshot({ path: testInfo.outputPath(`delivery-1-${mode}.png`), fullPage: true })
   })
@@ -26,17 +27,19 @@ test('Delivery-1 central roles propagate through all representative families and
   await page.goto(fixtureUrl('surface=delivery-1-styles&mode=light'))
   const surface = page.getByTestId('delivery-1-styles')
   const checks = [
-    [surface.getByTestId('log-content'), '19px'],
-    [surface.getByTestId('log-time'), '18px'],
-    [surface.getByTestId('logs-empty'), '24px']
+    // the advanced logs table and Product empty state use the body role.
+    // The timestamp uses the UI role with the Product mono font.
+    [surface.getByRole('listitem').filter({ hasText: 'Availability changed' }), '19px'],
+    [logTime(surface), '18px'],
+    [surface.getByText('No data', { exact: true }), '19px']
   ]
 
-  await setRoleSizes(page, { title: '28px', 'section-title': '24px', content: '19px', secondary: '16px', control: '17px', 'control-value': '18px', identifier: '18px' })
+  await setRoleSizes(surface, { body: '19px', ui: '18px' })
   for (const [locator, size] of checks) await expect(locator).toHaveCSS('font-size', size)
   await page.screenshot({ path: testInfo.outputPath('delivery-1-propagated.png'), fullPage: true })
 
-  await restoreRoleSizes(page, ['title', 'section-title', 'content', 'secondary', 'control', 'control-value', 'identifier'])
-  await expect(surface.getByTestId('log-time')).toHaveCSS('font-size', '13px')
+  await restoreRoleSizes(surface, ['body', 'ui'])
+  await expect(logTime(surface)).toHaveCSS('font-size', '13px')
 })
 
 test.describe('Delivery-1 at 320px RTL coarse pointer and reduced motion', () => {
@@ -47,21 +50,34 @@ test.describe('Delivery-1 at 320px RTL coarse pointer and reduced motion', () =>
     await page.goto(fixtureUrl('surface=delivery-1-styles&mode=dark&rtl=true&locale=ar'))
     const surface = page.getByTestId('delivery-1-styles')
 
-    const documentGeometry = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }))
-    expect(documentGeometry.document).toBeLessThanOrEqual(documentGeometry.viewport)
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(documentWidth).toBeLessThanOrEqual(page.viewportSize().width)
 
-    for (const id of ['logs-table-scroll']) {
-      const geometry = await surface.getByTestId(id).evaluate(node => ({ clientWidth: node.clientWidth, scrollWidth: node.scrollWidth }))
-      expect(geometry.scrollWidth, id).toBeGreaterThanOrEqual(geometry.clientWidth)
-    }
-    for (const id of ['groups-family']) {
-      const geometry = await surface.getByTestId(id).evaluate(node => ({ clientWidth: node.clientWidth, scrollWidth: node.scrollWidth }))
-      expect(geometry.scrollWidth, id).toBeLessThanOrEqual(geometry.clientWidth + 1)
-    }
-    for (const button of await surface.getByRole('button').all()) {
-      const box = await button.boundingBox()
-      expect(box.width, await button.getAttribute('aria-label') || await button.textContent()).toBeGreaterThanOrEqual(44)
-      expect(box.height, await button.getAttribute('aria-label') || await button.textContent()).toBeGreaterThanOrEqual(44)
+    const groups = surface.getByTestId('groups-family')
+    const groupGeometry = await groups.evaluate(node => ({ clientWidth: node.clientWidth, scrollWidth: node.scrollWidth }))
+    expect(groupGeometry.scrollWidth).toBeLessThanOrEqual(groupGeometry.clientWidth + 1)
+    // Product SelectableList uses the whole labelled checkbox row as the hit target.
+    const group = groups.getByRole('checkbox', { name: 'Weekend delivery group' })
+    await expect(group).toBeChecked()
+    const rowBox = await group.boundingBox()
+    expect(rowBox.width).toBeGreaterThanOrEqual(44)
+    expect(rowBox.height).toBeGreaterThanOrEqual(44)
+    await group.click()
+    await expect(group).not.toBeChecked()
+
+    const scroll = surface.getByTestId('logs-family').getByRole('region')
+    const logGeometry = await scroll.evaluate(node => ({ clientWidth: node.clientWidth, scrollWidth: node.scrollWidth }))
+    expect(logGeometry.scrollWidth).toBeGreaterThan(logGeometry.clientWidth)
+    // Product bulk actions preserve a 44px hit area around their 32px visible boxes.
+    for (const button of await groups.getByRole('button').all()) {
+      const reaches = await button.evaluate(element => {
+        const { x, y, width, height } = element.getBoundingClientRect()
+        const cx = x + width / 2
+        const cy = y + height / 2
+        return [[cx - 21, cy], [cx + 21, cy], [cx, cy - 21], [cx, cy + 21]]
+          .every(([left, top]) => element.contains(document.elementFromPoint(left, top)))
+      })
+      expect(reaches, await button.textContent()).toBe(true)
     }
     await page.screenshot({ path: testInfo.outputPath('delivery-1-dark-rtl-320.png'), fullPage: true })
   })

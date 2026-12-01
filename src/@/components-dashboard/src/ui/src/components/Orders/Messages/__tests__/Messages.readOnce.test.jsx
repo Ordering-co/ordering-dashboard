@@ -55,11 +55,6 @@ vi.mock('../../../Shared', () => ({
   Modal: ({ children, open, title }) => open ? <div role='dialog' aria-label={`legacy ${title}`}>{children}</div> : null
 }))
 
-vi.mock('react-bootstrap', () => ({
-  OverlayTrigger: ({ children }) => children,
-  Tooltip: ({ children }) => <span>{children}</span>
-}))
-
 vi.mock('../../Logistics', () => ({ Logistics: () => null }))
 vi.mock('../../OrderLogisticInformation', () => ({ OrderLogisticInformation: () => null }))
 

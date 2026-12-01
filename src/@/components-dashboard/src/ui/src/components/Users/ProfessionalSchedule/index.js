@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react'
+import { Button, TextField } from '../../Shared/Product'
+import { Circle as UnCheckIcon, CircleCheck as CheckIcon } from '../../Shared/Icon'
 import { useLanguage, ProfessionalSchedule as ProfessionalScheduleController } from '../../../../../index'
-import { Circle as UnCheckIcon, RecordCircleFill as CheckIcon } from 'react-bootstrap-icons'
 import { Schedule } from './Schedule'
-import { Button, Input } from '../../../styles'
 
 import {
   Container,
@@ -53,12 +53,13 @@ const ProfessionalScheduleUI = (props) => {
             <span>
               {isMaxDays ? <CheckIcon className='active' /> : <UnCheckIcon />}
             </span>
-            <Input
+            <TextField
+              aria-label={t('DAYS_INTO_THE_FUTURE', 'days into the future')}
               placeholder='00'
               className='max_days_in_future'
               name='max_days_in_future'
               value={(formState?.changes?.max_days_in_future ?? user?.max_days_in_future) || ''}
-              onChange={handleChangeInput}
+              onChange={(_, event) => handleChangeInput(event)}
               disabled={!isMaxDays}
               onKeyPress={(e) => {
                 if (!/^[0-9]$/.test(e.key)) {
@@ -83,8 +84,7 @@ const ProfessionalScheduleUI = (props) => {
       </Container>
       <ButtonWrapper>
         <Button
-          color='primary'
-          borderRadius='8px'
+          variant='primary'
           disabled={formState?.loading || Object.keys(formState?.changes).length === 0}
           onClick={onSubmit}
         >

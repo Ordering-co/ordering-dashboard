@@ -14,7 +14,7 @@ import { SiteSettingsEditor } from '../ThemeSchemaEditor'
 const list = (extra = {}) => ({ items: [], search: '', page: 0, totalPages: 0, total: 0, loading: false, loaded: false, error: false, ...extra })
 const STORES = [{ id: 7, name: 'Burger Town Centro', slug: 'centro', logo: 'https://cdn/centro.png' }, { id: 8, name: 'Burger Town Norte' }]
 
-const renderPicker = (extra = {}) => {
+const renderPicker = ({ schema = SCHEMA, ...extra } = {}) => {
   const site = {
     current: { site: {} },
     edits: {},
@@ -34,8 +34,8 @@ const renderPicker = (extra = {}) => {
     discard: vi.fn(),
     ...extra
   }
-  const view = renderWithProviders(<SiteSettingsEditor schema={SCHEMA} site={site} />)
-  const rerender = (next) => view.rerender(<SiteSettingsEditor schema={SCHEMA} site={{ ...site, ...next }} />)
+  const view = renderWithProviders(<SiteSettingsEditor schema={schema} site={site} />)
+  const rerender = (next) => view.rerender(<SiteSettingsEditor schema={schema} site={{ ...site, ...next }} />)
   return { site, rerender }
 }
 
@@ -165,5 +165,41 @@ describe('Website type pickers', () => {
     expect(within(alert).getByRole('button', { name: 'Try again' })).toHaveClass('odc-btn') // redesign B3a
     fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
     expect(site.loadScopeOptions).toHaveBeenLastCalledWith('stores', { search: '', force: true })
+  })
+
+  it('offers a 4th card, Order tracking, with no picker, and covers the schema’s loose toggle instead of showing it too', () => {
+    const { site } = renderPicker({ scope: { mode: 'single_store', businessId: 7, franchiseId: null }, scopeOptions: { stores: list({ items: STORES, loaded: true, page: 1, totalPages: 1, total: 2 }), franchises: list() }, scopeSelection: { item: STORES[0] } })
+    const types = screen.getByRole('radiogroup', { name: 'Website type' })
+    const tracking = within(types).getByRole('radio', { name: 'Order tracking' })
+    expect(tracking).not.toBeChecked()
+    expect(screen.getByText('Order tracking only: customers can’t browse stores or order.')).toBeInTheDocument()
+    // The schema’s own loose toggle for the same setting is never shown too: one way to choose it
+    expect(screen.queryByText('Tracking-only mode')).toBeNull()
+    fireEvent.click(tracking)
+    expect(site.setScopeMode).toHaveBeenCalledWith('tracking')
+  })
+
+  it('shows Order tracking checked with no store or franchise picker', () => {
+    renderPicker({ scope: { mode: 'tracking', businessId: null, franchiseId: null } })
+    expect(screen.getByRole('radio', { name: 'Order tracking' })).toBeChecked()
+    expect(screen.queryByRole('group', { name: 'Store' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Franchise' })).toBeNull()
+    expect(screen.queryByRole('searchbox')).toBeNull()
+  })
+
+  it('has no 4th card, nor a loose toggle to replace it, on an older schema without site.tracking_only', () => {
+    const schema = JSON.parse(JSON.stringify(SCHEMA))
+    delete schema.site.tracking_only
+    renderPicker({ schema, scope: { mode: 'marketplace', businessId: null, franchiseId: null } })
+    const types = screen.getByRole('radiogroup', { name: 'Website type' })
+    expect(within(types).queryByRole('radio', { name: 'Order tracking' })).toBeNull()
+    expect(screen.queryByText('Tracking-only mode')).toBeNull()
+  })
+
+  it('still shows Order tracking checked for a tracking-only site on a schema without site.tracking_only', () => {
+    const schema = JSON.parse(JSON.stringify(SCHEMA))
+    delete schema.site.tracking_only
+    renderPicker({ schema, scope: { mode: 'tracking', businessId: null, franchiseId: null } })
+    expect(screen.getByRole('radio', { name: 'Order tracking' })).toBeChecked()
   })
 })

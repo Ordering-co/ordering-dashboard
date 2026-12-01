@@ -1,0 +1,67 @@
+/*
+ * Settings › Website & channels › «Who can see your store» (). Same language as the header of the onboarding arrival.
+ * Values come from --od-* and --od-x-* only (the literal guard governs this file); logical properties only (RTL).
+ */
+.odc-store-visibility {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-store-visibility:focus,
+.odc-store-visibility:focus-visible {
+  outline: 0;
+}
+
+.odc-store-visibility-text,
+.odc-store-visibility-links {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+  overflow-wrap: anywhere;
+}
+
+.odc-store-visibility-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-3);
+}
+
+.odc-store-visibility-password {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-1);
+  inline-size: 100%;
+  max-inline-size: var(--od-x-measure);
+}
+
+.odc-store-visibility-password > :first-child {
+  align-self: stretch;
+}
+
+.odc-store-visibility-status {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-store-visibility-status:empty {
+  display: none;
+}
+
+.odc-store-visibility-status:focus,
+.odc-store-visibility-status:focus-visible {
+  outline: 0;
+}
+
+.odc-store-visibility-url {
+  color: var(--od-text);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

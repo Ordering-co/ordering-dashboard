@@ -40,7 +40,7 @@ export const storefrontDraftBusiness = (form, emptyName = '') => {
     name: text(form.name) || emptyName,
     address: text(form.address),
     logo: previewImage(form.logo),
-    header: '',
+    header: previewImage(form.header),
     location,
     phone: '',
     email: '',

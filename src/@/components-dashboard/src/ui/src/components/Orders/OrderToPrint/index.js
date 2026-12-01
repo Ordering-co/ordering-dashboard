@@ -1,8 +1,6 @@
 import React, { forwardRef } from 'react'
 import { useLanguage, useSession, useUtils } from '../../../../../index'
-import EnDotSingle from '@meronex/icons/en/EnDotSingle'
-import FaUserAlt from '@meronex/icons/fa/FaUserAlt'
-import BisBusiness from '@meronex/icons/bi/BisBusiness'
+import { Store, User } from '../../Shared/Icon'
 import { OrderBill } from '../OrderBill'
 import { getCurrenySymbol } from '../../../utils'
 
@@ -101,14 +99,14 @@ export const OrderToPrint = forwardRef((props, ref) => {
                   ? walletName[event?.wallet_event?.wallet?.type]?.name
                   : t(event?.paymethod?.gateway?.toUpperCase(), event?.paymethod?.name)}
               </span>
-              <EnDotSingle />
+              <span aria-hidden='true'> · </span>
             </React.Fragment>
               ))
             )
           : (
           <>
             <span>{t(order?.paymethod?.gateway?.toUpperCase(), order?.paymethod?.name)}</span>
-            <EnDotSingle />
+            <span aria-hidden='true'> · </span>
           </>
             )}
         <span>{getOrderType(order?.delivery_type)}</span>
@@ -160,7 +158,7 @@ export const OrderToPrint = forwardRef((props, ref) => {
                 <Photo role='img' aria-label={order?.business?.name} bgimage={optimizeImage(order?.business?.logo, 'h_50,c_limit')} />
                   )
                 : (
-                <BisBusiness />
+                <Store />
                   )}
             </PhotoWrapper>
             <InfoContent>
@@ -211,7 +209,7 @@ export const OrderToPrint = forwardRef((props, ref) => {
                 <Photo role='img' aria-label={`${order?.customer?.name ?? ''} ${order?.customer?.lastname ?? ''}`.trim()} bgimage={optimizeImage(order?.customer?.photo, 'h_50,c_limit')} />
                   )
                 : (
-                <FaUserAlt />
+                <User />
                   )}
             </PhotoWrapper>
             <InfoContent>
@@ -280,7 +278,7 @@ export const OrderToPrint = forwardRef((props, ref) => {
                       <Photo role='img' aria-label={`${order?.driver?.name ?? ''} ${order?.driver?.lastname ?? ''}`.trim()} bgimage={optimizeImage(order?.driver?.photo, 'h_50,c_limit')} />
                         )
                       : (
-                      <FaUserAlt />
+                      <User />
                         )}
                   </PhotoWrapper>
                   {order.driver_id

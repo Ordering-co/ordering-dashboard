@@ -32,7 +32,7 @@ My Products' legacy website pages never create a website and send to Builder: a 
 | API calls and their contract (doc comment on each) | `builderApi.js` | |
 | Themes list: create, activate, delete, presets | `BuilderProductThemes` | `BuilderWebTheme/index.js`, `CreateThemePanel.js` |
 | Theme editor: edits, resolve, save, publish, discard, reset, rename, images | `BuilderThemeEditor` | `BuilderWebTheme/ThemeEditor.js` (header, notices, save bar) |
-| Editor drawn from the schema | | `ThemeSchemaEditor/` (`index.js` sections and lists, `SchemaGroup.js` groups and fields, `controls.js` the controls, `schemaNodes.js` schema and path helpers) |
+| Editor drawn from the schema | | `ThemeSchemaEditor/` (`index.js` sections and lists, `SchemaGroup.js` groups and fields, `controls.js` the controls, `ThemeColorField.jsx` a component's colour (theme colour, alpha or custom hex, in a popover), `schemaNodes.js` schema and path helpers) |
 | Website settings (`site` of the schema, scope) | `BuilderSiteSettings` | `ThemeSchemaEditor/SiteSettings.js`, `ScopeControl.js` |
 
 The API advertises theme support through `has_themes`. An app with that flag uses
@@ -42,21 +42,30 @@ the Dashboard offers the theme editor for websites. Without an active theme the
 runtime uses schema defaults. The previous theme format can be imported only
 where the API supplies a compatible schema.
 
+Creating a website with a registered theme schema also creates and activates
+a default theme. The default counts toward the theme limit. Only inactive
+themes can be deleted. Apps, older websites without a default, and websites
+without a registered schema can open the theme list without an active theme.
+
 ## How the editor is drawn
 
 1. `GET …/products/{id}/theme/schema` gives the `schema` and the common `format` (token names, `fonts`, derived colors and roles the API works out and the editor hides). A schema without `editor.sections` shows "The editor for this website isn't ready yet".
 2. `editor.sections` gives the sections, their groups and order.
    - A card section shows exactly its groups' `paths`.
    - A list section (Components, Pages) walks every child in `order`, with a detail per item; a component shows a tab per part (`part`, `placement` of its cards).
+   - A value a card section shows in its own groups (not `hidden`, not placed in pages or components) is left out of the component's Base, so it is edited in one place. Website › Screen designs (schema 1.4.0, `screens`: Product window, Header, Account invitation, Store list, Store page) works this way. Hiding its group brings the value back to Base. It has no tabs per platform: its paths are not under `visibility`.
+   - An option's `drawing` (`"Name:variant"`) names a picture of `drawings.js`; an unknown name draws nothing. The Screen designs pictures show a computer and a phone (`ScreenPair`, `odc-tc-screen-*` in `theme-controls.css`). A new screen needs its drawing in the dashboard, deployed before the schema that names it; until then its cards show without one.
+   - Store list edits `components.business_listing_page.base` in this order: `layout` (Grid or Showcase), `closed_stores` (`last` by default puts closed stores after open stores, `mixed` keeps the search order), `filters` (`inline` by default shows shortcuts beside search, `sheet` opens them from one Filters button), and `showcase_featured_badge`. The dashboard presents the two selects as illustrated cards whose labels and values come from the schema. The badge switch is visible in Showcase and defaults to on for its hero and result cards. Grid uses `visibility.business_card.featured`, default off.
+   - Product window offers Product card (`card`, the website schema's default), Product showcase (`showcase`), Sheet and two columns (`sheet`), and Side panel, step by step (`steps`). Product card has a full-width photo above a single column, collapsed instructions and a bottom action bar. Product showcase has a full-height photo beside scrolling options on computers and a photo band in a sheet on phones. A theme with a saved layout keeps that choice. In Components, Product window's header background is visible for `sheet` and `steps` through the schema's `visible_if`. The Navigation piece offers size for the group tabs or chips. Product option's Required badge defaults to `neutral`.
 3. Each node's control comes from `co.ordering.editor.control`, looked up in `CONTROLS` (`controls.js`): `color`, `level`, `range`, `select`, `segmented`, `toggle`, `border`, `shadow`, `typography`, `font`, `image`, `text`, `html`, `cards`, `scope`, plus `sortable_sections` for a page's sections. A control the dashboard doesn't know, or a value of the wrong shape, shows read-only.
-   - `html` is `Shared/RichHtmlEditor` (Tiptap, loaded on demand): a visual editor with the CMS editor's tools (text style, bold, italic, underline, size, colors, lists, alignment, tables, links, images from the project's files, videos) and an "Edit as HTML" view. It opens in the visual editor only when the visual editor gives back the same HTML (`keepsHtml` in `richHtml.js`); HTML it would change (layout `div`s, classes, `<style>`, `<script>`, `<font>`…) opens as HTML, is saved as it is, and can't go to the visual editor until it could keep it. The Settings CMS pages still use summernote.
-4. Nodes marked `hidden` or `$deprecated` are left out. `visible_if`, `disabled_if`, `platform` (per-platform values, `co.ordering.platforms`) and `co.ordering.follows` (a prop that follows Identity until set) shape what shows.
+   - `html` uses the shared, lazy-loaded RichHtmlEditor. It opens in visual mode and warns when the editor cannot round-trip the markup. Opening the field leaves the value unchanged. Editing in visual mode can drop unsupported markup. Use Edit as HTML to see and preserve that markup. The Settings CMS, campaign emails, cart recovery and product content also use the shared editor.
+4. Nodes marked `hidden` or `$deprecated` are left out. Inside offers scoped components whose `visible_if` holds and disappears when none are visible. Product window therefore offers Tabs for `card` and `showcase` and keeps its saved Tabs settings when switching to `sheet` or `steps`. A slot shows a select only for the `fields` it declares, so a key left out of them (`components.product_modal.slots.navigation`'s `variant`) isn't edited. `visible_if`, `disabled_if`, `platform` (per-platform values, `co.ordering.platforms`) and `co.ordering.follows` (a prop that follows Identity until set) shape what shows.
 5. Texts are `{ key, default }`, shown with `t(key, default)` (`formatText`).
 6. A saved value outside a control's options still shows as the chosen one.
 
 In Website settings, `SiteSettingsEditor` gives `site.mode` the `scope` control whatever its schema declares (the published `marketplace_website` schema says `cards`), so the renderer has no special case for it. A `scope` node reads the product's `business_id` / `franchise_id`, never `settings.mode`: the selected type shows the project's store or franchise picker, and Marketplace clears both IDs. It shows as changed while it isn't its default (Marketplace), and its reset sets Marketplace with `setScopeMode`. Read-only, it shows the product's type. Other nodes still use their schema's control.
 
-The website reads its type and settings from `values.site` of the active theme's `first_load`: api-core serves no theme, and so no `values.site`, while the website has no active theme, and the website is then a marketplace without them. `BuilderSiteSettings` lists the website's themes (`hasActiveTheme`: `null` while it doesn't know), and while none is active the Website settings tab says these settings wait for one, with a button to the Theme tab (`onGoToTheme`).
+The website reads its type and settings from `values.site`, which `first_load` delivers whether or not the website has an active theme: without one, the website still takes its type, store or franchise and the rest of these settings, painted with its schema's default look. The Website settings tab shows no notice about the theme.
 
 Rich HTML fields use the shared editor. Read the warning before editing markup
 that the visual editor cannot round-trip. Where HTML, CSS and Preview tabs are
@@ -67,7 +76,7 @@ inline styles, tables, media conditions or data attributes.
 
 ## Editing a theme
 
-- Changes stay in the editor (`edits`, shaped like the theme; `null` takes the default back) until saved. A moment after the last change (`RESOLVE_DELAY`, 300 ms) `POST …/resolve` shows how the theme looks with them, and where each value comes from (`sources`).
+- Changes stay in the editor (`edits`, shaped like the theme; `null` takes the default back) until saved. A moment after the last change (`RESOLVE_DELAY`, 300 ms) `POST …/resolve` shows how the theme looks with them, and where each value comes from (`sources`). While resolution is pending or fails, the editor uses the saved resolution for values unaffected by local edits and reads the current edits for affected paths.
 - **Save draft**: `PUT …/draft` with the changes only, never the whole tree.
 - **Publish**: saves what is pending, then `POST …/publish`. The active theme is the one customers see.
 - **Discard draft**: `DELETE …/draft`.
@@ -95,10 +104,30 @@ api-core answers these; the dashboard only shows them.
 
 ## Tests
 
-`src/@/components-dashboard/src/components/Builder/__tests__/` (controllers, `builderApi`) and `src/@/components-dashboard/src/ui/src/components/Builder/__tests__/` (`ThemeSchemaEditor`, `BuilderWebTheme`, `schemaNodes`, `ScopeControl`…). `themeNodesFixture.json` is a copy of a published `marketplace_website` schema; refresh it when a new schema version changes what the editor reads.
+`src/@/components-dashboard/src/components/Builder/__tests__/` (controllers, `builderApi`) and `src/@/components-dashboard/src/ui/src/components/Builder/__tests__/` (`ThemeSchemaEditor`, `BuilderWebTheme`, `schemaNodes`, `ScopeControl`…). `themeNodesFixture.json` is a copy of a published `marketplace_website` schema. `screensSchemaFixture.json` adds the Screen designs section and the component excerpts it exercises. Refresh the fixtures when the website schema changes what the editor reads.
 
 ## Changing it
 
 - **The API contract changes**: update `builderApi.js` doc comments, the controller, the UI, tests and this file together. Drop what api-core no longer answers.
 - **A schema adds keys, components, images or pages**: nothing in the dashboard, beyond translating new label keys.
 - **The format adds a control or editor metadata**: add it to `CONTROLS` or the reader in `ThemeSchemaEditor/`, with tests, and list it here.
+
+- Thirteen drawings are for a franchise's screens: `FranchiseHome:brand`, `my_store`, `editorial`, `party_shoppe`, `deals`, `hospitality`, `mosaic`, `neighborhood` and `daypart` (the franchise home, `components.landing.base.franchise_home`), and `StoreSelector:cards`, `nearest`, `steps` and `list_map` (the store selector, `components.store_selector.base.layout`).
+
+- The franchise home setting is named «Franchise home» (not the landing's «Layout») and has its own line of help. `withFranchiseHome` in `schemaNodes.js` hides it for a website that is not a franchise (`site.mode`; it hides the node too where the schema places it in a component's Base) and, for a franchise, drops `site.experience` from the `applies_when` of its Screen designs card, so the card shows on any experience with the notice «Choose Full Website in Site settings to use it.» (`fieldNotice`) until Full Website is chosen. The saved value never changes.
+
+## Project-specific app design
+
+The editor shows the optional app design component only for deployments that allow the project through `dashboard_project_allowlists.app_design`. Matching is case-insensitive and ignores surrounding whitespace in the current project code. A hidden component’s existing value remains saved and served. Empty component groups are hidden.
+
+## Modals of the website
+
+`?tab=modals`, last tab of a website, shown only when its schema has `site.modals`: `BuilderProductDetail` reads the schema once for that (`siteHasModals`). The website's modals are three fixed slots of the website's settings, `site.modals.m1`…`m3` (the engine takes no lists), so they are read and saved by `BuilderSiteSettings` like any website setting: `setValue(['site', 'modals', slot, key], value)`, `save`, `discard`, `uploadImage`. No endpoint of its own. The generic Website settings editor leaves every `site.modals.*` path out (`SiteSettings.js`, `isModalsPath`), whichever group or section the schema puts it in.
+
+- A slot with `template` other than `none` is a modal; the order of the slots is the priority (the first that applies shows). Create takes the first free slot; move up or down swaps the values of two slots; delete empties a slot (every key back to its default). All of it stays in the editor's changes until Save.
+- Status: Draft (`enabled` off), Scheduled (`starts_on` after today), Ended (`ends_on` before today), else Active (`stateOf`).
+- Defaults, options, `max_length`, `pattern` and a number's range come from the schema (`rulesOf`); `MODAL_FALLBACKS` is only for a key the schema doesn't carry. What the modal doesn't use isn't checked (the link when the button doesn't go to a link, the code outside an offer). A broken rule shows under its field and blocks Save.
+- The App template is chosen only when `site.smart_banner.apple_id` or `android_id` is set (edit or saved); a saved App modal without them says it doesn't show.
+- Views and Clicks are «Pending backend»: the website sends `modal_view`, `modal_click` and `modal_close` to its tracking (GA4, GTM, Meta Pixel) and there is no endpoint to read them. Don't invent numbers.
+- The preview (`ModalPreview`) is a facsimile on the Dashboard's tokens, not the website: phone (bottom sheet) or computer (centered), the six variants, drawn at the device's size and scaled to the panel.
+- Browser check: `e2e/builder-modals.spec.js` (synthetic session, API answered by the spec).

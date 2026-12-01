@@ -1,4 +1,6 @@
 import React, { useRef } from 'react'
+import { Skeleton, IconButton } from '../../Shared/Product'
+import { Download as BsDownload } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
 import {
   Container,
@@ -8,10 +10,7 @@ import {
   OrderStatusFooter,
   EmptyContent
 } from './styles'
-import BsDownload from '@meronex/icons/bs/BsDownload'
 import { Bar } from 'react-chartjs-2'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { GraphLoadingMessage } from '../GraphLoadingMessage'
 import { orderStatus } from '../../../utils'
 export const AnalyticsOrdersStatus = (props) => {
@@ -125,21 +124,21 @@ export const AnalyticsOrdersStatus = (props) => {
     pointRadius: 0
   }
 
+  const actionsDisabled = orderStatusList?.data?.length === 0
+
   return (
-    <Container>
+    <Container aria-busy={orderStatusList?.loading}>
       <OrderStatusHeader>
         <p>{t('ORDERS_STATUS', 'ORDERS STATUS')}</p>
-        <ActionBlock disabled={orderStatusList?.data.length === 0}>
-          <button type='button' aria-label={t('DOWNLOAD_CSV', 'Download CSV')} onClick={downloadCSV}>
-            <BsDownload />
-          </button>
+        <ActionBlock>
+          <IconButton icon={BsDownload} label={t('DOWNLOAD_CSV', 'Download CSV')} disabled={actionsDisabled} onClick={downloadCSV} />
         </ActionBlock>
       </OrderStatusHeader>
       {
         orderStatusList?.loading
           ? (
           <div>
-            <Skeleton height={150} />
+            <Skeleton shape='box' block='var(--od-x-chart-height-compact)' />
             <GraphLoadingMessage />
           </div>
             )
@@ -157,10 +156,10 @@ export const AnalyticsOrdersStatus = (props) => {
       }
 
       <OrderStatusFooter>
-        <h2>{orderStatusList?.loading ? <Skeleton width={30} /> : <TotalOrders />}</h2>
+        <h2>{orderStatusList?.loading ? <Skeleton size='var(--od-x-control-height)' /> : <TotalOrders />}</h2>
         {orderStatusList?.loading
           ? (
-          <Skeleton width={80} />
+          <Skeleton size='var(--od-x-sk-foot-jump)' />
             )
           : (
           <p>{t('ORDERS', 'Orders')} {t('TOTALS', 'totals')}</p>

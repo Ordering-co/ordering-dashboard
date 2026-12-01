@@ -268,13 +268,13 @@
 }
 
 /* The one active state. The focus ring is separate and is never replaced by it. */
-.odc-nav-item[aria-current='page'],
-.odc-nav-item[aria-current='page']:hover {
+.odc-nav-item:is([aria-current='page'], [aria-current='location']),
+.odc-nav-item:is([aria-current='page'], [aria-current='location']):hover {
   background: var(--od-action-soft);
   color: var(--od-action-content);
 }
 
-.odc-nav-item[aria-current='page']::before {
+.odc-nav-item:is([aria-current='page'], [aria-current='location'])::before {
   content: '';
   position: absolute;
   inset-block: var(--od-space-2);
@@ -321,9 +321,10 @@
   outline-offset: var(--od-focus-ring-offset);
 }
 
-.odc-nav-item:disabled {
+.odc-nav-item:disabled,
+.odc-nav-item[aria-disabled='true']:not([aria-current]) {
   background: none;
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 
@@ -897,4 +898,40 @@
   .odc-rail-tip {
     transition: none;
   }
+}
+
+.odc-nav-site-status,
+.odc-nav-new-dot {
+  flex: none;
+  inline-size: var(--od-space-2);
+  block-size: var(--od-space-2);
+  border-radius: var(--od-radius-round);
+  background: var(--od-warning-signal);
+}
+
+.odc-nav-site-status[data-published] {
+  background: var(--od-success-signal);
+}
+
+.odc-nav-new-dot {
+  background: var(--od-action);
+}
+
+.odc-sidebar[data-rail] .odc-nav-site-status,
+.odc-sidebar[data-rail] .odc-nav-new-dot {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+}
+
+.odc-nav-site-error {
+  margin: 0;
+  padding-inline: var(--od-space-2);
+  color: var(--od-text-muted);
+  font-size: var(--od-type-secondary-size);
+}
+
+.odc-sidebar[data-rail] .odc-nav-site-error {
+  position: absolute;
+  clip-path: inset(50%);
 }

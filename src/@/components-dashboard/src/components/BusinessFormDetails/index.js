@@ -2,10 +2,9 @@ import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
-import { useConfig } from '../../contexts/ConfigContext'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 import { useLanguage } from '../../contexts/LanguageContext'
-import { normalizeTimezone } from '../../utils'
+import { useStoreTimezone } from '../../utils/useStoreTimezone'
 
 /**
  * Component to manage business form details behavior without UI component
@@ -21,7 +20,7 @@ export const BusinessFormDetails = (props) => {
 
   const [ordering] = useApi()
   const [session] = useSession()
-  const [{ configs }] = useConfig()
+  const fetchTimezone = useStoreTimezone()
   const [, { showToast }] = useToast()
   const [, t] = useLanguage()
 
@@ -29,8 +28,6 @@ export const BusinessFormDetails = (props) => {
   const [formState, setFormState] = useState({ loading: false, changes: {}, result: { error: false } })
   const [addressChange, setAddressChange] = useState(null)
   let timeout = null
-
-  const googleMapsApiKey = configs?.google_maps_api_key?.value
 
   /**
    * Clean formState
@@ -93,7 +90,8 @@ export const BusinessFormDetails = (props) => {
         if (!silentToasts) showToast(ToastType.Success, t('BUSINESS_UPDATED', 'Business updated'))
         return { ok: true }
       }
-      return { ok: false, error: response.content.result }
+      // `error_codes` (api-core's machine-readable reasons, e.g. `online_ordering.forbidden`) go with the messages
+      return { ok: false, error: response.content.result, error_codes: response.content.error_codes }
     } catch (err) {
       setFormState({
         ...formState,
@@ -186,41 +184,29 @@ export const BusinessFormDetails = (props) => {
     })
   }
 
-  const getTimeZone = async (lat, lng) => {
-    const date = new Date()
-    const timestamp = Math.floor(date.getTime() / 1000)
-    const timezoneApiKey = googleMapsApiKey
-    const url = `https://maps.googleapis.com/maps/api/timezone/json?location=${lat},${lng}&timestamp=${timestamp}&key=${timezoneApiKey}`
-    const response = await fetch(url, {
-      method: 'GET'
-    })
-    const result = await response.json()
-    return normalizeTimezone(result?.timeZoneId)
-  }
-
   const handleChangeAddress = async (address) => {
-    const timezone = await getTimeZone(address?.location?.lat, address?.location?.lng)
+    const { timezone } = await fetchTimezone(address?.location)
     setAddressChange({
       address: address?.address,
       location: { ...address?.location, zipcode: address?.zipcode ? address.zipcode : -1, zoom: 15 },
-      timezone
+      ...(timezone && { timezone })
     })
   }
 
   const handleChangeCenter = (address) => {
-    let timezone
-
     clearTimeout(timeout)
     timeout = setTimeout(async () => {
-      timezone = await getTimeZone(address?.lat(), address?.lng())
+      const lat = address?.lat()
+      const lng = address?.lng()
+      const { timezone } = await fetchTimezone({ lat, lng })
       setAddressChange({
         location: {
-          lat: address?.lat(),
-          lng: address?.lng(),
+          lat,
+          lng,
           zoom: 15,
           zipcode: -1
         },
-        timezone
+        ...(timezone && { timezone })
       })
     }, 200)
   }

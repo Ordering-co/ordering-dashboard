@@ -1,6 +1,7 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 import dashboardTheme from '~/theme.json'
 
@@ -12,7 +13,6 @@ vi.mock('../../../../../../index', () => ({
   CustomDomain: ({ UIComponent, ...props }) => <UIComponent {...props} formState={{ changes: {} }} handleChangeFormState={vi.fn()} />,
   WhiteLabelCustomDomain: ({ UIComponent, ...props }) => <UIComponent {...props} formState={{ changes: {} }} handleChangeFormState={vi.fn()} />
 }))
-vi.mock('../../../Shared', () => ({ Alert: () => null }))
 import { CustomDomain } from '../index'
 import { WhiteLabelCustomDomain } from '../../WhiteLabelCustomDomain'
 
@@ -41,5 +41,22 @@ describe('Custom domain CNAME notice', () => {
     renderWithProviders(<WhiteLabelCustomDomain />, { theme: dashboardTheme })
     expect(screen.getByText('Please make sure your DNS CNAME points to cname.my-sites.app')).toBeInTheDocument()
     expect(screen.queryByText(/\$\{/)).not.toBeInTheDocument()
+  })
+})
+
+describe('Custom domain validation', () => {
+  it('says what is missing in an alert and closes it with Accept', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<CustomDomain disableDescriptionInfo />, { theme: dashboardTheme })
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    const alert = await screen.findByRole('alertdialog', { name: 'Ordering.co' })
+    expect(within(alert).getByText('Name is required')).toBeInTheDocument()
+    await user.click(within(alert).getByRole('button', { name: 'Accept' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  })
+
+  it('names the domain field', () => {
+    renderWithProviders(<CustomDomain disableDescriptionInfo />, { theme: dashboardTheme })
+    expect(screen.getByRole('textbox', { name: 'Domain' })).toHaveAttribute('placeholder', 'www.yourdomain.com')
   })
 })

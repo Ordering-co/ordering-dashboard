@@ -419,22 +419,24 @@ describe('the panel of a student', () => {
       await screen.findAllByRole('option')
     }
 
-    it('page 2 is reachable: the pager of the list asks the API for page 2', async () => {
+    it('page 2 is reachable: jumping with the keyboard asks the API for page 2', async () => {
+      const user = userEvent.setup()
       mocks.usersGet.mockResolvedValue(pagesOf(3))
       await openPicker()
-      await waitFor(() => expect(within(customerList()).getByRole('button', { name: 'Page 2' })).toBeInTheDocument())
-      fireEvent.click(within(customerList()).getByRole('button', { name: 'Page 2' }))
+      const page = await within(customerList()).findByRole('textbox', { name: 'Page' })
+      await user.clear(page)
+      await user.keyboard('2{Enter}')
       await waitFor(() => expect(mocks.usersGet).toHaveBeenLastCalledWith({ query: { page: 2, page_size: 10 } }))
       expect(mocks.usersQuery.where).toEqual({ conditions: [{ attribute: 'level', value: 3 }], conector: 'AND' })
     })
 
-    it('page 2 keeps the search text', async () => {
+    it('Next page keeps the search text on page 2', async () => {
+      const user = userEvent.setup()
       mocks.usersGet.mockResolvedValue(pagesOf(3))
       await openPicker()
       fireEvent.change(customerSearch(), { target: { value: 'lin' } })
       await waitFor(() => expect(mocks.usersGet).toHaveBeenCalledTimes(2), SEARCH_WAIT)
-      await waitFor(() => expect(within(customerList()).getByRole('button', { name: 'Page 2' })).toBeInTheDocument())
-      fireEvent.click(within(customerList()).getByRole('button', { name: 'Page 2' }))
+      await user.click(await within(customerList()).findByRole('button', { name: 'Next page' }))
       await waitFor(() => expect(mocks.usersGet).toHaveBeenLastCalledWith({ query: { page: 2, page_size: 10 } }))
       expect(mocks.usersQuery.where).toEqual({
         conditions: [{ attribute: 'level', value: 3 }, { attribute: 'name', value: { condition: 'ilike', value: '%lin%' } }],
@@ -444,7 +446,7 @@ describe('the panel of a student', () => {
 
     it('a single page of customers draws no pager', async () => {
       await openPicker()
-      expect(within(customerList()).queryByRole('button', { name: 'Page 2' })).toBeNull()
+      expect(within(customerList()).queryByRole('navigation', { name: 'Pagination' })).toBeNull()
     })
   })
 

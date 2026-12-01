@@ -1,0 +1,77 @@
+/*
+ * redesign  · The editors of one condition of a promotion (a number, the schedule, max. orders, order types, payment
+ * methods, delivery zones). They are the body of a dialog that Conditions opens: the dialog brings the title and the close button,
+ * so each editor paints its fields and one «Done». EnterprisePromotionEditCondition owns this file; the other editors import it.
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only (C17). Class prefix odc-pcond-.
+ */
+.odc-pcond {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-pcond-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: var(--od-space-2);
+}
+
+/* A list of checkboxes: one row each, a hairline between them */
+.odc-pcond-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-pcond-list > li {
+  padding-block: var(--od-space-2);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+/* The delivery zones: name with its checkbox, minimum and price */
+.odc-pcond-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.odc-pcond-table th,
+.odc-pcond-table td {
+  padding-block: var(--od-space-3);
+  padding-inline-end: var(--od-space-3);
+  text-align: start;
+}
+
+.odc-pcond-table th {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-pcond-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--od-x-layer-sticky);
+  background: var(--od-surface);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-pcond-table tbody tr {
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-pcond-skeleton-name {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+}
+
+.odc-pcond-foot {
+  display: flex;
+  justify-content: flex-end;
+}

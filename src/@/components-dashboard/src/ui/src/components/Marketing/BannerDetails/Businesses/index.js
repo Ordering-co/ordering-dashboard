@@ -1,10 +1,10 @@
 import React from 'react'
+import { Button, Skeleton } from '../../../Shared/Product'
 import { useLanguage } from '../../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 
-import { Checkbox, Button } from '../../../../styles'
-import { SearchBar, Pagination } from '../../../Shared'
+import { Checkbox } from '../../../../styles'
+import { MarketingPagination } from '../../MarketingPagination'
+import { MarketingSearch } from '../../MarketingSearch'
 
 import {
   Container,
@@ -41,39 +41,34 @@ export const Businesses = (props) => {
   return (
     <Container>
       <SearchBarWrapper>
-        <SearchBar
-          placeholder={t('SEARCH', 'Search')}
-          isCustomLayout
-          lazyLoad
-          onSearch={val => searchBusinesses?.(val)}
-        />
+        <MarketingSearch onSearch={searchBusinesses} />
       </SearchBarWrapper>
       <ButtonGroup>
         <Button
           type='button'
-          color='secundaryDark'
+          variant='secondary'
           onClick={() => handleSelectAllBusiness(true)}
         >
           {t('SELECT_ALL', 'Select all')}
         </Button>
         <Button
           type='button'
-          color='secundaryDark'
+          variant='secondary'
           onClick={() => handleSelectAllBusiness(false)}
         >
           {t('SELECT_NONE', 'Select none')}
         </Button>
       </ButtonGroup>
-      <BusinessesContainer>
+      <BusinessesContainer aria-busy={businessList.loading}>
         {businessList.loading
           ? (
               [...Array(10).keys()].map(index => (
             <BusinessWrapper key={index}>
-              <Skeleton width={20} height={20} />
+              <Skeleton shape='box' size='var(--od-space-5)' block='var(--od-space-5)' />
               <WrapperImage>
-                <Skeleton width={40} height={40} />
+                <Skeleton shape='box' size='var(--od-x-control-height-lg)' block='var(--od-x-control-height-lg)' />
               </WrapperImage>
-              <p><Skeleton width={80} /></p>
+              <p><Skeleton size='var(--od-x-sk-foot-jump)' /></p>
             </BusinessWrapper>
               ))
             )
@@ -96,17 +91,18 @@ export const Businesses = (props) => {
             )}
       </BusinessesContainer>
       {pagination?.total_pages > 1 && (
-        <Pagination
-          currentPage={pagination?.current_page}
-          totalPages={pagination?.total_pages}
-          handleChangePage={handleChangeBusinessPage}
-          isHidePagecontrol
+        <MarketingPagination
+          page={pagination.current_page}
+          pageSize={pagination.page_size}
+          totalPages={pagination.total_pages}
+          totalItems={pagination.total}
+          onPageChange={handleChangeBusinessPage}
         />
       )}
       {!isAddMode && (
         <Button
           type='button'
-          color='primary'
+          variant='primary'
           disabled={actionState.loading || selectedBusinessIds.length === 0}
           onClick={() => onSaveBusinesses()}
         >

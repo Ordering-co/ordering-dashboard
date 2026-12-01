@@ -1,0 +1,16 @@
+/* redesign : the rules of the category list under a media query. A breakpoint is a length a styled-components template
+   cannot hold (the literal guard), so they live here, next to styles.js, which imports it. The selector repeats the stable class
+   (odc-bpc-list, set by .attrs in styles.js) so it outranks the rule it overrides in the template whichever sheet loads last; they
+   are the same rules that used to be nested under ListContent, in the same order. */
+
+@media (max-width: 576px) {
+  .odc-bpc-list.odc-bpc-list {
+    padding: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .odc-bpc-list.odc-bpc-list {
+    max-height: calc(100vh - 24 * var(--od-x-space-2-5));
+  }
+}

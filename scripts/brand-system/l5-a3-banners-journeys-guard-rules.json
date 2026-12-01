@@ -336,26 +336,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'secundaryDark'",
-            "context": "JSXAttribute",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -519,15 +500,6 @@
         ],
         "exceptions": [
           {
-            "component": "ActionSelectorWrapper",
-            "property": "font-size",
-            "match": "20px",
-            "context": "button > svg",
-            "count": 1,
-            "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-            "evidence": "ActionSelectorWrapper button > svg: the kebab action-menu glyph."
-          },
-          {
             "component": "BannerImage",
             "property": "font",
             "match": "({ active }) => active && css`\n    border-radius: 8px;\n    border: 1px solid ${props => props.theme.colors.primary};\n  `",
@@ -603,60 +575,6 @@
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "background",
-            "match": "props => darken(0.04, props.theme.colors.secundary)",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "background",
-            "match": "props => darken(0.1, props.theme.colors.secundary)",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-            "context": ".show > >div",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "color",
-            "match": "#E63757",
-            "context": "> div > > div > .dropdown-item:last-child",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
           {
             "component": "BannerImage",
             "property": "border",
@@ -993,15 +911,6 @@
             "count": 2,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
           }
         ]
       }
@@ -1035,24 +944,6 @@
             "component": "BusinessName",
             "property": "font",
             "match": "props => props.theme?.rtl\n? css`\n    margin-right: 12px;\n  `\n: css`\n    margin-left: 12px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a3-banners-journeys: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "font-size",
-            "match": "20px",
-            "context": "button > svg",
-            "count": 1,
-            "reason": "This font-size sizes an icon glyph, not readable text; any change to the component, value, context or cardinality reopens classification.",
-            "evidence": "DropDownWrapper button > svg: the three-dots menu glyph; the button wraps nothing but the icon."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-right: 5px;\n    `\n: css`\n    margin-left: 5px;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1167,78 +1058,6 @@
             "match": "props => props.theme?.rtl\n? css`\n    margin-right: 12px;\n  `\n: css`\n    margin-left: 12px;\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "background",
-            "match": "props => darken(0.04, props.theme.colors.secundary)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "background",
-            "match": "props => darken(0.1, props.theme.colors.secundary)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "background",
-            "match": "props => darken(0.1, props.theme.colors.secundaryDarkContrast)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "border",
-            "match": "props => props.theme.colors.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "box-shadow",
-            "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-            "context": ".show > >div",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-right: 5px;\n    `\n: css`\n    margin-left: 5px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.danger",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "DropDownWrapper",
-            "property": "color",
-            "match": "props => props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 2,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
           },
@@ -1416,24 +1235,6 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch. Re-pinned in  (row 6): the binding gained `loadSites: true` (the opt-in /sites read of AdBannersList), no colour, token or branch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
           }
         ]
       }
@@ -1887,15 +1688,6 @@
             "evidence": "ScopeModeButton is a styled.button; its size is the declaration on line 361, which takes the control role."
           },
           {
-            "component": "TemplateCard",
-            "property": "font",
-            "match": "focusRing",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "Checked mechanically over every font interpolation of a3-banners-journeys: this one declares no literal font-size. The interpolations carry RTL direction, state composition and layout only."
-          },
-          {
             "component": "ProductCategoryToggle",
             "property": "font",
             "match": "focusRing",
@@ -1918,73 +1710,10 @@
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "ActionBar",
-            "property": "border-top",
-            "match": "border",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionButton",
-            "property": "background",
-            "match": "p => p.primary ? primary(p) : surface(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionButton",
-            "property": "border",
-            "match": "p => p.primary ? primary(p) : border(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
             "component": "ActionButton",
             "property": "color-block",
             "match": "focusRing",
             "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ActionButton",
-            "property": "color",
-            "match": "p => p.primary ? '#FFFFFF' : text(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ApiError",
-            "property": "background",
-            "match": "#FFF2F3",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ApiError",
-            "property": "border",
-            "match": "1px solid #E49AA1",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ApiError",
-            "property": "color",
-            "match": "#8C1D27",
-            "context": "<root>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
@@ -2029,24 +1758,6 @@
             "component": "BuilderHeader",
             "property": "color",
             "match": "text",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "BusinessOption",
-            "property": "background",
-            "match": "p => p.selected ? `${primary(p)}0D` : surface(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "BusinessOption",
-            "property": "border",
-            "match": "p => p.selected ? primary(p) : border(p)",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -2116,15 +1827,6 @@
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
           },
           {
-            "component": "ErrorText",
-            "property": "color",
-            "match": "#B4232D",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
             "component": "Field",
             "property": "background",
             "match": "surface",
@@ -2137,15 +1839,6 @@
             "component": "Field",
             "property": "border-color",
             "match": "primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "Field",
-            "property": "border",
-            "match": "p => p.error ? '#C8323E' : border(p)",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -2170,63 +1863,9 @@
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
           },
           {
-            "component": "Field",
-            "property": "outline",
-            "match": "p => `${primary(p)}33`",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
             "component": "focusRing",
             "property": "outline",
             "match": "primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "Hero",
-            "property": "color",
-            "match": "muted",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "Hero",
-            "property": "color",
-            "match": "text",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "JourneysContainer",
-            "property": "color",
-            "match": "text",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ProductOption",
-            "property": "background",
-            "match": "p => p.selected ? `${primary(p)}0D` : surface(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ProductOption",
-            "property": "border",
-            "match": "p => p.selected ? primary(p) : border(p)",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -2353,15 +1992,6 @@
             "component": "ProductPickerSearch",
             "property": "color",
             "match": "text",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ProductPickerSearch",
-            "property": "outline",
-            "match": "p => `${primary(p)}33`",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -2440,55 +2070,10 @@
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
           },
           {
-            "component": "PromotionDeleteAction",
-            "property": "color",
-            "match": "props => props.theme.colors?.danger || '#C8323E'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "PromotionPagination",
-            "property": "color",
-            "match": "muted",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
             "component": "PromotionToggle",
             "property": "background",
             "match": "primary",
             "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "PromotionToggle",
-            "property": "background",
-            "match": "#FFFFFF",
-            "context": "span > &::after",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "PromotionToggle",
-            "property": "background",
-            "match": "#A7ABB1",
-            "context": "span",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "PromotionToggle",
-            "property": "box-shadow",
-            "match": "0 1px 2px rgba(11, 12, 13, 0.22)",
-            "context": "span > &::after",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
@@ -2506,15 +2091,6 @@
             "component": "ScopeBox",
             "property": "background",
             "match": "surface",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ScopeBox",
-            "property": "border",
-            "match": "p => p.error ? '#C8323E' : border(p)",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -2549,24 +2125,6 @@
           },
           {
             "component": "ScopeModeButton",
-            "property": "background",
-            "match": "p => p.active ? `${primary(p)}0D` : surface(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ScopeModeButton",
-            "property": "border",
-            "match": "p => p.active ? primary(p) : border(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ScopeModeButton",
             "property": "color-block",
             "match": "focusRing",
             "context": "<dynamic>",
@@ -2602,24 +2160,6 @@
             "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
           },
           {
-            "component": "Status",
-            "property": "background",
-            "match": "p => p.active ? '#E7F7ED' : subtle(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "Status",
-            "property": "color",
-            "match": "p => p.active ? '#176B3A' : muted(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
             "component": "TemplateAction",
             "property": "background",
             "match": "surface",
@@ -2639,60 +2179,6 @@
           },
           {
             "component": "TemplateAction",
-            "property": "color",
-            "match": "text",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "TemplateCard",
-            "property": "background",
-            "match": "surface",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "TemplateCard",
-            "property": "border-color",
-            "match": "primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "TemplateCard",
-            "property": "border",
-            "match": "border",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "TemplateCard",
-            "property": "box-shadow",
-            "match": "0 2px 8px rgba(11, 12, 13, 0.08)",
-            "context": "&:hover:not(:disabled)",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "TemplateCard",
-            "property": "color-block",
-            "match": "focusRing",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "TemplateCard",
             "property": "color",
             "match": "text",
             "context": "<dynamic>",
@@ -2785,24 +2271,6 @@
             "component": "UnavailableNotice",
             "property": "color",
             "match": "muted",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "New in main (bc58cebe, c8de6a26): colour tokens of the new product-picker category/notice components, pinned as found. The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ProductCategoryHeader",
-            "property": "border",
-            "match": "p => p.selected ? primary(p) : border(p)",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "New in main (bc58cebe, c8de6a26): colour tokens of the new product-picker category/notice components, pinned as found. The a3-banners-journeys semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "ProductCategoryHeader",
-            "property": "background",
-            "match": "p => p.selected ? `${primary(p)}0D` : surface(p)",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",

@@ -1,6 +1,4 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import { Check, ExclamationTriangle } from 'react-bootstrap-icons'
 import {
   AUTH_BUSINESS_LOGIN,
   AUTH_MANUAL,
@@ -13,10 +11,11 @@ import {
   missingManualFields
 } from '../../../../../components/WhatsAppBotsList/botConnection'
 import { ToastType, useLanguage, useToast } from '../../../../../index'
-import { Button, Input } from '../../../styles'
-import { Confirm } from '../../Shared'
+import { Check, TriangleAlert } from '../../Shared/Icon'
+import { Button, ConfirmDialog, Skeleton, TextField } from '../../Shared/Product'
 import { FieldHelp } from './FieldHelp'
 import { PinMissingConfirm } from './PinMissingConfirm'
+import './whatsapp-bot-panels.css'
 import {
   AuthOption,
   AuthOptions,
@@ -146,9 +145,10 @@ const formatDate = (value) => {
 }
 
 const ConnectionSkeleton = () => (
-  <div aria-hidden='true'>
-    <Skeleton height={60} borderRadius={8} count={2} style={{ marginBottom: 8 }} />
-    <Skeleton height={32} width={200} borderRadius={8} />
+  <div className='wabot-connection-skeleton' aria-hidden='true'>
+    <Skeleton block='var(--od-x-row-comfortable)' />
+    <Skeleton block='var(--od-x-row-comfortable)' />
+    <Skeleton size='40%' block='var(--od-x-control-height)' />
   </div>
 )
 
@@ -294,7 +294,7 @@ export const WhatsAppBotConnection = (props) => {
       {error && !connection && (
         <ErrorBox role='alert' style={{ marginTop: 0 }}>
           <p>{t('WHATSAPP_CONNECTION_LOAD_ERROR', 'The WhatsApp connection could not be loaded.')}</p>
-          <Button color='primary' borderRadius='8px' onClick={reloadConnection}>
+          <Button variant='primary' onClick={reloadConnection}>
             {t('RETRY', 'Retry')}
           </Button>
         </ErrorBox>
@@ -345,7 +345,7 @@ export const WhatsAppBotConnection = (props) => {
           <ConnectionCard>
             <StatusRow>
               <ConnectionBadge status={status}>
-                {status === 'connected' && <Check aria-hidden size={12} />}
+                {status === 'connected' && <Check className='wabot-icon-xs' />}
                 {statusLabel}
               </ConnectionBadge>
               {connectedDisconnect}
@@ -365,7 +365,7 @@ export const WhatsAppBotConnection = (props) => {
               {status === 'connected' && (
                 <DiagnoseRow>
                   <span>{t('WHATSAPP_DIAGNOSE_MESSAGE', 'Having issues with your WhatsApp connection?')}</span>
-                  <Button type='button' outline color='primary' borderRadius='8px' disabled={busy} onClick={runDoctor}>
+                  <Button disabled={busy} onClick={runDoctor}>
                     {pending === 'doctor' ? t('WHATSAPP_PROCESSING', 'Processing') : t('WHATSAPP_DIAGNOSE', 'Diagnose')}
                   </Button>
                 </DiagnoseRow>
@@ -377,14 +377,13 @@ export const WhatsAppBotConnection = (props) => {
                     <span>{t('WHATSAPP_PIN', 'Two-step verification PIN')}</span>
                     <span aria-label={t('WHATSAPP_PIN', 'Two-step verification PIN')}>{PIN_MASK}</span>
                     {!connection.pinDownloaded && (
-                      <ExclamationTriangle
-                        role='img'
+                      <TriangleAlert
+                        className='wabot-warning-icon'
                         aria-label={t('WHATSAPP_PIN_NOT_DOWNLOADED', 'The PIN has not been downloaded yet')}
-                        color='#B88A00'
                       />
                     )}
                   </span>
-                  <Button type='button' outline color='primary' borderRadius='8px' disabled={busy} onClick={downloadPin}>
+                  <Button disabled={busy} onClick={downloadPin}>
                     {pending === 'downloadPin' ? t('WHATSAPP_DOWNLOADING', 'Downloading') : t('WHATSAPP_DOWNLOAD_PIN', 'Download PIN')}
                   </Button>
                 </PinBar>
@@ -399,9 +398,10 @@ export const WhatsAppBotConnection = (props) => {
                       text={t('WHATSAPP_PIN_HINT', 'Six digits. If you leave it empty, Meta registration uses a generated PIN that you can download later.')}
                     />
                   </FieldHeading>
-                  <InlineRow style={{ marginTop: 6 }}>
-                    <Input
+                  <InlineRow className='wabot-pin-row'>
+                    <TextField
                       id={`${uid}-pin`}
+                      fieldClassName='wabot-grow'
                       type='password'
                       inputMode='numeric'
                       autoComplete='new-password'
@@ -409,14 +409,12 @@ export const WhatsAppBotConnection = (props) => {
                       value={pin}
                       disabled={busy}
                       placeholder={connection.hasPin ? PIN_MASK : ''}
-                      style={{ flex: 1, minWidth: 0 }}
-                      onChange={(event) => setPin(digitsOnly(event.target.value).slice(0, 6))}
+                      aria-label={t('WHATSAPP_PIN', 'Two-step verification PIN')}
+                      onChange={(value) => setPin(digitsOnly(value).slice(0, 6))}
                     />
                     {savedAsBusinessLogin && connection.hasAccessToken && (
                       <Button
-                        type='button'
-                        color='primary'
-                        borderRadius='8px'
+                        variant='primary'
                         disabled={busy || pin.length !== 6}
                         onClick={() => savePin(pin)}
                       >
@@ -429,12 +427,12 @@ export const WhatsAppBotConnection = (props) => {
 
               <ConnectionActions>
                 {status === 'notConnected' && (
-                  <Button type='button' color='primary' borderRadius='8px' disabled={busy} onClick={startConnect}>
+                  <Button variant='primary' disabled={busy} onClick={startConnect}>
                     {pending === 'connect' ? t('WHATSAPP_CONNECTING', 'Connecting') : t('WHATSAPP_CONNECT_BUTTON', 'Connect with WhatsApp Business')}
                   </Button>
                 )}
                 {errorAction && (
-                  <Button type='button' color='primary' borderRadius='8px' disabled={busy} onClick={runErrorAction}>
+                  <Button variant='primary' disabled={busy} onClick={runErrorAction}>
                     {busy ? t('WHATSAPP_PROCESSING', 'Processing') : errorActionLabels(t)[errorAction.label]}
                   </Button>
                 )}
@@ -444,7 +442,7 @@ export const WhatsAppBotConnection = (props) => {
                   </DangerButton>
                 )}
                 {showVerify && (
-                  <Button type='button' outline color='primary' borderRadius='8px' disabled={busy} onClick={verifyRegistration}>
+                  <Button disabled={busy} onClick={verifyRegistration}>
                     {pending === 'verify'
                       ? t('WHATSAPP_VERIFYING', 'Verifying')
                       : ['FLAGGED', 'RESTRICTED'].includes(connection.registrationStatus)
@@ -459,41 +457,38 @@ export const WhatsAppBotConnection = (props) => {
           {!isBusinessLogin && (
             <>
               <FieldGrid>
-                <Field className='half'>
-                  {t('WHATSAPP_PHONE_NUMBER_ID', 'Phone number ID')}
-                  <Input
-                    inputMode='numeric'
-                    value={draft.phoneNumberId}
-                    disabled={busy}
-                    onChange={(event) => updateDraft('phoneNumberId', digitsOnly(event.target.value))}
-                  />
-                </Field>
+                <TextField
+                  fieldClassName='half'
+                  label={t('WHATSAPP_PHONE_NUMBER_ID', 'Phone number ID')}
+                  inputMode='numeric'
+                  value={draft.phoneNumberId}
+                  disabled={busy}
+                  onChange={(value) => updateDraft('phoneNumberId', digitsOnly(value))}
+                />
                 <LanguageField
                   value={draft.languageCode}
                   disabled={busy}
                   onChange={(event) => updateDraft('languageCode', event.target.value)}
                   t={t}
                 />
-                <Field className='half'>
-                  {t('WHATSAPP_COUNTRY_CODE', 'Country code')}
-                  <Input
-                    inputMode='numeric'
-                    maxLength={3}
-                    value={draft.countryCode}
-                    disabled={busy}
-                    onChange={(event) => updateDraft('countryCode', digitsOnly(event.target.value))}
-                  />
-                </Field>
-                <Field className='half'>
-                  {t('WHATSAPP_PHONE', 'Phone number')}
-                  <Input
-                    inputMode='numeric'
-                    maxLength={12}
-                    value={draft.phoneNumber}
-                    disabled={busy}
-                    onChange={(event) => updateDraft('phoneNumber', digitsOnly(event.target.value))}
-                  />
-                </Field>
+                <TextField
+                  fieldClassName='half'
+                  label={t('WHATSAPP_COUNTRY_CODE', 'Country code')}
+                  inputMode='numeric'
+                  maxLength={3}
+                  value={draft.countryCode}
+                  disabled={busy}
+                  onChange={(value) => updateDraft('countryCode', digitsOnly(value))}
+                />
+                <TextField
+                  fieldClassName='half'
+                  label={t('WHATSAPP_PHONE', 'Phone number')}
+                  inputMode='numeric'
+                  maxLength={12}
+                  value={draft.phoneNumber}
+                  disabled={busy}
+                  onChange={(value) => updateDraft('phoneNumber', digitsOnly(value))}
+                />
                 <Field as='div' className='half'>
                   <FieldLabelRow>
                     <span>{t('WHATSAPP_ACCESS_TOKEN', 'Access token')}</span>
@@ -510,7 +505,7 @@ export const WhatsAppBotConnection = (props) => {
                       </TextLink>
                     )}
                   </FieldLabelRow>
-                  <Input
+                  <TextField
                     type='password'
                     autoComplete='new-password'
                     spellCheck={false}
@@ -521,48 +516,43 @@ export const WhatsAppBotConnection = (props) => {
                     onFocus={(event) => {
                       if (savedTokenVisible) event.target.select()
                     }}
-                    onChange={(event) => {
-                      const next = tokenAfterMaskEdit(event.target.value)
+                    onChange={(raw) => {
+                      const next = tokenAfterMaskEdit(raw)
                       setTokenCleared(next === '')
                       updateDraft('accessToken', next)
                     }}
                   />
                 </Field>
-                <Field className='half'>
-                  {t('WHATSAPP_WABA_ID', 'WhatsApp Business Account ID')}
-                  <Input
-                    value={draft.wabaId}
-                    disabled={busy}
-                    onChange={(event) => updateDraft('wabaId', event.target.value)}
-                  />
-                </Field>
-                <Field className='half'>
-                  {t('WHATSAPP_WELCOME_MESSAGE', 'Welcome message')}
-                  <Input
-                    maxLength={2000}
-                    value={draft.welcomeMessage}
-                    disabled={busy}
-                    onChange={(event) => updateDraft('welcomeMessage', event.target.value)}
-                  />
-                </Field>
-                <Field className='half'>
-                  {t('WHATSAPP_FALLBACK_MESSAGE', 'Fallback support message')}
-                  <Input
-                    maxLength={2000}
-                    value={draft.fallbackSupportMessage}
-                    disabled={busy}
-                    onChange={(event) => updateDraft('fallbackSupportMessage', event.target.value)}
-                  />
-                </Field>
+                <TextField
+                  fieldClassName='half'
+                  label={t('WHATSAPP_WABA_ID', 'WhatsApp Business Account ID')}
+                  value={draft.wabaId}
+                  disabled={busy}
+                  onChange={(value) => updateDraft('wabaId', value)}
+                />
+                <TextField
+                  fieldClassName='half'
+                  label={t('WHATSAPP_WELCOME_MESSAGE', 'Welcome message')}
+                  maxLength={2000}
+                  value={draft.welcomeMessage}
+                  disabled={busy}
+                  onChange={(value) => updateDraft('welcomeMessage', value)}
+                />
+                <TextField
+                  fieldClassName='half'
+                  label={t('WHATSAPP_FALLBACK_MESSAGE', 'Fallback support message')}
+                  maxLength={2000}
+                  value={draft.fallbackSupportMessage}
+                  disabled={busy}
+                  onChange={(value) => updateDraft('fallbackSupportMessage', value)}
+                />
               </FieldGrid>
               {!(connection.authType === AUTH_MANUAL && connection.hasAccessToken) && (
                 <Hint>{t('WHATSAPP_MANUAL_HINT', 'All fields are required. The API checks them with Meta before saving.')}</Hint>
               )}
               <ConnectionActions>
                 <Button
-                  type='button'
-                  color='primary'
-                  borderRadius='8px'
+                  variant='primary'
                   disabled={!canSaveManual}
                   onClick={() => saveManualCredentials(manualPayload)}
                 >
@@ -575,7 +565,7 @@ export const WhatsAppBotConnection = (props) => {
 
           {mode !== connection.authType && (
             <Warning>
-              <ExclamationTriangle aria-hidden size={18} />
+              <TriangleAlert className='wabot-warning-icon' />
               <span>
                 {t('WHATSAPP_AUTH_CHANGE_WARNING', 'Changing the authentication method may cause the agent to stop working with the current configuration. If you start a new configuration, make sure to complete it.')}
               </span>
@@ -592,44 +582,31 @@ export const WhatsAppBotConnection = (props) => {
               />
               {showOAuthIdentity && (
                 <>
-                  <Field className='half'>
-                    {t('WHATSAPP_PHONE_NUMBER_ID', 'Phone number ID')}
-                    <Input readOnly value={businessValues.phoneNumberId} />
-                  </Field>
-                  <Field className='half'>
-                    {t('WHATSAPP_COUNTRY_CODE', 'Country code')}
-                    <Input readOnly value={businessValues.countryCode} />
-                  </Field>
-                  <Field className='half'>
-                    {t('WHATSAPP_PHONE', 'Phone number')}
-                    <Input readOnly value={businessValues.phoneNumber} />
-                  </Field>
+                  <TextField fieldClassName='half' label={t('WHATSAPP_PHONE_NUMBER_ID', 'Phone number ID')} readOnly value={businessValues.phoneNumberId} />
+                  <TextField fieldClassName='half' label={t('WHATSAPP_COUNTRY_CODE', 'Country code')} readOnly value={businessValues.countryCode} />
+                  <TextField fieldClassName='half' label={t('WHATSAPP_PHONE', 'Phone number')} readOnly value={businessValues.phoneNumber} />
                 </>
               )}
-              <Field className='half'>
-                {t('WHATSAPP_WELCOME_MESSAGE', 'Welcome message')}
-                <Input
-                  maxLength={2000}
-                  value={businessValues.welcomeMessage}
-                  disabled={busy || !savedAsBusinessLogin}
-                  onChange={(event) => updateDraft('welcomeMessage', event.target.value)}
-                />
-              </Field>
-              <Field className='half'>
-                {t('WHATSAPP_FALLBACK_MESSAGE', 'Fallback support message')}
-                <Input
-                  maxLength={2000}
-                  value={businessValues.fallbackSupportMessage}
-                  disabled={busy || !savedAsBusinessLogin}
-                  onChange={(event) => updateDraft('fallbackSupportMessage', event.target.value)}
-                />
-              </Field>
+              <TextField
+                fieldClassName='half'
+                label={t('WHATSAPP_WELCOME_MESSAGE', 'Welcome message')}
+                maxLength={2000}
+                value={businessValues.welcomeMessage}
+                disabled={busy || !savedAsBusinessLogin}
+                onChange={(value) => updateDraft('welcomeMessage', value)}
+              />
+              <TextField
+                fieldClassName='half'
+                label={t('WHATSAPP_FALLBACK_MESSAGE', 'Fallback support message')}
+                maxLength={2000}
+                value={businessValues.fallbackSupportMessage}
+                disabled={busy || !savedAsBusinessLogin}
+                onChange={(value) => updateDraft('fallbackSupportMessage', value)}
+              />
               {savedAsBusinessLogin && (
                 <ConnectionActions>
                   <Button
-                    type='button'
-                    color='primary'
-                    borderRadius='8px'
+                    variant='primary'
                     disabled={!canSaveCopy}
                     onClick={() => saveManualCredentials(copyPayload)}
                   >
@@ -651,34 +628,35 @@ export const WhatsAppBotConnection = (props) => {
         onChangePin={closeConfirm}
         onClose={closeConfirm}
       />
-      <Confirm
+      <ConfirmDialog
         open={confirm === 'toManual'}
+        tone='primary'
         title={t('WHATSAPP_TO_MANUAL_TITLE', 'Change to manual credentials?')}
-        content={t('WHATSAPP_TO_MANUAL_MESSAGE', 'Saving manual credentials replaces the Meta connection. Download the PIN first if you have not.')}
-        acceptText={t('WHATSAPP_TO_MANUAL_CONFIRM', 'Change to manual')}
-        cancelText={t('WHATSAPP_KEEP_BUSINESS_LOGIN', 'Keep Business Login')}
-        onAccept={() => {
+        confirmLabel={t('WHATSAPP_TO_MANUAL_CONFIRM', 'Change to manual')}
+        cancelLabel={t('WHATSAPP_KEEP_BUSINESS_LOGIN', 'Keep Business Login')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={() => {
           closeConfirm()
           setMode(AUTH_MANUAL)
         }}
         onCancel={closeConfirm}
-        onClose={closeConfirm}
-        closeOnBackdrop={false}
-      />
-      <Confirm
+      >
+        {t('WHATSAPP_TO_MANUAL_MESSAGE', 'Saving manual credentials replaces the Meta connection. Download the PIN first if you have not.')}
+      </ConfirmDialog>
+      <ConfirmDialog
         open={confirm === 'disconnect'}
         title={t('WHATSAPP_DISCONNECT_TITLE', 'Disconnect this WhatsApp number?')}
-        content={t('WHATSAPP_DISCONNECT_MESSAGE', 'The credentials and the PIN are removed, and the bot stops answering until you connect it again.')}
-        acceptText={t('WHATSAPP_DISCONNECT', 'Disconnect')}
-        cancelText={t('CANCEL', 'Cancel')}
-        onAccept={() => {
+        confirmLabel={t('WHATSAPP_DISCONNECT', 'Disconnect')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={() => {
           closeConfirm()
           disconnect()
         }}
         onCancel={closeConfirm}
-        onClose={closeConfirm}
-        closeOnBackdrop={false}
-      />
+      >
+        {t('WHATSAPP_DISCONNECT_MESSAGE', 'The credentials and the PIN are removed, and the bot stops answering until you connect it again.')}
+      </ConfirmDialog>
     </ConnectionSection>
   )
 }

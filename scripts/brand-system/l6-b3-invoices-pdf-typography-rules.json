@@ -234,8 +234,8 @@
       "component": "DetailContainer",
       "property": "font-size",
       "context": "<root>",
-      "match": "12px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-type-caption-size)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -245,8 +245,8 @@
       "component": "DetailHeader",
       "property": "font-size",
       "context": "h1",
-      "match": "20px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-title)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -256,8 +256,8 @@
       "component": "DetailHeader",
       "property": "font-size",
       "context": "p",
-      "match": "12px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-type-caption-size)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -267,8 +267,8 @@
       "component": "PeriodLabel",
       "property": "font-size",
       "context": "<root>",
-      "match": "10px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-micro)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -278,8 +278,8 @@
       "component": "PeriodValue",
       "property": "font-size",
       "context": "<root>",
-      "match": "13px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-type-ui-size)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -289,8 +289,8 @@
       "component": "SummaryLabel",
       "property": "font-size",
       "context": "<root>",
-      "match": "10px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-micro)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -300,8 +300,8 @@
       "component": "SummaryValue",
       "property": "font-size",
       "context": "<root>",
-      "match": "16px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-type-lead-size)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -311,8 +311,8 @@
       "component": "SectionTitle",
       "property": "font-size",
       "context": "<root>",
-      "match": "14px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-type-body-size)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -322,8 +322,8 @@
       "component": "DayTitle",
       "property": "font-size",
       "context": "<root>",
-      "match": "12px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-type-caption-size)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -333,8 +333,8 @@
       "component": "DataTable",
       "property": "font-size",
       "context": "<root>",
-      "match": "11px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-small)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -344,8 +344,8 @@
       "component": "FeeGroup",
       "property": "font-size",
       "context": "<root>",
-      "match": "11px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-small)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -355,8 +355,8 @@
       "component": "FeeName",
       "property": "font-size",
       "context": "<root>",
-      "match": "11px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-small)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -366,8 +366,8 @@
       "component": "FeeAmount",
       "property": "font-size",
       "context": "<root>",
-      "match": "11px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-small)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -377,8 +377,8 @@
       "component": "CountLabel",
       "property": "font-size",
       "context": "<root>",
-      "match": "10px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-micro)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -388,8 +388,8 @@
       "component": "TotalsLabel",
       "property": "font-size",
       "context": "<root>",
-      "match": "11px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-small)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -399,8 +399,8 @@
       "component": "TotalsValue",
       "property": "font-size",
       "context": "<root>",
-      "match": "11px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-small)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -410,8 +410,8 @@
       "component": "TransferRow",
       "property": "font-size",
       "context": "span",
-      "match": "13px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-type-ui-size)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {
@@ -421,8 +421,8 @@
       "component": "InvoiceFooter",
       "property": "font-size",
       "context": "<root>",
-      "match": "10px",
-      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa hex fijos y no tokens, y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
+      "match": "var(--od-x-invoice-type-micro)",
+      "reason": "Este sitio pertenece al subarbol `PrintableContent` de un documento A4, que tiene su propio sistema tipografico: declara una pila de fuentes de sistema en vez de la de la marca, su cuerpo usa tokens del sistema (var(--od-*), desde), y once de sus veinte cifras son 10px u 11px, por debajo del piso de la escala gobernada, que es 12px. NO se preserva por una frontera tecnica —las variables CSS SI sobreviven a react-to-print, medido replicando su copyStyles contra el documento real— sino por diseno: migrar solo la mitad que cabe desincronizaria cada par etiqueta/valor (10 con 13, 10 con 16, 11 con 11) dentro de una misma hoja.",
       "evidence": "Dentro del subarbol PrintableContent: el cuerpo del documento A4."
     },
     {

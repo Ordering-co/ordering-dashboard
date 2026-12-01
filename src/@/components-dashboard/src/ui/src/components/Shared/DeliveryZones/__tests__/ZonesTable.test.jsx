@@ -56,6 +56,16 @@ afterEach(() => {
 })
 
 describe('ZonesTable · the table (default: checkbox)', () => {
+  it('says «By distance» for a zone whose data carries a distance pricing, and the circle that follows each store', () => {
+    const zones = [
+      { ...ZONES()[0], circle_center: 'business', distance_pricing: { included_km: 5, rounding: 'proportional', tiers: [{ up_to_km: null, type: 'per_km', amount: 1 }] } },
+      ZONES()[1]
+    ]
+    draw({ zones })
+    expect(rowOf(11)).toHaveTextContent('Circle · centered on each store · By distance')
+    expect(rowOf(12)).not.toHaveTextContent('By distance')
+  })
+
   it('draws one row per zone, with the columns, the name button and the figures', () => {
     draw()
     const table = screen.getByRole('table', { name: 'Delivery zones' })

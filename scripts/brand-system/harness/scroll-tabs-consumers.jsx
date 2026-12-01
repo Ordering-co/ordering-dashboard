@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ThemeProvider } from 'styled-components'
 
+// PaymentOptionSquare is a Product Tabs, whose 44px coarse target reads --od-x-target-coarse, which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
+
 import { ProductForm } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/ProductForm'
 import { PaymentOptionSquare } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/PaymentOptionSquare'
 import rightArrow from '../../../src/assets/images/icons/right-arrow.svg'

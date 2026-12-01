@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { AlertDialog, Button } from '../../Shared/Product'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, UsersList as UsersListController } from '../../../../../index'
 import { ProfessionalList } from '../ProfessionalList'
@@ -6,10 +7,9 @@ import { UsersListingHeader } from '../UsersListingHeader'
 import { UserActiveStateFilter } from '../UserActiveStateFilter'
 import { UserDetailsLateralBar } from '../UserDetailsLateralBar'
 import { ProfessionalAddForm } from '../ProfessionalAddForm'
-import { Alert, SideBar } from '../../Shared'
+import { SideBar } from '../../Shared'
 import { UsersDeleteButton } from '../UsersDeleteButton'
 import { UsersExportCSV } from '../UsersExportCSV'
-import { Button } from '../../../styles'
 import { OccupationsFilter } from '../OccupationsFilter'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
 
@@ -136,8 +136,7 @@ const ProfessionalListingUI = (props) => {
           />
           <ActionButtonsGroup>
             <Button
-              borderRadius='8px'
-              color='lightPrimary'
+              variant='primary'
               onClick={() => handleOpenUserAddForm()}
             >
               {t('ADD_PROFESSIONAL', 'Add professional')}
@@ -199,14 +198,13 @@ const ProfessionalListingUI = (props) => {
         </SideBar>
       )}
 
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

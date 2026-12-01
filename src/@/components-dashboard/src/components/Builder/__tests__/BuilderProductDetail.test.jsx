@@ -1,9 +1,10 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, waitFor } from '@testing-library/react'
+import { act, cleanup, render, waitFor } from '@testing-library/react'
 
 const api = vi.hoisted(() => ({
   getBuilderProduct: vi.fn(),
+  getBuilderThemeSchema: vi.fn(),
   updateBuilderProductStatus: vi.fn()
 }))
 
@@ -14,6 +15,7 @@ vi.mock('../builderApi', async () => {
   return {
     ...actual,
     getBuilderProduct: (...args) => api.getBuilderProduct(...args),
+    getBuilderThemeSchema: (...args) => api.getBuilderThemeSchema(...args),
     updateBuilderProductStatus: (...args) => api.updateBuilderProductStatus(...args)
   }
 })
@@ -35,6 +37,7 @@ const renderController = async () => {
 describe('BuilderProductDetail controller', () => {
   beforeEach(() => {
     api.getBuilderProduct.mockReset().mockResolvedValue(ok(product))
+    api.getBuilderThemeSchema.mockReset().mockResolvedValue(ok({ schema: { site: {} } }))
     api.updateBuilderProductStatus.mockReset()
   })
 
@@ -81,5 +84,33 @@ describe('BuilderProductDetail controller', () => {
     const ui = await renderController()
     await act(async () => { await ui.current.changeStatus('active') })
     expect(ui.current.productState).toEqual({ loading: false, product: null, errorKind: kind })
+  })
+
+  // the Modals tab shows only for a website whose schema has site.modals
+  it('tells the UI a website’s schema has modals, and not when it has none, or can’t be read, or it is no website', async () => {
+    const web = { id: 41, name: 'Burger Town', kind: 'web', product_type: 'marketplace_website', product_status: 'draft', apps: [] }
+    api.getBuilderProduct.mockResolvedValue(ok(web))
+    api.getBuilderThemeSchema.mockResolvedValueOnce(ok({ schema: { site: { modals: { m1: {} } } } }))
+    let ui = await renderController()
+    await waitFor(() => expect(ui.current.siteHasModals).toBe(true))
+    expect(api.getBuilderThemeSchema).toHaveBeenCalledWith(expect.anything(), 'tok', 41)
+
+    cleanup()
+    ui = await renderController()
+    await waitFor(() => expect(api.getBuilderThemeSchema).toHaveBeenCalledTimes(2))
+    expect(ui.current.siteHasModals).toBe(false)
+
+    cleanup()
+    api.getBuilderThemeSchema.mockResolvedValueOnce(fail(500, []))
+    ui = await renderController()
+    await waitFor(() => expect(api.getBuilderThemeSchema).toHaveBeenCalledTimes(3))
+    expect(ui.current.siteHasModals).toBe(false)
+
+    cleanup()
+    api.getBuilderThemeSchema.mockClear()
+    api.getBuilderProduct.mockResolvedValue(ok({ ...web, kind: 'app', product_type: 'marketplace_app' }))
+    ui = await renderController()
+    expect(api.getBuilderThemeSchema).not.toHaveBeenCalled()
+    expect(ui.current.siteHasModals).toBe(false)
   })
 })

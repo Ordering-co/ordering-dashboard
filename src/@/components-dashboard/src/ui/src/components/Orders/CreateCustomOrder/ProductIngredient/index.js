@@ -1,9 +1,8 @@
 import React from 'react'
 import { ProductIngredient as ProductIngredientController } from '../../../../../../index'
 
+import { Square, SquareCheck } from '../../../Shared/Icon'
 import { Container } from './styles'
-import MdCheckBox from '@meronex/icons/md/MdCheckBox'
-import MdCheckBoxOutlineBlank from '@meronex/icons/md/MdCheckBoxOutlineBlank'
 
 const ProductIngredientUI = (props) => {
   const {
@@ -25,10 +24,10 @@ const ProductIngredientUI = (props) => {
         <span aria-hidden='true'>
           {state?.selected && !isSoldOut
             ? (
-            <MdCheckBox />
+            <SquareCheck />
               )
             : (
-            <MdCheckBoxOutlineBlank disabled />
+            <Square />
               )}
         </span>
         <span>

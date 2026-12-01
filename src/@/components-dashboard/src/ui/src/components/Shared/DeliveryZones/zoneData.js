@@ -1,21 +1,19 @@
 // redesign DG-B2a (decisión 3): what the zones overview map reads from a zone the API returns. Pure: no React, no Google.
 //
 // Zone types of the dashboard: 1 circle (`data: { center: { lat, lng }, radio: km }`), 2 polygon (`data: [{ lat, lng }]`),
-// 4 everywhere (no shape), 5 distance based (`data: { distance: '3', unit: 'km' }`, one circle around each store). Type 3 is
-// not offered by the editor any more: it is ignored everywhere.
+// 4 everywhere (no shape). A circle with `circle_center: 'business'` is one circle around each store (its `data.center` is only a
+// placeholder). Types 3 and 5 are not offered by the editor any more: they are ignored everywhere.
 
 export const DEFAULT_MAP_CENTER = { lat: 40.7747, lng: -73.9654 } // where BusinessZoneGoogleMaps has always opened
 export const DEFAULT_MAP_ZOOM = 8
 
-// Meters in one unit of `data.unit`. `km` is also what a missing unit means.
-const METERS = { km: 1000, mi: 1609.34 }
+const METERS_PER_KM = 1000
 
-const KINDS = { 1: 'circle', 2: 'polygon', 4: 'everywhere', 5: 'distance' }
+const KINDS = { 1: 'circle', 2: 'polygon', 4: 'everywhere' }
 const LABELS = {
   circle: ['CIRCLE', 'Circle'],
   polygon: ['POLYGON', 'Polygon'],
-  everywhere: ['EVERYWHERE', 'Everywhere'],
-  distance: ['DISTANCE_BASED', 'Distance based']
+  everywhere: ['EVERYWHERE', 'Everywhere']
 }
 
 const toNumber = value => (value === null || value === undefined || value === '' ? NaN : Number(value))
@@ -28,24 +26,16 @@ const point = value => {
 
 export const zoneKind = (zone) => KINDS[Number(zone?.type)] ?? null
 
+// A circle that follows each store (`circle_center: 'business'`) is drawn around every store the zone is linked to.
+export const isStoreCentered = (zone) => zoneKind(zone) === 'circle' && zone?.circle_center === 'business'
+
+// A zone that charges by distance (`distance_pricing` with tiers). The list only says so when the API gave the field with it.
+export const hasDistancePricing = (zone) => Array.isArray(zone?.distance_pricing?.tiers) && zone.distance_pricing.tiers.length > 0
+
 export const zoneTypeLabel = (zone, t) => {
+  if (isStoreCentered(zone)) return t('ZONE_TYPE_CIRCLE_PER_STORE', 'Circle · centered on each store')
   const label = LABELS[zoneKind(zone)]
   return label ? t(label[0], label[1]) : ''
-}
-
-const unitOf = (zone) => (zone?.data?.unit === 'mi' ? 'mi' : 'km')
-
-const distanceOf = (zone) => {
-  const distance = toNumber(zone?.data?.distance)
-  return Number.isFinite(distance) && distance > 0 ? distance : null
-}
-
-// «1 km»: the distance of a distance-based zone with its unit. The other types have no distance.
-export const zoneDistanceText = (zone) => {
-  if (zoneKind(zone) !== 'distance') return ''
-  const raw = zone?.data?.distance
-  if (raw === null || raw === undefined || String(raw).trim() === '') return ''
-  return `${String(raw).trim()} ${unitOf(zone)}`
 }
 
 export const visibleZones = (zones) => (Array.isArray(zones) ? zones.filter(zone => Number(zone?.type) !== 3) : [])
@@ -64,28 +54,29 @@ export const zoneShapes = (zones, businesses) => {
   for (const zone of visibleZones(zones)) {
     const base = { zoneId: zone.id, enabled: zone.enabled !== false }
     const kind = zoneKind(zone)
-    if (kind === 'circle') {
-      const center = point(zone.data?.center)
+    if (kind === 'circle' && isStoreCentered(zone)) {
+      // one circle around each store
       const radio = toNumber(zone.data?.radio)
-      if (center && Number.isFinite(radio) && radio > 0) {
-        shapes.push({ key: `${zone.id}:circle`, ...base, kind, center, radius: radio * METERS.km })
-      }
-    } else if (kind === 'polygon') {
-      const path = (Array.isArray(zone.data) ? zone.data : []).map(point).filter(Boolean)
-      if (path.length >= 3) shapes.push({ key: `${zone.id}:polygon`, ...base, kind, path })
-    } else if (kind === 'distance') {
-      const distance = distanceOf(zone)
-      if (!distance) continue
+      if (!(Number.isFinite(radio) && radio > 0)) continue
       for (const store of stores) {
         shapes.push({
           key: `${zone.id}:distance:${store.id}`,
           ...base,
-          kind,
+          kind: 'distance',
           businessId: store.id,
           center: store.center,
-          radius: distance * METERS[unitOf(zone)]
+          radius: radio * METERS_PER_KM
         })
       }
+    } else if (kind === 'circle') {
+      const center = point(zone.data?.center)
+      const radio = toNumber(zone.data?.radio)
+      if (center && Number.isFinite(radio) && radio > 0) {
+        shapes.push({ key: `${zone.id}:circle`, ...base, kind, center, radius: radio * METERS_PER_KM })
+      }
+    } else if (kind === 'polygon') {
+      const path = (Array.isArray(zone.data) ? zone.data : []).map(point).filter(Boolean)
+      if (path.length >= 3) shapes.push({ key: `${zone.id}:polygon`, ...base, kind, path })
     }
   }
   return shapes

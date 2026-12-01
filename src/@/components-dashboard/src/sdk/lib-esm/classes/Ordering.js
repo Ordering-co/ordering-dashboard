@@ -81,6 +81,7 @@ const __rest = (this && this.__rest) || function (s, e) {
 }
 const stripTrailingSlashes = function (url) { return typeof url === 'string' ? url.replace(/\/+$/, '') : url }
 const joinUrl = function (root, path) { return stripTrailingSlashes(root) + '/' + String(path !== null && path !== void 0 ? path : '').replace(/^\/+/, '') }
+export const GET_TIMEOUT_MS = 30000
 const Ordering = /** @class */ (function () {
   function Ordering (_a) {
     const _b = _a === void 0 ? {} : _a; const _c = _b.url; const url = _c === void 0 ? 'https://apiv4.ordering.co' : _c; const _d = _b.version; const version = _d === void 0 ? 'v400' : _d; const _e = _b.project; const project = _e === void 0 ? 'demo' : _e; const _f = _b.language; const language = _f === void 0 ? 'en' : _f; const _g = _b.accessToken; const accessToken = _g === void 0 ? null : _g; const _h = _b.apiKey; const apiKey = _h === void 0 ? null : _h; const _j = _b.appId; const appId = _j === void 0 ? null : _j; const _k = _b.billing; const billing = _k === void 0 ? null : _k; const _l = _b.countryCode; const countryCode = _l === void 0 ? null : _l
@@ -279,6 +280,9 @@ const Ordering = /** @class */ (function () {
         return entry[0] + '=' + entry[1]
       }).join('&')
       xhr.open(method, url + (query ? '?' + query : ''))
+      // a read that never answers (a dead connection after sleep) fails here instead of loading forever. Writes keep no limit: a
+      // slow save must not look failed and be sent again.
+      if (method === 'GET') xhr.timeout = GET_TIMEOUT_MS
       /**
              * Add headers to request
              */

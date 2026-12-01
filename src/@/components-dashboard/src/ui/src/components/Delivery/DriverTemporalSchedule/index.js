@@ -1,20 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react'
-import DatePicker from 'react-datepicker'
-import 'react-date-range/dist/styles.css'
-import 'react-date-range/dist/theme/default.css'
+import React, { useState } from 'react'
 import moment from 'moment'
-import * as locales from 'react-date-range/dist/locale'
 
 import { useLanguage } from '../../../../../contexts/LanguageContext'
-import { getLocale } from '../../../utils'
+import { useConfig } from '../../../../../contexts/ConfigContext'
+import { getDateTimeFormats } from '../../../../../utils/settingsCustomSections'
+import { DAY, todayDay } from '../../../../../utils/dateRange'
 
-import { Button } from '../../../../index'
+import { Button, DatePicker, Field, TimeField } from '../../Shared/Product'
 
-import {
-  DateContainer,
-  Container
-} from './styles'
+import { Container } from './styles'
 
+// redesign Product DatePicker (day) + TimeField (hour/minute, 1-minute step; the legacy picker stepped
+// 15 minutes) replace react-datepicker. The dialog now shows both fields at once instead of auto-opening a calendar
+// on mount; only Save closes it (the legacy onCalendarClose auto-close is dropped).
 export const DriverTemporalSchedule = (props) => {
   const {
     driverSchedule,
@@ -23,46 +21,67 @@ export const DriverTemporalSchedule = (props) => {
   } = props
 
   const [state, t] = useLanguage()
-  const datePickerRef = useRef(null)
+  const [{ configs } = {}] = useConfig()
+  const dateFormat = getDateTimeFormats(configs?.dates_general_format?.value).dateFormat
 
-  const [selectedDate, setSelectedDate] = useState(driverSchedule?.temporary_at ? moment.utc(driverSchedule?.temporary_at).local().toDate() : new Date())
+  const [selectedDate, setSelectedDate] = useState(() => (
+    driverSchedule?.temporary_at ? moment.utc(driverSchedule.temporary_at).local() : moment()
+  ))
 
-  const handleSelect = (date) => {
-    setSelectedDate(date)
-    handleSelectDriverTemporary(driverSchedule?.id, true, moment(date).utc().format('YYYY-MM-DD HH:mm:ss'))
+  const commit = (localDateTime) => {
+    setSelectedDate(localDateTime)
+    handleSelectDriverTemporary(driverSchedule?.id, true, moment(localDateTime).utc().format('YYYY-MM-DD HH:mm:ss'))
   }
 
-  const handleOnClick = () => {
-    onClose()
+  const changeDay = (day) => {
+    if (!day) return
+    const [year, month, date] = day.split('-').map(Number)
+    commit(selectedDate.clone().year(year).month(month - 1).date(date))
   }
 
-  useEffect(() => {
-    datePickerRef.current.setOpen(true)
-  }, [])
+  const changeTime = (time) => {
+    const [hour, minute] = time.split(':').map(Number)
+    commit(selectedDate.clone().hour(hour).minute(minute).second(0))
+  }
+
+  const pickerLabels = {
+    title: t('SELECT_DATE', 'Select a date'),
+    close: t('CLOSE', 'Close'),
+    today: t('TODAY', 'Today'),
+    goToToday: t('DATE_RANGE_GO_TO_TODAY', 'Go to today'),
+    previousMonth: t('PREVIOUS_MONTH', 'Previous month'),
+    nextMonth: t('NEXT_MONTH', 'Next month'),
+    invalidDate: (format) => t('DATE_RANGE_INVALID', 'Enter a real date as _format_.').replace('_format_', () => format),
+    outOfRange: t('CAMPAIGNS_DATE_UNAVAILABLE', 'That date is not available.')
+  }
 
   return (
     <Container>
-      <DateContainer>
+      <Field label={t('DATE', 'Date')}>
         <DatePicker
-          ref={datePickerRef}
-          locale={getLocale(state?.language?.code, locales)}
-          selected={selectedDate}
-          aria-label={t('SCHEDULE', 'Schedule')}
-          minDate={new Date()}
-          onChange={handleSelect}
-          onCalendarClose={onClose}
-          showTimeSelect
-          timeFormat='HH:mm'
-          timeIntervals={15}
-          timeCaption='Time'
-          dateFormat='MMMM d, yyyy HH:mm'
+          label={t('DATE', 'Date')}
+          labels={pickerLabels}
+          value={selectedDate.format(DAY)}
+          min={todayDay()}
+          dateFormat={dateFormat}
+          locale={state?.language?.code}
+          onChange={changeDay}
         />
-      </DateContainer>
+      </Field>
+      <TimeField
+        mode='time'
+        label={t('TIME', 'Time')}
+        hourLabel={t('HOUR', 'Hour')}
+        minuteLabel={t('MINUTE', 'Minute')}
+        amLabel={t('AM', 'AM')}
+        pmLabel={t('PM', 'PM')}
+        value={`${selectedDate.hour()}:${selectedDate.minute()}`}
+        onChange={changeTime}
+      />
       <Button
-        borderRadius='8px'
-        color='primary'
+        variant='primary'
         type='submit'
-        onClick={() => (handleOnClick())}
+        onClick={onClose}
       >
         {t('SAVE', 'Save')}
       </Button>

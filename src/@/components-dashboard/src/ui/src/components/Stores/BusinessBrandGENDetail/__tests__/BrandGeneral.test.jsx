@@ -335,7 +335,7 @@ describe('BusinessBrandGENDetail · logo', () => {
     const field = screen.getByTestId('image-field')
     expect(field.getAttribute('data-droppable')).toBe('true')
     expect(field.getAttribute('data-too-many')).toBe('Drop one image at a time.')
-    expect(field.getAttribute('data-accept')).toBe('image/png, image/jpeg, image/jpg')
+    expect(field.getAttribute('data-accept')).toBe('image/png, image/jpeg, image/jpg, image/webp')
     await user.click(screen.getByRole('button', { name: 'Pick text file' }))
     expect(probe.image).toBe(false)
     expect(screen.getByRole('alert').textContent).toBe('Only images can be accepted')

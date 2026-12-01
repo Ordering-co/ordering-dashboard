@@ -229,8 +229,8 @@ describe('Appointments calendar wiring', () => {
     expect(styles).toMatch(/\.rbc-calendar:has\(\.rbc-time-view\) \{\s*flex: 1 1 0;\s*\}/)
   })
   it('keeps the grid in thirds under the width of a phone only, and the touch targets under the coarse pointer', () => {
-    const all = fs.readFileSync(path.join(dir, 'styles.js'), 'utf8')
-    const styles = all.slice(all.indexOf('export const CalendarWrapper'), all.indexOf('export const CalendarHeaderContainer'))
+    // redesign the rules under a media query live in appointments-responsive.css (a breakpoint is a length the template cannot hold)
+    const styles = fs.readFileSync(path.join(dir, 'appointments-responsive.css'), 'utf8')
     const blockOf = (opening) => {
       const start = styles.indexOf(opening)
       expect(start, opening).toBeGreaterThan(-1)
@@ -252,14 +252,15 @@ describe('Appointments calendar wiring', () => {
     // no widening is left under the old 767px phone query: every cqw rule lives in the 599px block
     expect(styles.match(/@media \(max-width: 767px\) \{[^@]*cqw/g)).toBeNull()
     expect(styles.match(/min-width:\s*calc\(100cqw/g)).toHaveLength(2)
-    // (n.º 29): from 600 to 767 main's 728px minimum is lifted, so the seven days fit the page
+    // (n.º 29): from 600 to 767 main's minimum width is lifted, so the seven days fit the page
     expect(blockOf('@media (min-width: 600px) and (max-width: 767px) {')).toMatch(/min-width:\s*0;/)
   })
   // redesign C1a (W1-QC1-01): rbc measures a dummy event, so the month's event has one height for the dummy and the real ones
   it('gives the month event one block size, and the month row room for two slots', () => {
     const styles = fs.readFileSync(path.join(dir, 'styles.js'), 'utf8')
     expect(styles).toMatch(/\.rbc-month-view \.rbc-event \{\s*block-size: var\(--appointments-month-event-size\);/)
-    expect(styles).toMatch(/--appointments-month-event-size: calc\(18px \+ 15px \+ 2 \* 2px \+ 2 \* 1px\)/)
+    // the two lines of the event text (18px and 15px), the padding and the border at each side (exact, from tokens)
+    expect(styles).toMatch(/--appointments-month-event-size: calc\(var\(--od-space-4\) \+ var\(--od-x-space-half\) \+ 1\.5 \* var\(--od-x-space-2-5\) \+ 2 \* var\(--od-x-space-half\) \+ 2 \* var\(--od-x-hairline\)\)/)
   })
   it('keeps the overrides of rbc under the class of the container, with tokens for colours', () => {
     const styles = fs.readFileSync(path.join(dir, 'styles.js'), 'utf8')

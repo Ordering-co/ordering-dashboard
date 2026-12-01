@@ -18,55 +18,27 @@ const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'con
 // count, so it is not restated here — it lives in `precedentDidMostOfTheWork`
 // in the batch record, taken from the tool's own output.
 const ROLE_SIZES = [
-  ['cd-header', '22px'], // title
-  ['cd-input-label', '13px'], // control
-  ['cd-input-value', '14px'], // control-value
-  ['cl-country-name', '14px'], // content
-  ['cl-actions', '14px'], // content
-  ['cl-enable', '13px'], // control
-  ['cl-action-selector', '13px'], // control
-  ['cy-header', '22px'], // title
-  ['cy-input-label', '13px'], // control
-  ['cy-input-value', '14px'], // control-value
-  ['cs-general-title', '18px'], // section-title
-  ['cs-form-label', '13px'], // control
-  ['cs-form-input', '14px'], // control-value
-  ['cs-required', '12px'], // secondary
   ['iv-container', '22px'], // title
   ['iv-input-label', '13px'], // control
   ['mc-sites', '22px'], // title
   ['mc-site-name', '14px'], // content
-  ['pl-header', '22px'], // title
-  ['pl-tab', '13px'], // control
-  ['pl-city-name', '14px'], // content
-  ['pl-country-name', '14px'], // content
-  ['pl-actions', '14px'], // content
-  ['pl-enable', '13px'], // control
-  ['pl-action-selector', '13px'], // control
-  ['sc-select-label', '13px'], // control
-  ['sc-select-description', '14px'], // content
-  ['sc-search-input', '14px'], // control-value
-  ['sc-list-item', '14px'], // control-value
-  ['zd-header', '22px'], // title
-  ['zd-input-label', '13px'], // control
-  ['zd-input-value', '14px'] // control-value
+  ['zd-header', '22px'] // title
+]
+
+// these sites moved to the --od-x-type-* tokens, so they keep their size but no longer follow a role. They are
+// measured at their size only; the ruleset entries went with the literals.
+const TOKEN_SIZES = [
+  ['pl-header', '22px'] // title
 ]
 
 // The declared preservations with a LITERAL size: glyph sizes.
 const PRESERVATIONS = [
-  ['cl-checkbox-icon', '24px'],
-  ['cs-password-icon', '18px'],
-  ['mc-site-chevron', '20px'],
-  ['pl-checkbox-icon', '24px'],
-  ['sc-search-icon', '16px']
+
 ]
 
-// The batch's other two preservations take no literal assertion: the
+// The batch's other preservation takes no literal assertion: the
 // `font-size: inherit` reset of its conversion, asserted against its container
-// below, and `CityAdministrator`, preserved because the only usage the product
-// renders carries no text at all. That one is mounted empty, the way the product
-// mounts it, and measured for what it is rather than given a text node the
-// product does not have.
+// below.
 const setRoleSizes = (page, sizes) => page.evaluate(values => {
   for (const [role, size] of Object.entries(values)) {
     document.documentElement.style.setProperty(`--od-type-${role}-size`, size)
@@ -83,6 +55,9 @@ for (const mode of ['light', 'dark']) {
     await page.goto(batchUrl(`mode=${mode}`))
     const surface = page.getByTestId('settings-a3-styles')
     for (const [testid, size] of ROLE_SIZES) {
+      await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
+    }
+    for (const [testid, size] of TOKEN_SIZES) {
       await expect(surface.getByTestId(testid), testid).toHaveCSS('font-size', size)
     }
     await page.screenshot({ path: testInfo.outputPath(`settings-a3-${mode}.png`), fullPage: true })

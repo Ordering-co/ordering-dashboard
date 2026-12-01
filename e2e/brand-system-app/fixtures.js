@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const APP_ORIGIN = 'http://127.0.0.1:3018'
+const APP_ORIGIN = process.env.DASHBOARD_APP_FIXTURE_ORIGIN ?? 'http://127.0.0.1:3018'
 const API_ROOT = '/fixture-api/v1/en/brand-fixture'
 const appDocuments = new Set([
   '/',
@@ -376,7 +376,7 @@ const isOnboardingDiscovery = url =>
   url.pathname === `${API_ROOT}/business` && url.searchParams.get('params') === 'id' && url.searchParams.get('page_size') === '1'
 const onboardedProject = [{ id: 1 }]
 
-export async function installAppNetworkBoundary (context, { scenario = 'empty' } = {}) {
+export async function installAppNetworkBoundary (context, { scenario = 'empty', paths = [] } = {}) {
   if (!['empty', 'populated'].includes(scenario)) throw new Error(`Unknown app fixture scenario: ${scenario}`)
   const selectedResults = scenario === 'populated' ? populatedFixtureResults : fixtureResults
   const log = {
@@ -418,7 +418,7 @@ export async function installAppNetworkBoundary (context, { scenario = 'empty' }
       return
     }
 
-    if (url.origin === APP_ORIGIN && method === 'GET' && (appDocuments.has(url.pathname) || localAssetPath(url.pathname))) {
+    if (url.origin === APP_ORIGIN && method === 'GET' && (appDocuments.has(url.pathname) || paths.includes(url.pathname) || localAssetPath(url.pathname))) {
       log.localAssets.push(requestLabel)
       await route.continue()
       return
@@ -443,17 +443,17 @@ export async function installAppNetworkBoundary (context, { scenario = 'empty' }
 }
 
 export async function installSyntheticSession (context, { authenticated }) {
-  await context.addInitScript(({ authenticated, language, user }) => {
+  await context.addInitScript(({ authenticated, language, user, origin }) => {
     window.__CONFIG__ = {
       project: 'brand-fixture',
       use_project_domain: false,
       use_project_subdomain: false,
       api: {
-        url: 'http://127.0.0.1:3018/fixture-api',
+        url: `${origin}/fixture-api`,
         version: 'v1',
         language: 'en'
       },
-      socket: { url: 'http://127.0.0.1:3018/fixture-socket' },
+      socket: { url: `${origin}/fixture-socket` },
       billing_url: '',
       google_maps_key: '',
       google_tag_manager: '',
@@ -468,7 +468,7 @@ export async function installSyntheticSession (context, { authenticated }) {
       localStorage.setItem('token', 'synthetic-not-a-credential')
       localStorage.setItem('user', JSON.stringify(user))
     }
-  }, { authenticated, language, user })
+  }, { authenticated, language, user, origin: APP_ORIGIN })
 }
 
 export function expectClosedNetworkBoundary (log) {

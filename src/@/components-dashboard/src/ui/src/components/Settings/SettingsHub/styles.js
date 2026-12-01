@@ -9,10 +9,10 @@ export const HubPage = styled.div`
   /* The shell has no fixed header: the window minus whatever sits above the layout (banners, trial offer). SidebarNav measures
      that and publishes it as --odc-shell-notice-block on the layout, which this page inherits (0 without a menu). 100vh stays as
      the fallback; dvh follows the phone's browser toolbar, which 100vh does not (it is taller than what the screen shows). */
-  height: calc(100vh - var(--odc-shell-notice-block, 0px));
-  height: calc(100dvh - var(--odc-shell-notice-block, 0px));
-  max-height: calc(100vh - var(--odc-shell-notice-block, 0px));
-  max-height: calc(100dvh - var(--odc-shell-notice-block, 0px));
+  height: calc(100vh - var(--odc-shell-notice-block, 0vh));
+  height: calc(100dvh - var(--odc-shell-notice-block, 0vh));
+  max-height: calc(100vh - var(--odc-shell-notice-block, 0vh));
+  max-height: calc(100dvh - var(--odc-shell-notice-block, 0vh));
   min-height: 0;
   min-width: 0;
   overflow: clip;

@@ -959,7 +959,7 @@ describe('Profile form · the photo (decision 3 A, M-UF3, M-UF16, M-UF17)', () =
     expect(avatar(container)).toHaveTextContent('AP')
     expect(screen.getByRole('img', { name: 'Profile photo' })).toBe(avatar(container))
     expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument()
-    expect(screen.getByText('JPG or PNG, up to 2 MB. Saved when you choose it.')).toBeInTheDocument()
+    expect(screen.getByText('JPG, PNG or WebP, up to 2 MB. Saved when you choose it.')).toBeInTheDocument()
   })
 
   it('shows the saved photo', () => {

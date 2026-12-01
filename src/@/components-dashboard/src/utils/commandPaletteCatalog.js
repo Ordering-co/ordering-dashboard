@@ -84,7 +84,6 @@ export const NAV_ALIASES = {
   ordering_website_2: ['sitio web 2', 'website 2'],
   dashboard: ['tema del dashboard', 'colores del dashboard', 'dashboard theme', 'apariencia'],
   franchises_website: ['sitio de franquicias', 'franchises'],
-  schools: ['escuelas', 'colegios', 'schools'],
   builder: ['builder', 'constructor', 'mis apps', 'aplicaciones', 'apps moviles', 'app de repartidores', 'mobile apps'],
   logs: ['registros', 'auditoria', 'logs', 'historial de cambios', 'audit'],
   settings: ['configuracion', 'ajustes', 'settings', 'preferencias'],
@@ -127,17 +126,20 @@ export const SETTINGS_SECTION_ALIASES = {
   addon_gift_cards: ['tarjetas de regalo', 'gift cards'],
   addon_catering: ['catering', 'eventos'],
   store_reservation: ['reservas', 'reservaciones', 'reservations'],
-  user_information: ['campos del checkout', 'formulario', 'checkout fields'],
-  checkout_fields: ['invitado', 'guest checkout', 'campos invitado'],
+  // «checkout fields» finds the sections that control checkout, not the per-site screen
+  user_information: ['formulario', 'sign-up', 'profile', 'address fields', 'registro', 'perfil'],
+  checkout_fields: ['campos del checkout', 'checkout fields', 'invitado', 'guest checkout', 'campos invitado'],
   language_manager: ['traducciones', 'textos', 'translations'],
   languages: ['idiomas disponibles', 'languages'],
   developers: ['api', 'webhooks', 'api keys', 'claves api', 'plugins', 'integraciones', 'mcp'],
   api_usage: ['limites de api', 'uso de api', 'rate limit', '429'],
   places: ['paises', 'ciudades', 'countries', 'cities'],
   multi_country: ['multipais', 'multi pais', 'multi country'],
+  store_visibility: ['visibilidad', 'quien puede ver mi tienda', 'tienda privada', 'hacer publica', 'enlace de demo', 'contrasena', 'visibility', 'private store', 'make public', 'demo link', 'password'],
   sites: ['canales de venta', 'sitios', 'sales channels'],
   pages: ['paginas', 'paginas web', 'cms', 'pages'],
   custom_order: ['ordenes personalizadas', 'custom orders'],
+  modules: ['módulos', 'modules', 'activar escuelas', 'enable schools'],
   // Integration categories: search by provider name
   pro_integrations: ['analiticas', 'tracking', 'pixel', 'google analytics', 'facebook pixel', 'intercom', 'whatsapp'],
   google_analytics: ['google analytics', 'ga4', 'analiticas'],
@@ -180,8 +182,8 @@ export const buildNavigationEntries = ({ t = defaultT, user, configs = {}, sites
         title: item.title,
         subtitle: section.title !== item.title ? section.title : undefined,
         path: item.url,
-        aliases: NAV_ALIASES[item.pageName] || [],
-        icon: section.key,
+        aliases: item.aliases || NAV_ALIASES[item.pageName] || [],
+        icon: item.icon || section.key,
         pageName: item.pageName
       })
     })

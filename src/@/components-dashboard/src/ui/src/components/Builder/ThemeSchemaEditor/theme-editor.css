@@ -315,6 +315,11 @@
   background: var(--od-surface);
 }
 
+/* A notice about the whole card, before its rows */
+.odc-te-lead {
+  padding: var(--od-space-3) var(--od-space-5) 0;
+}
+
 /* A card with no header: its rows start and end the card */
 .odc-te-card[data-bare='true'] {
   padding-block: var(--od-space-2);
@@ -444,6 +449,10 @@
   color: var(--od-text-muted);
   font-size: var(--od-x-type-caption-size);
   font-weight: var(--od-font-weight-regular);
+}
+
+.odc-te-info[data-tone='warning'] {
+  color: var(--od-warning-functional);
 }
 
 .odc-te-fieldset {

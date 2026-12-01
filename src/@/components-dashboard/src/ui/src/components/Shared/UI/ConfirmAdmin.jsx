@@ -7,13 +7,13 @@ import {
   useSession,
   CheckPassword as CheckPasswordController
 } from '../../../../../index'
+import { getApiMessageDefault, translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { useCountdownTimer } from '../../../hooks/useCountdownTimer'
 import { formatSeconds } from '../../../utils/formatSeconds'
-import { Alert } from '../Confirm'
 import { InputPhoneNumber } from '../InputPhoneNumber'
 // redesign fix-qa E5: the owner is a Product Dialog (brand title, footer, tabs) instead of the legacy
-// Modal; the controller calls and the nested Alert are the ones it always had.
-import { Button, Dialog, SegmentedControl } from '../Product'
+// Modal; the controller calls and the nested feedback keep their existing behavior.
+import { Button, Dialog, Field, SegmentedControl, TextField } from '../Product'
 
 import {
   WrapperCheckPassword,
@@ -66,12 +66,11 @@ const ConfirmAdminUI = (props) => {
   const [{ user }] = useSession()
   const { handleSubmit, register, errors } = useForm()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
+  const alertMessages = [alertState.content].flat(2).filter(message => typeof message === 'string' && message)
   const [willVerifyOtpState, setWillVerifyOtpState] = useState(false)
   const [userPhoneNumber, setUserPhoneNumber] = useState(null)
   const [isValidPhoneNumber, setIsValidPhoneNumber] = useState('')
   const formId = useId()
-  const passwordId = useId()
-  const emailId = useId()
   const formRef = useRef(null)
   // The element that had the focus when the confirmation opened: it gets it back when this unmounts
   // (the wrapper unmounts the whole controller on close, so Base UI never plays its own return).
@@ -271,6 +270,7 @@ const ConfirmAdminUI = (props) => {
             open={open}
             onOpenChange={(next) => { if (!next) onClose() }}
             size={size}
+            scrimDismissible={false}
             title={title || t('CONFIRM_PASSWORD', 'Confirm password')}
             description={confirmTab === 'otp' ? otpDescription : description}
             closeLabel={t('CLOSE', 'Close')}
@@ -315,10 +315,8 @@ const ConfirmAdminUI = (props) => {
               />
               {confirmTab === 'password' && (
                 <FormController>
-                  <label htmlFor={passwordId}>{t('PASSWORD', 'Password')}</label>
-                  <input
-                    id={passwordId}
-                    className='od-confirm-admin-input'
+                  <TextField
+                    label={t('PASSWORD', 'Password')}
                     type='password'
                     name='password'
                     // neutral, the dialog also confirms activating or deactivating an admin, not only deletes
@@ -329,7 +327,7 @@ const ConfirmAdminUI = (props) => {
                         'Password is required'
                       ).replace('_attribute_', t('PASSWORD', 'Password'))
                     })}
-                    onChange={(e) => handleChangeInput(e)}
+                    onChange={(_, event) => handleChangeInput(event)}
                     autoComplete='off'
                     autoCapitalize='off'
                   />
@@ -337,10 +335,8 @@ const ConfirmAdminUI = (props) => {
               )}
               {!willVerifyOtpState && confirmTab === 'otp' && otpType === 'email' && (
                 <FormController>
-                  <label htmlFor={emailId}>{t('EMAIL', 'Email')}</label>
-                  <input
-                    id={emailId}
-                    className='od-confirm-admin-input'
+                  <TextField
+                    label={t('EMAIL', 'Email')}
                     type='email'
                     name='email'
                     placeholder={t('EMAIL', 'Email')}
@@ -358,7 +354,7 @@ const ConfirmAdminUI = (props) => {
                         ).replace('_attribute_', t('EMAIL', 'Email'))
                       }
                     })}
-                    onChange={(e) => handleChangeInput(e)}
+                    onChange={(_, event) => handleChangeInput(event)}
                     autoComplete='off'
                     autoCapitalize='off'
                   />
@@ -381,23 +377,22 @@ const ConfirmAdminUI = (props) => {
                     <span>{formatSeconds(otpLeftTime)}</span>
                   </CountdownTimer>
 
-                  <OtpWrapper>
-                    <OtpInput
-                      value={otpState}
-                      onChange={otp => setOtpState(otp)}
-                      numInputs={numOtpInputs}
-                      containerStyle='otp-container'
-                      inputStyle='otp-input'
-                      placeholder={otpPlaceholder}
-                      isInputNum
-                      shouldAutoFocus
-                      isDisabled={otpLeftTime === 0 || !!confirmActionStatus.loading}
-                    />
-                  </OtpWrapper>
-                  <ResendCode
-                    disabled={otpLeftTime > 520}
-                    onClick={handleSendOtp}
-                  >
+                  <Field aria-label={t('GET_VERIFY_CODE', 'Get verify code')}>
+                    <OtpWrapper role='group' aria-label={t('GET_VERIFY_CODE', 'Get verify code')}>
+                      <OtpInput
+                        value={otpState}
+                        onChange={otp => setOtpState(otp)}
+                        numInputs={numOtpInputs}
+                        containerStyle='otp-container'
+                        inputStyle='otp-input'
+                        placeholder={otpPlaceholder}
+                        isInputNum
+                        shouldAutoFocus
+                        isDisabled={otpLeftTime === 0 || !!confirmActionStatus.loading}
+                      />
+                    </OtpWrapper>
+                  </Field>
+                  <ResendCode disabled={otpLeftTime > 520} onClick={handleSendOtp}>
                     {t('RESEND_AGAIN', 'Resend again')}?
                   </ResendCode>
                   {/* What the old in-body «Cancel» did: back to asking for the code. Cancel is the footer's. */}
@@ -415,14 +410,18 @@ const ConfirmAdminUI = (props) => {
             </WrapperCheckPassword>
           </Dialog>
 
-          <Alert
-            title={t('WEB_APPNAME', 'Ordering.co')}
-            content={alertState.content}
-            acceptText={t('ACCEPT')}
+          <Dialog
             open={alertState.open}
-            onClose={() => closeAlert()}
-            onAccept={() => closeAlert()}
-            closeOnBackdrop={false}
+            size='sm'
+            role='alertdialog'
+            scrimDismissible={false}
+            title={t('WEB_APPNAME', 'Ordering.co')}
+            closeLabel={t('CLOSE', 'Close')}
+            description={alertMessages.length > 0 && alertMessages.map((message, index) => (
+              <p key={index}>{translateApiMessage(t, message, message, getApiMessageDefault(message))}</p>
+            ))}
+            onOpenChange={next => { if (!next) closeAlert() }}
+            footer={<Button variant='primary' onClick={closeAlert}>{t('ACCEPT', 'Accept')}</Button>}
           />
         </>
         )

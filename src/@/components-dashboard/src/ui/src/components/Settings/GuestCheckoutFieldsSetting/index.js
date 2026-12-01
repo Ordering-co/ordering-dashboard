@@ -1,9 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { useLanguage, useConfig, GuestCheckoutFieldsSetting as GuestCheckoutFieldsSettingController } from '../../../../../index'
-import { DefaultSelect, IconButton, Switch } from '../../../styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { InfoCircle } from 'react-bootstrap-icons'
+import { SelectField, Skeleton, Switch } from '../../Shared/Product'
 import { getSettingsGuestOrderTypeValues } from '../../../utils'
 import { validationFieldLabel } from '../../../utils/validationFieldLabel'
 
@@ -12,9 +9,8 @@ import {
   FieldContainer,
   SelectWrapper,
   Option,
-  TitleWrapper,
-  InfoWrapper,
-  InfoContent
+  Note,
+  TitleWrapper
 } from './styles'
 
 const typesNoDriverTip = [3, 4, 5, 6]
@@ -34,41 +30,59 @@ const GuestCheckoutFieldsSettingUI = (props) => {
   const hideSettingList = ['city_dropdown_option', 'address', 'address_notes']
   const orderValidationFields = ['name', 'middle_name', 'lastname', 'second_lastname', 'email', 'mobile_phone', 'city_dropdown_option', 'address', 'zipcode', 'address_notes', 'coupon', 'driver_tip', 'comments', 'birthdate']
 
+  // each switch says which field and column it is (the key the cart and customer fields use)
+  const switchName = (column, fieldName) => t('CHECKOUT_FIELD_SWITCH_NAME', '_column_: _field_').replace('_column_', column).replace('_field_', fieldName)
+
+  // customers with an account (disableGuestColumns) and guests (disableUserColumns) edit different columns of the same order type fields
+  let heading = t('CHECKOUT_FIELDS_BY_ORDER_TYPE', 'Checkout by order type')
+  let note = null
+  if (disableGuestColumns) {
+    heading = t('CHECKOUT_FIELDS_ORDER_TYPE_HEADING', 'Fields by order type')
+    note = t('ACCOUNT_CHECKOUT_FIELDS_NOTE', 'Only for customers with an account. Guests use the fields in Guest checkout.')
+  } else if (disableUserColumns) {
+    heading = t('GUEST_CHECKOUT_FIELDS', 'Guest checkout fields')
+    note = t('GUEST_CHECKOUT_FIELDS_NOTE', 'Only for guests, who check out without an account. Each order type has its own fields.')
+  }
+
   const orderTypeList = useMemo(() => {
     const defaultOrderType = getSettingsGuestOrderTypeValues()
-    const orderTypes = configs?.order_types_allowed?.options?.filter((item) => defaultOrderType.includes(item.value)).map(item => ({ value: item.value, content: <Option>{t(item.text, item.text?.replace('_', ' ').toLowerCase())}</Option> }))
+    const orderTypes = configs?.order_types_allowed?.options?.filter((item) => defaultOrderType.includes(item.value)).map(item => {
+      const text = t(item.text, item.text?.replace('_', ' ').toLowerCase())
+      return { value: item.value, label: <Option>{text}</Option>, keywords: [text] }
+    })
     return orderTypes || []
   }, [configs?.order_types_allowed, t])
+
+  // the saved toast names what changed (order type, field, column and its new state) with the text the select shows
+  const orderTypeName = (orderTypeId) => {
+    const text = orderTypeList.find(item => String(item.value) === String(orderTypeId))?.keywords?.[0] || ''
+    return text.charAt(0).toUpperCase() + text.slice(1)
+  }
+
+  const changeField = (field, column, changes) => {
+    const [[key, value]] = Object.entries(changes)
+    const message = t('CHECKOUT_FIELD_SAVED_DETAIL', '_order_type_ · _field_ · _column_: _state_')
+      .replace('_order_type_', orderTypeName(field?.order_type_id))
+      .replace('_field_', validationFieldLabel(t, field?.validation_field))
+      .replace('_column_', column)
+      .replace('_state_', value ? t('CHECKOUT_FIELD_STATE_ON', 'On') : t('CHECKOUT_FIELD_STATE_OFF', 'Off'))
+    handleChangeCheckoutFieldSetting(field?.validation_field_id, field?.order_type_id, { [key]: value }, { message })
+  }
 
   return (
     <>
       <CheckoutFieldsDetailsContainer avoidPadding={disableUserColumns}>
         <TitleWrapper>
-          <h1>{disableGuestColumns || (!disableGuestColumns && !disableUserColumns)
-            ? t('CHECKOUT_FIELDS_BY_ORDER_TYPE', 'Checkout by order type')
-            : t('GUEST_CHECKOUT_FIELDS', 'Guest checkout fields')}
-          </h1>
-          {!disableGuestColumns && (
-            <InfoWrapper>
-              <IconButton
-                color='primary'
-                aria-label={t('INFORMATION', 'Information')}
-              >
-                <InfoCircle />
-              </IconButton>
-              <InfoContent>
-                {t('GUEST_CHECKOUT_SETTING_INFO', 'Manage the fields that your guest users will be able to select and the fields required to complete an order (These options only apply for guest users)')}
-              </InfoContent>
-            </InfoWrapper>
-          )}
+          <h1>{heading}</h1>
         </TitleWrapper>
+        {note && <Note>{note}</Note>}
         <SelectWrapper>
-          <label>{t('FRONT_MAIN_EMAIL_ORDER_TYPE', 'Order type')}</label>
-          <DefaultSelect
+          <SelectField
+            label={t('FRONT_MAIN_EMAIL_ORDER_TYPE', 'Order type')}
             placeholder={t('SELECT_ORDER_TYPE', 'Select order type')}
-            defaultValue={orderType}
+            value={orderType}
             options={orderTypeList}
-            onChange={val => setOrderType(val)}
+            onValueChange={val => setOrderType(val)}
           />
         </SelectWrapper>
         <FieldContainer isHeader>
@@ -87,15 +101,15 @@ const GuestCheckoutFieldsSettingUI = (props) => {
           ? (
               [...Array(10).keys()].map(i => (
             <FieldContainer key={i}>
-              <div className='name'><Skeleton width={120} /></div>
+              <div className='name'><Skeleton size='40%' /></div>
               <div className='required'>
-                <Skeleton width={30} style={{ borderRadius: 20 }} />
+                <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
               </div>
               <div className='status'>
-                <Skeleton width={30} style={{ borderRadius: 20 }} />
+                <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
               </div>
               <div className='guest'>
-                <Skeleton width={30} style={{ borderRadius: 20 }} />
+                <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
               </div>
             </FieldContainer>
               ))
@@ -116,14 +130,16 @@ const GuestCheckoutFieldsSettingUI = (props) => {
                     <>
                       <div className='required'>
                         <Switch
+                          label={switchName(t('REQUIRED', 'Required'), validationFieldLabel(t, field?.validation_field))}
                           defaultChecked={field?.required}
-                          onChange={(val) => handleChangeCheckoutFieldSetting(field?.validation_field_id, field?.order_type_id, { required: val })}
+                          onCheckedChange={(val) => changeField(field, t('CHECKOUT_COLUMN_REQUIRED_ACCOUNT', 'Required for customers with an account'), { required: val })}
                         />
                       </div>
                       <div className='status'>
                         <Switch
+                          label={switchName(t('STATE', 'Status'), validationFieldLabel(t, field?.validation_field))}
                           defaultChecked={field?.enabled}
-                          onChange={(val) => handleChangeCheckoutFieldSetting(field?.validation_field_id, field?.order_type_id, { enabled: val })}
+                          onCheckedChange={(val) => changeField(field, t('CHECKOUT_COLUMN_ENABLED_ACCOUNT', 'Shown to customers with an account'), { enabled: val })}
                         />
                       </div>
                     </>
@@ -131,8 +147,9 @@ const GuestCheckoutFieldsSettingUI = (props) => {
                   {!disableGuestColumns && (
                     <div className='guest'>
                       <Switch
+                        label={switchName(t('REQUIRED_WITH_GUEST', 'Required with guest'), validationFieldLabel(t, field?.validation_field))}
                         defaultChecked={field?.required_with_guest}
-                        onChange={(val) => handleChangeCheckoutFieldSetting(field?.validation_field_id, field?.order_type_id, { required_with_guest: val })}
+                        onCheckedChange={(val) => changeField(field, t('CHECKOUT_COLUMN_REQUIRED_GUEST', 'Required for guests'), { required_with_guest: val })}
                       />
                     </div>
                   )}

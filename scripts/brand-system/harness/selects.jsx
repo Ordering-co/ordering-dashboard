@@ -6,9 +6,9 @@ import { MultiSelect } from '../../../src/@/components-dashboard/src/ui/src/styl
 import { Select as PopperSelect } from '../../../src/@/components-dashboard/src/ui/src/styles/Select'
 import { Select as FirstSelect } from '../../../src/@/components-dashboard/src/ui/src/styles/Select/FirstSelect'
 import { StandardField } from '../../../src/@/components-dashboard/src/ui/src/styles/StandardField'
-import { Pagination, SearchBar } from './shared'
-import { SearchContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/SearchBar/styles'
-import { PageButton as NumberedPageButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Pagination/styles'
+import { Field } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Field'
+import { SearchField } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/FilterBar'
+import { Pagination } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Pagination'
 import { PageButton as CompactPageButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/PaginationButton/styles'
 // (O-7): the open lists need the --od-x-layer-* roles; loaded when the surface mounts (layer-roles.jsx)
 import { withLayerRoles } from './layer-roles'
@@ -63,11 +63,13 @@ const textOptions = [
   textOption('delta', 'Delta')
 ]
 
-const CustomSearchInput = React.forwardRef((props, ref) => <input data-testid='custom-search-input' ref={ref} {...props} />)
-CustomSearchInput.displayName = 'CustomSearchInput'
 const fixtureCellStyle = { minWidth: 0 }
-const ForcedCustomSearch = styled(SearchContainer).attrs({ isCustomInput: true })``
-const ForcedDefaultSearch = styled(SearchContainer).attrs({ isCustomInput: false })``
+const paginationLabels = {
+  previousLabel: 'Previous page',
+  nextLabel: 'Next page',
+  rangeLabel: (from, to, total) => `Showing ${from}–${to} of ${total}`,
+  pageStatusLabel: (page, totalPages) => `Page ${page} of ${totalPages}`
+}
 const fixtureFollowupStyle = { display: 'block', marginTop: 4 }
 const standardFieldTheme = (baseTheme, alternate) => ({
   ...baseTheme,
@@ -126,12 +128,13 @@ const SelectsFixtureBody = () => {
   const [immediateSearch, setImmediateSearch] = useState('')
   const [searchSubmits, setSearchSubmits] = useState(0)
   const [searchFormData, setSearchFormData] = useState([])
+  const [searchClears, setSearchClears] = useState(0)
   const [paginationProbeSubmits, setPaginationProbeSubmits] = useState(0)
-  const [lazySearch, setLazySearch] = useState('')
-  const [customSearch, setCustomSearch] = useState('')
+  const [productPaginationSubmits, setProductPaginationSubmits] = useState(0)
   const [page, setPage] = useState(5)
   const [pageReceipt, setPageReceipt] = useState(null)
   const [pageSize, setPageSize] = useState(10)
+  const [pageSizeReceipt, setPageSizeReceipt] = useState(null)
   const [alternateStandardTheme, setAlternateStandardTheme] = useState(false)
   const parentStandardTheme = standardFieldTheme(theme, alternateStandardTheme)
 
@@ -250,22 +253,43 @@ const SelectsFixtureBody = () => {
         </form>
       </section>
 
-      <section aria-label='Direct search bars' style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', minWidth: 0 }}>
-        <form data-testid='search-immediate' onSubmit={event => {
-          event.preventDefault()
-          setSearchSubmits(value => value + 1)
-          setSearchFormData([...new FormData(event.currentTarget).entries()])
-        }}><SearchBar search={immediateSearch} onSearch={setImmediateSearch} placeholder='Immediate search' customClass='fixture-search-immediate' /></form>
-        <div data-testid='search-lazy'><SearchBar search={lazySearch} onSearch={setLazySearch} placeholder='Lazy search' lazyLoad customClass='fixture-search-lazy' /></div>
-        <div data-testid='search-custom'><SearchBar search={customSearch} onSearch={setCustomSearch} placeholder='Custom search' CustomInput={CustomSearchInput} hideSearchIcon /></div>
-        <ForcedCustomSearch isCustomInput={false}><input aria-label='Final custom search style' /></ForcedCustomSearch>
-        <ForcedDefaultSearch isCustomInput><input aria-label='Final default search style' /></ForcedDefaultSearch>
-      </section>
+      <form data-testid='search-immediate' onSubmit={event => {
+        event.preventDefault()
+        setSearchSubmits(value => value + 1)
+        setSearchFormData([...new FormData(event.currentTarget).entries()])
+      }}>
+        <Field name='search' aria-label='Immediate search'>
+          <SearchField
+            label='Immediate search'
+            placeholder='Immediate search'
+            clearLabel='Clear search'
+            value={immediateSearch}
+            onChange={setImmediateSearch}
+            onClear={() => setSearchClears(count => count + 1)}
+          />
+        </Field>
+      </form>
 
-      <section aria-label='Pagination fixture' data-testid='pagination-main'>
-        <Pagination currentPage={page} totalPages={10} handleChangePage={value => { setPageReceipt(value); setPage(value) }} defaultPageSize={pageSize} handleChangePageSize={setPageSize} />
-      </section>
-      <section aria-label='Hidden page size fixture' data-testid='pagination-hidden'><Pagination currentPage={1} totalPages={3} handleChangePage={setPageReceipt} isHidePagecontrol /></section>
+      <form onSubmit={event => { event.preventDefault(); setProductPaginationSubmits(count => count + 1) }}>
+        <Pagination
+          {...paginationLabels}
+          label='Pagination fixture'
+          page={page}
+          pageSize={pageSize}
+          total={100}
+          pageSizeOptions={[10, 25, 50]}
+          pageSizeLabel='Items per page'
+          showPageInput
+          pageLabel='Page number'
+          onPageChange={value => { setPageReceipt(value); setPage(value) }}
+          onPageSizeChange={(size, nextPage) => {
+            setPageSizeReceipt([size, nextPage])
+            setPageSize(size)
+            setPage(nextPage)
+          }}
+        />
+      </form>
+      <Pagination {...paginationLabels} label='Hidden page size fixture' page={1} pageSize={10} total={30} />
 
       <section aria-label='Standard fields' style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', minWidth: 0 }}>
         <StandardField data-testid='standard-popper'><PopperSelect placeholder='Standard Popper' options={baseOptions} /></StandardField>
@@ -314,8 +338,6 @@ const SelectsFixtureBody = () => {
       <output data-testid='multi-calls'>{JSON.stringify(multiCalls)}</output>
       <output data-testid='multi-submits'>{multiSubmits}</output>
       <form aria-label='Pagination native contracts' onSubmit={event => { event.preventDefault(); setPaginationProbeSubmits(value => value + 1) }}>
-        <NumberedPageButton as='a' href='#pagination-probe' data-testid='pager-numbered-as'>N</NumberedPageButton>
-        <NumberedPageButton forwardedAs='a' data-testid='pager-numbered-forwarded'>N</NumberedPageButton>
         <CompactPageButton as='a' href='#pagination-probe' data-testid='pager-compact-as'>C</CompactPageButton>
         <CompactPageButton forwardedAs='a' ref={element => { window.__paginationButtonRef = element }} data-testid='pager-compact-forwarded'>C</CompactPageButton>
       </form>
@@ -323,10 +345,10 @@ const SelectsFixtureBody = () => {
       <output data-testid='immediate-search'>{immediateSearch}</output>
       <output data-testid='search-submits'>{searchSubmits}</output>
       <output data-testid='search-form-data'>{JSON.stringify(searchFormData)}</output>
-      <output data-testid='lazy-search'>{lazySearch}</output>
-      <output data-testid='custom-search'>{customSearch}</output>
+      <output data-testid='search-clears'>{searchClears}</output>
       <output data-testid='page-receipt'>{String(pageReceipt)}</output>
-      <output data-testid='page-size'>{pageSize}</output>
+      <output data-testid='page-size-receipt'>{JSON.stringify(pageSizeReceipt)}</output>
+      <output data-testid='product-pagination-submits'>{productPaginationSubmits}</output>
     </main>
   )
 }

@@ -16,16 +16,6 @@
       "replace": "var(--od-type-control-value-size)"
     },
     {
-      "id": "card-form-error-copy",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/CardForm/styles.js",
-      "component": "ErrorMessage",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "16px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
       "id": "card-form-zipcode-value",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/CardForm/styles.js",
@@ -86,16 +76,6 @@
       "replace": "var(--od-type-secondary-size)"
     },
     {
-      "id": "checkout-flag-metadata-wide",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/Checkout/styles.js",
-      "component": "Flag",
-      "property": "font-size",
-      "context": "@media (min-width: 381px)",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
       "id": "checkout-place-order-total",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/Checkout/styles.js",
@@ -104,16 +84,6 @@
       "context": "span",
       "match": "16px",
       "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "checkout-place-order-total-wide",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/Checkout/styles.js",
-      "component": "WrapperPlaceOrderButton",
-      "property": "font-size",
-      "context": "span > @media (min-width: 1200px)",
-      "match": "18px",
-      "replace": "var(--od-type-section-title-size)"
     },
     {
       "id": "custom-order-details-title",
@@ -196,26 +166,6 @@
       "replace": "var(--od-type-control-size)"
     },
     {
-      "id": "order-type-section-title",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/OrderTypeSelector/styles.js",
-      "component": "SelectWrapper",
-      "property": "font-size",
-      "context": "> p",
-      "match": "16px",
-      "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "order-type-select-value",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/OrderTypeSelector/styles.js",
-      "component": "SelectWrapper",
-      "property": "font-size",
-      "context": ".select",
-      "match": "14px",
-      "replace": "var(--od-type-control-value-size)"
-    },
-    {
       "id": "order-type-option-copy",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/OrderTypeSelector/styles.js",
@@ -224,26 +174,6 @@
       "context": "> span",
       "match": "14px",
       "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "payment-cash-field-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/PaymentOptionCash/styles.js",
-      "component": "FormCash",
-      "property": "font-size",
-      "context": "label",
-      "match": "16px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "payment-cash-amount-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/PaymentOptionCash/styles.js",
-      "component": "WrapperInput",
-      "property": "font-size",
-      "context": "label",
-      "match": "16px",
-      "replace": "var(--od-type-control-size)"
     },
     {
       "id": "payment-cash-error-copy",
@@ -258,26 +188,48 @@
   ],
   "preservations": [
     {
-      "id": "checkout-warning-icon-geometry",
+      "id": "createcustomorder-cardform-fieldwithlabel-label-x-type-ui-size",
       "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/Checkout/styles.js",
-      "component": "WarningMessage",
+      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/CardForm/styles.js",
+      "component": "fieldWithLabel",
       "property": "font-size",
-      "context": "svg",
-      "match": "30px",
-      "reason": "Icon glyph geometry, not readable text; the size is paired with the icon box and any change reopens classification.",
-      "evidence": "The create-custom-order-1 typography inventory pins decorative icon sizing while readable text uses central roles."
+      "context": "label",
+      "match": "var(--od-x-type-ui-size)",
+      "reason": "This font-size reads a Design System token instead of a literal size but is not one of the central typography roles; any change reopens classification.",
+      "evidence": "The Orders surfaces moved to Design System tokens; this declaration was re-pinned to the current source and checked with verifyMigration."
     },
     {
-      "id": "custom-order-details-radio-icon-geometry",
+      "id": "createcustomorder-cardform-errormessage-root-x-type-ui-size",
       "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/CustomOrderDetails/styles.js",
-      "component": "RaidoButton",
+      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/CardForm/styles.js",
+      "component": "ErrorMessage",
       "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "Icon glyph geometry, not readable text; the size is paired with the icon box and any change reopens classification.",
-      "evidence": "The create-custom-order-1 typography inventory pins decorative icon sizing while readable text uses central roles."
+      "context": "<root>",
+      "match": "var(--od-x-type-ui-size)",
+      "reason": "This font-size reads a Design System token instead of a literal size but is not one of the central typography roles; any change reopens classification.",
+      "evidence": "The Orders surfaces moved to Design System tokens; this declaration was re-pinned to the current source and checked with verifyMigration."
+    },
+    {
+      "id": "createcustomorder-checkout-flag-media-type-content-size",
+      "kind": "static-declaration",
+      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/Checkout/styles.js",
+      "component": "Flag",
+      "property": "font-size",
+      "context": "@media",
+      "match": "var(--od-type-content-size)",
+      "reason": "This declaration already consumes the central content typography role.",
+      "evidence": "The Orders surfaces moved to Design System tokens; this declaration was re-pinned to the current source and checked with verifyMigration."
+    },
+    {
+      "id": "createcustomorder-checkout-wrapperplaceorderbutton-span-media-type-section-title-size",
+      "kind": "static-declaration",
+      "file": "src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/Checkout/styles.js",
+      "component": "WrapperPlaceOrderButton",
+      "property": "font-size",
+      "context": "span > @media",
+      "match": "var(--od-type-section-title-size)",
+      "reason": "This declaration already consumes the central section-title typography role.",
+      "evidence": "The Orders surfaces moved to Design System tokens; this declaration was re-pinned to the current source and checked with verifyMigration."
     }
   ]
 }

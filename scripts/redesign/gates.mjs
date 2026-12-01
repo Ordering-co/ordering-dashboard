@@ -36,9 +36,10 @@
  */
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { PAGES_DIR, UI as UI_DIR } from './orders-import-guard.mjs'
 import { check as checkResidue, createContext, loadExceptions, loadLegacy, parseRoutes, scan } from './residue-scan.mjs'
 import { readRoutes, validateBaseline } from './tools/overlap-baseline.mjs'
 
@@ -46,6 +47,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(HERE, '../..')
 export const FAMILIES_PATH = path.join(HERE, 'families.json')
 export const BASELINE_PATH = path.join(HERE, 'residue-baseline.json')
+export const OWNERSHIP_ALLOW_PATH = path.join(HERE, 'ownership-allow.json')
 export const BRAND_DIR = 'scripts/brand-system'
 export const LITERAL_GUARD_TEST = 'src/__tests__/tools/productLiteralGuard.test.js'
 // the testDir of the brand-system Playwright config; a spec elsewhere would not be found by it
@@ -161,6 +163,65 @@ export function loadFamilies ({ root = ROOT, config, familiesPath = FAMILIES_PAT
   }
   if (problems.length) throw new GatesError(`families.json is invalid:\n  - ${problems.join('\n  - ')}`)
   return out
+}
+
+// ---------------------------------------------------------------- family ownership
+
+// Component directories, not test folders. Controllers (C/) are out of scope: no markup, no tokens to miss.
+const dirChildren = (root, dir) => {
+  try { return readdirSync(path.join(root, dir), { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== '__tests__').map(e => e.name) } catch { return [] }
+}
+
+/**
+ * Every UI/<X> and PAGES/<X> must be owned by a family's `dirs` (possibly several, overlap is
+ * allowed on purpose, e.g. orders owns all of UI/Orders and operations owns some of its
+ * subdirectories). A top directory split per-subdirectory by the plan (UI/Stores, UI/Orders,
+ * UI/Delivery, UI/Settings: no family lists the bare directory, only its children) is checked
+ * one level deeper instead of at the top, so a brand new UI/Stores/NewThing cannot ride along
+ * unowned just because UI/Stores/BusinessAdd next to it is. A directory with neither a family
+ * nor an entry in ownership-allow.json (today's small, reasoned, frozen exceptions) FAILS; an
+ * allow entry for a directory that is owned now, or is gone, FAILS as stale.
+ * -> { ok, violations: [dir], stale: [dir], allowed: [dir] }
+ */
+export function checkOwnership ({ families, root = ROOT, allowPath = OWNERSHIP_ALLOW_PATH } = {}) {
+  const allow = readJson(allowPath, 'ownership-allow.json')
+  if (!Array.isArray(allow)) throw new GatesError('ownership-allow.json: expected an array of {dir, reason}')
+  const reasons = new Map()
+  for (const entry of allow) {
+    if (typeof entry?.dir !== 'string' || !entry.dir.trim()) throw new GatesError('ownership-allow.json: an entry is missing "dir"')
+    if (typeof entry?.reason !== 'string' || !entry.reason.trim()) throw new GatesError(`ownership-allow.json (${entry.dir}): missing "reason"`)
+    if (reasons.has(entry.dir)) throw new GatesError(`ownership-allow.json: duplicate entry ${entry.dir}`)
+    reasons.set(entry.dir, entry.reason)
+  }
+
+  const owned = Object.values(families).flatMap(f => f.dirs)
+  const covered = dir => owned.some(d => dir === d || dir.startsWith(`${d}/`))
+
+  const unowned = []
+  for (const base of [UI_DIR, PAGES_DIR]) {
+    for (const name of dirChildren(root, base)) {
+      const top = `${base}/${name}`
+      if (covered(top)) continue
+      const children = dirChildren(root, top)
+      if (children.length === 0) { unowned.push(top); continue }
+      for (const child of children) {
+        const sub = `${top}/${child}`
+        if (!covered(sub)) unowned.push(sub)
+      }
+    }
+  }
+
+  const violations = unowned.filter(d => !reasons.has(d))
+  const stale = [...reasons.keys()].filter(d => !unowned.includes(d))
+  return { ok: violations.length === 0 && stale.length === 0, violations, stale, allowed: unowned.filter(d => reasons.has(d)) }
+}
+
+export function formatOwnership (r) {
+  const lines = []
+  for (const v of r.violations) lines.push(`UNOWNED ${v}: add it to a family's "dirs" in families.json, or (if it is genuinely not redesigned yet) to scripts/redesign/ownership-allow.json with a reason`)
+  for (const s of r.stale) lines.push(`STALE ALLOWLIST ${s}: it is owned now, or gone; remove it from scripts/redesign/ownership-allow.json`)
+  lines.push(r.ok ? `ownership: OK (${r.allowed.length} frozen exceptions)` : `ownership: FAILED (${r.violations.length} unowned, ${r.stale.length} stale allowlist entries)`)
+  return lines.join('\n')
 }
 
 // ---------------------------------------------------------------- residue ratchet
@@ -376,9 +437,14 @@ async function main (argv) {
     console.log(formatRatchet(r))
     return r.ok ? 0 : 1
   }
+  if (args[0] === '--ownership') {
+    const r = checkOwnership({ families })
+    console.log(formatOwnership(r))
+    return r.ok ? 0 : 1
+  }
   const name = args[0]
   if (!name || args.length !== 1 || !Object.hasOwn(families, name)) {
-    console.error(`usage: gates.mjs <family> | --list | --ratchet\nfamilies: ${FAMILY_NAMES.join(', ')}`)
+    console.error(`usage: gates.mjs <family> | --list | --ratchet | --ownership\nfamilies: ${FAMILY_NAMES.join(', ')}`)
     return 2
   }
   const rows = await runFamily(families[name])

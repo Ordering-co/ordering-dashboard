@@ -127,20 +127,6 @@ th .odc-sl-sub {
 
 .odc-sl-cards .odc-sl-foot { padding-inline: 0; }
 
-/* «Add your first store», in the place of the rows (tutorial mode) */
-.odc-sl-first {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--od-space-3);
-  padding-block: var(--od-space-5);
-}
-
-.odc-sl-first img {
-  max-inline-size: 100%;
-  block-size: auto;
-}
-
 /* ── Phone: RecordCard draws the store (RecordCardList, under 768px) ── */
 /* a store has one side, not «from → to»: the arrow of the card has nothing to point at */
 .odc-sl-cards .odc-order-card-arrow { display: none; }

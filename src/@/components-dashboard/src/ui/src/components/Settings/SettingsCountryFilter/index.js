@@ -1,15 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useMemo, useState } from 'react'
 import { countryList } from '../../../config/constants'
-import GoSearch from '@meronex/icons/go/GoSearch'
 import { useLanguage } from '../../../../../index'
-import {
-  CountrySelectWrapper,
-  CountrySearchInput,
-  CountrySearchWrapper,
-  SearchIconWrapper,
-  CountryListContainer,
-  CountryListItem
-} from './styles'
+import { Field, Select } from '../../Shared/Product'
 
 export const SettingsCountryFilter = (props) => {
   const {
@@ -19,73 +11,34 @@ export const SettingsCountryFilter = (props) => {
     description
   } = props
   const [, t] = useLanguage()
-  const [timeZoneList, setTimeZoneList] = useState(countryList)
-  const [searchVal, setSearchVal] = useState(defaultValue)
-  const [isShowCountryList, setIsShowCountryList] = useState(false)
-  const countryRef = useRef(null)
+  const [value, setValue] = useState(defaultValue)
 
-  const filterTimeZone = (evt) => {
-    const timeZoneToFilter = [...countryList]
-    const _timeZoneList = timeZoneToFilter?.filter(item => item?.code?.toLocaleLowerCase().includes(evt.target.value.toLocaleLowerCase()))
-    setTimeZoneList(_timeZoneList)
-    setSearchVal(evt.target.value)
-  }
+  // «Spain (ES)» is found by its name or by its code; the value stays the lowercase code the setting stores
+  const options = useMemo(() => countryList.map(country => ({
+    value: country.code.toLocaleLowerCase(),
+    label: `${country.name} (${country.code})`,
+    keywords: [country.code]
+  })), [])
 
-  const handleChangeTimeZone = (code) => {
+  const handleChange = (code) => {
     handleSelectChange(code)
-    setSearchVal(code)
+    setValue(code)
   }
 
-  const handleClickOutside = (e) => {
-    if (!isShowCountryList) return
-    const outsideTimeZone = !countryRef.current?.contains(e.target)
-    if (outsideTimeZone) {
-      setIsShowCountryList(false)
-    }
-  }
-
-  useEffect(() => {
-    window.addEventListener('click', handleClickOutside)
-    return () => window.removeEventListener('click', handleClickOutside)
-  }, [isShowCountryList])
-
-  return (
-    <CountrySelectWrapper>
-      {label && (
-        <label>{label}</label>
-      )}
-      {description && (
-        <p>{description}</p>
-      )}
-      <CountrySearchWrapper ref={countryRef}>
-        <CountrySearchInput
-          type='text'
-          placeholder={t('SELECT_A_OPTION', 'Select a option')}
-          value={searchVal}
-          onChange={filterTimeZone}
-          onClick={() => setIsShowCountryList(true)}
-        />
-        <SearchIconWrapper>
-          <GoSearch />
-        </SearchIconWrapper>
-      </CountrySearchWrapper>
-      {
-        isShowCountryList && (
-          <CountryListContainer>
-            {
-              timeZoneList && timeZoneList?.map((timezone, i) => (
-                <CountryListItem
-                  key={i}
-                  onClick={() => handleChangeTimeZone(timezone.code.toLocaleLowerCase())}
-                  active={timezone.code.toLocaleLowerCase() === searchVal}
-                >
-                  {timezone.name} ({timezone.code})
-                </CountryListItem>
-              ))
-            }
-          </CountryListContainer>
-        )
-      }
-    </CountrySelectWrapper>
+  const select = (
+    <Select
+      label={label || t('COUNTRY', 'Country')}
+      value={value}
+      placeholder={t('SELECT_A_OPTION', 'Select a option')}
+      options={options}
+      onValueChange={handleChange}
+      searchable
+      searchLabel={t('SEARCH', 'Search')}
+      clearSearchLabel={t('CLEAR_SEARCH', 'Clear search')}
+      noResultsLabel={t('NO_RESULTS_FOUND', 'No results found')}
+    />
   )
+
+  // Inside a Field of the caller (a hub row) the select takes that label; alone it brings its own
+  return label ? <Field label={label} hint={description}>{select}</Field> : select
 }

@@ -14,26 +14,10 @@ vi.mock('../../../../../../index', () => ({
   useSession: () => [{ user: { level: 0 } }]
 }))
 
-vi.mock('react-bootstrap', () => {
-  const Dropdown = ({ children }) => <div>{children}</div>
-  Dropdown.Item = function DropdownItem ({ children, ...props }) {
-    return <button {...props}>{children}</button>
-  }
-  return {
-    Dropdown,
-    DropdownButton: ({ children, title, menuAlign: _menuAlign, ...props }) => <div><button {...props}>{title}</button>{children}</div>
-  }
-})
-
-vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  Confirm: () => null,
-  DragScroll: ({ children }) => <div>{children}</div>,
-  LearnDropDown: () => null
-}))
+vi.mock('../../../Shared/DragScroll', () => ({ DragScroll: ({ children }) => <div>{children}</div> }))
+vi.mock('../../../Shared/LearnDropDown', () => ({ LearnDropDown: () => null }))
 
 vi.mock('../../../../styles', () => ({
-  IconButton: ({ children, ...props }) => <button {...props}>{children}</button>,
   Switch: props => <input type='checkbox' aria-label='Enabled' {...props} />
 }))
 

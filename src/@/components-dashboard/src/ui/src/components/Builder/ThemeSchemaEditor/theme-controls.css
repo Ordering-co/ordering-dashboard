@@ -92,6 +92,18 @@
 
 .odc-tc-segmented.odc-radiogroup[data-variant='cards'] .odc-radio { padding: var(--od-space-2); }
 
+/* A short mark after an option's name ( , "Recommended"): the done badge of Shared/Product/status.css */
+.odc-tc-badge {
+  margin-inline-start: var(--od-space-2);
+  padding-inline: var(--od-space-2);
+  border-radius: var(--od-radius-control);
+  background: var(--od-success-soft);
+  color: var(--od-text);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-semibold);
+  white-space: nowrap;
+}
+
 /* The drawing: muted, in the action colour once chosen (only the editor's own groups) */
 .odc-tc-choices .odc-radio-media {
   display: flex;
@@ -322,3 +334,53 @@
   block-size: var(--od-x-space-half);
   background: currentColor;
 }
+
+/* Screen designs (): a computer and a phone side by side (drawings.js › ScreenPair) */
+.odc-tc-drawing-screens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-1);
+  inline-size: 100%;
+  padding: var(--od-space-3);
+  border-radius: var(--od-radius-control);
+  background: var(--od-surface-subtle);
+  color: var(--od-text-muted);
+}
+
+.odc-tc-drawing-screens-picture {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.odc-tc-drawing-screens-names {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--od-x-type-ui-size);
+}
+
+.odc-tc-screen-frame { fill: var(--od-bg); stroke: var(--od-border-strong); }
+.odc-tc-screen-surface { fill: var(--od-bg); stroke: currentColor; stroke-opacity: 0.55; }
+.odc-tc-screen-scrim { fill: var(--od-x-scrim); opacity: 0.5; }
+.odc-tc-screen-bar { fill: currentColor; opacity: 0.12; }
+.odc-tc-screen-line { fill: currentColor; opacity: 0.2; }
+.odc-tc-screen-line.odc-tc-screen-strong { opacity: 0.35; }
+.odc-tc-screen-thumb { fill: currentColor; opacity: 0.1; }
+.odc-tc-screen-chip { fill: currentColor; opacity: 0.3; }
+.odc-tc-screen-handle { fill: currentColor; opacity: 0.45; }
+.odc-tc-screen-scrollbar { fill: currentColor; opacity: 0.35; }
+.odc-tc-screen-track { fill: currentColor; opacity: 0.15; }
+.odc-tc-screen-option { fill: none; stroke: currentColor; stroke-opacity: 0.4; }
+.odc-tc-screen-dot { fill: currentColor; }
+.odc-tc-screen-accent { fill: var(--od-action-soft); stroke: var(--od-action); }
+.odc-tc-screen-soft { fill: var(--od-action-soft); }
+.odc-tc-screen-fill,
+.odc-tc-screen-action { fill: var(--od-action); }
+.odc-tc-screen-cart { fill: var(--od-action); opacity: 0.6; }
+.odc-tc-screen-ghost { fill: none; stroke: var(--od-action); }
+.odc-tc-screen-missing { fill: none; stroke: var(--od-action); stroke-dasharray: 2 1.5; }
+.odc-tc-screen-header { fill: var(--od-bg); stroke: var(--od-action); }
+.odc-tc-screen-dashed { stroke-dasharray: 3 2; }
+.odc-tc-screen-stroke { fill: none; stroke: var(--od-action); stroke-linecap: round; }
+.odc-tc-screen-on-action { fill: none; stroke: var(--od-action-foreground); }

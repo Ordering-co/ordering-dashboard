@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react'
+import React, { createContext, useContext, useState } from 'react'
 import { Emitter } from '../../components/Emitter'
 
 /**
@@ -13,7 +13,8 @@ export const EventContext = createContext()
  * @param {props} props
  */
 export const EventProvider = ({ children }) => {
-  const events = new Emitter()
+  // One emitter for the life of the app: a new one per render would drop every listener (useResync, the order events).
+  const [events] = useState(() => new Emitter())
 
   return (
     <EventContext.Provider value={[events]}>

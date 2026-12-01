@@ -1,12 +1,10 @@
 import React, { useMemo, useState } from 'react'
 import moment from 'moment'
 import { useLanguage } from '../../../../../index'
-import { Modal } from '../../Shared'
-import { Avatar, Button, Checkbox, Pagination } from '../../Shared/Product'
+import { Avatar, Button, Checkbox, Dialog, Pagination } from '../../Shared/Product'
 import { DriverTemporalSchedule } from '../DriverTemporalSchedule'
 import { FieldError } from '../DriversGroupAddForm/FieldError'
 import { DriversGroupPickList, DriversGroupPickRow } from '../DriversGroupPickList'
-import './drivers-group-drivers.css'
 
 // redesign (AD-5): the page sizes of main's pagination, the same ones the groups list offers
 const PAGE_SIZES = [10, 25, 50]
@@ -146,21 +144,20 @@ export const DriversGroupDrivers = (props) => {
           )
         })}
       </DriversGroupPickList>
-      <Modal
-        width='385px'
-        height='auto'
-        padding='30px'
+      <Dialog
+        size='sm'
+        scrimDismissible={false}
         title={t('TEMPORARY_SCHEDULE', 'Temporary schedule')}
-        className='odc-dgd-schedule-dialog'
+        closeLabel={t('CLOSE', 'Close')}
         open={driverTemporalSchedule}
-        onClose={() => setDriverTemporalScheduleModal(false)}
+        onOpenChange={() => setDriverTemporalScheduleModal(false)}
       >
         <DriverTemporalSchedule
           driverSchedule={driverSchedule}
           handleSelectDriverTemporary={handleSelectDriverTemporary}
           onClose={() => setDriverTemporalScheduleModal(false)}
         />
-      </Modal>
+      </Dialog>
     </>
   )
 }

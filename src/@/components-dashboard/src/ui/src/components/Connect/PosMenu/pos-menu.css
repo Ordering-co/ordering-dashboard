@@ -51,19 +51,11 @@
   }
 }
 
-/* ── Bar: the Active / Inactive tabs, then the search ── */
+/* ── Bar: the Active / Inactive tabs, then the filter bar (search, the filter by integration, «Clear filters») ── */
 .odc-pm-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--od-space-3);
-  min-inline-size: 0;
-}
-
-.odc-pm-search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--od-space-2);
   min-inline-size: 0;
 }
 

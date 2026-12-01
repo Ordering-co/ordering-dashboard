@@ -7,6 +7,7 @@
 import React, { useState } from 'react'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
@@ -18,7 +19,8 @@ const DEFAULTS = vi.hoisted(() => ({ type: 0, enabled: true, autoassign_max_orde
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{ language: { code: 'en' } }, (_key, fallback) => fallback],
   useSession: () => [{ user: ctl.session }],
-  useConfig: () => [{ configs: {} }]
+  useConfig: () => [{ configs: {} }],
+  useApi: () => [{ project: 'acme' }]
 }))
 
 const infoShare = vi.hoisted(() => ({ isCollapse: false, handleMenuCollapse: vi.fn() }))
@@ -95,10 +97,13 @@ vi.mock('../../DriversGroupAddForm', async () => {
   return {
     DriversGroupAddForm: (props) => {
       seen.addForm = props
-      // the controller starts with `{}` and fills the ~25 defaults in its mount effect
+      // the controller starts with `{}` and fills the ~25 defaults in its mount effect (with the saved draft over them, and the defaults
+      // apart as the second argument)
       React.useEffect(() => {
-        props.onChangesStateChange?.({})
-        props.onChangesStateChange?.({ ...DEFAULTS })
+        let draft = {}
+        try { draft = JSON.parse(window.sessionStorage.getItem('od:draft:acme:1:drivers-group-add')) ?? {} } catch (err) { draft = {} }
+        props.onChangesStateChange?.({}, undefined)
+        props.onChangesStateChange?.({ ...DEFAULTS, ...draft }, { ...DEFAULTS })
       }, [])
       return (
         <div data-testid='add-form'>
@@ -156,13 +161,24 @@ const baseCtl = (overrides = {}) => ({
 })
 
 // The controller keeps the selection like K/DriversGroupsList: `handleSelectGroup` builds the next list from the list of ITS render
+// the router's address, to see where a page sends the user (`?return=`)
+const RouterAddress = () => {
+  const { pathname, search } = useLocation()
+  return <output data-testid='router-address'>{pathname + search}</output>
+}
+
 const Host = () => {
   const [selected, setSelected] = useState(ctl.selected)
   ctl.selectedNow = selected
   const handleSelectGroup = (id) => {
     setSelected(selected.includes(id) ? selected.filter(other => other !== id) : [...selected, id])
   }
-  return <DriversGroupsListingUI {...ctl.props} selectedGroupList={selected} handleSelectGroup={handleSelectGroup} />
+  return (
+    <>
+      <RouterAddress />
+      <DriversGroupsListingUI {...ctl.props} selectedGroupList={selected} handleSelectGroup={handleSelectGroup} />
+    </>
+  )
 }
 
 const ROUTE = '/delivery/drivers-groups'
@@ -620,6 +636,61 @@ describe('the add panel (decision 1; M-DG15)', () => {
     await waitFor(() => expect(screen.queryByTestId('add-form')).toBeNull())
   })
 
+  // the add form keeps its draft in sessionStorage (D/DriversGroupAddForm/draft.js); the page clears it when the panel is discarded or saved
+  describe('the draft of the add form', () => {
+    const KEY = 'od:draft:acme:1:drivers-group-add'
+    beforeEach(() => window.sessionStorage.setItem(KEY, JSON.stringify({ name: 'Night shift' })))
+    afterEach(() => window.sessionStorage.clear())
+
+    it('goes when the change is discarded, not while «Keep editing» keeps the form', async () => {
+      renderPage()
+      await openAdd()
+      await click('Type a name')
+      await click('Cancel add')
+      await userEvent.click(await screen.findByRole('button', { name: 'Keep editing' }))
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+      expect(window.sessionStorage.getItem(KEY)).not.toBeNull()
+      await click('Cancel add')
+      await userEvent.click(await screen.findByRole('button', { name: 'Discard' }))
+      await waitFor(() => expect(screen.queryByTestId('add-form')).toBeNull())
+      expect(window.sessionStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('a restored draft is an unsaved change: Cancel asks «Discard your changes?» and keeps the draft until Discard', async () => {
+      renderPage()
+      await openAdd() // the stub restores { name: 'Night shift' } over the defaults
+      await click('Cancel add')
+      const dialog = await screen.findByRole('alertdialog', { name: 'Discard your changes?' })
+      expect(screen.getByTestId('add-form')).toBeInTheDocument()
+      expect(window.sessionStorage.getItem(KEY)).not.toBeNull()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Discard' }))
+      await waitFor(() => expect(screen.queryByTestId('add-form')).toBeNull())
+      expect(window.sessionStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('goes when the untouched panel is closed, and when the group is saved', async () => {
+      window.sessionStorage.setItem(KEY, '{}') // an entry with nothing in it restores nothing: the form is untouched
+      renderPage()
+      await openAdd()
+      await click('Cancel add')
+      expect(window.sessionStorage.getItem(KEY)).toBeNull()
+      window.sessionStorage.setItem(KEY, '{}')
+      await openAdd()
+      await click('Save add')
+      expect(window.sessionStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('goes when another group is opened over the discarded form', async () => {
+      renderPage()
+      await openAdd()
+      await click('Type a name')
+      await click('Open 2')
+      await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Discard your changes?' })).getByRole('button', { name: 'Discard' }))
+      expect(await screen.findByText('Panel of group 2')).toBeInTheDocument()
+      expect(window.sessionStorage.getItem(KEY)).toBeNull()
+    })
+  })
+
   it('the close button of the panel asks too when the form changed, and not when it did not', async () => {
     renderPage()
     await openAdd()
@@ -704,6 +775,77 @@ describe('the add panel (decision 1; M-DG15)', () => {
     expect(screen.queryByTestId('add-form')).toBeNull()
     view.update({ actionDisabled: false })
     expect(await screen.findByTestId('add-form')).toBeInTheDocument()
+  })
+
+  describe('?return= (the driver\'s «Create driver group» link)', () => {
+    const BACK = '/delivery/drivers-list?id=3&tab=driver_group'
+    const withReturn = (value) => `${ROUTE}?add=1&return=${encodeURIComponent(value)}`
+
+    it.each([{}, { createdBusinessId: 90 }])('restores the general draft on store return with state %j', async state => {
+      const key = 'od:draft:acme:1:drivers-group-add'
+      window.sessionStorage.setItem(key, JSON.stringify({ name: 'General group' }))
+      window.sessionStorage.setItem(`${key}:${encodeURIComponent(BACK)}`, JSON.stringify({ name: 'Driver group' }))
+      window.sessionStorage.setItem(`${key}:return`, BACK)
+      renderPage({}, `${ROUTE}?add=1`, { returningFromStoreAdd: true, ...state })
+      await screen.findByTestId('add-form')
+      expect(seen.addForm.draftReturnPath).toBeNull()
+      expect(seen.addForm.createdBusinessId).toBe(state.createdBusinessId ?? null)
+    })
+
+    it('retains the driver draft destination through the store detour', async () => {
+      const route = withReturn(BACK)
+      renderPage({}, route, { returningFromStoreAdd: true, createdBusinessId: 90 })
+      await screen.findByTestId('add-form')
+      expect(seen.addForm.draftReturnPath).toBe(BACK)
+      expect(seen.addForm.createdBusinessId).toBe(90)
+      expect(new URL(seen.addForm.storeReturnPath, window.location.origin).searchParams.get('return')).toBe(BACK)
+    })
+
+    it('a saved group goes back to the internal path instead of opening the group', async () => {
+      renderPage({}, withReturn(BACK))
+      await screen.findByTestId('add-form')
+      expect(urlParams().return).toBeUndefined()
+      await click('Type a name')
+      await click('Save add')
+      await waitFor(() => expect(screen.getByTestId('router-address')).toHaveTextContent(BACK))
+      expect(screen.queryByText('Panel of group 77')).toBeNull()
+    })
+
+    it('an external return is ignored: the saved group opens as always', async () => {
+      renderPage({}, withReturn('//evil.com'))
+      await screen.findByTestId('add-form')
+      await click('Type a name')
+      await click('Save add')
+      expect(await screen.findByText('Panel of group 77')).toBeInTheDocument()
+      expect(screen.getByTestId('router-address')).toHaveTextContent(/^\/delivery\/drivers-groups/)
+    })
+
+    it('declining the leave question of a dirty open group keeps no return: a later add opens its group', async () => {
+      ctl.panelDirty = true
+      renderPage({}, `${withReturn(BACK)}&id=1`)
+      expect(await screen.findByRole('button', { name: 'Discard in panel' })).toBeInTheDocument() // asked, and nobody answers: declined
+      expect(screen.queryByTestId('add-form')).toBeNull()
+      ctl.panelDirty = false
+      await userEvent.click(document.querySelector('[data-tour="tour_add_group"]'))
+      await screen.findByTestId('add-form')
+      await click('Type a name')
+      await click('Save add')
+      expect(await screen.findByText('Panel of group 77')).toBeInTheDocument()
+      expect(screen.getByTestId('router-address')).toHaveTextContent(/^\/delivery\/drivers-groups/)
+    })
+
+    it('Cancel stays on the page and forgets the return: a later add opens its group', async () => {
+      renderPage({}, withReturn(BACK))
+      await screen.findByTestId('add-form')
+      await click('Cancel add')
+      await waitFor(() => expect(screen.queryByTestId('add-form')).toBeNull())
+      expect(screen.getByTestId('router-address')).toHaveTextContent(/^\/delivery\/drivers-groups/)
+      await openAdd()
+      await click('Type a name')
+      await click('Save add')
+      expect(await screen.findByText('Panel of group 77')).toBeInTheDocument()
+      expect(screen.getByTestId('router-address')).toHaveTextContent(/^\/delivery\/drivers-groups/)
+    })
   })
 
   it('closing the add panel gives the focus back to «Add driver group» when nothing else has it', async () => {

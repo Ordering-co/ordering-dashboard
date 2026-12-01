@@ -529,6 +529,14 @@ describe('FilesSection', () => {
     expect(screen.getByText('old-a.json')).toBeInTheDocument()
   })
 
+  it('shows WebP in the hint and picker for PNG files while keeping JSON unchanged', () => {
+    const raster = { id: 44, name: 'App icon', group: 'files', file_rules: { extension: 'png', mimetype: 'image/png' } }
+    renderWithProviders(<FilesSection app={{ id: 1, baseActions: [raster, baseActions[0]] }} updateBaseActions={vi.fn()} updateAppValues={vi.fn()} />)
+    expect(fileInput('App icon')).toHaveAttribute('accept', '.png,.webp')
+    expect(screen.getByText('.png, .webp')).toBeInTheDocument()
+    expect(fileInput('Google services')).toHaveAttribute('accept', '.json')
+  })
+
   it('M-MP-03: the file at index 0 is updated, nothing is written at -1, and the list is not mutated', async () => {
     const { updateBaseActions, updateAppValues } = mountFiles()
     await pick('Google services', json('new.json'))

@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import moment from 'moment'
 
 import { useLanguage } from '../../../../../index'
 import { getMcpDataNotice, getMcpDataNoticeLanguage } from '../../../../../components/McpTokens/notice'
-import { Button, Input } from '../../../styles'
+import { Button, Checkbox, Dialog, InlineNotice, RadioGroup, TextField } from '../../Shared/Product'
 import { McpCopyButton, useMcpErrorText } from './shared'
 import {
   MCP_ENV_VAR,
@@ -12,8 +12,6 @@ import {
   getMcpExpirationOptions
 } from './utils'
 import {
-  Chip,
-  Chips,
   CodeBlock,
   CopyRow,
   DataNotice,
@@ -21,9 +19,6 @@ import {
   FieldHelp,
   Form,
   FormActions,
-  Notice,
-  ScopeOption,
-  ScopeOptions,
   SecretView
 } from './styles'
 
@@ -61,8 +56,12 @@ export const McpTokenForm = (props) => {
   const [scope, setScope] = useState(scopes.includes(initialValues?.scope) ? initialValues.scope : (scopes.includes('read') ? 'read' : scopes[0]))
   const [accepted, setAccepted] = useState(false)
   const [created, setCreated] = useState(null)
+  const nameRef = useRef(null)
 
   const expiresInDays = isCustom ? clampMcpExpirationDays(customDays, maxDays) : days
+  const expirationError = isCustom && expiresInDays == null
+    ? t('MCP_EXPIRATION_INVALID', 'Enter a whole number of days between 1 and _max_.').replace('_max_', maxDays)
+    : null
   const trimmedName = name.trim()
   const canSubmit = !!trimmedName && trimmedName.length <= NAME_MAX_LENGTH && !!expiresInDays && !!scope && accepted && !noticeOutdated && !actionState?.loading
 
@@ -81,13 +80,44 @@ export const McpTokenForm = (props) => {
     }
   }
 
+  const expirationValue = isCustom ? 'custom' : String(days)
+  const expirationChoices = [
+    ...expirationOptions.map(value => ({ value: String(value), label: dayLabel(value) })),
+    { value: 'custom', label: t('MCP_EXPIRATION_CUSTOM', 'Custom') }
+  ]
+  const onExpirationChange = (value) => {
+    if (value === 'custom') {
+      setIsCustom(true)
+      setCustomDays(customDays || String(days))
+    } else {
+      setIsCustom(false)
+      setDays(Number(value))
+    }
+  }
+
+  // One dialog for both views: the form and, once the key exists, the secret it shows a single time. Like the Modal
+  // it replaces, a scrim click never closes it; the one-time secret does not close on Escape either.
+  const renderDialog = (title, children) => (
+    <Dialog
+      open
+      size='lg'
+      title={title}
+      closeLabel={t('CLOSE', 'Close')}
+      initialFocus={created ? undefined : nameRef}
+      dismissible={!created}
+      scrimDismissible={false}
+      onOpenChange={(open) => { if (!open) onClose() }}
+    >
+      {children}
+    </Dialog>
+  )
+
   if (created) {
-    return (
+    return renderDialog(t('MCP_KEY_CREATED', 'Your new MCP key'), (
       <SecretView data-testid='mcp-secret'>
-        <h2 style={{ margin: 0, fontSize: 'var(--od-type-section-title-size)', fontWeight: 700 }}>{t('MCP_KEY_CREATED', 'Your new MCP key')}</h2>
-        <Notice role='alert'>
+        <InlineNotice tone='warning' role='alert'>
           <strong>{t('MCP_KEY_SHOWN_ONCE', 'Copy this key now. You will not see this key again.')}</strong>
-        </Notice>
+        </InlineNotice>
         <CopyRow>
           <code data-testid='mcp-secret-value'>{created.token}</code>
           <McpCopyButton text={created.token} label={t('MCP_COPY_KEY', 'Copy the key')} />
@@ -102,97 +132,65 @@ export const McpTokenForm = (props) => {
           <pre>{buildEnvExport()}</pre>
         </CodeBlock>
         <FormActions>
-          <Button type='button' color='primary' borderRadius='7.6px' onClick={onClose}>
+          <Button variant='primary' onClick={onClose}>
             {t('MCP_KEY_SAVED', 'I saved my key')}
           </Button>
         </FormActions>
       </SecretView>
-    )
+    ))
   }
 
-  return (
+  return renderDialog(t('MCP_CREATE_KEY_TITLE', 'Create an MCP key'), (
     <Form onSubmit={onSubmit} noValidate data-testid='mcp-create-form'>
-      <h2 style={{ margin: 0, fontSize: 'var(--od-type-section-title-size)', fontWeight: 700 }}>{t('MCP_CREATE_KEY_TITLE', 'Create an MCP key')}</h2>
+
+      <TextField
+        ref={nameRef}
+        label={t('NAME', 'Name')}
+        hint={t('MCP_KEY_NAME_HELP', 'A label to recognize the key in your list.')}
+        value={name}
+        maxLength={NAME_MAX_LENGTH}
+        autoComplete='off'
+        data-1p-ignore
+        data-lpignore='true'
+        placeholder={t('MCP_KEY_NAME_PLACEHOLDER', 'For example, Claude Code – laptop')}
+        onChange={setName}
+      />
 
       <Field>
-        <label htmlFor='mcp-token-name'>{t('NAME', 'Name')}</label>
-        <Input
-          id='mcp-token-name'
-          type='text'
-          value={name}
-          maxLength={NAME_MAX_LENGTH}
-          autoComplete='off'
-          data-1p-ignore
-          data-lpignore='true'
-          placeholder={t('MCP_KEY_NAME_PLACEHOLDER', 'For example, Claude Code – laptop')}
-          onChange={e => setName(e.target.value)}
-          autoFocus
+        <RadioGroup
+          label={t('MCP_EXPIRATION', 'Expiration')}
+          orientation='horizontal'
+          options={expirationChoices}
+          value={expirationValue}
+          onValueChange={onExpirationChange}
         />
-        <FieldHelp>{t('MCP_KEY_NAME_HELP', 'A label to recognize the key in your list.')}</FieldHelp>
-      </Field>
-
-      <Field role='group' aria-labelledby='mcp-token-expiration'>
-        <span id='mcp-token-expiration'>{t('MCP_EXPIRATION', 'Expiration')}</span>
-        <Chips>
-          {expirationOptions.map(value => (
-            <Chip
-              key={value}
-              type='button'
-              $active={!isCustom && days === value}
-              aria-pressed={!isCustom && days === value}
-              onClick={() => { setIsCustom(false); setDays(value) }}
-            >
-              {dayLabel(value)}
-            </Chip>
-          ))}
-          <Chip
-            type='button'
-            $active={isCustom}
-            aria-pressed={isCustom}
-            onClick={() => { setIsCustom(true); setCustomDays(customDays || String(days)) }}
-          >
-            {t('MCP_EXPIRATION_CUSTOM', 'Custom')}
-          </Chip>
-          {isCustom && (
-            <Input
-              type='number'
-              min={1}
-              max={maxDays}
-              step={1}
-              value={customDays}
-              aria-label={t('MCP_EXPIRATION_CUSTOM_DAYS', 'Days until the key expires')}
-              onChange={e => setCustomDays(e.target.value)}
-            />
-          )}
-        </Chips>
-        <FieldHelp $error={isCustom && !expiresInDays}>
-          {isCustom && !expiresInDays
-            ? t('MCP_EXPIRATION_INVALID', 'Enter a whole number of days between 1 and _max_.').replace('_max_', maxDays)
-            : t('MCP_EXPIRATION_HELP', 'The key stops working on _date_. There is no key that never expires: when it expires, create a new one.')
+        {isCustom && (
+          <TextField
+            aria-label={t('MCP_EXPIRATION_CUSTOM_DAYS', 'Days until the key expires')}
+            inputMode='numeric'
+            value={customDays}
+            onChange={setCustomDays}
+            error={expirationError}
+          />
+        )}
+        {!expirationError && (
+          <FieldHelp>
+            {t('MCP_EXPIRATION_HELP', 'The key stops working on _date_. There is no key that never expires: when it expires, create a new one.')
               .replace('_date_', moment().add(expiresInDays, 'days').format('YYYY-MM-DD'))}
-        </FieldHelp>
+          </FieldHelp>
+        )}
       </Field>
 
-      <Field role='radiogroup' aria-labelledby='mcp-token-scope'>
-        <span id='mcp-token-scope'>{t('MCP_TOKEN_SCOPE', 'Scope')}</span>
-        <ScopeOptions>
-          {scopes.map(value => (
-            <ScopeOption key={value} $active={scope === value}>
-              <input
-                type='radio'
-                name='mcp-token-scope'
-                value={value}
-                checked={scope === value}
-                onChange={() => setScope(value)}
-              />
-              <div>
-                <strong>{scopeCopy[value]?.title || value}</strong>
-                {scopeCopy[value]?.description && <span>{scopeCopy[value].description}</span>}
-              </div>
-            </ScopeOption>
-          ))}
-        </ScopeOptions>
-      </Field>
+      <RadioGroup
+        label={t('MCP_TOKEN_SCOPE', 'Scope')}
+        options={scopes.map(value => ({
+          value,
+          label: scopeCopy[value]?.title || value,
+          description: scopeCopy[value]?.description
+        }))}
+        value={scope}
+        onValueChange={setScope}
+      />
 
       <DataNotice data-testid='mcp-data-notice'>
         <h3>{notice.title}</h3>
@@ -205,36 +203,31 @@ export const McpTokenForm = (props) => {
             </li>
           ))}
         </ul>
-        <label>
-          <input
-            type='checkbox'
-            checked={accepted}
-            onChange={e => setAccepted(e.target.checked)}
-          />
-          <span>{notice.accept}</span>
-        </label>
+        <Checkbox checked={accepted} onCheckedChange={setAccepted}>
+          {notice.accept}
+        </Checkbox>
       </DataNotice>
 
       {noticeOutdated && (
-        <Notice $tone='danger' role='alert'>
+        <InlineNotice tone='danger' role='alert'>
           {notice.outdated}
-        </Notice>
+        </InlineNotice>
       )}
 
       {!!actionState?.error && (
-        <Notice $tone='danger' role='alert'>
+        <InlineNotice tone='danger' role='alert'>
           {actionState.error.map(errorText).join(' ')}
-        </Notice>
+        </InlineNotice>
       )}
 
       <FormActions>
-        <Button type='button' color='secundary' borderRadius='7.6px' onClick={onClose}>
+        <Button variant='secondary' onClick={onClose}>
           {t('CANCEL', 'Cancel')}
         </Button>
-        <Button type='submit' color='primary' borderRadius='7.6px' disabled={!canSubmit}>
+        <Button type='submit' variant='primary' disabled={!canSubmit}>
           {actionState?.loading ? t('MCP_CREATING', 'Creating') : t('MCP_CREATE', 'Create')}
         </Button>
       </FormActions>
     </Form>
-  )
+  ))
 }

@@ -18,11 +18,6 @@
       "sha256": "86a20c2cae7d8a686dded2ca61b84f8c0bb4c9e56cd5f423eddac87827469caf"
     },
     {
-      "url": "https://raw.githubusercontent.com/shadcn-ui/ui/7c9eaba1c0a6404c990c144a654792e3313c650d/apps/v4/registry/bases/base/ui/dialog.tsx",
-      "local": "docs/third-party/shadcn-ui/upstream/dialog.tsx",
-      "sha256": "aba6df6cbf51a1edcc22e415a3a46a666fc8cb66729e47b3ed2ecd97f166adff"
-    },
-    {
       "url": "https://raw.githubusercontent.com/shadcn-ui/ui/7c9eaba1c0a6404c990c144a654792e3313c650d/LICENSE.md",
       "local": "docs/third-party/shadcn-ui/upstream/LICENSE.md",
       "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f"

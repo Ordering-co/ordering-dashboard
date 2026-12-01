@@ -1,10 +1,21 @@
+import { prepareOnboardingImages, projectImagesEnabled as projectImagesRolloutEnabled } from './onboardingProjectImages'
 import { hasDraftMediaReferences } from './storeOnboardingDraftMedia'
 import { onboardingWebsiteCandidates, onboardingWebsiteUrl, isOnboardingFranchise } from './storeOnboardingWebsite'
 import { websitePrimaryColor, websiteColorValues, validWebsiteColor, validWebsiteTarget } from './storeOnboardingAppearance'
 import { regionalConfigUpdates } from './storeOnboardingRegional'
-import { menuMediaPayload, businessPayload, zonePayload, slugify, validateForm } from './storeOnboarding'
+import { menuMediaPayload, businessPayload, zonePayload, slugify, validateForm, validateStep, ONBOARDING_A_SOURCE } from './storeOnboarding'
 
-export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: lifecycleSignal, websiteProduct = null }) => {
+// One slug formula for categories and products: syncMenu creates by it and foreignMenu recognises its own categories by it.
+const menuSlug = item => `${slugify(item.name)}_${item.key.slice(0, 8)}`
+
+export const createOnboardingApi = ({
+  root, project, token, fetcher = fetch, signal: lifecycleSignal, websiteProduct = null,
+  projectImagesEnabled = projectImagesRolloutEnabled(),
+  menuImportApiUrl = (import.meta.env.VITE_MENU_IMPORT_API_URL || '').trim().replace(/\/$/, '')
+}) => {
+  const prepareImages = options => prepareOnboardingImages({
+    ...options, root, project, token, serviceUrl: menuImportApiUrl, fetcher, signal: lifecycleSignal
+  })
   const request = async (path, { method = 'GET', body, signal, withPagination = false } = {}) => {
     const abort = new AbortController()
     const parent = signal || lifecycleSignal
@@ -27,6 +38,10 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
       if (!response.ok || content.error !== false || content.result == null) {
         const error = new Error('request_failed')
         error.rejected = response.status >= 400 && response.status < 500 && response.status !== 408
+        const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string') ? value : []
+        error.status = response.status
+        error.codes = strings(content?.error_codes)
+        error.messages = strings(content?.result)
         throw error
       }
       return withPagination ? { result: content.result, pagination: content.pagination } : content.result
@@ -122,6 +137,74 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
     const confirmed = await websiteTheme(target.siteId, target.themeId)
     if (websitePrimaryColor(confirmed.values)?.toLowerCase() !== form.websiteColor.toLowerCase()) throw new Error('website_color_unconfirmed')
   }
+  const replacements = (original, prepared, fields) => fields.filter(field => original && original[field] !== prepared[field])
+    .map(field => ({ field, original: original[field], prepared: prepared[field] }))
+  const reconcileMedia = async (row, path, changes) => {
+    if (!row || !changes.length) return
+    let current
+    try { current = requireId(await request(`${path}/${row.id}`)) } catch (error) {
+      if (error.status === 404) return
+      throw error
+    }
+    const updates = Object.fromEntries(changes.filter(change => current[change.field] === change.original).map(change => [change.field, change.prepared]))
+    if (Object.keys(updates).length) await request(`${path}/${row.id}`, { method: 'POST', body: updates })
+  }
+
+  // Creates by slug to resume a lost response. Only replace an existing image if it still matches the imported source URL.
+  // A late menu preserves the enabled status of any row it finds, including rows already in its journal.
+  const syncMenu = async (base, categories, j, save, { preserve = false, originalCategories } = {}) => {
+    for (const [categoryIndex, category] of categories.entries()) {
+      const categoryPath = `${base}/categories`
+      const original = originalCategories?.[categoryIndex]
+      const media = replacements(original, category, ['image', 'header'])
+      const slug = menuSlug(category)
+      const known = preserve && j.categories[category.key]
+      const own = known ? { id: known } : await find(categoryPath, 'slug', slug)
+      const categoryRow = own || requireId(await request(categoryPath, { method: 'POST', body: { name: category.name.trim(), slug, enabled: category.enabled !== false, ...menuMediaPayload(category, 'category') } }))
+      await reconcileMedia(own, categoryPath, media)
+      if (!preserve && category.enabled !== false && categoryRow.enabled === false) await request(`${categoryPath}/${categoryRow.id}`, { method: 'PUT', body: { enabled: true } })
+      j.categories[category.key] = categoryRow.id
+      await save()
+      for (const [productIndex, product] of category.products.entries()) {
+        const path = `${categoryPath}/${categoryRow.id}/products`
+        const slug = menuSlug(product)
+        const known = preserve && j.products[product.key]
+        const own = known ? { id: known } : await find(path, 'slug', slug)
+        const productRow = own || requireId(await request(path, { method: 'POST', body: { name: product.name.trim(), slug, price: Number(product.price), enabled: product.enabled !== false, ...menuMediaPayload(product, 'product') } }))
+        await reconcileMedia(own, path, replacements(original?.products[productIndex], product, ['images']))
+        if (!preserve && product.enabled !== false && productRow.enabled === false) await request(`${path}/${productRow.id}`, { method: 'PUT', body: { enabled: true } })
+        j.products[product.key] = productRow.id
+        await save()
+      }
+    }
+  }
+  // Contract v1.1 (late menu): adds categories and products to a store that already exists. `journal` is `{ categories, products }`
+  // and `checkpoint(journal)` persists it, so a crash resumes without re-creating or re-enabling anything.
+  const applyMenu = async ({ businessId, categories, provider, checkpoint, journal }) => {
+    if (!Number.isInteger(Number(businessId)) || Number(businessId) <= 0 || validateStep({ categories }, 5).length) throw new Error('invalid_menu')
+    const form = projectImagesEnabled
+      ? (await prepareImages({ form: { categories }, menuProvider: provider, journal, checkpoint })).form
+      : { categories }
+    await syncMenu(`/business/${Number(businessId)}`, form.categories, journal, () => checkpoint?.(journal), { preserve: true, originalCategories: categories })
+  }
+  // Does the store already have a menu of its own? True when it holds a category that is not one of this import's (by slug) and that has
+  // at least one product. Skipping is irreversible (Convex deletes the emailed files), so an empty category left by the owner or by a
+  // half-failed import must not discard the emailed menu. Stops at the first foreign category with a product.
+  // shortcut: pages of 50 up to 20 pages (1000 categories); past that the lookup fails (retryable) instead of guessing.
+  const foreignMenu = async ({ businessId, categories, signal }) => {
+    if (!Number.isInteger(Number(businessId)) || Number(businessId) <= 0) throw new Error('invalid_menu')
+    const base = `/business/${Number(businessId)}`
+    const own = new Set(categories.map(menuSlug))
+    const size = 50
+    for (let page = 1; page <= 20; page++) {
+      const rows = await list(`${base}/categories?params=id,slug&page_size=${size}&page=${page}`, signal)
+      for (const row of rows.filter(row => !own.has(row.slug))) {
+        if ((await list(`${base}/categories/${Number(row.id)}/products?params=id&page_size=1`, signal)).length) return true
+      }
+      if (rows.length < size) return false
+    }
+    throw new Error('incomplete_menu_lookup')
+  }
   let publishing = false
   const publish = async (draft, ownerId, checkpoint) => {
     if (publishing) throw new Error('already_publishing')
@@ -141,20 +224,49 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
       })
       for (const key of ['order_types_allowed', 'default_order_type']) if (!Number.isInteger(Number(meta.configs[key]?.id)) || Number(meta.configs[key].id) <= 0) throw new Error('missing_order_config')
       await checkWebsiteColor(draft.form)
-      const payload = businessPayload(draft, ownerId)
+      const originalPayload = businessPayload(draft, ownerId)
+      const projectImages = projectImagesEnabled && draft.source === ONBOARDING_A_SOURCE
+      // A marketplace store (`storeKey`) is one of up to three of its session: it is found by its slug, and the project having stores is the normal case.
       if (!j.started) {
-        const existing = await list('/business?params=id,external_id,slug&page_size=1')
-        if (existing.length) throw new Error('store_already_exists')
+        if (!draft.storeKey && (await list('/business?params=id,external_id,slug&page_size=1')).length) throw new Error('store_already_exists')
         j.started = true
         await save()
       }
-      let business
-      if (j.businessId) business = requireId(await request(`/business/${j.businessId}?params=id,slug,enabled,external_id`))
-      else {
-        business = await find('/business', 'slug', payload.slug)
+      const businessFields = `id,slug,enabled,external_id${projectImages ? ',logo,header' : ''}`
+      const readBusiness = async () => requireId(await request(`/business/${j.businessId}?params=${businessFields}`))
+      let business = j.businessId ? await readBusiness() : await find('/business', 'slug', originalPayload.slug)
+      const checkIdentity = row => {
+        if (row.slug !== originalPayload.slug || row.external_id !== originalPayload.external_id) throw new Error('store_identity_mismatch')
+      }
+      if (business) checkIdentity(business)
+      const existingBusiness = business
+      const { form, branding } = projectImages && !business?.enabled
+        ? await prepareImages({
+          form: draft.form,
+          imageOrigins: draft.imageOrigins,
+          menuProvider: draft.menuProvider,
+          journal: j,
+          checkpoint: save,
+          existingBusiness
+        })
+        : { form: draft.form, branding: [] }
+      const payload = projectImages ? businessPayload({ ...draft, form }, ownerId) : originalPayload
+      if (!j.businessId) {
         if (!business) {
-          if ((await list('/business?params=id&page_size=1')).length) throw new Error('store_already_exists')
-          try { business = requireId(await request('/business', { method: 'POST', body: payload })) } catch (error) {
+          if (!draft.storeKey && (await list('/business?params=id&page_size=1')).length) throw new Error('store_already_exists')
+          const post = async body => requireId(await request('/business', { method: 'POST', body }))
+          try {
+            try { business = await post(payload) } catch (error) {
+              // api-core HEAD-checks image URLs and a CDN can refuse it; a rejection created nothing, so one retry without the remote images cannot duplicate the store.
+              const remote = ['logo', 'header'].filter(key => {
+                const origin = draft.imageOrigins?.[key]
+                const manuallyChanged = projectImages && origin && origin.url !== draft.form[key]
+                return !manuallyChanged && !branding.includes(key) && /^https:\/\//i.test(payload[key] ?? '')
+              })
+              if (!error.rejected || !remote.length) throw error
+              business = await post(Object.fromEntries(Object.entries(payload).filter(([key]) => !remote.includes(key))))
+            }
+          } catch (error) {
             if (!recovering && error.rejected) { j.started = false; await save() }
             throw error
           }
@@ -163,7 +275,7 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
         j.slug = business.slug
         await save()
       }
-      if (business.slug !== payload.slug || business.external_id !== payload.external_id) throw new Error('store_identity_mismatch')
+      checkIdentity(business)
       const base = `/business/${j.businessId}`
       if (business.enabled === true && j.resourcesComplete) {
         j.published = true; draft.step = 6; await save()
@@ -171,6 +283,14 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
       }
       if (business.enabled === true) throw new Error('store_activated_outside_onboarding')
       if (j.resourcesComplete) { j.resourcesComplete = false; await save() }
+      if (existingBusiness && branding.length) {
+        // The owner may have changed branding while an interrupted publication was waiting for images.
+        const latest = await readBusiness()
+        checkIdentity(latest)
+        if (latest.enabled) throw new Error('store_activated_outside_onboarding')
+        const unchanged = branding.filter(field => latest[field] === originalPayload[field])
+        if (unchanged.length) await request(base, { method: 'POST', body: Object.fromEntries(unchanged.map(field => [field, payload[field]])) })
+      }
       const zones = await list(`${base}/deliveryzones`)
       let selectedZone
       if (draft.form.orderTypes.includes(1)) {
@@ -186,9 +306,11 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
       }
       const existingPayments = await list(`${base}/paymethods`)
       const globalPaymentId = payment => Number(payment.paymethod_id ?? payment.paymethod?.id)
-      for (const paymethodId of paymentIds) {
+      for (const [index, paymethodId] of paymentIds.entries()) {
         const own = existingPayments.find(p => globalPaymentId(p) === Number(paymethodId))
-        const body = { enabled: true, sandbox: false, allowed_order_types: JSON.stringify(draft.form.orderTypes) }
+        // The dashboard's test order is a cash pickup: api-core refuses it unless cash allows type 2.
+        const types = draft.form.payments[index] === 'cash' ? [...new Set([...draft.form.orderTypes, 2])].sort((a, b) => a - b) : draft.form.orderTypes
+        const body = { enabled: true, sandbox: false, allowed_order_types: JSON.stringify(types) }
         const payment = own
           ? requireId(await request(`${base}/paymethods/${own.id}`, { method: 'PUT', body }))
           : requireId(await request(`${base}/paymethods`, { method: 'POST', body: { paymethod_id: paymethodId, ...body } }))
@@ -198,23 +320,7 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
       for (const payment of existingPayments) {
         if (payment.enabled && !paymentIds.some(id => Number(id) === globalPaymentId(payment))) await request(`${base}/paymethods/${payment.id}`, { method: 'PUT', body: { enabled: false } })
       }
-      for (const category of draft.form.categories) {
-        const slug = `${slugify(category.name)}_${category.key.slice(0, 8)}`
-        const own = await find(`${base}/categories`, 'slug', slug)
-        const created = own || requireId(await request(`${base}/categories`, { method: 'POST', body: { name: category.name.trim(), slug, enabled: true, ...menuMediaPayload(category, 'category') } }))
-        if (created.enabled === false) await request(`${base}/categories/${created.id}`, { method: 'PUT', body: { enabled: true } })
-        j.categories[category.key] = created.id
-        await save()
-        for (const product of category.products) {
-          const path = `${base}/categories/${j.categories[category.key]}/products`
-          const slug = `${slugify(product.name)}_${product.key.slice(0, 8)}`
-          const own = await find(path, 'slug', slug)
-          const created = own || requireId(await request(path, { method: 'POST', body: { name: product.name.trim(), slug, price: Number(product.price), enabled: true, ...menuMediaPayload(product, 'product') } }))
-          if (created.enabled === false) await request(`${path}/${created.id}`, { method: 'PUT', body: { enabled: true } })
-          j.products[product.key] = created.id
-          await save()
-        }
-      }
+      await syncMenu(base, form.categories, j, save, { originalCategories: draft.form.categories })
       await saveWebsiteColor(draft.form)
       const allowed = [...draft.form.orderTypes].sort().join('|')
       const defaultType = ['delivery', 'pickup', 'eatin', 'curbside', 'drivethru'][Math.min(...draft.form.orderTypes) - 1]
@@ -226,6 +332,13 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
       for (const update of regionalConfigUpdates(currentConfigs, meta.countries)) await request(`/configs/${update.id}`, { method: 'PUT', body: { value: update.value } })
       j.resourcesComplete = true
       await save()
+      // the store is born private, so it is never public before the owner chooses. Only a 404 (api-core without the endpoint
+      // yet) is tolerated: it is logged and the store goes live as it did before. Any other failure stops before the activation, like a
+      // failed POST of it, so the journal retries.
+      try { await request('/store_preview', { method: 'PUT', body: { private: true } }) } catch (error) {
+        if (error?.status !== 404) throw error
+        console.error('store_preview not available, publishing without it', error)
+      }
       const activated = requireId(await request(base, { method: 'POST', body: { enabled: true } }))
       if (activated.enabled !== true) throw new Error('publication_unconfirmed')
       j.published = true
@@ -234,5 +347,5 @@ export const createOnboardingApi = ({ root, token, fetcher = fetch, signal: life
       return activated
     } finally { publishing = false }
   }
-  return { request, list, discover, bootstrap, publish, getWebsiteAppearance, getWebsiteSites }
+  return { request, list, discover, bootstrap, publish, applyMenu, foreignMenu, getWebsiteAppearance, getWebsiteSites }
 }

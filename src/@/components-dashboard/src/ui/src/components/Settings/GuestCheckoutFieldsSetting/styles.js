@@ -1,9 +1,11 @@
 import styled, { css } from 'styled-components'
 
+// every value is a --od-* / --od-x-* token (the literal guard fails on anything else). The order type is the Product
+// SelectField and the information note is the Product Tooltip, so neither has a styled frame here.
 export const CheckoutFieldsDetailsContainer = styled.div`
-  padding: 0px 15px;
+  padding: 0 var(--od-space-4);
   box-sizing: border-box;
-  width: 100%;
+  inline-size: 100%;
   overflow-x: hidden;
   ${({ avoidPadding }) => avoidPadding && css`
     padding: 0;
@@ -11,49 +13,12 @@ export const CheckoutFieldsDetailsContainer = styled.div`
 `
 
 export const SelectWrapper = styled.div`
-  margin-top: 25px;
-  margin-bottom: 20px;
-  label {
-    font-weight: 400;
-    font-size: var(--od-type-control-size);
-    line-height: 24px;
-    margin-bottom: 10px;
-  }
-  > div {
-    width: 100%;
-    border: none;
-
-    > div:first-child {
-      background-color: ${props => props.theme.colors.secundary};
-      height: 43px;
-      border: none;
-      border-radius: 7.6px;
-      font-weight: 400;
-      font-size: var(--od-type-control-value-size);
-      line-height: 24px;
-      color: var(--od-x-text-subtle);
-    }
-    .list {
-      background-color: ${props => props.theme.colors.secundary};
-      border: none;
-
-      .list-wrapper {
-        > div {
-          padding: 6px 10px;
-          &:hover {
-            background-color: #f2f5f7;
-          }
-        }
-      }
-    }
-  }
+  margin-block-start: var(--od-space-5);
+  margin-block-end: var(--od-space-4);
+  inline-size: 100%;
 `
 
-export const Option = styled.div`
-  font-weight: 400;
-  font-size: var(--od-type-control-value-size);
-  line-height: 24px;
-  color: var(--od-x-text-subtle);
+export const Option = styled.span`
   text-transform: lowercase;
   &::first-letter {
     text-transform: uppercase;
@@ -61,39 +26,33 @@ export const Option = styled.div`
 `
 
 export const FieldContainer = styled.div`
+  /* the Required, Status and Required with guest columns: 5rem (80 px at the root size), from the spacing steps */
+  --odc-fields-col: calc(var(--od-space-7) + var(--od-space-6));
   display: flex;
   align-items: center;
-  padding: 10px 0;
+  padding-block: var(--od-x-space-2-5);
   ${({ isHeader }) => isHeader && css`
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-    margin-bottom: 15px;
+    border-block-end-width: var(--od-x-hairline);
+    border-block-end-style: solid;
+    border-block-end-color: var(--od-border);
+    margin-block-end: var(--od-space-4);
     > div {
-      font-weight: 700;
+      font-weight: var(--od-font-weight-bold);
       font-size: var(--od-type-control-size);
     }
   `}
 
   .name {
     flex: 1;
+    min-inline-size: 0;
     font-size: var(--od-type-control-size);
   }
 
-  .required {
-    width: 80px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .status {
-    width: 80px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
+  .required,
+  .status,
   .guest {
-    width: 80px;
+    flex: none;
+    inline-size: var(--odc-fields-col);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -103,72 +62,20 @@ export const FieldContainer = styled.div`
 export const TitleWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 40px;
-  `
-: css`
-    margin-right: 40px;
-  `}
+  gap: var(--od-space-2);
+  margin-block-end: var(--od-x-space-2-5);
+  margin-inline-end: var(--od-space-6);
 
   h1 {
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
     font-size: var(--od-type-title-size);
-    margin-bottom: 0;
+    margin-block-end: 0;
   }
 `
 
-export const InfoWrapper = styled.div`
-  position: relative;
-  ${props => props.theme?.rtl
-? css`
-    margin-left: -8px;
-    margin-right: 8px;
-  `
-: css`
-    margin-right: -8px;
-    margin-left: 8px;
-  `}
-
-  > button {
-    height: 25px;
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-  }
-  &:hover > div {
-    /* display: block; */
-    visibility: visible;
-    opacity: 1;
-  }
-`
-
-export const InfoContent = styled.div`
-  position: absolute;
-  top: 100%;
-  z-index: calc(var(--od-x-layer-chrome) - 1);
-  background: ${props => props.theme.colors.backgroundInfo};
-  border: 1px solid ${props => props.theme.colors.primary};
-  box-sizing: border-box;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-  border-radius: 7.6px;
-  padding: 8px 12px;
-  font-size: var(--od-type-secondary-size);
-  line-height: 18px;
-  min-width: 150px;
-  transition: all 0.3s linear;
-  visibility: hidden;
-  opacity: 0;
-  left: 0px;
-  ${props => props.theme.rtl && css`
-    left: initial;
-    right: 0px;
-  `}
-
-  @media (min-width: 576px) {
-    min-width: 330px;
-    padding: 12px 15px;
-  }
+export const Note = styled.p`
+  margin: 0 0 var(--od-space-2);
+  font-size: var(--od-type-content-size);
+  line-height: var(--od-x-leading-body);
+  color: var(--od-x-text-subtle);
 `

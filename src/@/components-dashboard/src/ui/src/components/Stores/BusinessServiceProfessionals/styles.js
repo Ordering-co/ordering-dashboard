@@ -1,31 +1,26 @@
 import styled, { css } from 'styled-components'
 import React from 'react'
+import './business-service-professionals.css'
 
 export const Container = styled.div`
   display: flex;
-  height: 100%;
+  block-size: 100%;
 `
 
-export const InnerContainer = styled.div`
+// from 576px it has a 20px padding, or none when hidden (business-service-professionals.css: a media query cannot live in this template)
+export const InnerContainer = styled.div.attrs(({ isHide }) => ({
+  className: isHide ? 'od-bsp-inner od-bsp-inner-hidden' : 'od-bsp-inner'
+}))`
   ${({ isHide }) => isHide
 ? css`
-    width: 0px;
+    width: 0;
     overflow: hidden;
     flex: initial;
   `
 : css`
     flex: 1;
   `}
-  transition: 0.3s;
-  @media (min-width: 576px) {
-    ${({ isHide }) => isHide
-? css`
-      padding: 0;
-    `
-: css`
-      padding: 20px;
-    `}
-  }
+  transition: calc(var(--od-duration-base) + var(--od-duration-fast));
 `
 
 export const Header = styled.div`
@@ -36,42 +31,42 @@ export const Header = styled.div`
 
   h1 {
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin-top: 0px;
-    margin-bottom: 18px;
+    font-weight: var(--od-font-weight-bold);
+    margin-top: 0;
+    margin-bottom: calc(var(--od-x-space-3-5) + var(--od-space-1));
   }
 
   button {
-    margin-bottom: 18px;
-    height: 44px;
-    margin-right: 40px;
+    margin-bottom: calc(var(--od-x-space-3-5) + var(--od-space-1));
+    block-size: var(--od-x-row-comfortable);
+    margin-right: calc(4 * var(--od-x-space-2-5));
 
     ${props => props.theme.rtl && css`
-      margin-left: 40px;
-      margin-right: 0px;
+      margin-left: calc(4 * var(--od-x-space-2-5));
+      margin-right: 0;
     `}
   }
 `
 
 export const SearchWrapper = styled.div`
-  margin-bottom: 30px;
+  margin-bottom: calc(3 * var(--od-x-space-2-5));
 `
 
 export const ProfessionalListWrapper = styled.div`
-  margin-bottom: 20px;
+  margin-bottom: calc(2 * var(--od-x-space-2-5));
 
   #not-found-source {
-    height: 100%;
+    block-size: 100%;
   }
 `
 
 export const ProfessionalItemContainer = styled.div`
   display: flex;
   align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  padding: var(--od-x-space-2-5) 0;
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
   justify-content: space-between;
-  transition: all 0.3s linear;
+  transition: all calc(var(--od-duration-base) + var(--od-duration-fast)) linear;
   cursor: pointer;
 
   &:hover {
@@ -80,12 +75,13 @@ export const ProfessionalItemContainer = styled.div`
 
   ${({ active }) => active && css`
     background: ${props => props.theme.colors.backgroundInfo};
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
+    border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 
   > svg {
-    font-size: 18px;
+    inline-size: calc(var(--od-x-icon) + var(--od-x-space-half));
+    block-size: calc(var(--od-x-icon) + var(--od-x-space-half));
     color: ${props => props.theme.colors.secundaryLight};
   }
 `
@@ -97,7 +93,7 @@ export const CheckWrapper = styled.div`
   span {
     svg {
       cursor: default !important;
-      font-size: 16px;
+      font-size: var(--od-x-icon);
       color: ${props => props.theme.colors.secundaryLight};
 
       &.active {
@@ -114,35 +110,35 @@ export const CheckWrapper = styled.div`
 `
 
 export const WrapperImage = styled.div`
-  max-width: 38px;
-  max-height: 38px;
-  height: 38px;
-  width: 38px;
+  max-inline-size: var(--od-x-row-image);
+  max-block-size: var(--od-x-row-image);
+  block-size: var(--od-x-row-image);
+  inline-size: var(--od-x-row-image);
   ${({ isSkeleton }) => !isSkeleton && css`
-    box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--od-x-image-shadow);
   `}
-  border-radius: 7.6px;
+  border-radius: var(--od-x-radius-block);
 
   ${props => props.theme?.rtl
 ? css`
-    margin-right: 1px;
+    margin-right: var(--od-x-hairline);
   `
 : css`
-    margin-left: 1px;
+    margin-left: var(--od-x-hairline);
   `}
 `
 
 const ImageStyled = styled.div`
   display: flex;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   box-sizing: border-box;
   position: relative;
   background-repeat: no-repeat, repeat;
   background-size: cover;
   object-fit: cover;
   background-position: center;
-  border-radius: 7.6px;
+  border-radius: var(--od-x-radius-block);
 `
 export const Image = (props) => {
   return (
@@ -156,24 +152,24 @@ export const Image = (props) => {
 }
 
 export const UserInfo = styled.div`
-  margin-left: 15px;
+  margin-left: calc(var(--od-x-space-3-5) + var(--od-x-hairline));
   ${props => props.theme.rtl && css`
-    margin-left: 0px;
-    margin-right: 15px;
+    margin-left: 0;
+    margin-right: calc(var(--od-x-space-3-5) + var(--od-x-hairline));
   `}
 
   h3 {
-    font-weight: 500;
+    font-weight: var(--od-font-weight-medium);
     font-size: var(--od-type-content-size);
-    line-height: 21px;
-    margin-top: 0px;
-    margin-bottom: 1px;
+    line-height: calc(1.5 * var(--od-x-space-3-5));
+    margin-top: 0;
+    margin-bottom: var(--od-x-hairline);
   }
   p {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-secondary-size);
-    line-height: 15px;
-    margin: 0px;
+    line-height: calc(1.5 * var(--od-x-space-2-5));
+    margin: 0;
   }
 `
 
@@ -183,28 +179,28 @@ export const AddBtn = styled.span`
   border: 0;
   font-family: inherit;
   text-align: inherit;
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-control-size);
   display: block;
-  margin-top: 15px;
+  margin-top: calc(var(--od-x-space-3-5) + var(--od-x-hairline));
   cursor: pointer;
   user-select: none;
   color: ${props => props.theme.colors.lightGray};
-  transition: color 0.2s ease;
+  transition: color var(--od-duration-base) ease;
 
   &:hover {
     color: ${props => props.theme.colors.primary};
   }
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
-    outline-offset: 2px;
-    border-radius: ${props => props.theme?.ordering?.radius?.control ?? '4px'};
+    outline: var(--od-focus-ring-width) solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors.primary};
+    outline-offset: var(--od-focus-ring-offset);
+    border-radius: ${props => props.theme?.ordering?.radius?.control ?? 'var(--od-radius-control)'};
   }
 
   @media (pointer: coarse) {
-    min-height: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
-    min-width: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? '44px'};
+    min-height: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? 'var(--od-touch-target-minimum)'};
+    min-width: ${props => props.theme?.ordering?.component?.density?.touchTargetMinimum ?? 'var(--od-touch-target-minimum)'};
   }
 `
 
@@ -218,5 +214,5 @@ export const BottomWrapper = styled.div`
 export const WrapperPagination = styled.div`
   display: flex;
   align-items: center;
-  margin-top: 15px;
+  margin-top: calc(var(--od-x-space-3-5) + var(--od-x-hairline));
 `

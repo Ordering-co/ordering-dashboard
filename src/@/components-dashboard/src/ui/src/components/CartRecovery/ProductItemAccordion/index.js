@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useTheme } from 'styled-components'
-import IosArrowDown from '@meronex/icons/ios/IosArrowDown'
+import { ChevronDown } from '../../Shared/Icon'
 
 import {
   AccordionSection,
@@ -43,7 +43,7 @@ const ProductItemAccordionUI = (props) => {
   const windowSize = useWindowSize()
   const [{ configs }] = useConfig()
   const [setActive, setActiveState] = useState('')
-  const [setHeight, setHeightState] = useState('0px')
+  const [setHeight, setHeightState] = useState('0')
   const [setRotate, setRotateState] = useState('accordion__icon')
 
   const content = useRef(null)
@@ -61,7 +61,7 @@ const ProductItemAccordionUI = (props) => {
     if ((!product?.valid_menu && isCartProduct) || isActionsClick) return
     setActiveState(setActive === '' ? 'active' : '')
     setHeightState(
-      setActive === 'active' ? '0px' : `${content.current.scrollHeight}px`
+      setActive === 'active' ? '0' : `${content.current.scrollHeight}px`
     )
     setRotateState(
       setActive === 'active' ? 'accordion__icon' : 'accordion__icon rotate'
@@ -135,7 +135,7 @@ const ProductItemAccordionUI = (props) => {
                 )}
           </ProductInfo>
 
-          {showArrowIcon && <IosArrowDown className={`${setRotate}`} />}
+          {showArrowIcon && <ChevronDown className={`${setRotate}`} />}
 
           {/* redesign (row 77, M-15): the price no longer waits on `product.valid`; an unavailable line keeps it
               (muted by the row's own dimming) and says why below. Valid products keep the >410px rule (<= 410px: price under the name, row 15). */}
@@ -147,7 +147,7 @@ const ProductItemAccordionUI = (props) => {
                 </span>
                 {(productInfo.ingredients.length > 0 || productInfo.options.length > 0 || product.comment) && (
                   <p>
-                    <IosArrowDown className={`${setRotate}`} />
+                    <ChevronDown className={`${setRotate}`} />
                   </p>
                 )}
               </ProductPrice>

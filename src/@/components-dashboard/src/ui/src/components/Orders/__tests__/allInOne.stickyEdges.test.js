@@ -11,9 +11,9 @@ const styles = readFileSync(path.join(dir, 'styles.js'), 'utf8')
 
 describe('/all-in-one below 1024px: the sticky List / Map switch reaches the top edge of the scroller', () => {
   it('the scroller names its top padding, the same 20px it draws', () => {
-    const container = styles.match(/export const OrdersListContainer = styled\.div`([\s\S]*?)\n`/)[1]
-    expect(container).toMatch(/\n {2}padding: 20px;/)
-    expect(container).toMatch(/--aio-scroll-pad-start: 20px;/)
+    const container = styles.match(/export const OrdersListContainer = styled\.div\.attrs\(\{ className: 'aio-page' \}\)`([\s\S]*?)\n`/)[1]
+    expect(container).toMatch(/\n {2}--aio-scroll-pad-start: calc\(var\(--od-x-space-2-5\) \* 2\);/)
+    expect(container).toMatch(/\n {2}padding: var\(--aio-scroll-pad-start\);/)
   })
 
   it('the switch sticks past that padding', () => {

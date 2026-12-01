@@ -36,13 +36,33 @@ export const getOrderDeliveryReference = (order, parseDate, parseOptions = MACHI
     : parseDate(cdtToutc, parseOptions)
 }
 
+const PREORDER_STATUS = 13
+
+export const REQUESTED_TIME_ETA_CONFIG = 'preorder_eta_requested_time_enabled'
+
+export const isRequestedTimeEtaEnabled = (configs) =>
+  ['1', 1, true].includes(configs?.[REQUESTED_TIME_ETA_CONFIG]?.value)
+
+export const isScheduledOrder = (order) => {
+  if (!order?.delivery_datetime_utc) return false
+  if (parseInt(order?.status, 10) === PREORDER_STATUS) return true
+  if (!order?.created_at) return false
+  const requestedAt = moment.utc(order.delivery_datetime_utc)
+  const createdAt = moment.utc(order.created_at)
+  return requestedAt.isValid() && createdAt.isValid() && requestedAt.isAfter(createdAt)
+}
+
 /**
- * Moment of `delivery reference + eta_time minutes`. Same math the SLA timer
- * uses: targetMin = delivery_datetime + eta_time - now().
+ * Moment of `delivery reference + eta_time minutes`. With `requestedTimeEta`, a scheduled order takes its delivery
+ * reference instead, unless `created_at + eta_time` falls later. Same math the SLA timer uses: targetMin = delivery_datetime + eta_time - now().
  */
-export const getOrderEtaMoment = (order, parseDate, parseOptions = MACHINE_PARSE_OPTIONS) => {
+export const getOrderEtaMoment = (order, parseDate, parseOptions = MACHINE_PARSE_OPTIONS, requestedTimeEta = false) => {
   const _delivery = getOrderDeliveryReference(order, parseDate, parseOptions)
-  return moment(_delivery).add(order?.eta_time, 'minutes')
+  if (!requestedTimeEta || !isScheduledOrder(order)) return moment(_delivery).add(order?.eta_time, 'minutes')
+  const requested = moment(_delivery)
+  if (!order?.created_at) return requested
+  const earliest = moment(parseDate(order.created_at, parseOptions)).add(order?.eta_time, 'minutes')
+  return requested.isValid() && earliest.isAfter(requested) ? earliest : requested
 }
 
 const hasEtaMinutes = (etaTime) => {
@@ -56,10 +76,10 @@ const hasEtaMinutes = (etaTime) => {
  * ETA moment for display, or null when the order has no usable `eta_time` or
  * no delivery date.
  */
-export const getOrderEta = (order, { parseDate }) => {
+export const getOrderEta = (order, { parseDate, requestedTimeEta = false }) => {
   if (!hasEtaMinutes(order?.eta_time)) return null
   if (!order?.delivery_datetime_utc && !order?.delivery_datetime) return null
-  const eta = getOrderEtaMoment(order, parseDate, MACHINE_PARSE_OPTIONS)
+  const eta = getOrderEtaMoment(order, parseDate, MACHINE_PARSE_OPTIONS, requestedTimeEta)
   return eta.isValid() ? eta : null
 }
 
@@ -77,8 +97,8 @@ export const getOrderEta = (order, { parseDate }) => {
  * @param {object} order
  * @param {{ parseDate: Function, formatTime?: string, now?: object }} options
  */
-export const formatOrderEta = (order, { parseDate, formatTime = '24', now } = {}) => {
-  const eta = getOrderEta(order, { parseDate })
+export const formatOrderEta = (order, { parseDate, formatTime = '24', now, requestedTimeEta = false } = {}) => {
+  const eta = getOrderEta(order, { parseDate, requestedTimeEta })
   if (!eta) return null
   const time = eta.format(String(formatTime) === '12' ? 'hh:mm A' : 'HH:mm')
   const reference = now ? moment(now) : moment()

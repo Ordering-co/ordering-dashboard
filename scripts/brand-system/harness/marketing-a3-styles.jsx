@@ -1,4 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { Ellipsis } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
+import { Menu } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product/Menu'
 
 import {
   HeaderContainer as AdHeaderContainer,
@@ -10,7 +12,6 @@ import {
   Title as PosTitle
 } from '../../../src/@/components-dashboard/src/ui/src/components/Marketing/AdBannersListing/PostionItemUI/styles'
 import {
-  ActionSelectorWrapper as BdActionSelectorWrapper,
   BusinessesWrapper as BdBusinessesWrapper,
   FormController as BdFormController,
   HeaderContainer as BdHeaderContainer,
@@ -22,7 +23,6 @@ import {
 } from '../../../src/@/components-dashboard/src/ui/src/components/Marketing/BannerDetails/Businesses/styles'
 import {
   BusinessName as BidBusinessName,
-  DropDownWrapper as BidDropDownWrapper,
   FormController as BidFormController,
   HeaderContainer as BidHeaderContainer,
   Option as BidOption,
@@ -51,7 +51,6 @@ import {
   ErrorText as PjErrorText,
   Field as PjField,
   FieldHint as PjFieldHint,
-  Hero as PjHero,
   ProductOption as PjProductOption,
   ProductPickerEmpty as PjProductPickerEmpty,
   ProductPickerHeader as PjProductPickerHeader,
@@ -60,7 +59,6 @@ import {
   ProductSelectionCount as PjProductSelectionCount,
   PromotionAction as PjPromotionAction,
   PromotionCard as PjPromotionCard,
-  PromotionPagination as PjPromotionPagination,
   ScopeBox as PjScopeBox,
   ScopeHint as PjScopeHint,
   ScopeModeButton as PjScopeModeButton,
@@ -74,6 +72,20 @@ import {
 // surfaces, no controller, SDK, account or network. These screens edit real
 // promotion banners and journeys, so nothing is mounted from any row's
 // index.js — only the styled-components exported by each row's styles.js.
+const DuplicateMenu = ({ label, testId, itemId, iconId }) => {
+  const [selection, setSelection] = useState('')
+  return (
+    <div data-testid={testId}>
+      <Menu
+        label={label}
+        icon={iconId ? props => <Ellipsis {...props} data-testid={iconId} /> : Ellipsis}
+        items={[{ key: 'duplicate', label: <span data-testid={itemId}>Duplicate</span>, onSelect: () => setSelection('Duplicate') }]}
+      />
+      <output>{selection}</output>
+    </div>
+  )
+}
+
 export const MarketingA3StylesFixture = () => {
   return (
     <main data-testid='marketing-a3-styles' style={{ display: 'grid', gap: 24, maxWidth: 760, minWidth: 0, padding: 24 }}>
@@ -102,13 +114,7 @@ export const MarketingA3StylesFixture = () => {
         <label htmlFor='fixture-marketing-a3-bd-form-controller' data-testid='bd-form-controller'>Banner title</label>
         <input id='fixture-marketing-a3-bd-form-controller' />
       </BdFormController>
-      <BdActionSelectorWrapper data-testid='bd-action-selector-wrapper'>
-        <div>
-          <div>
-            <button type='button' className='dropdown-item' data-testid='bd-action-selector'>Duplicate</button>
-          </div>
-        </div>
-      </BdActionSelectorWrapper>
+      <DuplicateMenu label='Promotion actions' testId='bd-action-selector-wrapper' itemId='bd-action-selector' />
       <BdBusinessesWrapper data-testid='bd-businesses-wrapper'>
         <p data-testid='bd-businesses'>Visible to 3 businesses</p>
       </BdBusinessesWrapper>
@@ -120,13 +126,7 @@ export const MarketingA3StylesFixture = () => {
       <BidHeaderContainer data-testid='bid-header-wrapper'>
         <h1 data-testid='bid-header'>Banner image</h1>
       </BidHeaderContainer>
-      <BidDropDownWrapper data-testid='bid-drop-down-wrapper'>
-        <div>
-          <div>
-            <button type='button' className='dropdown-item' data-testid='bid-drop-down'>Duplicate</button>
-          </div>
-        </div>
-      </BidDropDownWrapper>
+      <DuplicateMenu label='Banner actions' testId='bid-drop-down-wrapper' itemId='bid-drop-down' />
       <BidUploadImageIconContainer data-testid='bid-upload-image-icon-wrapper'>
         <p data-testid='bid-upload-image-icon'>Upload image</p>
       </BidUploadImageIconContainer>
@@ -161,10 +161,6 @@ export const MarketingA3StylesFixture = () => {
       <PbAddNewBanner data-testid='pb-add-new-banner'>Add new banner</PbAddNewBanner>
       <PbInfoContent data-testid='pb-info-content'>Banners run across all businesses.</PbInfoContent>
 
-      <PjHero data-testid='pj-hero-wrapper'>
-        <h2 data-testid='pj-hero'>Promotion journeys</h2>
-        <p data-testid='pj-hero-2'>Build a guided promotion for your customers.</p>
-      </PjHero>
       <PjTemplateContent data-testid='pj-template-content-wrapper'>
         <h3 data-testid='pj-template-content'>Welcome discount</h3>
         <p data-testid='pj-template-content-2'>Give new customers a first-order discount.</p>
@@ -180,7 +176,6 @@ export const MarketingA3StylesFixture = () => {
       </PjPromotionCard>
       <PjStatus data-testid='pj-status'>Active</PjStatus>
       <PjPromotionAction type='button' data-testid='pj-promotion-action'>Edit</PjPromotionAction>
-      <PjPromotionPagination data-testid='pj-promotion-pagination'>Page 1 of 2</PjPromotionPagination>
       <PjBuilderHeader data-testid='pj-builder-header-wrapper'>
         <h2 data-testid='pj-builder-header'>New journey</h2>
         <p data-testid='pj-builder-header-2'>Set up a promotion journey.</p>
@@ -228,16 +223,8 @@ export const MarketingA3StylesFixture = () => {
         <BdUploadImageIconContainer data-testid='bd-upload-icon-wrapper'>
           <svg data-testid='bd-upload-icon' />
         </BdUploadImageIconContainer>
-        <BdActionSelectorWrapper data-testid='bd-action-icon-wrapper'>
-          <button type='button' aria-label='Promotion actions'>
-            <svg data-testid='bd-action-icon' />
-          </button>
-        </BdActionSelectorWrapper>
-        <BidDropDownWrapper data-testid='bid-dropdown-icon-wrapper'>
-          <button type='button' aria-label='Banner actions'>
-            <svg data-testid='bid-dropdown-icon' />
-          </button>
-        </BidDropDownWrapper>
+        <DuplicateMenu label='Promotion actions' testId='bd-action-icon-wrapper' iconId='bd-action-icon' />
+        <DuplicateMenu label='Banner actions' testId='bid-dropdown-icon-wrapper' iconId='bid-dropdown-icon' />
         <BidUploadImageIconContainer data-testid='bid-upload-icon-wrapper'>
           <svg data-testid='bid-upload-icon' />
         </BidUploadImageIconContainer>

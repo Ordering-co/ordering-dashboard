@@ -1,3 +1,5 @@
+import { importJobId } from './menuImportJob'
+
 /**
  * Last menu import per {project, businessId, source}, kept in localStorage so the
  * Importers panel can show it after a reload.
@@ -16,6 +18,9 @@ export const IMPORT_STALE_AFTER_MS = 15 * 60 * 1000
 export const RUN_EXPIRES_AFTER_HOURS = 1
 
 export const RUN_EXPIRES_AFTER_MS = RUN_EXPIRES_AFTER_HOURS * 60 * 60 * 1000
+const JOB_TTL = 24 * 60 * 60 * 1000
+export const hasLiveJob = (run, now = Date.now()) =>
+  importJobId(run?.job?.id) && now - Date.parse(run.job.createdAt) < JOB_TTL
 
 const listeners = new Set()
 const cache = new Map()
@@ -122,6 +127,7 @@ const lastActivityAt = (run) =>
 
 export const isRunExpired = (run, now = Date.now()) => {
   if (!run) return false
+  if (run.job) return !hasLiveJob(run, now)
   const lastActivity = lastActivityAt(run)
   if (!Number.isFinite(lastActivity)) return true
   return now - lastActivity > RUN_EXPIRES_AFTER_MS

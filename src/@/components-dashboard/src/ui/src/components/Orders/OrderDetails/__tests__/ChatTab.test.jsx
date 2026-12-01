@@ -290,7 +290,7 @@ describe('ChatTab: sending', () => {
     const { container } = renderChat()
     await screen.findByText('Where is my order?')
     const input = container.querySelector('input[type="file"]')
-    expect(input).toHaveAttribute('accept', 'image/png,image/jpg,image/jpeg')
+    expect(input).toHaveAttribute('accept', 'image/png,image/jpg,image/jpeg,image/webp')
     const file = new File(['x'], 'photo.png', { type: 'image/png' })
     fireEvent.change(input, { target: { files: [file] } })
     const preview = await screen.findByRole('img', { name: 'Image' })
@@ -301,6 +301,16 @@ describe('ChatTab: sending', () => {
     const body = JSON.parse(postCalls()[0][1].body)
     expect(body.type).toBe(3)
     expect(body.file).toMatch(/^data:image\/png/)
+  })
+
+  it('attaches and sends a WebP image as a data URL', async () => {
+    const { container } = renderChat()
+    await screen.findByText('Where is my order?')
+    fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [new File(['x'], 'photo.webp', { type: 'image/webp' })] } })
+    expect((await screen.findByRole('img', { name: 'Image' })).getAttribute('src')).toMatch(/^data:image\/webp/)
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(postCalls()).toHaveLength(1))
+    expect(JSON.parse(postCalls()[0][1].body)).toMatchObject({ type: 3, file: 'data:image/webp;base64,eA==' })
   })
 
   it('shows what the server refused', async () => {

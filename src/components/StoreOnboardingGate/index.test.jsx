@@ -1,12 +1,12 @@
 import React from 'react'
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, Redirect, Route, Switch, useLocation } from 'react-router-dom'
 import { vi, afterEach, beforeEach, describe, it, expect } from 'vitest'
 import { StoreOnboardingGate } from './index'
 import { createDraft, draftKey } from '../../@/components-dashboard/src/utils/storeOnboarding'
-const state = vi.hoisted(() => ({ session: {}, root: 'https://test/project', discover: vi.fn(), clearMedia: vi.fn() }))
+const state = vi.hoisted(() => ({ session: {}, root: 'https://test/project', discover: vi.fn(), clearMedia: vi.fn(), arrival: { status: 'none', retry: vi.fn() } }))
 vi.mock('../../@/components-dashboard/src/utils/storeOnboardingDraftMedia', () => ({ deleteDraftMedia: (...args) => state.clearMedia(...args) }))
-vi.mock('~ui/src/styles/Buttons', () => ({ Button: props => <button {...props} /> }))
+vi.mock('~ui/src/components/Shared/Product/Button', () => ({ Button: props => <button {...props} /> }))
 vi.mock('~components', () => ({
   useApi: () => [{ root: state.root }],
   useSession: () => [state.session, { logout: vi.fn() }],
@@ -14,15 +14,17 @@ vi.mock('~components', () => ({
 }))
 vi.mock('../../@/components-dashboard/src/utils/useStoreOnboardingLanguage', () => ({ useStoreOnboardingLanguage: () => [null, (key, fallback) => fallback] }))
 vi.mock('../../@/components-dashboard/src/utils/storeOnboardingApi', () => ({ createOnboardingApi: () => ({ discover: state.discover }) }))
+vi.mock('../../@/components-dashboard/src/ui/src/hooks/useOnboardingArrival', () => ({ useOnboardingArrival: () => state.arrival }))
 vi.mock('../../pages/StoreOnboarding', () => ({ StoreOnboarding: ({ onComplete }) => <><button onClick={onComplete}>Finish walkthrough</button><button onClick={() => onComplete('orders')}>Open Orders manager</button><button onClick={() => onComplete('https://evil.example')}>Invalid destination</button></> }))
 const mount = () => render(<MemoryRouter><StoreOnboardingGate><div>Normal dashboard</div></StoreOnboardingGate></MemoryRouter>)
 beforeEach(() => {
   localStorage.clear()
   state.session = { auth: true, token: 'session', user: { id: 1, level: 0 } }
   state.discover.mockReset()
+  state.arrival = { status: 'none', retry: vi.fn() }
   state.clearMedia.mockReset(); state.clearMedia.mockImplementation(async (key, beforeDelete) => beforeDelete ? beforeDelete() : true)
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.unstubAllEnvs() })
 describe('local first store gate', () => {
   it('leaves the dashboard visible until an empty project is confirmed, then gates until Continue', async () => {
     let finish
@@ -202,4 +204,101 @@ it('cleans the discarded draft media when discovery confirms a reset', async () 
   expect(state.clearMedia).toHaveBeenCalledOnce()
   expect(state.clearMedia.mock.calls[0][0]).toBe(key)
   expect(localStorage.getItem(key)).toBeNull()
+})
+
+describe('website onboarding arrival', () => {
+  it('leaves a project that did not come from the onboarding exactly as it is in production: no check, no gate', async () => {
+    vi.stubEnv('DEV', false)
+    state.discover.mockResolvedValue(true)
+    mount()
+    expect(screen.getByText('Normal dashboard')).toBeTruthy()
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(state.discover).not.toHaveBeenCalled()
+    expect(screen.getByText('Normal dashboard')).toBeTruthy()
+  })
+
+  it('opens the walkthrough in production when the arrival needs the owner to review the store', async () => {
+    vi.stubEnv('DEV', false)
+    state.arrival = { status: 'needs-review', retry: vi.fn() }
+    localStorage.setItem(draftKey(state.root, 1), JSON.stringify(createDraft('owner@example.com')))
+    state.discover.mockResolvedValue(true)
+    mount()
+    await screen.findByText('Finish walkthrough')
+    expect(screen.queryByText('Normal dashboard')).toBeNull()
+    expect(state.discover).toHaveBeenCalledOnce()
+  })
+
+  it('does not open the walkthrough over an arrival that is loading or applying, even on localhost', async () => {
+    state.discover.mockResolvedValue(true)
+    for (const status of ['loading', 'applying']) {
+      state.arrival = { status, retry: vi.fn() }
+      const view = mount()
+      expect(screen.getByText('Normal dashboard')).toBeTruthy()
+      await new Promise(resolve => setTimeout(resolve, 20))
+      expect(screen.queryByText('Finish walkthrough')).toBeNull()
+      view.unmount()
+    }
+    expect(state.discover).not.toHaveBeenCalled()
+  })
+
+  it('on localhost, waits while the arrival is still checking, so /home never bounces through /onboarding/store', async () => {
+    // Without the wait, the gate opened /onboarding/store, the arrival then went to `loading`, the gate stepped aside and the route
+    // `/onboarding/store -> /home` sent the page back to /home.
+    state.discover.mockResolvedValue(true)
+    const paths = []
+    const Trace = () => { paths.push(useLocation().pathname); return null }
+    const tree = () => (
+      <MemoryRouter initialEntries={['/home']}>
+        <Trace />
+        <StoreOnboardingGate><Switch><Route exact path='/onboarding/store'><Redirect to='/home' /></Route><Route><div>Normal dashboard</div></Route></Switch></StoreOnboardingGate>
+      </MemoryRouter>
+    )
+    state.arrival = { status: 'checking', retry: vi.fn() }
+    const view = render(tree())
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(state.discover).not.toHaveBeenCalled()
+    state.arrival = { status: 'loading', retry: vi.fn() }
+    view.rerender(tree())
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(paths.every(path => path === '/home')).toBe(true)
+    expect(screen.getByText('Normal dashboard')).toBeTruthy()
+  })
+
+  it('takes over once the applying arrival ends in a review', async () => {
+    state.discover.mockResolvedValue(true)
+    state.arrival = { status: 'applying', retry: vi.fn() }
+    const view = mount()
+    expect(screen.getByText('Normal dashboard')).toBeTruthy()
+    state.arrival = { status: 'needs-review', retry: vi.fn() }
+    view.rerender(<MemoryRouter><StoreOnboardingGate><div>Normal dashboard</div></StoreOnboardingGate></MemoryRouter>)
+    await screen.findByText('Finish walkthrough')
+  })
+
+  it('keeps ready, none and error arrivals out of the way on localhost like any other project', async () => {
+    state.discover.mockResolvedValue(false)
+    for (const status of ['none', 'ready', 'error']) {
+      state.arrival = { status, retry: vi.fn() }
+      const view = mount()
+      await screen.findByText('Normal dashboard')
+      view.unmount()
+    }
+  })
+
+  it('asks the arrival to read the store again after the walkthrough created it', async () => {
+    vi.stubEnv('DEV', false)
+    state.arrival = { status: 'needs-review', retry: vi.fn() }
+    localStorage.setItem(draftKey(state.root, 1), JSON.stringify(createDraft('owner@example.com')))
+    state.discover.mockResolvedValue(true)
+    mount()
+    fireEvent.click(await screen.findByText('Finish walkthrough'))
+    await waitFor(() => expect(state.arrival.retry).toHaveBeenCalledOnce())
+  })
+
+  it('does not touch the arrival when a local walkthrough finishes', async () => {
+    state.discover.mockResolvedValue(true)
+    mount()
+    fireEvent.click(await screen.findByText('Finish walkthrough'))
+    await screen.findByText('Normal dashboard')
+    expect(state.arrival.retry).not.toHaveBeenCalled()
+  })
 })

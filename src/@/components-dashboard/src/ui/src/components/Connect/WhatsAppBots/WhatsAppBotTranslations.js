@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button } from '../../../styles'
+import { Button } from '../../Shared/Product'
 import {
   ErrorBox,
   Hint,
@@ -73,7 +73,7 @@ export const WhatsAppBotTranslations = (props) => {
         {error && (
           <ErrorBox role='alert'>
             <p>{error.map(code => t(code, code)).join(', ')}</p>
-            <Button type='button' color='primary' borderRadius='8px' onClick={reloadBotTranslations}>
+            <Button variant='primary' onClick={reloadBotTranslations}>
               {t('RETRY', 'Retry')}
             </Button>
           </ErrorBox>
@@ -93,9 +93,6 @@ export const WhatsAppBotTranslations = (props) => {
         )}
 
         <Button
-          type='button'
-          color='lightPrimary'
-          borderRadius='8px'
           disabled={loading || entries.length === 0}
           onClick={() => setOpen(true)}
         >

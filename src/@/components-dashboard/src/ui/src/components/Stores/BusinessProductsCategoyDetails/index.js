@@ -1,22 +1,13 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { ArrowsAngleContract, ArrowsAngleExpand, ThreeDots } from 'react-bootstrap-icons'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { useTheme } from 'styled-components'
 import {
   useLanguage
 } from '~components'
 import { BusinessProductsCategoyDetails as BusinessProductsCategoyDetailsController } from '../../../../../components/BusinessProductsCategoyDetails'
-import {
-  Alert,
-  Confirm,
-  Button
-} from '~ui'
-import { Dialog } from '../../Shared/Product'
+import { Ellipsis, Maximize2, Minimize2 } from '../../Shared/Icon'
+import { AlertDialog, Button, ConfirmDialog, Dialog, IconButton, Menu, Skeleton } from '../../Shared/Product'
 
-import { IconButton, Switch } from '../../../styles'
+import { Switch } from '../../../styles'
 import { SeoOptions } from '../SeoOptions'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 import { addQueryToUrl } from '../../../utils'
@@ -32,8 +23,7 @@ import {
   CategoryTypeImage,
   BtnWrapper,
   CategoryNameWrapper,
-  RightHeader,
-  ActionSelectorWrapper
+  RightHeader
 } from './styles'
 
 const BusinessProductsCategoyDetailsUI = (props) => {
@@ -56,7 +46,6 @@ const BusinessProductsCategoyDetailsUI = (props) => {
   } = props
 
   const query = new URLSearchParams(useLocation().search)
-  const theme = useTheme()
   const [, t] = useLanguage()
   const { width } = useWindowSize()
 
@@ -88,8 +77,8 @@ const BusinessProductsCategoyDetailsUI = (props) => {
     const element = document.getElementById('editCategory')
     if (!element) return
 
-    if (isExpand) element.style.width = '500px'
-    else element.style.width = 'var(--app-width, 100vw)'
+    // collapsed: the width the Sheet has by itself
+    element.style.width = isExpand ? '' : 'var(--app-width, 100vw)'
     setIsExpand(prev => !prev)
   }
 
@@ -128,22 +117,22 @@ const BusinessProductsCategoyDetailsUI = (props) => {
               <>
                 <HeaderContainer>
                   <BusinessEnableWrapper className='business_enable_control'>
-                    <Skeleton width={100} />
-                    <Skeleton width={50} />
+                    <Skeleton size='40%' />
+                    <Skeleton size='20%' />
                   </BusinessEnableWrapper>
-                  <Skeleton width={30} height={30} />
+                  <Skeleton size='var(--od-x-control-height-lg)' block='var(--od-x-control-height-lg)' />
                 </HeaderContainer>
                 <CategoryTypeImage>
-                  <Skeleton width={300} height={300} />
+                  <Skeleton block='100%' />
                 </CategoryTypeImage>
                 <CategoryNameWrapper>
                   <label>
-                    <Skeleton width={70} />
+                    <Skeleton size='20%' />
                   </label>
-                  <Skeleton width={300} />
+                  <Skeleton />
                 </CategoryNameWrapper>
                 <BtnWrapper>
-                  <Skeleton width={70} height={30} />
+                  <Skeleton size='var(--od-x-dialog-sm)' block='var(--od-x-control-height-lg)' />
                 </BtnWrapper>
               </>
                 )
@@ -168,39 +157,28 @@ const BusinessProductsCategoyDetailsUI = (props) => {
                         )}
                   </BusinessEnableWrapper>
                   <RightHeader>
-                    <ActionSelectorWrapper>
-                      <Button
-                        className='snooze'
-                        color='lightGreen'
-                        borderRadius='8px'
-                        onClick={() => setIsCategorySnooze(true)}
-                      >
-                        {t('SNOOZE', 'Snooze')}
-                      </Button>
-                    </ActionSelectorWrapper>
+                    <Button onClick={() => setIsCategorySnooze(true)}>
+                      {t('SNOOZE', 'Snooze')}
+                    </Button>
                     {width > 576 && (
                       <IconButton
-                        color='black'
+                        icon={isExpand ? Minimize2 : Maximize2}
+                        label={isExpand ? t('COLLAPSE', 'Collapse') : t('CLICK_TO_EXPAND', 'Click to expand')}
+                        aria-expanded={isExpand}
                         onClick={() => expandSideBar()}
-                      >
-                        {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-                      </IconButton>
+                      />
                     )}
                     {!isAddMode && (
-                      <ActionSelectorWrapper>
-                        <DropdownButton
-                          className='product_actions'
-                          menuAlign={theme?.rtl ? 'left' : 'right'}
-                          title={<ThreeDots />}
-                          id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                        >
-                          <Dropdown.Item
-                            onClick={() => handleDeleteClick()}
-                          >
-                            {t('DELETE', 'Delete')}
-                          </Dropdown.Item>
-                        </DropdownButton>
-                      </ActionSelectorWrapper>
+                      <Menu
+                        label={t('MORE_ACTIONS', 'More actions')}
+                        icon={Ellipsis}
+                        items={[{
+                          key: 'delete',
+                          label: t('DELETE', 'Delete'),
+                          tone: 'danger',
+                          onSelect: () => handleDeleteClick()
+                        }]}
+                      />
                     )}
                   </RightHeader>
                 </HeaderContainer>
@@ -261,26 +239,25 @@ const BusinessProductsCategoyDetailsUI = (props) => {
           onClose={() => setIsCategorySnooze(false)}
         />
       </Dialog>
-      <Alert
+      <AlertDialog
         title={t('CATEGORY', 'Category')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        width='700px'
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={t('WEB_APPNAME', 'Ordering')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

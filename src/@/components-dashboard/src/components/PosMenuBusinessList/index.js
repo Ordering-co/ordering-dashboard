@@ -53,6 +53,7 @@ export const PosMenuBusinessList = (props) => {
   const [integrationsList, setIntegrationsList] = useState({ loading: false, error: null, thirdPartyIntegrations: [] })
   const [installingPluginRoot, setInstallingPluginRoot] = useState(null)
   const [checkingPluginRoot, setCheckingPluginRoot] = useState(null)
+  const [enablingPluginId, setEnablingPluginId] = useState(null)
   const installingPluginRef = useRef(false)
   const [countriesState, setCountriesState] = useState({ countries: [], loading: true, error: null, enabled: false })
   const [citiesList, setCitiesList] = useState([])
@@ -64,9 +65,10 @@ export const PosMenuBusinessList = (props) => {
   const [searchValue, setSearchValue] = useState(null)
   const [selectedBusinessActiveState, setSelectedBusinessActiveState] = useState(defaultActive ?? true)
   const [businessTypeSelected, setBusinessTypeSelected] = useState(null)
-  // the id of the sales channel chosen in the header's Channel filter (/connect/sales-channels; the page turns it on
-  // with salesChannelsFilterEnabled, see PosMenu/index.js). It needs api-core #3629: an older API drops the whole `where`
-  // (search, status, type) when this one is present. Off (other kinds) it stays null and getBusinesses never adds it.
+  // the id of the integration chosen in the list's filter: the Channel of /connect/sales-channels and the POS of
+  // /connect/pos-menu (the page turns it on with salesChannelsFilterEnabled, see PosMenu/index.js). It needs api-core #3629: an
+  // older API drops the whole `where` (search, status, type) when this one is present. Off (importers) it stays null and
+  // getBusinesses never adds it.
   const [channelFilterSelected, setChannelFilterSelected] = useState(salesChannelsFilterEnabled ? (defaultChannel ?? null) : null)
   const [businessIds, setBusinessIds] = useState([])
   const [filterValues, setFilterValues] = useState({})
@@ -449,6 +451,41 @@ export const PosMenuBusinessList = (props) => {
       return { integration: await resolvePluginInstall(integration, plugin) }
     } finally {
       setCheckingPluginRoot(null)
+    }
+  }
+
+  /**
+   * Enable the plugin of an integration that is disabled (the same call as
+   * the switch of Settings › Developers): it is enabled for the whole
+   * project, so every store connected to it syncs again. Reads the
+   * integrations again and returns whether it worked.
+   */
+  const handleEnablePlugin = async (integration) => {
+    const pluginId = integration?.plugin?.id ?? integration?.plugin_id
+    if (!pluginId || enablingPluginId) return false
+    setEnablingPluginId(pluginId)
+    try {
+      const response = await fetch(`${ordering.root}/plugins/${pluginId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.token}`
+        },
+        body: JSON.stringify({ enabled: true })
+      })
+      const content = await response.json()
+      if (content?.error) {
+        showToast(ToastType.Error, Array.isArray(content?.result) ? content.result.join(', ') : (content?.result || t('ERROR', 'Error')))
+        return false
+      }
+      await getIntegrations()
+      showToast(ToastType.Success, t('INTEGRATION_PLUGIN_ENABLED', '_name_ plugin enabled.').replace('_name_', () => integration?.name || t('INTEGRATION', 'Integration')))
+      return true
+    } catch (err) {
+      showToast(ToastType.Error, t('INTEGRATION_REQUEST_FAILED', 'The integration did not respond. Please try again.'))
+      return false
+    } finally {
+      setEnablingPluginId(null)
     }
   }
 
@@ -838,6 +875,8 @@ export const PosMenuBusinessList = (props) => {
             handleInstallPosIntegration={handleInstallPosIntegration}
             checkingPluginRoot={checkingPluginRoot}
             handleCheckPluginInstall={handleCheckPluginInstall}
+            enablingPluginId={enablingPluginId}
+            handleEnablePlugin={handleEnablePlugin}
             handleSucessAddBusiness={handleSucessAddBusiness}
             handleChangeBusinessIds={handleChangeBusinessIds}
             handleEnableAllBusiness={handleEnableAllBusiness}

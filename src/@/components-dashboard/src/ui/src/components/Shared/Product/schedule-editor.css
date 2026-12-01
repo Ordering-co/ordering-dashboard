@@ -143,7 +143,7 @@
 
 .odc-sched-select:disabled {
   cursor: not-allowed;
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
 }
 
 /* ── Copy dialog ── */

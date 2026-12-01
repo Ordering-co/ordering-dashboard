@@ -24,12 +24,13 @@ const describedBy = (own, popupId) => [own, popupId].filter(Boolean).join(' ') |
  * other element (a span, a styled text) is made focusable with `tabIndex={0}` so the note is reachable by Tab; a
  * `tabIndex` the child already has is kept. `content` is already translated; without it (null, false or empty
  * text) the child renders alone, with no extra tab stop. `side` and `align` place the popup (it flips at the
- * window edge); `delay` is the hover wait in milliseconds. `className` goes on the popup.
+ * window edge); `delay` is the hover wait in milliseconds. `className` goes on the popup. `closeOnClick` stays
+ * true so a press does not open the note; pass false when the trigger is an info icon that has to open on press.
  *
  * Inside a Product dialog or sheet the popup mounts in the same shared host, so it stays above the layer and is
  * not made inert with the page behind it.
  */
-export const Tooltip = ({ content, children, side = 'top', align = 'center', delay, closeDelay, dir, className }) => {
+export const Tooltip = ({ content, children, side = 'top', align = 'center', delay, closeDelay, closeOnClick = true, dir, className }) => {
   const direction = useProductDir(dir)
   const [host, setHost] = useState(null)
   const [open, setOpen] = useState(false)
@@ -46,6 +47,7 @@ export const Tooltip = ({ content, children, side = 'top', align = 'center', del
         render={trigger}
         delay={delay}
         closeDelay={closeDelay}
+        closeOnClick={closeOnClick}
         tabIndex={focusable || trigger.props.tabIndex != null ? undefined : 0}
         aria-describedby={describedBy(trigger.props['aria-describedby'], open && popupId)}
       />

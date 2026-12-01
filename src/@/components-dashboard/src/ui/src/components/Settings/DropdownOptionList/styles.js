@@ -1,74 +1,71 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+
+import { Sheet } from '../../Shared/Product'
 
 export const DropdownOptionsContainer = styled.div`
   overflow: auto;
 `
 
 export const DropdownOptionWrapper = styled.div`
-  min-width: 700px;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  width: 100%;
+  min-width: var(--od-x-dialog-schedule);
+  border-bottom-width: var(--od-x-hairline);
+  border-bottom-style: solid;
+  border-bottom-color: var(--od-border);
+  inline-size: 100%;
   display: flex;
   align-items: center;
-  padding: 10px 0;
+  padding: var(--od-x-space-2-5) 0;
 
-  ${({ isHeader }) => isHeader
-? css`
-    border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};
+  &[data-header] {
+    border-bottom-color: var(--od-border-strong);
     > div {
-      font-weight: 700;
+      font-weight: var(--od-font-weight-bold);
     }
-  `
-: css`
+  }
+
+  &:not([data-header]) {
     cursor: pointer;
     &:hover {
-      background-color: ${props => props.theme.colors.borderColor};
+      background-color: var(--od-x-hover);
     }
-  `}
+  }
 
-  ${({ active }) => active && css`
-    background-color: ${props => props.theme.colors.lightPrimary};
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
-  `}
+  &[data-active] {
+    background-color: var(--od-x-selected);
+    border-top-width: var(--od-x-hairline);
+    border-top-style: solid;
+    border-top-color: var(--od-action);
+    border-bottom-width: var(--od-x-hairline);
+    border-bottom-style: solid;
+    border-bottom-color: var(--od-action);
+  }
 `
 
 export const DropdownOptionName = styled.div`
   font-size: var(--od-type-content-size);
-  width: 30%;
+  inline-size: 30%;
   display: flex;
   align-items: center;
 `
 
 export const CityName = styled.div`
-  width: 30%;
+  inline-size: 30%;
   font-size: var(--od-type-content-size);
   box-sizing: border-box;
+  padding-inline-start: var(--od-space-4);
 
-  ${props => props.theme.colors.rtl
-? css`
-    padding-right: 15px;
-  `
-: css`
-    padding-left: 15px;
-  `}
-
-  ${({ isHeader }) => !isHeader && css`
-    height: 40px;
+  &:not([data-header]) {
+    height: var(--od-x-control-height-lg);
     display: flex;
     align-items: center;
-    ${props => props.theme.colors.rtl
-? css`
-      border-right: 1px solid ${props => props.theme.colors.borderColor};
-    `
-: css`
-      border-left: 1px solid ${props => props.theme.colors.borderColor};
-    `}
-  `}
+    border-inline-start-width: var(--od-x-hairline);
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--od-border);
+  }
 
   div {
     border: none;
-    padding: 0px;
+    padding: 0;
     pointer-events: none;
     svg {
       display: none;
@@ -78,37 +75,27 @@ export const CityName = styled.div`
 
 export const CountryName = styled.div`
   font-size: var(--od-type-content-size);
-  width: 20%;
+  inline-size: 20%;
   box-sizing: border-box;
   div {
     border: none;
-    padding: 0px;
+    padding: 0;
     pointer-events: none;
     svg {
       display: none;
     }
   }
 
-  ${props => props.theme.colors.rtl
-? css`
-    padding-right: 15px;
-  `
-: css`
-    padding-left: 15px;
-  `}
+  padding-inline-start: var(--od-space-4);
 
-  ${({ isHeader }) => !isHeader && css`
-    height: 40px;
+  &:not([data-header]) {
+    height: var(--od-x-control-height-lg);
     display: flex;
     align-items: center;
-    ${props => props.theme.colors.rtl
-? css`
-      border-right: 1px solid ${props => props.theme.colors.borderColor};
-    `
-: css`
-      border-left: 1px solid ${props => props.theme.colors.borderColor};
-    `}
-  `}
+    border-inline-start-width: var(--od-x-hairline);
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--od-border);
+  }
 `
 
 export const ActionsContainer = styled.div`
@@ -117,27 +104,16 @@ export const ActionsContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding-top: var(--od-space-2);
+  padding-bottom: var(--od-space-2);
   box-sizing: border-box;
+  padding-inline-start: var(--od-space-4);
 
-  ${props => props.theme.colors.rtl
-? css`
-    padding-right: 15px;
-  `
-: css`
-    padding-left: 15px;
-  `}
-
-  ${({ isHeader }) => !isHeader && css`
-    ${props => props.theme.colors.rtl
-? css`
-      border-right: 1px solid ${props => props.theme.colors.borderColor};
-    `
-: css`
-      border-left: 1px solid ${props => props.theme.colors.borderColor};
-    `}
-  `}
+  &:not([data-header]) {
+    border-inline-start-width: var(--od-x-hairline);
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--od-border);
+  }
 `
 
 export const EnableWrapper = styled.div`
@@ -147,91 +123,18 @@ export const EnableWrapper = styled.div`
 
   span {
     font-size: var(--od-type-control-size);
-    color: ${props => props.theme.colors.headingColor};
-
-    ${props => props.theme?.rtl
-? css`
-      padding-left: 10px;
-    `
-: css`
-      padding-right: 10px;
-    `}
+    color: var(--od-text);
+    padding-inline-end: var(--od-x-space-2-5);
   }
 `
 
 export const ActionSelectorWrapper = styled.div`
-  ${props => props.theme?.rtl
-? css`
-    margin-right: 20px;
-  `
-: css`
-    margin-left: 20px;
-  `}
-  button {
-    background: transparent !important;
-    border: none;
-    padding: 0px;
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-    }
-
-    &:after {
-      display: none;
-    }
-  }
-
-  .show {
-    button {
-      background: ${props => props.theme.colors.secundary} !important;
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-      }
-      .dropdown-item:last-child {
-        color: #E63757;
-      }
-    }
-  }
+  margin-inline-start: var(--od-space-4);
 `
 
 export const CheckboxWrapper = styled.div`
   display: flex;
-  cursor: pointer;
-
-  ${props => props.theme?.rtl
-? css`
-    margin-left: 20px;
-  `
-: css`
-    margin-right: 20px;
-  `}
-  svg {
-    font-size: 24px;
-    color: ${props => props.theme.colors.secundaryLight};
-  }
-
-  ${({ active }) => active && css`
-    svg {
-      color: ${props => props.theme.colors.primary};
-    }
-  `}
+  margin-inline-end: var(--od-space-4);
 `
 
 export const PagesBottomContainer = styled.div`
@@ -239,6 +142,13 @@ export const PagesBottomContainer = styled.div`
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  row-gap: 10px;
-  margin: 15px 0;
+  row-gap: var(--od-x-space-2-5);
+  margin: var(--od-space-4) 0;
+`
+
+// the zone panel was 550px wide; Sheet's own width is narrower, so it takes the panel width (&&& beats the Sheet's own rule)
+export const ZoneSheet = styled(Sheet)`
+  &&& {
+    inline-size: var(--od-x-panel);
+  }
 `

@@ -1,0 +1,20 @@
+/*
+ *  · The sign-up date rule of a campaign: «Before» or «Date range» with its calendar, and «Done» at the end.
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only (C17). Prefix odc-signup-option-.
+ */
+
+.odc-signup-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+/* the button stays at the end of the scrolling area it sits in, as the old wrapper did */
+.odc-signup-option-actions {
+  position: sticky;
+  inset-block-start: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--od-space-4);
+}

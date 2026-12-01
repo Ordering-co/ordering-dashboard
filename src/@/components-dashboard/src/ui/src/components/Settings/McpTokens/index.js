@@ -1,11 +1,8 @@
 import React, { useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { ChevronDown, ChevronRight } from 'react-bootstrap-icons'
 
 import { useLanguage, useUtils, McpTokens as McpTokensController } from '../../../../../index'
-import { Button } from '../../../styles'
-import { Alert, Confirm, Modal } from '../../Shared'
+import { AlertDialog, Button, ConfirmDialog, EmptyState, InlineNotice, Skeleton } from '../../Shared/Product'
+import { ChevronDown, ChevronRight } from '../../Shared/Icon'
 import { McpTokenForm } from './McpTokenForm'
 import { getMcpDataNotice } from '../../../../../components/McpTokens/notice'
 import { McpSetupGuide } from './McpSetupGuide'
@@ -15,12 +12,11 @@ import {
   ComingSoon,
   Container,
   CopyRow,
-  EmptyState,
+  DangerLinkAction,
   Header,
   InactiveToggle,
   LinkAction,
   LoadMore,
-  Notice,
   ScopePill,
   Section,
   SectionHeader,
@@ -45,7 +41,8 @@ const McpTokensUI = (props) => {
     loadMoreTokens,
     handleCreateToken,
     handleRevokeToken,
-    cleanActionError
+    cleanActionError,
+    hideHeader // the host (a Sheet) already titles the panel
   } = props
 
   const [languageState, t] = useLanguage()
@@ -102,9 +99,23 @@ const McpTokensUI = (props) => {
     })
   }
 
+  // The ghost of the key list: the same cards the list draws once it loads
+  const tokenSkeleton = (
+    <TokenList aria-hidden='true'>
+      {[0, 1].map(index => (
+        <TokenCard key={index}>
+          <TokenMain>
+            <Skeleton size='40%' />
+            <Skeleton size='60%' />
+          </TokenMain>
+        </TokenCard>
+      ))}
+    </TokenList>
+  )
+
   const renderHeader = () => (
     <Header>
-      <h1>{t('MCP_TITLE', 'MCP (Claude Code & Codex)')}</h1>
+      {!hideHeader && <h1>{t('MCP_TITLE', 'MCP (Claude Code & Codex)')}</h1>}
       <p>{t('MCP_DESCRIPTION', 'Connect an AI assistant like Claude Code or Codex to this project with an MCP key. The assistant works with your permissions.')}</p>
     </Header>
   )
@@ -113,9 +124,9 @@ const McpTokensUI = (props) => {
     return (
       <Container>
         {renderHeader()}
-        <Notice role='status'>
+        <InlineNotice tone='warning'>
           {t('MCP_NOT_ALLOWED', 'Only administrators and business managers can use MCP keys.')}
-        </Notice>
+        </InlineNotice>
       </Container>
     )
   }
@@ -124,9 +135,10 @@ const McpTokensUI = (props) => {
     return (
       <Container>
         {renderHeader()}
-        <Skeleton height={20} width={180} />
-        <Skeleton height={38} />
-        <Skeleton height={90} count={2} style={{ marginBottom: 10 }} />
+        <span className='odc-sr-only' role='status'>{t('LOADING', 'Loading')}</span>
+        <Skeleton size='30%' block='var(--od-x-icon-md)' />
+        <Skeleton block='var(--od-x-control-height-lg)' />
+        {tokenSkeleton}
       </Container>
     )
   }
@@ -135,10 +147,13 @@ const McpTokensUI = (props) => {
     return (
       <Container>
         {renderHeader()}
-        <Notice $tone='danger' role='alert'>
-          <span>{t('MCP_STATUS_ERROR', 'We could not load the MCP status of this project.')} {(statusState.error || []).map(errorText).join(' ')}</span>
-          <Button color='primary' borderRadius='7.6px' onClick={() => reload()}>{t('RETRY', 'Retry')}</Button>
-        </Notice>
+        <InlineNotice
+          tone='danger'
+          role='alert'
+          action={<Button variant='primary' onClick={() => reload()}>{t('RETRY', 'Retry')}</Button>}
+        >
+          {t('MCP_STATUS_ERROR', 'We could not load the MCP status of this project.')} {(statusState.error || []).map(errorText).join(' ')}
+        </InlineNotice>
       </Container>
     )
   }
@@ -198,20 +213,18 @@ const McpTokensUI = (props) => {
           </TokenFacts>
         </TokenMain>
         <TokenSide>
-          <StatusBadge $status={tokenStatus}>{statusLabels[tokenStatus]}</StatusBadge>
+          <StatusBadge data-status={tokenStatus}>{statusLabels[tokenStatus]}</StatusBadge>
           {isActive && (
-            <LinkAction
-              type='button'
-              $danger
+            <DangerLinkAction
               disabled={revoking === item.id}
               aria-label={revoking === item.id ? undefined : t('MCP_REVOKE_NAMED', 'Revoke _name_').replace('_name_', item.name)}
               onClick={() => onRevoke(item)}
             >
               {revoking === item.id ? t('MCP_REVOKING', 'Revoking') : t('MCP_REVOKE', 'Revoke')}
-            </LinkAction>
+            </DangerLinkAction>
           )}
           {tokenStatus === 'expired' && (
-            <LinkAction type='button' onClick={() => openCreate({ name: item.name, scope: item.scope })}>
+            <LinkAction onClick={() => openCreate({ name: item.name, scope: item.scope })}>
               {t('MCP_CREATE_REPLACEMENT', 'Create a replacement')}
             </LinkAction>
           )}
@@ -238,40 +251,47 @@ const McpTokensUI = (props) => {
         <Section>
           <SectionHeader>
             <h2>{t('MCP_YOUR_KEYS', 'Your MCP keys')}</h2>
-            <Button color='lightPrimary' borderRadius='7.6px' onClick={() => openCreate()}>
+            <Button variant='secondary' onClick={() => openCreate()}>
               {t('MCP_CREATE_KEY', 'Create key')}
             </Button>
           </SectionHeader>
           <p>{t('MCP_YOUR_KEYS_HELP', 'Only you can see and use your keys. A key works only through the MCP server, not against the API directly.')}</p>
 
           {!!tokensState.error && (
-            <Notice $tone='danger' role='alert'>
-              <span>{tokensState.error.map(errorText).join(' ')}</span>
-              <Button color='primary' borderRadius='7.6px' onClick={() => reload()}>{t('RETRY', 'Retry')}</Button>
-            </Notice>
+            <InlineNotice
+              tone='danger'
+              role='alert'
+              action={<Button variant='primary' onClick={() => reload()}>{t('RETRY', 'Retry')}</Button>}
+            >
+              {tokensState.error.map(errorText).join(' ')}
+            </InlineNotice>
           )}
 
-          {tokensState.loading && tokens.length === 0 && (
-            <Skeleton height={90} count={2} style={{ marginBottom: 10 }} />
-          )}
+          {tokensState.loading && tokens.length === 0 && tokenSkeleton}
 
           {!tokensState.loading && !tokensState.error && tokens.length === 0 && (
-            <EmptyState>
-              <h3>{t('MCP_NO_KEYS', 'You have no MCP keys yet')}</h3>
-              <p>{t('MCP_NO_KEYS_HELP', 'Copy the prompt above to sign in and create your MCP credential. You can also create a key manually as an alternative.')}</p>
-              <Button color='primary' borderRadius='7.6px' onClick={() => openCreate()}>
-                {t('MCP_CREATE_KEY', 'Create key')}
-              </Button>
-            </EmptyState>
+            <EmptyState
+              title={t('MCP_NO_KEYS', 'You have no MCP keys yet')}
+              description={t('MCP_NO_KEYS_HELP', 'Copy the prompt above to sign in and create your MCP credential. You can also create a key manually as an alternative.')}
+              action={(
+                <Button variant='primary' onClick={() => openCreate()}>
+                  {t('MCP_CREATE_KEY', 'Create key')}
+                </Button>
+              )}
+            />
           )}
 
           {tokens.length > 0 && !hasActive && (
-            <Notice role='status'>
-              <span>{t('MCP_NO_ACTIVE_KEYS', 'None of your keys works anymore. Create a new one and put it in ORDERING_MCP_KEY in place of the old one.')}</span>
-              <Button color='primary' borderRadius='7.6px' onClick={() => openCreate()}>
-                {t('MCP_CREATE_KEY', 'Create key')}
-              </Button>
-            </Notice>
+            <InlineNotice
+              tone='warning'
+              action={(
+                <Button variant='primary' onClick={() => openCreate()}>
+                  {t('MCP_CREATE_KEY', 'Create key')}
+                </Button>
+              )}
+            >
+              {t('MCP_NO_ACTIVE_KEYS', 'None of your keys works anymore. Create a new one and put it in ORDERING_MCP_KEY in place of the old one.')}
+            </InlineNotice>
           )}
 
           {activeTokens.length > 0 && (
@@ -283,11 +303,10 @@ const McpTokensUI = (props) => {
           {inactiveTokens.length > 0 && (
             <>
               <InactiveToggle
-                type='button'
+                icon={isInactiveOpen ? ChevronDown : ChevronRight}
                 aria-expanded={isInactiveOpen}
                 onClick={() => setShowInactive(!isInactiveOpen)}
               >
-                {isInactiveOpen ? <ChevronDown /> : <ChevronRight />}
                 {t('MCP_INACTIVE_KEYS', 'Revoked and expired keys (_count_)').replace('_count_', inactiveTokens.length)}
               </InactiveToggle>
               {isInactiveOpen && (
@@ -300,7 +319,7 @@ const McpTokensUI = (props) => {
 
           {hasMore && (
             <LoadMore>
-              <Button color='secundary' borderRadius='7.6px' disabled={tokensState.loading} onClick={() => loadMoreTokens()}>
+              <Button variant='secondary' disabled={tokensState.loading} onClick={() => loadMoreTokens()}>
                 {tokensState.loading ? t('LOADING', 'Loading') : t('MCP_LOAD_MORE', 'Show more keys')}
               </Button>
             </LoadMore>
@@ -310,43 +329,35 @@ const McpTokensUI = (props) => {
       </Container>
 
       {createForm && (
-        <Modal
-          width='640px'
-          padding='30px'
-          open={!!createForm}
+        <McpTokenForm
+          status={status}
+          noticeOutdated={noticeOutdated}
+          initialValues={createForm}
+          actionState={actionState}
+          handleCreateToken={handleCreateToken}
           onClose={() => setCreateForm(null)}
-          closeOnBackdrop={false}
-        >
-          <McpTokenForm
-            status={status}
-            noticeOutdated={noticeOutdated}
-            initialValues={createForm}
-            actionState={actionState}
-            handleCreateToken={handleCreateToken}
-            onClose={() => setCreateForm(null)}
-          />
-        </Modal>
+        />
       )}
 
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('MCP_TITLE', 'MCP (Claude Code & Codex)')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('MCP_REVOKE_KEY', 'Revoke key')}
-        content={confirm.content}
-        acceptText={t('MCP_REVOKE', 'Revoke')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ open: false, content: null, handleOnAccept: null })}
+        title={t('MCP_REVOKE_KEY', 'Revoke key')}
+        confirmLabel={t('MCP_REVOKE', 'Revoke')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ open: false, content: null, handleOnAccept: null })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

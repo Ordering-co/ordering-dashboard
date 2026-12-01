@@ -15,13 +15,6 @@ vi.mock('../../../../../../index', () => ({
   useUtils: () => [{ parsePrice: (value) => `$${value}` }],
   PointsWalletBusinessDetail: ({ UIComponent, ...props }) => <UIComponent {...props} />
 }))
-const ctl = vi.hoisted(() => ({ alert: null }))
-vi.mock('../../../Shared', () => ({
-  Alert: ({ open, content }) => {
-    ctl.alert = open ? content : null
-    return null
-  }
-}))
 
 import { PointsWalletBusinessDetail } from '../index'
 
@@ -140,7 +133,7 @@ describe('PointsWalletBusinessDetail · Product pieces', () => {
     document.body.innerHTML = ''
     spies = renderStore({ formState: { loading: false, changes: { accumulation_rate: '' } } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(ctl.alert).toBe('Value is required'))
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Value is required')
     expect(spies.handleClickSubmit).not.toHaveBeenCalled()
   })
 

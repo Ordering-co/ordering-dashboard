@@ -1,0 +1,134 @@
+/* redesign : the rules of /appointments that sit under a media query. A breakpoint is a length a styled-components template
+   cannot hold (the literal guard), so they live here, next to styles.js, ProfessionalSelect and AppointmentsListView, which import it.
+   Each selector repeats its stable class (od-appointments-calendar, od-appointments-notice-slot, …) so it outranks the rule it
+   overrides in the template whichever sheet loads last; they are the same rules that used to be nested under those templates. */
+
+/* Phone or coarse pointer: a day number and a week header are SEEN at the control height and reach the coarse target through a
+   centered pseudo-element (as the Product buttons); a day number sits against its cell's first event, so the cell keeps room for the
+   area. «+N more» and the events are cells of a dense grid, stacked with no gap: they are the coarse target visible instead
+   (neighbours under a space-3 apart), listed for the owner (W0-D-08). The time grid grows to make a 30 minute appointment as tall as
+   the coarse target. */
+@media (pointer: coarse), (max-width: 767px) {
+  /* the month row clips what leaves it: the first row of a cell keeps the space the area of its day number takes above the box */
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-date-cell {
+    padding-block-start: var(--od-x-space-1-5);
+  }
+
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-date-cell > .rbc-button-link,
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-header > .rbc-button-link {
+    min-inline-size: var(--od-x-control-height);
+    min-block-size: var(--od-x-control-height);
+  }
+
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-date-cell > .rbc-button-link::after,
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-header > .rbc-button-link::after {
+    content: '';
+    position: absolute;
+    inset: var(--od-x-target-inset);
+  }
+
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-show-more,
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-event {
+    min-block-size: var(--od-x-target-coarse);
+  }
+
+  /* appointments at the same time share a column of the time grid: none goes under the control height wide */
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-day-slot .rbc-event {
+    min-inline-size: var(--od-x-control-height);
+  }
+
+  /* room for a day number and two coarse events: rbc counts the events that fit from the height of the row
+     (redesign C1a, W1-QC1-01: plus the hairline top border and the hairline under each slot, which the old fixed value left out and
+     let «+N more» stand past the row) */
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-month-row {
+    min-block-size: calc(var(--od-x-hairline) + var(--od-x-control-height) + 2 * var(--od-x-space-1-5) + 2 * (var(--od-x-target-coarse) + var(--od-x-hairline)));
+  }
+
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-timeslot-group {
+    min-height: calc(var(--od-x-target-coarse) * 2);
+  }
+}
+
+/* redesign C1a (W1-QC1-04, W1-PC1-01, W1-D-21): the grid in thirds (month) and halves (week) is PRESENTATION for phones only
+   (proposal), so it lives under the width of a phone and not under the pointer: a touch tablet keeps main's calendar (all seven days in
+   view). The touch targets above still follow the pointer.
+   redesign  (n.º 29, W1-D-21): and only under 600px. From 600 to 767 the month and the week show all seven days with no
+   widening, as from 768 up (the owner's answer); under 600 the calendar is wider than a phone and scrolls sideways (as in main), its
+   width whole columns of the visible width (three of seven), so at rest no day cell is cut by the edge of the scroller. */
+@media (max-width: 599px) {
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar {
+    --appointments-time-gutter: calc(var(--od-space-4) * 5);
+  }
+
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar:has(.rbc-month-view) {
+    min-width: calc(100cqw * 7 / 3);
+  }
+
+  /* the week and day grids have a time gutter of a fixed width; their columns (seven in the week) are sized so that two of them fill
+     what is left of the visible width (their day names need more room than a month's cells) */
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-time-gutter,
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar .rbc-time-header-gutter {
+    flex: none;
+    inline-size: var(--appointments-time-gutter);
+  }
+
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar:has(.rbc-time-view) {
+    min-width: calc(100cqw * 7 / 2 - var(--appointments-time-gutter) * 5 / 2);
+  }
+}
+
+/* redesign  (n.º 29): from 600 to 767 the page is narrower than main's minimum width, which still scrolled a day or two out
+   of view; the grids take the width of the page there, so all seven days are in view */
+@media (min-width: 600px) and (max-width: 767px) {
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar:has(.rbc-month-view),
+  .od-appointments-calendar.od-appointments-calendar .rbc-calendar:has(.rbc-time-view) {
+    min-width: 0;
+  }
+}
+
+/* Below 768px the toolbar's notice is its third row (under the views) and is not there while empty; the views are the second row and
+   take the whole row, and the options share it: the track fills it. */
+@media (max-width: 767px) {
+  .od-appointments-notice-slot.od-appointments-notice-slot {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .od-appointments-notice-slot.od-appointments-notice-slot:empty {
+    display: none;
+  }
+
+  .od-appointments-view-switch.od-appointments-view-switch {
+    flex: 1 0 100%;
+    inline-size: 100%;
+  }
+
+  .od-appointments-view-switch.od-appointments-view-switch .odc-seg > .odc-seg-track {
+    display: flex;
+  }
+
+  .od-appointments-view-switch.od-appointments-view-switch .odc-seg > .odc-seg-track > .odc-seg-btn {
+    flex: 1 1 0;
+  }
+}
+
+/* ProfessionalSelect: a coarse pointer or a phone gets the coarse target (a select cannot hold a pseudo-element); below 768px the
+   select is the whole row */
+@media (pointer: coarse), (max-width: 767px) {
+  .od-appointments-professional.od-appointments-professional select {
+    block-size: var(--od-x-target-coarse);
+  }
+}
+
+@media (max-width: 767px) {
+  .od-appointments-professional.od-appointments-professional select {
+    inline-size: 100%;
+  }
+}
+
+/* AppointmentsListView: the row reaches the coarse target with a coarse pointer or on a phone */
+@media (pointer: coarse), (max-width: 767px) {
+  .od-appointments-row.od-appointments-row {
+    min-block-size: var(--od-x-target-coarse);
+  }
+}

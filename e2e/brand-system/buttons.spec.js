@@ -141,10 +141,10 @@ for (const mode of ['light', 'dark']) {
       active: tokens.theme[mode].semantic.action.hover
     })) {
       const actual = selectedComment[state]
-      expect(actual.color).toBe(rgb(tokens.theme[mode].semantic.action.foreground))
-      expect(actual['background-color']).toBe(rgb(background))
-      expect(actual['border-color']).toBe(rgb(background))
-      expect(contrast(actual.color, actual['background-color']), `selected comment ${state}`).toBeGreaterThanOrEqual(4.5)
+      expect.soft(actual.color, `selected comment ${state} foreground`).toBe(rgb(tokens.theme[mode].semantic.action.foreground))
+      expect.soft(actual['background-color'], `selected comment ${state} background`).toBe(rgb(background))
+      expect.soft(actual['border-color'], `selected comment ${state} border`).toBe(rgb(background))
+      expect.soft(contrast(actual.color, actual['background-color']), `selected comment ${state}`).toBeGreaterThanOrEqual(4.5)
     }
     const unselectedComment = result.rows.find(row => row.name === 'comment-unselected')
     expect(unselectedComment.rest.color).toBe(rgb(tokens.theme[mode].semantic.text.default))
@@ -266,6 +266,15 @@ for (const mode of ['light', 'dark']) {
     await page.getByTestId('button-link').click()
     await expect(page).toHaveURL(/#button-target$/)
     await expect(page.getByTestId('button-events')).toHaveText('3')
+
+    const implicitSubmit = page.getByRole('button', { name: 'Implicit submit' })
+    await implicitSubmit.press('Enter')
+    await expect(page.getByTestId('button-events')).toHaveText('4')
+    await primary.press('Space')
+    await expect(page.getByTestId('button-events')).toHaveText('5')
+    await page.getByRole('link', { name: 'Text link' }).press('Enter')
+    await expect(page).toHaveURL(/#button-target$/)
+    await expect(page.getByTestId('button-events')).toHaveText('6')
   })
 
   test(`Button ${mode} RTL and reduced motion remain usable`, async ({ page }) => {
@@ -314,12 +323,13 @@ for (const mode of ['light', 'dark']) {
 
 test('tenant action stays exact in the theme and paints an AA shade', async ({ page }) => {
   const stored = '#F5A300'
-  const shade = 'rgb(158, 105, 0)'
+  const shade = rgb('#9E6900')
+  const foreground = rgb(tokens.theme.light.semantic.action.foreground)
   await page.goto(fixtureUrl(`surface=buttons&mode=light&tenant=${encodeURIComponent(stored)}`))
   await expect(page.getByTestId('resolved-action')).toHaveText(stored)
   const primary = page.getByTestId('button-primary')
   await expect(primary).toHaveCSS('background-color', shade)
-  await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(primary).toHaveCSS('color', foreground)
   await expect(page.getByTestId('button-light-primary')).toHaveCSS('color', shade)
   await expect(page.getByTestId('button-outline')).toHaveCSS('color', shade)
   await expect(page.getByTestId('link-button')).toHaveCSS('color', shade)

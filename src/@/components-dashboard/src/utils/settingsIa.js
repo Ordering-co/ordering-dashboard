@@ -197,8 +197,16 @@ export const SETTINGS_PARENT_GROUPS = {
  * live in the hub. `settingsType` is the parent key the old UI used.
  */
 export const SETTINGS_SPECIAL_SCREENS = [
-  { key: 'user_information', group: 'orders', settingsType: 'key_basic', labelKey: 'CHECKOUT_FORM_FIELDS', label: 'Checkout form fields' },
-  { key: 'checkout_fields', group: 'orders', settingsType: 'key_basic', labelKey: 'GUEST_CHECKOUT_FIELDS', label: 'Guest checkout fields' },
+  { key: 'user_information', group: 'orders', settingsType: 'key_basic', labelKey: 'SIGNUP_PROFILE_ADDRESS_FIELDS', label: 'Sign-up, profile and address fields' },
+  {
+    key: 'checkout_fields',
+    group: 'orders',
+    settingsType: 'key_basic',
+    labelKey: 'ACCOUNT_CHECKOUT_FIELDS',
+    label: 'Checkout fields for customers with an account',
+    descriptionKey: 'ACCOUNT_CHECKOUT_FIELDS_HELP',
+    description: 'Applies to customers who sign in. Each order type has its own fields: choose one to edit it. Guest fields are under Guest checkout.'
+  },
   { key: 'language_manager', group: 'languages', settingsType: 'key_basic', labelKey: 'TRANSLATIONS', label: 'Translations' },
   { key: 'languages', group: 'languages', settingsType: 'key_pro', labelKey: 'AVAILABLE_LANGUAGES', label: 'Available languages' },
   {
@@ -230,8 +238,27 @@ export const SETTINGS_SPECIAL_SCREENS = [
   },
   { key: 'places', group: 'locations', settingsType: 'key_enterprise', labelKey: 'COUNTRIES_CITIES', label: 'Countries & cities' },
   { key: 'multi_country', group: 'locations', settingsType: 'key_enterprise', labelKey: 'MULTI_COUNTRY', label: 'Multi-country' },
+  // no plan gate (every project fetches all the parents and special screens are not filtered by them): the lowest type, so a trial owner sees it.
+  {
+    key: 'store_visibility',
+    group: 'website',
+    settingsType: 'key_basic',
+    labelKey: 'STORE_VISIBILITY',
+    label: 'Who can see your store',
+    descriptionKey: 'SETTINGS_STORE_VISIBILITY_HELP',
+    description: 'Keep your store private while you try it, or make it public for real customers.'
+  },
   { key: 'sites', group: 'website', settingsType: 'key_enterprise', labelKey: 'SALES_CHANNELS_TITLE', label: 'Sales channels' },
-  { key: 'pages', group: 'website', settingsType: 'key_general', labelKey: 'WEBSITE_PAGES', label: 'Website pages' }
+  { key: 'pages', group: 'website', settingsType: 'key_general', labelKey: 'WEBSITE_PAGES', label: 'Website pages' },
+  {
+    key: 'modules',
+    group: 'dashboard',
+    settingsType: 'key_general',
+    labelKey: 'SETTINGS_MODULES',
+    label: 'Modules',
+    descriptionKey: 'SETTINGS_MODULES_DESCRIPTION',
+    description: 'Turn optional Dashboard modules on or off for this project.'
+  }
 ]
 
 /**

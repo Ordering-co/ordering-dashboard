@@ -211,7 +211,7 @@ const getOrderPaymentKindLabel = (order, t) => {
   return t('CARD', 'Card')
 }
 
-const ORDER_DETAIL_FEE_COLOR = '#c0392b'
+const ORDER_DETAIL_FEE_COLOR = 'var(--od-danger-functional)'
 
 /** Unique fee names in first-seen order (matches server-side unique fee column order). */
 const collectUniqueOrderFeeNames = (orders) => {

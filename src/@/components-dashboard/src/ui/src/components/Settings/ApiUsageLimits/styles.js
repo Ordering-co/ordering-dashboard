@@ -1,88 +1,42 @@
-import styled, { css, keyframes } from 'styled-components'
-import { brandFocusOutline } from '../../../styles/touchTarget'
+import styled, { keyframes } from 'styled-components'
+import { Button } from '../../Shared/Product'
 
-const statusColor = (theme, status) => {
-  const colors = theme?.colors || {}
-  if (status === 'exceeded') return colors.danger || '#E63757'
-  if (status === 'warning') return colors.warning || '#FFC700'
-  if (status === 'ok') return colors.success || '#00D27A'
-  return colors.secundaryLight || '#B1BCCC'
-}
-
-const muted = () => 'var(--od-x-text-subtle)'
-const heading = props => props.theme.colors?.headingColor || '#344050'
-const border = props => props.theme.colors?.borderColor || '#E9ECEF'
+const muted = 'var(--od-x-text-subtle)'
+const heading = 'var(--od-text)'
+const border = 'var(--od-border)'
 
 export const Container = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: 100%;
+  gap: var(--od-space-4);
+  inline-size: 100%;
 `
 
 export const Toolbar = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--od-space-3);
   flex-wrap: wrap;
 `
 
 export const SearchWrapper = styled.div`
   flex: 1;
-  min-width: 200px;
-  max-width: 320px;
-
-  > div {
-    width: 100%;
-  }
-
-  input {
-    height: 36px;
-    padding-top: 0;
-    padding-bottom: 0;
-    font-size: var(--od-type-control-value-size);
-  }
+  min-inline-size: var(--od-x-search-min);
+  max-inline-size: var(--od-x-search);
 `
 
 export const ToolbarActions = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-left: auto;
+  gap: var(--od-space-3);
+  margin-inline-start: auto;
 `
 
-export const RefreshButton = styled.button`
-  appearance: none;
+// The cooldown bar lives along the bottom edge of the button, so it positions against it and clips to it.
+export const RefreshButton = styled(Button)`
   position: relative;
   overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid ${border};
-  border-radius: 7.6px;
-  background: transparent;
-  font-size: var(--od-type-control-size);
-  color: ${heading};
-  cursor: pointer;
-
-  svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
-
-  &:not(:disabled):hover {
-    border-color: ${props => props.theme.colors?.primary || '#2C7BE5'};
-  }
-
-  ${brandFocusOutline}
 `
 
 const drain = keyframes`
@@ -92,7 +46,6 @@ const drain = keyframes`
 
 /** Seconds left before Refresh works again, next to the label. */
 export const CooldownCount = styled.span`
-  min-width: 26px;
   font-variant-numeric: tabular-nums;
   color: ${muted};
 `
@@ -100,49 +53,16 @@ export const CooldownCount = styled.span`
 /** Thin bar along the bottom of the button that empties over the cooldown. */
 export const CooldownBar = styled.span`
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--od-x-indicator);
   transform-origin: left center;
-  background: ${props => props.theme.colors?.primary || '#2C7BE5'};
+  background: var(--od-action);
   animation: ${drain} ${props => props.$durationMs}ms linear forwards;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
     opacity: 0.4;
-  }
-`
-
-export const Notice = styled.div`
-  padding: 12px 14px;
-  border-radius: 7.6px;
-  font-size: var(--od-type-content-size);
-  line-height: 18px;
-  color: ${heading};
-  background: ${props => props.$tone === 'danger'
-    ? (props.theme.colors?.danger100 || '#FEEDF0')
-    : (props.theme.colors?.warning100 || '#FFF9E2')};
-`
-
-export const EmptyState = styled.div`
-  padding: 32px 16px;
-  border: 1px dashed ${border};
-  border-radius: 7.6px;
-  text-align: center;
-
-  h3 {
-    margin: 0 0 6px;
-    font-size: var(--od-type-section-title-size);
-    font-weight: 600;
-    color: ${heading};
-  }
-
-  p {
-    margin: 0;
-    font-size: var(--od-type-content-size);
-    line-height: 18px;
-    color: ${muted};
   }
 `
 
@@ -152,78 +72,98 @@ export const LimitList = styled.ul`
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--od-space-3);
 `
 
 export const LimitCard = styled.li`
-  padding: 14px 16px;
-  border: 1px solid ${border};
-  border-radius: 7.6px;
+  padding: var(--od-space-3) var(--od-space-4);
+  border: var(--od-stroke) solid ${border};
+  border-radius: var(--od-radius-component);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--od-space-2);
 `
 
 export const CardHeader = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--od-space-3);
 `
 
 export const CardTitle = styled.h3`
   margin: 0;
   font-size: var(--od-type-content-size);
-  font-weight: 600;
-  line-height: 20px;
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
   color: ${heading};
   word-break: break-word;
 `
 
 export const CardMeta = styled.p`
-  margin: 2px 0 0;
+  margin: var(--od-x-space-half) 0 0;
   font-size: var(--od-type-secondary-size);
-  line-height: 16px;
+  line-height: var(--od-x-leading-ui);
   color: ${muted};
 `
 
 export const StatusBadge = styled.span`
   flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 50px;
+  padding: var(--od-x-space-half) var(--od-space-2);
+  border-radius: var(--od-radius-round);
   font-size: var(--od-type-secondary-size);
-  font-weight: 600;
-  line-height: 16px;
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
   white-space: nowrap;
-  color: ${props => props.$status === 'warning' ? heading(props) : '#FFF'};
-  background: ${props => statusColor(props.theme, props.$status)};
+  color: var(--od-text);
+  background: var(--od-surface-subtle);
 
-  ${props => !props.$status && css`
-    color: ${heading(props)};
-    background: ${border(props)};
-  `}
+  &[data-status='exceeded'] {
+    color: var(--od-danger-functional);
+    background: var(--od-danger-soft);
+  }
+
+  &[data-status='warning'] {
+    background: var(--od-warning-soft);
+  }
+
+  &[data-status='ok'] {
+    background: var(--od-success-soft);
+  }
 `
 
 export const ProgressTrack = styled.div`
-  height: 8px;
-  border-radius: 4px;
+  block-size: var(--od-x-dot-lg);
+  border-radius: var(--od-radius-control);
   overflow: hidden;
-  background: ${props => props.theme.colors?.secundary || '#F8F9FA'};
-  box-shadow: inset 0 0 0 1px ${border};
+  background: var(--od-surface-subtle);
+  box-shadow: inset 0 0 0 var(--od-stroke) ${border};
 `
 
 export const ProgressFill = styled.div`
-  height: 100%;
-  width: ${props => props.$pct}%;
-  background: ${props => statusColor(props.theme, props.$status)};
-  transition: width 0.3s ease;
+  block-size: 100%;
+  inline-size: ${props => props.$pct}%;
+  background: var(--od-border-strong);
+  transition: inline-size var(--od-duration-slow) var(--od-ease-standard);
+
+  &[data-status='exceeded'] {
+    background: var(--od-danger-signal);
+  }
+
+  &[data-status='warning'] {
+    background: var(--od-warning-signal);
+  }
+
+  &[data-status='ok'] {
+    background: var(--od-success-signal);
+  }
 `
 
 export const CardFooter = styled.div`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: var(--od-space-2) var(--od-space-4);
   flex-wrap: wrap;
   font-size: var(--od-type-content-size);
   color: ${heading};
@@ -231,14 +171,14 @@ export const CardFooter = styled.div`
 
 export const UsageText = styled.span`
   strong {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   }
 `
 
 export const Percent = styled.span`
-  margin-left: 6px;
-  color: ${props => props.$status === 'exceeded' ? statusColor(props.theme, 'exceeded') : muted(props)};
-  font-weight: ${props => props.$status === 'exceeded' ? 600 : 400};
+  margin-inline-start: var(--od-x-space-1-5);
+  color: ${props => props.$status === 'exceeded' ? 'var(--od-danger-functional)' : muted};
+  font-weight: ${props => props.$status === 'exceeded' ? 'var(--od-font-weight-semibold)' : 'var(--od-font-weight-regular)'};
 `
 
 export const FooterMeta = styled.span`

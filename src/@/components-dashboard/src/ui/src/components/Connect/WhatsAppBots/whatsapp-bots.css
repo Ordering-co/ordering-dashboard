@@ -1,0 +1,131 @@
+/*
+ * The WhatsApp bots list (): the frame of the page, the cells of the Product DataTable and its foot. DataTable, PageHeader,
+ * Pagination, Status and Switch own their structure; this adds what a bot row is made of (the brand tile, its name, the number and the
+ * status with its switch). Tokens only (--od-*, --od-x-*); logical properties only, so right-to-left needs no second set of rules.
+ */
+
+/* The frame: header, table and foot, one under the other (as the delivery services list) */
+.odc-wab-frame {
+  display: grid;
+  flex: 1;
+  /* one track that may shrink below its content (an auto track grows with the table) */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--od-space-3);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--od-x-page-gutter);
+}
+
+@media (max-width: 767px) {
+  .odc-wab-frame {
+    padding-inline: var(--od-x-page-gutter-mobile);
+  }
+}
+
+/* ── The Bot cell: the brand tile, its name and «WhatsApp bot #id» ── */
+.odc-wab-who {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-wab-name {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wab-title {
+  overflow: hidden;
+  font-weight: var(--od-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.odc-wab-sub {
+  overflow: hidden;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.odc-wab-muted {
+  color: var(--od-text-muted);
+}
+
+.odc-wab-phone {
+  white-space: nowrap;
+}
+
+/* ── The Status cell: the word and the switch side by side, the error under them ── */
+.odc-wab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-space-3);
+}
+
+.odc-wab-toggle-error {
+  max-inline-size: var(--od-x-col-floor-status);
+  margin-block: var(--od-x-space-1-5) 0;
+  margin-inline: 0;
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* ── Phone: the cards ── */
+/* The card has no «from → to»: the arrow of the shared card has nothing to point at here. */
+.odc-wab-cards .odc-order-card-arrow { display: none; }
+
+/* The link of the shared card is mono and does not shrink: here it holds a name, which does both */
+.odc-wab-cards .odc-order-card-link {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  font-family: var(--od-font-sans);
+}
+
+.odc-wab-card-name {
+  display: block;
+  overflow: hidden;
+  font-weight: var(--od-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.odc-wab-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--od-space-1) var(--od-space-3);
+  min-inline-size: 0;
+  color: var(--od-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.odc-wab-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2) var(--od-space-4);
+  padding-block-start: var(--od-space-1);
+}
+
+.odc-wab-card-actions .odc-wab-toggle-error { flex-basis: 100%; margin-block-start: 0; }
+
+/* ── Foot: the pagination ── */
+.odc-wab-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-wab-foot > .odc-pagination {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}

@@ -1,6 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import {
   PaymentOptionStripe as PaymentOptionStripeController,
   useSession,
@@ -9,12 +7,8 @@ import {
 } from '../../../../../../index'
 import { StripeElementsForm } from '../StripeElementsForm'
 
-import IosRadioButtonOn from '@meronex/icons/ios/IosRadioButtonOn'
-import IosRadioButtonOff from '@meronex/icons/ios/IosRadioButtonOff'
-import { Trash } from 'react-bootstrap-icons'
-import { useTheme } from 'styled-components'
-
-import { Confirm, Modal, NotFoundSource } from '../../../Shared'
+import { CircleAlert, Trash2 } from '../../../Shared/Icon'
+import { Button, ConfirmDialog, Dialog, IconButton, Skeleton, EmptyState } from '../../../Shared/Product'
 import { getIconCard } from '../../../../utils'
 
 import {
@@ -60,7 +54,7 @@ export const PaymentOptionStripeUI = (props) => {
       content: t('QUESTION_DELETE_CARD', 'Are you sure that you want to delete the card?'),
       handleOnAccept: () => {
         deleteCard(card)
-        setConfirm({ ...confirm, open: false })
+        setConfirm(current => ({ ...current, open: false }))
       }
     })
   }
@@ -82,9 +76,7 @@ export const PaymentOptionStripeUI = (props) => {
       )}
 
       {token && cardsList.error && cardsList.error.length > 0 && (
-        <NotFoundSource
-          content={cardsList?.error[0]?.message || cardsList?.error[0]}
-        />
+        <EmptyState icon={CircleAlert} tone='error' title={cardsList?.error[0]?.message || cardsList?.error[0]} />
       )}
       {token && cardsList.cards && cardsList.cards.length > 0 && (
         <>
@@ -106,15 +98,17 @@ export const PaymentOptionStripeUI = (props) => {
       )}
       {token && !cardsList.loading && !paymethodsWithoutSaveCards.includes(gateway) && (
         <AddNewCard>
-          <button type='button' onClick={() => setAddCardOpen(true)}>{t('ADD_NEW_CARD', 'Add new card')}</button>
+          <Button variant='link' onClick={() => setAddCardOpen(true)}>{t('ADD_NEW_CARD', 'Add new card')}</Button>
         </AddNewCard>
       )}
       {addCartOpen && (
-        <Modal
+        <Dialog
+          scrimDismissible={false}
           title={t('ADD_NEW_CARD', 'Add new card')}
-          className='modal-info'
+          closeLabel={t('CLOSE', 'Close')}
+          size='sm'
           open={addCartOpen}
-          onClose={() => setAddCardOpen(false)}
+          onOpenChange={(next) => { if (!next) setAddCardOpen(false) }}
         >
           <StripeElementsForm
             businessIds={props.businessIds}
@@ -125,26 +119,30 @@ export const PaymentOptionStripeUI = (props) => {
             onCancel={() => setAddCardOpen(false)}
             onNewCard={_handleNewCard}
           />
-        </Modal>
+        </Dialog>
       )}
 
-      <Confirm
-        title={t('CARD', 'Card')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        title={t('CARD', 'Card')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={() => confirm.handleOnAccept?.()}
+        onCancel={() => setConfirm(current => ({ ...current, open: false }))}
+      >
+        {confirm.content}
+      </ConfirmDialog>
 
       {token && cardsList.loading && (
-        [...Array(5).keys()].map(i => (
-          <BlockLoading key={i}>
-            <Skeleton height={50} />
-          </BlockLoading>
-        ))
+        <div aria-busy='true'>
+          <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+          {[...Array(5).keys()].map(i => (
+            <BlockLoading key={i}>
+              <Skeleton block='var(--od-space-7)' />
+            </BlockLoading>
+          ))}
+        </div>
       )}
     </OptionStripeContainer>
   )
@@ -165,7 +163,6 @@ export const PaymentCard = (props) => {
   const [, t] = useLanguage()
   const cardActionsRef = useRef(null)
   const actionWrapperRef = useRef(null)
-  const theme = useTheme()
 
   const handleClickOutside = (e) => {
     if (!isShowActions) return
@@ -215,9 +212,7 @@ export const PaymentCard = (props) => {
         onClick={handleChangeDefaultCard}
         aria-pressed={Boolean(active)}
       >
-        <span className='checks' aria-hidden='true'>
-          {active ? <IosRadioButtonOn /> : <IosRadioButtonOff />}
-        </span>
+        <span className='checks' aria-hidden='true' data-active={active ? '' : undefined} />
         <span className='brand'>
           <img src={getIconCard(card?.brand)} alt={card?.brand} />
         </span>
@@ -232,14 +227,12 @@ export const PaymentCard = (props) => {
       </CardItemContent>
       <CardItemActions>
         <CardItemActionsWrapper ref={actionWrapperRef}>
-          <button
-            type='button'
+          <IconButton
             ref={cardActionsRef}
-            aria-label={t('DELETE_CARD', 'Delete card')}
+            icon={Trash2}
+            label={t('DELETE_CARD', 'Delete card')}
             onClick={() => handleDeleteCard()}
-          >
-            <Trash color={theme.colors.lightGray} aria-hidden='true' />
-          </button>
+          />
         </CardItemActionsWrapper>
       </CardItemActions>
     </CardItem>

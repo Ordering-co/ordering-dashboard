@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useLanguage, useUtils, useOrder } from '../../../../../../index'
-import { Avatar, Button, Dialog, IconButton, SearchField, Skeleton } from '../../../Shared/Product'
-import { Minus, Plus, Trash2 } from '../../../Shared/Icon'
-import { Confirm } from '../../../Shared'
+import { Avatar, Button, ConfirmDialog, Dialog, EmptyState, IconButton, SearchField, Skeleton } from '../../../Shared/Product'
+import { ExternalLink, Minus, Package, Plus, RefreshCw, Trash2 } from '../../../Shared/Icon'
 import { ProductForm } from '../ProductForm'
 import '../steps.css'
 
@@ -10,6 +9,9 @@ const SKELETON_ROWS = 3
 
 // Redesign 5.5-B: search + product rows (name and price), the cart lines with 32/44px quantity steppers,
 // and ProductForm in a Product dialog. Same product list, same server search, same cart handlers.
+// only a successful unfiltered request can show availability for the order type.
+// The draft order (customer, store, cart) lives in this tab's component state, so the catalog opens in a NEW tab and
+// «Refresh» reloads the list here with `getProducts()`; navigating away in this tab would unmount the wizard and lose the draft.
 export const SelectProducts = (props) => {
   const {
     productList,
@@ -29,6 +31,8 @@ export const SelectProducts = (props) => {
   const [selectedProductCart, setSelectedProductCart] = useState(null)
   const [isCartProduct, setIsCartProduct] = useState(false)
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
+  const searchRef = useRef(null)
+  const restoreSearchFocus = useRef(false)
 
   const handleSelectProduct = (product) => {
     setIsCartProduct(false)
@@ -55,30 +59,47 @@ export const SelectProducts = (props) => {
       content: t('QUESTION_DELETE_PRODUCT', 'Are you sure that you want to delete the product?'),
       handleOnAccept: () => {
         removeProduct(product, cart)
-        setConfirm({ ...confirm, open: false })
+        // the content stays while the dialog fades out
+        setConfirm(current => ({ ...current, open: false }))
       }
     })
   }
 
+  const loading = !!productList?.loading
+  const loadFailed = !!productList?.error
+  const query = searchValue.trim()
+  const matchingProducts = (value) => {
+    const term = value.toLocaleLowerCase()
+    return (productList?.products ?? []).filter(product => (product?.name || '').toLocaleLowerCase().includes(term))
+  }
+  const visible = loading || loadFailed ? [] : matchingProducts(query)
+  const formProduct = curProduct || selectedProductCart
+  const loadedEmpty = !loading && !loadFailed && Array.isArray(productList?.products) && visible.length === 0
+  const openCatalogLabel = t('CUSTOM_ORDER_OPEN_CATALOG', 'Open catalog')
+
+  const changeSearch = (value) => {
+    const nextQuery = value.trim()
+    setSearchValue(value)
+    if (nextQuery === query) return
+    if (!nextQuery || loading || loadFailed || matchingProducts(nextQuery).length <= 3) getProducts(nextQuery)
+  }
+
   const onChange = (product) => {
     handleSelectProduct(product)
-    setSearchValue('')
+    changeSearch('')
+  }
+
+  const retryProducts = (event) => {
+    if (loading) return
+    restoreSearchFocus.current = document.activeElement === event.currentTarget
+    getProducts(query, { retry: true })
   }
 
   useEffect(() => {
-    if (productList?.products) {
-      const productsExist = productList?.products?.filter(product => (product?.name || '').toLocaleLowerCase().includes(searchValue.toLocaleLowerCase()))
-      if (productsExist.length <= 3) {
-        getProducts(searchValue)
-      }
-    }
-  }, [searchValue])
-
-  const loading = !!productList?.loading
-  const visible = loading || !productList?.products
-    ? []
-    : productList.products.filter(product => (product?.name || '').toLocaleLowerCase().includes(searchValue.toLocaleLowerCase()))
-  const formProduct = curProduct || selectedProductCart
+    if (loading || !restoreSearchFocus.current) return
+    restoreSearchFocus.current = false
+    if (!loadFailed && document.activeElement === document.body) searchRef.current?.focus()
+  }, [loading, loadFailed])
 
   return (
     <div className='odc-steps'>
@@ -88,7 +109,8 @@ export const SelectProducts = (props) => {
         placeholder={t('SEARCH_PRODUCTS', 'Search products')}
         clearLabel={t('CLEAR', 'Clear')}
         value={searchValue}
-        onChange={setSearchValue}
+        onChange={changeSearch}
+        inputRef={searchRef}
       />
       <ul className='odc-steps-list' data-scroll='' aria-label={t('SELECT_PRODUCT', 'Select product')} aria-busy={loading || undefined}>
         {loading && Array.from({ length: SKELETON_ROWS }, (_, index) => (
@@ -112,9 +134,52 @@ export const SelectProducts = (props) => {
           </li>
         ))}
       </ul>
-      {!loading && productList?.products && visible.length === 0 && (
-        <p className='odc-steps-hint'>{t('NO_PRODUCTS_FOUND', 'No products found.')}</p>
+      {loadFailed && (
+        <EmptyState
+          size='inline'
+          tone='error'
+          title={t('CATALOG_PRODUCTS_LOAD_ERROR', "We couldn't load the products.")}
+          aria-busy={loading || undefined}
+          action={(
+            <Button variant='secondary' size='sm' busy={loading} onClick={retryProducts}>
+              {t('TRY_AGAIN', 'Try again')}
+            </Button>
+          )}
+        />
       )}
+      {loadedEmpty && (query
+        ? (
+          <EmptyState
+            size='inline'
+            title={t('STORES_MENU_NO_PRODUCTS_MATCH', 'No products match your search.')}
+            action={<Button variant='secondary' size='sm' onClick={() => { changeSearch(''); searchRef.current?.focus() }}>{t('CLEAR_SEARCH', 'Clear search')}</Button>}
+          />
+          )
+        : (
+          <EmptyState
+            size='inline'
+            icon={Package}
+            title={t('CUSTOM_ORDER_NO_PRODUCTS_FOR_TYPE', 'No products available for this order type.')}
+            action={(
+              <span className='odc-steps-empty-actions'>
+                {/* Keep the draft open while the operator reviews availability in the catalog. */}
+                <a
+                  className='odc-btn'
+                  data-variant='secondary'
+                  data-size='sm'
+                  href={business?.slug ? `/stores/products/${business.slug}` : '/stores/products'}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label={`${openCatalogLabel} (${t('OPENS_IN_NEW_TAB', 'opens in a new tab')})`}
+                >
+                  {openCatalogLabel}
+                  <ExternalLink className='odc-icon' aria-hidden='true' />
+                </a>
+                <Button variant='ghost' size='sm' icon={RefreshCw} onClick={() => getProducts()}>{t('REFRESH', 'Refresh')}</Button>
+              </span>
+            )}
+          />
+          ))}
       {cart?.products?.length > 0 && (
         <ul className='odc-steps-list' aria-label={t('ITEMS', 'Items')}>
           {cart.products.map((product, index) => (
@@ -171,6 +236,7 @@ export const SelectProducts = (props) => {
           open={openProduct}
           size='md'
           className='odc-steps-product-dialog'
+          scrimDismissible={false}
           title={formProduct?.name || t('PRODUCT', 'Product')}
           closeLabel={t('CLOSE', 'Close')}
           onOpenChange={next => { if (!next) closeModalProductForm() }}
@@ -189,16 +255,17 @@ export const SelectProducts = (props) => {
         </Dialog>
       )}
 
-      <Confirm
-        title={t('PRODUCT', 'Product')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={t('PRODUCT', 'Product')}
+        confirmLabel={t('DELETE_PRODUCT', 'Delete product')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </div>
   )
 }

@@ -34,7 +34,8 @@ export const TransactionHeader = styled.div`
   position: relative;
   svg {
     color: ${props => props.theme.colors.lightGray};
-    font-size: 6px;
+    width: var(--od-x-dot);
+    height: var(--od-x-dot);
     position: absolute;
   }
   .date {

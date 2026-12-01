@@ -11,9 +11,6 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (key, fallback) => fallback || key]
 }))
 
-vi.mock('../../../Shared', () => ({ SideBar: ({ children }) => <div>{children}</div>, Modal: ({ children }) => <div>{children}</div> }))
-vi.mock('../../../../styles', () => ({ Button: ({ children, borderRadius: _borderRadius, color: _color, ...props }) => <button {...props}>{children}</button> }))
-vi.mock('../../../../hooks/useWindowSize', () => ({ useWindowSize: () => ({ width: 1400 }) }))
 vi.mock('../../../../utils', () => ({ addQueryToUrl }))
 vi.mock('../../DriversGroupOrders', () => ({ DriversGroupOrders: () => <div>Group orders</div> }))
 vi.mock('../../DriversGroupAutoassign', () => ({ DriversGroupAutoassign: () => <div>Autoassign</div> }))
@@ -24,15 +21,15 @@ import { DriversGroupLogistics } from '..'
 describe('DriversGroupLogistics selection semantics', () => {
   it('exposes the start status as a keyboard-operable radiogroup and preserves the change payload', () => {
     const handleChangesState = vi.fn()
-    renderWithProviders(
+    const ui = (changesState) => (
       <DriversGroupLogistics
         driversGroupState={{ driversGroup: { id: 975001, type: 0, orders_group_start_in_status: 7 } }}
-        changesState={{}}
+        changesState={changesState}
         handleChangesState={handleChangesState}
-        handleParentSidebarMove={vi.fn()}
         handleUpdateDriversGroup={vi.fn()}
       />
     )
+    const view = renderWithProviders(ui({}))
 
     const group = screen.getByRole('radiogroup', { name: 'Start group in status' })
     expect(group).toBeInTheDocument()
@@ -52,6 +49,8 @@ describe('DriversGroupLogistics selection semantics', () => {
     expect(handleChangesState).toHaveBeenLastCalledWith({ orders_group_start_in_status: 4 })
     fireEvent.keyDown(accepted, { key: 'End' })
     expect(handleChangesState).toHaveBeenLastCalledWith({ orders_group_start_in_status: 4 })
+    // the page keeps the change in `changesState`: once 4 is the chosen status, Home chooses the first one again
+    view.rerender(ui({ orders_group_start_in_status: 4 }))
     fireEvent.keyDown(prepared, { key: 'Home' })
     expect(handleChangesState).toHaveBeenLastCalledWith({ orders_group_start_in_status: 7 })
   })
@@ -62,7 +61,6 @@ describe('DriversGroupLogistics selection semantics', () => {
         driversGroupState={{ driversGroup: { id: 975001, type: 0 } }}
         changesState={{ type: 0 }}
         handleChangesState={vi.fn()}
-        handleParentSidebarMove={vi.fn()}
         handleUpdateDriversGroup={vi.fn()}
       />
     )
@@ -71,6 +69,8 @@ describe('DriversGroupLogistics selection semantics', () => {
     expect(autoassign).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(autoassign)
     expect(addQueryToUrl).toHaveBeenLastCalledWith({ config: 'AUTOASSIGN_SETTINGS' })
-    expect(screen.getByRole('button', { name: /Autoassign settings/ })).toHaveAttribute('aria-expanded', 'true')
+    // a Dialog over the list: the page behind is inert, so its button is found as hidden
+    expect(screen.getByRole('dialog', { name: 'Autoassign settings' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Autoassign settings/, hidden: true })).toHaveAttribute('aria-expanded', 'true')
   })
 })

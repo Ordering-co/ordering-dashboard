@@ -12,6 +12,22 @@ const keyOf = (professional) => {
   return name ? `name:${name}` : null
 }
 
+const localeForIntl = (locale) => {
+  if (typeof locale !== 'string' || locale === '') return undefined
+  if (locale === 'es-419-1' || locale === 'es-419-2') return 'es-419'
+  return locale
+}
+
+const collatorForLocale = (locale) => {
+  const options = { sensitivity: 'base', numeric: true }
+  try {
+    return new Intl.Collator(localeForIntl(locale), options)
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error
+    return new Intl.Collator(undefined, options)
+  }
+}
+
 // One option per distinct professional of `events`, sorted by label: [{ value, label }] (`value` from keyOf; the label is the name,
 // or the id when the record has no name). Appointments with no professional contribute nothing, so an agenda without professionals
 // has no options.
@@ -28,7 +44,7 @@ export const professionalOptions = (events, locale) => {
   options.forEach(option => {
     if (sameName.get(option.label) > 1 && !option.value.startsWith('name:')) option.label = `${option.label} · #${option.value}`
   })
-  const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true })
+  const collator = collatorForLocale(locale)
   return options.sort((a, b) => collator.compare(a.label, b.label) || (a.value < b.value ? -1 : 1))
 }
 

@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, useUtils, PointsWalletBusinessList as PointsWalletBusinessListController } from '../../../../../index'
-import { useWindowSize } from '../../../hooks/useWindowSize'
-import { Modal, SideBar, Alert } from '../../Shared'
 import { ChevronRight } from '../../Shared/Icon'
-import { Avatar, Checkbox, EmptyState, Pagination, SearchField, Skeleton, Switch } from '../../Shared/Product'
+import { AlertDialog, Avatar, Checkbox, EmptyState, Pagination, SearchField, Sheet, Skeleton, Switch } from '../../Shared/Product'
 import { PointsWalletBusinessDetail } from '../PointsWalletBusinessDetail'
 import './points-wallet-business-list.css'
 
@@ -17,7 +15,6 @@ const PAGE_SIZES = [10, 25, 50] // the sizes of main's pagination
 const PointsWalletBusinessListUI = (props) => {
   const {
     businessList,
-    handleParentSidebarMove,
     pointWallet,
     handleCheckBox,
     handleUpdateWalletBusiness,
@@ -43,11 +40,13 @@ const PointsWalletBusinessListUI = (props) => {
   }
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
-  const { width } = useWindowSize()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
 
   const [extraOpen, setExtraOpen] = useState(false)
   const [selectedBusiness, setSelectedBusiness] = useState(null)
+  // the Sheet keeps painting the store it showed while it slides out, when the selection is already gone
+  const shownBusiness = useRef(null)
+  if (extraOpen) shownBusiness.current = selectedBusiness
 
   // the search is typed here and sent after a wait, at once when cleared
   const [searchText, setSearchText] = useState(searchValue || '')
@@ -93,15 +92,11 @@ const PointsWalletBusinessListUI = (props) => {
     replaceQuery((next) => {
       next.set('business_id', String(business?.id))
     })
-    if (width >= 1100) {
-      handleParentSidebarMove(550)
-    }
   }
 
   const handleCloseBusinessDetail = () => {
     setExtraOpen(false)
     setSelectedBusiness(null)
-    handleParentSidebarMove(0)
     replaceQuery((next) => {
       next.delete('business_id')
     })
@@ -117,14 +112,6 @@ const PointsWalletBusinessListUI = (props) => {
     if (!enabled) handleCloseBusinessDetail()
     handleChangeSwitch && handleChangeSwitch(businessId, enabled)
   }
-
-  useEffect(() => {
-    if (width < 1100) {
-      handleParentSidebarMove(0)
-    } else {
-      if (extraOpen) handleParentSidebarMove(550)
-    }
-  }, [width, extraOpen])
 
   useEffect(() => {
     if (!isCloseBusinessDetails) return
@@ -282,53 +269,27 @@ const PointsWalletBusinessListUI = (props) => {
         />
       )}
 
-      {extraOpen && (
-        <>
-          {width >= 1100
-            ? (
-            <SideBar
-              isBorderShow
-              open={extraOpen}
-              defaultSideBarWidth={550}
-              sidebarId='loyaltyBusinessDetail'
-              onClose={handleCloseBusinessDetail}
-            >
-              <PointsWalletBusinessDetail
-                walletData={selectedBusiness}
-                handleUpdateWalletBusiness={handleUpdateWalletBusiness}
-                handleUpdateBusinessList={updateBusinessList}
-                isBusiness
-                onDirtyChange={onDirtyChange}
-              />
-            </SideBar>
-              )
-            : (
-            <Modal
-              width='70%'
-              height='90vh'
-              padding='0'
-              open={extraOpen}
-              onClose={handleCloseBusinessDetail}
-            >
-              <PointsWalletBusinessDetail
-                walletData={selectedBusiness}
-                handleUpdateWalletBusiness={handleUpdateWalletBusiness}
-                handleUpdateBusinessList={updateBusinessList}
-                isBusiness
-                onDirtyChange={onDirtyChange}
-              />
-            </Modal>
-              )}
-        </>
-      )}
-      <Alert
+      <Sheet
+        open={extraOpen}
+        onOpenChange={(next) => { if (!next) handleCloseBusinessDetail() }}
+        title={t('POINTS_WALLET', 'Points wallet')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        <PointsWalletBusinessDetail
+          walletData={extraOpen ? selectedBusiness : shownBusiness.current}
+          handleUpdateWalletBusiness={handleUpdateWalletBusiness}
+          handleUpdateBusinessList={updateBusinessList}
+          isBusiness
+          onDirtyChange={onDirtyChange}
+        />
+      </Sheet>
+      <AlertDialog
+        open={alertState.open}
         title={t('POINTS_WALLET', 'Points wallet')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </div>
   )

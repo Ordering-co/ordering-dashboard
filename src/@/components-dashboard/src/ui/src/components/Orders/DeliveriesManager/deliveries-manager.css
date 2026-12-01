@@ -1,0 +1,31 @@
+/*
+ * redesign deliveries F2-B3 (DV-01) · the board cell of /deliveries and its wrapper. The 1024px breakpoint lives here, in plain CSS (a
+ * styled template cannot hold it: the literal guard counts it), together with the base rules it overrides, so the order is not in doubt.
+ * Below 1024px the board has the height of its content and the page scrolls; from 1024px it takes what the page leaves.
+ */
+
+.odc-deliveries-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-inline-size: 0;
+}
+
+.odc-deliveries-item {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .odc-deliveries-content {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  .odc-deliveries-item {
+    min-block-size: 0;
+  }
+}

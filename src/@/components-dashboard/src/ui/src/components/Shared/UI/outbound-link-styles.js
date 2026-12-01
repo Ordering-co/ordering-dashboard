@@ -1,7 +1,7 @@
 import styled from 'styled-components'
 
-import { Button } from './Button'
 import { entitySelectorStyle } from './entity-selector-theme'
+import '../Product/product.css'
 import './outbound-link.css'
 
 export const Container = styled.div.attrs(props => ({
@@ -19,10 +19,9 @@ export const WrapperButton = styled.div.attrs({
   ${props => entitySelectorStyle(props.theme)}
 `
 
-export const ContactButton = styled(Button).attrs({
-  className: 'od-personalization-contact',
-  color: 'primary',
-  type: 'submit',
+export const ContactButton = styled.a.attrs({
+  className: 'odc-btn od-personalization-contact',
+  'data-variant': 'link',
   'data-outbound-link-slot': 'contact-action'
 })`
   ${props => entitySelectorStyle(props.theme)}

@@ -231,7 +231,7 @@ describe('ImageField · parity with the legacy ImageCrop', () => {
 
   it('accepts the same image types the legacy screens accept, and a consumer can narrow them', () => {
     const { container, rerender } = renderField()
-    expect(fileInput(container)).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg')
+    expect(fileInput(container)).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg, image/webp')
     rerender(<ImageField {...NAMES} accept='image/png' />)
     expect(fileInput(container)).toHaveAttribute('accept', 'image/png')
   })
@@ -464,5 +464,116 @@ describe('ImageField · a value that fails to load', () => {
   it('a working image has no broken mark', () => {
     const { container } = renderField({ value: 'x.png' })
     expect(container.querySelector('[data-broken]')).toBeNull()
+  })
+})
+
+// three OPT-IN additions. `previewRatio` shapes only the preview box (it never reaches ImageCrop, which keeps
+// free cropping unless the consumer also passes `aspectRatio`); `previewFit` is the preview image's object-fit.
+describe('ImageField · previewRatio and previewFit (opt-in, )', () => {
+  const previewOf = container => container.querySelector('.odc-image-field-preview')
+
+  it('shapes the preview box and never reaches ImageCrop', async () => {
+    const user = userEvent.setup()
+    const { container } = renderField({ onChange: vi.fn(), previewRatio: 1200 / 324 })
+    const preview = previewOf(container)
+    expect(preview).toHaveAttribute('data-ratio', '')
+    expect(preview.style.getPropertyValue('--odc-image-ratio')).toBe(String(1200 / 324))
+
+    await user.upload(fileInput(container), png())
+    await screen.findByRole('dialog', { name: 'Image crop' })
+    const received = seen.props.at(-1)
+    expect(received.aspectRatio).toBeUndefined()
+    expect(Object.keys(received)).not.toContain('previewRatio')
+  })
+
+  it('falls back to aspectRatio when previewRatio is not usable, as before', () => {
+    const { container } = renderField({ aspectRatio: 16 / 9, previewRatio: 0 })
+    expect(previewOf(container).style.getPropertyValue('--odc-image-ratio')).toBe(String(16 / 9))
+  })
+
+  it('previewFit defaults to contain (no data-fit) and switches to cover opt-in', () => {
+    const { container, rerender } = renderField({ value: 'x.png' })
+    expect(container.querySelector('.odc-image-field-img')).not.toHaveAttribute('data-fit')
+    rerender(<ImageField {...NAMES} value='x.png' previewFit='cover' />)
+    expect(container.querySelector('.odc-image-field-img')).toHaveAttribute('data-fit', 'cover')
+  })
+
+  it('defaults stay exactly as before: no data-ratio, no data-fit', () => {
+    const { container } = renderField({ value: 'x.png' })
+    expect(previewOf(container)).not.toHaveAttribute('data-ratio')
+    expect(container.querySelector('.odc-image-field-img')).not.toHaveAttribute('data-fit')
+  })
+})
+
+// the preview marks itself data-loading / aria-busy while a non-empty value has not fired `load` or `error`
+// yet, or while a picked/dropped file is being read; it resets whenever `value` changes.
+describe('ImageField · loading state', () => {
+  const previewOf = container => container.querySelector('.odc-image-field-preview')
+
+  it('marks the preview while a value has not loaded, and clears on the load event', () => {
+    const { container } = renderField({ value: 'x.png' })
+    const preview = previewOf(container)
+    expect(preview).toHaveAttribute('data-loading', '')
+    expect(preview).toHaveAttribute('aria-busy', 'true')
+    fireEvent.load(container.querySelector('img'))
+    expect(preview).not.toHaveAttribute('data-loading')
+    expect(preview).not.toHaveAttribute('aria-busy')
+  })
+
+  it('has no loading mark with no value', () => {
+    const { container } = renderField()
+    expect(previewOf(container)).not.toHaveAttribute('data-loading')
+  })
+
+  it('resets on a new value', () => {
+    const { container, rerender } = renderField({ value: 'x.png' })
+    fireEvent.load(container.querySelector('img'))
+    expect(previewOf(container)).not.toHaveAttribute('data-loading')
+    rerender(<ImageField {...NAMES} value='y.png' />)
+    expect(previewOf(container)).toHaveAttribute('data-loading', '')
+  })
+
+  it('marks loading while a picked file is read, before the crop opens', async () => {
+    const { container } = renderField()
+    const preview = previewOf(container)
+    fireEvent.change(fileInput(container), { target: { files: [png()] } })
+    expect(preview).toHaveAttribute('data-loading', '')
+    await screen.findByRole('dialog', { name: 'Image crop' })
+    expect(preview).not.toHaveAttribute('data-loading')
+  })
+})
+
+// brokenText is the field error for a broken value, under `error` and the drop error (too many files / a
+// FileReader read error, which reuses it the same way and clears the reading state).
+describe('ImageField · brokenText (opt-in, )', () => {
+  it('shows brokenText when the value fails to load, under error and the drop error', () => {
+    const { container, rerender } = renderField({ value: 'x.png', brokenText: 'Could not load' })
+    fireEvent.error(container.querySelector('img'))
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load')
+
+    rerender(<ImageField {...NAMES} value='x.png' brokenText='Could not load' error='Required' />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Required')
+  })
+
+  it('without brokenText a broken value shows no alert, as before', () => {
+    const { container } = renderField({ value: 'x.png' })
+    fireEvent.error(container.querySelector('img'))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('a FileReader read error shows brokenText and clears the reading state', () => {
+    const originalFileReader = window.FileReader
+    class FailingReader {
+      readAsDataURL () { this.onerror?.() }
+    }
+    window.FileReader = FailingReader
+    try {
+      const { container } = renderField({ brokenText: 'Could not read' })
+      fireEvent.change(fileInput(container), { target: { files: [png()] } })
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not read')
+      expect(container.querySelector('.odc-image-field-preview')).not.toHaveAttribute('data-loading')
+    } finally {
+      window.FileReader = originalFileReader
+    }
   })
 })

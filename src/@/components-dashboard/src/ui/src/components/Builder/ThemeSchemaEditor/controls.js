@@ -4,9 +4,10 @@ import { RotateCcw } from '../../Shared/Icon'
 import { Button, ConfirmDialog, IconButton, RadioGroup, Select, Switch, TextArea, TextField, cx } from '../../Shared/Product'
 import { alphaOf, formatColor, parseColor } from './colors'
 import { Drawing } from './drawings'
+import { MainStoreControl } from './MainStoreControl'
 import { ScopeControl } from './ScopeControl'
 import { ColorSwatch, ColorSwatchInput, ThemeColorField } from './ThemeColorField'
-import { CROPPABLE_FORMATS, fileFormat, planImage, readImage, renderCrop } from './imageResize'
+import { CROPPABLE_FORMATS, convertWebpForUpload, fileFormat, planImage, readImage, renderCrop, webpInputFormats } from './imageResize'
 import {
   childKeys,
   editorOf,
@@ -15,6 +16,7 @@ import {
   getAt,
   humanize,
   isNode,
+  joinPath,
   labelOf,
   levelsOf,
   optionsOf,
@@ -23,6 +25,7 @@ import {
   resolvedAt,
   resolveValue,
   scaleOf,
+  splitPath,
   toAlias,
   typeOf
 } from './schemaNodes'
@@ -277,11 +280,20 @@ export const LevelControl = ({ ctx, path, label, value, own, fallback, onChange,
 /** The option for no value (`labels.unset`): not a JSON value, so it never meets an option's. */
 const UNSET = 'unset'
 
+// The storefront schema serves these two fields as selects without drawings.
+// Only the presentation is local. Values, labels and their order come from the schema.
+const STORE_LIST_DRAWINGS = {
+  'components.business_listing_page.base.closed_stores': new Map([['last', 'BusinessListingClosedStores:last'], ['mixed', 'BusinessListingClosedStores:mixed']]),
+  'components.business_listing_page.base.filters': new Map([['inline', 'BusinessListingFilters:inline'], ['sheet', 'BusinessListingFilters:sheet']])
+}
+
 /**
  * Its options; with `labels.unset` one more for no value ("Same as
  * pressed"), which sends null and takes the value out.
  */
-export const SelectOptionControl = ({ ctx, path, label, value, onChange, invalid, describedBy, choose }) => {
+export const SelectOptionControl = (props) => {
+  const { ctx, path, label, value, onChange, invalid, describedBy, choose } = props
+  if (STORE_LIST_DRAWINGS[joinPath(splitPath(path))]) return <CardsControl {...props} />
   const options = optionsOf(ctx.schema, path)
   const unsetLabel = metaOf(ctx, path).labels?.unset
   const unset = !!unsetLabel && (value === null || value === undefined)
@@ -329,22 +341,30 @@ export const SegmentedControl = ({ ctx, path, label, value, onChange, choose }) 
 )
 
 /** Options as cards, each with its drawing and what it's for. */
-export const CardsControl = ({ ctx, path, label, value, onChange }) => {
+export const CardsControl = ({ ctx, path, label, value, onChange, invalid, describedBy }) => {
   if (typeOf(ctx.schema, path) === 'slot') return <SlotControl ctx={ctx} path={path} label={label} value={value} onChange={onChange} />
+  const drawings = STORE_LIST_DRAWINGS[joinPath(splitPath(path))]
   return (
     <RadioGroup
       label={label}
       hideLabel
       variant='cards'
       className='odc-tc-choices'
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
       value={encode(value)}
       onValueChange={(next) => onChange(decode(next))}
-      options={withValue(optionsOf(ctx.schema, path), value).map(option => ({
-        value: encode(option.value),
-        label: optionText(ctx, option),
-        description: option.info ? formatText(ctx.t, option.info) : undefined,
-        media: option.drawing ? <Drawing name={option.drawing} /> : undefined
-      }))}
+      options={withValue(optionsOf(ctx.schema, path), value).map(option => {
+        const drawing = option.drawing || drawings?.get(option.value)
+        return {
+          value: encode(option.value),
+          label: option.badge
+            ? <>{optionText(ctx, option)}<span className='odc-tc-badge'>{formatText(ctx.t, option.badge)}</span></>
+            : optionText(ctx, option),
+          description: option.info ? formatText(ctx.t, option.info) : undefined,
+          media: drawing ? <Drawing name={drawing} /> : undefined
+        }
+      })}
     />
   )
 }
@@ -683,7 +703,14 @@ export const ImageControl = ({ ctx, path, label, value, onChange }) => {
   const upload = async (file) => {
     if (!file || !ctx.uploadImage) return
     setError(null)
-    const result = await ctx.uploadImage(key, file)
+    let uploadFile
+    try {
+      uploadFile = await convertWebpForUpload(file, formats)
+    } catch {
+      setError(t('BUILDER_THEME_IMAGE_UPLOAD_ERROR', 'We couldn’t upload the image. Try again.'))
+      return
+    }
+    const result = await ctx.uploadImage(key, uploadFile)
     if (!result.ok) setError(t('BUILDER_THEME_IMAGE_UPLOAD_ERROR', 'We couldn’t upload the image. Try again.'))
   }
   /**
@@ -750,7 +777,7 @@ export const ImageControl = ({ ctx, path, label, value, onChange }) => {
     <span className='odc-tc-stack'>
       <span className='odc-tc-image-row'>
         {value && <img src={value} alt='' className='odc-tc-thumb' />}
-        <input ref={fileInput} type='file' hidden accept={formats.map(format => `.${format}`).join(',')} aria-label={`${t('BUILDER_THEME_IMAGE_FILE', 'Image file')}: ${label}`} aria-describedby={hintsId} onChange={(e) => { choose(e.target.files?.[0]); e.target.value = '' }} />
+        <input ref={fileInput} type='file' hidden accept={webpInputFormats(formats).map(format => `.${format}`).join(',')} aria-label={`${t('BUILDER_THEME_IMAGE_FILE', 'Image file')}: ${label}`} aria-describedby={hintsId} onChange={(e) => { choose(e.target.files?.[0]); e.target.value = '' }} />
         <Button ref={uploadButton} disabled={uploading} aria-describedby={hintsId} onClick={() => fileInput.current?.click()}>
           {uploading ? t('BUILDER_THEME_UPLOADING', 'Uploading…') : value ? t('BUILDER_THEME_IMAGE_REPLACE', 'Replace') : t('BUILDER_THEME_IMAGE_UPLOAD', 'Upload')}
         </Button>
@@ -762,7 +789,9 @@ export const ImageControl = ({ ctx, path, label, value, onChange }) => {
           <Button variant='primary' onClick={applyLink}>{t('BUILDER_THEME_IMAGE_USE', 'Use')}</Button>
         </span>
       )}
-      <small id={hintsId} className='odc-tc-hint'>{imageHints(t, formats, engine.hints)}</small>
+      {/* What an empty image shows instead (the editor's `placeholder`: a franchise's logo says whose it uses) */}
+      {!value && metaOf(ctx, path).placeholder && <small className='odc-tc-hint'>{formatText(t, metaOf(ctx, path).placeholder)}</small>}
+      <small id={hintsId} className='odc-tc-hint'>{imageHints(t, webpInputFormats(formats), engine.hints)}</small>
       {error && <span role='alert' className='odc-tc-error'>{error}</span>}
       {small && (
         <ConfirmDialog
@@ -876,5 +905,6 @@ export const CONTROLS = {
   text: TextControl,
   html: HtmlControl,
   cards: CardsControl,
-  scope: ScopeControl
+  scope: ScopeControl,
+  main_store: MainStoreControl
 }

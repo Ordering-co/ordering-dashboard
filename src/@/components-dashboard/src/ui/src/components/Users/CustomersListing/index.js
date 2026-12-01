@@ -81,7 +81,7 @@ const CustomersListingUI = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const [{ configs }] = useConfig()
+  const [{ configs, authenticatedConfigReady }] = useConfig()
   const [{ isCollapse }, { handleMenuCollapse }] = useInfoShare()
   const location = useLocation()
   const urlQuery = new URLSearchParams(location.search)
@@ -116,10 +116,11 @@ const CustomersListingUI = (props) => {
   // `stay` runs on «Keep editing» (⌘K gives the address back to the customer that stays open)
   const withDraftGuard = (go, stay) => (draft.current.profile || draft.current.wallet ? setDiscard({ go, stay }) : go())
   const profileProps = useMemo(() => ({ onDirtyChange: (dirty) => { draft.current.profile = !!dirty } }), [])
-  const renderWallet = ({ user: walletUser, wallet, onWalletChange, onDirtyChange, intent, onIntentConsumed }) => (
+  const renderWallet = ({ user: walletUser, wallet, walletAvailability, onWalletChange, onDirtyChange, intent, onIntentConsumed }) => (
     <CustomerWalletSection
       user={walletUser}
       configs={configs}
+      walletAvailability={walletAvailability}
       wallet={wallet}
       onWalletChange={onWalletChange}
       intent={intent}
@@ -446,6 +447,7 @@ const CustomersListingUI = (props) => {
       userId={open.id}
       user={shownRow}
       configs={configs}
+      walletConfigReady={authenticatedConfigReady}
       section={query.section}
       onSectionChange={query.setSection}
       wallet={query.wallet}

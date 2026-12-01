@@ -1,18 +1,18 @@
 /* eslint-disable import/first */
 // redesign (lot C; AD-8, AD-9, AD-10): the levels list of the points-based loyalty program in Product pieces.
-// The controller is a stand-in that hands the UI a given `levelList`; the detail card, the sidebar and the modal are stubs that record
-// what the list gives them (their own behavior has its tests). The Product pieces (Button, EmptyState, Skeleton) and the icons are the real ones.
+// The controller is a stand-in that hands the UI a given `levelList`; the detail card is a stub that records what the list gives it
+// (its own behavior has its tests). The Product pieces (Button, EmptyState, Skeleton, Sheet, AlertDialog) and the icons are the real ones.
 // Covered: the order by minimum_points (not by id); every level is one native button named by the level, with the points it starts at;
 // the neutral marker instead of the business logo; a Lucide chevron instead of bootstrap's; «Add new level» as a Product button that
-// opens the empty detail; loading, empty and error; the `?level=` URL and the sidebar / modal split at 1100px, as before.
+// opens the empty detail; loading, empty and error; the `?level=` URL and the detail in one Product Sheet at any width.
 import React from 'react'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-const ctl = vi.hoisted(() => ({ levelList: null, width: 1400, detail: null }))
+const ctl = vi.hoisted(() => ({ levelList: null, width: 1400, detail: null, onDetail: null }))
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, fallback) => fallback],
@@ -20,14 +20,10 @@ vi.mock('../../../../../../index', () => ({
   PointsWalletLevels: ({ UIComponent, ...props }) => <UIComponent {...props} levelList={ctl.levelList} />
 }))
 vi.mock('../../../../hooks/useWindowSize', () => ({ useWindowSize: () => ({ width: ctl.width }) }))
-vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  SideBar: ({ children }) => <div data-testid='sidebar'>{children}</div>,
-  Modal: ({ children }) => <div data-testid='modal'>{children}</div>
-}))
 vi.mock('../../LoyaltyLevelDetail', () => ({
   LoyaltyLevelDetail: (props) => {
     ctl.detail = props
+    ctl.onDetail?.(props)
     return <div data-testid='detail'>{props.level?.id ? `level ${props.level.id}` : 'new level'}</div>
   }
 }))
@@ -64,6 +60,7 @@ const rowNames = () => screen.getAllByRole('button')
 beforeEach(() => {
   ctl.width = 1400
   ctl.detail = null
+  ctl.onDetail = null
 })
 
 describe('PointsWalletLevels · the order (AD-8)', () => {
@@ -105,8 +102,9 @@ describe('PointsWalletLevels · a level is one button (AD-9)', () => {
     expect(screen.getByRole('button', { name: /^Level 3\b/ })).not.toHaveAttribute('aria-current')
     await user.click(screen.getByRole('button', { name: /^Level 3\b/ }))
     expect(screen.getByTestId('detail')).toHaveTextContent('level 5')
-    expect(screen.getByRole('button', { name: /^Level 3\b/ })).toHaveAttribute('aria-current', 'true')
-    expect(screen.getByRole('button', { name: /^Level 1\b/ })).not.toHaveAttribute('aria-current')
+    // the sheet is modal: the list behind it is hidden from the accessibility tree
+    expect(screen.getByRole('button', { name: /^Level 3\b/, hidden: true })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('button', { name: /^Level 1\b/, hidden: true })).not.toHaveAttribute('aria-current')
   })
 
   it('draws a Lucide chevron, never the bootstrap one', () => {
@@ -196,20 +194,36 @@ describe('PointsWalletLevels · loading, empty, error', () => {
 })
 
 describe('PointsWalletLevels · the detail as before', () => {
-  it('opens the level of ?level= in the sidebar from 1100px and moves the parent', () => {
-    const { props: p } = renderLevels({ loading: false, error: null, levels: LIVE }, {}, { initialEntries: ['/settings?level=3'] })
-    expect(screen.getByTestId('sidebar')).toBeInTheDocument()
+  it('opens the level of ?level= in a Product sheet', () => {
+    renderLevels({ loading: false, error: null, levels: LIVE }, {}, { initialEntries: ['/settings?level=3'] })
+    expect(screen.getByRole('dialog', { name: 'Levels' })).toBeInTheDocument()
     expect(screen.getByTestId('detail')).toHaveTextContent('level 3')
-    expect(p.handleParentSidebarMove).toHaveBeenCalledWith(550)
   })
 
-  it('uses a modal below 1100px', async () => {
-    ctl.width = 800
+  it('uses the same sheet at any width and never pushes the page for the old side bar', async () => {
     const user = userEvent.setup()
+    for (const width of [1400, 800]) {
+      ctl.width = width
+      const { props: p, unmount } = renderLevels({ loading: false, error: null, levels: LIVE })
+      await user.click(screen.getByRole('button', { name: /^Level 1\b/ }))
+      expect(screen.getByRole('dialog', { name: 'Levels' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Close' }))
+      await waitFor(() => expect(screen.queryByTestId('detail')).toBeNull())
+      expect(p.handleParentSidebarMove).not.toHaveBeenCalled()
+      unmount()
+    }
+  })
+
+  it('keeps handing the detail its level while the sheet closes, never an empty one', async () => {
+    const user = userEvent.setup()
+    const seen = []
+    ctl.onDetail = props => seen.push(props.level)
     renderLevels({ loading: false, error: null, levels: LIVE })
     await user.click(screen.getByRole('button', { name: /^Level 1\b/ }))
-    expect(screen.getByTestId('modal')).toBeInTheDocument()
-    expect(screen.queryByTestId('sidebar')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByTestId('detail')).toBeNull())
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen.every(level => level?.id === 1)).toBe(true)
   })
 
   it('hands the detail the same props contract', async () => {

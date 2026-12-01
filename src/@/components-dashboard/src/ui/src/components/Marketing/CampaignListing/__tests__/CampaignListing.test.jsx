@@ -368,15 +368,21 @@ describe('composition', () => {
 describe('filters and search', () => {
   it('shows the filters the controller holds, both keys complete', () => {
     renderPage({ filterValues: { clear: false, changes: { contact_type: ['sms'] } }, searchValue: 'sp' })
-    expect(seen.filters.values).toEqual({ contact_type: ['sms'], audience_type: [] })
+    expect(seen.filters.values).toEqual({ contact_type: ['sms'], audience_type: [], origin: [] })
     expect(seen.filters.search).toBe('sp')
     expect(seen.table.hasFilters).toBe(true)
   })
 
   it('after «clear» the filters show empty even if changes are still there', () => {
     renderPage({ filterValues: { clear: true, changes: { contact_type: ['sms'] } } })
-    expect(seen.filters.values).toEqual({ contact_type: [], audience_type: [] })
+    expect(seen.filters.values).toEqual({ contact_type: [], audience_type: [], origin: [] })
     expect(seen.table.hasFilters).toBe(false)
+  })
+
+  it('an origin the controller holds reaches the filter bar and counts as an active filter', () => {
+    renderPage({ filterValues: { clear: false, changes: { origin: ['ai'] } } })
+    expect(seen.filters.values).toEqual({ contact_type: [], audience_type: [], origin: ['ai'] })
+    expect(seen.table.hasFilters).toBe(true)
   })
 
   it('a null search shows as empty', () => {

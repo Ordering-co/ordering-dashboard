@@ -71,8 +71,8 @@
    "file": "src/@/components-dashboard/src/ui/src/components/Users/ProfessionalCategoryTreeNode/styles.js",
    "component": "AccordionItem",
    "property": "font-size",
-   "context": "> div > span",
-   "match": "14px",
+   "context": "> div > > span",
+   "match": "var(--od-type-control-size)",
    "replace": "var(--od-type-control-size)"
   },
   {
@@ -238,17 +238,6 @@
    "match": "16px",
    "reason": "This font-size controls the inherited icon SVG geometry, not readable text; any change to the component, value, context or cardinality reopens classification.",
    "evidence": "CheckWrapper scopes the declaration to the checkbox glyph; BusinessName carries the readable business label."
-  },
-  {
-   "id": "a3-pres-professionalcategorytreenode-checkboxwrapper-svg-18px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Users/ProfessionalCategoryTreeNode/styles.js",
-   "component": "CheckboxWrapper",
-   "property": "font-size",
-   "context": "svg",
-   "match": "18px",
-   "reason": "This font-size controls the inherited icon SVG geometry, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "CheckboxWrapper contains only the checkbox glyph; the adjacent AccordionItem span carries the readable label."
   },
   {
    "id": "a3-pres-professionaldetail-actionselectorwrapper-button-svg-20px",

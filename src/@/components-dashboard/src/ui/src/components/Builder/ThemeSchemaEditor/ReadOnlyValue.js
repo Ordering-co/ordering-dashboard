@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { formatColor, parseColor } from './colors'
-import { editorOf, formatText, getAt, getIn, humanize, resolveValue } from './schemaNodes'
+import { editorOf, formatText, getAt, humanize, readResolved, resolveValue } from './schemaNodes'
 import './theme-editor.css'
 
 /** A node the editor shows but doesn't change (`readonly`): the theme may hold it, the API works it out. */
@@ -14,7 +14,7 @@ export const isReadOnly = (schema, path) => editorOf(getAt(schema, path)).readon
  */
 export const ReadOnlyValue = ({ ctx, path, label, read }) => {
   const { t, schema } = ctx
-  const served = read ? getIn(ctx.resolved, read.themeKeys) : undefined
+  const served = read ? readResolved(ctx, read.themeKeys) : undefined
   const value = served !== undefined && served !== null ? served : resolveValue(ctx, read?.value)
   const unset = editorOf(getAt(schema, path)).labels?.unset
   const color = typeof value === 'string' && parseColor(value) ? formatColor(value) : null

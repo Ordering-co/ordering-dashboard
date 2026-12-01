@@ -6,26 +6,6 @@
   ],
   "rules": [
     {
-      "id": "group-advanced-logistics-toggle-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/AdvancedLogisticsForm/styles.js",
-      "component": "CheckboxContainer",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "group-advanced-logistics-status-option",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/AdvancedLogisticsForm/styles.js",
-      "component": "OrderStatusWrapper",
-      "property": "font-size",
-      "context": "> span",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "group-advanced-logistics-subsection-title",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/AdvancedLogisticsForm/styles.js",
@@ -34,16 +14,6 @@
       "context": "> div > h1",
       "match": "14px",
       "replace": "var(--od-type-section-title-size)"
-    },
-    {
-      "id": "group-add-business-name",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/BusinessesForm/styles.js",
-      "component": "BusinessWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "12px",
-      "replace": "var(--od-type-content-size)"
     },
     {
       "id": "group-add-general-field-label",
@@ -64,16 +34,6 @@
       "context": "div",
       "match": "14px",
       "replace": "var(--od-type-control-value-size)"
-    },
-    {
-      "id": "group-add-paymethod-name",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/PaymethodsForm/styles.js",
-      "component": "GroupWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
     },
     {
       "id": "group-add-section-title",
@@ -106,54 +66,14 @@
       "replace": "var(--od-type-secondary-size)"
     },
     {
-      "id": "group-autoassign-checkbox-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAutoassign/styles.js",
-      "component": "CheckboxWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "group-autoassign-field-label",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAutoassign/styles.js",
       "component": "FieldContainer",
       "property": "font-size",
-      "context": "label,\n  legend",
+      "context": "legend",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "group-autoassign-forced-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAutoassign/styles.js",
-      "component": "ForcedAssignSettingWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "group-autoassign-distance-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAutoassign/styles.js",
-      "component": "MaxDistanceCustomerContainer",
-      "property": "font-size",
-      "context": "> div:first-child > label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "group-autoassign-distance-hint",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAutoassign/styles.js",
-      "component": "MaxDistanceCustomerContainer",
-      "property": "font-size",
-      "context": "> div:first-child > p",
-      "match": "12px",
-      "replace": "var(--od-type-secondary-size)"
     },
     {
       "id": "group-businesses-name",
@@ -174,26 +94,6 @@
       "context": "label",
       "match": "14px",
       "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "group-zone-empty-copy",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupDeliveryZoneInformation/styles.js",
-      "component": "ErrorText",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "group-zone-field-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupDeliveryZoneInformation/styles.js",
-      "component": "FormControl",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
     },
     {
       "id": "group-zone-add-action",
@@ -376,26 +276,6 @@
       "replace": "var(--od-type-secondary-size)"
     },
     {
-      "id": "group-logistics-config-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupLogistics/styles.js",
-      "component": "LogisticsConfigItem",
-      "property": "font-size",
-      "context": "span",
-      "match": "14px",
-      "replace": "var(--od-type-content-size)"
-    },
-    {
-      "id": "group-logistics-status-option",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupLogistics/styles.js",
-      "component": "OrderStatusWrapper",
-      "property": "font-size",
-      "context": "> span",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "group-logs-time",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupLogs/styles.js",
@@ -471,7 +351,7 @@
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupOrders/styles.js",
       "component": "FieldWrapper",
       "property": "font-size",
-      "context": "> label,\n  > legend",
+      "context": "> legend",
       "match": "14px",
       "replace": "var(--od-type-control-size)"
     },
@@ -486,38 +366,17 @@
       "replace": "var(--od-type-title-size)"
     },
     {
-      "id": "group-orders-maps-label",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupOrders/styles.js",
-      "component": "MapsApiDescriptionContainer",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "group-orders-maps-hint",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupOrders/styles.js",
       "component": "MapsApiDescriptionContainer",
       "property": "font-size",
-      "context": "p",
+      "context": "<root>",
       "match": "12px",
       "replace": "var(--od-type-secondary-size)"
     }
   ],
   "preservations": [
-    {
-      "id": "group-advanced-logistics-radio-glyph",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupAddForm/AdvancedLogisticsForm/styles.js",
-      "component": "RadioButton",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "This exact font-size controls the order-status radio glyph geometry rather than readable text.",
-      "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
-    },
     {
       "id": "group-details-actions-glyph",
       "kind": "static-declaration",
@@ -527,28 +386,6 @@
       "context": "button > svg",
       "match": "20px",
       "reason": "This exact font-size controls the group actions menu glyph geometry rather than readable text.",
-      "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
-    },
-    {
-      "id": "group-logistics-chevron-glyph",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupLogistics/styles.js",
-      "component": "LogisticsConfigItem",
-      "property": "font-size",
-      "context": "svg",
-      "match": "20px",
-      "reason": "This exact font-size controls the logistics configuration chevron glyph geometry rather than readable text.",
-      "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
-    },
-    {
-      "id": "group-logistics-radio-glyph",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupLogistics/styles.js",
-      "component": "RadioButton",
-      "property": "font-size",
-      "context": "svg",
-      "match": "16px",
-      "reason": "This exact font-size controls the order-status radio glyph geometry rather than readable text.",
       "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
     },
     {

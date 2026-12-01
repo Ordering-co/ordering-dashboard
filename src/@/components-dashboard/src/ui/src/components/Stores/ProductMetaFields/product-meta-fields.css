@@ -1,0 +1,8 @@
+/* : the rule of ProductMetaFields under a media query. A breakpoint is a length a styled-components template cannot hold
+   (the literal guard), so it lives here, next to styles.js, which imports it. The selector repeats the stable class set by .attrs
+   in styles.js so it outranks the rule it replaces whichever sheet loads last; it is the same rule that used to be nested there. */
+@media (min-width: 576px) {
+  .od-meta-fields.od-meta-fields {
+    padding: calc(2 * var(--od-x-space-2-5));
+  }
+}

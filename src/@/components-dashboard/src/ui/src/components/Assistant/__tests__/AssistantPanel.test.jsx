@@ -146,7 +146,7 @@ describe('AssistantPanel', () => {
     route('GET', '/status', json({ ...STATUS, notice_accepted: false }))
     const user = userEvent.setup()
     renderPanel({ legacy: true })
-    const launcher = await screen.findByRole('button', { name: 'Mia' })
+    const launcher = await screen.findByRole('button', { name: 'Ask AI' })
     expect(screen.queryByText(/Notice version/)).not.toBeInTheDocument()
 
     if (entry === 'launcher') await user.click(launcher)
@@ -172,7 +172,7 @@ describe('AssistantPanel', () => {
     expect(await screen.findByText('Notice version assistant-2026-10-02')).toBeInTheDocument()
     expect(screen.getByText(/Ordering sends your messages, the page you have open/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Accept and start' }))
-    expect(await screen.findByText('How can I help?')).toBeInTheDocument()
+    expect(await screen.findByText('Your AI assistant for the Dashboard')).toBeInTheDocument()
   })
 
   it('shows the legal text of the notice from code in the user language', async () => {
@@ -188,7 +188,7 @@ describe('AssistantPanel', () => {
     expect(screen.getByText('Usa tus permisos: no puede ver ni cambiar nada que tú no puedas.')).toBeInTheDocument()
     expect(screen.getByText('Antes de empezar')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Aceptar y empezar' }))
-    expect(await screen.findByText('How can I help?')).toBeInTheDocument()
+    expect(await screen.findByText('Your AI assistant for the Dashboard')).toBeInTheDocument()
   })
 
   it('records the language of the text shown, English without a text for the user language', async () => {
@@ -202,7 +202,7 @@ describe('AssistantPanel', () => {
 
     expect(await screen.findByText(/Ordering sends your messages, the page you have open/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Accept and start' }))
-    expect(await screen.findByText('How can I help?')).toBeInTheDocument()
+    expect(await screen.findByText('Your AI assistant for the Dashboard')).toBeInTheDocument()
   })
 
   it('does not offer to accept a notice of another version than the text shown', async () => {
@@ -347,7 +347,7 @@ describe('AssistantPanel', () => {
       { theme: themeJson, initialEntries: ['/stores/list'] }
     )
 
-    expect(await screen.findByText('How can I help?')).toBeInTheDocument()
+    expect(await screen.findByText('Your AI assistant for the Dashboard')).toBeInTheDocument()
     expect(screen.queryByText('Store #3')).not.toBeInTheDocument()
 
     act(() => addQueryToUrl({ id: 3 }))
@@ -548,7 +548,7 @@ describe('AssistantPanel', () => {
 
     route('GET', '/status', json(STATUS))
     renderPanel()
-    expect(await screen.findByText('How can I help?')).toBeInTheDocument()
+    expect(await screen.findByText('Your AI assistant for the Dashboard')).toBeInTheDocument()
     fireEvent.keyDown(document, { key: 'j', metaKey: true })
     await waitFor(() => expect(window.sessionStorage.getItem('assistant:demo:7:open')).not.toBe('1'))
   })
@@ -562,7 +562,7 @@ describe('AssistantPanel', () => {
     try {
       renderPanel()
 
-      const launcher = await screen.findByRole('button', { name: 'Mia' })
+      const launcher = await screen.findByRole('button', { name: 'Ask AI' })
       // From its left edge to the right of the window, plus a gap
       expect(space()).toBe(`${window.innerWidth - 900 + 12}px`)
       fireEvent.click(launcher)

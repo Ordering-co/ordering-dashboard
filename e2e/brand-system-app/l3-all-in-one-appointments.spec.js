@@ -135,9 +135,9 @@ for (const [name, viewport] of Object.entries({
     await page.evaluate(token => document.documentElement.style.removeProperty(token), role)
     await expect(heading).toHaveCSS('font-size', size)
 
-    // The synthetic configuration leaves the feature disabled, so the screen
-    // must announce that state instead of rendering an empty calendar.
-    await expect(page.getByText('The appointments feature is not enabled.')).toBeVisible()
+    // Adapted 2026-11-18: since appointments are available to every project, so the synthetic
+    // session no longer gets the «feature is not enabled» screen; with no business chosen the page asks for one.
+    await expect(page.getByText('Select a business to see its appointments')).toBeVisible()
 
     await page.goto('/all-in-one', { waitUntil: 'domcontentloaded' })
     for (let attempt = 0; attempt < 4; attempt += 1) {

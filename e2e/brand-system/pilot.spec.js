@@ -30,18 +30,23 @@ for (const mode of ['light', 'dark']) {
             await page.evaluate(() => document.fonts.ready)
             expect(await status.evaluate(element => getComputedStyle(element).fontFamily)).toContain('Ordering Inter Local')
             expect(await page.evaluate(() => document.fonts.check('13px "Ordering Inter Local"'))).toBe(true)
-            await expect(page.getByTestId('boot-sidebar-nav').locator(':scope > *')).toHaveCount(10)
-            await expect(page.getByTestId(density === 'full' ? 'boot-chart' : 'boot-metrics')).toBeVisible()
-            await expect(page.getByTestId(density === 'full' ? 'boot-metrics' : 'boot-chart')).toHaveCount(0)
+            // the sidebar nav is 3 labelled groups now, not a flat list; 10 is still its row count.
+            await expect(page.getByTestId('boot-sidebar-nav').locator('.odc-boot-sidebar-row')).toHaveCount(10)
+            // the redesigned Home (HomeHeader, SetupGuide, TodaySummary) draws the same shape for
+            // every density; boot-guide and boot-metrics are both always there now, neither is density-gated.
+            await expect(page.getByTestId('boot-guide')).toBeVisible()
+            await expect(page.getByTestId('boot-metrics')).toBeVisible()
             if (width >= 768) {
               await expect(page.getByTestId('boot-sidebar')).toBeVisible()
-              await expect(page.getByTestId('boot-sidebar')).toHaveCSS(rtl ? 'border-left-width' : 'border-right-width', '1px')
+              // the hairline is border-inline-end on the inner panel now, as sidebar.css's own
+              // .odc-sidebar-panel does, not on the outer nav element.
+              await expect(page.getByTestId('boot-sidebar').locator('.odc-boot-sidebar-panel')).toHaveCSS(rtl ? 'border-left-width' : 'border-right-width', '1px')
             } else await expect(page.getByTestId('boot-sidebar')).toBeHidden()
-            const bone = page.getByTestId('boot-welcome').locator('[class*="Bone"]').first()
+            const bone = page.getByTestId('boot-guide').locator('.odc-skeleton').first()
             await expect(bone).toHaveCSS('background-color', rgb(tokens.theme[mode].semantic.border.default))
             const animation = await bone.evaluate(element => getComputedStyle(element, '::after').animationName)
             expect(animation === 'none').toBe(reduced)
-            await expect(page.getByTestId('boot-welcome')).toHaveCSS('border-radius', tokens.radius.panel)
+            await expect(page.getByTestId('boot-guide')).toHaveCSS('border-radius', tokens.radius.component)
             const geometry = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, viewport: innerWidth }))
             expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport)
             expect(await status.locator('button, a, input, [tabindex]').count()).toBe(0)
@@ -68,10 +73,12 @@ for (const locale of ['en', 'es', 'fr', 'it', 'de', 'pt', 'da', 'nl', 'ar', 'el'
   })
 }
 
-for (const [auth, persisted, full] of [['true', 'false', true], ['false', 'true', false], ['pending', 'true', true], ['pending', 'false', false]]) {
+// density (resolved from auth/persisted) no longer gates which Home testid shows; boot-metrics
+// is there either way, so this keeps proving the boot loader settles on the Home shape for every combination.
+for (const [auth, persisted] of [['true', 'false'], ['false', 'true'], ['pending', 'true'], ['pending', 'false']]) {
   test(`session density ${auth} persisted=${persisted}`, async ({ page }) => {
     await page.goto(fixtureUrl(`pilot=light&auth=${auth}&persisted=${persisted}`))
-    await expect(page.getByTestId(full ? 'boot-chart' : 'boot-metrics')).toBeVisible()
+    await expect(page.getByTestId('boot-metrics')).toBeVisible()
   })
 }
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import { Input } from '../../../styles'
+import { TextField } from '../../Shared/Product'
 import {
   FormControl
 } from './styles'
@@ -13,27 +13,27 @@ export const OrderType = (props) => {
   return (
     <>
       <FormControl>
-        <label>{t('TITLE', 'Title')}</label>
-        <Input
+        <TextField
+          label={t('TITLE', 'Title')}
           placeholder={t('TITLE', 'Title')}
           defaultValue={typeValues?.title || ''}
-          onChange={(e) => handleUpdateThemeValue(e.target.value, [path, 'title'].join('.'))}
+          onChange={(value) => handleUpdateThemeValue(value, [path, 'title'].join('.'))}
         />
       </FormControl>
       <FormControl>
-        <label>{t('DESCRIPTION', 'Description')}</label>
-        <Input
+        <TextField
+          label={t('DESCRIPTION', 'Description')}
           placeholder={t('DESCRIPTION', 'Description')}
           defaultValue={typeValues?.description || ''}
-          onChange={(e) => handleUpdateThemeValue(e.target.value, [path, 'description'].join('.'))}
+          onChange={(value) => handleUpdateThemeValue(value, [path, 'description'].join('.'))}
         />
       </FormControl>
       <FormControl>
-        <label>{t('EXPORT_CALL_TO_ACTION', 'Call to action')}</label>
-        <Input
+        <TextField
+          label={t('EXPORT_CALL_TO_ACTION', 'Call to action')}
           placeholder={t('EXPORT_CALL_TO_ACTION', 'Call to action')}
           defaultValue={typeValues?.call_to_action || ''}
-          onChange={(e) => handleUpdateThemeValue(e.target.value, [path, 'call_to_action'].join('.'))}
+          onChange={(value) => handleUpdateThemeValue(value, [path, 'call_to_action'].join('.'))}
         />
       </FormControl>
       <ImageBox

@@ -1,72 +1,71 @@
 import styled from 'styled-components'
 
+// redesign tokens only (--od-* / --od-x-*), no theme.colors.* and no literal lengths.
+
 export const Container = styled.div`
   &.error {
-    background-color: orange;
+    background-color: var(--od-danger-soft);
   }
 `
 
 export const WrapHeader = styled.div`
-  padding: 7px 0px;
-  margin-top: 15px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #FFF;
+  gap: var(--od-space-3);
+  margin-top: var(--od-space-4);
+  padding-block: var(--od-x-space-1-5);
+  background-color: var(--od-x-dialog-bg);
 `
 
 export const TitleContainer = styled.div`
-  margin: 0px;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-  width: 60%;
   display: flex;
-  align-items: center;  
-
-  *:first-child {
-    margin-right: 8px;
-  }
-
-  @media (min-width: 576px) {
-    width: 70%;
-  }
+  align-items: center;
+  gap: var(--od-space-2);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 0;
+  min-inline-size: 0;
 `
 
 export const Title = styled.h3`
-  font-weight: 600;
-  font-size: var(--od-type-section-title-size);
-  line-height: 24px;
   display: flex;
   flex-direction: column;
-  margin: 0px;
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-type-section-title-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
   white-space: normal;
+
   span {
     &:not(:first-child) {
-      color: ${props => props.theme.colors.grayTextColor};
+      color: var(--od-x-text-subtle);
       font-size: var(--od-type-secondary-size);
-      font-weight: 400;
+      font-weight: var(--od-font-weight-regular);
     }
   }
 `
 
 export const Flag = styled.span`
-  font-size: var(--od-type-control-size);
-  margin: 0px;
+  flex: none;
+  margin: 0;
   text-transform: capitalize;
-  color: ${props => props.required ? '#E63757' : props.theme.colors.grayTextColor};
-  font-weight: 500;
+  color: ${props => props.required ? 'var(--od-danger-functional)' : 'var(--od-x-text-subtle)'};
+  font-size: var(--od-type-control-size);
+  font-weight: var(--od-font-weight-medium);
 `
+
 export const OptionThumbnail = styled.div`
   display: inline-block;
-  border-radius: 8px;
+  flex: none;
+  inline-size: var(--od-x-control-height-lg);
+  block-size: var(--od-x-control-height-lg);
+  border-radius: var(--od-radius-component);
   background-image: url(${({ src }) => src});
-  background-repeat: no-repeat, repeat;
-  width: 40px;
-  height: 40px;
+  background-repeat: no-repeat;
   background-size: cover;
-  object-fit: cover;
   background-position: center;
-  justify-content: center;
-  align-items: center;
 `

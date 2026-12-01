@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { CaretRightFill } from 'react-bootstrap-icons'
 import { SingleBusinessCategory as SingleBusinessCategoryController } from '../../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Circle as UnCheckIcon, RecordCircleFill as CheckIcon } from 'react-bootstrap-icons'
+import { Skeleton } from '../../../Shared/Product'
+import { ChevronRight } from '../../../Shared/Icon'
 import { addQueryToUrl } from '../../../../utils'
 import {
   AccordionSection,
@@ -12,6 +10,15 @@ import {
   AccordionItem,
   CheckWrapper
 } from './styles'
+
+// The radio of a category: a ring, with a dot when it is the category the product has. Drawn here in the colour of the text
+// (CheckWrapper sets it), because the Product icon set has no radio glyph.
+const RadioMark = ({ checked }) => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' aria-hidden='true' focusable='false'>
+    <circle cx='8' cy='8' r='7.5' />
+    {checked && <circle cx='8' cy='8' r='4' fill='currentColor' stroke='none' />}
+  </svg>
+)
 
 const SingleBusinessSubCateogriesUI = (props) => {
   const {
@@ -89,8 +96,8 @@ const SingleBusinessSubCateogriesUI = (props) => {
           <>
             <Accordion>
               <AccordionItem>
-                <div><Skeleton width={120} /></div>
-                <Skeleton width={30} />
+                <div><Skeleton size='calc(5 * var(--od-space-5))' /></div>
+                <Skeleton size='calc(var(--od-space-5) + var(--od-x-space-1-5))' />
               </AccordionItem>
             </Accordion>
           </>
@@ -101,7 +108,7 @@ const SingleBusinessSubCateogriesUI = (props) => {
               onClick={(e) => toggleAccordion(e, category)}
             >
               <AccordionItem
-                margin={20 * index}
+                depth={index}
                 active={!isSkeleton && (category?.id === productCategorySelected?.id)}
                 data-index={category?.id}
                 isAccept={dataSelected && dataSelected === category?.id.toString()}
@@ -112,7 +119,7 @@ const SingleBusinessSubCateogriesUI = (props) => {
                 <div>
                   {category?.subcategories && (
                     category?.subcategories.length > 0 && (
-                      <CaretRightFill className={setRotate} />
+                      <ChevronRight className={setRotate} />
                     )
                   )}
                   <CheckWrapper>
@@ -139,7 +146,7 @@ const SingleBusinessSubCateogriesUI = (props) => {
                           handleChangeCategoryProduct(category)
                         }}
                       >
-                        {category?.id === productCategorySelected?.id ? <CheckIcon /> : <UnCheckIcon />}
+                        <RadioMark checked={category?.id === productCategorySelected?.id} />
                       </span>
                     </div>
                   </CheckWrapper>
@@ -149,7 +156,7 @@ const SingleBusinessSubCateogriesUI = (props) => {
             </Accordion>
             <AccordionContent
               style={{
-                maxHeight: !setActive && '0px'
+                maxHeight: !setActive && '0'
               }}
             >
               {category?.subcategories?.length > 0 && (

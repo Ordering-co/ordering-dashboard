@@ -1,9 +1,11 @@
 import styled from 'styled-components'
+import { minWidth } from '../../../../../../utils/breakpoints'
 
+// redesign tokens only.
 export const TaxInformationContainer = styled.div`
   > h2 {
     font-size: var(--od-type-title-size);
-    margin: 10px;
+    margin: var(--od-x-space-2-5);
     text-align: center;
   }
 
@@ -15,12 +17,11 @@ export const TaxInformationContainer = styled.div`
 export const ProductContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
-  > div{
-    border: 1px solid #E9ECEF;
+  > div {
+    border: var(--od-x-hairline) solid var(--od-border);
     cursor: initial;
-    @media (min-width: 681px){
-      width: calc(50% - 45px);
+    @media ${minWidth(681)} {
+      inline-size: calc(50% - var(--od-space-6) - var(--od-space-3));
     }
-
   }
 `

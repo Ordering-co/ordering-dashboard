@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useLanguage } from '../../../../../index'
 import { Button, IconButton, PageHeader, SearchField, Skeleton } from '../../Shared/Product'
 import { LearnDropDown } from '../../Shared/LearnDropDown'
-import { ChevronDown, ChevronRight, ExternalLink, Menu as MenuIcon, Plus, RotateCw, Upload } from '../../Shared/Icon'
+import { ChevronDown, ChevronRight, Menu as MenuIcon, Plus, RotateCw, Upload } from '../../Shared/Icon'
 import { learnOptionsValues } from '../../../utils'
 import { ImportersButton } from '../ImportersButton'
 import './catalog.css'
@@ -14,7 +14,7 @@ import './catalog.css'
 //   with the mouse and with the keyboard. The selector itself (S/BusinessSelectHeader) is the page's, given as `selector`, mounted under
 //   the head. Its own `mouseup` outside closes it, so a click on this button while it is open would close it and reopen it: the button
 //   remembers on `pointerdown` that it was open, and then the click only leaves it closed.
-// - the actions: Add category, Use weekly template (school without categories), Importers, Refresh and Store website, and the primary
+// - the actions: Add category, Use weekly template (school without categories), Importers, Refresh and Preview, and the primary
 //   «Add product» (only with a category chosen). , P-1: on the phone the five go to the «More actions» menu of PageHeader
 //   (Learn and «Add product» stay in view), as S/StoresList/StoresHeader does. redesign tanda AB (C-5): so does the
 //   desktop, which had five loose buttons beside the primary; every action is still there, with the same effect.
@@ -41,8 +41,9 @@ import './catalog.css'
 // @param {boolean}  [props.businessLoading]      `businessState.loading`, for that store.
 // @param {Function} props.onRefresh              `getBusiness`.
 // @param {boolean}  [props.refreshing]           `businessState.loading`: Refresh is `busy`.
-// @param {boolean}  [props.siteDisabled]         Store website: no URL, or the store is loading.
-// @param {Function} props.onOpenSite
+// @param {object}   [props.previewItem]          The «Preview ▾» item of the store editor (useStorePreviewActions › overflowItem): the Builder
+//                                                 sites that show the store. Null: not offered (white label).
+// @param {object}   [props.previewTrigger]       Its `overflowTrigger` ref: the «⋯» that opens it, where the sheet or the simulation return the focus.
 // @param {Function} props.onOpenStore            The store in the breadcrumb: opens the store editor.
 // @param {string}   [props.categoryName]         The chosen category; without it the breadcrumb says «All products».
 // @param {boolean}  [props.isPhone]              No longer changes the head (tanda AB, C-5: the menu is at every width); the page still passes it.
@@ -126,8 +127,8 @@ export const CatalogHeader = ({
   onImportSuccess,
   onRefresh,
   refreshing,
-  siteDisabled,
-  onOpenSite,
+  previewItem,
+  previewTrigger,
   onOpenStore,
   categoryName
 }) => {
@@ -210,7 +211,7 @@ export const CatalogHeader = ({
         { key: 'importers', label: t('IMPORTERS', 'Importers'), icon: Upload, onSelect: handleOpenImporters },
         // tanda Y review (finding 4): as the desktop button is `busy`, the item waits for the reload in progress
         { key: 'refresh', label: t('REFRESH', 'Refresh'), icon: RotateCw, disabled: Boolean(refreshing), onSelect: () => onRefresh() },
-        { key: 'store_website', label: t('STORE_WEBSITE', 'Store website'), icon: ExternalLink, disabled: Boolean(siteDisabled), onSelect: () => onOpenSite() }
+        ...(previewItem ? [previewItem] : [])
       ]
     : undefined
   const primaryAction = hasStore && canAddProduct
@@ -225,6 +226,7 @@ export const CatalogHeader = ({
         learn={learn}
         actions={menuActions}
         moreLabel={moreLabel}
+        moreTriggerProps={previewTrigger ? { ref: previewTrigger } : undefined}
         primaryAction={primaryAction}
       />
       {hasStore && (

@@ -2,12 +2,19 @@ import { test, expect, fixtureUrl } from './fixtures'
 import { tokens } from '../../src/brand/ordering.tokens.generated'
 import { touchTargetProblems } from '../touch-target'
 
-const isBaseline = process.env.BRAND_MESSAGES_BASELINE === '1'
 const receipts = page => page.evaluate(() => globalThis.__OD_MESSAGES_RECEIPTS__ || [])
 const controllers = page => page.evaluate(() => globalThis.__OD_MESSAGES_CONTROLLER_PROPS__ || [])
 const lateral = page => page.evaluate(() => globalThis.__OD_MESSAGES_LATERAL__ || [])
-const contactActions = page => isBaseline ? page.locator('.driver_orders') : page.locator('.od-chat-orders-action')
-const contactPages = page => isBaseline ? page.locator('button').filter({ has: page.locator('svg') }).last().locator('..').locator('button') : page.locator('.od-chat-page-action')
+const contactActions = page => page.locator('.od-chat-orders-action')
+const contactPages = page => page.locator('.od-chat-page-action')
+const expectLoadingRows = async (page, view) => {
+  const busyList = page.locator(`[data-slot="chat-${view}"] [aria-busy="true"]`)
+  const rows = busyList.locator('[data-slot="chat-list-row"]')
+  await expect(rows).toHaveCount(10)
+  for (const row of await rows.all()) {
+    await expect(row.locator('.odc-skeleton[aria-hidden="true"]')).toHaveCount(2)
+  }
+}
 const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(part => parseInt(part, 16)).join(', ')})`
 const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number)
   .map(value => value / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
@@ -128,8 +135,7 @@ test('real query helpers open, deepen and close order details from the conversat
 
 test('contact chats preserve loading ten, empty state, forced controller props, disabled driver and lateral payloads', async ({ page }) => {
   await page.goto(fixtureUrl('surface=messages-shell&view=contacts&state=loading&mode=light'))
-  if (isBaseline) await expect(page.locator('.react-loading-skeleton')).toHaveCount(30)
-  else await expect(page.locator('[data-slot="chat-list-row"]')).toHaveCount(10)
+  await expectLoadingRows(page, 'contacts')
   await page.goto(fixtureUrl('surface=messages-shell&view=contacts&state=empty&mode=light'))
   await expect(contactActions(page)).toHaveCount(0)
   await page.goto(fixtureUrl('surface=messages-shell&view=contacts&state=populated&mode=light'))
@@ -140,8 +146,7 @@ test('contact chats preserve loading ten, empty state, forced controller props, 
     propsToFetch: ['name', 'lastname', 'photo', 'assigned_orders_count'],
     searchFlags: [true, true, true, undefined, undefined, undefined]
   })
-  if (isBaseline) await expect(contactActions(page).first()).toHaveCSS('pointer-events', 'none')
-  else await expect(contactActions(page).first()).toBeDisabled()
+  await expect(contactActions(page).first()).toBeDisabled()
   await contactActions(page).nth(1).click()
   await expect(page.getByText(/Orders for Driver With three assigned orders/)).toBeVisible()
   await expect.poll(async () => (await lateral(page)).length).toBe(1)
@@ -162,8 +167,7 @@ test('contact chats preserve loading ten, empty state, forced controller props, 
 
 test('business chats preserve loading, empty, page boundary load-more and business lateral props', async ({ page }) => {
   await page.goto(fixtureUrl('surface=messages-shell&view=businesses&state=loading&mode=light'))
-  if (isBaseline) await expect(page.locator('.react-loading-skeleton')).toHaveCount(30)
-  else await expect(page.locator('[data-slot="chat-list-row"]')).toHaveCount(10)
+  await expectLoadingRows(page, 'businesses')
   await page.goto(fixtureUrl('surface=messages-shell&view=businesses&state=empty&mode=light'))
   await expect(page.locator('.od-chat-orders-action')).toHaveCount(0)
   await page.goto(fixtureUrl('surface=messages-shell&view=businesses&state=populated&mode=light'))
@@ -176,7 +180,7 @@ test('business chats preserve loading, empty, page boundary load-more and busine
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await expect(page.getByText('21-25 of 25', { exact: true })).toBeVisible()
   await expect.poll(async () => (await receipts(page)).filter(value => value.kind === 'loadMoreBusinesses').length).toBe(1)
-  const businessAction = isBaseline ? page.locator('.driver_orders').first() : page.locator('.od-chat-orders-action').first()
+  const businessAction = page.locator('.od-chat-orders-action').first()
   await businessAction.click()
   await expect.poll(async () => (await lateral(page)).length).toBe(1)
   expect((await lateral(page))[0]).toMatchObject({ businessId: 421, isBusiness: true, open: true, sameReference: true })

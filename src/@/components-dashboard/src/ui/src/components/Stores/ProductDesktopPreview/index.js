@@ -1,14 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useLanguage, useUtils } from '../../../../../index'
-import { XLg } from 'react-bootstrap-icons'
 import { useTheme } from 'styled-components'
-import { Checkbox, TextArea, Button, RadioButton } from '../../../styles'
-import BsDashCircle from '@meronex/icons/bs/BsDashCircle'
-import BsPlusCircle from '@meronex/icons/bs/BsPlusCircle'
-import BsCircleHalf from '@meronex/icons/bs/BsCircleHalf'
-import BsCircleFill from '@meronex/icons/bs/BsCircleFill'
-import FiMinusCircle from '@meronex/icons/fi/FiMinusCircle'
-import FiPlusCircle from '@meronex/icons/fi/FiPlusCircle'
+import { Button, Checkbox, TextArea } from '../../Shared/Product'
+import { CircleMinus, CirclePlus, X } from '../../Shared/Icon'
 
 import {
   Container,
@@ -46,13 +40,21 @@ import {
   PositionControl,
   SuboptionPrice,
   ProductActions,
-  MobileContentMask
+  MobileContentMask,
+  PositionMark,
+  PreviewRadio
 } from './styles'
 
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Thumbs } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/navigation'
+
+// The facsimile's checkbox: the Product one, which toggles as the customer's app does (nothing is saved, so it keeps its own state).
+const PreviewCheckbox = ({ defaultChecked, id, label }) => {
+  const [checked, setChecked] = useState(!!defaultChecked)
+  return <Checkbox id={id} label={label} checked={checked} onCheckedChange={setChecked} />
+}
 
 export const ProductDesktopPreview = (props) => {
   const {
@@ -164,7 +166,7 @@ export const ProductDesktopPreview = (props) => {
           >
             {!isMobileView && (
               <ModalHeader>
-                <XLg />
+                <X />
               </ModalHeader>
             )}
             <WrapperImage>
@@ -272,7 +274,8 @@ export const ProductDesktopPreview = (props) => {
                         <IngredientContainer
                           key={ingredient?.id}
                         >
-                          <Checkbox
+                          <PreviewCheckbox
+                            label={ingredient.name}
                             defaultChecked={productCart.ingredients[`id:${ingredient?.id}`]?.selected}
                           />
                           <span>
@@ -315,10 +318,10 @@ export const ProductDesktopPreview = (props) => {
                                             <IconControl>
                                               {((option?.min === 0 && option?.max === 1) || option?.max > 1)
                                                 ? (
-                                                <Checkbox id={inputId} defaultChecked={currentState?.selected} />
+                                                <PreviewCheckbox id={inputId} defaultChecked={currentState?.selected} />
                                                   )
                                                 : (
-                                                <RadioButton id={inputId} />
+                                                <PreviewRadio id={inputId} />
                                                   )}
                                             </IconControl>
                                             {suboption.image && suboption.image !== '-' && (
@@ -329,21 +332,23 @@ export const ProductDesktopPreview = (props) => {
                                             </SuoptionText>
                                             {option?.allow_suboption_quantity && (
                                               <QuantityControl>
-                                                <BsDashCircle />
+                                                <CircleMinus />
                                                 {currentState.quantity || 1}
-                                                <BsPlusCircle />
+                                                <CirclePlus />
                                               </QuantityControl>
                                             )}
                                             {
                                               option?.with_half_option && (
                                                 <PositionControl>
-                                                  <BsCircleHalf
+                                                  <PositionMark
+                                                    data-half=''
                                                     className={['reverse', currentState.selected && currentState.position === 'left' ? 'selected' : null].filter(classname => classname).join(' ')}
                                                   />
-                                                  <BsCircleFill
+                                                  <PositionMark
                                                     className={[currentState.selected && currentState.position === 'whole' ? 'selected' : null].filter(classname => classname).join(' ')}
                                                   />
-                                                  <BsCircleHalf
+                                                  <PositionMark
+                                                    data-half=''
                                                     className={[currentState.selected && currentState.position === 'right' ? 'selected' : null].filter(classname => classname).join(' ')}
                                                   />
                                                 </PositionControl>
@@ -371,6 +376,7 @@ export const ProductDesktopPreview = (props) => {
                   <SectionTitle>{t('COMMENTS', 'COMMENTS')}</SectionTitle>
                   <TextArea
                     rows={3}
+                    aria-label={t('SPECIAL_COMMENT', 'Special comment')}
                     placeholder={t('SPECIAL_COMMENT', 'Special comment')}
                     defaultValue={productCart.comment}
                   />
@@ -381,11 +387,11 @@ export const ProductDesktopPreview = (props) => {
                 {
                   productCart && !isSoldOut && (
                     <div className='incdec-control'>
-                      <FiMinusCircle
+                      <CircleMinus
                         className={`${productCart.quantity === 1 || isSoldOut ? 'disabled' : ''}`}
                       />
                       <span>{productCart.quantity ?? 1}</span>
-                      <FiPlusCircle
+                      <CirclePlus
                         className={`${isSoldOut ? 'disabled' : ''}`}
                       />
                     </div>
@@ -393,8 +399,7 @@ export const ProductDesktopPreview = (props) => {
                 }
                 {productCart && !isSoldOut && (
                   <Button
-                    color='primary'
-                    borderRadius='8px'
+                    variant='primary'
                     className='add'
                   >
                     <span>{t('ADD', 'Add')}</span>
@@ -404,8 +409,6 @@ export const ProductDesktopPreview = (props) => {
                 {isSoldOut && (
                   <Button
                     className={`add ${!(productCart && !isSoldOut) ? 'soldout' : ''}`}
-                    color='primary'
-                    outline
                   >
                     {t('SOLD_OUT', 'Sold out')}
                   </Button>

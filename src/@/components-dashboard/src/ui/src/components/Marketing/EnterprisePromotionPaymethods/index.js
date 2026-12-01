@@ -1,11 +1,10 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button, Checkbox } from '../../../styles'
+import { Button, Checkbox } from '../../Shared/Product'
+import '../EnterprisePromotionEditCondition/condition-editor.css'
 
-import {
-  PaymethodsContainer,
-  PaymethodItem
-} from './styles'
+// redesign (promotions-enterprise): the payment methods of a promotion with the Product checkbox (the whole row toggles). Same
+// staged key (`paymethods`, a list of ids) as main; the dialog Conditions opens has the title.
 
 export const EnterprisePromotionPaymethods = (props) => {
   const {
@@ -50,28 +49,28 @@ export const EnterprisePromotionPaymethods = (props) => {
   }
 
   return (
-    <PaymethodsContainer>
-      <h1>{t('PAYMEN_METHODS_ALLOWED', 'Payment methods allowed')}</h1>
-      {paymethodsState.paymethods.map(paymethod => (
-        <PaymethodItem key={paymethod.id}>
-          <Checkbox
-            checked={
-              formState.changes?.paymethods
-                ? isChangesChecked(paymethod.id)
-                : isDefaultChecked(paymethod.id)
-            }
-            onChange={(e) => handleChangePaymethods(e.target.checked, paymethod.id)}
-          />
-          <span>{t(paymethod?.gateway?.toUpperCase(), paymethod.name)}</span>
-        </PaymethodItem>
-      ))}
-      <Button
-        borderRadius='8px'
-        color='primary'
-        onClick={() => onClickDone()}
-      >
-        {t('DONE', 'Done')}
-      </Button>
-    </PaymethodsContainer>
+    <div className='odc-pcond'>
+      <ul className='odc-pcond-list'>
+        {paymethodsState.paymethods.map(paymethod => (
+          <li key={paymethod.id}>
+            <Checkbox
+              checked={
+                formState.changes?.paymethods
+                  ? isChangesChecked(paymethod.id)
+                  : isDefaultChecked(paymethod.id)
+              }
+              onCheckedChange={(checked) => handleChangePaymethods(checked, paymethod.id)}
+            >
+              {t(paymethod?.gateway?.toUpperCase(), paymethod.name)}
+            </Checkbox>
+          </li>
+        ))}
+      </ul>
+      <div className='odc-pcond-actions'>
+        <Button variant='primary' onClick={() => onClickDone()}>
+          {t('DONE', 'Done')}
+        </Button>
+      </div>
+    </div>
   )
 }

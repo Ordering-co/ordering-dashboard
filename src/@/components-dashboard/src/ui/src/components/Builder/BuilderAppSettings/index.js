@@ -13,6 +13,7 @@ import {
   getSettingGroupLabel,
   getValueErrorMessage
 } from '../utils'
+import { convertWebpForUpload, rasterFormatsForRules, webpInputFormats } from '../ThemeSchemaEditor/imageResize'
 import './builder-app-edit.css'
 
 // redesign B2: Appearance and Files on Product pieces (TextField, Buttons, Skeleton, EmptyState) and --od-* tokens. The
@@ -148,14 +149,29 @@ const FileSettingCard = (props) => {
   useEffect(() => { setPreviewFailed(false) }, [setting.file_url])
 
   const hasFile = !!setting.file_url
-  const accept = [].concat(setting.file_rules?.extension || []).flatMap(item => String(item).split(',')).map(item => `.${item.trim().replace(/^\./, '')}`).filter(item => item !== '.').join(',')
+  const rawExtensions = [].concat(setting.file_rules?.extension || setting.file_rules?.mimes || []).flatMap(item => String(item).split(',')).map(item => item.trim().replace(/^\./, '')).filter(Boolean)
+  const allowedFormats = rasterFormatsForRules(setting.file_rules)
+  const canConvertWebp = allowedFormats.includes('png') || allowedFormats.includes('jpg')
+  const inputFormats = canConvertWebp ? webpInputFormats(rawExtensions.length ? rawExtensions : allowedFormats) : []
+  const mimeAccept = [].concat(setting.file_rules?.mimetype || setting.file_rules?.mimetypes || []).flatMap(item => String(item).split(',')).map(item => item.trim()).filter(Boolean)
+  const displayRules = canConvertWebp ? { ...setting.file_rules, extension: inputFormats.join(',') } : setting.file_rules
+  const accept = canConvertWebp
+    ? [...inputFormats.map(format => `.${format}`), ...mimeAccept].join(',')
+    : [...rawExtensions.map(ext => `.${ext}`), ...mimeAccept].join(',')
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
     setError(null)
-    const { setting: saved, errorCodes } = await uploadFile(setting.id, file)
+    let outgoing = file
+    try {
+      if (canConvertWebp) outgoing = await convertWebpForUpload(file, allowedFormats, { extensions: rawExtensions })
+    } catch {
+      setError(t('BUILDER_SAVE_ERROR', 'We couldn’t save it. Try again.'))
+      return
+    }
+    const { setting: saved, errorCodes } = await uploadFile(setting.id, outgoing)
     if (saved) {
       showToast(ToastType.Success, t('BUILDER_SAVED_NEXT_BUILD', 'Saved. It applies on the next build.'))
       return
@@ -189,7 +205,7 @@ const FileSettingCard = (props) => {
           {setting.name}
           <PlatformTag platform={setting.platform} t={t} />
         </span>
-        {formatFileRules(setting.file_rules, t) && <span>{formatFileRules(setting.file_rules, t)}</span>}
+        {formatFileRules(displayRules, t) && <span>{formatFileRules(displayRules, t)}</span>}
         {(setting.customized || hasFile) && (
           <span>{setting.customized ? t('BUILDER_YOUR_FILE', 'Your file') : t('BUILDER_BASE_FILE', 'Base file')}</span>
         )}

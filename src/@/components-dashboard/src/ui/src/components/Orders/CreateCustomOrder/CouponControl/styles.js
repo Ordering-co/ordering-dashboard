@@ -1,22 +1,15 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
+// redesign tokens only. The coupon field is a Product TextField and the actions are Product Buttons, which draw
+// their own states; this file only lays the row out.
 export const CouponContainer = styled.div`
-  /* width: 80%; */
-  /* margin: auto; */
   display: flex;
   justify-content: flex-start;
-  button {
-    margin-left: 5px;
-    ${props => props.theme?.rtl && css`
-      margin-right: 5px;
-      margin-left: 0px;
-    `}
-    &:disabled {
-      opacity: 0.5;
-    }
-  }
+  align-items: flex-start;
+  gap: var(--od-space-2);
 
-  input {
-    width: 50%;
+  .odc-field {
+    flex: 1 1 0;
+    max-inline-size: 50%;
   }
 `

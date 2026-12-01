@@ -227,6 +227,7 @@ export const GeneralSection = (props) => {
       </div>
 
       <Dialog
+        scrimDismissible={false}
         open={domainOpen}
         onOpenChange={setDomainOpen}
         title={t('CUSTOM_DOMAIN', 'Custom domain')}

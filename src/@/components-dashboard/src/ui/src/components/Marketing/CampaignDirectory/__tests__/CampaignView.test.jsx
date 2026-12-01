@@ -35,6 +35,8 @@ const mocks = vi.hoisted(() => ({
   // the project's price formatter, simulated; `withPrice: false` is a useUtils that does not carry it
   parsePrice: (value) => `P[${value}]`,
   withPrice: true,
+  stats: { available: false, loading: false, error: null, rows: [], pagination: null, setPage: () => {}, setPageSize: () => {}, reload: () => {} },
+  statsCalls: [],
   parseDate: (date, options = {}) => `D[${String(date).slice(0, options.dateOnly ? 10 : 16)}${options.dateOnly ? ' date' : ''}${options.utc === false ? ' local' : ''}]`
 }))
 
@@ -42,6 +44,13 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{ dictionary: {} }, (_key, text) => text],
   useConfig: () => [{ configs: {} }],
   useUtils: () => [mocks.withPrice ? { parseDate: mocks.parseDate, parsePrice: mocks.parsePrice } : { parseDate: mocks.parseDate }]
+}))
+// what the campaign sold at each business is the hook's job (its own tests); here it answers what a test sets and records how it was asked
+vi.mock('../useCampaignBusinessStats', () => ({
+  useCampaignBusinessStats: (...args) => {
+    mocks.statsCalls.push(args)
+    return mocks.stats
+  }
 }))
 vi.mock('../../CampaignEmail', async () => {
   const React = await import('react')
@@ -128,7 +137,13 @@ const renderView = (campaign, props = {}) => {
 
 const block = (name) => screen.getByRole('region', { name })
 
-beforeEach(() => { mocks.editorProps = {}; mocks.extraControls = false; mocks.withPrice = true })
+beforeEach(() => {
+  mocks.editorProps = {}
+  mocks.extraControls = false
+  mocks.withPrice = true
+  mocks.statsCalls = []
+  mocks.stats = { available: false, loading: false, error: null, rows: [], pagination: null, setPage: () => {}, setPageSize: () => {}, reload: () => {} }
+})
 afterEach(() => { cleanup() })
 
 describe('CampaignView blocks', () => {
@@ -215,6 +230,31 @@ describe('CampaignView blocks', () => {
     cleanup()
     renderView({ ...fixedPending, contact_data: { body: 'Hi' } })
     expect(within(block('Message')).queryByText('No message')).toBeNull()
+  })
+
+  it('an id rule reads the name the API sends (value_name), and its id when the name is missing', () => {
+    renderView({
+      ...fixedPending,
+      conditions: [
+        { id: 1, type: 'ordered_product', condition: '=', value: 884, value_name: 'Margherita Pizza' },
+        { id: 2, type: 'ordered_in_delivery_zone', condition: '<>', value: 7, value_name: null }
+      ]
+    })
+    expect(screen.getByText('Margherita Pizza')).toBeInTheDocument()
+    expect(screen.queryByText('#884')).not.toBeInTheDocument()
+    expect(screen.getByText('#7')).toBeInTheDocument()
+  })
+
+  it('names the limit to businesses, and says nothing when the campaign reaches every business', () => {
+    const { unmount } = renderView({ ...fixedPending, businesses: [{ id: 3, name: 'Downtown', slug: 'downtown' }, { id: 9, name: 'Airport', slug: 'airport' }], exclude_businesses: false })
+    // joined in the language's own words (the mocked language is Spanish)
+    expect(screen.getByText(/^Only Downtown (and|y) Airport$/)).toBeInTheDocument()
+    unmount()
+    const second = renderView({ ...fixedPending, businesses: [{ id: 3, name: 'Downtown', slug: 'downtown' }], exclude_businesses: true })
+    expect(screen.getByText('All except Downtown')).toBeInTheDocument()
+    second.unmount()
+    renderView({ ...fixedPending, businesses: [], exclude_businesses: false })
+    expect(screen.queryByText(/^(Only|All except) Downtown/)).not.toBeInTheDocument()
   })
 
   it('no rules says so; no audience_count draws nothing instead of a made-up number', () => {
@@ -444,5 +484,61 @@ describe('CampaignView orders and revenue (attributed through the links of an em
     mocks.withPrice = false
     renderView({ ...ended, orders_count: 3, orders_total: 1234.5 })
     expect(cell('Revenue')).toHaveTextContent('1,234.5')
+  })
+})
+
+describe('CampaignView origin', () => {
+  it('an AI campaign says so at the top, with the AI tag and the day it was created', () => {
+    const { container } = renderView({ ...fixedScheduled, origin: 'ai', created_at: '2026-11-12 09:00:00' })
+    const note = container.querySelector('.odc-campaign-view-origin')
+    expect(note).toHaveTextContent('AI')
+    expect(note).toHaveTextContent('Created by the AI assistant')
+    expect(note).toHaveTextContent('D[2026-11-12 date]')
+    expect(note.nextElementSibling).toBe(screen.getByRole('status'))
+  })
+
+  it('an AI campaign without a creation date still says who made it', () => {
+    const { container } = renderView({ ...fixedScheduled, origin: 'ai' })
+    expect(container.querySelector('.odc-campaign-view-origin')).toHaveTextContent('Created by the AI assistant')
+  })
+
+  it.each([['manual'], [undefined], [null]])('a campaign with origin %s shows no AI line and no tag', (origin) => {
+    const { container } = renderView({ ...fixedScheduled, origin })
+    expect(container.querySelector('.odc-campaign-view-origin')).toBeNull()
+    expect(container.querySelector('[data-origin="ai"]')).toBeNull()
+  })
+})
+
+describe('CampaignView results by business', () => {
+  const rows = [
+    { business_id: 5, name: 'Downtown', slug: 'downtown', orders_count: 96, orders_total: 2940.2 },
+    { business_id: 6, name: 'Airport', slug: 'airport', orders_count: 47, orders_total: 1345.4 }
+  ]
+  const sentEmail = { ...ended, id: 21, orders_count: 143, orders_total: 4285.6 }
+  const loaded = { available: true, loading: false, error: null, rows, pagination: { currentPage: 1, pageSize: 10, totalItems: 2, totalPages: 1 }, setPage: () => {}, setPageSize: () => {}, reload: () => {} }
+
+  it('a sent email campaign draws the block under the results, asked for its own id', () => {
+    mocks.stats = loaded
+    renderView(sentEmail)
+    const results = screen.getByRole('region', { name: 'Results' })
+    const byBusiness = screen.getByRole('region', { name: 'Results by business' })
+    expect(results.compareDocumentPosition(byBusiness) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(byBusiness).getByText('Downtown')).toBeInTheDocument()
+    expect(mocks.statsCalls.at(-1)).toEqual([21, { enabled: true }])
+  })
+
+  it.each([
+    ['an SMS campaign (nothing to attribute)', { ...sentEmail, contact_type: 'sms' }],
+    ['an email campaign that has sent nothing and sold nothing', { ...fixedScheduled, sent_count: 0, orders_count: 0 }]
+  ])('does not ask for it, and draws nothing, for %s', (_name, campaign) => {
+    renderView(campaign)
+    expect(mocks.statsCalls.at(-1)).toEqual([campaign.id, { enabled: false }])
+    expect(screen.queryByRole('region', { name: 'Results by business' })).toBeNull()
+  })
+
+  it('a push campaign that has sent counts as well', () => {
+    mocks.stats = loaded
+    renderView({ ...dynamicActive, orders_count: 3, orders_total: 40 })
+    expect(screen.getByRole('region', { name: 'Results by business' })).toBeInTheDocument()
   })
 })

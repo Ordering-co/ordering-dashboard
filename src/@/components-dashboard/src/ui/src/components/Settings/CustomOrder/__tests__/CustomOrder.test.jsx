@@ -99,4 +99,23 @@ describe('CustomOrder', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  // the settings are Product number fields; Save still posts every value as a number.
+  it('posts the edited values as numbers and keeps the global ones for admins', async () => {
+    mockPlugin([SETTINGS_OK])
+    renderWithProviders(<CustomOrder hideHeader />, {
+      initialEntries: ['/settings?group=developers&category=custom_order']
+    })
+
+    const input = await screen.findByRole('textbox', { name: /Max weight/ })
+    expect(screen.getByText('Global setting')).toBeInTheDocument()
+    expect(screen.getByText('Heaviest order')).toBeInTheDocument()
+    fireEvent.change(input, { target: { value: '15.5' } })
+    fireEvent.blur(input)
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(global.fetch.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true))
+    const [, init] = global.fetch.mock.calls.find(([, options]) => options?.method === 'POST')
+    expect(JSON.parse(init.body)).toEqual({ max_weight: 15.5 })
+  })
 })

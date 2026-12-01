@@ -1,11 +1,7 @@
 import React from 'react'
+import { Button, Skeleton } from '../../Shared/Product'
+import { Square as RiCheckboxBlankLine, SquareCheck as RiCheckboxFill, SquareMinus } from '../../Shared/Icon'
 import { useLanguage, AnalyticsDriversFilter as AnalyticsDriversFilterController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import RiCheckboxBlankLine from '@meronex/icons/ri/RiCheckboxBlankLine'
-import AiFillMinusSquare from '@meronex/icons/ai/AiFillMinusSquare'
-import RiCheckboxFill from '@meronex/icons/ri/RiCheckboxFill'
-import { Button } from '../../../styles'
 import {
   AnalyticsDriversFilterContainer,
   FilterBtnWrapper,
@@ -44,23 +40,23 @@ const AnalyticsDriversFilterUI = (props) => {
   }
 
   return (
-    <AnalyticsDriversFilterContainer>
+    <AnalyticsDriversFilterContainer aria-busy={usersList.loading}>
       {usersList.loading
         ? (
         <>
           <SelectBtnWrapper>
             {
               [...Array(2).keys()].map(i => (
-                <Skeleton width={70} key={i} height={30} />
+                <Skeleton size='var(--od-x-sk-total)' key={i} block='var(--od-x-control-height)' />
               ))
             }
           </SelectBtnWrapper>
           {
             [...Array(10).keys()].map(i => (
               <TreeViewParentItem key={i}>
-                <Skeleton width={15} height={15} />
+                <Skeleton shape='box' size='var(--od-x-checkbox-box)' block='var(--od-type-control-line)' />
                 <TreeViewParentLabel>
-                  <Skeleton width={120} height={24} />
+                  <Skeleton size='calc(var(--od-space-10) * 3)' block='var(--od-space-6)' />
                 </TreeViewParentLabel>
               </TreeViewParentItem>
             ))
@@ -71,13 +67,13 @@ const AnalyticsDriversFilterUI = (props) => {
         <div>
           <SelectBtnWrapper>
             <Button
-              color={(isAllCheck === 'all') ? 'primary' : 'secundary'}
+              variant={(isAllCheck === 'all') ? 'primary' : 'secondary'}
               onClick={() => changeAllCheckStatus('all')}
             >
               {t('SELECT_ALL', 'Select All')}
             </Button>
             <Button
-              color={(isAllCheck === 'none') ? 'primary' : 'secundary'}
+              variant={(isAllCheck === 'none') ? 'primary' : 'secondary'}
               onClick={() => changeAllCheckStatus('none')}
             >
               {t('SELECT_NONE', 'Select None')}
@@ -94,7 +90,7 @@ const AnalyticsDriversFilterUI = (props) => {
                       <RiCheckboxFill className='fill' />
                         )
                       : ((isParentCheck(group.id) === 'some')
-                          ? <AiFillMinusSquare className='fill' />
+                          ? <SquareMinus className='fill' />
                           : <RiCheckboxBlankLine />
                         )}
                   </div>
@@ -129,8 +125,7 @@ const AnalyticsDriversFilterUI = (props) => {
           )}
       <FilterBtnWrapper>
         <Button
-          borderRadius='7.6px'
-          color='primary'
+          variant='primary'
           disabled={usersList.loading}
           onClick={handleClickFilterButton}
         >

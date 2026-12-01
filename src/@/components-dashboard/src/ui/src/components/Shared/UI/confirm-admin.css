@@ -51,15 +51,15 @@
 }
 
 .od-ui:where(.od-confirm-admin-form-control) .PhoneInputInput {
-  height: 43px;
-  border-radius: 8px !important;
+  height: var(--od-x-target-coarse);
+  border-radius: var(--od-radius-component) !important;
 }
 
 .od-ui:where(.od-confirm-admin-form-control) .PhoneInputCountry {
-  height: 43px;
-  padding: 8px;
+  height: var(--od-x-target-coarse);
+  padding: var(--od-space-2);
   background-color: var(--od-confirm-admin-surface);
-  border-radius: 8px;
+  border-radius: var(--od-radius-component);
 }
 
 .od-ui:where(.od-confirm-admin-form-control) .PhoneInputCountry * {
@@ -73,12 +73,12 @@
 
 .od-ui:where(.od-confirm-admin-countdown) {
   @apply od-flex od-justify-center;
-  margin: 15px;
+  margin: var(--od-space-4);
 }
 
 .od-ui:where(.od-confirm-admin-countdown) > span {
-  font-size: 30px;
-  font-weight: 700;
+  font-size: var(--od-font-size-6);
+  font-weight: var(--od-font-weight-bold);
 }
 
 .od-ui:where(.od-confirm-admin-otp) {
@@ -88,19 +88,19 @@
 .od-ui:where(.od-confirm-admin-otp) .otp-container {
   @apply od-flex;
   justify-content: space-evenly;
-  margin: 20px;
+  margin: var(--od-x-space-4-5);
 }
 
 .od-ui:where(.od-confirm-admin-otp) .otp-input {
-  width: 50px !important;
-  height: 45px;
+  width: var(--od-space-7) !important;
+  height: var(--od-x-target-coarse);
   color: var(--od-confirm-admin-text);
   background-color: var(--od-confirm-admin-surface);
-  border: 1px solid var(--od-confirm-admin-border);
-  border-radius: 8px;
+  border: var(--od-x-hairline) solid var(--od-confirm-admin-border);
+  border-radius: var(--od-radius-component);
   font-family: var(--od-confirm-admin-font);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--od-x-auth-otp-font);
+  font-weight: var(--od-font-weight-bold);
   outline: none;
 }
 
@@ -127,7 +127,7 @@
 .od-ui:where(.od-confirm-admin-resend) {
   align-self: center;
   color: var(--od-confirm-admin-resend-color);
-  font-size: 20px;
+  font-size: var(--od-x-type-section-size);
   cursor: var(--od-confirm-admin-resend-cursor);
   outline: none;
 }
@@ -151,8 +151,8 @@
 
 @media (max-width: 380px) and (pointer: coarse) {
   .od-ui:where(.od-confirm-admin-otp) .otp-container {
-    width: calc(100% + 20px);
-    margin: 20px -10px;
+    width: calc(100% + var(--od-x-space-4-5));
+    margin: var(--od-x-space-4-5) calc(var(--od-x-space-2-5) * -1);
     justify-content: space-between;
   }
 

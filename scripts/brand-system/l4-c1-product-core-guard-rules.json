@@ -23,17 +23,7 @@
     "exceptions": []
    },
    "semanticColorPolicy": {
-    "exceptions": [
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'primary'",
-      "context": "JSXAttribute",
-      "count": 2,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     }
-    ]
+    "exceptions": []
    }
   },
   {
@@ -55,7 +45,7 @@
      {
       "component": "Container",
       "property": "font",
-      "match": "({ isMobileView }) => !isMobileView && css`\n    border-radius: 8px;\n    border: 1px solid ${props => props.theme.colors.borderColor};\n  `",
+      "match": "({ isMobileView }) => !isMobileView && css`\n    border-radius: var(--od-space-2);\n    border: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -64,7 +54,7 @@
      {
       "component": "DesktopBackground",
       "property": "font",
-      "match": "({ isMobileView }) => !isMobileView && css`\n    background: ${props => props.theme.colors.gray};\n    border-radius: 0 0 8px 8px;\n  `",
+      "match": "({ isMobileView }) => !isMobileView && css`\n    background: ${props => props.theme.colors.gray};\n    border-radius: 0 0 var(--od-space-2) var(--od-space-2);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -82,7 +72,7 @@
      {
       "component": "ProductInfoModalPreview",
       "property": "font",
-      "match": "({ isMobileView }) => isMobileView && css`\n    width: 325px;\n    height: 650px;\n    background-image: url(${({ src }) => src});\n    background-repeat: no-repeat;\n    background-size: cover;\n    background-position: center;\n    padding: 12px;\n  `",
+      "match": "({ isMobileView }) => isMobileView && css`\n    inline-size: var(--od-x-pvw-phone-width);\n    block-size: var(--od-x-pvw-phone-height);\n    background-image: url(${({ src }) => src});\n    background-repeat: no-repeat;\n    background-size: cover;\n    background-position: center;\n    padding: var(--od-space-3);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -91,7 +81,7 @@
      {
       "component": "MobileContentMask",
       "property": "font",
-      "match": "({ isMobileView }) => isMobileView && css`\n    -webkit-mask-image: url(${({ src }) => src});\n    mask-image: url(${({ src }) => src});\n    -webkit-mask-repeat: no-repeat;\n    mask-repeat: no-repeat;\n    -webkit-mask-position: center;\n    mask-position: center;\n    height: 630px;\n    overflow: auto;\n    ::-webkit-scrollbar {\n      width: 0px;\n    }\n    background: ${props => props.theme.colors.backgroundPage};\n  `",
+      "match": "({ isMobileView }) => isMobileView && css`\n    -webkit-mask-image: url(${({ src }) => src});\n    mask-image: url(${({ src }) => src});\n    -webkit-mask-repeat: no-repeat;\n    mask-repeat: no-repeat;\n    -webkit-mask-position: center;\n    mask-position: center;\n    block-size: var(--od-x-pvw-phone-screen);\n    overflow: auto;\n    ::-webkit-scrollbar {\n      width: 0;\n    }\n    background: ${props => props.theme.colors.backgroundPage};\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -100,7 +90,7 @@
      {
       "component": "ModalHeader",
       "property": "font-size",
-      "match": "16px",
+      "match": "var(--od-font-size-3)",
       "context": "svg",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -109,7 +99,7 @@
      {
       "component": "ProductInfo",
       "property": "font-size",
-      "match": "20px",
+      "match": "calc(2 * var(--od-x-space-2-5))",
       "context": "h1",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -118,7 +108,7 @@
      {
       "component": "ProductInfo",
       "property": "font-size",
-      "match": "14px",
+      "match": "var(--od-font-size-2)",
       "context": ".price-wrapper > span",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -127,7 +117,7 @@
      {
       "component": "ProductInfo",
       "property": "font",
-      "match": "props => props.theme?.rtl && css`\n        margin-right: 0px;\n        margin-left: 5px;\n      `",
+      "match": "props => props.theme?.rtl && css`\n        margin-right: 0;\n        margin-left: calc(0.5 * var(--od-x-space-2-5));\n      `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -136,7 +126,7 @@
      {
       "component": "ProductInfo",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": ".price-wrapper > .price-discount",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -145,7 +135,7 @@
      {
       "component": "ProductInfo",
       "property": "font-size",
-      "match": "13px",
+      "match": "var(--od-x-type-ui-size)",
       "context": "p",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -154,7 +144,7 @@
      {
       "component": "SkuContent",
       "property": "font-size",
-      "match": "16px",
+      "match": "var(--od-font-size-3)",
       "context": "h2",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -163,7 +153,7 @@
      {
       "component": "SkuContent",
       "property": "font-size",
-      "match": "14px",
+      "match": "var(--od-font-size-2)",
       "context": "p",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -172,7 +162,7 @@
      {
       "component": "SectionTitle",
       "property": "font-size",
-      "match": "14px",
+      "match": "var(--od-font-size-2)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -181,7 +171,7 @@
      {
       "component": "Tab",
       "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n    padding: 5px 0 5px 10px;\n  `\n: css`\n    padding: 5px 10px 5px 0;\n  `",
+      "match": "props => props.theme?.rtl\n? css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) 0 calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);\n  `\n: css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5) calc(0.5 * var(--od-x-space-2-5)) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -190,7 +180,7 @@
      {
       "component": "Tab",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -199,7 +189,7 @@
      {
       "component": "Tab",
       "property": "font",
-      "match": "({ active }) => active\n? css`\n    color: ${props => props.theme.colors.headingColor};\n    font-weight: 600;\n    border-bottom: 1px solid ${props => props.theme.colors.headingColor};\n  `\n: css`\n    color: ${props => props.theme.colors.lightGray};\n  `",
+      "match": "({ active }) => active\n? css`\n    color: ${props => props.theme.colors.headingColor};\n    font-weight: var(--od-font-weight-semibold);\n    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.headingColor};\n  `\n: css`\n    color: ${props => props.theme.colors.lightGray};\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -208,7 +198,7 @@
      {
       "component": "WrapperIngredients",
       "property": "font",
-      "match": "({ isProductSoldout }) => isProductSoldout && css`\n    border-radius: 10px;\n    pointer-events: none;\n    background: hsl(0, 0%, 72%);\n  `",
+      "match": "({ isProductSoldout }) => isProductSoldout && css`\n    border-radius: var(--od-x-space-2-5);\n    pointer-events: none;\n    background: var(--od-x-pvw-soldout);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -217,7 +207,7 @@
      {
       "component": "IngredientContainer",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": "> span",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -226,7 +216,7 @@
      {
       "component": "IngredientContainer",
       "property": "font",
-      "match": "props => props.theme.rtl\n? css`\n      margin-right: 8px;\n    `\n: css`\n      margin-left: 8px;\n    `",
+      "match": "props => props.theme.rtl\n? css`\n      margin-right: var(--od-space-2);\n    `\n: css`\n      margin-left: var(--od-space-2);\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -235,7 +225,7 @@
      {
       "component": "OptionTitle",
       "property": "font-size",
-      "match": "14px",
+      "match": "var(--od-font-size-2)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -244,7 +234,7 @@
      {
       "component": "OptionTitle",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": "span > &:not(:first-child)",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -253,7 +243,7 @@
      {
       "component": "OptionFlag",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -262,17 +252,8 @@
      {
       "component": "IconControl",
       "property": "font",
-      "match": "props => props.theme?.rtl && css`\n    margin-left: 5px;\n    margin-right: 0px;\n  `",
+      "match": "props => props.theme?.rtl && css`\n    margin-left: calc(0.5 * var(--od-x-space-2-5));\n    margin-right: 0;\n  `",
       "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "IconControl",
-      "property": "font-size",
-      "match": "25px",
-      "context": "svg",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
       "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
@@ -280,7 +261,7 @@
      {
       "component": "SuoptionText",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -289,7 +270,7 @@
      {
       "component": "SuoptionText",
       "property": "font",
-      "match": "props => props.theme?.rtl && css`\n      margin-left: 0;\n      margin-right: 10px;\n    `",
+      "match": "props => props.theme?.rtl && css`\n      margin-left: 0;\n      margin-right: var(--od-x-space-2-5);\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -298,7 +279,7 @@
      {
       "component": "QuantityControl",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -307,7 +288,7 @@
      {
       "component": "QuantityControl",
       "property": "font-size",
-      "match": "16px",
+      "match": "var(--od-font-size-3)",
       "context": "svg",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -316,7 +297,7 @@
      {
       "component": "QuantityControl",
       "property": "font",
-      "match": "props => props.theme?.rtl && css`\n      margin-left: 3px;\n      margin-right: 0px;\n    `",
+      "match": "props => props.theme?.rtl && css`\n      margin-left: calc(1.5 * var(--od-x-space-half));\n      margin-right: 0;\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -325,7 +306,7 @@
      {
       "component": "QuantityControl",
       "property": "font",
-      "match": "props => props.theme?.rtl && css`\n      margin-right: 3px;\n      margin-left: 0px;\n  `",
+      "match": "props => props.theme?.rtl && css`\n      margin-right: calc(1.5 * var(--od-x-space-half));\n      margin-left: 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -334,7 +315,7 @@
      {
       "component": "PositionControl",
       "property": "font-size",
-      "match": "18px",
+      "match": "var(--od-font-size-4)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -342,17 +323,8 @@
      },
      {
       "component": "PositionControl",
-      "property": "font-size",
-      "match": "16px",
-      "context": "svg",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "PositionControl",
       "property": "font",
-      "match": "props => props.theme?.rtl && css`\n      margin-left: 3px;\n      margin-right: 0px;\n    `",
+      "match": "props => props.theme?.rtl && css`\n      margin-left: calc(1.5 * var(--od-x-space-half));\n      margin-right: 0;\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -370,7 +342,7 @@
      {
       "component": "SuboptionPrice",
       "property": "font-size",
-      "match": "14px",
+      "match": "var(--od-font-size-2)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -379,7 +351,7 @@
      {
       "component": "SuboptionPrice",
       "property": "font",
-      "match": "props => props.theme?.rtl && css`\n    margin-right: 5px;\n    margin-left: 0px;\n  `",
+      "match": "props => props.theme?.rtl && css`\n    margin-right: calc(0.5 * var(--od-x-space-2-5));\n    margin-left: 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -388,7 +360,7 @@
      {
       "component": "ProductActions",
       "property": "font",
-      "match": "({ isMobileView }) => isMobileView\n? css`\n    padding: 15px;\n    button.add {\n      padding: 0px 5px;\n    }\n  `\n: css`\n    padding: 10px 15px;\n    button.add {\n      padding: 5px 10px;\n    }\n  `",
+      "match": "({ isMobileView }) => isMobileView\n? css`\n    padding: calc(1.5 * var(--od-x-space-2-5));\n    button.add {\n      padding: 0 calc(0.5 * var(--od-x-space-2-5));\n    }\n  `\n: css`\n    padding: var(--od-x-space-2-5) calc(1.5 * var(--od-x-space-2-5));\n    button.add {\n      padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);\n    }\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -397,7 +369,7 @@
      {
       "component": "ProductActions",
       "property": "font-size",
-      "match": "14px",
+      "match": "var(--od-font-size-2)",
       "context": "div.price",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -406,17 +378,8 @@
      {
       "component": "ProductActions",
       "property": "font-size",
-      "match": "12px",
+      "match": "var(--od-font-size-1)",
       "context": "button.add",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "ProductActions",
-      "property": "font",
-      "match": "({ isMobileView }) => isMobileView\n? css`\n      bottom: 0;\n    `\n: css`\n      bottom: -21px;\n    `",
-      "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
       "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
@@ -428,7 +391,7 @@
      {
       "component": "Container",
       "property": "color-block",
-      "match": "({ isMobileView }) => !isMobileView && css`\n    border-radius: 8px;\n    border: 1px solid ${props => props.theme.colors.borderColor};\n  `",
+      "match": "({ isMobileView }) => !isMobileView && css`\n    border-radius: var(--od-space-2);\n    border: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -455,7 +418,7 @@
      {
       "component": "DesktopBackground",
       "property": "color-block",
-      "match": "({ isMobileView }) => !isMobileView && css`\n    background: ${props => props.theme.colors.gray};\n    border-radius: 0 0 8px 8px;\n  `",
+      "match": "({ isMobileView }) => !isMobileView && css`\n    background: ${props => props.theme.colors.gray};\n    border-radius: 0 0 var(--od-space-2) var(--od-space-2);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -491,7 +454,7 @@
      {
       "component": "ProductInfoModalPreview",
       "property": "color-block",
-      "match": "({ isMobileView }) => isMobileView && css`\n    width: 325px;\n    height: 650px;\n    background-image: url(${({ src }) => src});\n    background-repeat: no-repeat;\n    background-size: cover;\n    background-position: center;\n    padding: 12px;\n  `",
+      "match": "({ isMobileView }) => isMobileView && css`\n    inline-size: var(--od-x-pvw-phone-width);\n    block-size: var(--od-x-pvw-phone-height);\n    background-image: url(${({ src }) => src});\n    background-repeat: no-repeat;\n    background-size: cover;\n    background-position: center;\n    padding: var(--od-space-3);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -500,7 +463,7 @@
      {
       "component": "MobileContentMask",
       "property": "color-block",
-      "match": "({ isMobileView }) => isMobileView && css`\n    -webkit-mask-image: url(${({ src }) => src});\n    mask-image: url(${({ src }) => src});\n    -webkit-mask-repeat: no-repeat;\n    mask-repeat: no-repeat;\n    -webkit-mask-position: center;\n    mask-position: center;\n    height: 630px;\n    overflow: auto;\n    ::-webkit-scrollbar {\n      width: 0px;\n    }\n    background: ${props => props.theme.colors.backgroundPage};\n  `",
+      "match": "({ isMobileView }) => isMobileView && css`\n    -webkit-mask-image: url(${({ src }) => src});\n    mask-image: url(${({ src }) => src});\n    -webkit-mask-repeat: no-repeat;\n    mask-repeat: no-repeat;\n    -webkit-mask-position: center;\n    mask-position: center;\n    block-size: var(--od-x-pvw-phone-screen);\n    overflow: auto;\n    ::-webkit-scrollbar {\n      width: 0;\n    }\n    background: ${props => props.theme.colors.backgroundPage};\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -527,7 +490,7 @@
      {
       "component": "SwiperWrapper",
       "property": "background-color",
-      "match": "rgba(0,0,0,0.2)",
+      "match": "color-mix(in srgb, var(--od-ink-950) 20%, transparent)",
       "context": ".swiper-button-next",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -536,7 +499,7 @@
      {
       "component": "SwiperWrapper",
       "property": "background-color",
-      "match": "rgba(0,0,0,0.2)",
+      "match": "color-mix(in srgb, var(--od-ink-950) 20%, transparent)",
       "context": ".swiper-button-prev",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -545,7 +508,7 @@
      {
       "component": "ProductInfo",
       "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n        margin-right: 0px;\n        margin-left: 5px;\n      `",
+      "match": "props => props.theme?.rtl && css`\n        margin-right: 0;\n        margin-left: calc(0.5 * var(--od-x-space-2-5));\n      `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -581,7 +544,7 @@
      {
       "component": "ProductTabContainer",
       "property": "background",
-      "match": "props => props.theme.colors?.backgroundPage || '#FFF'",
+      "match": "props => props.theme.colors?.backgroundPage || 'var(--od-white)'",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -590,7 +553,7 @@
      {
       "component": "Tab",
       "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n    padding: 5px 0 5px 10px;\n  `\n: css`\n    padding: 5px 10px 5px 0;\n  `",
+      "match": "props => props.theme?.rtl\n? css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) 0 calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);\n  `\n: css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5) calc(0.5 * var(--od-x-space-2-5)) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -599,7 +562,7 @@
      {
       "component": "Tab",
       "property": "color-block",
-      "match": "({ active }) => active\n? css`\n    color: ${props => props.theme.colors.headingColor};\n    font-weight: 600;\n    border-bottom: 1px solid ${props => props.theme.colors.headingColor};\n  `\n: css`\n    color: ${props => props.theme.colors.lightGray};\n  `",
+      "match": "({ active }) => active\n? css`\n    color: ${props => props.theme.colors.headingColor};\n    font-weight: var(--od-font-weight-semibold);\n    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.headingColor};\n  `\n: css`\n    color: ${props => props.theme.colors.lightGray};\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -635,17 +598,8 @@
      {
       "component": "WrapperIngredients",
       "property": "color-block",
-      "match": "({ isProductSoldout }) => isProductSoldout && css`\n    border-radius: 10px;\n    pointer-events: none;\n    background: hsl(0, 0%, 72%);\n  `",
+      "match": "({ isProductSoldout }) => isProductSoldout && css`\n    border-radius: var(--od-x-space-2-5);\n    pointer-events: none;\n    background: var(--od-x-pvw-soldout);\n  `",
       "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "WrapperIngredients",
-      "property": "background",
-      "match": "hsl(0, 0%, 72%)",
-      "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
@@ -662,17 +616,8 @@
      {
       "component": "IngredientContainer",
       "property": "color-block",
-      "match": "props => props.theme.rtl\n? css`\n      margin-right: 8px;\n    `\n: css`\n      margin-left: 8px;\n    `",
+      "match": "props => props.theme.rtl\n? css`\n      margin-right: var(--od-space-2);\n    `\n: css`\n      margin-left: var(--od-space-2);\n    `",
       "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "OptionContainer",
-      "property": "background-color",
-      "match": "orange",
-      "context": "&.error",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
@@ -680,7 +625,7 @@
      {
       "component": "OptionWrapHeader",
       "property": "background",
-      "match": "props => props.theme.colors?.backgroundPage || '#FFF'",
+      "match": "props => props.theme.colors?.backgroundPage || 'var(--od-white)'",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -696,33 +641,6 @@
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
      },
      {
-      "component": "OptionFlag",
-      "property": "color",
-      "match": "#A52121",
-      "context": "<root>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "WrapperSubOption",
-      "property": "background-color",
-      "match": "lighten(0.58, '#A52121')",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "WrapperSubOption",
-      "property": "background-color",
-      "match": "hsl(0, 0%, 72%)",
-      "context": "&.soldout",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
       "component": "IconControl",
       "property": "color",
       "match": "props => props.theme.colors.primary",
@@ -734,26 +652,8 @@
      {
       "component": "IconControl",
       "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n    margin-left: 5px;\n    margin-right: 0px;\n  `",
+      "match": "props => props.theme?.rtl && css`\n    margin-left: calc(0.5 * var(--od-x-space-2-5));\n    margin-right: 0;\n  `",
       "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "IconControl",
-      "property": "color",
-      "match": "#CBCBCB",
-      "context": "svg[disabled]",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "SuoptionText",
-      "property": "color",
-      "match": "#555",
-      "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
@@ -770,17 +670,8 @@
      {
       "component": "SuoptionText",
       "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n      margin-left: 0;\n      margin-right: 10px;\n    `",
+      "match": "props => props.theme?.rtl && css`\n      margin-left: 0;\n      margin-right: var(--od-x-space-2-5);\n    `",
       "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "QuantityControl",
-      "property": "color",
-      "match": "#555",
-      "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
@@ -797,7 +688,7 @@
      {
       "component": "QuantityControl",
       "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n      margin-left: 3px;\n      margin-right: 0px;\n    `",
+      "match": "props => props.theme?.rtl && css`\n      margin-left: calc(1.5 * var(--od-x-space-half));\n      margin-right: 0;\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -805,17 +696,8 @@
      },
      {
       "component": "QuantityControl",
-      "property": "color",
-      "match": "#CBCBCB",
-      "context": "svg[disabled]",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "QuantityControl",
       "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n      margin-right: 3px;\n      margin-left: 0px;\n  `",
+      "match": "props => props.theme?.rtl && css`\n      margin-right: calc(1.5 * var(--od-x-space-half));\n      margin-left: 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -823,26 +705,8 @@
      },
      {
       "component": "PositionControl",
-      "property": "color",
-      "match": "#CBCBCB",
-      "context": "<root>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "PositionControl",
       "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n      margin-left: 3px;\n      margin-right: 0px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "PositionControl",
-      "property": "color",
-      "match": "props => props.theme.colors.primary",
+      "match": "props => props.theme?.rtl && css`\n      margin-left: calc(1.5 * var(--od-x-space-half));\n      margin-right: 0;\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -859,17 +723,8 @@
      },
      {
       "component": "SuboptionPrice",
-      "property": "color",
-      "match": "#555",
-      "context": "<root>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "SuboptionPrice",
       "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n    margin-right: 5px;\n    margin-left: 0px;\n  `",
+      "match": "props => props.theme?.rtl && css`\n    margin-right: calc(0.5 * var(--od-x-space-2-5));\n    margin-left: 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -878,7 +733,7 @@
      {
       "component": "ProductActions",
       "property": "color-block",
-      "match": "({ isMobileView }) => isMobileView\n? css`\n    padding: 15px;\n    button.add {\n      padding: 0px 5px;\n    }\n  `\n: css`\n    padding: 10px 15px;\n    button.add {\n      padding: 5px 10px;\n    }\n  `",
+      "match": "({ isMobileView }) => isMobileView\n? css`\n    padding: calc(1.5 * var(--od-x-space-2-5));\n    button.add {\n      padding: 0 calc(0.5 * var(--od-x-space-2-5));\n    }\n  `\n: css`\n    padding: var(--od-x-space-2-5) calc(1.5 * var(--od-x-space-2-5));\n    button.add {\n      padding: calc(0.5 * var(--od-x-space-2-5)) var(--od-x-space-2-5);\n    }\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -896,16 +751,7 @@
      {
       "component": "ProductActions",
       "property": "background",
-      "match": "props => props.theme.colors?.backgroundPage || '#FFF'",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "ProductActions",
-      "property": "color-block",
-      "match": "({ isMobileView }) => isMobileView\n? css`\n      bottom: 0;\n    `\n: css`\n      bottom: -21px;\n    `",
+      "match": "props => props.theme.colors?.backgroundPage || 'var(--od-white)'",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -997,17 +843,8 @@
      {
       "component": "jsx-prop",
       "property": "color-block",
-      "match": "TAX_MULTI_SELECT_PROPS /* binding-sha256:5d8af0257a592d67c38158e7c2c82e468e2746472eadc1f231e58451a5fc2304 */",
+      "match": "TAX_MULTI_SELECT_PROPS /* binding-sha256:f51097e3549005179dd58e031b851accf29441726bb9efb2952033aea48f29ba */",
       "context": "JSXSpreadAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'primary'",
-      "context": "JSXAttribute",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
@@ -1043,7 +880,7 @@
      {
       "component": "Option",
       "property": "font",
-      "match": "({ padding }) => padding && css`\n    padding: 5px 0;\n  `",
+      "match": "({ padding }) => padding && css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1052,7 +889,7 @@
      {
       "component": "Option",
       "property": "font",
-      "match": "({ isWeight }) => isWeight && css`\n    font-weight: 600;\n  `",
+      "match": "({ isWeight }) => isWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1061,7 +898,7 @@
      {
       "component": "OptionCenter",
       "property": "font",
-      "match": "({ padding }) => padding && css`\n    padding: 5px 0;\n  `",
+      "match": "({ padding }) => padding && css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1070,34 +907,7 @@
      {
       "component": "OptionCenter",
       "property": "font",
-      "match": "({ isWeight }) => isWeight && css`\n    font-weight: 600;\n  `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "ButtonGroup",
-      "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n        margin-right: 20px;\n      `\n: css`\n        margin-left: 20px;\n      `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "FieldRow",
-      "property": "font",
-      "match": "({ fullWidth }) => fullWidth && css`\n      > div {\n        width: 100%;\n      }\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "PricePerUnit",
-      "property": "font",
-      "match": "props => props.theme?.rtl && css`\n    margin-right: 0;\n    margin-left: 15px;\n    `",
+      "match": "({ isWeight }) => isWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1110,7 +920,7 @@
      {
       "component": "Option",
       "property": "color-block",
-      "match": "({ padding }) => padding && css`\n    padding: 5px 0;\n  `",
+      "match": "({ padding }) => padding && css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1119,7 +929,7 @@
      {
       "component": "Option",
       "property": "color-block",
-      "match": "({ isWeight }) => isWeight && css`\n    font-weight: 600;\n  `",
+      "match": "({ isWeight }) => isWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1128,7 +938,7 @@
      {
       "component": "OptionCenter",
       "property": "color-block",
-      "match": "({ padding }) => padding && css`\n    padding: 5px 0;\n  `",
+      "match": "({ padding }) => padding && css`\n    padding: calc(0.5 * var(--od-x-space-2-5)) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1137,34 +947,7 @@
      {
       "component": "OptionCenter",
       "property": "color-block",
-      "match": "({ isWeight }) => isWeight && css`\n    font-weight: 600;\n  `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "ButtonGroup",
-      "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n        margin-right: 20px;\n      `\n: css`\n        margin-left: 20px;\n      `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "FieldRow",
-      "property": "color-block",
-      "match": "({ fullWidth }) => fullWidth && css`\n      > div {\n        width: 100%;\n      }\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "PricePerUnit",
-      "property": "color-block",
-      "match": "props => props.theme?.rtl && css`\n    margin-right: 0;\n    margin-left: 15px;\n    `",
+      "match": "({ isWeight }) => isWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1261,17 +1044,7 @@
     "exceptions": []
    },
    "semanticColorPolicy": {
-    "exceptions": [
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'primary'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     }
-    ]
+    "exceptions": []
    }
   },
   {
@@ -1302,7 +1075,7 @@
      {
       "component": "UploadImageIconContainer",
       "property": "font",
-      "match": "({ small }) => small\n? css`\n    padding: 4px;\n  `\n: css`\n    padding: 8px;\n  `",
+      "match": "({ small }) => small\n? css`\n    padding: var(--od-space-1);\n  `\n: css`\n    padding: var(--od-space-2);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1311,61 +1084,7 @@
      {
       "component": "UploadImageIcon",
       "property": "font",
-      "match": "({ small }) => small\n? css`\n      width: 25px;\n      height: 25px;\n    `\n: css`\n      width: 45px;\n      height: 45px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "ActionsForm",
-      "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n        margin-left: 10px;\n      `\n: css`\n        margin-right: 10px;\n      `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "InventoryWrapper",
-      "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "Wrapper",
-      "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "RegularWrapper",
-      "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "ShapeBoxWrapper",
-      "property": "font-size",
-      "match": "16px",
-      "context": "svg",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
-     },
-     {
-      "component": "ShapeBoxWrapper",
-      "property": "font",
-      "match": "({ shapeRect }) => shapeRect && css`\n     > div {\n       border-radius: 7.6px;\n     }\n    margin: 0px 20px;\n  `",
+      "match": "({ small }) => small\n? css`\n      width: calc(2.5 * var(--od-x-space-2-5));\n      height: calc(2.5 * var(--od-x-space-2-5));\n    `\n: css`\n      width: calc(4.5 * var(--od-x-space-2-5));\n      height: calc(4.5 * var(--od-x-space-2-5));\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1374,7 +1093,7 @@
      {
       "component": "ShapeBoxWrapper",
       "property": "font",
-      "match": "({ round }) => round && css`\n     > div {\n       border-radius: 50px;\n     }\n  `",
+      "match": "({ active }) => active && css`\n    > div {\n      border: var(--od-x-hairline) solid ${props => props.theme.colors.primary};\n    }\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1383,7 +1102,16 @@
      {
       "component": "ShapeBoxWrapper",
       "property": "font",
-      "match": "({ active }) => active && css`\n    > div {\n      border: 1px solid ${props => props.theme.colors.primary};\n    }\n\n    svg {\n      color: ${props => props.theme.colors.primary};\n    }\n  `",
+      "match": "({ shapeRect }) => shapeRect && css`\n     > div {\n       border-radius: calc(3.8 * var(--od-x-space-half));\n     }\n    margin: 0 calc(2 * var(--od-x-space-2-5));\n  `",
+      "context": "<dynamic>",
+      "count": 1,
+      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
+      "evidence": "Verified mechanically over every font interpolation of the batch: none contains a literal font-size declaration."
+     },
+     {
+      "component": "ShapeBoxWrapper",
+      "property": "font",
+      "match": "({ round }) => round && css`\n     > div {\n       border-radius: calc(5 * var(--od-x-space-2-5));\n     }\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1405,7 +1133,7 @@
      {
       "component": "UploadImageIconContainer",
       "property": "background",
-      "match": "rgba(0,0,0,0.2)",
+      "match": "color-mix(in srgb, var(--od-ink-950) 20%, transparent)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1414,7 +1142,7 @@
      {
       "component": "UploadImageIconContainer",
       "property": "color-block",
-      "match": "({ small }) => small\n? css`\n    padding: 4px;\n  `\n: css`\n    padding: 8px;\n  `",
+      "match": "({ small }) => small\n? css`\n    padding: var(--od-space-1);\n  `\n: css`\n    padding: var(--od-space-2);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1422,17 +1150,8 @@
      },
      {
       "component": "UploadImageIcon",
-      "property": "color",
-      "match": "#FFF",
-      "context": "<root>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "UploadImageIcon",
       "property": "border",
-      "match": "1px dashed #fff",
+      "match": "var(--od-x-hairline) dashed var(--od-white)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1441,7 +1160,7 @@
      {
       "component": "UploadImageIcon",
       "property": "color-block",
-      "match": "({ small }) => small\n? css`\n      width: 25px;\n      height: 25px;\n    `\n: css`\n      width: 45px;\n      height: 45px;\n    `",
+      "match": "({ small }) => small\n? css`\n      width: calc(2.5 * var(--od-x-space-2-5));\n      height: calc(2.5 * var(--od-x-space-2-5));\n    `\n: css`\n      width: calc(4.5 * var(--od-x-space-2-5));\n      height: calc(4.5 * var(--od-x-space-2-5));\n    `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1457,42 +1176,6 @@
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
      },
      {
-      "component": "ActionsForm",
-      "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n        margin-left: 10px;\n      `\n: css`\n        margin-right: 10px;\n      `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "InventoryWrapper",
-      "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "Wrapper",
-      "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "RegularWrapper",
-      "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 20px;\n    `\n: css`\n      margin-right: 20px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
       "component": "ShapeBoxWrapper",
       "property": "border",
       "match": "props => props.theme.colors.borderColor",
@@ -1503,8 +1186,8 @@
      },
      {
       "component": "ShapeBoxWrapper",
-      "property": "color",
-      "match": "props => props.theme.colors.secundaryLight",
+      "property": "color-block",
+      "match": "({ active }) => active && css`\n    > div {\n      border: var(--od-x-hairline) solid ${props => props.theme.colors.primary};\n    }\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1513,7 +1196,7 @@
      {
       "component": "ShapeBoxWrapper",
       "property": "color-block",
-      "match": "({ shapeRect }) => shapeRect && css`\n     > div {\n       border-radius: 7.6px;\n     }\n    margin: 0px 20px;\n  `",
+      "match": "({ shapeRect }) => shapeRect && css`\n     > div {\n       border-radius: calc(3.8 * var(--od-x-space-half));\n     }\n    margin: 0 calc(2 * var(--od-x-space-2-5));\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1522,16 +1205,7 @@
      {
       "component": "ShapeBoxWrapper",
       "property": "color-block",
-      "match": "({ round }) => round && css`\n     > div {\n       border-radius: 50px;\n     }\n  `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "ShapeBoxWrapper",
-      "property": "color-block",
-      "match": "({ active }) => active && css`\n    > div {\n      border: 1px solid ${props => props.theme.colors.primary};\n    }\n\n    svg {\n      color: ${props => props.theme.colors.primary};\n    }\n  `",
+      "match": "({ round }) => round && css`\n     > div {\n       border-radius: calc(5 * var(--od-x-space-2-5));\n     }\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1540,15 +1214,6 @@
      {
       "component": "ShapeBoxWrapper",
       "property": "border",
-      "match": "props => props.theme.colors.primary",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "ShapeBoxWrapper",
-      "property": "color",
       "match": "props => props.theme.colors.primary",
       "context": "<dynamic>",
       "count": 1,
@@ -1607,7 +1272,7 @@
      {
       "component": "Container",
       "property": "font",
-      "match": "({ maxLimit }) => maxLimit && css`\n    max-width: 500px;\n  `",
+      "match": "({ maxLimit }) => maxLimit && css`\n    max-inline-size: calc(50 * var(--od-x-space-2-5));\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1616,7 +1281,7 @@
      {
       "component": "Tab",
       "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n    margin-left: 30px;\n  `\n: css`\n    margin-right: 30px;\n  `",
+      "match": "props => props.theme?.rtl\n? css`\n    margin-left: calc(3 * var(--od-x-space-2-5));\n  `\n: css`\n    margin-right: calc(3 * var(--od-x-space-2-5));\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1625,7 +1290,7 @@
      {
       "component": "Tab",
       "property": "font",
-      "match": "({ active }) => active && css`\n    border-bottom: 2px solid;\n    font-weight: 500;\n  `",
+      "match": "({ active }) => active && css`\n    border-bottom-width: var(--od-x-space-half);\n    border-bottom-style: solid; /* no colour: it is the text colour, as it was */\n    font-weight: var(--od-font-weight-medium);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1634,7 +1299,7 @@
      {
       "component": "Tab",
       "property": "font",
-      "match": "({ active }) => !active && css`\n    color: #909BA9;\n  `",
+      "match": "({ active }) => !active && css`\n    color: var(--od-x-text-subtle);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1647,7 +1312,7 @@
      {
       "component": "Container",
       "property": "color-block",
-      "match": "({ maxLimit }) => maxLimit && css`\n    max-width: 500px;\n  `",
+      "match": "({ maxLimit }) => maxLimit && css`\n    max-inline-size: calc(50 * var(--od-x-space-2-5));\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1656,7 +1321,7 @@
      {
       "component": "TabsConatiner",
       "property": "border-bottom",
-      "match": "1px solid #E9ECEF",
+      "match": "var(--od-x-hairline) solid var(--od-border)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1674,7 +1339,7 @@
      {
       "component": "Tab",
       "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n    margin-left: 30px;\n  `\n: css`\n    margin-right: 30px;\n  `",
+      "match": "props => props.theme?.rtl\n? css`\n    margin-left: calc(3 * var(--od-x-space-2-5));\n  `\n: css`\n    margin-right: calc(3 * var(--od-x-space-2-5));\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1683,7 +1348,7 @@
      {
       "component": "Tab",
       "property": "color-block",
-      "match": "({ active }) => active && css`\n    border-bottom: 2px solid;\n    font-weight: 500;\n  `",
+      "match": "({ active }) => active && css`\n    border-bottom-width: var(--od-x-space-half);\n    border-bottom-style: solid; /* no colour: it is the text colour, as it was */\n    font-weight: var(--od-font-weight-medium);\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1692,17 +1357,8 @@
      {
       "component": "Tab",
       "property": "color-block",
-      "match": "({ active }) => !active && css`\n    color: #909BA9;\n  `",
+      "match": "({ active }) => !active && css`\n    color: var(--od-x-text-subtle);\n  `",
       "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "Tab",
-      "property": "color",
-      "match": "#909BA9",
-      "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
@@ -1769,7 +1425,7 @@
      {
       "component": "MetaContainer",
       "property": "font-size",
-      "match": "20px",
+      "match": "calc(2 * var(--od-x-space-2-5))",
       "context": ".meta_value > svg",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1809,7 +1465,7 @@
      {
       "component": "MetaAddContainer",
       "property": "border",
-      "match": "1px solid #c2c2c2",
+      "match": "var(--od-x-hairline) solid var(--od-x-field-border)",
       "context": "input",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1827,7 +1483,7 @@
      {
       "component": "RoundBorder",
       "property": "border",
-      "match": "1px solid #c2c2c2",
+      "match": "var(--od-x-hairline) solid var(--od-x-field-border)",
       "context": "<root>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1838,15 +1494,6 @@
       "property": "color",
       "match": "props => props.theme.colors?.headingColor",
       "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."
-     },
-     {
-      "component": "MetaAddForm",
-      "property": "color",
-      "match": "#000",
-      "context": ".select-input > svg",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
       "evidence": "The c1-product-core semantic inventory pins the full expression. L4 changes no existing colour in this batch."

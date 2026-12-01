@@ -2,7 +2,7 @@
 export { useLanguage, useConfig, useUtils } from './schedule-language'
 export { BusinessSchedule } from '../../../src/@/components-dashboard/src/components/BusinessSchedule'
 export { Schedule } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Schedule'
-export { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
+export { Modal } from './overlay-fixture-seams'
 
 const record = (type, value) => {
   globalThis.__OD_SCHEDULE_CONSUMER_EVENTS__ = [...(globalThis.__OD_SCHEDULE_CONSUMER_EVENTS__ || []), { type, value }]

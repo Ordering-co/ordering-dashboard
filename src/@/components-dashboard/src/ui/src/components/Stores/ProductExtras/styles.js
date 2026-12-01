@@ -1,65 +1,60 @@
 import styled, { css } from 'styled-components'
 
+// The wide layout (@media) is in product-extras.css: a breakpoint cannot be a var().
+// The lengths this list always had, exact over the scale: 20 = 24 - 4, 40 = 24 + 16, 5 = 4 + 1.
+const px20 = 'calc(var(--od-space-5) - var(--od-space-1))'
+const px40 = 'calc(var(--od-space-5) + var(--od-space-4))'
+const px5 = 'calc(var(--od-space-1) + var(--od-x-hairline))'
+
 export const MainContainer = styled.div`
   display: flex;
-  height: 100%;
+  block-size: 100%;
 `
 
 export const ProductExtrasContainer = styled.div`
-  height: 100%;
+  block-size: 100%;
   overflow-x: hidden;
   flex: 1;
-
-  @media (min-width: 1000px) {
-    padding: 20px;
-  }
 `
 
 export const Header = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  padding-bottom: 20px;
-  width: 100%;
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+  padding-bottom: ${px20};
+  inline-size: 100%;
   h1 {
     color: ${props => props.theme.colors.headingColor};
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin: 0px;
+    font-weight: var(--od-font-weight-bold);
+    margin: 0;
   }
 
   button {
-    height: 42px;
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 40px;
-    `
-: css`
-      margin-right: 40px;
-    `}
+    margin-inline-end: ${px40};
   }
 `
 export const ExtraOption = styled.div`
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  padding: 12px 0;
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+  padding: var(--od-space-3) 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   cursor: pointer;
 
   ${({ active }) => active && css`
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
+    border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
     background: ${props => props.theme.colors.lightPrimary};
   `}
 
   ${({ isDragOver }) => isDragOver && css`
-    border-top: 1px solid ${props => props.theme.colors.primary};
+    border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 
   ${({ isBorderBottom }) => isBorderBottom && css`
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
   `}
 
   &:hover {
@@ -77,12 +72,6 @@ export const MoreContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  svg {
-    cursor: pointer;
-    font-size: 20px;
-    color: ${props => props.theme.colors.headingColor};
-  }
 `
 
 export const OptionNameWrapper = styled.div`
@@ -90,50 +79,12 @@ export const OptionNameWrapper = styled.div`
   align-items: center;
   > span.name {
     font-size: var(--od-type-content-size);
-    padding: 0 10px;
+    padding: 0 var(--od-x-space-2-5);
   }
   button {
-    width: 24px;
-    min-width: 24px;
-    height: 24px;
-    svg {
-      font-size: 14px;
-    }
-  }
-`
-
-export const ExtraOptionEditContainer = styled.div`
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-
-  > h2 {
-    font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin-bottom: 30px;
-  }
-  button {
-    display: block;
-    margin-top: 30px;
-    height: 44px;
-    border-radius: 8px;
-    margin-left: 30px;
-  }
-
-  .buttons-container {
-    display: flex;
-    justify-content: flex-end;
-  }
-`
-
-export const FormControl = styled.div`
-  label {
-    font-size: var(--od-type-control-size);
-    margin-bottom: 10px;
-  }
-  input {
-    width: 100%;
-    height: 44px;
+    width: var(--od-x-target-fine);
+    min-width: var(--od-x-target-fine);
+    height: var(--od-x-target-fine);
   }
 `
 
@@ -142,14 +93,15 @@ export const Details = styled.div`
   color: ${props => props.theme.colors.primary};
 
   svg {
-    margin: 0 5px;
-    font-size: 13px;
+    margin: 0 ${px5};
+    inline-size: var(--od-x-icon-xs);
+    block-size: var(--od-x-icon-xs);
     color: ${props => props.theme.colors.secundaryLight};
   }
 `
 
 export const AddButtonWrapper = styled.div`
-  padding: 12px 0;
+  padding: var(--od-space-3) 0;
 `
 
 export const ExtraAddForm = styled.form`
@@ -158,22 +110,18 @@ export const ExtraAddForm = styled.form`
   align-items: center;
 
   input {
-    width: 100%;
+    inline-size: 100%;
     border: none;
     outline: none;
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-    background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
-    padding: 12px 0;
+    border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+    background: ${props => props.theme.colors?.backgroundPage || 'var(--od-bg)'};
+    padding: var(--od-space-3) 0;
 
-    &::placeholder,
-    &::-webkit-input-placeholder {
-      color: #B1BCCC;
-    }
-    &:-ms-input-placeholder {
-      color: #B1BCCC;
+    &::placeholder {
+      color: var(--od-x-text-subtle);
     }
     &:read-only {
-      background-color: #F8F9FA;
+      background-color: var(--od-surface-subtle);
       cursor: not-allowed;
     }
   }
@@ -181,18 +129,12 @@ export const ExtraAddForm = styled.form`
   /* bugs E: «Add» keeps its width next to the full-width field */
   > button {
     flex-shrink: 0;
-    margin-inline-start: 8px;
+    margin-inline-start: var(--od-space-2);
   }
 `
 export const DragImageWrapper = styled.div`
   img {
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 20px;
-    `
-: css`
-      margin-right: 20px;
-    `}
+    margin-inline-end: ${px20};
     &:hover {
       cursor: grab;
     }

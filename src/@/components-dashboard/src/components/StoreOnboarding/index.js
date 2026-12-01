@@ -17,7 +17,7 @@ export const StoreOnboarding = ({ UIComponent, storageKey, onComplete }) => {
   const [, t] = useStoreOnboardingLanguage()
   const [, { refreshConfigs }] = useConfig()
   const abort = useMemo(() => new AbortController(), [storageKey, token])
-  const api = useMemo(() => createOnboardingApi({ root: ordering.root, token, signal: abort.signal, websiteProduct }), [ordering.root, token, abort, websiteProduct])
+  const api = useMemo(() => createOnboardingApi({ root: ordering.root, project: ordering.project, token, signal: abort.signal, websiteProduct }), [ordering.root, ordering.project, token, abort, websiteProduct])
   const [draft, setDraft] = useState(() => {
     const saved = readDraft(localStorage, storageKey)
     if (saved) return saved
@@ -180,7 +180,11 @@ export const StoreOnboarding = ({ UIComponent, storageKey, onComplete }) => {
     setErrors([])
     const form = { ...latest.form, ...patch }
     if (patch.zone) form.zone = { ...latest.form.zone, ...patch.zone }
-    return { ...latest, ...(Object.prototype.hasOwnProperty.call(patch, 'timezone') && { timezoneEdited: true }), form }
+    const imageOrigins = { ...latest.imageOrigins }
+    for (const field of ['logo', 'header']) {
+      if (Object.hasOwn(patch, field) && patch[field] !== latest.form[field]) imageOrigins[field] = { url: null, source: null }
+    }
+    return { ...latest, ...(Object.keys(imageOrigins).length && { imageOrigins }), ...(Object.prototype.hasOwnProperty.call(patch, 'timezone') && { timezoneEdited: true }), form }
   })
   const updateMenu = change => edit(latest => ({ ...latest, form: { ...latest.form, categories: applyMenuChange(latest.form, change) } }))
   const move = step => edit(latest => {

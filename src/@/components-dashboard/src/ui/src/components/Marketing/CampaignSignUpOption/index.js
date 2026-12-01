@@ -1,25 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useLanguage, CampaignSignUpOption as CampaignSignUpOptionController } from '../../../../../index'
-import { RangeCalendar, Alert } from '../../Shared'
-import {
-  Circle as UnCheckIcon,
-  RecordCircleFill as CheckIcon
-} from 'react-bootstrap-icons'
-import { Button } from '../../../styles'
-
-import {
-  Container,
-  RadioCheckWrapper,
-  ButtonWrapper,
-  Title,
-  DateRangeWrapper,
-  CalendarWrapper
-} from './styles'
+import { useConfig, useLanguage, CampaignSignUpOption as CampaignSignUpOptionController } from '../../../../../index'
+import { AlertDialog, Button, DatePicker, DateRangePopover, RadioGroup } from '../../Shared/Product'
+import { dateSettings, pickerLabels } from '../CampaignDirectory/campaignDraft'
+import { dayOf, describeDateFormat, formatDay } from '../../../../../utils/dateRange'
+import './campaign-signup-option.css'
 
 const CampaignSignUpOptionUI = (props) => {
   const {
     type,
-    title,
     handleChangeItem,
     onClose,
     isAddMode,
@@ -32,11 +20,41 @@ const CampaignSignUpOptionUI = (props) => {
     handleChangeDateTime
   } = props
 
-  const [, t] = useLanguage()
+  const [languageState, t] = useLanguage()
+  const [{ configs } = {}] = useConfig() || []
+  const { dateFormat } = dateSettings(configs)
+  const locale = languageState?.language?.code
   const [alertState, setAlertState] = useState({ open: false, content: [] })
-  const defaultValue = ruleFormState.changes?.max_date && ruleFormState.changes?.date && { from: ruleFormState.changes?.date, to: ruleFormState.changes?.max_date }
-
-  const contentEndRef = useRef(null)
+  const rangeFrom = dayOf(ruleFormState.changes?.date)
+  const rangeTo = dayOf(ruleFormState.changes?.max_date)
+  const rangeSpec = describeDateFormat(dateFormat, locale)
+  // legacy prefilled the calendar only with both ends and re-read them whenever the props changed
+  const savedRange = rangeFrom && rangeTo ? { from: rangeFrom, to: rangeTo } : { from: null, to: null }
+  // the panel keeps its own pending end (as the legacy calendar did): a range it just sent coming back as props is not re-fed,
+  // or the second pick would start a new range instead of closing the first
+  const [draft, setDraft] = useState(savedRange)
+  const sentRange = useRef(null)
+  useEffect(() => {
+    if (sentRange.current?.from === rangeFrom && sentRange.current?.to === rangeTo) return
+    setDraft(savedRange)
+  }, [rangeFrom, rangeTo])
+  const rangeTriggerText = rangeFrom && rangeTo
+    ? `${formatDay(rangeFrom, rangeSpec)} – ${formatDay(rangeTo, rangeSpec)}`
+    : t('SELECT_DATE_RANGE', 'Select Date Range')
+  const rangeLabels = {
+    title: t('SELECT_DATE_RANGE', 'Select Date Range'),
+    presets: t('DATE_RANGE', 'Date range'),
+    close: t('CLOSE', 'Close'),
+    done: t('DONE', 'Done'),
+    from: t('START_DATE', 'Start date'),
+    to: t('END_DATE', 'End date'),
+    today: t('TODAY', 'Today'),
+    goToToday: t('DATE_RANGE_GO_TO_TODAY', 'Go to today'),
+    previousMonth: t('PREVIOUS_MONTH', 'Previous month'),
+    nextMonth: t('NEXT_MONTH', 'Next month'),
+    rangeOrder: t('DATE_RANGE_ORDER', 'The start date must not be after the end date.'),
+    invalidDate: (format) => t('DATE_RANGE_INVALID', 'Enter a real date as _format_.').replace('_format_', () => format)
+  }
 
   const optionList = [
     { key: '<', title: t('BEFORE', 'Before') }
@@ -106,91 +124,64 @@ const CampaignSignUpOptionUI = (props) => {
     onClose && onClose()
   }
 
-  const scrollDown = (e) => {
-    if (!e.target.closest('.ordering-calendar-btn')) return
-
-    const el = document.querySelector('.dialog-inner')
-    if (el?.scrollHeight > el?.clientHeight) {
-      const top = contentEndRef.current.offsetTop
-      el.scrollTo({
-        top,
-        behavior: 'smooth'
-      })
-    }
-  }
-
-  useEffect(() => {
-    window.addEventListener('click', scrollDown)
-    return () => window.removeEventListener('click', scrollDown)
-  }, [])
+  const condition = ruleFormState.changes?.date_condition
 
   return (
     <>
-      <Container>
-        <Title>{title}</Title>
-        {optionList.map(option => (
-          <React.Fragment key={option.key}>
-            <RadioCheckWrapper>
-              <button
-                type='button'
-                aria-pressed={ruleFormState.changes?.date_condition === option.key}
-                onClick={() => handleChangeOption(option.key)}
-              >
-                {ruleFormState.changes?.date_condition === option.key ? <CheckIcon className='fill' /> : <UnCheckIcon />}
-                <span>{option.title}</span>
-              </button>
-            </RadioCheckWrapper>
-            {ruleFormState.changes?.date_condition === option.key && (
-              <CalendarWrapper>
-                <RangeCalendar
-                  withTime
-                  isLeft
-                  isSingleDate
-                  defaultValue={ruleFormState.changes?.date}
-                  handleChangeDate={handleChangeDateTime}
-                />
-              </CalendarWrapper>
-            )}
-          </React.Fragment>
-        ))}
-        <RadioCheckWrapper>
-          <button
-            type='button'
-            aria-pressed={ruleFormState.changes?.date_condition === '><'}
-            onClick={() => handleChangeOption('><')}
-          >
-            {ruleFormState.changes?.date_condition === '><' ? <CheckIcon className='fill' /> : <UnCheckIcon />}
-            <span>{t('DATE_RANGE', 'Date range')}</span>
-          </button>
-        </RadioCheckWrapper>
-        {ruleFormState.changes?.date_condition === '><' && (
-          <DateRangeWrapper>
-            <RangeCalendar
-              handleChangeDate={handleChangeDate}
-              defaultValue={defaultValue}
-              isLeft
-            />
-          </DateRangeWrapper>
+      <div className='odc-signup-option'>
+        <RadioGroup
+          label={t('DATE_CONDITION', 'Date condition')}
+          hideLabel
+          value={condition ?? ''}
+          onValueChange={handleChangeOption}
+          // Base UI reports no change when the chosen option is pressed again; the legacy button reported it (and reset the date)
+          onClick={(event) => {
+            if (condition && event.target.closest('[role="radio"][aria-checked="true"]')) handleChangeOption(condition)
+          }}
+          options={[...optionList.map(option => ({ value: option.key, label: option.title })), { value: '><', label: t('DATE_RANGE', 'Date range') }]}
+        />
+        {condition === '<' && (
+          <DatePicker
+            label={t('DATE', 'Date')}
+            labels={pickerLabels(t)}
+            dateFormat={dateFormat}
+            locale={locale}
+            value={dayOf(ruleFormState.changes?.date)}
+            onChange={(next) => next && handleChangeDateTime(`${next} 00:00:00`)}
+          />
         )}
-      </Container>
-      <ButtonWrapper>
-        <Button
-          color='primary'
-          borderRadius='8px'
-          onClick={handleSaveRule}
-        >
+        {condition === '><' && (
+          <DateRangePopover
+            presets={[]}
+            from={draft.from}
+            to={draft.to}
+            dateFormat={dateFormat}
+            triggerText={rangeTriggerText}
+            labels={rangeLabels}
+            locale={locale}
+            onPreset={() => {}}
+            // applied at every pick, as the legacy calendar did: its first click already reported a one-day range (from, from)
+            onRange={(next) => {
+              setDraft(next)
+              if (!next.from) return
+              sentRange.current = { from: next.from, to: next.to || next.from }
+              handleChangeDate(sentRange.current.from, sentRange.current.to)
+            }}
+          />
+        )}
+      </div>
+      <div className='odc-signup-option-actions'>
+        <Button variant='primary' onClick={handleSaveRule}>
           {t('DONE', 'Done')}
         </Button>
-      </ButtonWrapper>
-      <div ref={contentEndRef} />
-      <Alert
+      </div>
+      <AlertDialog
+        open={alertState.open}
         title={t('CAMPAIGN', 'Campaign')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

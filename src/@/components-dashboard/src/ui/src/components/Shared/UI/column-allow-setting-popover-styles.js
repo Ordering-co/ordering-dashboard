@@ -1,5 +1,5 @@
 import styled, { css } from 'styled-components'
-import { Button } from '../../../styles/Buttons'
+import { Button } from '../Product/Button'
 import { resolveSelectTheme } from '../../../styles/selectTheme'
 import './column-allow-setting-popover.css'
 
@@ -44,7 +44,7 @@ export const PopoverList = styled.div.attrs({
 `
 
 export const AllowItem = styled(Button).attrs({
-  bgtransparent: true,
+  variant: 'ghost',
   className: 'od-ui od-column-popover-item',
   type: 'button'
 })`
@@ -52,10 +52,10 @@ export const AllowItem = styled(Button).attrs({
   span {
     ${props => props.theme?.rtl
 ? css`
-      margin-right: 10px;
+      margin-right: var(--od-x-space-2-5);
       `
 : css`
-      margin-left: 10px;
+      margin-left: var(--od-x-space-2-5);
     `}
   }
 `

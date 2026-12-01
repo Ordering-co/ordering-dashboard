@@ -8,21 +8,13 @@ import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
 const mocks = vi.hoisted(() => ({
   removeProduct: vi.fn(),
-  productForm: { current: null },
-  confirm: { current: null }
+  productForm: { current: null }
 }))
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (_key, fallback) => fallback],
   useUtils: () => [{ optimizeImage: url => url, parsePrice: value => `$${Number(value ?? 0).toFixed(2)}` }],
   useOrder: () => [{}, { removeProduct: mocks.removeProduct }]
-}))
-
-vi.mock('../../../Shared', () => ({
-  Confirm: props => {
-    mocks.confirm.current = props
-    return props.open ? <div role='alertdialog' aria-label='confirm'>{props.content}</div> : null
-  }
 }))
 
 vi.mock('../ProductForm', () => ({
@@ -56,7 +48,6 @@ const cartLine_ = name => within(screen.getByRole('list', { name: 'Items' })).ge
 beforeEach(() => {
   mocks.removeProduct.mockClear()
   mocks.productForm.current = null
-  mocks.confirm.current = null
 })
 
 afterEach(() => {
@@ -86,7 +77,7 @@ describe('SelectProducts · step content (5.5-B)', () => {
     expect(props.getProducts).toHaveBeenLastCalledWith('fri')
     await user.clear(screen.getByRole('searchbox', { name: 'Search products' }))
     await user.type(screen.getByRole('searchbox', { name: 'Search products' }), 'zzz')
-    expect(screen.getByText('No products found.')).toBeInTheDocument()
+    expect(screen.getByText('No products match your search.')).toBeInTheDocument()
   })
 
   it('is busy while the products load', () => {
@@ -156,9 +147,87 @@ describe('SelectProducts · step content (5.5-B)', () => {
     const cart = { products: [cartLine] }
     setup({ cart })
     await user.click(screen.getByRole('button', { name: 'Delete product' }))
-    expect(mocks.confirm.current.open).toBe(true)
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Are you sure that you want to delete the product?')
-    mocks.confirm.current.onAccept()
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog).toHaveTextContent('Are you sure that you want to delete the product?')
+    expect(mocks.removeProduct).not.toHaveBeenCalled()
+    await user.click(within(dialog).getByRole('button', { name: 'Delete product' }))
     expect(mocks.removeProduct).toHaveBeenCalledWith(cartLine, cart)
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  })
+
+  it('keeps the cart line when the deletion is cancelled', async () => {
+    const user = userEvent.setup()
+    setup({ cart: { products: [cartLine] } })
+    await user.click(screen.getByRole('button', { name: 'Delete product' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+    expect(mocks.removeProduct).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  })
+})
+
+// (create-flow dead end 8): an empty product list is told apart, and each case has its way out.
+describe('SelectProducts · empty list (create-flow dead end 8)', () => {
+  it('an empty order type offers the catalog in a new tab and a refresh of the list', async () => {
+    const user = userEvent.setup()
+    const { props } = setup({ productList: { loading: false, products: [] }, cart: { products: [cartLine] } })
+    expect(screen.getByText('No products available for this order type.')).toBeInTheDocument()
+    expect(screen.queryByText(/This store has no products yet/)).not.toBeInTheDocument()
+    // a link, not a button: it opens in another tab so this one keeps the draft (customer, store, cart)
+    const catalog = screen.getByRole('link', { name: /Open catalog/ })
+    expect(catalog).toHaveAttribute('href', '/stores/products/corner')
+    expect(catalog).toHaveAttribute('target', '_blank')
+    expect(catalog.getAttribute('rel')).toContain('noopener')
+    expect(catalog).toHaveAccessibleName('Open catalog (opens in a new tab)')
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument()
+    // what was already chosen stays where it was
+    expect(cartLine_('Burger')).toBeInTheDocument()
+    expect(props.getProducts).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(props.getProducts).toHaveBeenCalledTimes(1)
+    expect(props.getProducts).toHaveBeenCalledWith()
+  })
+
+  it('opens the catalog page of the store list when the store has no slug', () => {
+    setup({ productList: { loading: false, products: [] }, business: { id: 5 } })
+    expect(screen.getByRole('link', { name: /Open catalog/ })).toHaveAttribute('href', '/stores/products')
+  })
+
+  it('does not show the empty state while the products load', () => {
+    setup({ productList: { loading: true, products: [] } })
+    expect(screen.queryByText('No products match your search.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Open catalog/ })).not.toBeInTheDocument()
+  })
+
+  it('a search with no match says so and offers to clear it, without sending the person to the catalog', async () => {
+    const user = userEvent.setup()
+    setup({ productList: { loading: false, products: [] } })
+    const search = screen.getByRole('searchbox', { name: 'Search products' })
+    await user.type(search, 'zzz')
+    expect(screen.getByText('No products match your search.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Open catalog/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(search).toHaveValue('')
+    expect(search).toHaveFocus()
+    expect(screen.queryByText('No products match your search.')).not.toBeInTheDocument()
+    expect(screen.getByText('No products available for this order type.')).toBeInTheDocument()
+  })
+
+  it('retries an initial failure in place and moves focus to search when it recovers', async () => {
+    const user = userEvent.setup()
+    const { props, update } = setup({ productList: { loading: false, products: null, error: true } })
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent("We couldn't load the products.")
+    expect(screen.queryByRole('link', { name: /Open catalog/ })).not.toBeInTheDocument()
+    const retry = within(alert).getByRole('button', { name: 'Try again' })
+    await user.click(retry)
+    expect(props.getProducts).toHaveBeenCalledWith('', { retry: true })
+    update({ productList: { loading: true, products: null, error: true } })
+    expect(alert).toHaveAttribute('aria-busy', 'true')
+    expect(retry).toHaveFocus()
+    update({ productList: { loading: false, products: [fries], error: false } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search products' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /Fries/ })).toBeInTheDocument()
   })
 })

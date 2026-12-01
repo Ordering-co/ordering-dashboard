@@ -8,10 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-const state = vi.hoisted(() => ({ configs: { appointments: { value: true }, format_time: { value: '24' } } }))
+const state = vi.hoisted(() => ({ configs: { appointments: { value: true }, format_time: { value: '24' } }, languageCode: 'en' }))
 
 vi.mock('../../../../../../index', () => ({
-  useLanguage: () => [{ language: { code: 'en' } }, (_key, fallback) => fallback],
+  useLanguage: () => [{ language: { code: state.languageCode } }, (_key, fallback) => fallback],
   useConfig: () => [{ configs: state.configs }],
   useUtils: () => [{
     optimizeImage: value => value,
@@ -36,11 +36,35 @@ const graceAgain = { id: 3, order_id: 13, start: '2026-10-15 09:00:00', end: '20
 const anonymous = { id: 4, order_id: 14, start: '2026-10-16 09:00:00', end: '2026-10-16 09:30:00' }
 
 describe('professionalOptions', () => {
+  const numericEvents = [
+    { ...grace, professional: { id: 10, name: 'Professional 10' } },
+    { ...ada, professional: { id: 2, name: 'Professional 2' } }
+  ]
+
   it('lists each professional once, sorted by name, labelled with name and lastname', () => {
     expect(professionalOptions([grace, ada, graceAgain])).toEqual([
       { value: '3', label: 'Ada Lovelace' },
       { value: '7', label: 'Grace Hopper' }
     ])
+  })
+
+  it.each(['es-419-1', 'es-419-2', 'es-419', 'es', 'en'])('sorts numerically with locale %s', locale => {
+    expect(professionalOptions(numericEvents, locale)).toEqual([
+      { value: '2', label: 'Professional 2' },
+      { value: '10', label: 'Professional 10' }
+    ])
+  })
+
+  it('falls back for invalid or missing locales, including an empty event list', () => {
+    expect(professionalOptions(numericEvents, 'custom_locale')).toEqual([
+      { value: '2', label: 'Professional 2' },
+      { value: '10', label: 'Professional 10' }
+    ])
+    expect(professionalOptions(numericEvents, null)).toEqual([
+      { value: '2', label: 'Professional 2' },
+      { value: '10', label: 'Professional 10' }
+    ])
+    expect(professionalOptions([], 'custom_locale')).toEqual([])
   })
 
   it('skips appointments without a professional and keeps the label of one with no lastname', () => {
@@ -161,10 +185,14 @@ describe('Appointments page professional filter', () => {
   const choose = value => fireEvent.change(selectOf(), { target: { value } })
 
   beforeEach(() => {
+    state.languageCode = 'en'
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 9, 7, 12, 0, 0)) // Wednesday 7 October 2026
   })
-  afterEach(() => { vi.useRealTimers() })
+  afterEach(() => {
+    vi.useRealTimers()
+    state.languageCode = 'en'
+  })
 
   it('offers All professionals (chosen) and one option per professional of the loaded appointments', () => {
     renderWithProviders(<Appointments {...withEvents([grace, ada, graceAgain])} />)
@@ -176,6 +204,29 @@ describe('Appointments page professional filter', () => {
 
   it('hides the control when no loaded appointment has a professional', () => {
     renderWithProviders(<Appointments {...withEvents([anonymous])} />)
+    expect(screen.queryByRole('combobox', { name: 'Professional' })).toBeNull()
+  })
+
+  it.each(['es-419-1', 'es-419-2', 'custom_locale'])('renders the professional control with language code %s', languageCode => {
+    state.languageCode = languageCode
+    renderWithProviders(<Appointments {...withEvents([grace, ada])} />)
+    expect(within(selectOf()).getAllByRole('option').map(option => option.textContent)).toEqual([
+      'All professionals', 'Ada Lovelace', 'Grace Hopper'
+    ])
+  })
+
+  it('recomputes professional options when the API language code changes', () => {
+    const { rerender } = renderWithProviders(<Appointments {...withEvents([grace, ada])} />)
+    state.languageCode = 'es-419-1'
+    rerender(<Appointments {...withEvents([grace, ada])} />)
+    expect(within(selectOf()).getAllByRole('option').map(option => option.textContent)).toEqual([
+      'All professionals', 'Ada Lovelace', 'Grace Hopper'
+    ])
+  })
+
+  it('keeps an empty agenda renderable with an invalid locale', () => {
+    state.languageCode = 'custom_locale'
+    renderWithProviders(<Appointments {...withEvents([])} />)
     expect(screen.queryByRole('combobox', { name: 'Professional' })).toBeNull()
   })
 

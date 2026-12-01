@@ -1,7 +1,7 @@
 .od-ui:where(.od-selection-control) {
   @apply od-relative od-box-border od-flex-none od-cursor-pointer od-m-0 od-appearance-none;
-  width: 18px;
-  height: 18px;
+  width: var(--od-x-legacy-selection-box);
+  height: var(--od-x-legacy-selection-box);
   border: none;
   background: transparent;
   font-family: var(--od-field-font);
@@ -22,26 +22,32 @@
   display: block;
   position: absolute;
   box-sizing: border-box;
-  width: 18px;
-  height: 18px;
+  width: var(--od-x-legacy-selection-box);
+  height: var(--od-x-legacy-selection-box);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  border: 1px solid var(--od-field-border-strong);
+  /* : border-strong alone is ~2.8:1 (light) / ~2.7:1 (dark) against the surface, under WCAG
+     1.4.11's 3:1; border-emphasis clears it in both (see fieldsTheme.js). */
+  border: var(--od-stroke) solid var(--od-field-border-emphasis);
   background: var(--od-field-surface);
   transition:
     background-color var(--od-field-duration) var(--od-field-easing),
     border-color var(--od-field-duration) var(--od-field-easing);
 }
 
-.od-ui:where(.od-selection-control):hover:not(:disabled)::before {
+/* : unchecked only; a checked box keeps its selection-fill border (the AA shade) on hover. */
+.od-ui:where(.od-selection-control):hover:not(:disabled):not(:checked):not(:indeterminate)::before {
   border-color: var(--od-field-action);
 }
 
+/* : selection-fill/selection-foreground (not action/action-foreground) so a dark tenant
+   action color never paints a check/dot the field's own contrast pair would make unreadable (fieldsTheme.js).
+   One selector for checkbox and radio alike; the switch (switch.css) reads the same two vars. */
 .od-ui:where(.od-selection-control):checked::before,
 .od-ui:where(.od-selection-control):indeterminate::before {
-  background-color: var(--od-field-action);
-  border-color: var(--od-field-action);
+  background-color: var(--od-field-selection-fill);
+  border-color: var(--od-field-selection-fill);
 }
 
 .od-ui:where(.od-selection-control):focus-visible {
@@ -61,10 +67,10 @@
 .od-ui:where(.od-checkbox):checked::after {
   content: "";
   display: block;
-  width: 5px;
-  height: 10px;
-  border: solid var(--od-field-action-foreground);
-  border-width: 0 2px 2px 0;
+  width: var(--od-x-legacy-check-short);
+  height: var(--od-x-legacy-check-long);
+  border: solid var(--od-field-selection-foreground);
+  border-width: 0 var(--od-x-indicator) var(--od-x-indicator) 0;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -75,12 +81,12 @@
   content: "";
   display: block;
   position: absolute;
-  width: 10px;
-  height: 2px;
+  width: var(--od-x-legacy-check-long);
+  height: var(--od-x-indicator);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: var(--od-field-action-foreground);
+  background: var(--od-field-selection-foreground);
   border: 0;
   box-sizing: border-box;
 }
@@ -92,11 +98,11 @@
 .od-ui:where(.od-radio-button):checked::after {
   content: "";
   display: block;
-  width: 8px;
-  height: 8px;
+  width: var(--od-x-dot-lg);
+  height: var(--od-x-dot-lg);
   border: 0;
   border-radius: 50%;
-  background: var(--od-field-action-foreground);
+  background: var(--od-field-selection-foreground);
   position: absolute;
   top: 50%;
   left: 50%;
@@ -115,6 +121,6 @@
 @media (prefers-reduced-motion: reduce) {
   .od-ui:where(.od-selection-control)::before {
     transition-property: none;
-    transition-duration: 0s;
+    transition-duration: var(--od-x-duration-none);
   }
 }

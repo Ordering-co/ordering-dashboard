@@ -1,9 +1,9 @@
 import React, { useState, useRef } from 'react'
 import { useLanguage, DragAndDrop, ExamineClick, useUtils } from '../../../../../index'
-import { Alert, Modal, ImageCrop, Confirm } from '../../Shared'
-import { Button } from '../../../styles'
+import { ImageCrop } from '../../Shared/ImageCrop'
+import { AlertDialog, Button, ConfirmDialog, Dialog } from '../../Shared/Product'
+import { Image as ImageIcon } from '../../Shared/Icon'
 import { bytesConverter } from '../../../utils'
-import BiImage from '@meronex/icons/bi/BiImage'
 
 import {
   ImageContainer,
@@ -102,11 +102,11 @@ export const SettingsImage = (props) => {
           <ExamineClick
             onFiles={files => handleFiles(files)}
             childRef={(e) => { configImageRef.current = e }}
-            accept='image/png, image/jpeg, image/jpg'
+            accept='image/png, image/jpeg, image/jpg, image/webp'
           >
             <DragAndDrop
               onDrop={dataTransfer => handleFiles(dataTransfer.files)}
-              accept='image/png, image/jpeg, image/jpg'
+              accept='image/png, image/jpeg, image/jpg, image/webp'
             >
               {
                 baseData
@@ -115,7 +115,7 @@ export const SettingsImage = (props) => {
               }
               <UploadImageIconContainer>
                 <UploadImageIcon>
-                  <BiImage />
+                  <ImageIcon />
                   <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
                 </UploadImageIcon>
               </UploadImageIconContainer>
@@ -126,9 +126,6 @@ export const SettingsImage = (props) => {
           <ImageActions>
             <Button
               type='button'
-              outline
-              color='primary'
-              borderRadius='8px'
               onClick={() => setConfirmReset(true)}
             >
               {t('RESTORE_DEFAULT_IMAGE', 'Restore default')}
@@ -136,40 +133,40 @@ export const SettingsImage = (props) => {
           </ImageActions>
         )}
       </ImageContainer>
-      <Confirm
-        title={config?.name}
-        content={t('RESTORE_DEFAULT_IMAGE_CONFIRM', 'Remove this image and use the default one?')}
-        acceptText={t('RESTORE_DEFAULT_IMAGE', 'Restore default')}
+      <ConfirmDialog
         open={confirmReset}
-        onClose={() => setConfirmReset(false)}
+        title={config?.name ?? ''}
+        confirmLabel={t('RESTORE_DEFAULT_IMAGE', 'Restore default')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        tone='primary'
+        onConfirm={handleReset}
         onCancel={() => setConfirmReset(false)}
-        onAccept={handleReset}
-        closeOnBackdrop={false}
-      />
-      <Alert
-        width='700px'
+      >
+        {t('RESTORE_DEFAULT_IMAGE_CONFIRM', 'Remove this image and use the default one?')}
+      </ConfirmDialog>
+      <AlertDialog
+        open={alertState.open}
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
+        <Dialog
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          size='lg'
+          scrimDismissible={false}
+          title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
+          onOpenChange={() => setCropState({ ...cropState, open: false })}
         >
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

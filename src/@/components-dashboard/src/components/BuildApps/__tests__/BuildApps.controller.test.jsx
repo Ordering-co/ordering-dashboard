@@ -204,6 +204,25 @@ describe('BuildApps controller · buildApp', () => {
     expect(runtime.ui.buildAppState).toMatchObject({ loading: false, error: null, result })
   })
 
+  it('keeps the error codes of a refused build, so the UI can word the build deadline', async () => {
+    fetchMock.mockResolvedValue({ ok: false, json: async () => ({ error: true, result: 'Builds are closed', error_codes: ['app.build_deadline_passed'], build_until: '2027-01-10' }) })
+    mountWith(baseApp(), vi.fn())
+    let answer
+    await act(async () => { answer = await runtime.ui.buildApp({ appId: 310, platform: 'android', mode: 'release', type: 'assemble' }) })
+    expect(answer).toEqual({ ok: false })
+    expect(runtime.ui.buildAppState).toMatchObject({ loading: false, error: 'Builds are closed', errorCodes: ['app.build_deadline_passed'] })
+  })
+
+  it('a refused build with no codes has an empty list, and a taken one clears it', async () => {
+    fetchMock.mockResolvedValueOnce({ json: async () => ({ error: true, result: ['Nope'] }) })
+    mountWith(baseApp(), vi.fn())
+    await act(async () => { await runtime.ui.buildApp({ appId: 310, platform: 'android', mode: 'release', type: 'assemble' }) })
+    expect(runtime.ui.buildAppState.errorCodes).toEqual([])
+    fetchMock.mockResolvedValueOnce({ json: async () => ({ error: false, result: { platform: 'android', status: 'queued' } }) })
+    await act(async () => { await runtime.ui.buildApp({ appId: 310, platform: 'android', mode: 'release', type: 'assemble' }) })
+    expect(runtime.ui.buildAppState).toMatchObject({ error: null, errorCodes: [] })
+  })
+
   it('replaces the build of that platform without mutating the app\'s builds', async () => {
     const app = baseApp()
     fetchMock.mockResolvedValue({ json: async () => ({ error: false, result: { platform: 'android', status: 'queued' } }) })

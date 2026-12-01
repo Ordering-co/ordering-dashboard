@@ -142,7 +142,7 @@ const BusinessOrderWithGoogleUI = (props) => {
 
   const reason = data?.status_reason
   const author = getGoogleConsentAuthor(data)
-  const checkedAt = toGoogleActionsUtc(data?.checked_at)
+  const changedAt = toGoogleActionsUtc(data?.changed_at)
   const uploadedAt = toGoogleActionsUtc(data?.feed?.last_uploaded_at)
 
   return (
@@ -165,6 +165,7 @@ const BusinessOrderWithGoogleUI = (props) => {
           <InlineNotice
             tone='danger'
             live={false}
+            className='odc-gaw-reason'
             action={fixButton(reason)}
           >
             {reasonLabels[reason] || t('GOOGLE_ACTIONS_REASON_UNKNOWN', 'Google needs more information about this store.')}
@@ -193,7 +194,7 @@ const BusinessOrderWithGoogleUI = (props) => {
               >
                 {t('GOOGLE_ACTIONS_CONSENT_ACCEPT', 'I accept sharing this store\'s information with Google (version _version_).').replace('_version_', data?.current_consent_version || '')}
               </Checkbox>
-              {errorText && <InlineNotice tone='danger' onClick={clearActionError} action={fixButton(errorReason)}>{errorText}</InlineNotice>}
+              {errorText && <InlineNotice tone='danger' className='odc-gaw-reason' onClick={clearActionError} action={fixButton(errorReason)}>{errorText}</InlineNotice>}
               <div className='odc-gaw-actions'>
                 <Button variant='primary' busy={actionState.loading} disabled={!accepted || !siteId} onClick={activate}>
                   {t('GOOGLE_ACTIONS_ACTIVATE', 'Accept and activate')}
@@ -204,10 +205,10 @@ const BusinessOrderWithGoogleUI = (props) => {
           : (
             <>
               <dl className='odc-gaw-facts'>
-                {data?.sent_url && (
-                  <div><dt>{t('GOOGLE_ACTIONS_LINK', 'Link Google opens')}</dt><dd><a href={data.sent_url} target='_blank' rel='noopener noreferrer'>{data.sent_url}</a></dd></div>
+                {data?.url && (
+                  <div><dt>{t('GOOGLE_ACTIONS_LINK', 'Link Google opens')}</dt><dd><a href={data.url} target='_blank' rel='noopener noreferrer'>{data.url}</a></dd></div>
                 )}
-                {checkedAt && <div><dt>{t('GOOGLE_ACTIONS_CHECKED', 'Checked')}</dt><dd>{getTimeAgo(checkedAt)}</dd></div>}
+                {changedAt && <div><dt>{t('GOOGLE_ACTIONS_LAST_CHANGE', 'Last change')}</dt><dd>{getTimeAgo(changedAt)}</dd></div>}
                 {author && <div><dt>{t('GOOGLE_ACTIONS_ACTIVATED_BY', 'Activated by')}</dt><dd>{author}</dd></div>}
               </dl>
               <p className='odc-gaw-muted'>

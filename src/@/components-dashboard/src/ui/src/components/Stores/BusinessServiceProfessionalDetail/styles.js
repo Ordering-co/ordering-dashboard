@@ -1,32 +1,33 @@
 import styled, { css } from 'styled-components'
-import { darken } from 'polished'
 
-export const Container = styled.div`
-  padding: 20px;
+// `inDialog`: the detail sits in a Product Dialog (a window under 1000px) that already has the name and the close, and it takes
+// the width of the dialog. In the page (from 1000px) it is the side panel of the list: capped, closed to 0 until it opens, with its edge.
+export const Container = styled.div.attrs(({ inDialog }) => ({ 'data-in-dialog': inDialog ? '' : undefined }))`
+  padding: calc(2 * var(--od-x-space-2-5));
   overflow: auto;
-  transition: 0.3s;
+  transition: calc(var(--od-duration-base) + var(--od-duration-fast));
   ${({ noPadding }) => noPadding && css`
-    padding: 0px;
+    padding: 0;
     > div {
-      height: 100%;
+      block-size: 100%;
     }
   `}
-  
+
   > button {
-    height: 42px;
-    width: 100%;
-    margin-top: 20px;
+    block-size: calc(var(--od-x-control-height-lg) + var(--od-x-space-half));
+    inline-size: 100%;
+    margin-top: calc(2 * var(--od-x-space-2-5));
   }
-  
-  @media (min-width: 1000px) {
-    max-width: 500px;
-    width: 0;
+
+  &:not([data-in-dialog]) {
+    max-inline-size: var(--od-x-professional-panel);
+    inline-size: 0;
     ${props => props.theme?.rtl
 ? css`
-      border-right: 1px solid ${props => props.theme.colors.borderColor};
+      border-right: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
     `
 : css`
-      border-left: 1px solid ${props => props.theme.colors.borderColor};
+      border-left: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
     `}
   }
 `
@@ -38,103 +39,48 @@ export const Header = styled.div`
   position: relative;
   h1 {
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin: 5px 0;
+    font-weight: var(--od-font-weight-bold);
+    margin: calc(var(--od-x-space-2-5) / 2) 0;
     color: ${props => props.theme.colors.headingColor};
 
     ${props => props.theme?.rtl
 ? css`
-      margin-left: 80px;
+      margin-left: calc(8 * var(--od-x-space-2-5));
     `
 : css`
-      margin-right: 80px;
+      margin-right: calc(8 * var(--od-x-space-2-5));
     `}
   }
 `
 
 export const ActionBlock = styled.div`
-  background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
+  background: ${props => props.theme.colors?.backgroundPage || 'var(--od-bg)'};
   position: absolute;
   z-index: var(--od-x-layer-chrome);
   display: flex;
   align-items: center;
-  > button {
-    display: none;
-  }
 
   ${props => props.theme?.rtl
 ? css`
-    left: 0px;
+    left: 0;
   `
 : css`
-    right: 0px;
+    right: 0;
   `}
 
-  @media (min-width: 1000px) {
-    > button {
-      display: block;
-      ${props => props.theme?.rtl
+  > button {
+    ${props => props.theme?.rtl
 ? css`
-        margin-right: 10px;
-      `
+      margin-right: var(--od-x-space-2-5);
+    `
 : css`
-        margin-left: 10px;
-      `}
-    }
+      margin-left: var(--od-x-space-2-5);
+    `}
   }
 `
 
-export const ActionSelectorWrapper = styled.div`
-  button {
-    display: flex;
-    background: transparent !important;
-    border: none;
-    padding: 5px;
-    border-radius: 8px;
-
-    &:active,
-    &:focus {
-      border-color: unset !important;
-      box-shadow: none !important;
-    }
-    svg {
-      color: ${props => props.theme.colors.headingColor};
-      font-size: 20px;
-    }
-
-    &:after {
-      display: none;
-    }
-
-    &:hover {
-      background: ${props => darken(0.04, props.theme.colors.secundary)} !important;
-    }
-    &:active {
-      background: ${props => darken(0.1, props.theme.colors.secundaryDarkContrast)} !important;
-    }
-  }
-
-  .show {
-    >div {
-      border: 1px solid ${props => props.theme.colors.borderColor};
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  > div {
-    > div {
-      border-radius: 8px;
-      .dropdown-item {
-        font-size: var(--od-type-control-size);
-        color: ${props => props.theme.colors.headingColor};
-        padding: 7px 20px;
-        &:active {
-          background: ${props => darken(0.1, props.theme.colors.secundary)} !important;
-        }
-      }
-      .dropdown-item:last-child {
-        color: ${props => props.theme.colors.danger};
-      }
-    }
-  }
+// in a dialog only the actions of the professional remain, at the end of the row
+export const DialogActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
 `

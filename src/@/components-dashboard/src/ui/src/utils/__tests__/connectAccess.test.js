@@ -45,8 +45,17 @@ describe('isContactUsSalesChannel', () => {
     expect(isContactUsSalesChannel(integration)).toBe(false)
   })
 
-  it('leaves the setup-call providers as they were', () => {
-    expect(isSetupCallIntegration({ name: 'Deliverect' })).toBe(true)
+  it('does not turn a contact-us sales channel into a setup-call provider', () => {
     expect(isSetupCallIntegration({ name: 'Rappi' })).toBe(false)
+  })
+
+  it('Checkmate is no longer a setup-call provider: its integrations are listed like any other', () => {
+    expect(isSetupCallIntegration({ name: 'Checkmate' })).toBe(false)
+    expect(isSetupCallIntegration({ name: 'ItsaCheckmate', plugin: { key: 'itsacheckmate_integration' } })).toBe(false)
+  })
+
+  it('Deliverect is no longer a setup-call provider: its integrations are listed like any other', () => {
+    expect(isSetupCallIntegration({ name: 'Deliverect' })).toBe(false)
+    expect(isSetupCallIntegration({ name: 'Deliverect POS', plugin: { key: 'deliverect_pos_integration' } })).toBe(false)
   })
 })

@@ -47,7 +47,7 @@ vi.mock('../../../Shared', () => ({
   IntegrationLogs: (props) => { mocks.logs = props; return <div data-testid='logs' /> }
 }))
 
-import { POS_SETUP_CALL_URL } from '../../../../utils/connectAccess'
+import { POS_SETUP_CALL_PROVIDERS, POS_SETUP_CALL_URL } from '../../../../utils/connectAccess'
 import { PosStorePanel } from '../PosStorePanel'
 
 const squarePlugin = {
@@ -166,6 +166,13 @@ afterEach(() => {
   document.getElementById('app-modals')?.remove()
 })
 
+// No POS is set up through a call today (POS_SETUP_CALL_PROVIDERS is empty), but the mechanism stays in the product. This puts one
+// made-up provider in the real list for the tests of a describe block and empties the list again after each of them.
+const withCallProvider = () => {
+  beforeEach(() => { POS_SETUP_CALL_PROVIDERS.push({ name: 'Callpos', logoKey: 'callposLogo', aliases: ['callpos'] }) })
+  afterEach(() => { POS_SETUP_CALL_PROVIDERS.length = 0 })
+}
+
 const card = (name) => screen.getByRole('article', { name })
 const connectedSection = () => screen.getByRole('region', { name: 'Connected POS' })
 const otherSection = () => screen.getByRole('region', { name: /^(Other POS systems|Connect a POS)$/ })
@@ -261,7 +268,7 @@ describe('PosStorePanel connected POS (G1)', () => {
     }
     expect(within(square).getByRole('button', { name: 'More for Square' })).toBeInTheDocument()
     expect(names(otherSection())).not.toContain('Square')
-    expect(names(otherSection())).toEqual(['Checkmate', 'Deliverect', 'Clover', 'Simphony'])
+    expect(names(otherSection())).toEqual(['Clover', 'Simphony'])
   })
 
   it('without a connected POS there is no «Connected POS» and the list is called «Connect a POS»', () => {
@@ -269,7 +276,7 @@ describe('PosStorePanel connected POS (G1)', () => {
     render(<Host business={bare} />)
     expect(screen.queryByRole('region', { name: 'Connected POS' })).toBeNull()
     expect(within(otherSection()).getByRole('heading', { level: 3, name: 'Connect a POS' })).toBeInTheDocument()
-    expect(names(otherSection())).toEqual(['Checkmate', 'Deliverect', 'Square', 'Clover', 'Simphony'])
+    expect(names(otherSection())).toEqual(['Square', 'Clover', 'Simphony'])
   })
 
   // D1 (option C): a link without a setup status is «Connected» (PM-01), with its Sync on
@@ -525,7 +532,7 @@ describe('PosStorePanel plugin frame (C18, PM-14)', () => {
     await user.click(within(card('Square')).getByRole('button', { name: 'Logs' }))
     const dialog = await screen.findByRole('dialog', { name: 'Logs' })
     expect(within(dialog).getByTestId('logs')).toBeInTheDocument()
-    expect(mocks.logs).toEqual({ model: 'Business', modelId: 7, pluginId: 5 })
+    expect(mocks.logs).toEqual({ model: 'Business', modelId: 7, pluginId: 5, fitContent: true })
   })
 })
 
@@ -554,7 +561,7 @@ describe('PosStorePanel other POS systems (C13 to C17)', () => {
     await user.click(within(within(otherSection()).getByText('Clover').closest('li')).getByRole('button', { name: 'Install Clover' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Install Clover' }))
     await waitFor(() => expect(mocks.state.handleConnectBusiness).toHaveBeenCalledTimes(1))
-    expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(99, { enabled: true }, expect.any(Function))
+    expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(99, { enabled: true }, expect.any(Function), undefined)
     act(() => mocks.state.handleConnectBusiness.mock.calls[0][2]())
     expect(mocks.state.updateBusiness).toHaveBeenCalledTimes(1)
   })
@@ -599,7 +606,7 @@ describe('PosStorePanel other POS systems (C13 to C17)', () => {
     expect(within(row).getByText('Installed')).toBeInTheDocument()
     await user.click(within(row).getByRole('button', { name: 'Connect Simphony' }))
     const connect = mocks.state.handleConnectBusiness
-    expect(connect).toHaveBeenCalledWith(13, { enabled: true }, expect.any(Function))
+    expect(connect).toHaveBeenCalledWith(13, { enabled: true }, expect.any(Function), undefined)
     act(() => connect.mock.calls[0][2]())
     expect(spies.getIntegrations).toHaveBeenCalledTimes(1)
     expect(mocks.state.updateBusiness).toHaveBeenCalledTimes(1)
@@ -619,14 +626,51 @@ describe('PosStorePanel other POS systems (C13 to C17)', () => {
     expect(names(otherSection())).not.toContain('Simphony')
   })
 
-  it('Checkmate and Deliverect are links to the setup call, named by their visible text and the POS (PM-05, PM-R2)', () => {
+  it('no POS has a link to the setup call: neither Checkmate nor Deliverect', () => {
     render(<Host />)
-    const link = within(otherSection()).getByRole('link', { name: 'Book setup call · Checkmate' })
-    expect(link).toHaveAttribute('href', POS_SETUP_CALL_URL)
-    expect(link).toHaveAttribute('target', '_blank')
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(link).toHaveTextContent('Book setup call')
-    expect(within(otherSection()).getByRole('link', { name: 'Book setup call · Deliverect' })).toBeInTheDocument()
+    expect(within(otherSection()).queryByRole('link')).toBeNull()
+    expect(within(otherSection()).queryByText('Book setup call')).toBeNull()
+    expect(names(otherSection())).not.toContain('Checkmate')
+    expect(names(otherSection())).not.toContain('Deliverect')
+  })
+
+  it('a Checkmate that comes from the API is listed like any other POS, with Connect and no setup call', () => {
+    const checkmate = {
+      id: 21,
+      key: 'itsacheckmate_integration',
+      name: 'ItsaCheckmate',
+      type: 'pos',
+      plugin_id: 9,
+      plugin_root: 'https://itsacheckmate.plugins.example.com',
+      plugin: { root: 'https://itsacheckmate.plugins.example.com', key: 'itsacheckmate_integration' }
+    }
+    mocks.state = buildState({ businessState: { loading: false, error: null, business: bare } })
+    render(<Host business={bare} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [checkmate, clover] }} />)
+    expect(names(otherSection())).toEqual(['ItsaCheckmate', 'Clover'])
+    const row = within(otherSection()).getByText('ItsaCheckmate').closest('li')
+    expect(within(row).getByRole('button', { name: 'Connect ItsaCheckmate' })).toBeEnabled()
+    expect(within(otherSection()).queryByRole('link')).toBeNull()
+  })
+
+  describe('with a setup-call provider in the list', () => {
+    withCallProvider()
+
+    it('it is a link to the setup call, named by its visible text and the POS (PM-05, PM-R2), before the POS of the list', () => {
+      render(<Host />)
+      const link = within(otherSection()).getByRole('link', { name: 'Book setup call · Callpos' })
+      expect(link).toHaveAttribute('href', POS_SETUP_CALL_URL)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(link).toHaveTextContent('Book setup call')
+      expect(names(otherSection())).toEqual(['Callpos', 'Clover', 'Simphony'])
+    })
+
+    it('when the integrations fail, the setup-call link is still there: it does not depend on the list (PM-15)', () => {
+      render(<Host integrationsList={{ loading: false, error: ['boom'], thirdPartyIntegrations: [] }} />)
+      expect(screen.getByText("The POS list couldn't load.")).toBeInTheDocument()
+      expect(within(otherSection()).queryByRole('button')).toBeNull()
+      expect(within(otherSection()).getAllByRole('link')).toHaveLength(1)
+    })
   })
 
   it('a store owner (level 2) gets no Install on a plugin that is not installed, just «Contact administrator»', () => {
@@ -661,8 +705,8 @@ describe('PosStorePanel other POS systems (C13 to C17)', () => {
     const notice = screen.getByText("The POS list couldn't load.").closest('.odc-notice')
     expect(notice).toHaveAttribute('data-tone', 'danger')
     expect(within(otherSection()).queryByRole('button')).toBeNull()
-    // the setup-call links do not depend on the list
-    expect(within(otherSection()).getAllByRole('link')).toHaveLength(2)
+    // and there is no setup-call link either: no POS is set up through a call now
+    expect(within(otherSection()).queryByRole('link')).toBeNull()
     await user.click(within(notice).getByRole('button', { name: 'Try again' }))
     expect(spies.getIntegrations).toHaveBeenCalledTimes(1)
   })
@@ -999,10 +1043,12 @@ describe('PosStorePanel Calendly is for administrators (main , )', () => {
   })
 
   describe('c. «book a setup call» rows', () => {
+    withCallProvider()
+
     it('level 0: links to the setup call, as always', () => {
       asLevel(0)
       render(<Host />)
-      expect(within(otherSection()).getByRole('link', { name: 'Book setup call · Checkmate' })).toHaveAttribute('href', POS_SETUP_CALL_URL)
+      expect(within(otherSection()).getByRole('link', { name: 'Book setup call · Callpos' })).toHaveAttribute('href', POS_SETUP_CALL_URL)
       expect(within(otherSection()).queryByRole('button', { name: /Contact admin/ })).toBeNull()
     })
 
@@ -1010,7 +1056,7 @@ describe('PosStorePanel Calendly is for administrators (main , )', () => {
       asLevel(2)
       render(<Host />)
       expect(within(otherSection()).queryByRole('link')).toBeNull()
-      for (const pos of ['Checkmate', 'Deliverect']) {
+      for (const pos of ['Callpos']) {
         const row = within(otherSection()).getByText(pos).closest('li')
         const restricted = within(row).getByRole('button', { name: `Contact admin · ${pos}` })
         expect(restricted).toBeDisabled()
@@ -1061,7 +1107,7 @@ describe('PosStorePanel other POS systems: main #394 and #399', () => {
     expect(within(row).getByText('Still finishing its install. It can take a few minutes.')).toBeInTheDocument()
     await user.click(within(row).getByRole('button', { name: 'Check again · Clover' }))
     expect(handleCheckPluginInstall).toHaveBeenCalledWith(pendingClover)
-    expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(12, { enabled: true }, expect.any(Function))
+    expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(12, { enabled: true }, expect.any(Function), undefined)
   })
 
   it('Check again on a store that has its POS only reads the store again', async () => {
@@ -1089,12 +1135,75 @@ describe('PosStorePanel other POS systems: main #394 and #399', () => {
     expect(within(row).getByRole('button', { name: 'Connect Simphony' })).toBeDisabled()
   })
 
-  it('a disabled plugin cannot be connected and says Plugin disabled', () => {
+  describe('a disabled plugin is no dead end', () => {
     const disabled = { ...simphony, plugin: { ...simphony.plugin, enabled: false } }
-    drawWith([square, disabled], bare)
-    const row = within(otherSection()).getByText('Simphony').closest('li')
-    expect(within(row).getByText('Plugin disabled')).toBeInTheDocument()
-    expect(within(row).getByRole('button', { name: 'Connect Simphony' })).toBeDisabled()
+    const row = () => within(otherSection()).getByText('Simphony').closest('li')
+
+    it('an administrator gets «Enable plugin» instead of a Connect that cannot run', () => {
+      drawWith([square, disabled], bare)
+      expect(within(row()).getByText('Plugin disabled')).toBeInTheDocument()
+      expect(within(row()).getByRole('button', { name: 'Enable plugin · Simphony' })).toBeEnabled()
+      expect(within(row()).queryByRole('button', { name: 'Connect Simphony' })).toBeNull()
+    })
+
+    it('it asks first, as Install: for the whole project and connected to this store; Cancel calls nothing', async () => {
+      const user = userEvent.setup()
+      const handleEnablePlugin = vi.fn().mockResolvedValue(true)
+      drawWith([square, disabled], bare, { handleEnablePlugin })
+      await user.click(within(row()).getByRole('button', { name: 'Enable plugin · Simphony' }))
+      const dialog = await screen.findByRole('alertdialog', { name: 'Enable the Simphony plugin for the whole project?' })
+      expect(within(dialog).getByText('This enables the Simphony plugin for the whole project and connects it to this store.')).toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expect(handleEnablePlugin).not.toHaveBeenCalled()
+      expect(mocks.state.handleConnectBusiness).not.toHaveBeenCalled()
+      await waitFor(() => expect(within(row()).getByRole('button', { name: 'Enable plugin · Simphony' })).toHaveFocus())
+    })
+
+    it('confirming enables the plugin and connects the store that has no POS', async () => {
+      const user = userEvent.setup()
+      const handleEnablePlugin = vi.fn().mockResolvedValue(true)
+      drawWith([square, disabled], bare, { handleEnablePlugin })
+      await user.click(within(row()).getByRole('button', { name: 'Enable plugin · Simphony' }))
+      await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Enable Simphony plugin' }))
+      await waitFor(() => expect(handleEnablePlugin).toHaveBeenCalledWith(disabled))
+      await waitFor(() => expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(13, { enabled: true }, expect.any(Function), undefined))
+    })
+
+    it('a plugin that could not be enabled connects nothing', async () => {
+      const user = userEvent.setup()
+      const handleEnablePlugin = vi.fn().mockResolvedValue(false)
+      drawWith([square, disabled], bare, { handleEnablePlugin })
+      await user.click(within(row()).getByRole('button', { name: 'Enable plugin · Simphony' }))
+      await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Enable Simphony plugin' }))
+      await waitFor(() => expect(handleEnablePlugin).toHaveBeenCalledTimes(1))
+      expect(mocks.state.handleConnectBusiness).not.toHaveBeenCalled()
+    })
+
+    it('a store that keeps its POS only gets the plugin enabled, and the dialog says so', async () => {
+      const user = userEvent.setup()
+      const handleEnablePlugin = vi.fn().mockResolvedValue(true)
+      drawWith([square, disabled], business, { handleEnablePlugin })
+      await user.click(within(row()).getByRole('button', { name: 'Enable plugin · Simphony' }))
+      const dialog = await screen.findByRole('alertdialog')
+      expect(within(dialog).getByText('This enables the Simphony plugin for the whole project. This store stays connected to Square.')).toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Enable Simphony plugin' }))
+      await waitFor(() => expect(handleEnablePlugin).toHaveBeenCalledWith(disabled))
+      expect(mocks.state.handleConnectBusiness).not.toHaveBeenCalled()
+      // the row is read again: the focus goes to the heading of the list, never to the page
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Other POS systems' })).toHaveFocus())
+    })
+
+    it('the row of the plugin being enabled is busy', () => {
+      drawWith([square, disabled], bare, { handleEnablePlugin: vi.fn(), enablingPluginId: simphony.plugin_id })
+      expect(within(row()).getByRole('button', { name: 'Enable plugin' })).toHaveAttribute('aria-busy', 'true')
+    })
+
+    it('a store owner (level 2) gets no button: the row says who can enable it', () => {
+      mocks.sessionUser = { id: 2, level: 2 }
+      drawWith([square, disabled], bare)
+      expect(within(row()).getByText('Plugin disabled. Ask an administrator to enable it.')).toBeInTheDocument()
+      expect(within(row()).queryByRole('button')).toBeNull()
+    })
   })
 })
 
@@ -1128,25 +1237,257 @@ describe('PosStorePanel connected card: main #394 and #400', () => {
     expect(within(found).getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
   })
 
-  it('a pending setup keeps Sync off until the POS is connected', () => {
+  it('a pending setup keeps Sync off and says why once, in the reason of its state', () => {
     mountWith()
     const found = card('Square')
     expect(within(found).getByRole('button', { name: 'Sync menu' })).toBeDisabled()
     expect(within(found).getByRole('button', { name: 'Sync business' })).toBeDisabled()
-    expect(within(found).getByText('Available once the POS is connected.')).toBeInTheDocument()
-    expect(within(found).getByText('The connection was started but not finished.')).toBeInTheDocument()
+    expect(within(found).getByText('The connection was started but not finished. Finish the setup to start syncing.')).toBeInTheDocument()
+    // the same cause is not said a second time under the actions
+    expect(within(found).queryByText('Available once the POS is connected.')).toBeNull()
   })
 
-  it('a disabled plugin warns beside the state, pauses Sync and offers no setup nor plugin pages', () => {
-    mountWith({ link: { setup_status: 'success' }, plugin: { enabled: false } })
+  it('a setup whose reason is the plugin\'s own message still says when the syncs come back', () => {
+    mountWith({ link: { setup_status: 'failed', setup_message: 'Token expired' } })
     const found = card('Square')
-    expect(within(found).getByRole('img', { name: 'The plugin of this integration is disabled.' })).toBeInTheDocument()
-    expect(within(found).getByText('The plugin of this integration is disabled, so syncing is paused.')).toBeInTheDocument()
-    expect(within(found).getByText('The plugin of this integration is disabled or uninstalled.')).toBeInTheDocument()
-    expect(within(found).getByRole('button', { name: 'Sync menu' })).toBeDisabled()
-    expect(within(found).queryByRole('button', { name: 'Setup' })).toBeNull()
-    expect(within(found).queryByRole('button', { name: 'General settings' })).toBeNull()
-    expect(within(found).getByRole('button', { name: 'Logs' })).toBeEnabled() // the API's own logs stay
+    expect(within(found).getByText('Token expired')).toBeInTheDocument()
+    expect(within(found).getByText('Available once the POS is connected.')).toBeInTheDocument()
+  })
+
+  it('what fixes the connection is the one primary action and leads the row', () => {
+    mountWith({ link: { setup_status: 'failed' } })
+    const found = card('Square')
+    const buttons = within(found).getAllByRole('button').filter(button => button.dataset.variant)
+    expect(within(found).getByRole('button', { name: 'Reconnect' })).toHaveAttribute('data-variant', 'primary')
+    expect(buttons.filter(button => button.dataset.variant === 'primary')).toHaveLength(1)
+    expect(buttons[0]).toHaveAccessibleName('Reconnect')
+  })
+
+  it('a connected POS keeps Sync menu as its one primary action', () => {
+    mountWith({ link: { setup_status: 'success' } })
+    const found = card('Square')
+    expect(within(found).getByRole('button', { name: 'Sync menu' })).toHaveAttribute('data-variant', 'primary')
+    expect(within(found).getByRole('button', { name: 'Setup' })).toHaveAttribute('data-variant', 'secondary')
+  })
+
+  describe('a plugin that cannot serve the integration: one notice, said once', () => {
+    it('a disabled plugin reads «Sync paused», says why once, pauses Sync and offers no setup nor plugin pages', () => {
+      mountWith({ link: { setup_status: 'success', setup_status_updated_at: '2026-10-20 10:00:00' }, plugin: { enabled: false } })
+      const found = card('Square')
+      expect(within(found).getByText('Sync paused')).toBeInTheDocument()
+      expect(within(found).queryByText('Connected')).toBeNull()
+      expect(within(found).getByRole('note')).toHaveTextContent("The Square plugin is disabled, so this store isn't syncing.")
+      // neither the warning beside the state, nor the reason under it, nor the note under the actions
+      expect(within(found).queryByRole('img')).toBeNull()
+      expect(within(found).queryByText(/syncing is paused/)).toBeNull()
+      expect(within(found).queryByText(/disabled or uninstalled/)).toBeNull()
+      expect(within(found).queryByText(/The POS is connected/)).toBeNull()
+      expect(within(found).getByRole('button', { name: 'Sync menu' })).toBeDisabled()
+      expect(within(found).getByRole('button', { name: 'Sync menu' })).toHaveAttribute('data-variant', 'secondary')
+      expect(within(found).queryByRole('button', { name: 'Setup' })).toBeNull()
+      expect(within(found).queryByRole('button', { name: 'General settings' })).toBeNull()
+      expect(within(found).getByRole('button', { name: 'Logs' })).toBeEnabled() // the API's own logs stay
+      // the date stays, with the data
+      expect(within(found).getByText('Status updated')).toBeInTheDocument()
+      expect(within(found).getByText('on 2026-10-20 10:00:00')).toBeInTheDocument()
+    })
+
+    it('an administrator enables the plugin from the card: it asks first, for the whole project, and Cancel calls nothing', async () => {
+      const user = userEvent.setup()
+      const store = storeWithLink({ setup_status: 'success' })
+      const disabled = { ...square, plugin: { ...squarePlugin, enabled: false } }
+      const handleEnablePlugin = vi.fn()
+      mocks.state = buildState({ businessState: { loading: false, error: null, business: store } })
+      // the list's controller reads the integrations again once the plugin is enabled
+      const Enabling = () => {
+        const [integration, setIntegration] = useState(disabled)
+        handleEnablePlugin.mockImplementation(async () => { setIntegration({ ...square, plugin: { ...squarePlugin, enabled: true } }); return true })
+        return <Host business={store} handleEnablePlugin={handleEnablePlugin} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [integration, clover, simphony] }} />
+      }
+      render(<Enabling />)
+      const enable = within(card('Square')).getByRole('button', { name: 'Enable plugin · Square' })
+      // the one primary action, leading the actions of the card and not inside the notice
+      expect(enable).toHaveAttribute('data-variant', 'primary')
+      expect(within(card('Square')).getAllByRole('button').filter(button => button.dataset.variant === 'primary')).toHaveLength(1)
+      expect(within(card('Square')).getAllByRole('button').filter(button => button.dataset.variant)[0]).toBe(enable)
+      expect(within(within(card('Square')).getByRole('note')).queryByRole('button')).toBeNull()
+      await user.click(enable)
+      const dialog = await screen.findByRole('alertdialog', { name: 'Enable the Square plugin for the whole project?' })
+      expect(within(dialog).getByText('Every store connected to Square can sync again.')).toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expect(handleEnablePlugin).not.toHaveBeenCalled()
+      await waitFor(() => expect(within(card('Square')).getByRole('button', { name: 'Enable plugin · Square' })).toHaveFocus())
+
+      await user.click(within(card('Square')).getByRole('button', { name: 'Enable plugin · Square' }))
+      await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Enable Square plugin' }))
+      await waitFor(() => expect(handleEnablePlugin).toHaveBeenCalledWith(disabled))
+      // the notice goes with the plugin, the state is «Connected» again, and the focus goes to the title of the card, never to the page
+      await waitFor(() => expect(within(card('Square')).queryByRole('note')).toBeNull())
+      expect(within(card('Square')).getByText('Connected')).toBeInTheDocument()
+      await waitFor(() => expect(within(card('Square')).getByRole('heading', { name: 'Square' })).toHaveFocus())
+    })
+
+    it('the button is busy while its plugin is being enabled', () => {
+      const store = storeWithLink({ setup_status: 'success' })
+      const integration = { ...square, plugin: { ...squarePlugin, enabled: false } }
+      mocks.state = buildState({ businessState: { loading: false, error: null, business: store } })
+      render(<Host business={store} enablingPluginId={square.plugin_id} handleEnablePlugin={vi.fn()} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [integration, clover, simphony] }} />)
+      expect(within(card('Square')).getByRole('button', { name: 'Enable plugin' })).toHaveAttribute('aria-busy', 'true')
+    })
+
+    it('a store owner (level 2) gets no button: the notice says who can enable it', () => {
+      mocks.sessionUser = { id: 2, level: 2 }
+      mountWith({ link: { setup_status: 'success' }, plugin: { enabled: false } })
+      const found = card('Square')
+      expect(within(found).getByRole('note')).toHaveTextContent("The Square plugin is disabled, so this store isn't syncing. Ask an administrator to enable it.")
+      expect(within(found).queryByRole('button', { name: /Enable plugin/ })).toBeNull()
+    })
+
+    it('a setup that is not finished keeps its state, and the notice says enabling the plugin finishes it', () => {
+      mountWith({ plugin: { enabled: false } })
+      const found = card('Square')
+      expect(within(found).getByText('Setup pending')).toBeInTheDocument()
+      expect(within(found).getByRole('note')).toHaveTextContent('The Square plugin is disabled. Enable it to finish the connection.')
+      expect(within(found).queryByText(/Finish the setup to start syncing/)).toBeNull()
+      expect(within(found).queryByText('Available once the POS is connected.')).toBeNull()
+    })
+
+    describe('a plugin that was uninstalled (the integration stays, plugin_id null)', () => {
+      const gone = { ...square, plugin_id: null, plugin: null }
+      const mountGone = (link = {}, props = {}) => {
+        const store = storeWithLink(link)
+        mocks.state = buildState({ businessState: { loading: false, error: null, business: store } })
+        render(<Host business={store} {...props} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [gone, clover, simphony] }} />)
+        return store
+      }
+
+      it.each([['success'], ['pending'], ['failed'], [null]])('a link kept as %s reads «Not installed», says why once and pauses Sync', (status) => {
+        mountGone({ setup_status: status, setup_status_updated_at: '2026-03-13 14:21:00' })
+        const found = card('Square')
+        expect(within(found).getByText('Not installed')).toBeInTheDocument()
+        expect(within(found).queryByText('Connected')).toBeNull()
+        expect(within(found).queryByText('Setup pending')).toBeNull()
+        expect(within(found).queryByText('Needs attention')).toBeNull()
+        expect(within(found).getByRole('note')).toHaveTextContent("The Square plugin was uninstalled from this project, so this store isn't syncing. Install it again to resume.")
+        // no reason that asks for a setup nobody can open
+        expect(within(found).queryByText(/Finish the setup to start syncing/)).toBeNull()
+        expect(within(found).queryByText(/The POS is connected/)).toBeNull()
+        expect(within(found).getByRole('button', { name: 'Sync menu' })).toBeDisabled()
+        expect(within(found).getByRole('button', { name: 'Sync business' })).toBeDisabled()
+        expect(within(found).queryByRole('button', { name: /Setup|Reconnect/ })).toBeNull()
+        expect(within(found).getByRole('button', { name: 'Logs' })).toBeEnabled()
+        expect(within(found).getByText('Status updated')).toBeInTheDocument()
+      })
+
+      it('an administrator installs it again from the card: it asks first, for the whole project, and Cancel calls nothing', async () => {
+        const user = userEvent.setup()
+        const store = storeWithLink({ setup_status: 'pending' })
+        const handleInstallPosIntegration = vi.fn()
+        const updateBusiness = vi.fn()
+        mocks.state = buildState({ businessState: { loading: false, error: null, business: store }, updateBusiness })
+        // the list's controller reads the integrations again once the plugin is installed: the row has its plugin back
+        const Installing = () => {
+          const [integration, setIntegration] = useState(gone)
+          handleInstallPosIntegration.mockImplementation(async () => { setIntegration(square); return { installed: true, integration: square } })
+          return <Host business={store} handleInstallPosIntegration={handleInstallPosIntegration} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [integration, clover, simphony] }} />
+        }
+        render(<Installing />)
+        const install = within(card('Square')).getByRole('button', { name: 'Install plugin · Square' })
+        // the accessible name carries the visible text
+        expect(install).toHaveTextContent('Install plugin')
+        // the one primary action, leading the actions of the card and not inside the notice
+        expect(install).toHaveAttribute('data-variant', 'primary')
+        expect(within(card('Square')).getAllByRole('button').filter(button => button.dataset.variant === 'primary')).toHaveLength(1)
+        expect(within(card('Square')).getAllByRole('button').filter(button => button.dataset.variant)[0]).toBe(install)
+        expect(within(within(card('Square')).getByRole('note')).queryByRole('button')).toBeNull()
+        await user.click(install)
+        const dialog = await screen.findByRole('alertdialog', { name: 'Install Square for the whole project?' })
+        expect(within(dialog).getByText('The stores linked to Square stay linked. Some may need to reconnect before they sync again.')).toBeInTheDocument()
+        await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+        expect(handleInstallPosIntegration).not.toHaveBeenCalled()
+        await waitFor(() => expect(within(card('Square')).getByRole('button', { name: 'Install plugin · Square' })).toHaveFocus())
+
+        await user.click(within(card('Square')).getByRole('button', { name: 'Install plugin · Square' }))
+        await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Install Square' }))
+        await waitFor(() => expect(handleInstallPosIntegration).toHaveBeenCalledWith(gone))
+        // the notice goes with the plugin, the link shows the state it kept with the action that finishes it, the store is read again
+        // and the focus goes to the title of the card, never to the page
+        await waitFor(() => expect(within(card('Square')).queryByRole('note')).toBeNull())
+        expect(within(card('Square')).getByText('Setup pending')).toBeInTheDocument()
+        expect(within(card('Square')).getByRole('button', { name: 'Continue setup' })).toBeEnabled()
+        expect(updateBusiness).toHaveBeenCalled()
+        await waitFor(() => expect(within(card('Square')).getByRole('heading', { name: 'Square' })).toHaveFocus())
+      })
+
+      it('an install that did not go through keeps the card as it was and reads nothing again', async () => {
+        const user = userEvent.setup()
+        const handleInstallPosIntegration = vi.fn().mockResolvedValue({ installed: false, integration: null })
+        const updateBusiness = vi.fn()
+        const store = storeWithLink({ setup_status: 'success' })
+        mocks.state = buildState({ businessState: { loading: false, error: null, business: store }, updateBusiness })
+        render(<Host business={store} handleInstallPosIntegration={handleInstallPosIntegration} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [gone, clover, simphony] }} />)
+        await user.click(within(card('Square')).getByRole('button', { name: 'Install plugin · Square' }))
+        await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Install Square' }))
+        await waitFor(() => expect(handleInstallPosIntegration).toHaveBeenCalledTimes(1))
+        expect(within(card('Square')).getByText('Not installed')).toBeInTheDocument()
+        expect(updateBusiness).not.toHaveBeenCalled()
+      })
+
+      it('the button reads «Installing...» and is busy while its plugin is being installed', () => {
+        mountGone({ setup_status: 'success' }, { installingPluginRoot: square.plugin_root, handleInstallPosIntegration: vi.fn() })
+        const install = within(card('Square')).getByRole('button', { name: 'Installing...' })
+        expect(install).toHaveAttribute('aria-busy', 'true')
+      })
+
+      it('a plugin that is installed but not linked to the integration yet is installing, never «Not installed» with an Install that would fail', () => {
+        const pending = { ...gone, pending_plugin: { id: 9, root: square.plugin_root, install_status: 'installing' } }
+        const store = storeWithLink({ setup_status: 'success' })
+        mocks.state = buildState({ businessState: { loading: false, error: null, business: store } })
+        render(<Host business={store} handleInstallPosIntegration={vi.fn()} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [pending, clover, simphony] }} />)
+        const found = card('Square')
+        expect(within(found).getByText('Sync paused')).toBeInTheDocument()
+        expect(within(found).queryByText('Not installed')).toBeNull()
+        expect(within(found).getByRole('note')).toHaveTextContent('The Square plugin is still finishing its install. It can take a few minutes.')
+        expect(within(found).queryByRole('button', { name: /Install/ })).toBeNull()
+        expect(within(found).getByRole('button', { name: 'Sync menu' })).toBeDisabled()
+      })
+
+      it('and one whose install failed before it was linked says so, with the reason of the API', () => {
+        const failed = { ...gone, pending_plugin: { id: 9, root: square.plugin_root, install_status: 'failed', install_message: 'Missing scope orders.read' } }
+        const store = storeWithLink({ setup_status: 'success' })
+        mocks.state = buildState({ businessState: { loading: false, error: null, business: store } })
+        render(<Host business={store} handleInstallPosIntegration={vi.fn()} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [failed, clover, simphony] }} />)
+        const note = within(card('Square')).getByRole('note')
+        expect(note).toHaveTextContent('The Square plugin did not finish installing.')
+        expect(note).toHaveTextContent('Missing scope orders.read')
+        expect(within(card('Square')).queryByRole('button', { name: /Install/ })).toBeNull()
+        expect(within(card('Square')).getByRole('button', { name: 'Sync menu' })).toBeDisabled()
+      })
+
+      it('a store owner (level 2) gets no button: the notice says who can install it', () => {
+        mocks.sessionUser = { id: 2, level: 2 }
+        mountGone({ setup_status: 'success' })
+        const found = card('Square')
+        expect(within(found).getByRole('note')).toHaveTextContent("The Square plugin was uninstalled from this project, so this store isn't syncing. Ask an administrator to install it again.")
+        expect(within(found).queryByRole('button', { name: /Install/ })).toBeNull()
+      })
+    })
+
+    it('a plugin still installing says so and offers nothing to press', () => {
+      mountWith({ link: { setup_status: 'success' }, plugin: { install_status: 'installing' } })
+      const found = card('Square')
+      expect(within(found).getByText('Sync paused')).toBeInTheDocument()
+      expect(within(found).getByRole('note')).toHaveTextContent('The Square plugin is still finishing its install. It can take a few minutes.')
+      expect(within(found).queryByRole('button', { name: /Enable plugin/ })).toBeNull()
+    })
+
+    it('a plugin whose install failed says how to fix it, with the reason the API gave', () => {
+      mountWith({ link: { setup_status: 'success' }, plugin: { install_status: 'failed', install_message: 'Missing scope orders.read' } })
+      const note = within(card('Square')).getByRole('note')
+      expect(note).toHaveTextContent('The Square plugin did not finish installing. Uninstall it from Plugins and install it again, or contact support.')
+      expect(note).toHaveTextContent('Missing scope orders.read')
+      expect(within(card('Square')).queryByRole('button', { name: /Enable plugin/ })).toBeNull()
+    })
   })
 
   it('a plugin without the hook of a sync says it does not support it', () => {
@@ -1206,14 +1547,17 @@ describe('PosStorePanel connected card: main #394 and #400', () => {
   })
 
   // review r1: main never paints a link whose catalog entry has no plugin; the redesign does
-  it('a POS whose catalog entry carries no plugin warns of nothing and keeps Sync (PM-15, PM-18)', () => {
+  // (an entry whose plugin was uninstalled, with a plugin to install again, is another case: «Not installed», tested above)
+  it('a POS whose catalog entry never had a plugin to install warns of nothing and keeps Sync (PM-15, PM-18)', () => {
     const store = storeWithLink({ setup_status: 'success' })
     mocks.state = buildState({ businessState: { loading: false, error: null, business: store } })
-    render(<Host business={store} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [{ ...square, plugin: null, plugin_id: null }, clover] }} />)
+    render(<Host business={store} integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [{ ...square, plugin: null, plugin_id: null, plugin_root: 'https://calendly.com/ordering/meet' }, clover] }} />)
     const found = card('Square')
     expect(within(found).queryByRole('img', { name: /plugin/ })).toBeNull()
     expect(within(found).getByRole('button', { name: 'Sync menu' })).toBeEnabled()
     expect(within(found).queryByText('The plugin of this integration is disabled or uninstalled.')).toBeNull()
+    expect(within(found).queryByRole('note')).toBeNull()
+    expect(within(found).getByText('Connected')).toBeInTheDocument()
   })
 
   it('a plugin whose install failed says the reason of the API under the state (main #399)', () => {
@@ -1233,5 +1577,142 @@ describe('PosStorePanel connected card: main #394 and #400', () => {
     mountWith({ link: { setup_status: 'success', external_id: 'LOC-1' } })
     expect(within(card('Square')).getByText('POS location ID')).toBeInTheDocument()
     expect(within(card('Square')).getByText('LOC-1')).toBeInTheDocument()
+  })
+})
+
+// Usability review of /connect/pos-menu: a new link is born pending (api-core#3587), so «Connect» is the first of two steps. The card
+// of the POS just linked opens its setup page by itself, and «Business connected» is not said before that setup is done.
+describe('PosStorePanel: a POS just linked opens its setup page', () => {
+  const linkedTo = (changes = {}) => ({ ...business, third_party_integrations: [{ ...squareLink, ...changes }] })
+  const connectSquare = async (user) => {
+    mocks.state = buildState({ businessState: { loading: false, error: null, business: bare } })
+    const view = render(<Host business={bare} />)
+    await user.click(within(within(otherSection()).getByText('Square').closest('li')).getByRole('button', { name: 'Connect Square' }))
+    return view
+  }
+  const arrive = (view, store) => {
+    act(() => mocks.state.handleConnectBusiness.mock.calls[0][2]())
+    mocks.state = buildState({ businessState: { loading: false, error: null, business: store } })
+    view.rerender(<Host business={store} />)
+  }
+
+  it('Connect asks for the link without the «Business connected» message when the POS has a setup page', async () => {
+    const user = userEvent.setup()
+    await connectSquare(user)
+    expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(11, { enabled: true }, expect.any(Function), false)
+  })
+
+  it('the link arrives pending: the setup page opens by itself, and closed without finishing the card keeps «Continue setup»', async () => {
+    const user = userEvent.setup()
+    const view = await connectSquare(user)
+    arrive(view, linkedTo({ setup_status: 'pending' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Square' })
+    expect(within(dialog).getByTitle('Square')).toHaveAttribute('src', 'https://square.example/setup?token=tok-1&lang=en')
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(within(card('Square')).getByText('Setup pending')).toBeInTheDocument()
+    expect(within(card('Square')).getByRole('button', { name: 'Continue setup' })).toBeInTheDocument()
+  })
+
+  it('opens it once: reading the store again does not open it a second time', async () => {
+    const user = userEvent.setup()
+    const view = await connectSquare(user)
+    arrive(view, linkedTo({ setup_status: 'pending' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Square' })
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    const again = linkedTo({ setup_status: 'pending', setup_message: 'Waiting for Square' })
+    mocks.state = buildState({ businessState: { loading: false, error: null, business: again } })
+    view.rerender(<Host business={again} />)
+    expect(within(card('Square')).getByText('Waiting for Square')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('a link that arrives connected opens nothing', async () => {
+    const user = userEvent.setup()
+    const view = await connectSquare(user)
+    arrive(view, linkedTo({ setup_status: 'success' }))
+    await waitFor(() => expect(within(card('Square')).getByRole('heading', { level: 4, name: 'Square' })).toHaveFocus())
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('a store that was already pending when the panel opened opens nothing by itself', () => {
+    render(<Host />)
+    expect(within(card('Square')).getByRole('button', { name: 'Continue setup' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('a POS with no setup page keeps the «Business connected» message of the controller', async () => {
+    const user = userEvent.setup()
+    mocks.state = buildState({ businessState: { loading: false, error: null, business: bare } })
+    render(<Host business={bare} />)
+    await user.click(within(within(otherSection()).getByText('Simphony').closest('li')).getByRole('button', { name: 'Connect Simphony' }))
+    expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(13, { enabled: true }, expect.any(Function), undefined)
+  })
+
+  it('the button reads «Connecting...» while its request runs, and Connect again after', async () => {
+    const user = userEvent.setup()
+    let finish
+    mocks.state = buildState({
+      businessState: { loading: false, error: null, business: bare },
+      handleConnectBusiness: vi.fn(() => new Promise(resolve => { finish = resolve }))
+    })
+    render(<Host business={bare} />)
+    const row = within(otherSection()).getByText('Square').closest('li')
+    await user.click(within(row).getByRole('button', { name: 'Connect Square' }))
+    expect(within(row).getByRole('button', { name: 'Connecting...' })).toBeInTheDocument()
+    await act(async () => { finish(false) })
+    expect(within(row).getByRole('button', { name: 'Connect Square' })).toBeInTheDocument()
+  })
+
+  it('a sales channel is linked as before: its message, and no setup page by itself', async () => {
+    const user = userEvent.setup()
+    const uber = { id: 21, name: 'Marketfront', type: 'sales_channel', plugin_id: 9, plugin_root: 'https://uber.example', plugin: { name: 'Marketfront', root: 'https://uber.example', setup_url: '/setup' } }
+    mocks.state = buildState({ businessState: { loading: false, error: null, business: bare } })
+    const view = render(<Host business={bare} kind='sales_channel' integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [uber] }} />)
+    await user.click(screen.getByRole('button', { name: 'Connect Marketfront' }))
+    expect(mocks.state.handleConnectBusiness).toHaveBeenCalledWith(21, { enabled: true }, expect.any(Function), undefined)
+    act(() => mocks.state.handleConnectBusiness.mock.calls[0][2]())
+    const linked = { ...business, third_party_integrations: [{ business_id: 7, third_party_integration_id: 21, enabled: true, setup_status: 'pending' }] }
+    mocks.state = buildState({ businessState: { loading: false, error: null, business: linked } })
+    view.rerender(<Host business={linked} kind='sales_channel' integrationsList={{ loading: false, error: null, thirdPartyIntegrations: [uber] }} />)
+    await waitFor(() => expect(screen.getByRole('article', { name: 'Marketfront' })).toBeInTheDocument())
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+// A row's «Connect POS» or «Fix» (PosMenuTable) asks for the POS of the store, also when the store is already open
+describe('PosStorePanel: the POS section can be asked for again', () => {
+  const Asker = () => {
+    const [section, setSection] = useState(null)
+    return (
+      <>
+        <button type='button' onClick={() => setSection('integration')}>Ask for the POS</button>
+        <PosStorePanel
+          businessId={7}
+          business={business}
+          integrationsList={{ loading: false, error: null, thirdPartyIntegrations: catalog }}
+          getIntegrations={spies.getIntegrations}
+          handleInstallPosIntegration={spies.handleInstallPosIntegration}
+          installingPluginRoot={null}
+          handleSucessUpdateBusiness={spies.handleSucessUpdateBusiness}
+          initialSection={section}
+          onSectionChange={setSection}
+          expanded={false}
+          onExpandedChange={() => {}}
+          onClose={spies.onClose}
+        />
+      </>
+    )
+  }
+
+  it('each time it arrives, the focus goes to the card of the POS', async () => {
+    const user = userEvent.setup()
+    render(<Asker />)
+    const title = () => within(card('Square')).getByRole('heading', { level: 4, name: 'Square' })
+    await user.click(screen.getByRole('button', { name: 'Ask for the POS' }))
+    await waitFor(() => expect(title()).toHaveFocus())
+    await user.click(screen.getByRole('button', { name: 'Ask for the POS' }))
+    await waitFor(() => expect(title()).toHaveFocus())
   })
 })

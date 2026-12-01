@@ -1,13 +1,15 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+import { PHONE_UP } from '../../../../../../utils/breakpoints'
 
+// redesign tokens only. The tip options stay native pressed buttons (round chips); the custom amount is a Product
+// TextField with a Product Button beside it.
 export const DriverTipContainer = styled.div`
-  margin-top: 50px;
+  margin-block-start: var(--od-space-7);
 
   > p {
     font-size: var(--od-type-content-size);
-    line-height: 24px;
-    margin-top: 0;
-    margin-bottom: 24px;
+    line-height: var(--od-x-leading-body);
+    margin-block: 0 var(--od-space-5);
   }
 `
 
@@ -16,34 +18,42 @@ export const TipCard = styled.button`
   justify-content: center;
   align-items: center;
   border-radius: 50%;
-  border: 1px solid ${props => props.theme.colors.borderColor};
+  border: var(--od-x-hairline) solid var(--od-border);
   background: transparent;
-  width: 62px;
-  height: 62px;
-  min-width: 62px;
-  min-height: var(--od-touch-target-minimum);
+  inline-size: var(--od-space-8);
+  block-size: var(--od-space-8);
+  min-inline-size: var(--od-space-8);
+  min-block-size: var(--od-touch-target-minimum);
   cursor: pointer;
   text-transform: capitalize;
   font-family: inherit;
   font-size: var(--od-type-control-size);
-  color: var(--od-text-subtle);
-  transition: all 0.3s;
+  color: var(--od-text-muted);
+  transition: background-color var(--od-duration-base) var(--od-ease-standard), color var(--od-duration-base) var(--od-ease-standard);
   text-align: center;
+
+  &:hover {
+    background: var(--od-x-hover);
+  }
+
   &.active {
-    background-color: ${props => props.theme.colors.primary};
-    color: ${props => props.theme.colors.primaryContrast};
+    border-color: var(--od-action);
+    background-color: var(--od-action);
+    color: var(--od-action-foreground);
   }
+
   &:focus-visible {
-    outline: 2px solid var(--od-focus-ring-color);
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
+
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
 `
 
 export const FormDriverTip = styled.div`
-  width: 100%;
+  inline-size: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,50 +63,44 @@ export const FormDriverTip = styled.div`
 export const DriverTipLabel = styled.label`
   font-size: var(--od-type-control-size);
   align-self: flex-start;
-
-  ${props => props.theme?.rtl && css`
-    margin-left: 20px;
-    margin-right: 0;
-  `}
+  margin-inline-end: var(--od-space-5);
 `
 
 export const WrapperInput = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  margin-top: 10px;
+  align-items: flex-start;
+  gap: var(--od-space-2);
+  inline-size: 100%;
+  margin-block-start: var(--od-x-space-2-5);
 
-  input {
-    width: 65%;
-    padding: 4px 15px;
-    box-sizing: border-box;
-    flex: 1;
-    margin-inline-end: 10px;
+  .odc-field {
+    flex: 1 1 0;
+    min-inline-size: 0;
   }
 
-  @media (min-width: 768px) {
-    input {
-      width: 80%;
+  @media ${PHONE_UP} {
+    .odc-field {
+      max-inline-size: 80%;
     }
   }
 `
 
 export const DriverTipMessage = styled.p`
-  color: ${props => props.theme.colors.primary};
-  font-weight: 600;
+  color: var(--od-action-content);
+  font-weight: var(--od-font-weight-semibold);
 `
 
 export const WrapperTips = styled.div`
   display: flex;
-  width: 100%;
+  inline-size: 100%;
   justify-content: flex-start;
   align-items: center;
   flex-wrap: wrap;
+  gap: var(--od-space-2);
 
   > div,
   > button {
-    margin: 5px;
     text-align: center;
   }
 `

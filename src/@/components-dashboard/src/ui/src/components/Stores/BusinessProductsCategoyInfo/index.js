@@ -5,20 +5,14 @@ import {
   ExamineClick,
   useConfig
 } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { bytesConverter, shape, ribbonValues } from '../../../utils'
-import { RecordCircleFill, Circle } from 'react-bootstrap-icons'
-import { Alert, Confirm } from '../../Shared/Confirm'
-import { Modal } from '../../Shared/Modal'
+import { Image } from '../../Shared/Icon'
+import { AlertDialog, Button, Dialog, Field, Skeleton, TextArea, TextField } from '../../Shared/Product'
 import { ImageCrop } from '../../Shared/ImageCrop'
 import { ColorPicker } from '../../Shared/ColorPicker'
-import { Button, DefaultSelect, Input, Switch, TextArea } from '../../../styles'
+import { DefaultSelect, Switch } from '../../../styles'
 import { SCHOOL_WEEKDAYS, SCHOOL_VERTICAL } from '../../../../../constants/school'
 import { useDraftImageRead } from '../../../hooks/useDraftImageRead'
-import { StandardField } from '../../../styles/StandardField'
-// import FiCamera from '@meronex/icons/fi/FiCamera'
-import BiImage from '@meronex/icons/bi/BiImage'
 
 import {
   BusinessEnableWrapper,
@@ -28,8 +22,6 @@ import {
   CategoryNameWrapper,
   ParentCategorySelectWrapper,
   Option,
-  // GenerateButtonWrapper,
-  SkipButton,
   HeaderImage,
   LogoImage,
   SkeletonImgWrapper,
@@ -39,6 +31,7 @@ import {
   ShapeWrapper,
   ShapeContentWrapper,
   ShapeBoxWrapper,
+  ShapeMark,
   RibbonTextWrapper
 } from './styles'
 
@@ -77,13 +70,17 @@ export const BusinessProductsCategoyInfo = (props) => {
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const logoImageInputRef = useRef(null)
   const [parentCategoriesOptions, setParentCategoriesOptions] = useState([])
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
   const [cropState, setCropState] = useState({ name: null, data: null, open: false })
   const [autoGenerateCode, setAutoGenerate] = useState({
     isAutoGenerate: false,
     autoCodeText: categorySelected?.slug
   })
   const [isTouchedName, setIsTouchedName] = useState(false)
+  // the ribbon text is an uncontrolled field that mounts when the ribbon is switched on: it starts from what the form had while the ribbon was
+  // off. Following `formState.changes` (every keystroke) made Base UI warn («changing the default value state of an uncontrolled FieldControl»).
+  const ribbonTextStart = useRef(null)
+  const ribbonOn = formState?.changes?.ribbon?.enabled
+  if (!ribbonOn || ribbonTextStart.current?.id !== categorySelected?.id) ribbonTextStart.current = { id: categorySelected?.id, value: formState?.changes?.ribbon?.text }
 
   const headerImageInputRef = useRef(null)
 
@@ -246,16 +243,16 @@ export const BusinessProductsCategoyInfo = (props) => {
         <ExamineClick
           onFiles={files => handleFiles(files, 'header')}
           childRef={(e) => { headerImageInputRef.current = e }}
-          accept='image/png, image/jpeg, image/jpg'
+          accept='image/png, image/jpeg, image/jpg, image/webp'
           disabled={formState.loading}
         >
           <DragAndDrop
             onDrop={dataTransfer => handleFiles(dataTransfer.files, 'header')}
-            accept='image/png, image/jpeg, image/jpg'
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             disabled={formState.loading}
           >
             {formState.loading
-              ? (<SkeletonImgWrapper><Skeleton /></SkeletonImgWrapper>)
+              ? (<SkeletonImgWrapper><Skeleton block='100%' /></SkeletonImgWrapper>)
               : ((!formState.changes?.header || formState.result?.result === 'Network Error' || formState.result.error)
                   ? category?.header &&
                   (<img src={category?.header} alt='header image' loading='lazy' />)
@@ -264,7 +261,7 @@ export const BusinessProductsCategoyInfo = (props) => {
                 )}
             <UploadImageIconContainer>
               <UploadImageIcon>
-                <BiImage />
+                <Image />
                 <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
               </UploadImageIcon>
             </UploadImageIconContainer>
@@ -277,16 +274,16 @@ export const BusinessProductsCategoyInfo = (props) => {
         <ExamineClick
           onFiles={files => handleFiles(files, 'image')}
           childRef={(e) => { logoImageInputRef.current = e }}
-          accept='image/png, image/jpeg, image/jpg'
+          accept='image/png, image/jpeg, image/jpg, image/webp'
           disabled={formState.loading}
         >
           <DragAndDrop
             onDrop={dataTransfer => handleFiles(dataTransfer.files, 'image')}
-            accept='image/png, image/jpeg, image/jpg'
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             disabled={formState.loading}
           >
             {formState.loading
-              ? (<SkeletonImgWrapper><Skeleton /></SkeletonImgWrapper>)
+              ? (<SkeletonImgWrapper><Skeleton block='100%' /></SkeletonImgWrapper>)
               : ((!formState.changes?.image || formState.result?.result === 'Network Error' || formState.result.error)
                   ? category?.image &&
                   (<img src={category?.image} alt='logo image' loading='lazy' />)
@@ -295,19 +292,19 @@ export const BusinessProductsCategoyInfo = (props) => {
                 )}
             <UploadImageIconContainer small>
               <UploadImageIcon small>
-                <BiImage />
+                <Image />
               </UploadImageIcon>
             </UploadImageIconContainer>
           </DragAndDrop>
         </ExamineClick>
       </LogoImage>
       <CategoryNameWrapper>
-        <label>{t('CATEGORY_NAME', 'Category name')}</label>
-        <Input
+        <TextField
+          label={t('CATEGORY_NAME', 'Category name')}
           placeholder={t('ENTER_CATEGORY_NAME', 'Enter a category name')}
           name='name'
           value={formState?.changes?.name || ''}
-          onChange={e => {
+          onChange={(_, e) => {
             !isTouchedName && setIsTouchedName(true)
             handleChangeInput(e)
           }}
@@ -316,25 +313,24 @@ export const BusinessProductsCategoyInfo = (props) => {
       </CategoryNameWrapper>
       {isSchool && (
         <CategoryNameWrapper>
-          <label>{t('SCHOOL_PREPARATION_DAY', 'Preparation day (school menu)')}</label>
-          <StandardField>
+          <Field label={t('SCHOOL_PREPARATION_DAY', 'Preparation day (school menu)')}>
             <DefaultSelect
               placeholder={t('SCHOOL_SELECT_PREPARATION_DAY', 'Select a preparation day')}
               options={weekdayOptions}
               defaultValue={formState?.changes?.preparation_day_of_week ?? categorySelected?.preparation_day_of_week}
               onChange={val => handleChangeItem({ preparation_day_of_week: val })}
             />
-          </StandardField>
+          </Field>
         </CategoryNameWrapper>
       )}
       {!isAddMode && (
         <CategoryNameWrapper>
-          <label>{t('EXTERNAL_ID', 'External ID')}</label>
-          <Input
+          <TextField
+            label={t('EXTERNAL_ID', 'External ID')}
             placeholder={t('EXTERNAL_ID', 'External ID')}
             name='external_id'
             value={formState?.changes?.external_id || ''}
-            onChange={handleChangeInput}
+            onChange={(_, e) => handleChangeInput(e)}
             autoComplete='off'
             onKeyPress={(e) => {
               if (!/^[0-9]$/.test(e.key)) {
@@ -345,12 +341,12 @@ export const BusinessProductsCategoyInfo = (props) => {
         </CategoryNameWrapper>
       )}
       <CategoryNameWrapper>
-        <label>{t('DESCRIPTION', 'Description')}</label>
         <TextArea
+          label={t('DESCRIPTION', 'Description')}
           placeholder={t('TYPE_DESCRIPTION', 'Type description ')}
           name='description'
           value={formState?.changes?.description || ''}
-          onChange={handleChangeInput}
+          onChange={(_, e) => handleChangeInput(e)}
           autoComplete='off'
         />
       </CategoryNameWrapper>
@@ -364,12 +360,13 @@ export const BusinessProductsCategoyInfo = (props) => {
       {!onboardingMode && formState?.changes?.ribbon?.enabled && (
         <>
           <RibbonTextWrapper>
-            <label>{t('TEXT', 'Text')}</label>
-            <Input
+            <TextField
+              label={t('TEXT', 'Text')}
               name='text'
               placeholder={t('TEXT', 'Text')}
-              defaultValue={formState?.changes?.ribbon?.text}
-              onChange={(e) => handleChangeRibbon({ text: e.target.value })}
+              key={categorySelected?.id}
+              defaultValue={ribbonTextStart.current.value}
+              onChange={(value) => handleChangeRibbon({ text: value })}
               disabled={formState.loading}
               autoComplete='off'
             />
@@ -394,9 +391,7 @@ export const BusinessProductsCategoyInfo = (props) => {
                     onClick={() => handleChangeRibbon({ shape: shape[key] })}
                   >
                     <div />
-                    {(formState?.changes?.ribbon?.shape === shape[key])
-                      ? <RecordCircleFill />
-                      : <Circle />}
+                    <ShapeMark data-active={formState?.changes?.ribbon?.shape === shape[key] ? '' : undefined} />
                   </ShapeBoxWrapper>
                 ))}
               </ShapeContentWrapper>
@@ -407,8 +402,8 @@ export const BusinessProductsCategoyInfo = (props) => {
       {!onboardingMode && useParentCategory === '1' && (
         <>
           {categorySelected && isAddMode && (
-            <BusinessEnableWrapper style={{ paddingTop: 20, display: 'flex', alignItems: 'center' }}>
-              <span style={{ fontSize: 15 }}>{t('ADD_AS_SUBCATEGORY', 'Add as subcategory')}</span>
+            <BusinessEnableWrapper>
+              <span>{t('ADD_AS_SUBCATEGORY', 'Add as subcategory')}</span>
               <Switch
                 defaultChecked={false}
                 onChange={(val) => handleChangeCheckBox({ enabledParent: val })}
@@ -433,16 +428,14 @@ export const BusinessProductsCategoyInfo = (props) => {
         {isTutorialMode
           ? (
           <>
-            <SkipButton
-              as='button'
-              type='button'
+            <Button
+              variant='ghost'
               onClick={() => handleTutorialSkip()}
             >
               {t('TUTORIAL_SKIP', 'Skip')}
-            </SkipButton>
+            </Button>
             <Button
-              borderRadius='8px'
-              color='primary'
+              variant='primary'
               onClick={onSubmit}
               disabled={onboardingMode && (formState.loading || imageRead.reading || cropState.open)}
             >
@@ -452,49 +445,35 @@ export const BusinessProductsCategoyInfo = (props) => {
             )
           : (
           <Button
-            borderRadius='8px'
-            color='primary'
+            variant='primary'
             onClick={onSubmit}
-              disabled={onboardingMode && (formState.loading || imageRead.reading || cropState.open)}
+            disabled={onboardingMode && (formState.loading || imageRead.reading || cropState.open)}
           >
             {category ? t('SAVE', 'Save') : t('ADD', 'Add')}
           </Button>
             )}
       </BtnWrapper>
-      <Alert
+      <AlertDialog
         title={t('CATEGORY', 'Category')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
-      />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        width='700px'
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
       />
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
           title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          onOpenChange={(open) => { if (!open) setCropState({ ...cropState, open: false }) }}
         >
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

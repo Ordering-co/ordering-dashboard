@@ -2,7 +2,7 @@ import React from 'react'
 import { useLanguage } from '../../../../../index'
 import Tour from 'reactour'
 import { disableBodyScroll, enableBodyScroll } from 'body-scroll-lock'
-import { Stars } from 'react-bootstrap-icons'
+import { Star } from '../../Shared/Icon'
 
 import {
   HelperContent
@@ -63,7 +63,7 @@ export const WizardOrders = (props) => {
       selector: '[data-tour="tour_start"]',
       content: () => (
         <HelperContent>
-          <Stars />
+          <Star />
           <p>
             <span>{t('THATS_IT', 'THAT’S IT')}!!</span> {t('TOUR_ORDER_COMPLETED', 'Now, you can see all your order that your store receive')}
           </p>

@@ -1,22 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, ApiKeysList as ApiKeysListController } from '../../../../../index'
-import { Button, IconButton } from '../../../styles'
-import { Alert, Confirm, Modal } from '../../Shared'
-import BsArrowRight from '@meronex/icons/bs/BsArrowRight'
-import { ArrowsAngleContract, ArrowsAngleExpand, XLg } from 'react-bootstrap-icons'
+import { AlertDialog, Button, Dialog, Sheet } from '../../Shared/Product'
+import { ArrowRight } from '../../Shared/Icon'
 
-import {
-  Header,
-  Description,
-  CategoryExtraContent,
-  Container,
-  DescriptionHeader,
-  HeaderIcons,
-  DoordashConnectContainer,
-  Paragraph
-} from './styles'
-import { useWindowSize } from '../../../hooks/useWindowSize'
+import { Description, Paragraph } from './styles'
 
 const BacCredomaticUI = (props) => {
   const {
@@ -25,36 +13,15 @@ const BacCredomaticUI = (props) => {
   } = props
 
   const history = useHistory()
-  const query = new URLSearchParams(useLocation().search)
+  const location = useLocation()
+  const query = new URLSearchParams(location.search)
   const [, t] = useLanguage()
-  const { width } = useWindowSize()
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [isExpand, setIsExpand] = useState(false)
-
-  const toggleMainContent = () => {
-    if (width <= 500) {
-      document.getElementById('catDescription').style.width = 'var(--app-width, 100vw)'
-    } else {
-      if ((settingsOpen) && width >= 1000) {
-        document.getElementById('catDescription').style.width = '1000px'
-      } else {
-        document.getElementById('catDescription').style.width = '500px'
-      }
-    }
-  }
 
   const handleGoToLink = (link) => {
     window.open(link, '_blank', 'noopener,noreferrer')
-  }
-
-  const expandSidebar = () => {
-    const element = document.getElementById('catDescription')
-    if (isExpand) element.style.width = '500px'
-    else element.style.width = 'var(--app-width, 100vw)'
-    setIsExpand(prev => !prev)
   }
 
   useEffect(() => {
@@ -64,19 +31,6 @@ const BacCredomaticUI = (props) => {
       content: actionState?.error
     })
   }, [actionState?.error])
-
-  useEffect(() => {
-    if (width < 1000) return
-    if (settingsOpen) {
-      document.getElementById('catDescription').style.width = '1000px'
-    } else {
-      toggleMainContent()
-    }
-  }, [settingsOpen])
-
-  useEffect(() => {
-    toggleMainContent()
-  }, [width])
 
   const handleOpenMore = (isInitialRender) => {
     setSettingsOpen(true)
@@ -99,114 +53,56 @@ const BacCredomaticUI = (props) => {
     }
   }, [])
 
-  const DoordashConnectDescription = () => {
-    return (
-      <CategoryExtraContent>
-        <IconButton
-          aria-label={t('CLOSE', 'Close')}
-          color='black'
-          onClick={() => handleCloseDescription()}
-        >
-          <XLg />
-        </IconButton>
-        <div>
-          <Header>
-            <h1>{t('MORE_INFO', 'More Info')}</h1>
-          </Header>
-          <Paragraph>
-            <h3>{t('SUPPORT', 'Support')}</h3>
-            <p>
-              {t('BAC_CREDOMATIC_CONNECT_SUPPORT', 'Are you having trouble connecting this')}
-            </p>
-            <p>
-              <a onClick={() => handleGoToLink(t('BAC_CREDOMATIC_CONNECT_SUPPORT_LINK', 'https://www.ordering.co/contact/'))}>{t('CONTACT_US', 'Contact us')}</a>; <span>{t('WE_ARE_HAPPY_TO_HELP', 'we are happy to help.')}</span>
-            </p>
-          </Paragraph>
-        </div>
-      </CategoryExtraContent>
-    )
-  }
+  const closeAlert = () => setAlertState({ open: false, content: [] })
 
   return (
-    <Container
-      id='catDescription'
-    >
-      <DoordashConnectContainer>
-        <DescriptionHeader>
-          <HeaderIcons>
-            {width > 576 && !settingsOpen && (
-              <IconButton
-                aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
-                color='black'
-                onClick={expandSidebar}
-              >
-                {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-              </IconButton>
-            )}
-            <IconButton
-              aria-label={t('CLOSE', 'Close')}
-              color='black'
-              onClick={onClose}
-            >
-              <XLg />
-            </IconButton>
-          </HeaderIcons>
-        </DescriptionHeader>
-        <Header>
-          <h1>{t('BAC_CREDOMATIC', 'BAC Credomatic')}</h1>
-        </Header>
+    <>
+      <Sheet
+        open
+        title={t('BAC_CREDOMATIC', 'BAC Credomatic')}
+        closeLabel={t('CLOSE', 'Close')}
+        onOpenChange={(open) => { if (!open) onClose?.() }}
+      >
         <Description>
           {t('CONNECT_WITH_BAC_CREDOMATIC_DESCRIPTION', 'BAC Credomatic is a financial group in Central America, with operations in Guatemala, El Salvador, Honduras, Nicaragua, Costa Rica , Panama, Grand Cayman, The Bahamas, and the United States.')}
         </Description>
-        <Button color='primary' borderRadius='8px' className='all-setting' onClick={() => handleOpenMore()}>
-          <span>{t('SETTINGS', 'All settings')}</span>
-          <BsArrowRight />
+        <Button variant='primary' iconEnd={ArrowRight} onClick={() => handleOpenMore()}>
+          {t('SETTINGS', 'All settings')}
         </Button>
-      </DoordashConnectContainer>
-      {settingsOpen && (
-        <>
-          {width >= 1000
-            ? <DoordashConnectDescription />
-            : (<Modal
-                width='70%'
-                height='90vh'
-                open
-                padding='0px'
-                onClose={() => setSettingsOpen(false)}
-                hideCloseDefault
-              >
-                <DoordashConnectDescription />
-              </Modal>)}
-        </>
-      )}
-      <Alert
+      </Sheet>
+      <Dialog
+        open={settingsOpen}
+        title={t('MORE_INFO', 'More Info')}
+        closeLabel={t('CLOSE', 'Close')}
+        onOpenChange={(open) => { if (!open) handleCloseDescription() }}
+      >
+        <Paragraph>
+          <h3>{t('SUPPORT', 'Support')}</h3>
+          <p>
+            {t('BAC_CREDOMATIC_CONNECT_SUPPORT', 'Are you having trouble connecting this')}
+          </p>
+          <p>
+            <Button variant='link' onClick={() => handleGoToLink(t('BAC_CREDOMATIC_CONNECT_SUPPORT_LINK', 'https://www.ordering.co/contact/'))}>{t('CONTACT_US', 'Contact us')}</Button>; <span>{t('WE_ARE_HAPPY_TO_HELP', 'we are happy to help.')}</span>
+          </p>
+        </Paragraph>
+      </Dialog>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
-        onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
+        onClose={closeAlert}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
-    </Container>
+    </>
   )
 }
 
 export const BacCredomatic = (props) => {
-  const bacCredomaticProps = {
+  const apiKeysProps = {
     ...props,
     UIComponent: BacCredomaticUI
   }
 
-  return <ApiKeysListController {...bacCredomaticProps} />
+  return <ApiKeysListController {...apiKeysProps} />
 }

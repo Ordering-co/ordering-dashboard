@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 import { CONFIG_CATEGORIES_VERSION } from '../../utils'
+import { businessesBody, businessesKey, cleanConditions } from '../../utils/campaignAudience'
 
 const categoryHideList = ['cloudinary', 'tookan', 'order_messages', 'others']
 const configHideList = [
@@ -18,6 +19,32 @@ const configHideList = [
   'lazy_load_products_when_necessary',
   'advanced_business_search_enabled'
 ]
+
+// The lists the audience pickers read: where each one lives, and what is asked of it. Only the fields a picker shows are asked for (a
+// delivery zone also carries its map, which a project with thousands of zones must not send to a dropdown).
+const OPTION_SOURCES = {
+  business: { path: 'business', query: 'mode=dashboard&params=id,name,slug' },
+  product: { path: 'products', query: 'params=id,name,category,business' },
+  category: { path: 'categories', query: 'params=id,name,business' },
+  zone: { path: 'delivery_zones', query: 'params=id,name' },
+  loyalty_level: { path: 'loyalty_levels', query: 'params=id,name', local: true }
+}
+
+// The second line of an option: the business a product or a category belongs to
+const optionSecondary = (kind, item) => {
+  if (kind === 'product') return item?.category?.business?.name ?? null
+  if (kind === 'category') return item?.business?.name ?? null
+  return null
+}
+
+const readContactData = (value) => {
+  try {
+    const data = typeof value === 'string' ? JSON.parse(value) : value
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {}
+  } catch {
+    return {}
+  }
+}
 
 export const CampaignDetail = (props) => {
   const {
@@ -41,6 +68,14 @@ export const CampaignDetail = (props) => {
   const [audienceState, setAudienceState] = useState({ loading: false, audience: 0, error: null })
   const [categoryList, setCategoryList] = useState({ loading: false, categories: [], error: null })
   const [contactState, setContactState] = useState({ loading: false, changes: {}, error: null })
+  const savedContactData = campaignState.campaign?.contact_data
+  // A write response or older record can carry the same contact data as a JSON string.
+  const savedContact = useMemo(() => readContactData(savedContactData), [savedContactData])
+  const contactDraft = isAddMode ? formState.changes : contactState.changes
+  const contactType = contactDraft.contact_type ?? campaignState.campaign?.contact_type ?? ''
+  const contactData = isAddMode
+    ? contactDraft.contact_data ?? {}
+    : { ...savedContact, ...contactDraft.contact_data }
 
   /**
    * Clean formState
@@ -63,13 +98,7 @@ export const CampaignDetail = (props) => {
    * @param {EventTarget} e Related HTML event
    */
   const handleChangeContactData = (e) => {
-    const changes = formState.changes?.contact_data
-      ? { ...formState.changes?.contact_data, [e.target.name]: e.target.value }
-      : { [e.target.name]: e.target.value }
-    setFormState({
-      ...formState,
-      changes: { ...formState.changes, contact_data: changes }
-    })
+    handleChangeParentContact(e.target.name, e.target.value)
   }
 
   /**
@@ -77,13 +106,13 @@ export const CampaignDetail = (props) => {
  * @param {EventTarget} e Related HTML event
  */
   const handleChangeParentContact = (name, value) => {
-    const changes = formState.changes?.contact_data
-      ? { ...formState.changes?.contact_data, [name]: value }
-      : { [name]: value }
-    setFormState({
-      ...formState,
-      changes: { ...formState.changes, contact_data: changes }
-    })
+    setFormState(state => ({
+      ...state,
+      changes: {
+        ...state.changes,
+        contact_data: { ...state.changes.contact_data, [name]: value }
+      }
+    }))
   }
 
   /**
@@ -104,17 +133,25 @@ export const CampaignDetail = (props) => {
   }
 
   /**
+   * Update several parameters in ONE state write (this handler closes over the state of the last render, so two calls in a row would
+   * keep only the last one). Used where a choice owns more than a key: the audience type with its rules, the business limit with its mode.
+   * @param {Object} patch keys to change
+   */
+  const handleChangeItems = (patch) => {
+    setFormState(state => ({ ...state, changes: { ...state.changes, ...patch } }))
+  }
+
+  /**
    * Update parameter data
    * @param {string} name parameters to change
    * @param {string} value parameters to change
    */
   const handleChangeType = (name, value) => {
-    const changes = { ...contactState?.changes, [name]: value }
-    setContactState({ ...contactState, changes })
-
     if (isAddMode) {
-      handleChangeItem && handleChangeItem(name, value)
+      handleChangeItem(name, value)
+      return
     }
+    setContactState(state => ({ ...state, changes: { ...state.changes, [name]: value } }))
   }
 
   /**
@@ -157,15 +194,16 @@ export const CampaignDetail = (props) => {
       const content = await response.json()
 
       if (!content.error) {
-        setCampaignState({
-          ...campaignState,
-          campaign: content.result
-        })
+        // A General response can arrive after a newer Content save.
+        const applyGeneralResult = current => changes.contact_data === undefined && current?.contact_data !== undefined
+          ? { ...content.result, contact_data: current.contact_data }
+          : content.result
+        setCampaignState(state => ({ ...state, campaign: applyGeneralResult(state.campaign) }))
         setFormState({ ...formState, loading: false, error: null, changes: {} })
         if (handleSuccessUpdateCampaign) {
           const updatedCampaigns = campaignList?.campaigns.filter(_action => {
             if (_action.id === campaign.id) {
-              Object.assign(_action, content.result)
+              Object.assign(_action, applyGeneralResult(_action))
             }
             return true
           })
@@ -201,19 +239,19 @@ export const CampaignDetail = (props) => {
       // stays undefined through the loop below and JSON.stringify drops the key from the body
       const changes = { ...formState?.changes, ...(overrides || {}) }
 
-      for (const key in changes) {
-        // if (key === 'conditions' && changes[key].length > 0) {
-        //   changes[key].forEach(change => {
-        //     for (const innerKey in change) {
-        //       if (change[innerKey] === null) delete change[innerKey]
-        //     }
-        //   })
-        // }
+      // The API validates a key that is present as null, so the conditions travel as clean copies (the form keeps its own rows), and the
+      // business limit travels as an array, only when there is one: «all businesses» sends neither key
+      const businesses = businessesBody(changes.businesses, changes.exclude_businesses)
+      delete changes.businesses
+      delete changes.exclude_businesses
+      if (Array.isArray(changes.conditions)) changes.conditions = cleanConditions(changes.conditions)
 
+      for (const key in changes) {
         if ((typeof changes[key] === 'object' && changes[key] !== null) || Array.isArray(changes[key])) {
           changes[key] = JSON.stringify(changes[key])
         }
       }
+      Object.assign(changes, businesses)
 
       const requestOptions = {
         method: 'POST',
@@ -238,7 +276,8 @@ export const CampaignDetail = (props) => {
           loading: false,
           error: content.result
         })
-        return { ok: false, error: content.result }
+        // `error_codes` says WHICH refusal it is (a rule, the audience, too many customers…); `result` is the text to show
+        return { ok: false, error: content.result, error_codes: Array.isArray(content.error_codes) ? content.error_codes : [] }
       }
     } catch (err) {
       setFormState({
@@ -246,7 +285,7 @@ export const CampaignDetail = (props) => {
         loading: false,
         error: err.message
       })
-      return { ok: false, error: err.message }
+      return { ok: false, error: err.message, error_codes: [] }
     }
   }
 
@@ -349,19 +388,18 @@ export const CampaignDetail = (props) => {
   /**
    * Method to get audience from API
    */
-  const getAudience = async (conditions, contactType) => {
+  const getAudience = async (conditions, contactType, limit = {}) => {
     try {
+      // Nothing to count without a list of conditions (the panel mounts before the campaign is loaded): no request, as before
+      if (!Array.isArray(conditions)) throw new TypeError('The conditions are not a list')
       setAudienceState({ ...audienceState, loading: true })
-      const _conditions = [...conditions]
-      _conditions.forEach(condition => {
-        Object.keys(condition).forEach(key => {
-          if (condition[key] === null) {
-            delete condition[key]
-          }
-        })
-      })
 
-      const changes = { conditions: JSON.stringify(_conditions), contact_type: contactType }
+      // Copies, never the rows of the form; the business limit travels as an array and only when there is one
+      const changes = {
+        conditions: JSON.stringify(cleanConditions(conditions)),
+        contact_type: contactType,
+        ...businessesBody(limit.businesses, limit.excludeBusinesses)
+      }
 
       const requestOptions = {
         method: 'POST',
@@ -395,6 +433,46 @@ export const CampaignDetail = (props) => {
         loading: false,
         error: err.message
       })
+    }
+  }
+
+  /**
+   * One page of a list an audience rule picks from (a business, a product, a category, a delivery zone, a loyalty level), matched by
+   * name. It keeps no state: the picker owns what it shows. Resolves `{ ok, items, total, error }`, never throws.
+   * @param {string} kind business | product | category | zone | loyalty_level
+   * @param {Object} options { search, page, pageSize }
+   */
+  const getAudienceOptions = async (kind, { search = '', page = 1, pageSize = 20 } = {}) => {
+    const source = Object.prototype.hasOwnProperty.call(OPTION_SOURCES, kind) ? OPTION_SOURCES[kind] : null
+    if (!source) return { ok: false, items: [], total: 0, error: [`Unknown list: ${kind}`] }
+    try {
+      const needle = String(search ?? '').trim()
+      // A short list (the loyalty levels) is read whole and matched here; the others are paged by the API
+      const query = [source.query]
+      if (!source.local) {
+        query.push(`page=${page}`, `page_size=${pageSize}`)
+        if (needle) {
+          const where = { conditions: [{ attribute: 'name', value: { condition: 'ilike', value: encodeURI(`%${needle}%`) } }], conector: 'AND' }
+          query.push(`where=${JSON.stringify(where)}`)
+        }
+      }
+      const response = await fetch(`${ordering.root}/${source.path}?${query.join('&')}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+      })
+      const content = await response.json()
+      if (content.error) return { ok: false, items: [], total: 0, error: content.result }
+      let items = (Array.isArray(content.result) ? content.result : [])
+        .filter(item => item && item.id !== null && item.id !== undefined)
+        .map(item => ({ id: item.id, name: String(item.name ?? `#${item.id}`), secondary: optionSecondary(kind, item) }))
+      if (source.local && needle) {
+        const lower = needle.toLocaleLowerCase()
+        items = items.filter(item => item.name.toLocaleLowerCase().includes(lower))
+      }
+      const total = source.local ? items.length : Number(content.pagination?.total ?? items.length)
+      return { ok: true, items, total, error: null }
+    } catch (err) {
+      return { ok: false, items: [], total: 0, error: [err.message] }
     }
   }
 
@@ -539,47 +617,38 @@ export const CampaignDetail = (props) => {
    * @param {EventTarget} e Related HTML event
    */
   const handleChangeData = (e) => {
-    const contactData = { ...contactState.changes?.contact_data, [e.target.name]: e.target.value }
-    setContactState({
-      ...contactState,
-      changes: { ...contactState.changes, contact_data: contactData }
-    })
-
-    if (isAddMode) {
-      handleChangeContactData && handleChangeContactData(e)
-    }
+    handleChangeContact(e.target.name, e.target.value)
   }
 
   /**
  * Update credential data
  */
   const handleChangeContact = (name, value) => {
-    const contactData = { ...formState.changes?.contact_data, [name]: value }
-    setFormState({
-      ...formState,
-      changes: { ...formState.changes, contact_data: contactData }
-    })
-
     if (isAddMode) {
-      handleChangeParentContact && handleChangeParentContact(name, value)
+      handleChangeParentContact(name, value)
+      return
     }
+
+    setContactState(state => ({
+      ...state,
+      changes: {
+        ...state.changes,
+        contact_data: { ...state.changes.contact_data, [name]: value }
+      }
+    }))
   }
 
   /**
    * Default fuction for recovery action workflow
    */
   const handleUpdateContact = async () => {
+    const sentEdits = contactState.changes.contact_data
+    const id = campaignState.campaign?.id
     try {
-      showToast(ToastType.Info, t('LOADING', 'Loading'))
-      setContactState({ ...contactState, loading: true, error: null })
+      setContactState(state => ({ ...state, loading: true }))
 
-      const changes = { ...formState?.changes }
-      for (const key in changes) {
-        if ((typeof changes[key] === 'object' && changes[key] !== null) || Array.isArray(changes[key])) {
-          changes[key] = JSON.stringify(changes[key])
-        }
-        delete changes?.contact_type
-      }
+      // The API replaces contact_data as a whole, so send the saved fields and the edits together.
+      const changes = { contact_data: JSON.stringify(contactData) }
       const requestOptions = {
         method: 'PUT',
         headers: {
@@ -589,15 +658,30 @@ export const CampaignDetail = (props) => {
         body: JSON.stringify(changes)
       }
 
-      const response = await fetch(`${ordering.root}/marketing_campaigns/${campaignState?.campaign?.id}`, requestOptions)
+      const response = await fetch(`${ordering.root}/marketing_campaigns/${id}`, requestOptions)
       const content = await response.json()
 
-      if (!content.error) {
-        setContactState({ ...contactState, loading: false, error: null })
+      if (response.ok && !content.error) {
+        const savedData = content.result?.contact_data ?? contactData
+        setCampaignState(state => ({
+          ...state,
+          campaign: { ...state.campaign, contact_data: savedData }
+        }))
+        setContactState(state => {
+          // An input can change while the request is pending. Clear only the edits sent with it.
+          const remainingEdits = Object.entries(state.changes.contact_data ?? {})
+            .filter(([name, value]) => value !== sentEdits?.[name])
+          return {
+            ...state,
+            loading: false,
+            error: null,
+            changes: { ...state.changes, contact_data: Object.fromEntries(remainingEdits) }
+          }
+        })
         if (handleSuccessUpdateCampaign) {
           const updatedCampaigns = campaignList?.campaigns.filter(_campaign => {
-            if (_campaign.id === campaignState?.campaign?.id) {
-              Object.assign(_campaign, content.result)
+            if (_campaign.id === id) {
+              _campaign.contact_data = savedData
             }
             return true
           })
@@ -605,18 +689,10 @@ export const CampaignDetail = (props) => {
         }
         showToast(ToastType.Success, t('CAMPAIGN_SAVED', 'Campaign saved'))
       } else {
-        setContactState({
-          ...contactState,
-          loading: false,
-          error: content.result
-        })
+        setContactState(state => ({ ...state, loading: false, error: content.result || true }))
       }
     } catch (err) {
-      setContactState({
-        ...contactState,
-        loading: false,
-        error: err.message
-      })
+      setContactState(state => ({ ...state, loading: false, error: err?.message || true }))
     }
   }
 
@@ -652,48 +728,34 @@ export const CampaignDetail = (props) => {
     }
   }, [campaign, campaignId])
 
+  // The business limit of a saved campaign rides on the same request as its conditions: both arrive in the one response, so it adds no run
+  const savedLimit = { businesses: campaignState?.campaign?.businesses, excludeBusinesses: campaignState?.campaign?.exclude_businesses }
+  const savedLimitKey = businessesKey(savedLimit.businesses, savedLimit.excludeBusinesses)
   useEffect(() => {
-    getAudience(campaignState?.campaign?.conditions, campaignState?.campaign?.contact_type)
-  }, [JSON.stringify(campaignState?.campaign?.conditions)])
+    getAudience(campaignState?.campaign?.conditions, campaignState?.campaign?.contact_type, savedLimit)
+  }, [JSON.stringify(campaignState?.campaign?.conditions), savedLimitKey])
 
+  // What the form limits the audience to (`businesses` / `exclude_businesses`); empty while it is «all businesses»
+  const draftLimitKey = businessesKey(formState?.changes?.businesses, formState?.changes?.exclude_businesses)
   useEffect(() => {
     if (!isAddMode || !formState?.changes?.conditions) return
     const contactType = formState?.changes?.contact_type || campaignState?.campaign?.contact_type
-    if (formState?.changes?.conditions?.length > 0 && contactType) getAudience(formState?.changes?.conditions, contactType)
+    if (formState?.changes?.conditions?.length > 0 && contactType) {
+      getAudience(formState?.changes?.conditions, contactType, {
+        businesses: formState?.changes?.businesses,
+        excludeBusinesses: formState?.changes?.exclude_businesses
+      })
+    }
     // redesign (row 56 Q-P3): the channel is a dependency too, so changing it with rules set recounts the audience
-  }, [JSON.stringify(formState?.changes?.conditions), formState?.changes?.contact_type])
+  }, [JSON.stringify(formState?.changes?.conditions), formState?.changes?.contact_type, draftLimitKey])
 
   useEffect(() => {
     getParentCategory()
   }, [])
 
   useEffect(() => {
-    if (isAddMode) return
-
-    if (campaignState?.campaign && Object.keys(campaignState?.campaign).length > 0) {
-      setContactState({
-        ...contactState,
-        changes: {
-          contact_type: campaignState?.campaign?.contact_type || '',
-          contact_data: campaignState?.campaign?.contact_data || {}
-        }
-      })
-    }
-  }, [campaignState?.campaign])
-
-  useEffect(() => {
-    if (!isAddMode) return
-
-    if (formState?.changes && Object.keys(formState?.changes).length > 0) {
-      setContactState({
-        ...contactState,
-        changes: {
-          contact_type: formState?.changes?.contact_type || '',
-          contact_data: formState?.changes?.contact_data || {}
-        }
-      })
-    }
-  }, [formState?.changes])
+    setContactState({ loading: false, changes: {}, error: null })
+  }, [campaignState.campaign?.id])
 
   return (
     <>
@@ -704,9 +766,11 @@ export const CampaignDetail = (props) => {
             isAddMode={isAddMode}
             audienceState={audienceState}
             campaignState={campaignState}
-            contactState={contactState}
+            contactState={{ ...contactState, changes: { contact_type: contactType, contact_data: contactData } }}
             formState={formState}
             handleChangeItem={handleChangeItem}
+            handleChangeItems={handleChangeItems}
+            getAudienceOptions={getAudienceOptions}
             handleChangeType={handleChangeType}
             handleChangeData={handleChangeData}
             handleChangeContact={handleChangeContact}

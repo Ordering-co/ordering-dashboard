@@ -1,25 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import {
-  List as MenuIcon,
-  Image as DumyPhoto,
-  CheckSquareFill as CheckedIcon,
-  Square as UnCheckedIcon,
-  InfoCircle,
-  RecordCircleFill,
-  Circle,
-  InfoCircleFill
-} from 'react-bootstrap-icons'
 import { useTheme } from 'styled-components'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { useLanguage, ExamineClick, DragAndDrop, useConfig, useApi, OrderingWebsite as OrderingWebsiteController, useSite } from '../../../../../index'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { useProjectState } from '../../../contexts/ProjectContext'
 import { useRouteLeaveGuard } from '../../../hooks/useRouteLeaveGuard'
 
-import { Alert, Confirm, Modal, ImageCrop, ColorPicker, LearnDropDown } from '../../Shared'
-import { LeaveDialog, useLeaveGuardHost } from '../../Shared/Product'
+import { ImageCrop, ColorPicker, LearnDropDown } from '../../Shared'
+import { Image as DumyPhoto, Info as InfoIcon, Menu as MenuIcon } from '../../Shared/Icon'
+import {
+  AlertDialog,
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  Dialog,
+  IconButton,
+  LeaveDialog,
+  RadioGroup,
+  Skeleton,
+  TextArea,
+  TextField,
+  useLeaveGuardHost
+} from '../../Shared/Product'
 import { ContentForm } from '../ContentForm'
 import { AdvancedSettings } from '../AdvancedSettings'
 import { CustomDomain } from '../CustomDomain'
@@ -32,7 +34,7 @@ import { WebsiteInBuilder, WebsiteMigration } from '../WebsiteMigration'
 import { OrderingWidgets } from '../OrderingWidgets'
 import { FilterSettings } from '../../Settings'
 
-import { Button, IconButton, Input, TextArea, DefaultSelect as Select } from '../../../styles'
+import { DefaultSelect as Select } from '../../../styles'
 
 import {
   Container,
@@ -53,6 +55,8 @@ import {
   BackgroundImage,
   CheckBoxWrapper,
   ColorPickerWrapper,
+  DomainActions,
+  SkeletonStack,
   ContentWrapper,
   WebsiteButtonWrapper,
   TabWrapper,
@@ -60,7 +64,6 @@ import {
   Tab,
   HeaderInfoWrapper,
   InfoContent,
-  RadioItem,
   CustomeDomainDesc,
   TitleWrapper,
   CustomDomainInfo,
@@ -68,8 +71,7 @@ import {
   WebsiteThemeBlock,
   WebsitePriviewImageWrapper,
   TitleContainer,
-  SelectContainer,
-  DangerOutlineButton
+  SelectContainer
 } from './styles'
 import { ImageBoxContainer } from '../AdvancedSettings/styles'
 import { DEFAULT_PAGE_BACKGROUND } from '../AdvancedSettings/themeDefaults'
@@ -77,6 +79,18 @@ import { CLOUDFLARE_DEPLOYMENT_PROVIDER } from '../../../../../components/Orderi
 import { OrderingWebsiteSections } from './SectionsEditor'
 import { countChanges, updateObject } from './SectionsEditor/themeDraft'
 import { SETTINGS_ORDER_ALERTS_PATH } from '../../../../../utils/settingsExternalEditors'
+
+// redesign what a loading block of the form is made of, in Product Skeletons sized by tokens (they replace the
+// react-loading-skeleton ones): a label, the Name / Description fields, the domain row, an image and its three lines of help.
+const SK_LABEL = 'calc(var(--od-space-9) * 1.5)'
+const SK_IMAGE = 'calc(var(--od-space-8) * 1.5)'
+const LabelSkeleton = () => <Skeleton size={SK_LABEL} block='var(--od-x-icon-md)' />
+const ImageSkeleton = ({ wide }) => (
+  <SkeletonStack>
+    <Skeleton size={wide ? undefined : SK_IMAGE} block={SK_IMAGE} />
+    {[0, 1, 2].map(line => <Skeleton key={line} size={SK_LABEL} block='var(--od-x-icon-sm)' />)}
+  </SkeletonStack>
+)
 
 // redesign (n.º 9, P-DB1): a constant, so FilterSettings keeps the identity of its details category between renders
 const DASHBOARD_SETTINGS_HIDDEN_KEYS = ['notification_toast']
@@ -387,22 +401,15 @@ const LegacyOrderingWebsiteUI = (props) => {
           <HeaderTitleContainer>
             {isCollapse && (
               <IconButton
-                color='black'
-                aria-label={t('OPEN_MENU', 'Open menu')}
+                icon={MenuIcon}
+                label={t('OPEN_MENU', 'Open menu')}
                 onClick={() => handleMenuCollapse(false)}
-              >
-                <MenuIcon />
-              </IconButton>
+              />
             )}
             <h1>{t('MY_PRODUCTS', 'My products')}</h1>
             {(location.pathname === '/my-products/ordering-website' || location.pathname === '/my-products/customer-app') && (
               <HeaderInfoWrapper>
-                <IconButton
-                  color='primary'
-                  aria-label={t('INFORMATION', 'Information')}
-                >
-                  <InfoCircle />
-                </IconButton>
+                <IconButton icon={InfoIcon} label={t('INFORMATION', 'Information')} />
                 <InfoContent>
                   {t('MY_PRODUCTS_INFO', 'Use the advanced configurations below to customize your products changing the images, colors, available options and others with a few clicks. If you have doubts, please contact our team here:')}
                   {/* redesign tanda AB (C-2): the link reads «Contact support» instead of the raw URL */}
@@ -426,8 +433,8 @@ const LegacyOrderingWebsiteUI = (props) => {
               <p>{t('ORDERING_WEBSITE_DESC', 'This product is included in your project by default.')}</p>
               <WebsiteButtonWrapper>
                 <Button
-                  color='primary'
-                  borderRadius='8px'
+                  variant='primary'
+                  size='lg'
                   disabled={!projectStatus?.websiteProduct}
                   onClick={() => {
                     const websiteUrl = getPreferredSiteUrl({
@@ -510,12 +517,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                         ? t('SETTINGS_FRANCHISE_WEBSITE', 'Settings franchise website')
                         : t('WEBSITE_SETTINGS', 'Website settings')}</h4>
                   <CustomDomainInfo>
-                    <IconButton
-                      color='primary'
-                      aria-label={t('INFORMATION', 'Information')}
-                    >
-                      <InfoCircleFill />
-                    </IconButton>
+                    <IconButton icon={InfoIcon} label={t('INFORMATION', 'Information')} />
                     <CustomDomainInfoContent>
                       <span>{t('CUSTOM_DOMAIN_INFO_DESC_1', 'When creating a custom domain, add your domain or subdomain without http protocol or slashes.')}</span>
                       <span>{t('EXAMPLE', 'Example')}: www.customerwebsite.com</span>
@@ -525,23 +527,16 @@ const LegacyOrderingWebsiteUI = (props) => {
                   </CustomDomainInfo>
                 </TitleWrapper>
                 <FormGroup>
-                  <label>
-                    {orderingTheme?.loading
-                      ? (
-                        <Skeleton height={20} width={150} />
-                        )
-                      : (
-                        <>
-                          {t('NAME', 'Name')}
-                        </>
-                        )}
-                  </label>
                   {orderingTheme?.loading
                     ? (
-                      <Skeleton height={40} style={{ width: '100%' }} />
+                      <SkeletonStack>
+                        <LabelSkeleton />
+                        <Skeleton block='var(--od-x-control-height-lg)' />
+                      </SkeletonStack>
                       )
                     : (
-                      <Input
+                      <TextField
+                        label={t('NAME', 'Name')}
                         name='name'
                         // redesign franchises-website (FW-03) and my-products-dashboard (D4): one text per
                         // surface; main's nesting returned `isFranchise` for the brand, which meant «Source demo dashboard»
@@ -552,32 +547,25 @@ const LegacyOrderingWebsiteUI = (props) => {
                               ? t('SOURCE_DEMO_DASHBOARD', 'Source demo dashboard')
                               : t('SOURCE_DEMO_WEBSITE', 'Source demo website')}
                         value={site?.name || ''}
-                        onChange={handleChangeSiteSettings}
+                        onChange={(value) => handleChangeSiteSettings({ target: { name: 'name', value } })}
                       />
                       )}
                 </FormGroup>
                 <FormGroup>
-                  <label>
-                    {orderingTheme?.loading
-                      ? (
-                        <Skeleton height={20} width={150} />
-                        )
-                      : (
-                        <>
-                          {t('DESCRIPTION', 'Description')}
-                        </>
-                        )}
-                  </label>
                   {orderingTheme?.loading
                     ? (
-                      <Skeleton height={65} style={{ width: '100%' }} />
+                      <SkeletonStack>
+                        <LabelSkeleton />
+                        <Skeleton block='var(--od-space-8)' />
+                      </SkeletonStack>
                       )
                     : (
                       <TextArea
+                        label={t('DESCRIPTION', 'Description')}
                         name='description'
                         placeholder={t('DESCRIPTION', 'Description')}
                         value={site?.description || ''}
-                        onChange={handleChangeSiteSettings}
+                        onChange={(value) => handleChangeSiteSettings({ target: { name: 'description', value } })}
                       />
                       )}
                 </FormGroup>
@@ -585,7 +573,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                   <label>
                     {orderingTheme?.loading
                       ? (
-                        <Skeleton height={20} width={150} />
+                        <LabelSkeleton />
                         )
                       : (
                         <>
@@ -595,7 +583,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                   </label>
                   {orderingTheme?.loading
                     ? (
-                      <Skeleton height={20} style={{ width: '100%' }} />
+                      <Skeleton block='var(--od-x-icon-md)' />
                       )
                     : (
                       <TemporalDomail>
@@ -635,7 +623,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                   <label>
                     {orderingTheme?.loading
                       ? (
-                        <Skeleton height={20} width={150} />
+                        <LabelSkeleton />
                         )
                       : (
                         <>
@@ -645,7 +633,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                   </label>
                   {orderingTheme?.loading
                     ? (
-                      <Skeleton height={40} style={{ width: '100%' }} />
+                      <Skeleton block='var(--od-x-control-height-lg)' />
                       )
                     : (
                       <>
@@ -664,26 +652,20 @@ const LegacyOrderingWebsiteUI = (props) => {
                             {t('VISIT', 'Visit')}: <a href={`https://${site?.domain}`} rel='noopener noreferrer' target='_blank'>https://{site?.domain}</a>
                           </TemporalDomail>
                         )}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', margin: '10px 0' }}>
-                          <Button
-                            color='primary'
-                            outline
-                            borderRadius='8px'
-                            onClick={() => setIsCustomDomain(true)}
-                          >
+                        <DomainActions>
+                          <Button onClick={() => setIsCustomDomain(true)}>
                             {site?.domain ? t('CHANGE_CUSTOM_DOMAIN', 'Change custom domain') : t('REQUEST_CUSTOM_DOMAIN', 'Request custom domain')}
                           </Button>
                           {canRemoveCustomDomain && (
-                            <DangerOutlineButton
-                              outline
-                              borderRadius='8px'
+                            <Button
+                              variant='danger'
                               disabled={formState?.loading}
                               onClick={() => setRemoveDomainConfirm({ open: true })}
                             >
                               {t('REMOVE_CUSTOM_DOMAIN', 'Remove custom domain')}
-                            </DangerOutlineButton>
+                            </Button>
                           )}
-                        </div>
+                        </DomainActions>
                         {site?.domain && (
                           <>
                             {site?.ssl_status === 'issued' && site?.ssl_process_status !== 'pending' && (
@@ -712,16 +694,15 @@ const LegacyOrderingWebsiteUI = (props) => {
                             </>
                             )}
                         {forcedSiteId && canRemoveCustomDomain && (
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', margin: '10px 0' }}>
-                            <DangerOutlineButton
-                              outline
-                              borderRadius='8px'
+                          <DomainActions>
+                            <Button
+                              variant='danger'
                               disabled={formState?.loading}
                               onClick={() => setRemoveDomainConfirm({ open: true })}
                             >
                               {t('REMOVE_CUSTOM_DOMAIN', 'Remove custom domain')}
-                            </DangerOutlineButton>
-                          </div>
+                            </Button>
+                          </DomainActions>
                         )}
                       </>
                       )}
@@ -730,8 +711,8 @@ const LegacyOrderingWebsiteUI = (props) => {
               {isDashboard && !!formState?.changes && Object.keys(formState?.changes).length > 0 && (
                 <Button
                   className='save-site-settings'
-                  color='primary'
-                  borderRadius='8px'
+                  variant='primary'
+                  size='lg'
                   onClick={() => handleUpdateSite()}
                   // redesign my-products-dashboard (DB-02): off while the save is in flight
                   disabled={orderingTheme?.loading || formState?.loading}
@@ -768,23 +749,21 @@ const LegacyOrderingWebsiteUI = (props) => {
                       <h4>{t('WEBSITE_THEME', 'Website Theme')}</h4>
                       {orderingTheme?.loading
                         ? (
-                          <Skeleton height={20} width={150} />
+                          <LabelSkeleton />
                           )
                         : (
                           <WebsiteThemeBlock>
                             <div>
-                              <RadioItem
-                                onClick={() => handleChangeValue('marketplace', 'website_theme', 'type')}
-                              >
-                                {themeValues?.website_theme?.components?.type === 'marketplace' ? <RecordCircleFill className='active' /> : <Circle />}
-                                <span>{t('MARKETPLACE', 'Marketplace')}</span>
-                              </RadioItem>
-                              <RadioItem
-                                onClick={() => handleChangeValue('single_store', 'website_theme', 'type')}
-                              >
-                                {themeValues?.website_theme?.components?.type === 'single_store' ? <RecordCircleFill className='active' /> : <Circle />}
-                                <span>{t('SINGLE_STORE', 'Single Store')}</span>
-                              </RadioItem>
+                              <RadioGroup
+                                label={t('WEBSITE_THEME', 'Website Theme')}
+                                hideLabel
+                                options={[
+                                  { value: 'marketplace', label: t('MARKETPLACE', 'Marketplace') },
+                                  { value: 'single_store', label: t('SINGLE_STORE', 'Single Store') }
+                                ]}
+                                value={themeValues?.website_theme?.components?.type ?? ''}
+                                onValueChange={value => handleChangeValue(value, 'website_theme', 'type')}
+                              />
                               {themeValues?.website_theme?.components?.type === 'single_store' && (
                                 <SelectBusiness
                                   defaultValue={themeValues?.website_theme?.components?.business_slug}
@@ -808,10 +787,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                   <InnerBlock>
                     {orderingTheme?.loading
                       ? (
-                        <>
-                          <Skeleton height={100} width={100} style={{ marginBottom: '15px' }} />
-                          <Skeleton height={15} count={3} width={150} style={{ display: 'block', marginBottom: '7px' }} />
-                        </>
+                        <ImageSkeleton />
                         )
                       : (
                         <ImageFormGroup>
@@ -847,10 +823,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                         )}
                     {orderingTheme?.loading
                       ? (
-                        <>
-                          <Skeleton height={100} width={100} style={{ marginBottom: '15px' }} />
-                          <Skeleton height={15} count={3} width={150} style={{ display: 'block', marginBottom: '7px' }} />
-                        </>
+                        <ImageSkeleton />
                         )
                       : (
                         <ImageFormGroup>
@@ -886,10 +859,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                         )}
                     {orderingTheme?.loading
                       ? (
-                        <>
-                          <Skeleton height={100} width={100} style={{ marginBottom: '15px' }} />
-                          <Skeleton height={15} count={3} width={150} style={{ display: 'block', marginBottom: '7px' }} />
-                        </>
+                        <ImageSkeleton />
                         )
                       : (
                         <ImageFormGroup>
@@ -927,10 +897,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                       <>
                         {orderingTheme?.loading
                           ? (
-                            <>
-                              <Skeleton height={100} style={{ marginBottom: '15px', width: '100%' }} />
-                              <Skeleton height={15} count={3} width={150} style={{ display: 'block', marginBottom: '7px' }} />
-                            </>
+                            <ImageSkeleton wide />
                             )
                           : (
                             <ImageFormGroup>
@@ -968,10 +935,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                     )}
                     {orderingTheme?.loading
                       ? (
-                        <>
-                          <Skeleton height={100} style={{ marginBottom: '15px', width: '100%' }} />
-                          <Skeleton height={15} count={3} width={150} style={{ display: 'block', marginBottom: '7px' }} />
-                        </>
+                        <ImageSkeleton wide />
                         )
                       : (
                         <ImageFormGroup>
@@ -1007,10 +971,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                         )}
                     {orderingTheme?.loading
                       ? (
-                        <>
-                          <Skeleton height={100} style={{ marginBottom: '15px', width: '100%' }} />
-                          <Skeleton height={15} count={3} width={150} style={{ display: 'block', marginBottom: '7px' }} />
-                        </>
+                        <ImageSkeleton wide />
                         )
                       : (
                         <ImageFormGroup>
@@ -1046,20 +1007,16 @@ const LegacyOrderingWebsiteUI = (props) => {
                         )}
                     {orderingTheme?.loading
                       ? (
-                        <Skeleton width={200} height={20} />
+                        <Skeleton size='calc(var(--od-space-9) * 2)' block='var(--od-x-icon-md)' />
                         )
                       : (
-                        <CheckBoxWrapper
-                          onClick={() => handleChangeValue(!themeValues?.images?.components?.homepage_image_fullscreen, 'images', 'homepage_image_fullscreen')}
-                        >
-                          {themeValues?.images?.components?.homepage_image_fullscreen
-                            ? (
-                              <CheckedIcon className='active' />
-                              )
-                            : (
-                              <UnCheckedIcon />
-                              )}
-                          <span>{t('HOMEPAGE_IMAGE_FULLSCREEN', 'Homepage image fullscreen')}</span>
+                        <CheckBoxWrapper>
+                          <Checkbox
+                            checked={!!themeValues?.images?.components?.homepage_image_fullscreen}
+                            onCheckedChange={(next) => handleChangeValue(next, 'images', 'homepage_image_fullscreen')}
+                          >
+                            {t('HOMEPAGE_IMAGE_FULLSCREEN', 'Homepage image fullscreen')}
+                          </Checkbox>
                         </CheckBoxWrapper>
                         )}
                   </InnerBlock>
@@ -1091,23 +1048,13 @@ const LegacyOrderingWebsiteUI = (props) => {
                       <ContentWrapper>
                         <div>
                           <p>{t('HOMEPAGE_CONTENT', 'Homepage Content')}</p>
-                          <Button
-                            color='primary'
-                            borderRadius='8px'
-                            outline
-                            onClick={() => setHomePageContent(true)}
-                          >
+                          <Button size='lg' onClick={() => setHomePageContent(true)}>
                             {t('HOMEPAGE_CONTENT', 'Homepage content')}
                           </Button>
                         </div>
                         <div>
                           <p>{t('FOOTER_CONTENT', 'Footer Content')}</p>
-                          <Button
-                            color='primary'
-                            borderRadius='8px'
-                            outline
-                            onClick={() => setFooterContent(true)}
-                          >
+                          <Button size='lg' onClick={() => setFooterContent(true)}>
                             {t('FOOTER_CONTENT', 'Footer content')}
                           </Button>
                         </div>
@@ -1117,8 +1064,8 @@ const LegacyOrderingWebsiteUI = (props) => {
                 )}
 
                 <Button
-                  color='primary'
-                  borderRadius='8px'
+                  variant='primary'
+                  size='lg'
                   onClick={() => handleUpdateSiteTheme()}
                   disabled={orderingTheme?.loading}
                 >
@@ -1149,23 +1096,22 @@ const LegacyOrderingWebsiteUI = (props) => {
         </>
         )}
       </Container>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('ORDERING', 'Ordering.co')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
-          title={t('IMAGE_CROP', 'Image crop')}
+        <Dialog
+          scrimDismissible={false}
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          onOpenChange={(open) => { if (!open) setCropState({ ...cropState, open: false }) }}
+          title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
+          size='lg'
         >
           <ImageCrop
             themeId={orderingTheme?.themes?.[0]?.theme_id}
@@ -1174,52 +1120,60 @@ const LegacyOrderingWebsiteUI = (props) => {
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
       {homePageContent && (
-        <Modal
-          width='70%'
+        <Dialog
+          scrimDismissible={false}
           open={homePageContent}
-          onClose={() => setHomePageContent(false)}
+          onOpenChange={(open) => { if (!open) setHomePageContent(false) }}
+          title={t('HOME_PAGE_CONTENT', 'Home Page Content')}
+          closeLabel={t('CLOSE', 'Close')}
+          size='lg'
         >
           <ContentForm
             title={t('HOME_PAGE_CONTENT', 'Home Page Content')}
+            hideTitle
             content={themeValues?.theme_settings?.components?.values?.homepage_content}
             onClose={() => setHomePageContent(false)}
             handleChangeContent={handleChangeContent}
             type='homepage_content'
           />
-        </Modal>
+        </Dialog>
       )}
       {footerContent && (
-        <Modal
-          width='70%'
+        <Dialog
+          scrimDismissible={false}
           open={footerContent}
-          onClose={() => setFooterContent(false)}
+          onOpenChange={(open) => { if (!open) setFooterContent(false) }}
+          title={t('FOOTER', 'Footer')}
+          closeLabel={t('CLOSE', 'Close')}
+          size='lg'
         >
           <ContentForm
             title={t('FOOTER', 'Footer')}
+            hideTitle
             content={themeValues?.theme_settings?.components?.values?.footer_content}
             onClose={() => setFooterContent(false)}
             handleChangeContent={handleChangeContent}
             type='footer_content'
           />
-        </Modal>
+        </Dialog>
       )}
-      <Confirm
-        title={t('ORDERING', 'Ordering.co')}
-        content={t('CONFIRM_REMOVE_CUSTOM_DOMAIN', 'Are you sure you want to remove this custom domain?')}
-        acceptText={t('REMOVE', 'Remove')}
-        cancelText={t('CANCEL', 'Cancel')}
+      <ConfirmDialog
         open={removeDomainConfirm.open}
-        onClose={() => setRemoveDomainConfirm({ open: false })}
+        title={t('REMOVE_CUSTOM_DOMAIN_TITLE', 'Remove custom domain?')}
+        confirmLabel={t('REMOVE_CUSTOM_DOMAIN', 'Remove custom domain')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
         onCancel={() => setRemoveDomainConfirm({ open: false })}
-        onAccept={() => {
+        onConfirm={() => {
           setRemoveDomainConfirm({ open: false })
           handleUpdateSite({ domain: null })
         }}
-        closeOnBackdrop={false}
-      />
+      >
+        {t('CONFIRM_REMOVE_CUSTOM_DOMAIN', 'Are you sure you want to remove this custom domain?')}
+      </ConfirmDialog>
       {guarded && (
         <LeaveDialog
           open={leave.dialog.open}
@@ -1238,10 +1192,13 @@ const LegacyOrderingWebsiteUI = (props) => {
         />
       )}
       {isCustomDomain && (
-        <Modal
-          width='70%'
+        <Dialog
+          scrimDismissible={false}
           open={isCustomDomain}
-          onClose={() => setIsCustomDomain(false)}
+          onOpenChange={(open) => { if (!open) setIsCustomDomain(false) }}
+          title={t('CUSTOM_DOMAIN', 'Custom domain')}
+          closeLabel={t('CLOSE', 'Close')}
+          size='md'
         >
           {forcedSiteId
             ? (
@@ -1249,6 +1206,7 @@ const LegacyOrderingWebsiteUI = (props) => {
                 site={site}
                 setSite={setSite}
                 onClose={() => setIsCustomDomain(false)}
+                hideTitle
               />
               )
             : (
@@ -1259,10 +1217,11 @@ const LegacyOrderingWebsiteUI = (props) => {
                 onClose={() => setIsCustomDomain(false)}
                 setSite={setSite}
                 disableDescriptionInfo
+                hideTitle
                 isFranchise={isFranchise}
               />
               )}
-        </Modal>
+        </Dialog>
       )}
     </>
   )

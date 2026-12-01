@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   useConfig,
   useLanguage,
@@ -9,6 +7,7 @@ import {
   ToastType,
   PayoutRules as PayoutRulesController
 } from '../../../../../index'
+import { getApiMessageDefault, translateApiMessage } from '../../../../../utils/translateApiMessage'
 import {
   PAYOUT_RULE_EXAMPLE_ORDER,
   getPayoutRuleExample,
@@ -16,10 +15,7 @@ import {
   toPayoutRuleForm,
   validatePayoutRuleForm
 } from '../../../../../components/PayoutRules/payoutRuleHelpers'
-import { Alert, Confirm } from '../Confirm'
-import { Button } from '../../../styles'
-import { Select } from '../../../styles/Select'
-import { useLeaveGuard, useSectionSplit } from '../Product'
+import { Button, Dialog, Skeleton, RadioGroup, Select, TextField, useLeaveGuard, useSectionSplit } from '../Product'
 import { useHubFormReport } from '../../Settings/SettingsHubForm/useHubFormReport'
 import {
   RuleActions,
@@ -34,7 +30,6 @@ import {
   RuleFieldError,
   RuleInputs,
   RuleNotice,
-  RuleOption,
   RuleRow,
   RuleRowControl,
   RuleRowHelp,
@@ -42,8 +37,6 @@ import {
   RuleRowText,
   RuleRowTitle,
   RuleRows,
-  RuleToggle,
-  RuleToggleButton,
   RuleUnit
 } from './styles'
 
@@ -58,15 +51,17 @@ const PayoutRuleFormUI = (props) => {
   } = props
 
   const [, t] = useLanguage()
+  const cancelRef = useRef(null)
   const [{ configs }] = useConfig()
   const [{ parsePrice }] = useUtils()
   const [, { showToast }] = useToast()
   const [values, setValues] = useState(() => toPayoutRuleForm(scope, null))
   const [errors, setErrors] = useState({})
   const [alertState, setAlertState] = useState({ open: false, content: [] })
+  const alertMessages = [alertState.content].flat(2).filter(message => typeof message === 'string' && message)
+  const closeAlert = () => setAlertState({ open: false, content: [] })
   const [isOverriding, setIsOverriding] = useState(false)
   const [confirmInherit, setConfirmInherit] = useState(false)
-  const [resetKey, setResetKey] = useState(0)
 
   const isPlatform = scope === 'platform'
   // With an owner the form is its own rule: it follows the global one until it is given one ("Override")
@@ -75,8 +70,8 @@ const PayoutRuleFormUI = (props) => {
   const currencySymbol = configs?.format_number_currency?.value?.trim() || '$'
   const fixedUnit = t('PAYOUT_RULE_UNIT_FIXED', '_currency_ fixed per order').replace('_currency_', currencySymbol)
   const baseUnits = [
-    { value: 'subtotal', content: <RuleOption>{t('PAYOUT_RULE_UNIT_SUBTOTAL', '% of product subtotal')}</RuleOption> },
-    { value: 'total', content: <RuleOption>{t('PAYOUT_RULE_UNIT_TOTAL', '% of order total')}</RuleOption> }
+    { value: 'subtotal', label: t('PAYOUT_RULE_UNIT_SUBTOTAL', '% of product subtotal') },
+    { value: 'total', label: t('PAYOUT_RULE_UNIT_TOTAL', '% of order total') }
   ]
 
   // The driver's amount per order is one number with its unit: the API keeps it as a type, a base and a field per type
@@ -138,7 +133,7 @@ const PayoutRuleFormUI = (props) => {
           help: t('PAYOUT_RULE_PART_ORDER_HELP', 'What the driver earns for the order itself.'),
           unit: {
             value: isOrderPercentage ? values.order_base : 'fixed',
-            options: [{ value: 'fixed', content: <RuleOption>{fixedUnit}</RuleOption> }, ...baseUnits],
+            options: [{ value: 'fixed', label: fixedUnit }, ...baseUnits],
             onChange: handleChangePerOrderUnit
           }
         },
@@ -204,7 +199,6 @@ const PayoutRuleFormUI = (props) => {
     setValues(toPayoutRuleForm(scope, ruleState.rule))
     setErrors({})
     setIsOverriding(!!ruleState.override)
-    setResetKey(key => key + 1)
   }
 
   useLeaveGuard({
@@ -246,7 +240,7 @@ const PayoutRuleFormUI = (props) => {
   }, [ruleState.loading, ruleState.rule, ruleState.override])
 
   return (
-    <RuleCard>
+    <RuleCard aria-busy={ruleState.loading}>
       <RuleCardHeader>
         <RuleCardTitle>
           {isPlatform
@@ -263,7 +257,18 @@ const PayoutRuleFormUI = (props) => {
         </RuleCardHelp>
       </RuleCardHeader>
 
-      {ruleState.loading && <Skeleton height={44} count={2} />}
+      {ruleState.loading && (
+        <RuleRows>
+          <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+          {rows.map(row => (
+            <RuleRow key={row.key} aria-hidden='true'>
+              <RuleRowNumber><Skeleton shape='round' block='var(--od-space-4)' /></RuleRowNumber>
+              <RuleRowText><Skeleton size='60%' /><Skeleton size='85%' /></RuleRowText>
+              <RuleRowControl><Skeleton block='var(--od-x-control-height)' shape='box' /></RuleRowControl>
+            </RuleRow>
+          ))}
+        </RuleRows>
+      )}
 
       {!ruleState.loading && ruleState.error && (
         <RuleFieldError role='alert'>{ruleState.error.join(' ')}</RuleFieldError>
@@ -272,28 +277,21 @@ const PayoutRuleFormUI = (props) => {
       {!ruleState.loading && !ruleState.error && (
         <>
           {isOwner && (
-            <RuleToggle role='radiogroup' aria-label={t('PAYOUT_RULE_SOURCE', 'Rule to follow')}>
-              <RuleToggleButton
-                type='button'
-                role='radio'
-                aria-checked={!isOverriding}
-                $active={!isOverriding}
-                disabled={actionState.loading}
-                onClick={handleChooseInherit}
-              >
-                {t('PAYOUT_RULE_INHERIT', 'Inherit global')}
-              </RuleToggleButton>
-              <RuleToggleButton
-                type='button'
-                role='radio'
-                aria-checked={isOverriding}
-                $active={isOverriding}
-                disabled={actionState.loading}
-                onClick={() => setIsOverriding(true)}
-              >
-                {t('PAYOUT_RULE_OVERRIDE', 'Override')}
-              </RuleToggleButton>
-            </RuleToggle>
+            <RadioGroup
+              label={t('PAYOUT_RULE_SOURCE', 'Rule to follow')}
+              hideLabel
+              orientation='horizontal'
+              disabled={actionState.loading}
+              value={isOverriding ? 'override' : 'inherit'}
+              onValueChange={value => {
+                if (value === 'override') setIsOverriding(true)
+                else handleChooseInherit()
+              }}
+              options={[
+                { value: 'inherit', label: t('PAYOUT_RULE_INHERIT', 'Inherit global') },
+                { value: 'override', label: t('PAYOUT_RULE_OVERRIDE', 'Override') }
+              ]}
+            />
           )}
           {!ruleState.rule && (
             <RuleNotice>
@@ -311,25 +309,28 @@ const PayoutRuleFormUI = (props) => {
                   <RuleRowHelp>{row.help}</RuleRowHelp>
                 </RuleRowText>
                 <RuleRowControl>
-                  <RuleInputs $invalid={!!errors[row.field]} $readOnly={isReadOnly}>
-                    <input
+                  <RuleInputs>
+                    <TextField
+                      aria-label={row.title}
                       type='text'
                       inputMode='decimal'
                       autoComplete='off'
-                      className='form-control'
+                      fieldClassName='odc-prf-amount'
                       value={values[row.field] ?? ''}
-                      aria-label={row.title}
-                      aria-invalid={!!errors[row.field]}
                       disabled={isReadOnly}
-                      onChange={e => handleChangeValue(row.field, e.target.value)}
+                      // The message goes below the whole row (RuleFieldError), not inside the narrow amount field
+                      invalid={!!errors[row.field]}
+                      onChange={value => handleChangeValue(row.field, value)}
                     />
                     {row.unit
                       ? (
                         <Select
-                          key={`${row.key}-${resetKey}`}
-                          defaultValue={row.unit.value}
+                          label={`${row.title} ${t('PAYOUT_RULE_UNIT', 'unit')}`}
+                          className='odc-prf-unit'
+                          value={row.unit.value}
+                          disabled={isReadOnly}
                           options={row.unit.options}
-                          onChange={row.unit.onChange}
+                          onValueChange={row.unit.onChange}
                         />
                         )
                       : <RuleUnit>{row.unitText}</RuleUnit>}
@@ -367,7 +368,7 @@ const PayoutRuleFormUI = (props) => {
 
           {hasChanges && (
             <RuleActions>
-              <Button color='primary' disabled={actionState.loading} onClick={handleSubmit}>
+              <Button variant='primary' busy={actionState.loading} disabled={actionState.loading} onClick={handleSubmit}>
                 {actionState.loading ? t('LOADING', 'Loading') : t('SAVE', 'Save')}
               </Button>
             </RuleActions>
@@ -375,25 +376,35 @@ const PayoutRuleFormUI = (props) => {
         </>
       )}
 
-      <Alert
-        title={t('SETTINGS_SECTION_STRIPE_CONNECT', 'Stripe Connect')}
-        content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <Dialog
         open={alertState.open}
-        onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
-      />
-      <Confirm
-        width='700px'
+        size='sm'
+        role='alertdialog'
+        scrimDismissible={false}
         title={t('SETTINGS_SECTION_STRIPE_CONNECT', 'Stripe Connect')}
-        content={t('PAYOUT_RULE_INHERIT_CONFIRM', 'Remove this rule? The global rule will apply to the orders placed from now on.')}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        description={alertMessages.length > 0 && alertMessages.map((message, index) => (
+          <p key={index}>{translateApiMessage(t, message, message, getApiMessageDefault(message))}</p>
+        ))}
+        onOpenChange={next => { if (!next) closeAlert() }}
+        footer={<Button variant='primary' onClick={closeAlert}>{t('ACCEPT', 'Accept')}</Button>}
+      />
+      <Dialog
+        size='lg'
+        title={t('SETTINGS_SECTION_STRIPE_CONNECT', 'Stripe Connect')}
+        closeLabel={t('CLOSE', 'Close')}
+        description={t('PAYOUT_RULE_INHERIT_CONFIRM', 'Remove this rule? The global rule will apply to the orders placed from now on.')}
         open={confirmInherit}
-        onClose={() => setConfirmInherit(false)}
-        onCancel={() => setConfirmInherit(false)}
-        onAccept={handleAcceptInherit}
-        closeOnBackdrop={false}
+        role='alertdialog'
+        scrimDismissible={false}
+        initialFocus={cancelRef}
+        onOpenChange={next => { if (!next) setConfirmInherit(false) }}
+        footer={(
+          <>
+            <Button ref={cancelRef} onClick={() => setConfirmInherit(false)}>{t('CANCEL', 'Cancel')}</Button>
+            <Button variant='danger' onClick={handleAcceptInherit}>{t('ACCEPT', 'Accept')}</Button>
+          </>
+        )}
       />
     </RuleCard>
   )

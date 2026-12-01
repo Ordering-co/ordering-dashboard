@@ -20,7 +20,7 @@
   min-width: 0;
   border-radius: var(--od-entity-selector-radius);
   cursor: pointer;
-  transition: background-color 600ms ease;
+  transition: background-color var(--od-duration-slow) ease;
 }
 
 .od-ui:where(.od-selection-tree-header):hover,
@@ -47,9 +47,9 @@
 }
 
 .od-ui:where(.od-selection-tree-row) > .od-selection-tree-disclosure .accordion__icon {
-  width: 16px;
-  height: 16px;
-  transition: transform 600ms ease;
+  width: var(--od-x-icon);
+  height: var(--od-x-icon);
+  transition: transform var(--od-duration-slow) ease;
 }
 
 .od-ui:where(.od-selection-tree-row) > .od-selection-tree-disclosure[aria-expanded='true'] .accordion__icon {
@@ -63,10 +63,10 @@
 
 .od-ui:where(.od-selection-tree-row) > .od-selection-tree-selection > span {
   min-width: 0;
-  margin-inline: 12px;
+  margin-inline: var(--od-space-3);
   overflow-wrap: anywhere;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
 }
 
 .od-ui:where(.od-selection-tree-content) {
@@ -78,14 +78,13 @@
   overflow: hidden;
   visibility: inherit;
   transition:
-    grid-template-rows 600ms ease,
-    visibility 0s linear 0s;
+    grid-template-rows var(--od-duration-slow) ease,
+    visibility var(--od-duration-slow) linear;
 }
 
 .od-ui:where(.od-selection-tree-content)[data-state='closed'] {
   grid-template-rows: 0fr;
   visibility: hidden;
-  transition-delay: 0s, 600ms;
 }
 
 .od-ui:where(.od-selection-tree-content) > .od-selection-tree-content-inner {
@@ -97,22 +96,17 @@
 .od-ui:where(.od-selection-tree-skeleton) {
   @apply od-flex od-items-center;
   min-height: var(--od-entity-selector-touch-target);
-  margin-bottom: 16px;
+  margin-bottom: var(--od-space-4);
 }
 
 .od-ui:where(.od-selection-tree-skeleton) > :not(:first-child) {
-  margin-inline: 5px;
+  margin-inline: var(--od-space-1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .od-ui:where(.od-selection-tree-header),
   .od-ui:where(.od-selection-tree-content),
   .od-ui:where(.od-selection-tree-row) > .od-selection-tree-disclosure .accordion__icon {
-    transition-property: none;
-    transition-duration: 0s;
-  }
-
-  .od-ui:where(.od-selection-tree-content)[data-state='closed'] {
-    transition-delay: 0s;
+    transition: none;
   }
 }

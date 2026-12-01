@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage, ContentForm as ContentFormController } from '../../../../../index'
-import { Button } from '../../../styles'
-
-import { Alert } from '../../Shared'
+import { AlertDialog, Button } from '../../Shared/Product'
 import { RichHtmlEditor } from '../../Shared/RichHtmlEditor'
 
 import {
@@ -67,29 +65,27 @@ const ContentFormUI = (props) => {
         </WrapperEditor>
         <ButtonGroupWrapper>
           <Button
-            borderRadius='8px'
-            color='primary'
+            size='lg'
+            variant='primary'
             onClick={() => handleSubmit()}
           >
             {t('ACCEPT', 'Accept')}
           </Button>
           <Button
-            borderRadius='8px'
-            color='secundaryDark'
+            size='lg'
             onClick={() => handleDelete()}
           >
             {t('DELETE', 'Delete')}
           </Button>
         </ButtonGroupWrapper>
       </PageContainer>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('BUSINESS', 'Business')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

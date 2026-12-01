@@ -1,8 +1,8 @@
 import styled, { css, keyframes } from 'styled-components'
 import * as Dialog from '@radix-ui/react-dialog'
 
-// redesign F6h-3 (A2-05): the text of the palette is a role of the brand, not a legacy theme grey: --od-x-text-subtle (5.11:1 on
-// white, 4.84:1 on the Kbd fill, 4.52:1 on the selected row) for what is secondary, --od-action-content for the context chip.
+// redesign F6h-3 (A2-05): the text of the palette is a role of the brand, not a legacy theme grey: --od-x-text-subtle (7.13:1 on
+// white, 6.77:1 on the Kbd fill, 6.32:1 on the selected row) for what is secondary, --od-action-content for the context chip.
 // Nothing else of the old look changes.
 
 const fadeIn = keyframes`

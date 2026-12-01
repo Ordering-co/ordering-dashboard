@@ -1,114 +1,95 @@
 import styled from 'styled-components'
-import { Button, IconButton } from '../../../styles/Buttons'
+import { Button, IconButton } from '../../Shared/Product'
+import './source-code-downloads.css'
 
-export const Page = styled.section`
+export const Page = styled.section.attrs({ className: 'odc-osc-page' })`
   flex: 1;
   min-width: 0;
-  max-height: 100vh;
   overflow: auto;
   box-sizing: border-box;
-  padding: 25px 20px 40px;
+  padding: var(--od-space-5) calc(var(--od-space-4) + var(--od-space-1)) calc(var(--od-space-5) + var(--od-space-4));
   color: var(--od-text, ${props => props.theme.colors.headingColor});
   background: var(--od-bg, ${props => props.theme.colors.backgroundPage});
   font-family: var(--od-font-sans, inherit);
   direction: ${props => props.theme.rtl ? 'rtl' : 'ltr'};
   text-align: ${props => props.theme.rtl ? 'right' : 'left'};
-  font-size: 14px;
-  line-height: 1.6;
-  @media (max-width: 600px) { padding: 20px 16px; }
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-line-body);
 `
-export const Content = styled.div`
-  max-width: 1080px;
+export const Content = styled.div.attrs({ className: 'odc-osc-content' })`
+  max-width: var(--od-x-page-content-wide);
   min-width: 0;
-  h1 { margin: 0; font-size: 20px; line-height: 32px; font-weight: 600; }
-  h2 { margin: 0; font-size: 20px; line-height: 30px; font-weight: 600; }
-  h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
-  > p { max-width: 75ch; }
-  p { margin: 8px 0 16px; }
+  h1, h2 { margin: 0; font-size: var(--od-x-type-title-size); line-height: var(--od-x-leading-title); font-weight: var(--od-font-weight-semibold); }
+  h3 { margin: 0; font-size: var(--od-x-type-lead-size); line-height: var(--od-x-leading-title); font-weight: var(--od-font-weight-semibold); }
+  p { margin: var(--od-space-2) 0 var(--od-space-4); }
   code, pre { font-family: var(--od-font-mono, ui-monospace), monospace; font-variant-ligatures: none; }
   code { color: inherit; overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
-  pre { padding: 12px; background: var(--od-surface-subtle, ${props => props.theme.colors.secundary || props.theme.colors.backgroundPage}); border-radius: 6px; overflow: auto; direction: ltr; text-align: left; }
+  pre { padding: var(--od-space-3); background: var(--od-surface-subtle, ${props => props.theme.colors.secundary || props.theme.colors.backgroundPage}); border-radius: var(--od-radius-component); overflow: auto; direction: ltr; text-align: left; }
   pre code { overflow-wrap: normal; }
   a { color: var(--od-action-content, ${props => props.theme.colors.primary}); text-decoration: underline; }
-  a:focus-visible, summary:focus-visible { outline: 2px solid var(--od-action, ${props => props.theme.colors.primary}); outline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: var(--od-focus-ring-width) solid var(--od-action, ${props => props.theme.colors.primary}); outline-offset: var(--od-focus-ring-offset); }
 `
 export const Header = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--od-space-2);
 `
 export const MenuButton = styled(IconButton)`
-  min-width: 44px;
-  min-height: 44px;
+  && { min-inline-size: var(--od-touch-target-minimum); min-block-size: var(--od-touch-target-minimum); }
   flex-shrink: 0;
-  &:focus-visible { outline: 2px solid var(--od-action, ${props => props.theme.colors.primary}); outline-offset: 2px; }
 `
-export const Product = styled.article`
-  padding: 24px;
+export const Product = styled.article.attrs({ className: 'odc-osc-product' })`
+  padding: var(--od-space-5);
   min-width: 0;
-  border: 1px solid var(--od-border, ${props => props.theme.colors.borderColor});
-  border-radius: 8px;
-  details { margin-top: 16px; border-top: 1px solid var(--od-border, ${props => props.theme.colors.borderColor}); padding-top: 12px; }
-  summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 600; }
-  @media (max-width: 600px) { padding: 16px; }
+  border: var(--od-x-hairline) solid var(--od-border, ${props => props.theme.colors.borderColor});
+  border-radius: var(--od-radius-panel);
+  details { margin-top: var(--od-space-4); border-top: var(--od-x-hairline) solid var(--od-border, ${props => props.theme.colors.borderColor}); padding-top: var(--od-space-3); }
+  summary { cursor: pointer; min-height: var(--od-touch-target-minimum); padding: var(--od-x-space-2-5) 0; font-weight: var(--od-font-weight-semibold); }
 `
-export const Quickstart = styled(Product)`
-  margin-top: 20px;
+export const Quickstart = styled(Product).attrs({ className: 'odc-osc-product odc-osc-quickstart' })`
+  margin-top: calc(var(--od-space-4) + var(--od-space-1));
   border-color: var(--od-action, ${props => props.theme.colors.primary});
-  > p { max-width: 75ch; }
 `
-export const Action = styled(Button)`
-  min-height: 44px;
-  border-radius: 4px;
-  white-space: normal;
-  line-height: 22px;
-  padding: 10px 16px;
-  max-width: 100%;
-  background: ${props => props.outline ? `var(--od-bg, ${props.theme.colors.backgroundPage})` : `var(--od-action, ${props.theme.colors.btnSecondary || props.theme.colors.primary})`};
-  color: ${props => props.outline ? `var(--od-action-content, ${props.theme.colors.btnSecondary || props.theme.colors.primary})` : `var(--od-action-foreground, ${props.theme.colors.primaryContrast || '#FFF'})`};
-  border-color: var(--od-action, ${props => props.theme.colors.btnSecondary || props.theme.colors.primary});
-  &:hover, &:active {
-    background: var(--od-action, ${props => props.theme.colors.btnSecondary || props.theme.colors.primary});
-    color: var(--od-action-foreground, ${props => props.theme.colors.primaryContrast || '#FFF'});
+export const Action = styled(Button).attrs({ className: 'odc-osc-action' })`
+  && {
+    block-size: auto;
+    min-block-size: var(--od-touch-target-minimum);
+    padding: var(--od-x-space-2-5) var(--od-space-4);
+    white-space: normal;
+    max-inline-size: 100%;
   }
-  &:focus-visible { outline: 2px solid var(--od-action, ${props => props.theme.colors.primary}); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { transition: none; }
 `
-export const Actions = styled.div`
+export const Actions = styled.div.attrs({ className: 'odc-osc-actions' })`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
-  > span { font-size: 12px; }
-  @media (max-width: 600px) { ${Action} { width: 100%; } }
+  gap: var(--od-space-3);
+  margin-bottom: var(--od-space-4);
+  > span { font-size: var(--od-x-type-caption-size); }
 `
-export const State = styled.div`
-  margin-top: 24px;
-  padding: 20px 0;
-  p { max-width: 65ch; }
+export const State = styled.div.attrs({ className: 'odc-osc-state' })`
+  margin-top: var(--od-space-5);
+  padding: calc(var(--od-space-4) + var(--od-space-1)) 0;
 `
 
 export const RepositorySection = styled.section`
-  margin-top: 32px;
+  margin-top: var(--od-space-6);
 `
-export const RepositoryGrid = styled.div`
+export const RepositoryGrid = styled.div.attrs({ className: 'odc-osc-grid' })`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-  @media (max-width: 850px) { grid-template-columns: minmax(0, 1fr); }
+  gap: var(--od-space-4);
+  margin-top: var(--od-space-4);
 `
 export const Platform = styled.span`
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--od-space-1);
+  font-size: var(--od-x-type-caption-size);
 `
 export const CopyBlock = styled.div`
-  pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--od-space-3) 0; }
   pre code { overflow-wrap: anywhere; }
   ${Actions} { margin-bottom: 0; }
   details { margin: 0; padding: 0; border: 0; }
-  summary { font-size: 13px; font-weight: 400; }
-
+  summary { font-size: var(--od-x-type-ui-size); font-weight: var(--od-font-weight-regular); }
 `

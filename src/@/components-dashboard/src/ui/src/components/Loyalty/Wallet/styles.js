@@ -69,6 +69,10 @@ export const Tab = styled.div`
 `
 
 export const SkeletonWrapper = styled.div`
+  > .odc-skeleton + .odc-skeleton {
+    margin-block-start: var(--od-space-2);
+  }
+
   h1 {
     margin-top: 0;
     margin-bottom: 20px;

@@ -30,7 +30,7 @@
 }
 
 .od-ui:where(.od-color-picker-panel) .sketch-picker [title][tabindex='0'] {
-  box-shadow: inset 0 0 0 1px var(--od-color-picker-swatch-boundary) !important;
+  box-shadow: inset 0 0 0 var(--od-stroke) var(--od-color-picker-swatch-boundary) !important;
 }
 
 .od-ui:where(.od-color-picker-trigger):disabled {
@@ -39,12 +39,12 @@
 }
 
 .od-ui:where(.od-color-picker-value) {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  margin-inline-end: 10px;
+  width: var(--od-touch-target-minimum);
+  height: var(--od-touch-target-minimum);
+  min-width: var(--od-touch-target-minimum);
+  margin-inline-end: var(--od-x-space-2-5);
   background-color: var(--od-color-picker-value, var(--od-color-picker-subtle));
-  border: 1px solid var(--od-color-picker-border);
+  border: var(--od-stroke) solid var(--od-color-picker-border);
   border-radius: 50%;
 }
 
@@ -54,15 +54,15 @@
 }
 
 .od-ui:where(.od-color-picker-panel) {
-  --od-color-picker-slider-height: 10px;
-  --od-color-picker-preview-size: 24px;
+  --od-color-picker-slider-height: var(--od-x-space-2-5);
+  --od-color-picker-preview-size: var(--od-space-5);
   position: absolute;
   z-index: calc(var(--od-x-layer-chrome) - 1);
   top: 100%;
   left: 0;
   width: fit-content;
   max-width: 100vw;
-  margin-top: 5px;
+  margin-top: var(--od-space-1);
   overflow-x: auto;
   background: var(--od-color-picker-surface);
   border-radius: var(--od-color-picker-radius);
@@ -78,7 +78,7 @@
   .od-ui:where(.od-color-picker-panel) .sketch-picker > .flexbox-fix:has(input) {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 4px;
+    gap: var(--od-space-1);
   }
 
   .od-ui:where(.od-color-picker-panel) .sketch-picker > .flexbox-fix:has(input) > div {
@@ -87,7 +87,7 @@
   }
 
   .od-ui:where(.od-color-picker-panel) .sketch-picker > .flexbox-fix:has(input) > div:first-child {
-    flex-basis: 60px !important;
+    flex-basis: var(--od-space-8) !important;
   }
 
   .od-ui:where(.od-color-picker-panel) .sketch-picker input {
@@ -95,13 +95,13 @@
     width: 100% !important;
     min-width: var(--od-color-picker-touch-target);
     min-height: var(--od-color-picker-touch-target);
-    padding: 4px !important;
+    padding: var(--od-space-1) !important;
   }
 
   .od-ui:where(.od-color-picker-panel) .sketch-picker > .flexbox-fix:last-child > div {
     width: var(--od-color-picker-touch-target) !important;
     height: var(--od-color-picker-touch-target) !important;
-    margin: 0 8px 8px 0 !important;
+    margin: 0 var(--od-space-2) var(--od-space-2) 0 !important;
   }
 
   .od-ui:where(.od-color-picker-panel) .sketch-picker [title][tabindex='0'] {

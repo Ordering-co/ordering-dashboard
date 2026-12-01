@@ -1,4 +1,5 @@
 import { test, expect, fixtureUrl } from './fixtures'
+import { expectTouchTarget } from '../touch-target'
 import { tokens } from '../../src/brand/ordering.tokens.generated'
 
 const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(part => parseInt(part, 16)).join(', ')})`
@@ -10,11 +11,6 @@ const contrast = (foreground, background) => {
   const a = luminance(foreground)
   const b = luminance(background)
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-}
-const composite = (foreground, background, opacity) => {
-  const foregroundRgb = parseRgb(foreground)
-  const backgroundRgb = parseRgb(background)
-  return `rgb(${foregroundRgb.map((value, index) => Math.round(value * opacity + backgroundRgb[index] * (1 - opacity))).join(', ')})`
 }
 
 const trigger = scope => scope.locator('[role="button"][aria-expanded]').first()
@@ -178,7 +174,9 @@ test('FirstSelect preserves loading, disabled, edit, delete, scalar, and paginat
 
   const loading = page.getByTestId('first-loading')
   await trigger(loading).click()
-  await expect(loading.locator('.react-loading-skeleton')).toHaveCount(3)
+  const skeletons = loading.locator('.odc-skeleton')
+  await expect(skeletons).toHaveCount(3)
+  await expect(skeletons.first()).toHaveCSS('block-size', '20px')
 
   const main = page.getByTestId('first-main')
   const mainTrigger = trigger(main)
@@ -194,15 +192,20 @@ test('FirstSelect preserves loading, disabled, edit, delete, scalar, and paginat
   await page.keyboard.press('Tab')
   await expect(main.getByPlaceholder('Search First options')).toBeFocused()
   const beta = main.getByRole('option').filter({ hasText: 'Beta editable' })
-  await expect(beta.getByRole('button', { name: 'Edit', exact: true })).not.toHaveAttribute('type')
-  await beta.getByRole('button', { name: 'Edit', exact: true }).click()
+  const edit = beta.getByRole('button', { name: 'Edit', exact: true })
+  const submits = page.getByTestId('first-submits')
+  await expect(edit).toHaveAttribute('type', 'button')
+  await expect(submits).toHaveText('0')
+  await edit.click()
   await expect(page.getByTestId('edit-receipt')).toHaveText('beta:1')
-  await expect(page.getByTestId('first-submits')).toHaveText('0')
+  await expect(mainTrigger).toBeFocused()
+  await expect(submits).toHaveText('0')
   await expect(page.getByTestId('first-receipt')).toHaveText('null')
   await mainTrigger.click()
   await expect(beta.getByRole('button', { name: 'Delete', exact: true })).toHaveAttribute('type', 'button')
   await beta.getByRole('button', { name: 'Delete', exact: true }).click()
   await expect(page.getByTestId('delete-receipt')).toHaveText('beta')
+  await expect(submits).toHaveText('0')
   await expect(page.getByTestId('first-receipt')).toHaveText('null')
   await mainTrigger.click()
   await beta.focus()
@@ -214,7 +217,7 @@ test('FirstSelect preserves loading, disabled, edit, delete, scalar, and paginat
   await main.getByPlaceholder('Search First options').fill('editable')
   await page.waitForTimeout(800)
   await expect(page.getByTestId('first-search')).toHaveText('editable')
-  await main.getByRole('button', { name: 'Page 2', exact: true }).click()
+  await main.getByRole('button', { name: 'Next page', exact: true }).click()
   await expect(page.getByTestId('first-page')).toHaveText('2')
   await page.keyboard.press('Escape')
   await expect(mainTrigger).toHaveAttribute('aria-expanded', 'false')
@@ -282,7 +285,7 @@ for (const mode of ['light', 'dark']) {
       await expect(page.getByTestId('first-search')).toHaveText('draft')
       await expect(search).toHaveCount(0)
       await trigger(main).click()
-      // Main (804768e2, ): SearchBar shows a search set from outside on mount (never while typing), so the remount reflects the retained value.
+      // Reopening the select must restore its retained search.
       await expect(search).toHaveValue('draft')
       await expect(page.getByTestId('first-search')).toHaveText('draft')
       await page.mouse.click(4, 4)
@@ -325,7 +328,7 @@ for (const mode of ['light', 'dark']) {
   }
 }
 
-test('MultiSelect, SearchBar, and Pagination preserve their callback payloads and form behavior', async ({ page }) => {
+test('MultiSelect preserves callback payloads and form behavior', async ({ page }) => {
   await page.goto(fixtureUrl('surface=selects&mode=light'))
   const multi = page.getByTestId('multi-main')
   const multiTrigger = trigger(multi)
@@ -358,44 +361,6 @@ test('MultiSelect, SearchBar, and Pagination preserve their callback payloads an
   await expect(trigger(loading)).toHaveAttribute('aria-expanded', 'true')
   await trigger(loading).click()
   await expect(trigger(loading)).toHaveAttribute('aria-expanded', 'false')
-
-  const immediate = page.getByTestId('search-immediate').getByRole('textbox')
-  await immediate.fill('instant')
-  await expect(page.getByTestId('immediate-search')).toHaveText('instant')
-  const clear = page.getByTestId('search-immediate').getByRole('button', { name: 'Clear search', exact: true })
-  await expect(clear).toHaveCSS('opacity', '1')
-  const clearColors = await effectiveColors(clear)
-  const clearOpacity = Number(await clear.evaluate(element => getComputedStyle(element).opacity))
-  expect(clearOpacity).toBe(1)
-  expect(contrast(composite(clearColors.color, clearColors.background, clearOpacity), clearColors.background)).toBeGreaterThanOrEqual(3)
-  await clear.click()
-  await expect(page.getByTestId('immediate-search')).toHaveText('')
-  await expect(immediate).toHaveValue('')
-  await expect(immediate).toBeFocused()
-
-  const lazy = page.getByTestId('search-lazy').getByRole('textbox')
-  await lazy.fill('delayed')
-  await page.waitForTimeout(700)
-  await expect(page.getByTestId('lazy-search')).toHaveText('')
-  await page.waitForTimeout(100)
-  await expect(page.getByTestId('lazy-search')).toHaveText('delayed')
-  await expect(page.getByTestId('custom-search-input')).toHaveAttribute('name', 'search')
-  await expect(page.getByTestId('custom-search-input')).toHaveAttribute('autocomplete', 'off')
-
-  const pagination = page.getByTestId('pagination-main')
-  await expect(pagination.getByText('...', { exact: true })).toHaveCount(2)
-  const active = pagination.getByRole('button', { name: 'Page 5', exact: true })
-  await expect(active).toHaveAttribute('aria-current', 'page')
-  await active.click()
-  await expect(page.getByTestId('page-receipt')).toHaveText('null')
-  await pagination.getByRole('button', { name: 'Previous page', exact: true }).focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByTestId('page-receipt')).toHaveText('4')
-  const sizeTrigger = trigger(pagination)
-  await sizeTrigger.click()
-  await option(pagination, '25').click()
-  await expect(page.getByTestId('page-size')).toHaveText('25')
-  await expect(page.getByTestId('pagination-hidden').getByText('Items per page')).toHaveCount(0)
 })
 
 for (const mode of ['light', 'dark']) {
@@ -432,8 +397,8 @@ for (const mode of ['light', 'dark']) {
     await expect(page.getByTestId('first-disabled').locator('.select')).toHaveCSS('background-color', rgb(tokens.theme[mode].semantic.surface.subtle))
     const loading = page.getByTestId('first-loading')
     await trigger(loading).click()
-    await expect(loading.locator('.react-loading-skeleton')).toHaveCount(3)
-    const placeholder = await placeholderColors(page.getByTestId('search-immediate').getByRole('textbox'))
+    await expect(loading.locator('.odc-skeleton')).toHaveCount(3)
+    const placeholder = await placeholderColors(page.getByTestId('search-immediate').getByRole('searchbox'))
     expect(contrast(placeholder.color, placeholder.background)).toBeGreaterThanOrEqual(4.5)
     for (const standard of ['standard-popper', 'standard-first', 'standard-multi']) {
       expect((await page.getByTestId(standard).locator('.select, .multi-select').first().boundingBox()).height).toBeGreaterThanOrEqual(parseFloat(tokens.component.density.compactControlHeight))
@@ -458,8 +423,8 @@ for (const mode of ['light', 'dark']) {
     await expect(trigger(first)).toHaveCSS('transition-duration', '0s')
     await expect(first.getByRole('option').filter({ hasText: 'Beta editable' })).toHaveCSS('transition-duration', '0s')
     for (const id of ['multi-main', 'multi-text']) {
-      await expect(trigger(page.getByTestId(id))).toHaveCSS('padding-left', '9px')
-      await expect(trigger(page.getByTestId(id))).toHaveCSS('padding-right', '9px')
+      await expect(trigger(page.getByTestId(id))).toHaveCSS('padding-left', '8px')
+      await expect(trigger(page.getByTestId(id))).toHaveCSS('padding-right', '8px')
     }
 
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -536,111 +501,154 @@ test.describe('coarse StandardField targets', () => {
 })
 
 for (const mode of ['light', 'dark']) {
-  test(`SearchBar ${mode} keeps native input identity, implicit submit and clear focus`, async ({ page }) => {
+  test(`SearchField ${mode} keeps native input identity, FormData and clear focus`, async ({ page }) => {
     await page.goto(fixtureUrl(`surface=selects&mode=${mode}`))
     const form = page.getByTestId('search-immediate')
-    const input = form.getByRole('textbox')
-    await expect(input).not.toHaveAttribute('id')
-    await expect(input).not.toHaveAttribute('value')
+    const input = form.getByRole('searchbox', { name: 'Immediate search' })
+    const frame = form.locator('.odc-search')
+    await expect(input).toHaveAttribute('type', 'search')
+    await expect(input).toHaveAttribute('name', 'search')
+    await expect(input).toHaveAttribute('autocomplete', 'off')
     await input.evaluate(element => { window.__searchNativeNode = element })
     await input.fill('native-enter')
     await expect(page.getByTestId('immediate-search')).toHaveText('native-enter')
     expect(await input.evaluate(element => element === window.__searchNativeNode)).toBe(true)
+    await expect(frame).toHaveCSS('height', tokens.component.density.compactControlHeight)
+    await expect(frame).toHaveCSS('background-color', rgb(tokens.theme[mode].semantic.background))
+    await expect(frame).toHaveCSS('outline-color', rgb(tokens.theme[mode].semantic.action.focus))
+    await expect(frame).toHaveCSS('outline-width', tokens.component.focusRing.width)
+    await expect(frame).toHaveCSS('outline-offset', tokens.component.focusRing.offset)
     await input.press('Enter')
     await expect(page.getByTestId('search-submits')).toHaveText('1')
     await expect(page.getByTestId('search-form-data')).toHaveText('[["search","native-enter"]]')
     const clear = form.getByRole('button', { name: 'Clear search', exact: true })
     await expect(clear).toHaveAttribute('type', 'button')
-    await clear.focus()
-    await clear.press('Space')
+    await expect(clear).toHaveCSS('opacity', '1')
+    const clearColors = await effectiveColors(clear)
+    expect(contrast(clearColors.color, clearColors.background)).toBeGreaterThanOrEqual(3)
+    await page.keyboard.press('Tab')
+    await expect(clear).toBeFocused()
+    await page.keyboard.press('Space')
     await expect(input).toHaveValue('')
     await expect(input).toBeFocused()
+    await expect(clear).toHaveCount(0)
     await expect(page.getByTestId('search-submits')).toHaveText('1')
+    await expect(page.getByTestId('search-clears')).toHaveText('1')
     await expect(page.getByTestId('immediate-search')).toHaveText('')
     expect(await input.evaluate(element => element === window.__searchNativeNode)).toBe(true)
   })
 }
 
-for (const mode of ['light', 'dark']) {
-  test(`SearchBar ${mode} applies derived attrs after direct custom-input props`, async ({ page }) => {
-    await page.goto(fixtureUrl(`surface=selects&mode=${mode}`))
-    await expect(page.getByRole('textbox', { name: 'Final custom search style' })).toHaveCSS('min-height', 'auto')
-    await expect(page.getByRole('textbox', { name: 'Final default search style' })).toHaveCSS('min-height', '32px')
-  })
-}
-
-test.describe('SearchBar coarse content space', () => {
+test.describe('SearchField coarse content space', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 844 } })
   for (const rtl of [false, true]) {
-    test(`SearchBar reserves the clear target beside long input text rtl=${rtl}`, async ({ page }, testInfo) => {
+    test(`SearchField reserves the clear target beside long input text rtl=${rtl}`, async ({ page }, testInfo) => {
       await page.goto(fixtureUrl(`surface=selects&mode=light&rtl=${rtl}`))
       const scope = page.getByTestId('search-immediate')
-      const input = scope.getByRole('textbox')
+      const input = scope.getByRole('searchbox', { name: 'Immediate search' })
       await input.fill('A long search query with a visible final word: ENDING')
       const clear = scope.getByRole('button', { name: 'Clear search' })
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
+      await expectTouchTarget(clear, { label: 'Clear search' })
       const fieldBox = await input.boundingBox()
       const clearBox = await clear.boundingBox()
-      const padding = await input.evaluate(element => {
-        const style = getComputedStyle(element)
-        return { left: parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth), right: parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth) }
-      })
-      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
-      await scope.screenshot({ path: testInfo.outputPath(`default-search-coarse-${rtl}.png`) })
-      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
-      if (rtl) expect(fieldBox.x + padding.left).toBeGreaterThanOrEqual(clearBox.x + clearBox.width)
-      else expect(fieldBox.x + fieldBox.width - padding.right).toBeLessThanOrEqual(clearBox.x)
+      if (rtl) expect(fieldBox.x).toBeGreaterThanOrEqual(clearBox.x + clearBox.width)
+      else expect(fieldBox.x + fieldBox.width).toBeLessThanOrEqual(clearBox.x)
+      await scope.screenshot({ path: testInfo.outputPath(`product-search-coarse-${rtl}.png`) })
     })
   }
 })
 
+test('Product Pagination handles keyboard navigation, size payloads and focus at the page boundary', async ({ page }) => {
+  await page.goto(fixtureUrl('surface=selects&mode=light'))
+  const pager = page.getByRole('navigation', { name: 'Pagination fixture', exact: true })
+  const jump = pager.getByRole('textbox', { name: 'Page number' })
+  const previous = pager.getByRole('button', { name: 'Previous page' })
+  const size = pager.getByRole('button', { name: 'Items per page 10' })
+  const status = pager.getByRole('status')
+  await expect(status).toHaveText('Page 5 of 10')
+  await expect(jump).toHaveValue('5')
+  await jump.press('Enter')
+  await expect(page.getByTestId('page-receipt')).toHaveText('null')
+  await expect(previous).toHaveAttribute('type', 'button')
+  await previous.press('Enter')
+  await expect(page.getByTestId('page-receipt')).toHaveText('4')
+  await expect(status).toHaveText('Page 4 of 10')
+  await expect(previous).toBeFocused()
+
+  await jump.fill('7')
+  await jump.press('Escape')
+  await expect(jump).toHaveValue('4')
+  await jump.fill('5')
+  await jump.press('Enter')
+  await expect(page.getByTestId('page-receipt')).toHaveText('5')
+  await expect(jump).toBeFocused()
+
+  await size.press('Enter')
+  const menu = page.getByRole('menu')
+  await expect(menu.getByRole('menuitemradio', { name: '10', exact: true })).toHaveAttribute('aria-checked', 'true')
+  await menu.getByRole('menuitemradio', { name: '25', exact: true }).press('Enter')
+  await expect(menu).toHaveCount(0)
+  await expect(page.getByTestId('page-size-receipt')).toHaveText('[25,2]')
+  await expect(pager.getByRole('button', { name: 'Items per page 25' })).toBeFocused()
+  await expect(status).toHaveText('Page 2 of 4')
+  await expect(pager.getByText('Showing 26–50 of 100')).toBeVisible()
+
+  await previous.press('Space')
+  await expect(previous).toBeDisabled()
+  await expect(jump).toBeFocused()
+  await expect(status).toHaveText('Page 1 of 4')
+  await expect(page.getByTestId('product-pagination-submits')).toHaveText('0')
+  const hidden = page.getByRole('navigation', { name: 'Hidden page size fixture' })
+  await expect(hidden.getByText('Items per page')).toHaveCount(0)
+})
+
 for (const mode of ['light', 'dark']) {
-  test(`Pagination ${mode} preserves governed hover and disabled backgrounds`, async ({ page }) => {
+  test(`Product Pagination ${mode} renders governed border, hover, disabled and focus styles`, async ({ page }) => {
     await page.goto(fixtureUrl(`surface=selects&mode=${mode}`))
-    const scope = page.getByTestId('pagination-main')
-    await expect(trigger(scope)).toHaveCSS('border-color', rgb(tokens.theme[mode].semantic.border.strong))
-    await scope.getByRole('button', { name: 'Page 5', exact: true }).hover()
-    await expect(scope.getByRole('button', { name: 'Page 5', exact: true })).toHaveCSS('background-color', rgb(tokens.theme[mode].semantic.action.hover))
-    await scope.getByRole('button', { name: 'Page 1', exact: true }).click()
-    const previous = scope.getByRole('button', { name: 'Previous page', exact: true })
+    const pager = page.getByRole('navigation', { name: 'Pagination fixture', exact: true })
+    const size = pager.getByRole('button', { name: 'Items per page 10' })
+    const jump = pager.getByRole('textbox', { name: 'Page number' })
+    const previous = pager.getByRole('button', { name: 'Previous page' })
+    const hover = await previous.evaluate(element => getComputedStyle(element).getPropertyValue('--od-x-hover').trim())
+    await expect(size).toHaveCSS('border-color', rgb(tokens.theme[mode].semantic.border.default))
+    await previous.hover()
+    await expect(previous).toHaveCSS('background-color', rgb(hover))
+    await size.focus()
+    await page.keyboard.press('Tab')
+    await expect(jump).toBeFocused()
+    await expect(jump).toHaveCSS('outline-color', rgb(tokens.theme[mode].semantic.action.focus))
+    await expect(jump).toHaveCSS('outline-width', tokens.component.focusRing.width)
+
+    await jump.fill('1')
+    await jump.press('Enter')
     await expect(previous).toBeDisabled()
     await previous.hover()
-    await previous.evaluate(async element => {
-      getComputedStyle(element).backgroundColor
-      await Promise.all(element.getAnimations().filter(animation => Number.isFinite(animation.effect.getComputedTiming().endTime)).map(animation => animation.finished.catch(() => {})))
-    })
     await expect(previous).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(page.getByTestId('page-receipt')).toHaveText('1')
   })
 }
 
-test('Pagination native polymorphism keeps as styling, forwardedAs refs and form types', async ({ page }) => {
+test('legacy PaginationButton retains as styling, forwardedAs refs and implicit submit', async ({ page }) => {
   await page.goto(fixtureUrl('surface=selects&mode=light'))
-  for (const family of ['numbered', 'compact']) {
-    const anchor = page.getByTestId(`pager-${family}-as`)
-    const button = page.getByTestId(`pager-${family}-forwarded`)
-    expect(await anchor.evaluate(element => element.tagName)).toBe('A')
-    await expect(anchor).toHaveCSS('border-radius', '999px')
-    await expect(anchor).toHaveCSS('min-height', '32px')
-    expect(await button.evaluate(element => element.tagName)).toBe('BUTTON')
-    await expect(button).toHaveAttribute('as', 'a')
-  }
-  const numbered = page.getByTestId('pager-numbered-forwarded')
+  const anchor = page.getByRole('link', { name: 'C', exact: true })
   const compact = page.getByTestId('pager-compact-forwarded')
-  await expect(numbered).toHaveAttribute('type', 'button')
+  expect(await anchor.evaluate(element => element.tagName)).toBe('A')
+  await expect(anchor).toHaveCSS('border-radius', '999px')
+  await expect(anchor).toHaveCSS('min-height', '32px')
+  expect(await compact.evaluate(element => element.tagName)).toBe('BUTTON')
+  await expect(compact).toHaveAttribute('as', 'a')
   await expect(compact).not.toHaveAttribute('type')
   expect(await compact.evaluate(element => element === window.__paginationButtonRef)).toBe(true)
-  await numbered.click()
   await expect(page.getByTestId('pagination-probe-submits')).toHaveText('0')
   await compact.click()
   await expect(page.getByTestId('pagination-probe-submits')).toHaveText('1')
   expect(await compact.evaluate(element => element === window.__paginationButtonRef)).toBe(true)
 })
 
-test('tenant action remains exact for selected options and current pages', async ({ page }) => {
+test('tenant action remains exact for selected legacy Select options', async ({ page }) => {
   await page.goto(fixtureUrl('surface=selects&mode=light&tenant=%23123456'))
   await expect(page.getByTestId('resolved-action')).toHaveText('#123456')
-  const pagination = page.getByTestId('pagination-main')
-  await expect(pagination.getByRole('button', { name: 'Page 5', exact: true })).toHaveCSS('background-color', 'rgb(18, 52, 86)')
   const popper = page.getByTestId('popper-main')
   await trigger(popper).click()
   await expect(option(popper, 'Alpha option')).toHaveCSS('color', 'rgb(18, 52, 86)')
@@ -666,15 +674,11 @@ test.describe('coarse select targets', () => {
         await expect(control).toHaveAttribute('aria-expanded', 'false')
       }
       const search = page.getByTestId('search-immediate')
-      await search.getByRole('textbox').fill('clear me')
-      const clearBox = await search.getByRole('button', { name: 'Clear search', exact: true }).boundingBox()
-      expect(clearBox.height).toBeGreaterThanOrEqual(44)
-      expect(clearBox.width).toBeGreaterThanOrEqual(44)
-      const pagination = page.getByTestId('pagination-main')
-      for (const control of await pagination.getByRole('button').all()) {
-        const box = await control.boundingBox()
-        expect(box.height).toBeGreaterThanOrEqual(44)
-        expect(box.width).toBeGreaterThanOrEqual(44)
+      await search.getByRole('searchbox', { name: 'Immediate search' }).fill('clear me')
+      await expectTouchTarget(search.getByRole('button', { name: 'Clear search', exact: true }), { label: 'Clear search' })
+      const pager = page.getByRole('navigation', { name: 'Pagination fixture', exact: true })
+      for (const control of [...await pager.getByRole('button').all(), pager.getByRole('textbox', { name: 'Page number' })]) {
+        await expectTouchTarget(control, { label: await control.getAttribute('aria-label') || 'Items per page', keepsVisible: true })
       }
     })
   }
@@ -703,19 +707,20 @@ for (const mode of ['light', 'dark']) {
     await page.keyboard.press('Shift+Tab')
     await expect(control).toBeFocused()
 
-    const size = scope.locator('[role="button"][aria-haspopup="listbox"]').last()
-    await size.focus()
-    await page.keyboard.press('Tab')
-    // Chromium includes the narrow, scrollable page-size label in native Tab order.
-    const sizeLabel = size.locator('.header')
-    await expect(sizeLabel).toBeFocused()
-    await page.keyboard.press('Tab')
+    const pager = scope.getByRole('navigation', { name: 'Pagination', exact: true })
+    const size = pager.getByRole('button', { name: 'Items per page 10', exact: true })
+    const jump = pager.getByRole('textbox', { name: 'Page', exact: true })
+    const next = pager.getByRole('button', { name: 'Next page', exact: true })
     const witness = page.getByRole('textbox', { name: 'Multi reset witness' })
-    await expect(witness).toBeFocused()
-    await page.keyboard.press('Shift+Tab')
-    await expect(sizeLabel).toBeFocused()
-    await page.keyboard.press('Shift+Tab')
-    await expect(size).toBeFocused()
+    await size.focus()
+    for (const target of [jump, next, witness]) {
+      await page.keyboard.press('Tab')
+      await expect(target).toBeFocused()
+    }
+    for (const target of [next, jump, size]) {
+      await page.keyboard.press('Shift+Tab')
+      await expect(target).toBeFocused()
+    }
     await expect(control).toHaveAttribute('aria-expanded', 'true')
     await witness.fill('edited')
     await removeAlpha.press('Space')

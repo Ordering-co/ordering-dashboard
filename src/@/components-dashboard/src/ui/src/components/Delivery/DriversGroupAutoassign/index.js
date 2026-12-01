@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { useLanguage, DriversGroupAutoassign as DriversGroupAutoassignController } from '../../../../../index'
-import { PlusSquare, GeoAlt } from 'react-bootstrap-icons'
+import { MapPin, SquarePlus } from '../../Shared/Icon'
 import { useTheme } from 'styled-components'
 import { DragScroll } from '../../Shared'
-import { Checkbox, Input } from '../../../styles'
+import { Checkbox, TextField } from '../../Shared/Product'
 
 import {
   AutoassignContainer,
@@ -105,61 +105,55 @@ const DriversGroupAutoassignUI = (props) => {
               <CustomItem
                 active={autoAssign === 6}
               >
-                <PlusSquare aria-hidden='true' />
+                <SquarePlus aria-hidden='true' />
                 <span>{t('CUSTOM', 'Custom')}</span>
               </CustomItem>
             </AutoassignItem>
           </DragScroll>
           <ForcedAssignSettingWrapper>
             <Checkbox
-              id='drivers-group-autoassign-forced-assignment'
-              checked={changesState?.autoassign_forced_assignment ?? curDriversGroup?.autoassign_forced_assignment}
-              onChange={e => onChangeSave({ autoassign_forced_assignment: e.target.checked })}
-            />
-            <label htmlFor='drivers-group-autoassign-forced-assignment'>{t('AUTO_ASSIGN_FORCED_ASSIGNMENT', 'Forced assignment')}</label>
+              checked={Boolean(changesState?.autoassign_forced_assignment ?? curDriversGroup?.autoassign_forced_assignment)}
+              onCheckedChange={checked => onChangeSave({ autoassign_forced_assignment: checked })}
+            >
+              {t('AUTO_ASSIGN_FORCED_ASSIGNMENT', 'Forced assignment')}
+            </Checkbox>
           </ForcedAssignSettingWrapper>
         </>
       )}
 
       <MaxDistanceCustomerContainer>
-        <div>
-          <label htmlFor='drivers-group-autoassign-customer-max-distance'>{t('MAX_CUSTOMER_DISTANCE_FROM_BUSINESS', 'Max distance between customer and business')}</label>
-          <p id='drivers-group-autoassign-customer-max-distance-hint'>{t('EMPTY_OR_0_TO_DISABLED', 'Empty or 0 to disable')}</p>
-        </div>
-        <Input
+        <TextField
           id='drivers-group-autoassign-customer-max-distance'
-          aria-describedby='drivers-group-autoassign-customer-max-distance-hint'
+          label={t('MAX_CUSTOMER_DISTANCE_FROM_BUSINESS', 'Max distance between customer and business')}
+          hint={t('EMPTY_OR_0_TO_DISABLED', 'Empty or 0 to disable')}
           name='autoassign_customer_max_distance_from_business'
           value={changesState?.autoassign_customer_max_distance_from_business ?? curDriversGroup?.autoassign_customer_max_distance_from_business ?? ''}
           placeholder={`00 ${t('METTERS', 'Meters')}`}
-          onChange={e => handleChangeInput(e)}
+          onChange={(_value, e) => handleChangeInput(e)}
         />
       </MaxDistanceCustomerContainer>
 
       <MaxDistanceCustomerContainer>
-        <div>
-          <label htmlFor='drivers-group-autoassign-max-azimuth-diff'>{t('MAXIMUM_ORIENTATION_DIFFERENCE', 'Maximum orientation difference')} ({t('ONLY_FOR_INDIVIDUAL_ORDERS', 'Only for individual orders')})</label>
-          <p id='drivers-group-autoassign-max-azimuth-diff-hint'>{t('MAXIMUM_ORIENTATION_DIFFERENCE_DESC', 'Maximum angular difference (in degrees) between delivery orientations assigned to the same driver. Lower values group orders heading the same way. Leave empty to disable.')}</p>
-        </div>
-        <Input
+        <TextField
           id='drivers-group-autoassign-max-azimuth-diff'
-          aria-describedby='drivers-group-autoassign-max-azimuth-diff-hint'
+          label={`${t('MAXIMUM_ORIENTATION_DIFFERENCE', 'Maximum orientation difference')} (${t('ONLY_FOR_INDIVIDUAL_ORDERS', 'Only for individual orders')})`}
+          hint={t('MAXIMUM_ORIENTATION_DIFFERENCE_DESC', 'Maximum angular difference (in degrees) between delivery orientations assigned to the same driver. Lower values group orders heading the same way. Leave empty to disable.')}
           name='autoassign_max_azimuth_diff'
           value={changesState?.autoassign_max_azimuth_diff ?? curDriversGroup?.autoassign_max_azimuth_diff ?? ''}
           placeholder='e.g. 90'
-          onChange={e => handleChangeAzimuthInput(e)}
+          onChange={(_value, e) => handleChangeAzimuthInput(e)}
         />
       </MaxDistanceCustomerContainer>
 
       <RowGroupContainer>
         <div>
           <FieldContainer>
-            <label htmlFor='drivers-group-autoassign-amount-drivers'>{t('AUTO_ASSIGN_GROUP_ORDERS_TO_DRIVERS', 'Auto assign the order of group to this amount of drivers')}</label>
-            <Input
+            <TextField
               id='drivers-group-autoassign-amount-drivers'
+              label={t('AUTO_ASSIGN_GROUP_ORDERS_TO_DRIVERS', 'Auto assign the order of group to this amount of drivers')}
               name='autoassign_amount_drivers'
               value={changesState?.autoassign_amount_drivers ?? curDriversGroup?.autoassign_amount_drivers ?? ''}
-              onChange={e => handleChangeInput(e)}
+              onChange={(_value, e) => handleChangeInput(e)}
               readOnly={(changesState?.type === 0 || (typeof changesState?.type === 'undefined' && curDriversGroup?.type === 0)) && autoAssign <= 3}
             />
           </FieldContainer>
@@ -168,20 +162,20 @@ const DriversGroupAutoassignUI = (props) => {
           <CheckboxContainer>
             <CheckboxWrapper>
               <Checkbox
-                id='drivers-group-autoassign-autoaccept-by-driver'
-                checked={changesState?.autoassign_autoaccept_by_driver ?? curDriversGroup?.autoassign_autoaccept_by_driver}
-                onChange={e => onChangeSave({ autoassign_autoaccept_by_driver: e.target.checked })}
-              />
-              <label htmlFor='drivers-group-autoassign-autoaccept-by-driver'>{t('ORDER_CONFIRMED_ACCEPTED_BY_DRIVER', 'Accepted by driver')}</label>
+                checked={Boolean(changesState?.autoassign_autoaccept_by_driver ?? curDriversGroup?.autoassign_autoaccept_by_driver)}
+                onCheckedChange={checked => onChangeSave({ autoassign_autoaccept_by_driver: checked })}
+              >
+                {t('ORDER_CONFIRMED_ACCEPTED_BY_DRIVER', 'Accepted by driver')}
+              </Checkbox>
             </CheckboxWrapper>
             {(typeof changesState?.autoassign_autoaccept_by_driver === 'undefined' ? !curDriversGroup?.autoassign_autoaccept_by_driver : !changesState?.autoassign_autoaccept_by_driver) && (
               <CheckboxWrapper>
                 <Checkbox
-                  id='drivers-group-autoassign-autoassign-driver'
-                  checked={changesState?.autoassign_autoassign_driver ?? curDriversGroup?.autoassign_autoassign_driver}
-                  onChange={e => onChangeSave({ autoassign_autoassign_driver: e.target.checked })}
-                />
-                <label htmlFor='drivers-group-autoassign-autoassign-driver'>{t('AUTO_ASSIGNED', 'Auto assigned')}</label>
+                  checked={Boolean(changesState?.autoassign_autoassign_driver ?? curDriversGroup?.autoassign_autoassign_driver)}
+                  onCheckedChange={checked => onChangeSave({ autoassign_autoassign_driver: checked })}
+                >
+                  {t('AUTO_ASSIGNED', 'Auto assigned')}
+                </Checkbox>
               </CheckboxWrapper>
             )}
           </CheckboxContainer>
@@ -194,24 +188,24 @@ const DriversGroupAutoassignUI = (props) => {
         <FieldContainer as='fieldset'>
           <legend>{t('AUTO_REJECT_ORDER_GROUP_AFTER', 'Auto reject Orders After')}</legend>
           <InputsGroup>
-            <Input
+            <TextField
               aria-label={t('HOURS', 'Hours')}
               value={autoRejectOrderGroup?.hour ?? ''}
-              onChange={e => onChangeAutoRejectOrderGroup(e.target.value, 'hour')}
+              onChange={value => onChangeAutoRejectOrderGroup(value, 'hour')}
             />
             <strong aria-hidden='true'>&#8282;</strong>
-            <Input
+            <TextField
               aria-label={t('MINUTES', 'Minutes')}
               value={autoRejectOrderGroup?.minute ?? ''}
-              onChange={e => onChangeAutoRejectOrderGroup(e.target.value, 'minute')}
-              maxlength='2'
+              onChange={value => onChangeAutoRejectOrderGroup(value, 'minute')}
+              maxLength={2}
             />
             <strong aria-hidden='true'>&#8282;</strong>
-            <Input
+            <TextField
               aria-label={t('SECONDS', 'Seconds')}
               value={autoRejectOrderGroup?.second ?? ''}
-              onChange={e => onChangeAutoRejectOrderGroup(e.target.value, 'second')}
-              maxlength='2'
+              onChange={value => onChangeAutoRejectOrderGroup(value, 'second')}
+              maxLength={2}
             />
           </InputsGroup>
         </FieldContainer>
@@ -220,36 +214,36 @@ const DriversGroupAutoassignUI = (props) => {
         <RowGroupContainer>
           <div>
             <FieldContainer isBlue={curArea === 1}>
-              <label htmlFor='drivers-group-autoassign-initial-radius'>{t('INITIAL_RADIUS', 'Initial radius in meters')}</label>
-              <Input
+              <TextField
                 id='drivers-group-autoassign-initial-radius'
+                label={t('INITIAL_RADIUS', 'Initial radius in meters')}
                 name='autoassign_initial_radius'
                 value={changesState?.autoassign_initial_radius ?? curDriversGroup?.autoassign_initial_radius ?? ''}
                 readOnly={autoAssign === 3}
                 onFocus={() => setCurArea(1)}
                 onBlur={() => setCurArea(0)}
-                onChange={e => handleChangeInput(e)}
+                onChange={(_value, e) => handleChangeInput(e)}
               />
             </FieldContainer>
             <FieldContainer isGreen={curArea === 2}>
-              <label htmlFor='drivers-group-autoassign-increment-radius'>{t('INCREMENT_RADIUS', 'Radius increase in meters')}</label>
-              <Input
+              <TextField
                 id='drivers-group-autoassign-increment-radius'
+                label={t('INCREMENT_RADIUS', 'Radius increase in meters')}
                 name='autoassign_increment_radius'
                 value={changesState?.autoassign_increment_radius ?? curDriversGroup?.autoassign_increment_radius ?? ''}
                 readOnly={autoAssign === 3}
                 onFocus={() => setCurArea(2)}
                 onBlur={() => setCurArea(0)}
-                onChange={e => handleChangeInput(e)}
+                onChange={(_value, e) => handleChangeInput(e)}
               />
             </FieldContainer>
             <FieldContainer isPink={curArea === 3}>
-              <label htmlFor='drivers-group-autoassign-max-radius'>{t('MAX_RADIUS', 'Maximum radius in meters')}</label>
-              <Input
+              <TextField
                 id='drivers-group-autoassign-max-radius'
+                label={t('MAX_RADIUS', 'Maximum radius in meters')}
                 name='autoassign_max_radius'
                 value={changesState?.autoassign_max_radius ?? curDriversGroup?.autoassign_max_radius ?? ''}
-                onChange={e => handleChangeInput(e)}
+                onChange={(_value, e) => handleChangeInput(e)}
                 onFocus={() => setCurArea(3)}
                 onBlur={() => setCurArea(0)}
               />
@@ -260,26 +254,26 @@ const DriversGroupAutoassignUI = (props) => {
               <LargeArea active={curArea === 3} />
               <MediumArea active={curArea === 2} />
               <SmallArea active={curArea === 1} />
-              <GeoAlt aria-hidden='true' />
+              <MapPin aria-hidden='true' />
             </AreaWrapper>
           </div>
         </RowGroupContainer>
       )}
       <CheckboxWrapper isPadding>
         <Checkbox
-          id='drivers-group-autoassign-groupable-individual-orders-only'
-          checked={changesState?.autoassign_groupable_individual_orders_only ?? curDriversGroup?.autoassign_groupable_individual_orders_only}
-          onChange={e => onChangeSave({ autoassign_groupable_individual_orders_only: e.target.checked })}
-        />
-        <label htmlFor='drivers-group-autoassign-groupable-individual-orders-only'>{t('DO_NOT_ASSIGN_MORE_THAN_1_ORDER_IF_ORDER_CAN_NOT_GROUPED', 'Do not assign more than 1 order IF the order can’t be grouped')}</label>
+          checked={Boolean(changesState?.autoassign_groupable_individual_orders_only ?? curDriversGroup?.autoassign_groupable_individual_orders_only)}
+          onCheckedChange={checked => onChangeSave({ autoassign_groupable_individual_orders_only: checked })}
+        >
+          {t('DO_NOT_ASSIGN_MORE_THAN_1_ORDER_IF_ORDER_CAN_NOT_GROUPED', 'Do not assign more than 1 order IF the order can’t be grouped')}
+        </Checkbox>
       </CheckboxWrapper>
       <CheckboxWrapper isPadding>
         <Checkbox
-          id='drivers-group-autoassign-autoreject-after-expiration'
-          checked={changesState?.autoreject_after_expiration ?? curDriversGroup?.autoreject_after_expiration}
-          onChange={e => onChangeSave({ autoreject_after_expiration: e.target.checked })}
-        />
-        <label htmlFor='drivers-group-autoassign-autoreject-after-expiration'>{t('AUTOREJECT_AFTER_EXPIRATION', 'Autoreject after expiration')}</label>
+          checked={Boolean(changesState?.autoreject_after_expiration ?? curDriversGroup?.autoreject_after_expiration)}
+          onCheckedChange={checked => onChangeSave({ autoreject_after_expiration: checked })}
+        >
+          {t('AUTOREJECT_AFTER_EXPIRATION', 'Autoreject after expiration')}
+        </Checkbox>
       </CheckboxWrapper>
     </AutoassignContainer>
   )

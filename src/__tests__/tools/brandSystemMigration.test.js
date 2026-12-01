@@ -152,7 +152,8 @@ it('keeps sidebar surfaces and their compatible facades within the registered ow
   const sources = Object.fromEntries(await Promise.all(files.map(async file => [file, await fs.readFile(path.join(repositoryRoot, file), 'utf8')])))
   const rootDir = await makeRoot(sources)
   const owner = files.find(file => file.endsWith('/UI/SideBar.jsx'))
-  await fs.writeFile(path.join(rootDir, owner), sources[owner].replace("import { IconButton } from '../../../styles/Buttons'", "import { Button as IconButton } from '@base-ui/react/button'"))
+  const source = sources[owner]
+  await fs.writeFile(path.join(rootDir, owner), `import { Button as DirectBaseButton } from '@base-ui/react/button'\n${source}`)
   expect((await verifyMigration({ ...migration, rootDir })).skips).toContainEqual(expect.objectContaining({ file: owner, reason: 'direct-base-ui-import' }))
 })
 
@@ -933,6 +934,65 @@ export const SpreadProp = () => <><Icon {...{ color: '#aa00aa' }} /><Icon {...vi
     expect(result.preservations).toContainEqual(expect.objectContaining({ expression: governedException.match, reason: governedException.reason }))
   })
 
+  it('accepts tokenized hairline borders and enforces existing exact exceptions', async () => {
+    const border = 'var(--od-x-hairline) solid var(--od-x-field-border)'
+    const literalColor = 'var(--od-x-hairline) solid #ff00ff'
+    const literalWidth = '1ch solid var(--od-x-field-border)'
+    const source = `import styled from 'styled-components'
+export const Box = styled.div\`border: ${border}; border-inline-start: ${literalColor}; border-bottom: ${literalWidth};\`
+export const View = () => <span style={{ borderTop: '${border}', borderInlineEnd: '${literalColor}' }} />
+`
+    const file = 'borders.jsx'
+    const rootDir = await makeRoot({ [file]: source, 'borders.css': `.box { border: ${border}; border-top: ${literalColor}; }` })
+    const exception = { component: 'Box', property: 'border', match: border, context: '<root>', count: 1, reason: 'Reviewed border value.', evidence: 'Exact border and count.' }
+    const verify = (exceptions = []) => verifyMigration(options(rootDir, ruleset([
+      { id: 'borders-jsx', kind: 'pilot-guard', file, semanticColorPolicy: { exceptions } },
+      { id: 'borders-css', kind: 'pilot-guard', file: 'borders.css', semanticColorPolicy: { exceptions: [] } }
+    ], [], ['pilot-guards']), [file, 'borders.css']))
+
+    const findings = (await verify()).skips.map(({ component, property, expression, reason }) => ({ component, property, expression, reason }))
+    expect(findings).toEqual(expect.arrayContaining([
+      { component: 'Box', property: 'border-inline-start', expression: literalColor, reason: 'ungoverned-color' },
+      { component: 'Box', property: 'border-bottom', expression: literalWidth, reason: 'ungoverned-color' },
+      { component: 'inline-style', property: 'border-inline-end', expression: `'${literalColor}'`, reason: 'ungoverned-color' },
+      { component: '.box', property: 'border-top', expression: literalColor, reason: 'ungoverned-color' }
+    ]))
+    expect(findings).toHaveLength(4)
+    expect((await verify([exception])).preservations).toContainEqual(expect.objectContaining({ expression: border, count: 1, reason: exception.reason, evidence: exception.evidence }))
+
+    await fs.writeFile(path.join(rootDir, file), source.replace(`border: ${border};`, `border: ${border}; border: ${border};`))
+    expect((await verify([exception])).skips).toContainEqual(expect.objectContaining({ reason: 'semantic-color-exception-count-mismatch', detail: { expected: 1, observed: 2 } }))
+
+    await fs.writeFile(path.join(rootDir, file), source.replace(`border: ${border};`, ''))
+    expect((await verify([exception])).skips).toContainEqual(expect.objectContaining({ reason: 'semantic-color-exception-not-found', component: 'Box', expression: border }))
+  })
+
+  it('ignores declared inline dimensions and flags font sizes and unproven style blocks', async () => {
+    const source = `import styled, { css } from 'styled-components'
+export const Box = styled.div\`inline-size: 100%; inline-size: \${p => p.width}%; font-size: 19px;\`
+export const Dynamic = styled.div\`\${({ recipe }) => css\`inline-size: 100%; \${recipe}\`}\`
+export const View = ({ styleRecipe }) => <><span style={{ inlineSize: '100%', fontSize: '20px' }} /><span style={styleRecipe} /></>
+`
+    const file = 'sizes.jsx'
+    const rootDir = await makeRoot({ [file]: source, 'sizes.css': '.box { inline-size: 100%; max-inline-size: 70vw; font-size: 21px; }' })
+    const typographyPolicy = { roles: ['content'], exceptions: [] }
+    const guardRules = ruleset([
+      { id: 'sizes-jsx', kind: 'pilot-guard', file, typographyPolicy },
+      { id: 'sizes-css', kind: 'pilot-guard', file: 'sizes.css', typographyPolicy }
+    ], [], ['pilot-guards'])
+    const result = await verifyMigration(options(rootDir, guardRules, [file, 'sizes.css']))
+
+    expect(result.skips.map(({ component, property, expression, reason }) => ({ component, property, expression, reason }))).toEqual(expect.arrayContaining([
+      { component: 'Box', property: 'font-size', expression: '19px', reason: 'local-typography-size' },
+      { component: 'Dynamic', property: 'font', expression: '({ recipe }) => css`inline-size: 100%; ${recipe}`', reason: 'local-typography-size' },
+      { component: 'Dynamic', property: 'font', expression: 'recipe', reason: 'local-typography-size' },
+      { component: 'inline-style', property: 'fontSize', expression: "'20px'", reason: 'local-typography-size' },
+      { component: 'inline-style', property: 'font', expression: 'styleRecipe', reason: 'local-typography-size' },
+      { component: '.box', property: 'font-size', expression: '21px', reason: 'local-typography-size' }
+    ]))
+    expect(result.skips).toHaveLength(6)
+  })
+
   it('binds inline style references and spreads to constant initializer changes', async () => {
     const initializer = "{ fontSize: '14px', color: '#555' }"
     const source = `import React from 'react'
@@ -1422,10 +1482,11 @@ export const View = () => <span style={styleRecipe}>Indirect</span>
   })
 
   it('applies the real AppBootLoader preview and produces a clean second pass', async () => {
-    const repositoryRoot = path.resolve(import.meta.dirname, '../../..')
     const file = 'src/@/components-dashboard/src/ui/src/components/Shared/AppBootLoader/styles.js'
-    const current = await fs.readFile(path.join(repositoryRoot, file), 'utf8')
-    const loaded = await loadRules(path.join(repositoryRoot, 'scripts/brand-system/migration-rules.json'))
+    // the live loader uses CSS tokens. Keep its L1 migration input and rules together as fixtures.
+    const fixture = path.join(import.meta.dirname, 'fixtures/app-boot-loader-l1')
+    const current = await fs.readFile(path.join(fixture, 'styles.js.txt'), 'utf8')
+    const loaded = await loadRules(path.join(fixture, 'migration-rules.json'))
     // Seed the reviewed legacy expressions into a temporary copy of the real
     // component. Keep the production file and canonical manual refinements intact.
     const source = loaded.ruleset.rules.filter(rule => rule.match !== rule.replace)

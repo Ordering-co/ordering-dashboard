@@ -74,26 +74,20 @@ const factOf = (label) => screen.getByText(label, { selector: 'dt' }).closest('d
 beforeEach(() => { state.messages = { loading: false, error: null, messages: [] } })
 
 describe('DetailsTab · dates and hours are figures (W0-3a, T0-9)', () => {
-  it('puts odc-figure on the date of Created at, Placed to, Business time and Reservation, not on the label', () => {
+  it('puts odc-figure on the date of Created at, not on the label, and leaves the requested and business times to the header', () => {
     renderTab({
       delivery_type: 7,
       delivery_datetime_utc: '2026-10-02 16:00:00',
       delivery_datetime: '2026-10-02 18:00:00'
     })
-    const pairs = [
-      ['Created at', local('2026-10-02 15:51:00', 'YYYY-MM-DD HH:mm')],
-      ['Placed to', local('2026-10-02 16:00:00', 'YYYY-MM-DD HH:mm')]
-    ]
-    pairs.forEach(([label, text]) => {
-      const fact = factOf(label)
-      expect(within(fact).getByText(text)).toHaveClass('odc-figure')
-      expect(within(fact).getByText(text).tagName).toBe('BDI')
-      expect(screen.getByText(label, { selector: 'dt' })).not.toHaveClass('odc-figure')
-      expect(fact.querySelector('dd')).not.toHaveClass('odc-figure')
-    })
-    const business = factOf('Business time')
-    expect(business.querySelector('bdi')).toHaveClass('odc-figure')
-    expect(screen.getByText('Business time', { selector: 'dt' })).not.toHaveClass('odc-figure')
+    const text = local('2026-10-02 15:51:00', 'YYYY-MM-DD HH:mm')
+    const fact = factOf('Created at')
+    expect(within(fact).getByText(text)).toHaveClass('odc-figure')
+    expect(within(fact).getByText(text).tagName).toBe('BDI')
+    expect(screen.getByText('Created at', { selector: 'dt' })).not.toHaveClass('odc-figure')
+    expect(fact.querySelector('dd')).not.toHaveClass('odc-figure')
+    expect(screen.queryByText('Business time')).toBeNull()
+    expect(screen.queryByText('Placed to')).toBeNull()
   })
 
   it('puts odc-figure on the date of a reservation and leaves the guests count as it was', () => {

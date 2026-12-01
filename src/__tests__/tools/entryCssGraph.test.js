@@ -19,7 +19,7 @@ const ALIASES = [
 const FORBIDDEN = [
   `${UI}/index.js`,
   `${UI}/src/components/Shared/index.js`,
-  ...['multi-select', 'first-select', 'spreadsheet', 'schedule', 'range-calendar', 'phone-input']
+  ...['multi-select', 'first-select', 'spreadsheet', 'schedule', 'phone-input']
     .map(name => `${UI}/src/components/Shared/UI/${name}.css`)
 ]
 // Source bytes of every stylesheet the entry reaches (bootstrap included), not the minified build: 545,608 after

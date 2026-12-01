@@ -70,6 +70,7 @@ export const ColorsContentSection = (props) => {
 
       {contents.map((content) => (
         <Dialog
+          scrimDismissible={false}
           key={content.type}
           open={editing === content.type}
           onOpenChange={(open) => setEditing(open ? content.type : null)}

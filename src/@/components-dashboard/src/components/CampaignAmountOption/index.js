@@ -33,7 +33,7 @@ export const CampaignAmountOption = (props) => {
       setRuleFormState({ ...ruleFormState, changes })
       return
     }
-    const changes = { ...ruleFormState.changes, [name]: parseInt(value) }
+    const changes = { ...ruleFormState.changes, [name]: value }
     setRuleFormState({ ...ruleFormState, changes })
   }
 

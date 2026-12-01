@@ -334,19 +334,6 @@ export const BusinessDetail = styled.div`
   `}
 `
 
-export const WrapperSearch = styled.div`
-  svg {
-    left: 0px;
-  }
-  input {
-    border-radius: 0px;
-    border: none;
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-    padding: 8px;
-    padding-left: 25px;
-  }
-`
-
 export const BusinessContainer = styled.div`
   display: flex;
   width: 100%;
@@ -784,7 +771,8 @@ export const EmptyCart = styled.div`
     align-items: center;
 
     svg {
-      font-size: 35px;
+      width: var(--od-x-icon-lg);
+      height: var(--od-x-icon-lg);
       color: #B1BCCC;
       margin-top: 10px;
     }

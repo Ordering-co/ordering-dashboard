@@ -47,3 +47,41 @@ export const CnameRecord = ({ name, nameHint, target }) => {
     </div>
   )
 }
+
+/** The TXT record that proves the domain is yours: `name` and `value` are both copyable. */
+export const TxtRecord = ({ name, value }) => {
+  const [, t] = useLanguage()
+  const cell = (text) => (
+    <div className='odc-cname-cell'>
+      <code>{text}</code>
+      <CopyButton
+        text={text}
+        size='sm'
+        label={t('BUILDER_COPY_VALUE', 'Copy _value_').replace('_value_', text)}
+        copyLabel={t('BUILDER_COPY', 'Copy')}
+        copiedLabel={t('BUILDER_COPIED', 'Copied')}
+        failedLabel={t('CUSTOMERS_COPY_FAILED', "We couldn't copy. Select the text and copy it.")}
+      />
+    </div>
+  )
+  return (
+    <div className='odc-root odc-cname'>
+      <table>
+        <thead>
+          <tr>
+            <th scope='col'>{t('BUILDER_DNS_TYPE', 'Type')}</th>
+            <th scope='col'>{t('BUILDER_DNS_NAME', 'Name')}</th>
+            <th scope='col'>{t('BUILDER_DNS_VALUE', 'Value')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>TXT</code></td>
+            <td>{cell(name)}</td>
+            <td>{cell(value)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}

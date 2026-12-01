@@ -12,7 +12,14 @@ export const SETTINGS_CONFIG_NAMES = {
     labelKey: 'SETTINGS_NAME_DEFAULT_ORDER_TYPE',
     label: 'Default order type',
     helpKey: 'SETTINGS_NAME_DEFAULT_ORDER_TYPE_HELP',
-    help: 'The order type customers start with when they place an order.'
+    help: 'The order type customers start with on the marketplace home and while browsing.'
+  },
+  // the order type a customer starts with when they open a store directly (One store site or a store page link)
+  store_entry_order_type: {
+    labelKey: 'SETTINGS_NAME_STORE_ENTRY_ORDER_TYPE',
+    label: 'Order type when opening a store',
+    helpKey: 'SETTINGS_NAME_STORE_ENTRY_ORDER_TYPE_HELP',
+    help: 'The order type customers start with when they open a store directly: a One store site or a link to a store page.'
   },
   driver_tip_allowed_at_pickup: {
     labelKey: 'SETTINGS_NAME_DRIVER_TIP_ALLOWED_AT_PICKUP',
@@ -49,6 +56,12 @@ export const SETTINGS_CONFIG_NAMES = {
     label: 'Enable preorder feature',
     helpKey: 'SETTINGS_NAME_PREORDER_STATUS_ENABLED_HELP',
     help: 'Lets customers schedule orders in advance.'
+  },
+  preorder_eta_requested_time_enabled: {
+    labelKey: 'SETTINGS_NAME_PREORDER_ETA_REQUESTED_TIME_ENABLED',
+    label: 'Scheduled orders: ETA at the time the customer chose',
+    helpKey: 'SETTINGS_NAME_PREORDER_ETA_REQUESTED_TIME_ENABLED_HELP',
+    help: "A scheduled order shows the time the customer chose as its ETA, without adding the estimated time. If the store can't make it by then, it shows the order time plus the estimate."
   },
   guest_checkout_enabled: {
     labelKey: 'SETTINGS_NAME_GUEST_CHECKOUT_ENABLED',

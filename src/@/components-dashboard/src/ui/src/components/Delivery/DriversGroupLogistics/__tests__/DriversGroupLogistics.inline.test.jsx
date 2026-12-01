@@ -1,25 +1,19 @@
 /* eslint-disable import/first */
 // redesign DG-B4 (decision 1 | auditor 5): the opt-in `inline` prop of DriversGroupLogistics. The three sub-panels (Group orders,
 // Autoassign settings, Mark drivers as busy) are drawn inside the section, in place of the list of entries, with «← Advanced logistics»
-// to go back; no SideBar, no Modal, and the parent side bar is never moved. Without `inline` it is the component of main.
+// to go back; no Dialog, and the parent side bar is never moved. Without `inline` it is the component of main.
 import React from 'react'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-const mocks = vi.hoisted(() => ({ width: 1400, addQueryToUrl: vi.fn(), removeQueryToUrl: vi.fn() }))
+const mocks = vi.hoisted(() => ({ addQueryToUrl: vi.fn(), removeQueryToUrl: vi.fn() }))
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (key, fallback) => fallback || key]
 }))
 
-vi.mock('../../../Shared', () => ({
-  SideBar: ({ children }) => <div data-testid='sidebar'>{children}</div>,
-  Modal: ({ children }) => <div data-testid='modal'>{children}</div>
-}))
-vi.mock('../../../../styles', () => ({ Button: ({ children, borderRadius: _borderRadius, color: _color, ...props }) => <button {...props}>{children}</button> }))
-vi.mock('../../../../hooks/useWindowSize', () => ({ useWindowSize: () => ({ width: mocks.width }) }))
 vi.mock('../../../../utils', () => ({ addQueryToUrl: mocks.addQueryToUrl, removeQueryToUrl: mocks.removeQueryToUrl }))
 vi.mock('../../DriversGroupOrders', () => ({ DriversGroupOrders: () => <div>Group orders panel</div> }))
 vi.mock('../../DriversGroupAutoassign', () => ({ DriversGroupAutoassign: () => <div>Autoassign panel</div> }))
@@ -46,7 +40,6 @@ const renderLogistics = (props = {}, entry = '/drivers-groups?id=975001') => ren
 
 beforeEach(() => {
   setBar('')
-  mocks.width = 1400
   mocks.addQueryToUrl.mockClear()
   mocks.removeQueryToUrl.mockClear()
   handleParentSidebarMove = vi.fn()
@@ -91,26 +84,17 @@ describe('DriversGroupLogistics inline', () => {
     expect(screen.getByRole('button', { name: 'Advanced logistics' })).not.toHaveFocus()
   })
 
-  it('draws no SideBar and no Modal, at a wide viewport or a narrow one', () => {
-    for (const width of [1400, 900]) {
-      mocks.width = width
-      const { unmount } = renderLogistics({ inline: true })
-      fireEvent.click(screen.getByRole('button', { name: /Autoassign settings/ }))
-      expect(screen.getByText('Autoassign panel')).toBeInTheDocument()
-      expect(screen.queryByTestId('sidebar')).toBeNull()
-      expect(screen.queryByTestId('modal')).toBeNull()
-      unmount()
-    }
+  it('draws no Dialog', () => {
+    renderLogistics({ inline: true })
+    fireEvent.click(screen.getByRole('button', { name: /Autoassign settings/ }))
+    expect(screen.getByText('Autoassign panel')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('never moves the parent side bar', () => {
-    for (const width of [1400, 900]) {
-      mocks.width = width
-      const { unmount } = renderLogistics({ inline: true })
-      fireEvent.click(screen.getByRole('button', { name: /Autoassign settings/ }))
-      fireEvent.click(screen.getByRole('button', { name: 'Advanced logistics' }))
-      unmount()
-    }
+    renderLogistics({ inline: true })
+    fireEvent.click(screen.getByRole('button', { name: /Autoassign settings/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced logistics' }))
     expect(handleParentSidebarMove).not.toHaveBeenCalled()
   })
 
@@ -174,8 +158,7 @@ describe('DriversGroupLogistics inline', () => {
     renderLogistics({ inline: true })
     expect(screen.getByRole('button', { name: /Autoassign settings/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Advanced logistics' })).toBeNull()
-    expect(screen.queryByTestId('sidebar')).toBeNull()
-    expect(screen.queryByTestId('modal')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('a ?config= for the type-0 panels still opens them for a company group, as main did', () => {
@@ -217,40 +200,42 @@ describe('DriversGroupLogistics inline', () => {
   })
 })
 
-describe('DriversGroupLogistics without inline (as main)', () => {
-  it('a wide viewport opens the SideBar next to the list and moves the parent side bar', () => {
+describe('DriversGroupLogistics without inline (the group is already in a side panel)', () => {
+  it('a sub-panel opens in a Dialog over the list, never moves the parent side bar and keeps the config payload', () => {
     renderLogistics()
     fireEvent.click(screen.getByRole('button', { name: /Autoassign settings/ }))
-    expect(within(screen.getByTestId('sidebar')).getByText('Autoassign panel')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Autoassign settings/ })).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Autoassign settings' })
+    expect(within(dialog).getByText('Autoassign panel')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Advanced logistics' })).toBeNull()
-    expect(handleParentSidebarMove).toHaveBeenCalledWith(700)
+    expect(handleParentSidebarMove).not.toHaveBeenCalled()
     expect(mocks.addQueryToUrl).toHaveBeenLastCalledWith({ config: 'AUTOASSIGN_SETTINGS' })
     expect(mocks.removeQueryToUrl).not.toHaveBeenCalled()
   })
 
-  it('a narrow viewport uses the Modal', () => {
-    mocks.width = 900
-    renderLogistics()
+  it('Save stays in the Dialog and sends the pending changes; Close closes it', () => {
+    const changes = { autoassign_max_orders: 7 }
+    renderLogistics({ changesState: changes })
     fireEvent.click(screen.getByRole('button', { name: /Autoassign settings/ }))
-    expect(within(screen.getByTestId('modal')).getByText('Autoassign panel')).toBeInTheDocument()
-    expect(screen.queryByTestId('sidebar')).toBeNull()
-    expect(handleParentSidebarMove).toHaveBeenCalledWith(0)
+    const dialog = screen.getByRole('dialog', { name: 'Autoassign settings' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(handleUpdateDriversGroup).toHaveBeenCalledWith(changes)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByText('Autoassign panel')).toBeNull()
   })
 
   it('R1-03: without inline the router location still decides ?config= (the address bar is not read)', () => {
     renderLogistics({}, '/drivers-groups?id=975001&config=AUTOASSIGN_SETTINGS')
-    expect(within(screen.getByTestId('sidebar')).getByText('Autoassign panel')).toBeInTheDocument()
+    expect(within(screen.getByRole('dialog')).getByText('Autoassign panel')).toBeInTheDocument()
     cleanup()
     setBar('?id=975001&config=AUTOASSIGN_SETTINGS')
     renderLogistics({})
-    expect(screen.queryByTestId('sidebar')).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(mocks.removeQueryToUrl).not.toHaveBeenCalled()
   })
 
   it('`inline={false}` is the same as leaving it out', () => {
     renderLogistics({ inline: false })
     fireEvent.click(screen.getByRole('button', { name: /Autoassign settings/ }))
-    expect(screen.getByTestId('sidebar')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })

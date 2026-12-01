@@ -1,0 +1,18 @@
+/*
+ * The phone layout of the add group form (styles.js has the rest). A breakpoint cannot be a var(), so it lives here. The two-class
+ * selectors win over the styled-components classes of the same elements.
+ */
+
+@media (max-width: 480px) {
+  .dgaf-form .dgaf-section {
+    padding: var(--od-space-4);
+    margin-inline: var(--od-space-3);
+  }
+
+  .dgaf-form .dgaf-buttons {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dgaf-form .dgaf-buttons > button { inline-size: 100%; }
+}

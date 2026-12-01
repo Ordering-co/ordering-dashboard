@@ -107,6 +107,11 @@
   color: var(--od-text);
 }
 
+.odc-od-meta-value {
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-medium);
+}
+
 .odc-od-link {
   color: var(--od-action-content);
   text-decoration: underline;

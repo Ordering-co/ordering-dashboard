@@ -173,8 +173,9 @@ export const CampaignListingUI = (props) => {
   const changes = filterValues?.clear ? {} : (filterValues?.changes ?? {})
   const channels = Array.isArray(changes.contact_type) ? changes.contact_type : []
   const audiences = Array.isArray(changes.audience_type) ? changes.audience_type : []
+  const origins = Array.isArray(changes.origin) ? changes.origin : []
   const search = searchValue || ''
-  const hasFilters = Boolean(search) || channels.length > 0 || audiences.length > 0
+  const hasFilters = Boolean(search) || channels.length > 0 || audiences.length > 0 || origins.length > 0
   const clearAll = () => {
     setFilterValues?.({ clear: true, changes: {} })
     if (search) handleChangeSearch?.('')
@@ -198,7 +199,7 @@ export const CampaignListingUI = (props) => {
       <CampaignsFilters
         search={search}
         onSearch={handleChangeSearch}
-        values={{ contact_type: channels, audience_type: audiences }}
+        values={{ contact_type: channels, audience_type: audiences, origin: origins }}
         onChange={(next) => setFilterValues?.({ changes: next })}
         onClear={clearAll}
         tools={isPhone ? undefined : <CampaignColumnManager state={columnsState} />}

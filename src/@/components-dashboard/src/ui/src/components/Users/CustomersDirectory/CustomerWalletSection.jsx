@@ -14,7 +14,7 @@ import {
   Skeleton,
   TextArea
 } from '../../Shared/Product'
-import { customerName, isCashWalletOn, isPointsWalletOn } from './customerData'
+import { customerName } from './customerData'
 import {
   formatCash,
   formatPoints,
@@ -403,16 +403,16 @@ const WalletBody = ({
 }
 
 /**
- * The Wallet section: Cash and/or Points, as `isCashWalletOn` / `isPointsWalletOn` allow (both on since ). With both
+ * The Wallet section: Cash and/or Points, as the project's wallet settings allow. With both
  * there is a segmented control, with one there is none, with none the section is empty. `wallet` (`'cash'|'points'`) is
  * the parent's choice, `onWalletChange(wallet)` asks it to change, and `onDirtyChange(boolean)` tells whether either wallet's
  * form holds an amount or a comment that has not been sent (each wallet keeps its draft while the other is shown). `intent` (`{ mode: 'add', wallet?, id }`) asks the form to open in Add with the
  * amount focused; the form calls `onIntentConsumed(intent)` once it has.
  */
-export const CustomerWalletSection = ({ user, configs, wallet = 'cash', onWalletChange, onDirtyChange, intent, onIntentConsumed }) => {
+export const CustomerWalletSection = ({ user, configs, walletAvailability, wallet = 'cash', onWalletChange, onDirtyChange, intent, onIntentConsumed }) => {
   const [, t] = useLanguage()
-  const cash = isCashWalletOn(configs)
-  const points = isPointsWalletOn(configs)
+  const cash = walletAvailability?.cash === true
+  const points = walletAvailability?.points === true
 
   // one draft per wallet, for this customer only (another customer starts empty). Only the shown wallet has a
   // controller (the `key` below), so the other one waits here until it is shown again.
@@ -422,11 +422,11 @@ export const CustomerWalletSection = ({ user, configs, wallet = 'cash', onWallet
   const onDirtyRef = useRef(onDirtyChange)
   onDirtyRef.current = onDirtyChange
   const reportDirty = useCallback(() => {
-    const dirty = hasDraft(drafts.current.cash) || hasDraft(drafts.current.points)
+    const dirty = (cash && hasDraft(drafts.current.cash)) || (points && hasDraft(drafts.current.points))
     if (dirty === dirtyReported.current) return
     dirtyReported.current = dirty
     onDirtyRef.current?.(dirty)
-  }, [])
+  }, [cash, points])
   const saveDraft = useCallback((kind, draft) => {
     drafts.current[kind] = hasDraft(draft) || draft.mode !== 'add' ? draft : null
     reportDirty()

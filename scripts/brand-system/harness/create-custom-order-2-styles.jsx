@@ -23,14 +23,12 @@ import {
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/PaymentOptions/styles'
 import {
   PriceContent,
-  ProductActions,
   ProductMeta,
   ProductName,
   ProductTagWrapper,
   Properties,
   SectionTitle,
   TitleWrapper as ProductTitleWrapper,
-  WeightUnitItem,
   WeightUnitSwitch
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/ProductForm/styles'
 import { Container as IngredientContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/ProductIngredient/styles'
@@ -45,6 +43,7 @@ import {
   IconControl,
   LeftOptionContainer,
   PositionControl,
+  PositionGlyph,
   QuantityControl,
   RightOptionContainer,
   SuboptionPrice,
@@ -86,11 +85,19 @@ import {
   FormRedirect
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/StripeRedirectForm/styles'
 import { TaxInformationContainer } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/TaxInformation/styles'
-import { Button, IconButton, Input } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Button, IconButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
+import { Input } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Input'
+// the wizard's card, favorite, quantity and half-position actions are Product buttons, not native buttons in styled wrappers
+import { Button as ProductButton, IconButton as ProductIconButton } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product'
+import { Minus, Plus, Star, Trash2 } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Icon'
+import '../../../src/brand/candidates.css'
+import '../../../src/@/components-dashboard/src/ui/src/components/Orders/CreateCustomOrder/ProductForm/product-form.css'
 
 // Presentation-only fixture: the real styled surfaces, no controller, SDK,
 // payment gateway, account or network. Every action here is the native element
 // the adopted screens now render.
+const Glyph = props => <PositionGlyph {...props} data-half='whole' aria-hidden='true' />
+
 export const CreateCustomOrder2StylesFixture = () => {
   const [method, setMethod] = useState('stripe')
   const [cardSelected, setCardSelected] = useState(true)
@@ -140,14 +147,12 @@ export const CreateCustomOrder2StylesFixture = () => {
           </StripeCardItemContent>
           <CardItemActions>
             <CardItemActionsWrapper>
-              <button type='button' aria-label='Delete card' data-testid='stripe-card-delete'>
-                <span aria-hidden='true'>🗑</span>
-              </button>
+              <ProductIconButton icon={Trash2} label='Delete card' data-testid='stripe-card-delete' />
             </CardItemActionsWrapper>
           </CardItemActions>
         </CardItem>
         <AddNewCard>
-          <button type='button' data-testid='stripe-add-card'>Add new card</button>
+          <ProductButton variant='link' data-testid='stripe-add-card'>Add new card</ProductButton>
         </AddNewCard>
       </OptionStripeContainer>
 
@@ -164,9 +169,7 @@ export const CreateCustomOrder2StylesFixture = () => {
       <section data-testid='product-form' aria-label='Product form'>
         <ProductTitleWrapper>
           <ProductName data-testid='product-name'><span>Double cheeseburger</span></ProductName>
-          <button type='button' className='favorite' aria-pressed='false' aria-label='Favorite product'>
-            <span aria-hidden='true'>♡</span>
-          </button>
+          <ProductIconButton icon={Star} label='Favorite product' aria-pressed='false' />
         </ProductTitleWrapper>
         <Properties>
           <PriceContent>
@@ -211,52 +214,51 @@ export const CreateCustomOrder2StylesFixture = () => {
           </LeftOptionContainer>
           <RightOptionContainer>
             <QuantityControl data-testid='suboption-quantity'>
-              <button type='button' aria-label='Decrease quantity'><span aria-hidden='true'>−</span></button>
+              <ProductIconButton icon={Minus} size='sm' label='Decrease quantity' />
               2
-              <button type='button' aria-label='Increase quantity'><span aria-hidden='true'>+</span></button>
+              <ProductIconButton icon={Plus} size='sm' label='Increase quantity' />
             </QuantityControl>
             <PositionControl data-testid='suboption-position'>
               {['left', 'whole', 'right'].map(value => (
-                <button
+                <ProductIconButton
                   key={value}
-                  type='button'
-                  aria-label={value}
+                  icon={Glyph}
+                  size='sm'
+                  label={value}
                   aria-pressed={position === value}
                   onClick={() => setPosition(value)}
-                >
-                  <span aria-hidden='true'>◐</span>
-                </button>
+                />
               ))}
             </PositionControl>
           </RightOptionContainer>
           <SuboptionPrice data-testid='suboption-price'>+ $2.00</SuboptionPrice>
         </SubOptionContainer>
 
-        <ProductActions data-testid='product-actions' style={{ position: 'static' }}>
+        <div className='odc-pf-actions' data-testid='product-actions' style={{ position: 'static' }}>
           <div className='price-amount-block'>
             <div className='price'>
               <h4 data-testid='product-total'>$24.00</h4>
               <span data-testid='product-limit'>Minimum 2 to order</span>
             </div>
             <div className='incdec-control show-weight-unit'>
-              <button type='button' className='qty-step' aria-label='Decrease quantity'><span aria-hidden='true'>−</span></button>
-              <Input className='qty' aria-label='Quantity' readOnly value='2' />
-              <button type='button' className='qty-step' aria-label='Increase quantity'><span aria-hidden='true'>+</span></button>
+              <ProductIconButton icon={Minus} label='Decrease quantity' />
+              <Input compatibility='legacy' className='qty' aria-label='Quantity' readOnly value='2' />
+              <ProductIconButton icon={Plus} label='Increase quantity' />
               <WeightUnitSwitch>
-                <WeightUnitItem as='button' type='button' aria-pressed={unit === 'pieces'} active={unit === 'pieces'} onClick={() => setUnit('pieces')} data-testid='weight-pieces'>pcs</WeightUnitItem>
-                <WeightUnitItem as='button' type='button' aria-pressed={unit === 'kg'} active={unit === 'kg'} onClick={() => setUnit('kg')}>kg</WeightUnitItem>
+                <ProductButton variant='ghost' size='sm' aria-pressed={unit === 'pieces'} onClick={() => setUnit('pieces')} data-testid='weight-pieces'>pcs</ProductButton>
+                <ProductButton variant='ghost' size='sm' aria-pressed={unit === 'kg'} onClick={() => setUnit('kg')}>kg</ProductButton>
               </WeightUnitSwitch>
             </div>
           </div>
           <Button className='add' color='primary' type='button'>Add</Button>
-        </ProductActions>
+        </div>
       </section>
 
       <SectionContainer data-testid='customer-section'>
         <p data-testid='customer-copy'>Search with the phone the customer who will assign the custom order.</p>
         <SearchBarContainer>
           <SearchBarWrapper>
-            <Input aria-label='Phone number' placeholder='Phone number' />
+            <Input compatibility='legacy' aria-label='Phone number' placeholder='Phone number' />
             <span className='loading' data-testid='customer-spinner'>
               <svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><circle cx='8' cy='8' r='6' fill='none' stroke='currentColor' strokeWidth='2' /></svg>
             </span>
@@ -310,13 +312,13 @@ export const CreateCustomOrder2StylesFixture = () => {
           <span className='name' data-testid='cart-product-name'>Double cheeseburger</span>
         </ProductSelectOption>
         <ProductQuantityActionsContainer>
-          <IconButton color='black' aria-label='Decrease quantity'><span aria-hidden='true'>−</span></IconButton>
-          <Input type='number' aria-label='Quantity' readOnly disabled value='2' />
-          <IconButton color='black' aria-label='Increase quantity'><span aria-hidden='true'>+</span></IconButton>
+          <IconButton compatibility='legacy' color='black' aria-label='Decrease quantity'><span aria-hidden='true'>−</span></IconButton>
+          <Input compatibility='legacy' type='number' aria-label='Quantity' readOnly disabled value='2' />
+          <IconButton compatibility='legacy' color='black' aria-label='Increase quantity'><span aria-hidden='true'>+</span></IconButton>
         </ProductQuantityActionsContainer>
         <ProductEditDeleteActions>
-          <IconButton color='black' aria-label='Edit product'><span aria-hidden='true'>✎</span></IconButton>
-          <IconButton color='black' aria-label='Delete product'><span aria-hidden='true'>🗑</span></IconButton>
+          <IconButton compatibility='legacy' color='black' aria-label='Edit product'><span aria-hidden='true'>✎</span></IconButton>
+          <IconButton compatibility='legacy' color='black' aria-label='Delete product'><span aria-hidden='true'>🗑</span></IconButton>
         </ProductEditDeleteActions>
         <ProductOptionRow><span data-testid='products-option-name'>Downtown store</span></ProductOptionRow>
       </section>

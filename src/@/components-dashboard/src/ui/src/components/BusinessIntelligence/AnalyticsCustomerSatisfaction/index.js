@@ -1,10 +1,7 @@
 import React, { useRef } from 'react'
+import { Skeleton, IconButton } from '../../Shared/Product'
+import { Download as BsDownload, Star } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
-import BsDownload from '@meronex/icons/bs/BsDownload'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import AiOutlineStar from '@meronex/icons/ai/AiOutlineStar'
-import AiFillStar from '@meronex/icons/ai/AiFillStar'
 import {
   Container,
   CustomerSatisfactionHeader,
@@ -24,7 +21,7 @@ const Score = ({ star, text }) => (
     <StarContent>
       {
         [...Array(5).keys()].map(i => (
-          star > i ? <AiFillStar key={i} /> : <AiOutlineStar key={i} />
+          star > i ? <Star key={i} fill='currentColor' /> : <Star key={i} />
         ))
       }
     </StarContent>
@@ -60,21 +57,14 @@ export const AnalyticsCustomerSatisfaction = (props) => {
     }
   }
 
+  const actionsDisabled = !dataList?.data?.general && !dataList?.data?.quality && !dataList?.data?.delivery && !dataList?.data?.service && !dataList?.data?.package
+
   return (
-    <Container>
+    <Container aria-busy={dataList?.loading}>
       <CustomerSatisfactionHeader>
         <p>{t('CUSTOMER_SATISFACTION', 'Customer satisfaction')}</p>
-        <ActionBlock
-          disabled={(!dataList?.data?.general &&
-              !dataList?.data?.quality &&
-              !dataList?.data?.delivery &&
-              !dataList?.data?.service &&
-              !dataList?.data?.package
-          )}
-        >
-          <button type='button' aria-label={t('DOWNLOAD', 'Download')} onClick={downloadImage}>
-            <BsDownload />
-          </button>
+        <ActionBlock>
+          <IconButton icon={BsDownload} label={t('DOWNLOAD', 'Download')} disabled={actionsDisabled} onClick={downloadImage} />
         </ActionBlock>
       </CustomerSatisfactionHeader>
       {
@@ -84,7 +74,7 @@ export const AnalyticsCustomerSatisfaction = (props) => {
             {
               [...Array(5).keys()].map(i => (
                 <div key={i}>
-                  <Skeleton height={30} />
+                  <Skeleton block='var(--od-x-control-height)' />
                 </div>
               ))
             }

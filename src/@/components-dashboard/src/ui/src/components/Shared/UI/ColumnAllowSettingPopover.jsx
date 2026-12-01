@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useId } from 'react'
-import { IconButton } from '../../../styles/Buttons'
+import { IconButton } from '../Product/Button'
 import { Columns3 as LayoutThreeColumns, Square as RiCheckboxBlankLine, SquareCheck as RiCheckboxFill } from '../Icon'
 import { usePopper } from 'react-popper'
 import { useLanguage } from '../../../../../index'
@@ -101,23 +101,20 @@ export const ColumnAllowSettingPopover = (props) => {
 
   const popStyle = { ...styles.popper, display: open ? 'block' : 'none' }
   if (!open) {
-    popStyle.transform = 'translate3d(0px, 0px, 0px)'
+    popStyle.transform = 'translate3d(0, 0, 0)'
   }
 
   return (
     <div className='od-ui od-column-allow-popover' data-slot='column-allow-setting-popover'>
       <HeaderItem>
         <IconButton
-          type='button'
-          color='black'
+          icon={LayoutThreeColumns}
           ref={setReferenceElement}
-          aria-label={accessibleName}
+          label={accessibleName}
           aria-expanded={open}
           aria-controls={popoverId}
           onClick={() => setOpen(!open)}
-        >
-          <LayoutThreeColumns />
-        </IconButton>
+        />
       </HeaderItem>
       <PopoverBody
         id={popoverId}

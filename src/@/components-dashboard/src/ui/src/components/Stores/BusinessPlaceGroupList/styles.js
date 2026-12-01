@@ -1,136 +1,35 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
-export const Container = styled.div`
+// redesign stores: the section «Places» of a store: a titled header with «Add places», the rows (BusinessPlaceGroup/styles)
+// and the link below them. Values come from --od-* and --od-x-* only, logical properties only (RTL needs nothing more).
+
+export const Container = styled.section`
   display: flex;
-  height: 100%;
-`
-
-export const PlaceContainer = styled.div`
-  ${({ isHide }) => isHide
-? css`
-    width: 0px;
-    overflow: hidden;
-    flex: initial;
-  `
-: css`
-    flex: 1;
-  `}
-  transition: 0.3s;
-  @media (min-width: 576px) {
-    ${({ isHide }) => isHide
-? css`
-      padding: 0;
-    `
-: css`
-      padding: 20px;
-    `}
-  }
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+  padding: var(--od-space-5);
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
 `
 
 export const Header = styled.div`
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-
-  h1 {
-    font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin-top: 0px;
-    margin-bottom: 18px;
-  }
-
-  button {
-    margin-bottom: 18px;
-    height: 44px;
-    margin-right: 40px;
-
-    ${props => props.theme.rtl && css`
-      margin-left: 40px;
-      margin-right: 0px;
-    `}
-  }
-`
-
-export const Content = styled.div``
-
-export const AddBtnWrapper = styled.div`
-  margin: 10px 0px;
-`
-
-export const TableHead = styled.div`
-  display: flex;
   align-items: center;
-  padding-bottom: 8px;
-  border-bottom: 1px solid ${props => props.theme.colors.secundaryLight};
-
-  label {
-    font-weight: 700;
-  }
-`
-
-export const CheckWrapper = styled.div`
-  display: flex;
-  align-items: center;
-
-  .check-box {
-    cursor: pointer !important;
-  }
-
-  span {
-    svg {
-      cursor: pointer !important;
-      font-size: 16px;
-      color: ${props => props.theme.colors.secundaryLight};
-
-      &.active {
-        color: ${props => props.theme.colors.primary};
-      }
-    }
-  }
-
-  > label {
-    margin-bottom: 0;
-    display: flex;
-    align-items: center;
-    font-size: var(--od-type-control-size);
-    margin-left: 20px;
-    ${props => props.theme.rtl && css`
-      margin-right: 20px;
-      margin-left: 0px;
-    `}
-  }
-`
-
-export const PlaceItemContainer = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-  border-top: 1px solid transparent;
   justify-content: space-between;
-  transition: all 0.3s linear;
-  cursor: pointer;
+  gap: var(--od-space-3);
 
-  &:hover {
-    background: ${props => props.theme.colors.secundary};
+  h2 {
+    margin: 0;
+    font-size: var(--od-type-section-title-size);
+    font-weight: var(--od-font-weight-semibold);
+    line-height: var(--od-x-leading-title);
   }
+`
 
-  ${({ active }) => active && css`
-    background: ${props => props.theme.colors.backgroundInfo};
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary};
-  `}
-
-  ${({ notAllow }) => notAllow && css`
-    cursor: not-allowed;
-    * {
-      cursor: not-allowed;
-    }
-  `}
-
-  > svg {
-    font-size: 16px;
-    color: ${props => props.theme.colors.secundaryLight};
-  }
+/* Below the rows, at the start */
+export const AddWrapper = styled.div`
+  display: flex;
+  justify-content: flex-start;
 `

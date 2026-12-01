@@ -1,0 +1,28 @@
+/*
+ * Settings › Language Manager: the header (title on one side, the language selector and the search on the other) and its actions.
+ * A column on a phone, a row from 992px. Values: --od-* and --od-x-* only; the breakpoint is the one literal a media query may hold.
+ */
+
+.lm-header {
+  display: flex;
+  flex-direction: column;
+  margin-block-end: var(--od-space-4);
+}
+
+.lm-actions {
+  display: flex;
+  align-items: center;
+  margin-block-start: var(--od-space-4);
+}
+
+@media (min-width: 992px) {
+  .lm-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lm-actions {
+    margin-block-start: 0;
+  }
+}

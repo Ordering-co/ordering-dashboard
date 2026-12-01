@@ -7,7 +7,6 @@ import { BusinessCustomFields } from './BusinessCustomFields'
 import { BusinessDeliveryPickupMore } from './BusinessDeliveryPickupMore'
 import { BusinessDetail } from './BusinessDetail'
 import { BusinessDetails } from './BusinessDetails'
-import { BusinessFrontLayout } from './BusinessFrontLayout'
 import { BusinessImages } from './BusinessImages'
 import { BusinessInformation } from './BusinessInformation'
 import { BusinessInfoSettingList } from './BusinessInfoSettingList'
@@ -124,7 +123,6 @@ export {
   BusinessDeliveryPickupMore,
   BusinessDetail,
   BusinessDetails,
-  BusinessFrontLayout,
   BusinessImages,
   BusinessInformation,
   BusinessInfoSettingList,

@@ -130,6 +130,23 @@ describe('PosMenuBusinessList · Channel filter, admin route', () => {
     expect(new URL(businessesCalls.at(-1)).searchParams.get('page')).toBe('1')
   })
 
+  // /connect/pos-menu turns the same filter on for its POS (?pos=), and its search finds a store by its ID too
+  it('on, for a POS list: the POS chosen is the same condition, and the search looks in the ID, the name, the email and the phone', async () => {
+    render(<PosMenuBusinessList UIComponent={UI} integrationType='pos' salesChannelsFilterEnabled defaultChannel={16} isSearchByBusinessId isSearchByBusinessName isSearchByBusinessEmail isSearchByBusinessPhone />)
+    await waitFor(() => expect(controller).not.toBeNull())
+    await act(async () => {})
+    expect(hasChannel(whereOf(listCallsOf(businessesCalls)[0]), 16)).toBe(true)
+    businessesCalls = []
+
+    await act(async () => { controller.onSearch('2776') })
+    await waitFor(() => expect(businessesCalls.length).toBeGreaterThan(0))
+    const where = whereOf(businessesCalls.at(-1))
+    expect(hasChannel(where, 16)).toBe(true)
+    const search = where.conditions.find(condition => condition.conector === 'OR')
+    expect(search.conditions.map(condition => condition.attribute)).toEqual(['id', 'name', 'email', 'phone'])
+    expect(search.conditions[0].value).toEqual({ condition: 'ilike', value: '%252776%25' })
+  })
+
   it('on: clearing the channel (null) drops the condition and reloads', async () => {
     await mount({ salesChannelsFilterEnabled: true, defaultChannel: 100 })
     businessesCalls = []

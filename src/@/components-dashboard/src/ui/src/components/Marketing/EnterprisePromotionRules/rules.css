@@ -1,0 +1,32 @@
+/*
+ * redesign  · The Rules form of the advanced promotion editor. The form itself (`odc-promo-form`, the actions row and the
+ * labels) is the one of promotion-panel.css; this file only adds what Rules needs on top. Values: --od-* and --od-x-* only
+ * (guard: productLiteralGuard.test.js). Logical properties only (C17). Class prefix odc-rules-.
+ */
+
+/* Two fields side by side while they fit, one under the other when they do not */
+.odc-rules-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--od-x-control-height) * 6)), 1fr));
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+/* The label of a checkbox with a second line of help under it */
+.odc-rules-check-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.odc-rules-hint {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* «Apply» opens Conditions: a full-width row with the chevron at the end */
+.odc-rules-apply {
+  inline-size: 100%;
+  justify-content: space-between;
+}

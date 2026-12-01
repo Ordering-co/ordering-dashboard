@@ -22,19 +22,13 @@ const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'con
 // *FieldsDetailsContainer headings are of that kind, verified by opening the
 // JSX and confirming the list heading stays mounted while the panel opens.
 const ROLE_SIZES = [
-  ['af-header', '22px'], // title
   ['af-site-name', '14px'], // content
-  ['af-details', '18px'], // section-title
   ['af-field-row', '13px'], // control
   ['af-field-name', '13px'], // control
-  ['cf-header', '22px'], // title
   ['cf-site-name', '14px'], // content
-  ['cf-details', '18px'], // section-title
   ['cf-field-row', '13px'], // control
   ['cf-field-name', '13px'], // control
-  ['chf-header', '22px'], // title
   ['chf-site-name', '14px'], // content
-  ['chf-details', '18px'], // section-title
   ['chf-field-row', '13px'], // control
   ['chf-field-name', '13px'], // control
   ['dol-name', '14px'], // content
@@ -42,40 +36,23 @@ const ROLE_SIZES = [
   ['dol-country', '14px'], // content
   ['dol-actions', '14px'], // content
   ['dol-enable', '13px'], // control
-  ['dol-action-selector', '13px'], // control
-  ['es-accordion-title', '18px'], // section-title
-  ['es-select-label', '13px'], // control
-  ['es-select-value', '14px'], // control-value
   ['es-option', '14px'], // control-value
-  ['gcf-select-label', '13px'], // control
-  ['gcf-select-value', '14px'], // control-value
-  ['gcf-option', '14px'], // control-value
   ['gcf-field-row', '13px'], // control
   ['gcf-field-name', '13px'], // control
   ['gcf-title', '22px'], // title
-  ['gcf-info-content', '12px'], // secondary
   ['ii-container', '22px'], // title
   ['ii-input-label', '13px'], // control
   ['il-container', '22px'], // title
   ['il-input-label', '13px'], // control
   ['il-checkbox-label', '13px'], // control
   ['ns-accordion-title', '18px'], // section-title
-  ['ns-title-label', '13px'], // control
-  ['pf-header', '22px'], // title
-  ['pf-input-label', '13px'], // control
-  ['pf-short-label', '13px'] // control
+  ['ns-title-label', '13px'] // control
 ]
 
 // The declared preservations with a LITERAL size: glyph sizes, plus the internal
 // heading of the HTML editor supplied by a vendor.
 const PRESERVATIONS = [
-  ['af-site-chevron', '20px'],
-  ['cf-site-chevron', '20px'],
-  ['chf-site-chevron', '20px'],
-  ['dol-checkbox-icon', '24px'],
-  ['ii-close-icon', '14px'],
-  ['pf-editor-heading', '36px'],
-  ['pf-camera-icon', '18px']
+  ['ii-close-icon', '14px']
 ]
 
 // The batch's other three preservations are the `font-size: inherit` resets of

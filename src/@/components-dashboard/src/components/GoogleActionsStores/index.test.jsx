@@ -8,7 +8,7 @@ vi.mock('../../contexts/SessionContext', () => ({ useSession: () => [{ token: 't
 
 const json = (content) => ({ json: async () => content })
 const status = { can_activate: true, counts: { not_activated: 5, processing: 0, ready: 1, sent: 2, skipped: 1 }, feed: null }
-const page = { error: false, result: [{ id: 3, name: 'Taste Wine', google_actions: { enabled: true, status: 'ready' } }], pagination: { current_page: 1, page_size: 10, total_pages: 1, total: 1 } }
+const page = { error: false, result: [{ id: 3, name: 'Taste Wine', google_actions: { status: 'ready' } }], pagination: { current_page: 1, page_size: 10, total_pages: 1, total: 1 } }
 let controller
 const UI = props => { controller = props; return null }
 
@@ -34,11 +34,13 @@ describe('GoogleActionsStores', () => {
     expect(controller.storesState.stores).toEqual(page.result)
     const url = listUrl(fetch)
     expect(url.searchParams.get('params')).toBe('id,name,logo,slug,city,enabled,google_actions')
-    expect(JSON.parse(url.searchParams.get('where'))).toEqual({ conector: 'AND', conditions: [{ attribute: 'enabled', value: true }] })
-    expect(url.searchParams.get('google_actions_status')).toBeNull()
+    // Enabled or not, as the project's counts: the list has no Active/Inactive tabs
+    expect(url.searchParams.get('where')).toBeNull()
+    // With no filter, every store on Google
+    expect(url.searchParams.get('google_actions_status')).toBe('activated')
   })
 
-  it('filters by state, toggles it off and searches by name', async () => {
+  it('filters by state, clears it and searches by name', async () => {
     const fetch = respond()
     vi.stubGlobal('fetch', fetch)
     render(<GoogleActionsStores UIComponent={UI} />)
@@ -47,27 +49,21 @@ describe('GoogleActionsStores', () => {
     act(() => controller.handleChangeFilter('skipped'))
     await waitFor(() => expect(listUrl(fetch).searchParams.get('google_actions_status')).toBe('skipped'))
 
-    act(() => controller.handleChangeFilter('skipped'))
-    await waitFor(() => expect(listUrl(fetch).searchParams.get('google_actions_status')).toBeNull())
+    act(() => controller.handleChangeFilter(null))
+    await waitFor(() => expect(listUrl(fetch).searchParams.get('google_actions_status')).toBe('activated'))
 
     act(() => controller.handleChangeSearch('wine'))
     await waitFor(() => expect(JSON.parse(listUrl(fetch).searchParams.get('where')).conditions).toEqual([
-      { attribute: 'enabled', value: true },
       { attribute: 'name', value: { condition: 'ilike', value: '%wine%' } }
     ]))
   })
 
-  it('lists the Inactive tab', async () => {
+  it('lists the stores not on Google for the picker that activates one', async () => {
     const fetch = respond()
     vi.stubGlobal('fetch', fetch)
-    render(<GoogleActionsStores UIComponent={UI} />)
+    render(<GoogleActionsStores UIComponent={UI} baseStatus='not_activated' />)
     await waitFor(() => expect(controller.storesState.loading).toBe(false))
-    expect(controller.activeState).toBe(true)
-
-    act(() => controller.handleChangeActiveState(false))
-    await waitFor(() => expect(JSON.parse(listUrl(fetch).searchParams.get('where')).conditions).toEqual([
-      { attribute: 'enabled', value: false }
-    ]))
+    expect(listUrl(fetch).searchParams.get('google_actions_status')).toBe('not_activated')
   })
 
   it('keeps the error of a failed page', async () => {

@@ -29,7 +29,7 @@ export const useMarkerDisclosure = () => {
   const infoRef = useRef(null)
   const markerRef = useRef(null)
   const focusOpenedRef = useRef(false)
-  const [infoTop, setInfoTop] = useState('0px')
+  const [infoTop, setInfoTop] = useState('0')
   const infoId = useId()
 
   useEffect(() => {

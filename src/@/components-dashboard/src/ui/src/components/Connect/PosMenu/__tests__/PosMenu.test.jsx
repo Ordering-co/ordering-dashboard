@@ -155,10 +155,11 @@ afterEach(() => {
 })
 
 describe('wrapper: what it passes the controller', () => {
-  it('mounts PosMenuBusinessList as the dashboard POS list with the three search flags', () => {
+  it('mounts PosMenuBusinessList as the dashboard POS list, searching by ID, name, email and phone', () => {
     renderPage()
     expect(seen.controller).toMatchObject({
       asDashboard: true,
+      isSearchByBusinessId: true,
       isSearchByBusinessName: true,
       isSearchByBusinessEmail: true,
       isSearchByBusinessPhone: true,
@@ -341,7 +342,109 @@ describe('table', () => {
   })
 })
 
+// Usability review of /connect/pos-menu: the list filters by POS, with the condition /connect/sales-channels sends for its channel
+describe('POS filter', () => {
+  const POS = [
+    { id: 16, name: 'Square', type: 'pos' },
+    { id: 14, name: 'Mokka', type: 'pos' },
+    // a catalog entry that is not installed has no stores: it is not a choice
+    { id: 'catalog:clover_integration', name: 'Clover', type: 'pos', source: 'catalog' }
+  ]
+  const withPos = (overrides = {}) => ({
+    integrationsList: { loading: false, error: null, thirdPartyIntegrations: POS },
+    channelFilterSelected: null,
+    handleChangeChannelFilter: vi.fn(),
+    ...overrides
+  })
+
+  it('turns the filter on in the controller and starts it from ?pos=', () => {
+    renderPage(withPos(), `${ROUTE}?pos=16`)
+    expect(seen.controller.salesChannelsFilterEnabled).toBe(true)
+    expect(seen.controller.defaultChannel).toBe(16)
+  })
+
+  it('has no filter in the address by default, and a ?pos= that is not an id is not one', () => {
+    renderPage(withPos())
+    expect(seen.controller.defaultChannel).toBeNull()
+    view.unmount()
+    renderPage(withPos(), `${ROUTE}?pos=abc`)
+    expect(seen.controller.defaultChannel).toBeNull()
+  })
+
+  it('the POS pill lists «All POS» and the POS of the project, without the catalog entries that are not installed', async () => {
+    const user = userEvent.setup()
+    renderPage(withPos())
+    await user.click(screen.getByRole('button', { name: 'POS' }))
+    const box = await screen.findByRole('dialog', { name: 'POS' })
+    expect(within(box).getAllByRole('option').map(option => option.textContent)).toEqual(['All POS', 'Square', 'Mokka'])
+  })
+
+  it('picking a POS tells the controller and writes ?pos=; «All POS» clears both', async () => {
+    const user = userEvent.setup()
+    renderPage(withPos())
+    await user.click(screen.getByRole('button', { name: 'POS' }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'POS' })).getByRole('option', { name: 'Mokka' }))
+    expect(ctl.props.handleChangeChannelFilter).toHaveBeenCalledWith(14)
+    expect(urlParams().pos).toBe('14')
+    view.unmount()
+
+    renderPage(withPos({ channelFilterSelected: 14 }), `${ROUTE}?pos=14`)
+    await user.click(screen.getByRole('button', { name: /^POS\s*Mokka$/ }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'POS' })).getByRole('option', { name: 'All POS' }))
+    expect(ctl.props.handleChangeChannelFilter).toHaveBeenCalledWith(null)
+    expect(urlParams().pos).toBeUndefined()
+  })
+
+  it('a POS that is chosen has its chip; removing it clears the filter', async () => {
+    const user = userEvent.setup()
+    renderPage(withPos({ channelFilterSelected: 16 }), `${ROUTE}?pos=16`)
+    const chips = screen.getByRole('list', { name: 'Active filters' })
+    expect(within(chips).getByText('POS: Square')).toBeInTheDocument()
+    await user.click(within(chips).getByRole('button', { name: 'Remove POS Square filter' }))
+    expect(ctl.props.handleChangeChannelFilter).toHaveBeenCalledWith(null)
+    expect(urlParams().pos).toBeUndefined()
+  })
+
+  it('«Clear filters» clears the POS and the search at once; with neither there is no such button', async () => {
+    const user = userEvent.setup()
+    renderPage(withPos())
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
+    view.unmount()
+
+    renderPage(withPos({ channelFilterSelected: 16, searchValue: 'ana' }), `${ROUTE}?pos=16`)
+    await user.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
+    expect(ctl.props.handleChangeChannelFilter).toHaveBeenCalledWith(null)
+    expect(ctl.props.onSearch).toHaveBeenCalledWith('')
+    expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('')
+    expect(urlParams().pos).toBeUndefined()
+  })
+
+  it('a search alone has «Clear filters» too', async () => {
+    const user = userEvent.setup()
+    renderPage(withPos({ searchValue: 'ana' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(ctl.props.onSearch).toHaveBeenCalledWith('')
+    expect(ctl.props.handleChangeChannelFilter).not.toHaveBeenCalled()
+  })
+
+  it('a POS no longer in the catalog keeps the pill, so «All POS» can clear it', () => {
+    renderPage(withPos({ channelFilterSelected: 999, integrationsList: { loading: false, error: null, thirdPartyIntegrations: [] } }), `${ROUTE}?pos=999`)
+    expect(screen.getByRole('button', { name: /^POS/ })).toBeInTheDocument()
+  })
+})
+
 describe('opening a store', () => {
+  // a row's «Connect POS» and «Fix» (PosMenuTable) open the store on its POS
+  it('the table can open a store on its POS: the panel gets the section, and the next plain open does not', async () => {
+    renderPage()
+    act(() => { seen.table.onOpenBusiness(BUSINESSES[0], 'integration') })
+    expect(screen.getByTestId('panel-business-id')).toHaveTextContent('7')
+    expect(seen.panel.initialSection).toBe('integration')
+    expect(ctl.props.onBusinessRedirect).toHaveBeenCalledWith(7)
+    await userEvent.click(screen.getByRole('button', { name: 'Open 8' }))
+    expect(seen.panel.initialSection).toBeNull()
+  })
+
   it('a row opens the panel with the row and writes ?id=; the table marks it active', async () => {
     renderPage()
     expect(screen.queryByTestId('pos-store-panel')).toBeNull()

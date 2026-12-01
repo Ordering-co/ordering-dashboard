@@ -1,5 +1,5 @@
 import styled, { css } from 'styled-components'
-import { Button } from '../../../styles/Buttons'
+import { Button } from '../Product/Button'
 import { resolveSelectTheme } from '../../../styles/selectTheme'
 import './color-picker.css'
 
@@ -20,7 +20,7 @@ export const colorPickerStyle = theme => {
     'focus-width': roles.focusWidth,
     'focus-offset': roles.focusOffset,
     'touch-target': roles.touchTarget,
-    'icon-size': '20px',
+    'icon-size': 'var(--od-x-icon-md)',
     radius: roles.radiusControl,
     shadow: roles.shadow
   })
@@ -35,11 +35,12 @@ export const Container = styled.div.attrs(props => ({
 `
 
 export const ColorWrapper = styled(Button).attrs({
-  bgtransparent: true,
-  className: 'od-color-picker-trigger',
+  variant: 'ghost',
+  className: 'od-ui od-color-picker-trigger',
   type: 'button'
 })`
   ${props => colorPickerStyle(props.theme)}
+  gap: 0;
 `
 
 export const ColorBox = styled.div.attrs(props => ({
@@ -48,8 +49,8 @@ export const ColorBox = styled.div.attrs(props => ({
 }))`
   ${props => colorPickerStyle(props.theme)}
   ${props => props.theme.rtl && css`
-    margin-left: 10px;
-    margin-right: 0px;
+    margin-left: var(--od-x-space-2-5);
+    margin-right: 0;
   `}
 `
 

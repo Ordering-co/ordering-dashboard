@@ -1,12 +1,14 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+import './address-fields-setting.css'
 
 // (batch AC): inside the hub the section body already pads the sides and closes the section, so the list has no
 // padding or margin of its own, spaces with the spacing tokens, titles with the section role of Product and draws the
 // chevron with the Product icon (Lucide, at its token size). Nothing here moves a control or a handler.
+// every value is a --od-* / --od-x-* token. The detail opens in the Product Sheet, which pads its own body.
 export const SitesListContainer = styled.div`
   padding: 0;
   box-sizing: border-box;
-  width: 100%;
+  inline-size: 100%;
   min-inline-size: 0;
   overflow-x: hidden;
 `
@@ -30,18 +32,13 @@ export const Header = styled.div`
 
 export const SitesWrapper = styled.div`
   margin-block-start: var(--od-space-4);
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 8px;
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
   overflow: hidden;
-  > div:first-child {
-    border-top: none !important;
-  }
-
-  > div:last-child {
-    border-bottom: none !important;
-  }
 `
-export const SiteItem = styled.button.attrs({ type: 'button' })`
+export const SiteItem = styled.button.attrs({ type: 'button', className: 'odc-address-fields-setting-site-item' })`
   background: none;
   border: none;
   text-align: inherit;
@@ -52,7 +49,7 @@ export const SiteItem = styled.button.attrs({ type: 'button' })`
     Losing that is the exact regression the deferred wave warns about, so the
     width is pinned explicitly rather than inherited by luck.
   */
-  width: 100%;
+  inline-size: 100%;
   cursor: pointer;
   padding: var(--od-space-3) var(--od-space-4);
   display: flex;
@@ -60,10 +57,20 @@ export const SiteItem = styled.button.attrs({ type: 'button' })`
   justify-content: space-between;
   gap: var(--od-space-2);
   color: var(--od-x-text-subtle);
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  border-block-end-width: var(--od-x-hairline);
+  border-block-end-style: solid;
+  border-block-end-color: var(--od-border);
 
+  &[data-active] {
+    color: var(--od-text);
+    border-block-start-width: var(--od-x-hairline);
+    border-block-start-style: solid;
+    border-block-start-color: var(--od-action);
+    border-block-end-color: var(--od-action);
+    background-color: var(--od-x-selected);
+  }
   &:hover {
-    background-color: ${props => props.theme.colors.lightPrimary};
+    background-color: var(--od-x-hover);
   }
   span {
     font-size: var(--od-type-content-size);
@@ -71,58 +78,41 @@ export const SiteItem = styled.button.attrs({ type: 'button' })`
   svg {
     flex: none;
   }
-  /* with touch or on a phone the row is reached with a 44 px area */
-  @media (pointer: coarse), (max-width: 767px) {
-    min-block-size: var(--od-x-target-coarse);
-  }
-  ${({ active }) => active && css`
-    color: ${props => props.theme.colors.headingColor};
-    border-top: 1px solid ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.primary} !important;
-    background-color: ${props => props.theme.colors.lightPrimary};
-  `}
 `
 
 export const AddressFieldsDetailsContainer = styled.div`
-  padding: 26px 40px;
   box-sizing: border-box;
-  width: 100%;
+  inline-size: 100%;
   overflow-x: hidden;
-
-  h1 {
-    font-weight: var(--od-font-weight-semibold);
-    font-size: var(--od-type-section-title-size);
-    margin-bottom: 10px;
-  }
 `
 
 export const FieldContainer = styled.div`
+  /* the Required and Status columns: 5rem (80 px at the root size), from the spacing steps */
+  --odc-fields-col: calc(var(--od-space-7) + var(--od-space-6));
   display: flex;
   align-items: center;
-  padding: 10px 0;
-  ${({ isHeader }) => isHeader && css`
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-    margin-bottom: 15px;
+  padding-block: var(--od-x-space-2-5);
+  &[data-header] {
+    border-block-end-width: var(--od-x-hairline);
+    border-block-end-style: solid;
+    border-block-end-color: var(--od-border);
+    margin-block-end: var(--od-space-4);
     > div {
-      font-weight: 700;
+      font-weight: var(--od-font-weight-bold);
       font-size: var(--od-type-control-size);
     }
-  `}
+  }
 
   .name {
     flex: 1;
+    min-inline-size: 0;
     font-size: var(--od-type-control-size);
   }
 
-  .required {
-    width: 80px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
+  .required,
   .status {
-    width: 80px;
+    flex: none;
+    inline-size: var(--odc-fields-col);
     display: flex;
     justify-content: center;
     align-items: center;

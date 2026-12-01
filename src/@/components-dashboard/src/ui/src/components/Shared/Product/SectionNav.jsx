@@ -45,11 +45,11 @@ const useWide = (rootRef, wideMinWidth, measureTarget) => {
   return wide
 }
 
-// Consecutive items of the same `group` share one header; items without a group have none.
+// Consecutive items of the same `group` share one header; items without a group have none. The first item's `groupIcon` is the run's.
 const groupRuns = items => items.reduce((runs, item) => {
   const last = runs[runs.length - 1]
   if (last && last.group === item.group) last.items.push(item)
-  else runs.push({ group: item.group, items: [item] })
+  else runs.push({ group: item.group, icon: item.groupIcon, items: [item] })
   return runs
 }, [])
 
@@ -98,6 +98,12 @@ const MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End']
  * redesign stores 5.1b (decision 35), opt-in: `selectorOnly` is the mirror of `listOnly`: it is the selector at any
  * width (nothing laid out included), for the subsections of one section, which never become a second list beside the editor's.
  * With both, `listOnly` wins. Without it nothing above changes.
+ *
+ * redesign stores, opt-in `variant='icons'`: the group header is a title (body size, semibold, full text color) with a
+ * tile holding the icon of the group (`item.groupIcon`, a component of `Shared/Icon`, decorative: the title is the name) before it, and
+ * the items line up under the title. Groups are told apart by space, not lines. In the selector the title of each group is drawn as a
+ * heading of the group of options (Menu `heading`), so the narrow selector says the group too, with the same tile. Items with no `group` keep a plain
+ * list (a role with only a few sections has no use for titles). Without `variant` nothing above changes.
  */
 export const SectionNav = ({
   label,
@@ -114,6 +120,7 @@ export const SectionNav = ({
   listOnly = false,
   selectorOnly = false,
   activateOnFocus = false,
+  variant,
   ...props
 }) => {
   // redesign W0-7 (T0-27): missing, not empty
@@ -156,6 +163,7 @@ export const SectionNav = ({
       ref={rootRef}
       className={cx('odc-root', 'odc-sectionnav', className)}
       data-mode={wide ? 'list' : 'selector'}
+      data-variant={variant}
       {...props}
     >
       <nav aria-label={label}>
@@ -193,8 +201,13 @@ export const SectionNav = ({
                   const headingId = `${ids}-g${index}`
                   return (
                       <div key={run.items[0].id} className='odc-sectionnav-run'>
-                        {run.group != null && <p id={headingId} className='odc-sectionnav-group'>{run.group}</p>}
-                        <ul className='odc-sectionnav-items' aria-labelledby={run.group != null ? headingId : undefined}>
+                        {run.group != null && (
+                          <p id={headingId} className='odc-sectionnav-group'>
+                            {variant === 'icons' && run.icon && <GroupTile icon={run.icon} />}
+                            {run.group}
+                          </p>
+                        )}
+                        <ul className='odc-sectionnav-items' data-titled={run.group != null ? '' : undefined} aria-labelledby={run.group != null ? headingId : undefined}>
                           {run.items.map(item => (
                             <li key={item.id}>
                               <SectionRow item={item} current={item.id === value} onValueChange={onValueChange} />
@@ -224,6 +237,8 @@ export const SectionNav = ({
                   checked: item.id === value,
                   disabled: item.disabled,
                   separatorBefore: index > 0 && item.group != null && item.group !== items[index - 1].group,
+                  heading: variant === 'icons' && item.group != null && item.group !== items[index - 1]?.group ? item.group : undefined,
+                  headingIcon: item.groupIcon,
                   onSelect: () => { if (item.id !== value) onValueChange?.(item.id) }
                 }))}
               />
@@ -233,6 +248,13 @@ export const SectionNav = ({
     </div>
   )
 }
+
+// the icon of a group, in a tile; decorative (the title next to it is the name)
+const GroupTile = ({ icon: Icon }) => (
+  <span className='odc-sectionnav-tile' aria-hidden='true'>
+    <Icon className='odc-icon' />
+  </span>
+)
 
 // redesign settings 0: a group row. Same class (ring, height, touch floor) as a section row.
 const GroupRow = ({ id, group, expanded, controls, onGroupSelect }) => (

@@ -1,20 +1,14 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage, ApiKeysList as ApiKeysListController } from '../../../../../index'
-import { Button } from '../../../styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { ThreeDotsVertical } from 'react-bootstrap-icons'
-import { useTheme } from 'styled-components'
-import { Alert, Confirm } from '../../Shared'
-import { Button as ProductButton, CopyButton } from '../../Shared/Product'
+import { AlertDialog, Button as ProductButton, ConfirmDialog, CopyButton, Menu, Skeleton } from '../../Shared/Product'
+import { Ellipsis } from '../../Shared/Icon'
 import { SECRET_ENDING_MIN_LENGTH } from '../../Shared/Product/SecretField'
 
 import {
   ApiKeysListContainer,
   Header,
   ApiKeysListTable,
-  DropdownButtonWrapper,
+  RowActions,
   KeyCell
 } from './styles'
 
@@ -29,11 +23,11 @@ const ApiKeysListUI = (props) => {
     apiKeysList,
     actionState,
     handleDeleteApiKey,
-    handleAddApiKey
+    handleAddApiKey,
+    hideHeader // the host (a Sheet) already titles the panel
   } = props
 
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
   const [shownId, setShownId] = useState(null)
@@ -71,15 +65,11 @@ const ApiKeysListUI = (props) => {
   return (
     <>
       <ApiKeysListContainer>
-        <Header>
-          <h1>{t('KEYS')}</h1>
-          <Button
-            borderRadius='8px'
-            color='lightPrimary'
-            onClick={() => handleAddApiKey()}
-          >
+        <Header data-embedded={hideHeader ? '' : undefined}>
+          {!hideHeader && <h1>{t('KEYS')}</h1>}
+          <ProductButton variant='secondary' onClick={() => handleAddApiKey()}>
             {t('ADD_API_KEY', 'Add API Key')}
-          </Button>
+          </ProductButton>
         </Header>
         <ApiKeysListTable>
           <thead>
@@ -93,8 +83,8 @@ const ApiKeysListUI = (props) => {
                 [...Array(10).keys()].map(i => (
               <tbody key={i}>
                 <tr>
-                  <td><Skeleton width={100} /></td>
-                  <td><Skeleton width={20} /></td>
+                  <td><Skeleton size='40%' /></td>
+                  <td><Skeleton size='20%' /></td>
                 </tr>
               </tbody>
                 ))
@@ -136,29 +126,16 @@ const ApiKeysListUI = (props) => {
                     </KeyCell>
                   </td>
                   <td>
-                    <DropdownButtonWrapper>
-                      <DropdownButton
-                        menuAlign={theme?.rtl ? 'left' : 'right'}
-                        title={(
-                          <>
-                            <ThreeDotsVertical aria-hidden='true' />
-                            <span className='odc-sr-only'>{rowActionsLabel(name)}</span>
-                          </>
-                        )}
-                        id={`api-key-actions-${apiKey.id}`}
-                      >
-                        <Dropdown.Item
-                          onClick={() => navigator.clipboard.writeText(apiKey.key)}
-                        >
-                          {t('COPY_BUTTON', 'Copy')}
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onClick={() => onClickDeleteApiKey(apiKey.id)}
-                        >
-                          {t('DELETE', 'Delete')}
-                        </Dropdown.Item>
-                      </DropdownButton>
-                    </DropdownButtonWrapper>
+                    <RowActions>
+                      <Menu
+                        icon={Ellipsis}
+                        label={rowActionsLabel(name)}
+                        items={[
+                          { key: 'copy', label: t('COPY_BUTTON', 'Copy'), onSelect: () => navigator.clipboard.writeText(apiKey.key) },
+                          { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: () => onClickDeleteApiKey(apiKey.id) }
+                        ]}
+                      />
+                    </RowActions>
                   </td>
                 </tr>
               </tbody>
@@ -166,33 +143,29 @@ const ApiKeysListUI = (props) => {
                 })
               )}
         </ApiKeysListTable>
-        <Button
-          color='primary'
-          borderRadius='8px'
-          onClick={() => handleAddApiKey()}
-        >
+        <ProductButton variant='primary' onClick={() => handleAddApiKey()}>
           {t('ADD_API_KEY', 'Add API Key')}
-        </Button>
+        </ProductButton>
       </ApiKeysListContainer>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={t('WEB_APPNAME', 'Ordering')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

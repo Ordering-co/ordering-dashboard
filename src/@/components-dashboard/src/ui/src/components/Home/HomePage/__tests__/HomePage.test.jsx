@@ -3,7 +3,7 @@ import React from 'react'
 import moment from 'moment'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -12,6 +12,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // and adds the new header, the figures of today, the trend and the Intercom call.
 const runtime = vi.hoisted(() => ({
   chart: null,
+  builderSites: null,
+  thumbnailTheme: undefined,
+  preferredSiteUrl: null,
+  shareImage: null,
   controller: null,
   emit: vi.fn(),
   collapse: vi.fn(),
@@ -21,7 +25,13 @@ const runtime = vi.hoisted(() => ({
   project: null,
   collapsed: true,
   configsLoading: false,
-  configs: {}
+  configs: {},
+  arrival: { status: 'none' }
+}))
+
+vi.mock('../../../../../../utils/builderSiteShareImage', () => ({
+  readBuilderThumbnailTheme: () => Promise.resolve(runtime.thumbnailTheme ?? {}),
+  readBuilderSiteShareImage: () => Promise.resolve(runtime.shareImage)
 }))
 
 vi.mock('react-chartjs-2', () => ({
@@ -29,7 +39,13 @@ vi.mock('react-chartjs-2', () => ({
   Bar: () => <div data-testid='bar-chart' />
 }))
 vi.mock('react-hubspot-form', () => ({ default: () => <div data-testid='hubspot-form' /> }))
-vi.mock('react-router-dom', () => ({ useHistory: () => ({ push: runtime.push }) }))
+vi.mock('react-router-dom', () => ({
+  useHistory: () => ({ push: runtime.push }),
+  Link: ({ to, ...props }) => <a href={to} {...props} />
+}))
+vi.mock('../../../../contexts/BuilderSitesContext', () => ({
+  useBuilderSites: () => runtime.builderSites ?? { status: 'unavailable', sites: [] }
+}))
 vi.mock('~/components/Utils', () => ({
   getIntercomHash: vi.fn(() => Promise.resolve('hash')),
   setIntercomSettings: vi.fn()
@@ -51,8 +67,16 @@ vi.mock('../../../../../../index', () => ({
 vi.mock('../../../../contexts/InfoShareContext', () => ({ useInfoShare: () => [{ isCollapse: runtime.collapsed }, { handleMenuCollapse: runtime.collapse }] }))
 vi.mock('../../../../contexts/ProjectContext', () => ({ useProjectState: () => [runtime.project] }))
 vi.mock('../../../../utils', () => ({ getCurrentDiffDays: () => 3 }))
-vi.mock('../../../../utils/getPreferredSiteUrl', () => ({ getPreferredSiteUrl: () => 'https://tenant.example' }))
+vi.mock('../../../../utils/getPreferredSiteUrl', () => ({ getPreferredSiteUrl: () => runtime.preferredSiteUrl ?? 'https://tenant.example' }))
+// the arrival screen has its own tests (OnboardingArrival/__tests__); here the hook only says which Home is painted
+vi.mock('../../../../hooks/useOnboardingArrival', () => ({ useOnboardingArrival: () => runtime.arrival }))
+vi.mock('../../OnboardingArrival', () => ({
+  ArrivalPending: ({ status, error }) => <div data-testid='arrival-pending' data-status={status} data-error={error} />,
+  OnboardingArrival: ({ arrival }) => <div data-testid='arrival-ready'>{arrival.business.name}</div>
+}))
 vi.mock('../../../TrialExtension', () => ({ TrialExtensionHomeCard: () => <div data-testid='trial-card' /> }))
+// the block has its own tests (StoreVisibilityBlock.test.jsx); here only where Home mounts it
+vi.mock('../StoreVisibilityBlock', () => ({ StoreVisibilityBlock: () => <div data-testid='store-visibility-block' /> }))
 
 import { getIntercomHash, setIntercomSettings } from '~/components/Utils'
 import { setIntercomAccess } from '../../../../utils/assistantIntercom'
@@ -127,6 +151,9 @@ beforeEach(() => {
   runtime.collapsed = true
   runtime.configsLoading = false
   runtime.configs = {}
+  runtime.arrival = { status: 'none' }
+  runtime.builderSites = null
+  runtime.preferredSiteUrl = null
   runtime.session = { token: 'token', user: { level: 0, name: 'Ada', email: 'ada@example.test', user_system_id: 9 } }
   runtime.parseDate = vi.fn(fakeParseDate)
   setProject()
@@ -331,12 +358,84 @@ describe('HomeHeader', () => {
     expect(within(header).getByText('Project Active')).toBeInTheDocument()
   })
 
+  it('shows the Builder sites panel through loading, retry, empty, one and multiple records', async () => {
+    const retry = vi.fn()
+    const site = { id: 1, name: 'North Marketplace', published: true, url: 'https://market.example/' }
+    const draft = { id: 2, name: 'River Store', published: false, url: 'https://river.example/' }
+    runtime.builderSites = { status: 'loading', sites: [] }
+    const view = render(<HomePageUI />)
+    try {
+      expect(screen.getByRole('region', { name: 'My sites' })).toHaveAttribute('aria-busy', 'true')
+      expect(screen.queryByRole('button', { name: 'Visit my website' })).not.toBeInTheDocument()
+      runtime.builderSites = { status: 'error', sites: [], retry }
+      view.rerender(<HomePageUI />)
+      const region = screen.getByRole('region', { name: 'My sites' })
+      await userEvent.click(within(region).getByRole('button', { name: 'Retry' }))
+      expect(retry).toHaveBeenCalledOnce()
+      runtime.builderSites = { status: 'ready', sites: [] }
+      view.rerender(<HomePageUI />)
+      expect(within(region).getByRole('link', { name: 'Create my site' })).toHaveAttribute('href', '/builder?add=1')
+      runtime.builderSites = { status: 'ready', sites: [site] }
+      view.rerender(<HomePageUI />)
+      expect(within(region).getAllByRole('listitem')).toHaveLength(1)
+      expect(within(region).queryByText('Published')).not.toBeInTheDocument()
+      runtime.builderSites = { status: 'ready', sites: [site, draft] }
+      view.rerender(<HomePageUI />)
+      expect(within(region).getAllByRole('listitem')).toHaveLength(2)
+      expect(within(region).getByText('Draft')).toBeVisible()
+    } finally {
+      runtime.builderSites = null
+    }
+  })
+
+  it('shows a saved draft share image, and falls back to the brand when it breaks', async () => {
+    runtime.builderSites = { status: 'ready', sites: [{ id: 2, name: 'River Store', published: false, url: 'https://river.example/' }] }
+    runtime.thumbnailTheme = { values: { tokens: { color: { primary: '#c43c5c' } }, images: { logotype: 'https://images.test/logo.svg' } } }
+    runtime.shareImage = 'https://images.test/broken.jpg'
+    let intersect
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor (callback) { intersect = callback }
+      observe () {}
+      disconnect () {}
+    })
+    try {
+      render(<HomePageUI />)
+      const thumbnail = screen.getByRole('region', { name: 'My sites' }).querySelector('.odc-my-site-thumbnail')
+      expect(within(thumbnail).getByText('Draft')).toBeVisible()
+      expect(thumbnail.querySelector('img')).toBeNull()
+      await act(async () => intersect([{ isIntersecting: true }]))
+      await waitFor(() => expect(thumbnail.querySelector('img')).toHaveAttribute('src', runtime.shareImage))
+      expect(thumbnail.querySelector('img')).toHaveAttribute('loading', 'lazy')
+      fireEvent.error(thumbnail.querySelector('img'))
+      expect(thumbnail.querySelector('img')).toHaveAttribute('src', 'https://images.test/logo.svg')
+      expect(thumbnail.style.getPropertyValue('--odc-site-brand')).toBe('#c43c5c')
+    } finally {
+      runtime.thumbnailTheme = undefined
+      runtime.shareImage = null
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('explains why a site with no ready or temporary domain cannot be opened', () => {
+    runtime.builderSites = {
+      status: 'ready',
+      sites: [{ id: 2, name: 'River Store', published: true, url: null, previewUnavailable: true }]
+    }
+    render(<HomePageUI />)
+    const panel = within(screen.getByRole('region', { name: 'My sites' }))
+    expect(panel.queryByRole('link', { name: 'Open website' })).not.toBeInTheDocument()
+    const action = panel.getByRole('button', { name: 'Open website' })
+    expect(action).toHaveAttribute('aria-disabled', 'true')
+    expect(action).toHaveAccessibleDescription('This site has no available preview address.')
+    expect(panel.getByText('This site has no available preview address.')).toBeVisible()
+  })
+
   it('«Visit my Website» opens the preferred site, never for level 2 and never without a status', async () => {
     const user = userEvent.setup()
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     const first = renderPage()
     await user.click(screen.getByRole('button', { name: 'Visit my website' }))
-    expect(open).toHaveBeenCalledWith('https://tenant.example', '_blank', 'noopener,noreferrer')
+    await vi.waitFor(() => expect(open).toHaveBeenCalledWith('https://tenant.example', '_blank', 'noopener,noreferrer'))
     first.unmount()
 
     runtime.session = { token: 'token', user: { level: 2, name: 'Bo', email: 'bo@example.test' } }
@@ -350,6 +449,84 @@ describe('HomeHeader', () => {
     expect(screen.queryByRole('button', { name: 'Visit my website' })).not.toBeInTheDocument()
     expect(document.querySelector('[data-slot="home-header"] .odc-badge')).not.toBeInTheDocument()
     open.mockRestore()
+  })
+
+  it.each([
+    [{ private: true, token: 'tok-1' }, 'https://tenant.example/?preview=tok-1'],
+    [{ private: false, token: 't' }, 'https://tenant.example'],
+    [{ unknown: true }, 'https://tenant.example']
+  ])('«Visit my Website» opens the resolved URL safely for privacy %j', async (previewPrivacy, target) => {
+    runtime.builderSites = { status: 'unavailable', sites: [], previewPrivacy }
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Visit my website' }))
+    expect(open).toHaveBeenCalledExactlyOnceWith(target, '_blank', 'noopener,noreferrer')
+    open.mockRestore()
+  })
+
+  it('does not open a private HTTP destination from the legacy website action', async () => {
+    runtime.builderSites = { status: 'unavailable', sites: [], previewPrivacy: { private: true, token: 'fixture-preview' } }
+    runtime.preferredSiteUrl = 'http://legacy.example.test/?lang=es'
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      renderPage()
+      await userEvent.click(screen.getByRole('button', { name: 'Visit my website' }))
+      expect(open).not.toHaveBeenCalled()
+    } finally {
+      open.mockRestore()
+    }
+  })
+
+  it.each([
+    { previewLoading: true, previewPrivacy: null },
+    { previewPrivacy: { private: true, token: '' } }
+  ])('does not show the HTTPS recovery message before a private token is available (%j)', preview => {
+    runtime.builderSites = {
+      status: 'ready',
+      sites: [{ id: 1, name: 'North Marketplace', published: true, url: 'http://market.example.test/' }],
+      ...preview
+    }
+    renderPage()
+    expect(screen.getByRole('button', { name: 'Open website' })).toBeDisabled()
+    expect(screen.queryByText(/Enable HTTPS/)).not.toBeInTheDocument()
+  })
+
+  it('uses the same private URL for the site card and the header shortcut', () => {
+    runtime.builderSites = {
+      status: 'ready',
+      previewPrivacy: { private: true, token: 'tok-2' },
+      sites: [{ id: 1, name: 'North Marketplace', published: true, url: 'https://market.example/?channel=web' }]
+    }
+    renderPage()
+    const target = 'https://market.example/?channel=web&preview=tok-2'
+    for (const name of ['View my site', 'Open website']) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', target)
+      expect(screen.getByRole('link', { name })).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  })
+
+  it('blocks the private HTTP site card and shortcut and explains how to open the preview', () => {
+    runtime.builderSites = {
+      status: 'ready',
+      previewPrivacy: { private: true, token: 'fixture-preview' },
+      sites: [{ id: 1, name: 'North Marketplace', published: true, url: 'http://market.example.test/?channel=web' }]
+    }
+    renderPage()
+    expect(screen.queryByRole('link', { name: 'View my site' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Open website' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open website' })).toHaveAccessibleDescription(/Enable HTTPS/)
+  })
+
+  it('keeps a public HTTP site available as configured', () => {
+    const url = 'http://market.example.test/?channel=web#menu'
+    runtime.builderSites = {
+      status: 'ready',
+      previewPrivacy: { private: false, token: 'fixture-preview' },
+      sites: [{ id: 1, name: 'North Marketplace', published: true, url }]
+    }
+    renderPage()
+    for (const name of ['View my site', 'Open website']) expect(screen.getByRole('link', { name })).toHaveAttribute('href', url)
+    expect(screen.queryByText(/Enable HTTPS/)).not.toBeInTheDocument()
   })
 
   it('«Visit my Website» is disabled without a website product', () => {
@@ -1055,5 +1232,63 @@ describe('Q-08 · the trend gives the previous period its own days', () => {
     // 2026-09-22 − 30 = 2026-08-23 → «23 Aug», index 21
     expect(label({ datasetIndex: 1, dataIndex: 21, dataset: { label: 'Previous 30 days' }, parsed: { y: 0 } })).toBe('23 Aug · Previous 30 days: $0.00')
     expect(label({ datasetIndex: 0, dataIndex: 21, dataset: { label: 'Sales' }, parsed: { y: 21 } })).toBe('Sales: $21.00')
+  })
+})
+
+// which Home is painted depends on the onboarding arrival (OnboardingArrival is mocked here; its own tests are in
+// ../OnboardingArrival/__tests__).
+describe('· the arrival screen and the normal Home', () => {
+  const normalSlots = ['home-today', 'home-trend', 'home-attention', 'home-shortcuts']
+  const hasSlot = (slot) => Boolean(document.querySelector(`[data-slot="${slot}"]`))
+
+  it.each(['none', 'needs-review'])('%s paints Home exactly as it was', (status) => {
+    runtime.arrival = { status }
+    renderPage({ guide: { loading: false, error: null, eligible: true, hidden: false, doneCount: 0, requiredCount: 1, steps: [{ id: 'store', done: false }] } })
+    normalSlots.forEach(slot => expect(hasSlot(slot)).toBe(true))
+    expect(hasSlot('home-guide')).toBe(true)
+    expect(screen.queryByTestId('arrival-pending')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('arrival-ready')).not.toBeInTheDocument()
+  })
+
+  it.each(['loading', 'applying'])('%s takes the place of the Home blocks, so the normal Home never shows first', (status) => {
+    runtime.arrival = { status, progress: { done: 1, total: 4, label: 'Adding your menu…' } }
+    renderPage()
+    expect(screen.getByTestId('arrival-pending')).toHaveAttribute('data-status', status)
+    normalSlots.forEach(slot => expect(hasSlot(slot)).toBe(false))
+    // the header and the support block stay
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+  })
+
+  it('ready replaces the setup guide, announcements, figures, trend and shortcuts, and keeps the header and support', () => {
+    runtime.arrival = { status: 'ready', business: { id: 7, name: 'Sample Kitchen' }, session: null, websiteUrl: null }
+    renderPage({ disableSupportModule: false })
+    expect(screen.getByTestId('arrival-ready')).toHaveTextContent('Sample Kitchen')
+    ;[...normalSlots, 'home-guide'].forEach(slot => expect(hasSlot(slot)).toBe(false))
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(hasSlot('home-support')).toBe(true)
+  })
+
+  // the private store's controls are on Home whenever the arrival (which has its own) is not, or cannot become, on screen
+  it.each([['none', true], ['needs-review', true], ['error', true], ['checking', false], ['loading', false], ['applying', false], ['ready', false]])('%s: the store visibility block is mounted for the owner: %s', (status, mounted) => {
+    runtime.arrival = { status, business: { id: 7, name: 'Sample Kitchen' }, session: null, websiteUrl: null, progress: null }
+    renderPage()
+    expect(Boolean(screen.queryByTestId('store-visibility-block'))).toBe(mounted)
+  })
+
+  it('does not mount the store visibility block for a user who is not the owner', () => {
+    runtime.session = { token: 'token', user: { level: 2, name: 'Bo', email: 'bo@example.test' } }
+    renderPage()
+    expect(screen.queryByTestId('store-visibility-block')).not.toBeInTheDocument()
+  })
+
+  it('error keeps the normal Home and puts the notice above it', () => {
+    runtime.arrival = { status: 'error', error: 'unavailable', retry: vi.fn() }
+    renderPage()
+    const pending = screen.getByTestId('arrival-pending')
+    expect(pending).toHaveAttribute('data-status', 'error')
+    expect(pending).toHaveAttribute('data-error', 'unavailable')
+    normalSlots.forEach(slot => expect(hasSlot(slot)).toBe(true))
+    // the notice comes before the figures in the page
+    expect(pending.compareDocumentPosition(document.querySelector('[data-slot="home-today"]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

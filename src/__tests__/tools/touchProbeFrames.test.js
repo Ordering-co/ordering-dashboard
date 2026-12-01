@@ -19,6 +19,7 @@ const FRAMES = {
   'ui/src/components/Shared/Product/PhoneField.jsx': [['.odc-phone-field-control .PhoneInput', 'input.PhoneInputInput']],
   'ui/src/components/Delivery/DriversTimeCalendar/TimeSelect.jsx': [['.odc-time-field-part', 'select']],
   'ui/src/components/Marketing/CampaignDirectory/CampaignDelivery.jsx': [['.odc-campaign-time', 'select']],
+  'ui/src/components/Marketing/Referrals/ReferralConfiguration.jsx': [['.odc-field-box', FOCUSABLE]],
   'ui/src/components/Connect/Importers/ImporterLogs.jsx': [['.isp-select-part', 'select']]
 }
 

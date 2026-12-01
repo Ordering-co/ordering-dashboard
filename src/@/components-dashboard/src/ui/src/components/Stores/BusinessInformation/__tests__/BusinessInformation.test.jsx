@@ -18,6 +18,8 @@ const runtime = vi.hoisted(() => ({
   // the language of whoever is using the dashboard: the catalogue's English default unless a test says otherwise
   translate: null
 }))
+// the props the stand-in ImageCrop received, to pin that BusinessInformation still sends it no aspectRatio
+const seenCrop = vi.hoisted(() => ({ props: [] }))
 
 vi.mock('../../../../../../index', async () => {
   const actual = await vi.importActual('../../../../../../components/BusinessFormDetails')
@@ -48,11 +50,14 @@ vi.mock('../../../../../../contexts/LanguageContext', () => ({
   useLanguage: () => [{}, (key, fallback) => runtime.translate(key, fallback)]
 }))
 vi.mock('../../../Shared/UI/ImageCrop', () => ({
-  ImageCrop: (props) => (
-    <button type='button' onClick={() => { props.handleChangePhoto('data:image/png;base64,CROPPED'); props.onClose && props.onClose() }}>
-      Crop
-    </button>
-  )
+  ImageCrop: (props) => {
+    seenCrop.props.push(props)
+    return (
+      <button type='button' onClick={() => { props.handleChangePhoto(props.photo?.startsWith('data:image/webp;') ? props.photo : 'data:image/png;base64,CROPPED'); props.onClose && props.onClose() }}>
+        Crop
+      </button>
+    )
+  }
 }))
 vi.mock('../../../Shared/UI/ColorPicker', () => ({
   ColorPicker: ({ defaultColor, onChangeColor }) => (
@@ -111,6 +116,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   document.getElementById('app-modals')?.remove()
+  seenCrop.props.length = 0
 })
 
 describe('Information · fields', () => {
@@ -286,6 +292,151 @@ describe('Information · one Save', () => {
     runtime.save = vi.fn(async (changes) => ok({ id: 7, ...changes }))
     await userEvent.click(within(saveBar()).getByRole('button', { name: 'Try again' }))
     expect(runtime.save).toHaveBeenCalledWith({ name: 'Sample Burgers!' }, { accessToken: 'token' })
+  })
+})
+
+// «Online ordering» (api-core ): on by default, only an administrator changes it, and off needs a phone.
+describe('Information · Online ordering', () => {
+  const onlineSwitch = () => screen.getByRole('switch', { name: 'Online ordering' })
+  const phoneError = 'Add a phone number so customers can call.'
+
+  it('the admin sees it enabled and on when the store has no such field, with its help text', () => {
+    draw()
+    expect(onlineSwitch()).toBeEnabled()
+    expect(onlineSwitch()).toBeChecked()
+    expect(onlineSwitch()).toHaveAccessibleDescription('When off, your website shows this store with a Call button only.')
+    expect(saveBar()).toBeNull()
+  })
+
+  it('a stored false shows it off', () => {
+    draw({ business: { online_ordering: false } })
+    expect(onlineSwitch()).not.toBeChecked()
+  })
+
+  it('a store owner sees it disabled, with the reason', async () => {
+    runtime.user = { id: 1, level: 2 }
+    draw()
+    expect(onlineSwitch()).toBeDisabled()
+    expect(onlineSwitch()).toBeChecked()
+    expect(onlineSwitch()).toHaveAccessibleDescription(/Only administrators can change this\./)
+    await userEvent.click(onlineSwitch())
+    expect(saveBar()).toBeNull()
+  })
+
+  it('off with a phone waits for Save and sends online_ordering: false', async () => {
+    draw()
+    await userEvent.click(onlineSwitch())
+    expect(runtime.save).not.toHaveBeenCalled()
+    expect(saveBar()).toHaveTextContent('1 unsaved change')
+    expect(saveBar()).toHaveTextContent('Online ordering')
+    expect(screen.getByText(/shows this store with a Call button only\. Customers/)).toBeInTheDocument()
+    await userEvent.click(saveButton())
+    expect(runtime.save).toHaveBeenCalledWith({ online_ordering: false }, { accessToken: 'token' })
+  })
+
+  it('switching it off and on again is no change', async () => {
+    draw()
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(onlineSwitch())
+    expect(saveBar()).toBeNull()
+  })
+
+  it('off, on again and then a rename sends the name only, never online_ordering', async () => {
+    draw()
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(onlineSwitch())
+    await userEvent.type(screen.getByRole('textbox', { name: /^Name/ }), '!')
+    await userEvent.click(saveButton())
+    expect(runtime.save).toHaveBeenCalledWith({ name: 'Sample Burgers!' }, { accessToken: 'token' })
+  })
+
+  it('on and off again from a stored off drops the key too; a store owner\'s rename never carries it', async () => {
+    const { unmount } = draw({ business: { online_ordering: false } })
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(onlineSwitch())
+    await userEvent.type(screen.getByRole('textbox', { name: /^Name/ }), '!')
+    await userEvent.click(saveButton())
+    expect(runtime.save).toHaveBeenLastCalledWith({ name: 'Sample Burgers!' }, { accessToken: 'token' })
+    unmount()
+    runtime.user = { id: 1, level: 2 }
+    draw()
+    await userEvent.type(screen.getByRole('textbox', { name: /^Name/ }), '?')
+    await userEvent.click(saveButton())
+    expect(runtime.save).toHaveBeenLastCalledWith({ name: 'Sample Burgers?' }, { accessToken: 'token' })
+  })
+
+  it('off without a phone is not sent: the Phone field says why and takes the focus; it clears when the phone is filled', async () => {
+    draw({ business: { phone: '' } })
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(saveButton())
+    expect(runtime.save).not.toHaveBeenCalled()
+    expect(screen.getByText(phoneError).closest('[role="alert"]')).not.toBeNull()
+    expect(saveBar()).toHaveTextContent('Fix 1 field to save.')
+    expect(screen.getByRole('textbox', { name: 'Phone number' })).toHaveFocus()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Phone number' }), '5550100')
+    expect(screen.queryByText(phoneError)).toBeNull()
+    await userEvent.click(saveButton())
+    expect(runtime.save).toHaveBeenCalledWith({ online_ordering: false, phone: '5550100' }, { accessToken: 'token' })
+  })
+
+  it('a blank phone counts as empty, and turning the switch back on clears the error', async () => {
+    draw({ business: { phone: '   ' } })
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(saveButton())
+    expect(runtime.save).not.toHaveBeenCalled()
+    expect(screen.getByText(phoneError).closest('[role="alert"]')).not.toBeNull()
+    await userEvent.click(onlineSwitch())
+    expect(screen.queryByText(phoneError)).toBeNull()
+  })
+
+  it('a stored «off» without a phone does not block an edit that leaves both alone', async () => {
+    draw({ business: { online_ordering: false, phone: '' } })
+    await userEvent.type(screen.getByRole('textbox', { name: /^Name/ }), '!')
+    await userEvent.click(saveButton())
+    expect(runtime.save).toHaveBeenCalledWith({ name: 'Sample Burgers!' }, { accessToken: 'token' })
+    expect(screen.queryByText(phoneError)).toBeNull()
+  })
+
+  it('the forbidden error is part of the switch\'s description', async () => {
+    runtime.save = vi.fn(async () => ({ content: { error: true, result: ['Not allowed'], error_codes: ['online_ordering.forbidden'] } }))
+    draw()
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(saveButton())
+    await waitFor(() => expect(onlineSwitch()).toHaveAccessibleDescription(/Call button only\..*Only administrators can turn online ordering on or off\./))
+    expect(onlineSwitch()).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('the API answering online_ordering.phone_required shows the Phone error and keeps what was typed', async () => {
+    runtime.save = vi.fn(async () => ({ content: { error: true, result: ['Add a phone number so customers can call.'], error_codes: ['online_ordering.phone_required'] } }))
+    draw()
+    await userEvent.click(onlineSwitch())
+    await userEvent.type(screen.getByRole('textbox', { name: /^Name/ }), '!')
+    await userEvent.click(saveButton())
+    await waitFor(() => expect(screen.getByText(phoneError).closest('[role="alert"]')).not.toBeNull())
+    expect(saveBar()).toHaveTextContent('Fix 1 field to save.')
+    expect(saveBar()).not.toHaveTextContent('could not be saved')
+    expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('Sample Burgers!')
+    expect(onlineSwitch()).not.toBeChecked()
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Phone number' })).toHaveFocus())
+  })
+
+  it('the API answering online_ordering.forbidden shows its error next to the switch', async () => {
+    runtime.save = vi.fn(async () => ({ content: { error: true, result: ['Only administrators can change this setting.'], error_codes: ['online_ordering.forbidden'] } }))
+    draw()
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(saveButton())
+    await waitFor(() => expect(screen.getByText('Only administrators can turn online ordering on or off.').closest('[role="alert"]')).not.toBeNull())
+    expect(onlineSwitch()).not.toBeChecked()
+    expect(saveBar()).toHaveTextContent('Fix 1 field to save.')
+  })
+
+  it('any other failure keeps the bar\'s message', async () => {
+    runtime.save = vi.fn(async () => ({ content: { error: true, result: ['The name is already used'] } }))
+    draw()
+    await userEvent.click(onlineSwitch())
+    await userEvent.click(saveButton())
+    await waitFor(() => expect(saveBar()).toHaveTextContent('The name is already used'))
+    expect(screen.queryByText(phoneError)).toBeNull()
   })
 })
 
@@ -722,5 +873,64 @@ describe('Information · the External ID label (S-4b)', () => {
     draw()
     expect(screen.getByRole('textbox', { name: 'External ID' })).toHaveValue('12')
     expect(screen.queryByRole('textbox', { name: 'External Id' })).toBeNull()
+  })
+})
+
+// the header preview crops like the store banner (~4:1, cover) and the logo preview is a whole, centred square
+// (1:1, contain); ImageCrop still gets no aspectRatio (free crop), and the hints name the recommended size.
+describe('Information · images', () => {
+  const previewOf = (name) => screen.getByRole('group', { name }).querySelector('.odc-image-field-preview')
+
+  it('the header preview crops like the store banner (~4:1) and the logo is a whole square (1:1)', () => {
+    draw()
+    const header = previewOf(/Header image/)
+    expect(header).toHaveAttribute('data-ratio', '')
+    expect(Number(header.style.getPropertyValue('--odc-image-ratio'))).toBeCloseTo(1200 / 324, 5)
+    expect(header.querySelector('.odc-image-field-img')).toHaveAttribute('data-fit', 'cover')
+
+    const logo = previewOf(/Logo/)
+    expect(logo).toHaveAttribute('data-ratio', '')
+    expect(logo.style.getPropertyValue('--odc-image-ratio')).toBe('1')
+    expect(logo.querySelector('.odc-image-field-img')).not.toHaveAttribute('data-fit')
+  })
+
+  it('still sends ImageCrop no aspectRatio: the crop stays free', async () => {
+    draw()
+    const headerInput = screen.getByRole('group', { name: /Header image/ }).querySelector('input[type="file"]')
+    fireEvent.change(headerInput, { target: { files: [new File(['pixels'], 'header.png', { type: 'image/png' })] } })
+    await screen.findByRole('dialog', { name: 'Image crop' })
+    const received = seenCrop.props.at(-1)
+    expect(received.aspectRatio).toBeUndefined()
+    expect(received.showAspectRatioBox).toBeUndefined()
+  })
+
+  it('names the recommended size and proportion in the hints', () => {
+    draw()
+    expect(screen.getByText(/Recommended 1200 × 324 px \(about 4:1\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Recommended 400 × 400 px/)).toBeInTheDocument()
+  })
+
+  it('shows STORE_IMAGE_LOAD_FAILED when a stored image fails to load', () => {
+    draw()
+    const header = previewOf(/Header image/)
+    fireEvent.error(header.querySelector('img'))
+    expect(screen.getByText('This image could not be loaded. Choose another one.')).toBeInTheDocument()
+  })
+})
+
+// WebP bytes are read by the real FileReader; the cropper is the existing stand-in.
+describe('Information · WebP logo and header', () => {
+  const bytes = Uint8Array.from(atob('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEALmk0mk0iIiIiIgBoSygABc6zbAAA'), char => char.charCodeAt(0))
+  it.each([['Logo', 'logo', 'picker'], ['Header image', 'header', 'drop']])('%s accepts WebP by %s', async (label, key, method) => {
+    draw()
+    const group = screen.getByRole('group', { name: label })
+    const input = group.querySelector('input[type="file"]')
+    expect(input.accept).toContain('image/webp')
+    const image = new File([bytes], 'logo.webp', { type: 'image/webp' })
+    if (method === 'picker') fireEvent.change(input, { target: { files: [image] } })
+    else fireEvent.drop(group.querySelector('.odc-image-field-preview'), { dataTransfer: { files: [image], types: ['Files'] } })
+    await userEvent.click(await screen.findByRole('button', { name: 'Crop' }))
+    await userEvent.click(saveButton())
+    await waitFor(() => expect(runtime.save).toHaveBeenCalledWith({ [key]: expect.stringMatching(/^data:image\/webp;base64,/) }, { accessToken: 'token' }))
   })
 })

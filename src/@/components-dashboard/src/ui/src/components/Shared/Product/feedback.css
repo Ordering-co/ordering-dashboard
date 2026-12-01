@@ -23,6 +23,25 @@
 
 .odc-state[data-tone='error'] .odc-state-icon.odc-icon { color: var(--od-danger-functional); }
 
+/* : a field-level empty state (the Brand field with no brand yet) reads start-aligned and compact, roughly a
+   field's own padding plus its action, instead of a page's centered block. */
+.odc-state[data-size='inline'] {
+  place-items: start;
+  padding-block: var(--od-space-1);
+  padding-inline: 0;
+  text-align: start;
+}
+
+.odc-state[data-size='inline'] .odc-state-inner {
+  justify-items: start;
+}
+
+.odc-state[data-size='inline'] .odc-state-icon.odc-icon {
+  inline-size: var(--od-x-icon-md);
+  block-size: var(--od-x-icon-md);
+  margin-block-end: var(--od-space-2);
+}
+
 .odc-state-title {
   margin: 0;
   color: var(--od-text);

@@ -1,7 +1,7 @@
 /* eslint-disable import/first */
-// , part 3: Connect › Order with Google. The counters and the rows show the state the API gives, a counter filters the
-// list, each row opens the store section that fits it (the one that fixes a store not sent), and the page shows nothing for a
-// project without Google.
+// , part 3 (v2): Connect › Order with Google. With no store on Google it is an invitation to activate one; with
+// some, it lists them with the «Google state» pill (each state with its count), «Activate store» opens the picker of the stores
+// not on Google, each row opens the store section that fits it, and the page shows nothing for a project without Google.
 import React from 'react'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -13,17 +13,15 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, text) => text],
   useSession: () => [{ user: state.user }],
   useApi: () => [{ project: {} }],
-  useUtils: () => [{ getTimeAgo: () => '2 hours ago', optimizeImage: (src) => src }],
+  useUtils: () => [{ getTimeAgo: () => '2 hours ago', optimizeImage: (src) => src, parseDate: (date) => date }],
   // The controller is tested on its own; here it hands the UI what the test sets
   GoogleActionsStores: ({ UIComponent, ...props }) => (state.controllerProps = props) && (
     <UIComponent
       {...props}
       storesState={state.storesState}
-      pagination={{ currentPage: 1, pageSize: 10, totalPages: 1, total: state.storesState.stores.length }}
+      pagination={state.pagination || { currentPage: 1, pageSize: 10, totalPages: 1, total: state.storesState.stores.length }}
       filter={state.filter}
       searchValue=''
-      activeState={state.activeState}
-      handleChangeActiveState={state.handleChangeActiveState}
       handleChangeFilter={state.handleChangeFilter}
       handleChangeSearch={() => {}}
       handleChangePage={state.handleChangePage}
@@ -66,57 +64,87 @@ beforeEach(() => {
     loading: false,
     error: null,
     stores: [
-      store(3, 'Taste Wine', { google_actions_status: 'sent', sent_url: 'https://tastewine.com/store/tastewine', checked_at: '2026-11-10 08:00:00' }),
-      store(7, 'Demo Grill', { google_actions_status: 'skipped', status_reason: 'no_location', checked_at: '2026-11-09 08:00:00' }),
+      store(3, 'Sample Store', { google_actions_status: 'sent', status: 'ready', url: 'https://shop.example.test/store/sample', changed_at: '2020-01-10 08:00:00' }),
+      store(7, 'Demo Grill', { google_actions_status: 'skipped', status: 'skipped', status_reason: 'no_location', changed_at: '2020-01-09 08:00:00' }),
       store(9, 'New Place', null),
-      store(12, 'Turned Off', { google_actions_status: 'not_activated', enabled: false, sent_url: 'https://old.example.com/off', checked_at: '2026-11-01 08:00:00' })
+      store(12, 'Turned Off', { google_actions_status: 'not_activated', status: 'off', updated_at: '2020-01-01 08:00:00' })
     ]
   }
   window.history.replaceState({}, '', '/')
   state.filter = null
   state.user = { level: 0 }
-  state.activeState = true
-  state.handleChangeActiveState = vi.fn()
   state.handleChangeFilter = vi.fn()
   state.handleChangePage = vi.fn()
+  state.pagination = null
 })
 afterEach(cleanup)
 
 describe('OrderWithGoogle', () => {
-  it('shows the counters the API gives, and a counter filters the list', () => {
+  it('filters by Google state from the pill of the filter bar, each activated state with its count', () => {
     renderPage()
-    const counts = screen.getByRole('list', { name: 'Stores by state' })
-    const sent = within(counts).getByRole('button', { name: /Sent to Google/ })
-    expect(sent).toHaveTextContent('2')
-    expect(within(counts).getByRole('button', { name: /Not activated/ })).toHaveTextContent((2594).toLocaleString())
-
-    fireEvent.click(sent)
-    expect(state.handleChangeFilter).toHaveBeenCalledWith('sent')
+    expect(state.controllerProps.baseStatus).toBeUndefined() // the page's list: `activated` by default
+    fireEvent.click(screen.getByRole('button', { name: /Google state/ }))
+    expect(screen.getByRole('radio', { name: 'Sent to Google (2)' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /Not activated/ })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Not sent (1)' }))
+    expect(state.handleChangeFilter).toHaveBeenCalledWith('skipped')
   })
 
-  it('marks the counter of the active filter', () => {
+  it('shows the chosen state as a chip, and clears it', () => {
     state.filter = 'skipped'
     renderPage()
-    expect(screen.getByRole('button', { name: /Not sent/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /Sent to Google/ })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Google state Not sent filter' }))
+    expect(state.handleChangeFilter).toHaveBeenCalledWith(null)
+  })
+
+  it('with no store on Google invites to activate one, with no list', () => {
+    state.visibility.status.counts = { sent: 0, ready: 0, processing: 0, skipped: 0, not_activated: 2594 }
+    renderPage()
+    expect(screen.getByRole('heading', { name: 'No store is on Google yet' })).toBeInTheDocument()
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Google state/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Activate store' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Activate a store' }))
+    expect(screen.getByRole('dialog', { name: 'Activate a store on Google' })).toBeInTheDocument()
+  })
+
+  it('activates another store from the picker of the stores not on Google, a deactivated one marked', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Activate store' }))
+    const dialog = screen.getByRole('dialog', { name: 'Activate a store on Google' })
+    expect(state.controllerProps.baseStatus).toBe('not_activated')
+    // a deactivated store is `status: 'off'`; one never activated has no `google_actions`
+    expect(within(dialog).getAllByText('Previously activated')).toHaveLength(1)
+    fireEvent.click(within(dialog).getByRole('button', { name: /New Place/ }))
+    expect(screen.queryByRole('dialog', { name: 'Activate a store on Google' })).toBeNull()
+    expect(screen.getByTestId('store-google-section')).toHaveTextContent('9 embedded')
+  })
+
+  it('asks for the next page when the picker list is scrolled to its end, only while there is one', () => {
+    const observers = []
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor (callback) { this.callback = callback; observers.push(this) }
+      observe () {}
+      disconnect () {}
+    })
+    state.pagination = { currentPage: 1, pageSize: 20, totalPages: 2, total: 30 }
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Activate store' }))
+    observers.at(-1).callback([{ isIntersecting: true }])
+    expect(state.handleChangePage).toHaveBeenCalledWith(2)
+    vi.unstubAllGlobals()
   })
 
   it('lists each store by id with its city, its short state on Google and the link Google opens', () => {
     renderPage()
-    expect(screen.getByRole('rowheader', { name: /Taste Wine/ })).toHaveTextContent('New York')
+    expect(screen.getByRole('rowheader', { name: /Sample Store/ })).toHaveTextContent('New York')
     expect(screen.getByText('Sent')).toBeInTheDocument()
     expect(screen.getByText('No location')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'tastewine.com/store/tastewine' })).toHaveAttribute('href', 'https://tastewine.com/store/tastewine')
+    expect(screen.getByRole('link', { name: 'shop.example.test/store/sample' })).toHaveAttribute('href', 'https://shop.example.test/store/sample')
     expect(screen.getAllByText('Not activated').length).toBeGreaterThan(1)
-    // a store turned off keeps its last link on its row; the page does not show it
-    expect(screen.queryByRole('link', { name: 'old.example.com/off' })).toBeNull()
-  })
-
-  it('switches between the Active and Inactive tabs', () => {
-    renderPage()
-    expect(screen.getByRole('tab', { name: 'Active' })).toHaveAttribute('aria-selected', 'true')
-    fireEvent.click(screen.getByRole('tab', { name: 'Inactive' }))
-    expect(state.handleChangeActiveState).toHaveBeenCalledWith(false)
+    // when what each store sends last changed (`changed_at`), not when it was last checked
+    expect(screen.getByRole('columnheader', { name: 'Last change' })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Checked' })).toBeNull()
   })
 
   it('opens a store in the panel beside the list, and sends a store not sent to the section that fixes it', () => {

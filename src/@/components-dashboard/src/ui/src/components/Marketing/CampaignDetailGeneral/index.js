@@ -1,44 +1,17 @@
 import React, { useEffect, useState } from 'react'
 import moment from 'moment'
-import { useLanguage } from '../../../../../index'
-import { Input, Switch, Button } from '../../../styles'
-import { Modal, RangeCalendar, Alert } from '../../Shared'
+import { useConfig, useLanguage } from '../../../../../index'
+import { ChevronRight, Square, SquareCheck } from '../../Shared/Icon'
+import { AlertDialog, Button, DatePicker, Dialog, Skeleton, Switch, SelectField, TextField } from '../../Shared/Product'
+import { dayOf } from '../../../../../utils/dateRange'
 import { CampaignAmountOption } from '../CampaignAmountOption'
 import { CampaignSignUpOption } from '../CampaignSignUpOption'
-import { Select } from '../../../styles/Select/FirstSelect'
 import { radioGroupKeyDown, radioTabIndex } from '../../../utils/radioGroupKeyboard'
+import { dateSettings, minEndDay, minScheduleDay, pickerLabels } from '../CampaignDirectory/campaignDraft'
+import './campaign-detail-general.css'
 
-import {
-  Circle as UnCheckIcon,
-  RecordCircleFill as CheckIcon,
-  ChevronRight,
-  CheckSquareFill,
-  Square
-} from 'react-bootstrap-icons'
-
-import {
-  Container,
-  InputWrapper,
-  AudienceWrapper,
-  DynamicWrapper,
-  RadioCheckWrapper,
-  SwitchWrapper,
-  DynamicContentWrapper,
-  FixedWrapper,
-  FixedContent,
-  FixedStatusWrapper,
-  StatusPoint,
-  ScheduleForLateWrapper,
-  ButtonWrapper,
-  RulesWrapper,
-  CheckBoxWrapper,
-  EndDateWrapper,
-  CheckBoxListWrapper,
-  SelectWrapper,
-  Option
-} from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+// A radio drawn by CSS from aria-checked: a ring, and a dot inside when it is the chosen one
+const RadioMark = () => <span className='odc-campaign-general-mark' aria-hidden='true' />
 
 export const CampaignDetailGeneral = (props) => {
   const {
@@ -55,7 +28,10 @@ export const CampaignDetailGeneral = (props) => {
     handleChangeType
   } = props
 
-  const [, t] = useLanguage()
+  const [languageState, t] = useLanguage()
+  const [{ configs } = {}] = useConfig() || []
+  const { dateFormat } = dateSettings(configs)
+  const locale = languageState?.language?.code
 
   const audienceType = formState?.changes?.audience_type ?? campaignState?.campaign?.audience_type
   const isAudienceTypeSet = audienceType === 'dynamic' || audienceType === 'fixed'
@@ -63,8 +39,6 @@ export const CampaignDetailGeneral = (props) => {
   const [isASAP, setIsASAP] = useState(true)
   const [isRuleModal, setIsRuleModal] = useState(false)
   const [selectedRule, setSelectedRule] = useState(null)
-  const [typeOptions, setTypeOptions] = useState(null)
-  const [contactTypeSearchVal, setContactTypeSearchVal] = useState('')
   const [alertState, setAlertState] = useState({ open: false, content: [] })
 
   const ruleList = [
@@ -75,26 +49,15 @@ export const CampaignDetailGeneral = (props) => {
   ]
 
   const typeList = [
-    { value: 'email', content: <Option>{t('EMAIL', 'Email')}</Option>, enabled: true },
-    { value: 'sms', content: <Option>{t('SMS', 'SMS')}</Option>, enabled: true },
-    { value: 'notification', content: <Option>{t('PUSH_NOTIFICATIONS', 'Push notifications')}</Option>, enabled: true },
-    { value: 'webhook', content: <Option>{t('WEBHOOK', 'Webhook')}</Option>, enabled: false },
-    { value: 'popup', content: <Option>{t('POPUP', 'Popup')}</Option>, enabled: false },
-    { value: 'whatsapp', content: <Option>{t('WHATSAPP', 'Whatsapp')}</Option>, enabled: false }
+    { value: 'email', label: t('EMAIL', 'Email'), enabled: true },
+    { value: 'sms', label: t('SMS', 'SMS'), enabled: true },
+    { value: 'notification', label: t('PUSH_NOTIFICATIONS', 'Push notifications'), enabled: true },
+    { value: 'webhook', label: t('WEBHOOK', 'Webhook'), enabled: false },
+    { value: 'popup', label: t('POPUP', 'Popup'), enabled: false },
+    { value: 'whatsapp', label: t('WHATSAPP', 'Whatsapp'), enabled: false }
   ]
-
-  useEffect(() => {
-    const options = typeList.filter(option => (option?.value.toLocaleLowerCase().includes(contactTypeSearchVal.toLocaleLowerCase()) && option.enabled))
-    setTypeOptions(options)
-  }, [contactTypeSearchVal])
-
-  useEffect(() => {
-    if (!contactState?.error || contactState.loading) return
-    setAlertState({
-      open: true,
-      content: contactState?.error
-    })
-  }, [contactState?.error])
+  const typeOptions = typeList.filter(option => option.enabled)
+  const contactType = contactState?.changes?.contact_type || ''
 
   const closeAlert = () => {
     setAlertState({
@@ -125,12 +88,10 @@ export const CampaignDetailGeneral = (props) => {
     setIsASAP(true)
   }
 
-  const checkColor = (status) => {
+  // the dot of a fixed campaign's status: ended is green, scheduled is amber, anything else (draft) is neutral
+  const statusTone = (status) => {
     const index = status.toLocaleLowerCase()
-    if (index === 'ended') return '#00D27A'
-    else if (index === 'scheduled') return '#FFC700'
-    else if (index === 'draft') return '#E9ECEF'
-    else return '#E9ECEF'
+    return index === 'ended' || index === 'scheduled' ? index : 'neutral'
   }
 
   const handleChangeCheckBox = (key) => {
@@ -160,12 +121,6 @@ export const CampaignDetailGeneral = (props) => {
     } else {
       handleDeleteCondition(isUpdate?.id)
     }
-  }
-
-  const getMinDate = () => {
-    const nextDay = new Date()
-    nextDay.setDate(nextDay.getDate() + 1)
-    return nextDay
   }
 
   const handleSubmitBtnClick = () => {
@@ -231,158 +186,158 @@ export const CampaignDetailGeneral = (props) => {
 
   return (
     <>
-      <Container isDisabled={!!campaignState?.campaign?.status}>
-        <InputWrapper>
-          <label>{t('NAME', 'Name')}</label>
-          <Input
-            placeholder={t('NAME', 'Name')}
-            name='name'
-            value={formState?.changes?.name ?? campaignState?.campaign?.name ?? ''}
-            onChange={handleChangeInput}
-          />
-        </InputWrapper>
-        <SelectWrapper>
-          <label>{t('CONTACT_TYPE', 'Contact type')}</label>
-          <Select
-            options={typeOptions}
-            className='select'
-            defaultValue={contactState?.changes?.contact_type || ''}
-            placeholder={t('SELECT_OPTION', 'Select an option')}
-            onChange={(value) => handleChangeType('contact_type', value)}
-            // isShowSearchBar
-            searchBarIsCustomLayout
-            searchBarIsNotLazyLoad
-            isDisabled={!isAddMode}
-            searchValue={contactTypeSearchVal}
-            handleChangeSearch={(val) => setContactTypeSearchVal(val)}
-          />
-        </SelectWrapper>
-        <AudienceWrapper role='radiogroup' aria-labelledby='campaign-audience-heading'>
+      <div className='odc-campaign-general' data-disabled={campaignState?.campaign?.status ? '' : undefined}>
+        <TextField
+          fieldClassName='odc-campaign-general-field'
+          label={t('NAME', 'Name')}
+          placeholder={t('NAME', 'Name')}
+          name='name'
+          value={formState?.changes?.name ?? campaignState?.campaign?.name ?? ''}
+          onChange={(value) => handleChangeInput({ target: { name: 'name', value } })}
+        />
+        <SelectField
+          fieldClassName='odc-campaign-general-field'
+          label={t('CONTACT_TYPE', 'Contact type')}
+          options={typeOptions.map(({ value, label }) => ({ value, label }))}
+          value={contactType}
+          valueLabel={typeList.find(option => option.value === contactType)?.label}
+          placeholder={t('SELECT_OPTION', 'Select an option')}
+          onValueChange={(value) => handleChangeType('contact_type', value)}
+          disabled={!isAddMode}
+        />
+        <div className='odc-campaign-general-audience' role='radiogroup' aria-labelledby='campaign-audience-heading'>
           <h2 id='campaign-audience-heading'>{t('AUDIENCE', 'Audience')}</h2>
-          <DynamicWrapper>
-            <RadioCheckWrapper
-              as='button'
+          <div className='odc-campaign-general-option'>
+            <button
               type='button'
+              className='odc-campaign-general-radio'
               role='radio'
               aria-checked={(formState?.changes?.audience_type ?? campaignState?.campaign?.audience_type) === 'dynamic'}
               tabIndex={radioTabIndex(audienceType === 'dynamic', true, isAudienceTypeSet)}
               onKeyDown={radioGroupKeyDown}
               onClick={() => handleChangeItem('audience_type', 'dynamic')}
             >
-              {(formState?.changes?.audience_type ?? campaignState?.campaign?.audience_type) === 'dynamic' ? <CheckIcon className='fill' aria-hidden='true' /> : <UnCheckIcon aria-hidden='true' />}
+              <RadioMark />
               <span>{t('DYNAMIC', 'Dynamic')}</span>
-            </RadioCheckWrapper>
-            <DynamicContentWrapper>
+            </button>
+            <div className='odc-campaign-general-body'>
               <p>{t('CAMPAIGN_DYNAMIC_DESCRIPTION', 'People who match rules now and in the future')}</p>
               {(formState?.changes?.audience_type ?? campaignState?.campaign?.audience_type) === 'dynamic' && (
                 <>
-                  <SwitchWrapper>
-                    <span className='campaign-enabled'>{t('ENABLE', 'Enable')}</span>
-                    <Switch
-                      defaultChecked={formState?.changes?.enabled ?? campaignState?.campaign?.enabled ?? false}
-                      onChange={val => handleChangeItem('enabled', val)}
-                    />
-                  </SwitchWrapper>
+                  <Switch
+                    className='odc-campaign-general-switch'
+                    defaultChecked={formState?.changes?.enabled ?? campaignState?.campaign?.enabled ?? false}
+                    onCheckedChange={val => handleChangeItem('enabled', val)}
+                  >
+                    {t('ENABLE', 'Enable')}
+                  </Switch>
                   {/* {campaignState?.campaign?.end_at && (
                     <p>{t('LAST_TIME_ON', 'Last time on')}: <span>{moment(campaignState?.campaign?.end_at).format('MM/DD/YYYY · HH:mm a')}</span></p>
                   )} */}
-                  <EndDateWrapper>
+                  <div className='odc-campaign-general-date'>
                     <span>{t('END_DATE', 'End date')}</span>
-                    <RangeCalendar
-                      withTime
-                      isLeft
-                      isSingleDate
-                      defaultValue={formState?.changes?.end_at ?? campaignState?.campaign?.end_at}
-                      handleChangeDate={(date) => handleChangeDateTime('end_at', date)}
-                      minDate={new Date()}
+                    <DatePicker
+                      label={t('END_DATE', 'End date')}
+                      labels={pickerLabels(t)}
+                      dateFormat={dateFormat}
+                      locale={locale}
+                      value={dayOf(formState?.changes?.end_at ?? campaignState?.campaign?.end_at)}
+                      min={minEndDay()}
+                      onChange={(next) => next && handleChangeDateTime('end_at', `${next} 00:00:00`)}
                     />
-                  </EndDateWrapper>
+                  </div>
                 </>
               )}
-            </DynamicContentWrapper>
-          </DynamicWrapper>
-          <FixedWrapper>
-            <RadioCheckWrapper
-              as='button'
+            </div>
+          </div>
+          <div className='odc-campaign-general-option'>
+            <button
               type='button'
+              className='odc-campaign-general-radio'
               role='radio'
               aria-checked={(formState?.changes?.audience_type ?? campaignState?.campaign?.audience_type) === 'fixed'}
               tabIndex={radioTabIndex(audienceType === 'fixed', false, isAudienceTypeSet)}
               onKeyDown={radioGroupKeyDown}
               onClick={() => handleChangeItem('audience_type', 'fixed')}
             >
-              {(formState?.changes?.audience_type ?? campaignState?.campaign?.audience_type) === 'fixed' ? <CheckIcon className='fill' aria-hidden='true' /> : <UnCheckIcon aria-hidden='true' />}
+              <RadioMark />
               <span>{t('FIXED', 'Fixed')}</span>
-            </RadioCheckWrapper>
-            <FixedContent>
+            </button>
+            <div className='odc-campaign-general-body'>
               <p>{t('CAMPAIGN_FIXED_DESCRIPTION', 'Only people who match rules right now')}</p>
               {(formState?.changes?.audience_type ?? campaignState?.campaign?.audience_type) === 'fixed' && (
                 <>
                   {(formState?.changes?.status || campaignState?.campaign?.status) && (
-                    <FixedStatusWrapper>
+                    <div className='odc-campaign-general-status'>
                       <span>{formState?.changes?.status ?? campaignState?.campaign?.status}</span>
-                      <StatusPoint style={{ background: checkColor(formState?.changes?.status ?? campaignState?.campaign?.status) }} />
-                    </FixedStatusWrapper>
+                      <span className='odc-campaign-general-dot' data-tone={statusTone(formState?.changes?.status ?? campaignState?.campaign?.status)} aria-hidden='true' />
+                    </div>
                   )}
                   <h3 id='campaign-delivery-schedule-heading'>{t('DELIVERY_SCHEDULE', 'Delivery Schedule')}</h3>
-                  <div role='radiogroup' aria-labelledby='campaign-delivery-schedule-heading' style={{ display: 'contents' }}>
-                    <RadioCheckWrapper
-                      as='button'
+                  <div role='radiogroup' aria-labelledby='campaign-delivery-schedule-heading' className='odc-campaign-general-schedule'>
+                    <button
                       type='button'
+                      className='odc-campaign-general-radio'
                       role='radio'
                       aria-checked={isASAP}
                       tabIndex={radioTabIndex(isASAP, true, true)}
                       onKeyDown={radioGroupKeyDown}
                       onClick={() => handleChangeSchedule()}
-                      isBottom
+                      data-spaced=''
                     >
-                      {isASAP ? <CheckIcon className='fill' aria-hidden='true' /> : <UnCheckIcon aria-hidden='true' />}
+                      <RadioMark />
                       <span>{t('CHECKOUT_ASAP', 'ASAP')} ({moment(new Date()).format('LLLL')})</span>
-                    </RadioCheckWrapper>
-                    <RadioCheckWrapper
-                      as='button'
+                    </button>
+                    <button
                       type='button'
+                      className='odc-campaign-general-radio'
                       role='radio'
                       aria-checked={!isASAP}
                       tabIndex={radioTabIndex(!isASAP, false, true)}
                       onKeyDown={radioGroupKeyDown}
                       onClick={() => setIsASAP(false)}
                     >
-                      {!isASAP ? <CheckIcon className='fill' aria-hidden='true' /> : <UnCheckIcon aria-hidden='true' />}
+                      <RadioMark />
                       <span>{t('SCHEDULE_FOR_LATER', 'Schedule for later')}</span>
-                    </RadioCheckWrapper>
+                    </button>
                   </div>
                   {!isASAP && (
-                    <ScheduleForLateWrapper>
-                      <RangeCalendar
-                        withTime
-                        isLeft
-                        isSingleDate
-                        defaultValue={formState?.changes?.scheduled_at ?? campaignState?.campaign?.scheduled_at}
-                        handleChangeDate={(date) => handleChangeDateTime('scheduled_at', date)}
-                        minDate={getMinDate()}
+                    <div className='odc-campaign-general-date'>
+                      <DatePicker
+                        label={t('DATE', 'Date')}
+                        labels={pickerLabels(t)}
+                        dateFormat={dateFormat}
+                        locale={locale}
+                        value={dayOf(formState?.changes?.scheduled_at ?? campaignState?.campaign?.scheduled_at)}
+                        min={minScheduleDay()}
+                        onChange={(next) => next && handleChangeDateTime('scheduled_at', `${next} 00:00:00`)}
                       />
-                    </ScheduleForLateWrapper>
+                    </div>
                   )}
                 </>
               )}
-            </FixedContent>
-          </FixedWrapper>
-        </AudienceWrapper>
-        <RulesWrapper>
+            </div>
+          </div>
+        </div>
+        <div className='odc-campaign-general-rules'>
           <h2>{t('RULES', 'Rules')}</h2>
-          {audienceState?.loading && <Skeleton width={120} height={20} />}
+          {audienceState?.loading && (
+            <div className='odc-campaign-general-reach-skeleton' role='status' aria-busy='true'>
+              <span className='odc-sr-only'>{t('LOADING', 'Loading')}</span>
+              <Skeleton size='40%' />
+            </div>
+          )}
           {!audienceState?.loading && !audienceState?.error && campaignState?.campaign?.status !== 'ended' && campaignState?.campaign?.status !== 'pending' && (
             <p>
               <span>{t('REACHING', 'Reaching')}: </span>
               {audienceState?.pagination?.total || 0} {t('PEOPLE', 'People')}
             </p>
           )}
-          <CheckBoxListWrapper>
+          <div className='odc-campaign-general-rule-list'>
             {ruleList.map((rule, i) => (
-              <CheckBoxWrapper
+              <div
                 key={i}
-                borderTop={i === 0}
+                className='odc-campaign-general-rule'
                 onClick={(e) => handleOpenRuleModal(e, rule.key)}
               >
                 <div>
@@ -390,51 +345,49 @@ export const CampaignDetailGeneral = (props) => {
                     type='button'
                     className='rule-control'
                     role='checkbox'
-                    aria-checked={isEnableStatus(rule.key)}
+                    aria-checked={!!isEnableStatus(rule.key)}
                     aria-label={rule.title}
                     onClick={() => handleChangeCheckBox(rule.key)}
                   >
-                    {isEnableStatus(rule.key) ? <CheckSquareFill className='fill' /> : <Square />}
+                    {isEnableStatus(rule.key) ? <SquareCheck className='odc-icon' aria-hidden='true' data-checked='' /> : <Square className='odc-icon' aria-hidden='true' />}
                   </button>
                   <p>{rule.title}</p>
                 </div>
-                <ChevronRight />
-              </CheckBoxWrapper>
+                <ChevronRight className='odc-icon odc-icon-flip' aria-hidden='true' />
+              </div>
             ))}
-          </CheckBoxListWrapper>
-        </RulesWrapper>
-      </Container>
-      <ButtonWrapper>
+          </div>
+        </div>
+      </div>
+      <div className='odc-campaign-general-actions'>
         <Button
-          color='primary'
+          variant='primary'
           onClick={() => handleSubmitBtnClick()}
           disabled={Object.keys(formState.changes).length === 0 || formState.loading}
         >
           {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
         </Button>
-      </ButtonWrapper>
-      <Alert
+      </div>
+      <AlertDialog
         title={t('CAMPAIGN', 'Campaign')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
-        onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
+        onClose={closeAlert}
       />
       {isRuleModal && (
-        <Modal
-          width='600px'
-          height='550px'
-          padding='25px'
+        <Dialog
+          scrimDismissible={false}
           open={isRuleModal}
-          onClose={() => handleCloseRuleModal(true)}
+          onOpenChange={() => handleCloseRuleModal(true)}
+          title={ruleList.find(rule => rule.key === selectedRule)?.title ?? ''}
+          closeLabel={t('CLOSE', 'Close')}
         >
           {selectedRule === 'orders_count' && (
             <CampaignAmountOption
               {...props}
               onClose={handleCloseRuleModal}
-              title={t('AMOUNT_OF_ORDERS_OPTIONS', 'Amount of orders options')}
               type='orders_count'
             />
           )}
@@ -442,13 +395,11 @@ export const CampaignDetailGeneral = (props) => {
             <CampaignSignUpOption
               {...props}
               onClose={handleCloseRuleModal}
-              title={t('SIGN_UP_DATE_OPTIONS', 'Sign up date options')}
               type='user_created_at'
             />
           )}
           {selectedRule === 'user_last_order_at' && (
             <CampaignSignUpOption
-              title={t('LAST_ORDER_DATE_OPTIONS', 'Last order date options')}
               type='user_last_order_at'
               {...props}
               onClose={handleCloseRuleModal}
@@ -456,13 +407,12 @@ export const CampaignDetailGeneral = (props) => {
           )}
           {selectedRule === 'user_last_open_cart_at' && (
             <CampaignSignUpOption
-              title={t('OPEN_CARTS', 'Open Carts')}
               type='user_last_open_cart_at'
               {...props}
               onClose={handleCloseRuleModal}
             />
           )}
-        </Modal>
+        </Dialog>
       )}
     </>
   )

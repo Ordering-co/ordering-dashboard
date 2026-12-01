@@ -1,15 +1,16 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button, Input, Switch } from '../../../styles'
+import { Button, Field, Switch, TextField } from '../../Shared/Product'
 import { CitySelector } from '../../Shared'
 import { CountrySelector } from '../CountrySelector'
 
 import {
   ZoneDropdownDetailsContainer,
   Header,
-  InputWrapper
+  CitySelectorWrapper
 } from './styles'
 
+// `hideHeader`: the host (DropdownOptionList's Sheet) already titles the form, so only the switch stays.
 export const ZoneDropdownDetails = (props) => {
   const {
     zoneDropdown,
@@ -18,56 +19,57 @@ export const ZoneDropdownDetails = (props) => {
     handleChangesState,
     handleSaveZone,
     changesState,
-    handleAddZone
+    handleAddZone,
+    hideHeader
   } = props
   const [, t] = useLanguage()
 
   return (
     <>
       <ZoneDropdownDetailsContainer>
-        <Header>
-          <h1>{t('NEIGHBORHOOD_SETTINGS', 'Zones settings')}</h1>
-          {zoneDropdown && (
-            <Switch
-              defaultChecked={zoneDropdown.enabled}
-              onChange={enabled => handleChangesState('enabled', enabled)}
-            />
-          )}
-        </Header>
-        <InputWrapper>
-          <label>{t('NAME', 'Name')}</label>
-          <Input
-            value={changesState?.name || zoneDropdown?.name || ''}
-            placeholder={t('NAME', 'Name')}
-            onChange={e => handleChangesState('name', e.target.value)}
-          />
-        </InputWrapper>
-        <InputWrapper>
-          <label>{t('COUNTRY', 'Country')}</label>
+        {(!hideHeader || zoneDropdown) && (
+          <Header>
+            {!hideHeader && <h1>{t('NEIGHBORHOOD_SETTINGS', 'Zones settings')}</h1>}
+            {zoneDropdown && (
+              <Switch
+                defaultChecked={zoneDropdown.enabled}
+                onCheckedChange={enabled => handleChangesState('enabled', enabled)}
+              >
+                {t('ENABLE', 'Enable')}
+              </Switch>
+            )}
+          </Header>
+        )}
+        <TextField
+          label={t('NAME', 'Name')}
+          value={changesState?.name || zoneDropdown?.name || ''}
+          placeholder={t('NAME', 'Name')}
+          autoComplete='off'
+          onChange={value => handleChangesState('name', value)}
+        />
+        <Field label={t('COUNTRY', 'Country')}>
           <CountrySelector
             defaultValue={changesState?.country_id || parseInt(zoneDropdown?.city?.country_id)}
             countries={countries}
             handleChangeCountry={val => handleChangesState('country_id', val)}
           />
-        </InputWrapper>
-        <InputWrapper isCity>
-          <label>{t('CITY', 'City')}</label>
-          <CitySelector
-            isDefault
-            defaultValue={parseInt(zoneDropdown?.city_id)}
-            cities={cities}
-            handleChangeCity={val => handleChangesState('city_id', val)}
-          />
-        </InputWrapper>
+        </Field>
+        <Field label={t('CITY', 'City')}>
+          <CitySelectorWrapper>
+            <CitySelector
+              isDefault
+              defaultValue={parseInt(zoneDropdown?.city_id)}
+              cities={cities}
+              handleChangeCity={val => handleChangesState('city_id', val)}
+            />
+          </CitySelectorWrapper>
+        </Field>
         <Button
-          borderRadius='8px'
-          color='primary'
+          variant='primary'
           disabled={Object.keys(changesState).length === 0}
           onClick={() => zoneDropdown ? handleSaveZone() : handleAddZone()}
         >
-          {
-            zoneDropdown ? t('SAVE', 'Save') : t('ADD', 'Add')
-          }
+          {zoneDropdown ? t('SAVE', 'Save') : t('ADD', 'Add')}
         </Button>
       </ZoneDropdownDetailsContainer>
     </>

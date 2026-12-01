@@ -185,7 +185,7 @@ describe('L2e-E1 shell helpers', () => {
     renderWithTheme(<LogoutButtonUI handleLogoutClick={handleLogoutClick} />)
     const action = screen.getByRole('button', { name: 'Log out' })
     expect(action).toHaveAttribute('type', 'button')
-    expect(action).toHaveClass('od-button')
+    expect(action).toHaveClass('odc-btn')
     await user.click(action)
     expect(handleLogoutClick).toHaveBeenCalledOnce()
     renderWithTheme(<LogoutButton marker='logout' />)
@@ -658,9 +658,9 @@ describe('L2e-E1 SidebarMenu', () => {
     })
   })
 
-  // (#5): on /assistant the panel is never drawn (AssistantPanel hides it there), so the «Mia» row must not flip it.
+  // (#5): on /assistant the panel is never drawn (AssistantPanel hides it there), so the «Ask AI» row must not flip it.
   describe('the assistant entry on /assistant (#5)', () => {
-    const assistantEntry = () => screen.getByRole('button', { name: 'Mia' })
+    const assistantEntry = () => screen.getByRole('button', { name: 'Ask AI' })
 
     it('is not pressed and does not toggle the panel that /assistant never shows', async () => {
       const user = userEvent.setup()

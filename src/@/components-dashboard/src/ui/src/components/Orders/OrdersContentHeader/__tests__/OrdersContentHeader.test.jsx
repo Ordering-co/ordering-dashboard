@@ -21,9 +21,6 @@ vi.mock('../../../../contexts/InfoShareContext', () => ({
   useInfoShare: () => [{ isCollapse: runtime.collapse }, { handleMenuCollapse: runtime.handleMenuCollapse }]
 }))
 vi.mock('../../../../hooks/useWindowSize', () => ({ useWindowSize: () => ({ width: runtime.width }) }))
-vi.mock('../../../../styles', () => ({
-  IconButton: ({ children, ...props }) => <button type='button' {...props}>{children}</button>
-}))
 vi.mock('../../../Shared', () => ({ LearnDropDown: () => <button type='button'>Learn</button> }))
 vi.mock('../../GoogleMapsApiKeySettingButton', () => ({ GoogleMapsApiKeySettingButton: () => <button type='button'>Maps key</button> }))
 vi.mock('../../WebsocketStatus', () => ({

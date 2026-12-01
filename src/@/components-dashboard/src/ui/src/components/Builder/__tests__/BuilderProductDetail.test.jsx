@@ -1,6 +1,6 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
@@ -35,6 +35,8 @@ vi.mock('../BuilderWebTheme', () => ({
   )
 }))
 vi.mock('../BuilderWebSite', () => ({ BuilderWebSiteSettings: () => <div>website settings tab</div> }))
+// the import has its own tests (BuilderWebImport.test.jsx); here it is the place where it is mounted
+vi.mock('../BuilderWebImport', () => ({ BuilderWebImport: ({ children }) => <><div>import banner</div>{children}</> }))
 vi.mock('../BuilderAppCredentials', () => ({ BuilderAppCredentialsForm: () => <div>credentials tab</div> }))
 
 import { BuilderProduct } from '../BuilderProductDetail'
@@ -406,23 +408,23 @@ describe('BuilderProduct detail', () => {
   describe('a website', () => {
     const web = {
       id: 43,
-      code: 'fleet-mountain-7zoeit',
+      code: 'sample-onboarding-site',
       name: 'Prueba web',
       kind: 'web',
       product_type: 'marketplace_website',
       product_status: 'draft',
       domain: null,
-      temporal_domain: 'fleet-mountain-7zoeit-stores.my-sites.app',
+      temporal_domain: 'sample-onboarding-site.sites.example.test',
       created_at: '2026-10-08 17:40:00',
       apps: []
     }
 
     it('shows where it is online and its general data, with only the website tabs', () => {
       renderDetail({ loading: false, product: web, errorKind: null })
-      expect(screen.getByText('Marketplace website · Code fleet-mountain-7zoeit · Created date:2026-10-08 17:40:00')).toBeTruthy()
+      expect(screen.getByText('Marketplace website · Code sample-onboarding-site · Created date:2026-10-08 17:40:00')).toBeTruthy()
       expect(screen.getByRole('heading', { name: 'Your website is online' })).toBeTruthy()
       const open = screen.getByRole('link', { name: /Open website/ })
-      expect(open.getAttribute('href')).toBe('https://fleet-mountain-7zoeit-stores.my-sites.app')
+      expect(open.getAttribute('href')).toBe('https://sample-onboarding-site.sites.example.test')
       // redesign B2: a link drawn as a Product button, still in a new tab
       expect(open.getAttribute('target')).toBe('_blank')
       expect(open.getAttribute('rel')).toBe('noopener noreferrer')
@@ -552,7 +554,7 @@ describe('BuilderProduct detail', () => {
       const lock = 'A website with its own domain can’t be moved to draft or archived. Remove the domain first.'
 
       it.each(['active', 'archived'])('keeps an %s website from moving to draft, saying why', (status) => {
-        renderDetail({ loading: false, product: { ...web, product_status: status, domain: 'shop.burgertown.com' }, errorKind: null })
+        renderDetail({ loading: false, product: { ...web, product_status: status, domain: 'shop.example.test' }, errorKind: null })
         const draft = screen.getByRole('button', { name: 'Move to draft' })
         expect(draft.disabled).toBe(true)
         const hint = document.getElementById(draft.getAttribute('aria-describedby'))
@@ -563,7 +565,7 @@ describe('BuilderProduct detail', () => {
       })
 
       it('keeps it from being archived, and activating stays open', async () => {
-        renderDetail({ loading: false, product: { ...web, domain: 'shop.burgertown.com' }, errorKind: null })
+        renderDetail({ loading: false, product: { ...web, domain: 'shop.example.test' }, errorKind: null })
         expect(screen.getByRole('button', { name: 'Activate' }).disabled).toBe(false)
         const menu = await openMore()
         // redesign B2: a disabled menuitem whose reason is its accessible description
@@ -577,7 +579,7 @@ describe('BuilderProduct detail', () => {
 
       it('takes the user to the Domains card of the General tab', async () => {
         window.history.replaceState(null, '', '/builder/43?tab=site')
-        renderDetail({ loading: false, product: { ...web, product_status: 'active', domain: 'shop.burgertown.com' }, errorKind: null })
+        renderDetail({ loading: false, product: { ...web, product_status: 'active', domain: 'shop.example.test' }, errorKind: null })
         expect(screen.getByText('website settings tab')).toBeTruthy()
         await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Go to Domains' })) })
         expect(window.location.search).not.toContain('tab=')
@@ -602,12 +604,44 @@ describe('BuilderProduct detail', () => {
       })
     })
 
+    it('uses the archive copy without an address when there is no reachable domain', async () => {
+      const unavailable = { ...web, product_status: 'active', domain_status: 'pending', temporal_domain: null }
+      renderDetail({ loading: false, product: unavailable, errorKind: null })
+      const menu = await openMore()
+      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Archive' }))
+      const dialog = await screen.findByRole('alertdialog', { name: 'Archive Prueba web?' })
+      expect(within(dialog).getByText('You can restore this website at any time.')).toBeInTheDocument()
+    })
+
     it('says an archived website stays online', async () => {
       renderDetail({ loading: false, product: { ...web, product_status: 'active' }, errorKind: null })
       const menu = await openMore()
       fireEvent.click(within(menu).getByRole('menuitem', { name: 'Archive' }))
       const dialog = await screen.findByRole('alertdialog', { name: 'Archive Prueba web?' })
-      expect(within(dialog).getByText('For now this only labels the website as archived. It stays online at fleet-mountain-7zoeit-stores.my-sites.app; you can bring it back at any time.')).toBeTruthy()
+      expect(within(dialog).getByText('For now this only labels the website as archived. It stays online at sample-onboarding-site.sites.example.test; you can bring it back at any time.')).toBeTruthy()
     })
+  })
+})
+
+// the import banner is for a Full Website only, in every tab of the site
+describe('BuilderProduct detail: import of the current website', () => {
+  const site = (experience) => ({
+    loading: false,
+    product: { id: 45, name: 'Burger Town website', product_type: 'marketplace_website', product_status: 'draft', settings: { experience }, apps: [] },
+    errorKind: null
+  })
+
+  it('shows the banner above the tabs of a Full Website', () => {
+    renderDetail(site('full_website'))
+    expect(screen.getByText('import banner')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Pages' })).toBeTruthy()
+  })
+
+  it('does not show it on a site that opens on the menu, or on an app', () => {
+    renderDetail(site('ordering_only'))
+    expect(screen.queryByText('import banner')).toBeNull()
+    cleanup()
+    renderDetail({ loading: false, product, errorKind: null })
+    expect(screen.queryByText('import banner')).toBeNull()
   })
 })

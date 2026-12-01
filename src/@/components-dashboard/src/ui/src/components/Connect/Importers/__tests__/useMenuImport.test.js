@@ -1,6 +1,6 @@
 /* eslint-disable import/first */
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { renderHook, act, waitFor } from '@testing-library/react'
 
 const { showToast } = vi.hoisted(() => ({
   showToast: vi.fn()
@@ -54,6 +54,8 @@ const runRef = { project: 'demo', businessId: 42, source: 'doordash' }
 describe('useMenuImport', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    saveRun.mockReset()
+    window.localStorage.clear()
     global.fetch = vi.fn()
     menuSnapshotGet.mockResolvedValue({
       content: { error: false, result: { id: 42, categories: [{ id: 1 }, { id: 2 }], available_products_count: 20 } }
@@ -80,7 +82,7 @@ describe('useMenuImport', () => {
     })
 
     expect(global.fetch).toHaveBeenCalledWith(
-      'https://menu-import.test/api/import/doordash',
+      'https://menu-import.test/api/import/doordash?async=true',
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({
@@ -97,6 +99,114 @@ describe('useMenuImport', () => {
       'SUCCESS',
       'Menu imported successfully'
     )
+  })
+
+  it('polls a 202 without declaring success and retries pending images on the same job', async () => {
+    const reply = (status, body) => new Response(JSON.stringify(body), { status })
+    const progress = { total: 3, stored: 2, pending: 1 }
+    global.fetch
+      .mockResolvedValueOnce(reply(202, { jobId: 'job-1', status: 'queued' }))
+      .mockResolvedValueOnce(reply(200, { jobId: 'job-1', status: 'failed', appliedCount: 0, errorCode: 'MENU_IMPORT_IMAGES_PENDING', imageProgress: progress }))
+      .mockResolvedValueOnce(reply(409, {}))
+      .mockResolvedValueOnce(reply(200, { jobId: 'job-1', status: 'succeeded', appliedCount: 1 }))
+    const { result } = renderHook(() => useMenuImport('doordash'))
+    const params = { doordashUrl: 'https://www.doordash.com/store/test', businessIds: [42], project: 'demo', orderingApiBaseUrl: 'https://api.example.com' }
+    await act(async () => { await result.current.triggerImport(params) })
+    expect(result.current).toMatchObject({ status: 'images-pending', result: { jobId: 'job-1', imageProgress: progress } })
+    expect(showToast).not.toHaveBeenCalled()
+    expect(logMenuImportSync).not.toHaveBeenCalled()
+    expect(saveRun).toHaveBeenLastCalledWith(runRef, expect.objectContaining({ job: expect.objectContaining({ id: 'job-1' }) }))
+
+    await act(async () => { await result.current.retryJob() })
+    const jobUrl = 'https://menu-import.test/api/import/jobs/job-1'
+    const pollUrl = jobUrl + '?project=demo&orderingApiBaseUrl=https%3A%2F%2Fapi.example.com'
+    expect(global.fetch.mock.calls.map(([url]) => url)).toEqual([
+      'https://menu-import.test/api/import/doordash?async=true', pollUrl, jobUrl + '/retry', pollUrl
+    ])
+    expect(global.fetch.mock.calls[2][1]).toMatchObject({
+      method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
+      body: JSON.stringify({ project: 'demo', orderingApiBaseUrl: 'https://api.example.com' })
+    })
+    expect(result.current).toMatchObject({ status: 'success', result: { appliedCount: 1 } })
+    expect(showToast).toHaveBeenCalledTimes(1)
+  })
+
+  it('retries a rate-limited checkpoint without scraping or recording the same confirmed store twice', async () => {
+    const reply = (status, body) => new Response(JSON.stringify(body), { status })
+    const progress = { total: 3, stored: 3, pending: 0 }
+    const realRuns = await vi.importActual('../menuImportRuns.js')
+    window.localStorage.clear()
+    saveRun.mockImplementation(realRuns.saveRun)
+    global.fetch
+      .mockResolvedValueOnce(reply(202, { jobId: 'job-1', status: 'queued' }))
+      .mockResolvedValueOnce(reply(200, { jobId: 'job-1', status: 'failed', appliedCount: 1, partialFailures: [], errorCode: 'MENU_IMPORT_RATE_LIMITED', error: 'MENU_IMPORT_RATE_LIMITED applied=1 retry_after=30', imageProgress: progress }))
+      .mockResolvedValueOnce(reply(202, { jobId: 'job-1', status: 'queued' }))
+      .mockResolvedValueOnce(reply(200, { jobId: 'job-1', status: 'succeeded', appliedCount: 2 }))
+    const { result } = renderHook(() => useMenuImport('doordash'))
+    const params = { doordashUrl: 'https://www.doordash.com/store/test', businessIds: [42, 43], project: 'demo', orderingApiBaseUrl: 'https://api.example.com' }
+    await act(async () => { await result.current.triggerImport(params) })
+    expect(result.current).toMatchObject({ status: 'partial', result: { appliedCount: 1, pending: [43], canRetryJob: true } })
+    expect(result.current.result.quotaMessage).toContain('30')
+    expect(showToast).not.toHaveBeenCalled()
+
+    await act(async () => { await result.current.retryJob() })
+    expect(result.current).toMatchObject({ status: 'success', result: { appliedCount: 2 } })
+    expect(global.fetch.mock.calls.filter(([, options]) => options.method === 'POST').map(([url]) => new URL(url).pathname))
+      .toEqual(['/api/import/doordash', '/api/import/jobs/job-1/retry'])
+    expect(logMenuImportSync.mock.calls.map(([event]) => event.params.businessIds)).toEqual([[42], [43]])
+  })
+
+  it.each([0, 1])('retries a Sync failure on its checkpoint when %i stores were confirmed', async appliedCount => {
+    const reply = (status, body) => new Response(JSON.stringify(body), { status })
+    const partialFailures = [{ businessId: 43, error: 'Ordering rejected this menu.' }]
+    if (!appliedCount) partialFailures.unshift({ businessId: 42, error: 'Ordering rejected this menu.' })
+    global.fetch
+      .mockResolvedValueOnce(reply(202, { jobId: 'job-2', status: 'queued' }))
+      .mockResolvedValueOnce(reply(200, {
+        jobId: 'job-2', status: 'failed', appliedCount, partialFailures, imageProgress: { total: 2, stored: 2, pending: 0 }
+      }))
+      .mockResolvedValueOnce(reply(202, { jobId: 'job-2', status: 'queued' }))
+      .mockResolvedValueOnce(reply(200, { jobId: 'job-2', status: 'succeeded', appliedCount: 2 }))
+    const { result } = renderHook(() => useMenuImport('ubereats'))
+    await act(async () => {
+      await result.current.triggerImport({ url: 'https://www.ubereats.com/store/test', businessIds: [42, 43] })
+    })
+    expect(result.current).toMatchObject({ status: 'partial', result: { appliedCount, canRetryJob: true, jobId: 'job-2' } })
+    expect(showToast).not.toHaveBeenCalled()
+    await act(async () => { await result.current.retryJob() })
+    expect(global.fetch.mock.calls[2][0]).toBe('https://menu-import.test/api/import/jobs/job-2/retry')
+    expect(result.current).toMatchObject({ status: 'success', result: { appliedCount: 2 } })
+  })
+
+  it.each([404, 410])('restores a queued job on reopen and handles HTTP %i without starting another import', async expired => {
+    const realRuns = await vi.importActual('../menuImportRuns.js')
+    saveRun.mockImplementation(realRuns.saveRun)
+    const reply = (status, body) => new Response(JSON.stringify(body), { status })
+    global.fetch
+      .mockResolvedValueOnce(reply(202, { jobId: 'job-3', status: 'queued' }))
+      .mockResolvedValueOnce(reply(200, { jobId: 'job-3', status: 'running', imageProgress: { total: 1, stored: 0, pending: 1 } }))
+      .mockResolvedValueOnce(reply(expired, {}))
+    const hook = renderHook(({ open }) => useMenuImport('doordash', { open, businessId: 42 }), { initialProps: { open: true } })
+    const params = { businessIds: [42], project: 'demo', orderingApiBaseUrl: 'https://api.example.com' }
+    let first
+    act(() => { first = hook.result.current.triggerImport(params) })
+    await waitFor(() => expect(hook.result.current).toMatchObject({ status: 'queued', result: { imageProgress: { pending: 1 } } }))
+    expect(showToast).not.toHaveBeenCalled()
+    hook.rerender({ open: false })
+    await act(async () => { await first })
+    hook.rerender({ open: true })
+    await waitFor(() => expect(hook.result.current.status).toBe('job-expired'))
+    expect(global.fetch.mock.calls.map(([, options]) => options.method)).toEqual(['POST', 'GET', 'GET'])
+    expect(realRuns.getRun(runRef).job).toBeNull()
+  })
+
+  it('never reports success for a 200 response without confirmation', async () => {
+    global.fetch.mockResolvedValueOnce(new Response('{}', { status: 200 }))
+    const { result } = renderHook(() => useMenuImport('ubereats'))
+    await act(async () => { await result.current.triggerImport({ businessIds: [42] }) })
+    expect(result.current.status).not.toBe('success')
+    expect(showToast).not.toHaveBeenCalled()
   })
 
   it('strips gloriafoodMasterKey from the menu-import API body', async () => {
@@ -512,7 +622,7 @@ describe('useMenuImport — several stores', () => {
 
   // review of #437 (2): a queued import or a count short of the stores is not a success, and nothing is recorded as imported
   it.each([
-    ['a 202 with a job id', 202, { jobId: 'job-9' }, 'job-9'],
+    ['a 202 without a job id', 202, {}, null],
     ['a success that counts fewer stores', 200, { success: true, appliedCount: 2 }, null]
   ])('%s leaves the stores importing and records nothing', async (_name, status, body, jobId) => {
     answer(status, body)

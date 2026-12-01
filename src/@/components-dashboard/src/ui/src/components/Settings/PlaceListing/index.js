@@ -1,17 +1,22 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, PlaceList as PlaceListController } from '../../../../../index'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
-import { Button, IconButton, Switch, LinkButton } from '../../../styles'
-import { List as MenuIcon } from 'react-bootstrap-icons'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { useTheme } from 'styled-components'
-import FiMoreVertical from '@meronex/icons/fi/FiMoreVertical'
-import RiCheckboxBlankLine from '@meronex/icons/ri/RiCheckboxBlankLine'
-import RiCheckboxFill from '@meronex/icons/ri/RiCheckboxFill'
-import { Alert, Confirm, Pagination, SearchBar, SideBar } from '../../Shared'
+import { Ellipsis, Menu as MenuIcon } from '../../Shared/Icon'
+import {
+  AlertDialog,
+  Button,
+  ConfirmDialog,
+  DataTable,
+  EmptyState,
+  IconButton,
+  Menu,
+  Pagination,
+  SearchField,
+  Sheet,
+  Switch,
+  Tabs
+} from '../../Shared/Product'
 import { CountrySelector } from '../CountrySelector'
 import { CityDetails } from '../CityDetails'
 import { DropdownOptionList } from '../DropdownOptionList'
@@ -22,19 +27,18 @@ import {
   Header,
   HeaderLeft,
   HeaderRight,
-  Tabs,
-  Tab,
   CitiesListContainer,
-  ActionsContainer,
-  EnableWrapper,
-  ActionSelectorWrapper,
-  CityWrapper,
-  CityName,
-  CityAdministrator,
-  CountryName,
-  CheckboxWrapper,
+  ActionsCell,
   PagesBottomContainer
 } from './styles'
+
+const PAGE_SIZES = [10, 25, 50]
+
+// «Showing _from_–_to_ of _total_» with the numbers as figures
+const fillTemplate = (template, values, figure) => template.split(/(_[a-z]+_)/).map((part, index) => {
+  const name = part.match(/^_([a-z]+)_$/)?.[1]
+  return name && values[name] !== undefined ? <React.Fragment key={index}>{figure(values[name])}</React.Fragment> : part
+})
 
 const PlaceListingUI = (props) => {
   const {
@@ -57,6 +61,7 @@ const PlaceListingUI = (props) => {
     openCity,
     setOpenCity,
     selectedCityList,
+    isDeletingCities,
     handleCheckboxClick,
     handleAllCheckboxClick,
     handleSeveralDeleteCities,
@@ -81,7 +86,6 @@ const PlaceListingUI = (props) => {
   const history = useHistory()
   const query = new URLSearchParams(useLocation().search)
   const [, t] = useLanguage()
-  const theme = useTheme()
   const [{ isCollapse }, { handleMenuCollapse }] = useInfoShare()
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
@@ -94,22 +98,24 @@ const PlaceListingUI = (props) => {
   const [citiesPerPage, setCitiesPerPage] = useState(10)
   // Get current cities
   const [currentCities, setCurrentCities] = useState([])
-  const [totalPages, setTotalPages] = useState(null)
+  const [totalItems, setTotalItems] = useState(0)
+  // «Add city»: the Sheet gives the focus back to it when it was opened from the URL and nothing had the focus
+  const addCityRef = useRef(null)
 
   const tabValues = [
     {
       value: 'countries',
-      text: t('COUNTRIES', 'Countries'),
+      label: t('COUNTRIES', 'Countries'),
       enabled: true
     },
     {
       value: 'cities',
-      text: t('CITIES', 'Cities'),
+      label: t('CITIES', 'Cities'),
       enabled: true
     },
     {
       value: 'zones',
-      text: t('DROPDOWN_OPTIONS', 'Zones dropdown options'),
+      label: t('DROPDOWN_OPTIONS', 'Zones dropdown options'),
       enabled: false
     }
   ]
@@ -133,11 +139,10 @@ const PlaceListingUI = (props) => {
     } else {
       cities = [..._cities]
     }
-    const _totalPages = Math.ceil(cities.length / citiesPerPage)
     const indexOfLastPost = currentPage * citiesPerPage
     const indexOfFirstPost = indexOfLastPost - citiesPerPage
     const _currentCities = cities.slice(indexOfFirstPost, indexOfLastPost)
-    setTotalPages(_totalPages)
+    setTotalItems(cities.length)
     setCurrentCities(_currentCities)
   }, [countriesState, currentPage, citiesPerPage, searchValue])
 
@@ -157,9 +162,7 @@ const PlaceListingUI = (props) => {
     setOpenCity(true)
   }
 
-  const handleClickCity = (e, city, isInitialRender) => {
-    const isInvalid = e?.target?.closest('.city-checkbox') || e?.target?.closest('.city-enabled') || e?.target?.closest('.city-actions')
-    if (isInvalid) return
+  const handleClickCity = (city, isInitialRender) => {
     handleOpenCityDetails(city)
     if (!isInitialRender) {
       const category = query.get('category')
@@ -202,7 +205,7 @@ const PlaceListingUI = (props) => {
       if (initCountry) {
         const initCity = initCountry.cities.find(city => city.id === Number(cityId))
         if (initCity) {
-          handleClickCity(null, initCity, true)
+          handleClickCity(initCity, true)
         }
       }
     }
@@ -215,6 +218,53 @@ const PlaceListingUI = (props) => {
     }
   }, [])
 
+  const cityColumns = [
+    {
+      id: 'name',
+      header: t('CITY', 'City'),
+      rowHeader: true,
+      wrap: true,
+      cell: city => <span dir='auto'>{city?.name}</span>
+    },
+    {
+      id: 'country',
+      header: t('COUNTRY', 'Country'),
+      // the select sits in a cell the row would open on a click: its clicks stay with it
+      cell: city => (
+        <span data-odc-no-open='' onClick={event => event.stopPropagation()}>
+          <CountrySelector
+            defaultValue={parseInt(city?.country_id)}
+            countries={countriesState?.countries}
+          />
+        </span>
+      )
+    },
+    {
+      id: 'actions',
+      header: t('ACTIONS', 'Actions'),
+      // The menu items live in a portal: their clicks still bubble (React) to the row and would open the panel.
+      cell: city => (
+        <ActionsCell data-odc-no-open='' onClick={event => event.stopPropagation()}>
+          <Switch
+            defaultChecked={city?.enabled}
+            aria-label={`${t('ENABLE', 'Enable')}: ${city?.name ?? ''}`}
+            onCheckedChange={enabled => handleUpdateCity(city.country_id, city.id, { enabled })}
+          >
+            {t('ENABLE', 'Enable')}
+          </Switch>
+          <Menu
+            icon={Ellipsis}
+            label={t('STORES_ROW_ACTIONS', 'Actions for _name_').replace('_name_', city?.name ?? '')}
+            items={[
+              { key: 'edit', label: t('EDIT', 'Edit'), onSelect: () => handleOpenCityDetails(city) },
+              { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', disabled: isDeletingCities, onSelect: () => onDeleteCity(city.country_id, city.id) }
+            ]}
+          />
+        </ActionsCell>
+      )
+    }
+  ]
+
   return (
     <>
       <PlaceListContainer>
@@ -222,20 +272,18 @@ const PlaceListingUI = (props) => {
           <HeaderLeft>
             {isCollapse && !avoidExpand && (
               <IconButton
-                color='black'
-                aria-label={t('MENU', 'Menu')}
+                icon={MenuIcon}
+                label={t('MENU', 'Menu')}
                 onClick={() => handleMenuCollapse(false)}
-              >
-                <MenuIcon />
-              </IconButton>
+              />
             )}
             <h1>{t('COUNTRIES_CITIES', 'Countries/Cities')}</h1>
           </HeaderLeft>
           <HeaderRight>
             {showOption === 'cities' && (
               <Button
-                borderRadius='8px'
-                color='lightPrimary'
+                ref={addCityRef}
+                variant='primary'
                 onClick={() => handleOpenCityDetails(null)}
               >
                 {t('ADD_CITY', 'Add city')}
@@ -243,8 +291,7 @@ const PlaceListingUI = (props) => {
             )}
             {showOption === 'zones' && (
               <Button
-                borderRadius='8px'
-                color='lightPrimary'
+                variant='primary'
                 onClick={() => handleOpenZoneDropdownDetails(null)}
               >
                 {t('ADD_ZONE_DROPDOWN', 'Add zone dropdown')}
@@ -252,8 +299,6 @@ const PlaceListingUI = (props) => {
             )}
             {showOption === 'countries' && (
               <Button
-                borderRadius='8px'
-                color='secundary'
                 disabled={selectedCountries?.length === 0}
                 onClick={() => handleSeveralDeleteCountries()}
               >
@@ -262,9 +307,7 @@ const PlaceListingUI = (props) => {
             )}
             {showOption === 'cities' && (
               <Button
-                borderRadius='8px'
-                color='secundary'
-                disabled={selectedCityList.length === 0}
+                disabled={selectedCityList.length === 0 || isDeletingCities}
                 onClick={() => handleSeveralDeleteCities()}
               >
                 {t('DELETE', 'Delete')}
@@ -272,35 +315,28 @@ const PlaceListingUI = (props) => {
             )}
             {showOption === 'zones' && (
               <Button
-                borderRadius='8px'
-                color='secundary'
                 disabled={selectedZoneList.length === 0}
                 onClick={() => handleSeveralDeleteZones()}
               >
                 {t('DELETE', 'Delete')}
               </Button>
             )}
-            <SearchBar
-              lazyLoad
-              isCustomLayout
+            <SearchField
+              value={searchValue ?? ''}
+              onChange={val => setSearchValue(val)}
+              label={t('SEARCH', 'Search')}
               placeholder={t('SEARCH', 'Search')}
-              searchValue={searchValue}
-              onSearch={val => setSearchValue(val)}
+              clearLabel={t('CLEAR_SEARCH', 'Clear search')}
             />
           </HeaderRight>
         </Header>
 
-        <Tabs>
-          {tabValues.filter(tab => (tab.enabled)).map((tab) => (
-            <Tab
-              key={tab.value}
-              active={showOption === tab.value}
-              onClick={() => setShowOption(tab.value)}
-            >
-              {tab.text}
-            </Tab>
-          ))}
-        </Tabs>
+        <Tabs
+          label={t('COUNTRIES_CITIES', 'Countries/Cities')}
+          value={showOption}
+          onValueChange={setShowOption}
+          items={tabValues.filter(tab => tab.enabled).map(({ value, label }) => ({ value, label }))}
+        />
 
         {showOption === 'countries' && (
           <CountriesList
@@ -315,122 +351,50 @@ const PlaceListingUI = (props) => {
         )}
         {showOption === 'cities' && (
           <CitiesListContainer>
-            <CityWrapper isHeader>
-              <CityName>
-                <CheckboxWrapper
-                  onClick={() => handleAllCheckboxClick()}
-                  active={!countriesState.loading && selectedCityList.length === countriesState.countries?.reduce((_cities, country) => [..._cities, ...country?.cities], []).length}
-                >
-                  {!countriesState.loading && selectedCityList.length === countriesState.countries?.reduce((_cities, country) => [..._cities, ...country?.cities], []).length
-                    ? (
-                    <RiCheckboxFill />
-                      )
-                    : (
-                    <RiCheckboxBlankLine />
-                      )}
-                </CheckboxWrapper>
-                <span>{t('CITY', 'City')}</span>
-              </CityName>
-              {/* <CityAdministrator isHeader>{t('ADMINISTRATOR', 'Administrator')}</CityAdministrator> */}
-              <CountryName isHeader>{t('COUNTRY', 'Country')}</CountryName>
-              <ActionsContainer isHeader>{t('ACTIONS', 'Actions')}</ActionsContainer>
-            </CityWrapper>
-            {countriesState.loading
-              ? ([...Array(10).keys()].map(i => (
-                  <CityWrapper key={i}>
-                    <CityName><Skeleton width={100} /></CityName>
-                    <CityAdministrator><Skeleton width={100} /></CityAdministrator>
-                    <CountryName><Skeleton width={100} /></CountryName>
-                    <ActionsContainer><Skeleton width={100} /></ActionsContainer>
-                  </CityWrapper>
-                )))
-              : (
-              <>
-                {currentCities.length > 0 && (
-                  <>
-                    {currentCities.map(city => (
-                      <CityWrapper
-                        key={city.id}
-                        active={selectedCity?.id === city.id}
-                        onClick={e => handleClickCity(e, city)}
-                      >
-                        <CityName>
-                          <CheckboxWrapper
-                            className='city-checkbox'
-                            onClick={() => handleCheckboxClick(city)}
-                            active={selectedCityList.find(_city => _city?.id === city.id)}
-                          >
-                            {selectedCityList.find(_city => _city?.id === city.id)
-                              ? (
-                              <RiCheckboxFill />
-                                )
-                              : (
-                              <RiCheckboxBlankLine />
-                                )}
-                          </CheckboxWrapper>
-                          <span>{city?.name}</span>
-                        </CityName>
-                        {/* <CityAdministrator>
-                          <CityAdministratorSelector
-                            defaultValue={parseInt(city?.administrator_id)}
-                            cityManagers={cityManagerList.users}
-                          />
-                        </CityAdministrator> */}
-                        <CountryName>
-                          <CountrySelector
-                            defaultValue={parseInt(city?.country_id)}
-                            countries={countriesState?.countries}
-                          />
-                        </CountryName>
-                        <ActionsContainer>
-                          <EnableWrapper className='city-enabled'>
-                            <span>{t('ENABLE', 'Enable')}</span>
-                            <Switch
-                              defaultChecked={city?.enabled}
-                              onChange={enabled => handleUpdateCity(city.country_id, city.id, { enabled })}
-                            />
-                          </EnableWrapper>
-                          <ActionSelectorWrapper className='city-actions'>
-                            <DropdownButton
-                              menuAlign={theme?.rtl ? 'left' : 'right'}
-                              title={<FiMoreVertical />}
-                              id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                            >
-                              <Dropdown.Item
-                                onClick={() => handleOpenCityDetails(city)}
-                              >
-                                {t('EDIT', 'Edit')}
-                              </Dropdown.Item>
-                              <Dropdown.Item
-                                onClick={() => onDeleteCity(city.country_id, city.id)}
-                              >
-                                {t('DELETE', 'Delete')}
-                              </Dropdown.Item>
-                            </DropdownButton>
-                          </ActionSelectorWrapper>
-                        </ActionsContainer>
-                      </CityWrapper>
-                    ))}
-                  </>
-                )}
-              </>)}
+            <DataTable
+              label={t('CITIES', 'Cities')}
+              columns={cityColumns}
+              rows={currentCities}
+              getRowId={city => city.id}
+              activeRowId={selectedCity?.id}
+              onOpenRow={city => handleClickCity(city)}
+              selection={{
+                selectedIds: selectedCityList.map(city => city.id),
+                allLabel: t('STAFF_STORES_SELECT_PAGE', 'Select all on this page'),
+                rowLabel: city => t('STORES_SELECT_ROW', 'Select _name_').replace('_name_', city?.name ?? ''),
+                onToggle: (id, city) => handleCheckboxClick(city),
+                onToggleAll: checked => handleAllCheckboxClick(checked, currentCities)
+              }}
+              loading={countriesState.loading}
+              loadingLabel={t('LOADING', 'Loading')}
+              skeletonRows={10}
+              empty={searchValue ? <EmptyState role='status' title={t('NO_RESULTS_FOUND', 'No results found')} /> : null}
+            />
 
             {!countriesState.loading && (
               <PagesBottomContainer>
-                <LinkButton
+                <Button
+                  variant='link'
                   onClick={() => handleOpenCityDetails(null)}
                 >
                   {t('ADD_NEW_CITY', 'Add new city')}
-                </LinkButton>
-                {currentCities?.length > 0 && (
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    handleChangePage={handleChangePage}
-                    defaultPageSize={citiesPerPage}
-                    handleChangePageSize={handleChangePageSize}
-                  />
-                )}
+                </Button>
+                <Pagination
+                  page={currentPage}
+                  pageSize={citiesPerPage}
+                  total={totalItems}
+                  pageSizeOptions={PAGE_SIZES}
+                  onPageChange={handleChangePage}
+                  onPageSizeChange={(size) => handleChangePageSize(size)}
+                  showPageInput
+                  label={t('PAGINATION', 'Pagination')}
+                  previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+                  nextLabel={t('NEXT_PAGE', 'Next page')}
+                  pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+                  pageLabel={t('PAGE', 'Page')}
+                  rangeLabel={(from, to, total, figure) => fillTemplate(t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_'), { from, to, total }, figure)}
+                  pageStatusLabel={(current, total) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(total))}
+                />
               </PagesBottomContainer>
             )}
           </CitiesListContainer>
@@ -457,33 +421,31 @@ const PlaceListingUI = (props) => {
           />
         )}
       </PlaceListContainer>
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={confirm.content ?? ''}
+        confirmLabel={t('DELETE', 'Delete')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
       />
-      {openCity && (
-        <SideBar
-          sidebarId='city-details'
-          defaultSideBarWidth={550}
-          open={openCity}
-          onClose={() => handleCloseCityDetail()}
-          showExpandIcon
-        >
+      <Sheet
+        open={!!openCity}
+        onOpenChange={(next) => { if (!next) handleCloseCityDetail() }}
+        title={t('CITY_SETTINGS', 'City settings')}
+        closeLabel={t('CLOSE', 'Close')}
+        returnFocus={addCityRef}
+      >
+        {openCity && (
           <CityDetails
             city={selectedCity}
             countries={countriesState?.countries}
@@ -493,8 +455,8 @@ const PlaceListingUI = (props) => {
             handleSaveCity={handleSaveCity}
             handleAddCity={handleAddCity}
           />
-        </SideBar>
-      )}
+        )}
+      </Sheet>
     </>
   )
 }

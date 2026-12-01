@@ -37,6 +37,8 @@ const ZONES = () => ([
 ])
 const json = (body) => Promise.resolve({ json: () => Promise.resolve(body) })
 const zonesUrl = 'https://api.test/drivergroups/4/deliveryzones'
+// the list asks for `circle_center`, which the API leaves out otherwise (it tells a circle centered on each store from a fixed one)
+const listUrl = `${zonesUrl}?params=circle_center`
 
 let ui
 const draw = () => {
@@ -95,7 +97,23 @@ describe('DriverGroupDeliveryDetails controller · zones that fail to load (M-DG
     expect(ui.zoneList.error).toBe(null)
     expect(ui.zoneList.loading).toBe(false)
     expect(ui.zoneList.zones.map(z => z.id)).toEqual([11, 12, 13])
-    expect(mocks.fetch.mock.calls.filter(([url]) => url === zonesUrl)).toHaveLength(2)
+    expect(mocks.fetch.mock.calls.filter(([url]) => url === listUrl)).toHaveLength(2)
+  })
+})
+
+describe('DriverGroupDeliveryDetails controller · the request for the zones', () => {
+  it('asks for circle_center, and only that: no screen reads a relation of a zone (driver_group)', async () => {
+    draw()
+    await waitFor(() => expect(ui.zoneList.loading).toBe(false))
+    const gets = mocks.fetch.mock.calls.filter(([, options]) => options?.method === 'GET')
+    expect(gets.map(([url]) => url)).toEqual([listUrl])
+  })
+
+  it('keeps circle_center of the zones it is given, so a converted zone can open as a circle centered on each store', async () => {
+    mocks.fetch.mockImplementation(() => json({ error: false, result: [{ id: 11, name: 'Centre', type: 1, enabled: true, circle_center: 'business', data: { center: { lat: 1, lng: 2 }, radio: 3 } }] }))
+    draw()
+    await waitFor(() => expect(ui.zoneList.loading).toBe(false))
+    expect(ui.zoneList.zones[0].circle_center).toBe('business')
   })
 })
 

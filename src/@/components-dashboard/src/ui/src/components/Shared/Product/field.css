@@ -147,14 +147,14 @@
 .odc-field[data-invalid] .odc-field-box .odc-field-input { box-shadow: none; }
 
 .odc-field[data-disabled] .odc-field-label,
-.odc-field[data-disabled] .odc-field-hint { color: var(--od-x-text-subtle); }
+.odc-field[data-disabled] .odc-field-hint { color: var(--od-x-text-disabled); }
 
 .odc-field-input:disabled,
 .odc-field-box[data-disabled],
 .odc-field[data-disabled] .odc-field-box {
   border-color: var(--od-border);
   background: var(--od-surface-subtle);
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 .odc-field-box .odc-field-input:disabled { background: transparent; }

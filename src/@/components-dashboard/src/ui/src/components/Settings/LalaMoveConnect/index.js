@@ -1,25 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
 import { useLanguage, ApiKeysList as ApiKeysListController } from '../../../../../index'
-import { Button, IconButton } from '../../../styles'
-import { Alert, Confirm, DragScroll, Modal } from '../../Shared'
-import BsArrowRight from '@meronex/icons/bs/BsArrowRight'
-import { ArrowsAngleContract, ArrowsAngleExpand, XLg } from 'react-bootstrap-icons'
+import { AlertDialog, Button, Dialog, IconButton, StatusBadge, Tabs } from '../../Shared/Product'
+import { ArrowRight, Maximize2, Minimize2 } from '../../Shared/Icon'
 import { useWindowSize } from '../../../hooks/useWindowSize'
 
 import {
-  Header,
+  ExpandableSheet,
+  PanelBody,
+  ExpandRow,
+  TitleRow,
   Description,
-  CategoryExtraContent,
-  Container,
-  DescriptionHeader,
-  HeaderIcons,
-  LalaMoveConnectContainer,
-  SettingListConatiner,
-  Tab,
-  Paragraph,
-  PurchaseWrapper
+  Paragraph
 } from './styles'
+
+const EXPAND_MIN_WIDTH = 576 // the sheet already takes the full width below it (sheet.css)
 
 const LalaMoveConnectUI = (props) => {
   const {
@@ -33,31 +28,11 @@ const LalaMoveConnectUI = (props) => {
   const { width } = useWindowSize()
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [isExpand, setIsExpand] = useState(false)
 
-  const toggleMainContent = () => {
-    if (width <= 500) {
-      document.getElementById('catDescription').style.width = 'var(--app-width, 100vw)'
-    } else {
-      if ((settingsOpen) && width >= 1000) {
-        document.getElementById('catDescription').style.width = '1000px'
-      } else {
-        document.getElementById('catDescription').style.width = '500px'
-      }
-    }
-  }
-
   const handleGoToLink = (link) => {
     window.open(link, '_blank', 'noopener,noreferrer')
-  }
-
-  const expandSidebar = () => {
-    const element = document.getElementById('catDescription')
-    if (isExpand) element.style.width = '500px'
-    else element.style.width = 'var(--app-width, 100vw)'
-    setIsExpand(prev => !prev)
   }
 
   useEffect(() => {
@@ -67,19 +42,6 @@ const LalaMoveConnectUI = (props) => {
       content: actionState?.error
     })
   }, [actionState?.error])
-
-  useEffect(() => {
-    if (width < 1000) return
-    if (settingsOpen) {
-      document.getElementById('catDescription').style.width = '1000px'
-    } else {
-      toggleMainContent()
-    }
-  }, [settingsOpen])
-
-  useEffect(() => {
-    toggleMainContent()
-  }, [width])
 
   const handleOpenMore = (isInitialRender) => {
     setSettingsOpen(true)
@@ -102,157 +64,102 @@ const LalaMoveConnectUI = (props) => {
     }
   }, [])
 
-  const LalaMoveConnectDescription = () => {
-    return (
-      <CategoryExtraContent>
-        <IconButton
-          aria-label={t('CLOSE', 'Close')}
-          color='black'
-          onClick={() => handleCloseDescription()}
-        >
-          <XLg />
-        </IconButton>
-        <div>
-          <Header>
-            <h1>{t('MORE_INFO', 'More Info')}</h1>
-          </Header>
-          <SettingListConatiner>
-            <DragScroll>
-              <Tab
-                active
-              >
-                {t('GENERAL', 'General')}
-              </Tab>
-            </DragScroll>
-          </SettingListConatiner>
-          <Paragraph>
-            <h2>{t('REQUIREMENTS', 'Requirements')}</h2>
-            <p>
-              {t('LALAMOVE_CONNECT_REQUIREMENTS',
-                'For this integration to work you need: \n' +
-                '1.- LalaMove account. \n' +
-                '2.- The advanced logistics module must be active. \n' +
-                '3.- Package of Ordering.'
-              )}
-            </p>
-          </Paragraph>
-          <Paragraph>
-            <h2>{t('ARTICLE', 'Article')}</h2>
-            <p>
-              {t('LALAMOVE_CONNECT_ARTICLE', 'To connect with LalaMove, you’ll have to use plugins, put in your LalaMove credentials, connect your LalaMove account, and create a driver company inside this dashboard; follow the next article step by step and get this connected in less than 5 minutes.')}
-            </p>
-            <a onClick={() => handleGoToLink(t('LALAMOVE_CONNECT_ARTICLE_LINK', 'https://docs.ordering.co/docs/products/dashboard/addons/delivery-companies/lalamove/'))}>
-              {t('VIEW_ARTICLE', 'View Article')}
-            </a>
-          </Paragraph>
-          <Paragraph>
-            <h2>{t('SUPPORT', 'Support')}</h2>
-            <p>
-              {t('LALAMOVE_CONNECT_SUPPORT', 'Are you having trouble connecting this?')}
-            </p>
-            <p>
-              <a onClick={() => handleGoToLink(t('LALAMOVE_CONNECT_SUPPORT_LINK', 'https://www.ordering.co/contact/'))}>{t('CONTACT_US', 'Contact us')}</a>; <span>{t('WE_ARE_HAPPY_TO_HELP', 'we are happy to help.')}</span>
-            </p>
-          </Paragraph>
-          <Paragraph>
-            <h2>{t('PRICE_INSTALATION', 'Price and installation time.')}</h2>
-            <p>
-              <span className='bold'>{t('DOORDASH_CONNECT_PRICE', '$99 monthly')}</span> | {t('DOORDASH_CONNECT_INSTALLATION', 'less than 24 hrs to get it installed in your project.')}
-            </p>
-          </Paragraph>
-          <PurchaseWrapper>
-            <Button
-              outline
-              color='primary'
-              onClick={() => handleGoToLink(t('PURCHASE_INTEGRATION_LINK', 'https://www.ordering.co/contact/'))}
-            >
-              {t('PURCHASE_INTEGRATION', 'Purchase Integration')}
-            </Button>
-          </PurchaseWrapper>
-        </div>
-      </CategoryExtraContent>
-    )
-  }
-
   return (
-    <Container
-      id='catDescription'
-    >
-      <LalaMoveConnectContainer>
-        <DescriptionHeader>
-          <HeaderIcons>
-            {width > 576 && !settingsOpen && (
+    <>
+      <ExpandableSheet
+        open
+        onOpenChange={(open) => { if (!open) onClose?.() }}
+        title={(
+          <TitleRow>
+            {t('CONNECT_WITH_LALAMOVE', 'Connect with Lalamove')}
+            <StatusBadge family='progress' label={t('NEW', 'New')} />
+          </TitleRow>
+        )}
+        closeLabel={t('CLOSE', 'Close')}
+        data-expanded={isExpand ? '' : undefined}
+      >
+        <PanelBody>
+          {width > EXPAND_MIN_WIDTH && (
+            <ExpandRow>
               <IconButton
-                aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
-                color='black'
-                onClick={expandSidebar}
-              >
-                {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-              </IconButton>
+                icon={isExpand ? Minimize2 : Maximize2}
+                label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
+                onClick={() => setIsExpand(prev => !prev)}
+              />
+            </ExpandRow>
+          )}
+          <Description>
+            {t('CONNECT_WITH_LALAMOVE_DESCRIPTION', 'If you have already worked with LalaMove or are running your business with LalaMove and Ordering simultaneously, this integration will help you connect both platforms and assign orders through them, making your job easy and automated.')}
+          </Description>
+          <Button variant='primary' iconEnd={ArrowRight} onClick={() => handleOpenMore()}>
+            {t('SETTINGS', 'All settings')}
+          </Button>
+        </PanelBody>
+      </ExpandableSheet>
+      <Dialog
+        open={settingsOpen}
+        onOpenChange={(open) => { if (!open) handleCloseDescription() }}
+        size='lg'
+        title={t('MORE_INFO', 'More Info')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        <Tabs
+          label={t('GENERAL', 'General')}
+          value='general'
+          items={[{ value: 'general', label: t('GENERAL', 'General') }]}
+        />
+        <Paragraph>
+          <h3>{t('REQUIREMENTS', 'Requirements')}</h3>
+          <p>
+            {t('LALAMOVE_CONNECT_REQUIREMENTS',
+              'For this integration to work you need: \n' +
+              '1.- LalaMove account. \n' +
+              '2.- The advanced logistics module must be active. \n' +
+              '3.- Package of Ordering.'
             )}
-            <IconButton
-              aria-label={t('CLOSE', 'Close')}
-              color='black'
-              onClick={onClose}
-            >
-              <XLg />
-            </IconButton>
-          </HeaderIcons>
-        </DescriptionHeader>
-        <Header>
-          <h1>{t('CONNECT_WITH_LALAMOVE', 'Connect with Lalamove')}</h1>
-          <Button color='lightPrimary'>{t('NEW', 'New')}</Button>
-        </Header>
-        <Description>
-          {t('CONNECT_WITH_LALAMOVE_DESCRIPTION', 'If you have already worked with LalaMove or are running your business with LalaMove and Ordering simultaneously, this integration will help you connect both platforms and assign orders through them, making your job easy and automated.')}
-        </Description>
-        <Button color='primary' borderRadius='8px' className='all-setting' onClick={() => handleOpenMore()}>
-          <span>{t('SETTINGS', 'All settings')}</span>
-          <BsArrowRight />
-        </Button>
-      </LalaMoveConnectContainer>
-      {settingsOpen && (
-        <>
-          {width >= 1000
-            ? (
-            <LalaMoveConnectDescription />
-              )
-            : (
-            <>
-              <Modal
-                width='70%'
-                height='90vh'
-                open
-                padding='0px'
-                onClose={() => setSettingsOpen(false)}
-                hideCloseDefault
-              >
-                <LalaMoveConnectDescription />
-              </Modal>
-            </>
-              )}
-        </>
-      )}
-      <Alert
+          </p>
+        </Paragraph>
+        <Paragraph>
+          <h3>{t('ARTICLE', 'Article')}</h3>
+          <p>
+            {t('LALAMOVE_CONNECT_ARTICLE', 'To connect with LalaMove, you’ll have to use plugins, put in your LalaMove credentials, connect your LalaMove account, and create a driver company inside this dashboard; follow the next article step by step and get this connected in less than 5 minutes.')}
+          </p>
+          <Button variant='link' onClick={() => handleGoToLink(t('LALAMOVE_CONNECT_ARTICLE_LINK', 'https://docs.ordering.co/docs/products/dashboard/addons/delivery-companies/lalamove/'))}>
+            {t('VIEW_ARTICLE', 'View Article')}
+          </Button>
+        </Paragraph>
+        <Paragraph>
+          <h3>{t('SUPPORT', 'Support')}</h3>
+          <p>
+            {t('LALAMOVE_CONNECT_SUPPORT', 'Are you having trouble connecting this?')}
+          </p>
+          <p>
+            <Button variant='link' onClick={() => handleGoToLink(t('LALAMOVE_CONNECT_SUPPORT_LINK', 'https://www.ordering.co/contact/'))}>{t('CONTACT_US', 'Contact us')}</Button>; <span>{t('WE_ARE_HAPPY_TO_HELP', 'we are happy to help.')}</span>
+          </p>
+        </Paragraph>
+        <Paragraph>
+          <h3>{t('PRICE_INSTALATION', 'Price and installation time.')}</h3>
+          <p>
+            <span className='bold'>{t('DOORDASH_CONNECT_PRICE', '$99 monthly')}</span> | {t('DOORDASH_CONNECT_INSTALLATION', 'less than 24 hrs to get it installed in your project.')}
+          </p>
+        </Paragraph>
+        <Paragraph>
+          <Button
+            onClick={() => handleGoToLink(t('PURCHASE_INTEGRATION_LINK', 'https://www.ordering.co/contact/'))}
+          >
+            {t('PURCHASE_INTEGRATION', 'Purchase Integration')}
+          </Button>
+        </Paragraph>
+      </Dialog>
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
-    </Container>
+    </>
   )
 }
 

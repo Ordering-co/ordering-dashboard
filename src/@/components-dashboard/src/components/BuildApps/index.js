@@ -164,7 +164,7 @@ export const BuildApps = (props) => {
         body: JSON.stringify(bodyToSend)
       }
       const response = await fetch(`${ordering.root}/builder/apps/${appId}/run/build`, requestOptions)
-      const { error, result } = await response.json()
+      const { error, result, error_codes: errorCodes } = await response.json()
 
       if (!error) {
         // redesign my-products B1 (M-MP-06): replace or add the build without mutating the app's list.
@@ -183,6 +183,8 @@ export const BuildApps = (props) => {
         ...buildAppState,
         loading: false,
         error: error ? result : null,
+        // what the refusal says by code (`app.build_deadline_passed`), for the UI to word
+        errorCodes: error && Array.isArray(errorCodes) ? errorCodes : [],
         result: error ? [result] : result
       })
       return { ok: !error }

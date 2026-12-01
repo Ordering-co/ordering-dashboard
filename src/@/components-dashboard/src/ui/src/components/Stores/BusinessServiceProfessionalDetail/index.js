@@ -1,24 +1,22 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage } from '../../../../../index'
-import { DropdownButton, Dropdown } from 'react-bootstrap'
-import { XLg, ThreeDots } from 'react-bootstrap-icons'
-import { useTheme } from 'styled-components'
 import { useWindowSize } from '../../../hooks/useWindowSize'
-import { IconButton } from '../../../styles'
 import { useForm } from 'react-hook-form'
 import { UserProfileForm } from '../../Users/UserProfileForm'
-import { Alert, Confirm } from '../../Shared'
+import { AlertDialog, ConfirmDialog, IconButton, Menu } from '../../Shared/Product'
+import { Ellipsis, Trash2, X } from '../../Shared/Icon'
 import { ProfessionalAddForm } from '../../Users/ProfessionalAddForm'
 
 import {
   Container,
   Header,
   ActionBlock,
-  ActionSelectorWrapper
+  DialogActions
 } from './styles'
 
 export const BusinessServiceProfessionalDetail = (props) => {
   const {
+    inDialog,
     open,
     onClose,
     professional,
@@ -27,7 +25,6 @@ export const BusinessServiceProfessionalDetail = (props) => {
     handleDeleteUser
   } = props
 
-  const theme = useTheme()
   const [, t] = useLanguage()
   const { width } = useWindowSize()
   const formMethods = useForm()
@@ -42,7 +39,7 @@ export const BusinessServiceProfessionalDetail = (props) => {
     }
     setIsMenuOpen(value)
     document.getElementById('business_service').style.width = value
-      ? width > 1000 ? '500px' : '100%'
+      ? width > 1000 ? 'var(--od-x-professional-panel)' : '100%'
       : '0'
   }
 
@@ -70,7 +67,7 @@ export const BusinessServiceProfessionalDetail = (props) => {
       if (width < 1000) {
         document.getElementById('business_service').style.width = '100%'
       } else {
-        document.getElementById('business_service').style.width = '500px'
+        document.getElementById('business_service').style.width = 'var(--od-x-professional-panel)'
       }
     }
   }, [width])
@@ -89,36 +86,32 @@ export const BusinessServiceProfessionalDetail = (props) => {
     }
   }, [formMethods.errors])
 
+  const actionsMenu = (
+    <Menu
+      icon={Ellipsis}
+      label={t('MORE_ACTIONS', 'More actions')}
+      items={[{ key: 'delete', label: t('DELETE', 'Delete'), icon: Trash2, tone: 'danger', onSelect: () => onDeleteCustomer() }]}
+    />
+  )
+
   return (
     <>
-      <Container id='business_service' noPadding={!professional}>
-        {professional && (
-          <Header>
-            <h1>{professional ? professional?.name : t('NEW_PROFESSIONAL', 'New professional')}</h1>
-            <ActionBlock>
-              <ActionSelectorWrapper>
-                <DropdownButton
-                  className='product_actions'
-                  menuAlign={theme?.rtl ? 'left' : 'right'}
-                  title={<ThreeDots />}
-                  id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-                >
-                  <Dropdown.Item
-                    onClick={() => onDeleteCustomer()}
-                  >
-                    {t('DELETE', 'Delete')}
-                  </Dropdown.Item>
-                </DropdownButton>
-              </ActionSelectorWrapper>
-              <IconButton
-                color='black'
-                onClick={() => onClose()}
-              >
-                <XLg />
-              </IconButton>
-            </ActionBlock>
-          </Header>
-        )}
+      <Container id='business_service' noPadding={!professional} inDialog={inDialog}>
+        {professional && (inDialog
+          ? <DialogActions>{actionsMenu}</DialogActions>
+          : (
+            <Header>
+              <h1>{professional?.name}</h1>
+              <ActionBlock>
+                {actionsMenu}
+                <IconButton
+                  icon={X}
+                  label={t('CLOSE', 'Close')}
+                  onClick={() => onClose()}
+                />
+              </ActionBlock>
+            </Header>
+            ))}
         {professional
           ? (
           <UserProfileForm
@@ -132,30 +125,30 @@ export const BusinessServiceProfessionalDetail = (props) => {
           <ProfessionalAddForm
             handleSuccessAdd={handleSuccessAddUser}
             onClose={() => onClose()}
-            isService
+            isService={!inDialog}
+            showTitle={!inDialog}
           />
             )}
       </Container>
-      <Alert
+      <AlertDialog
         title={t('PROFESSIONAL', 'Professional')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        width='700px'
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={t('WEB_APPNAME', 'Ordering')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
+import { Button, Dialog, Skeleton, TextField } from '../../Shared/Product'
 import { useLanguage, UsersFilter } from '../../../../../index'
-import { Input, DefaultSelect, Button } from '../../../styles'
-import { Modal } from '../../Shared'
+import { DefaultSelect } from '../../../styles'
 import { countryList } from '../../../config/constants'
 import {
   Container,
@@ -11,8 +11,6 @@ import {
   Option,
   ButtonGroup
 } from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { DateTypeSelector } from '../../Orders'
 
 const UserFilterGroupUI = (props) => {
@@ -88,24 +86,25 @@ const UserFilterGroupUI = (props) => {
 
   return (
     isFilterModal
-      ? <Modal
+      ? <Dialog
         title={t('FILTER', 'Filter')}
-        width='80%'
-        padding='30px'
+        size='lg'
+        scrimDismissible={false}
+        closeLabel={t('CLOSE', 'Close')}
         open={isFilterModal}
-        onClose={onClose}
+        onOpenChange={next => { if (!next) onClose() }}
       >
         <Container>
           {isCustomers && (
             <FormGroup>
               <FormControl>
-                <label>{t('ID', 'ID')}</label>
-                <Input
+                <TextField
+                  label={t('ID', 'ID')}
                   type='text'
                   placeholder={t('ID', 'ID')}
                   autoComplete='off'
                   value={filterValues?.id || ''}
-                  onChange={(e) => handleChangeValue({ id: e.target.value })}
+                  onChange={value => handleChangeValue({ id: value })}
                   onKeyPress={(e) => {
                     if (!/^[0-9]$/.test(e.key)) {
                       e.preventDefault()
@@ -114,13 +113,13 @@ const UserFilterGroupUI = (props) => {
                 />
               </FormControl>
               <FormControl>
-                <label>{t('EXTERNAL_ID', 'External ID')}</label>
-                <Input
+                <TextField
+                  label={t('EXTERNAL_ID', 'External ID')}
                   type='text'
                   placeholder={t('EXTERNAL_ID', 'External ID')}
                   autoComplete='off'
                   value={filterValues?.externalId || ''}
-                  onChange={(e) => handleChangeValue({ externalId: e.target.value })}
+                  onChange={value => handleChangeValue({ externalId: value })}
                   onKeyPress={(e) => {
                     if (!/^[0-9]$/.test(e.key)) {
                       e.preventDefault()
@@ -132,35 +131,35 @@ const UserFilterGroupUI = (props) => {
           )}
           <FormGroup>
             <FormControl>
-              <label>{t('NAME', 'Name')}</label>
-              <Input
+              <TextField
+                label={t('NAME', 'Name')}
                 type='text'
                 placeholder={t('NAME', 'Name')}
                 autoComplete='off'
                 value={filterValues?.name || ''}
-                onChange={(e) => handleChangeValue({ name: e.target.value })}
+                onChange={value => handleChangeValue({ name: value })}
               />
             </FormControl>
             <FormControl>
-              <label>{t('EMAIL', 'Email')}</label>
-              <Input
+              <TextField
+                label={t('EMAIL', 'Email')}
                 type='text'
                 placeholder={t('EMAIL', 'Email')}
                 autoComplete='off'
                 value={filterValues?.email || ''}
-                onChange={(e) => handleChangeValue({ email: e.target.value })}
+                onChange={value => handleChangeValue({ email: value })}
               />
             </FormControl>
           </FormGroup>
           <FormGroup>
             <FormControl>
-              <label>{t('LAST_NAME', 'Last name')}</label>
-              <Input
+              <TextField
+                label={t('LAST_NAME', 'Last name')}
                 type='text'
                 placeholder={t('LAST_NAME', 'Last name')}
                 autoComplete='off'
                 value={filterValues?.lastname || ''}
-                onChange={(e) => handleChangeValue({ lastname: e.target.value })}
+                onChange={value => handleChangeValue({ lastname: value })}
               />
             </FormControl>
             {isProfessionals
@@ -186,7 +185,8 @@ const UserFilterGroupUI = (props) => {
                     onChange={condition => handleChangeValue({ ordersCount: { ...filterValues?.ordersCount, condition } })}
                     optionInnerMaxHeight='300px'
                   />
-                  <Input
+                  <TextField
+                    aria-label={t('NUMBER', 'Number')}
                     type='text'
                     placeholder={t('NUMBER', 'Number')}
                     autoComplete='off'
@@ -196,7 +196,7 @@ const UserFilterGroupUI = (props) => {
                         e.preventDefault()
                       }
                     }}
-                    onChange={(e) => handleChangeValue({ ordersCount: { ...filterValues?.ordersCount, value: e.target.value } })}
+                    onChange={value => handleChangeValue({ ordersCount: { ...filterValues?.ordersCount, value } })}
                   />
                 </RangeSelectWrapper>
               </FormControl>
@@ -216,8 +216,8 @@ const UserFilterGroupUI = (props) => {
                 />
               </FormControl>
               <FormControl>
-                <label>{t('PHONE_NUMBER', 'Phone number')}</label>
-                <Input
+                <TextField
+                  label={t('PHONE_NUMBER', 'Phone number')}
                   type='text'
                   placeholder={t('PHONE_NUMBER', 'Phone number')}
                   autoComplete='off'
@@ -227,7 +227,7 @@ const UserFilterGroupUI = (props) => {
                     }
                   }}
                   value={filterValues?.cellphone || ''}
-                  onChange={(e) => handleChangeValue({ cellphone: e.target.value })}
+                  onChange={value => handleChangeValue({ cellphone: value })}
                 />
               </FormControl>
             </FormGroup>
@@ -273,7 +273,7 @@ const UserFilterGroupUI = (props) => {
                 <label>{t('LOYALTY_LEVEL', 'Loyalty level')}</label>
                 {loyaltyLevelState?.loading
                   ? (
-                  <Skeleton height={54} />
+                  <Skeleton block='var(--od-x-control-height-lg)' />
                     )
                   : (
                   <DefaultSelect
@@ -304,7 +304,7 @@ const UserFilterGroupUI = (props) => {
                   <label>{t('LOYALTY_LEVEL', 'Loyalty level')}</label>
                   {loyaltyLevelState?.loading
                     ? (
-                    <Skeleton height={54} />
+                    <Skeleton block='var(--od-x-control-height-lg)' />
                       )
                     : (
                     <DefaultSelect
@@ -322,22 +322,20 @@ const UserFilterGroupUI = (props) => {
           )}
           <ButtonGroup>
             <Button
-              color='primary'
-              borderRadius='8px'
+              variant='primary'
               onClick={() => handleAcceptFilter()}
             >
               {t('ACCEPT', 'Accept')}
             </Button>
             <Button
-              color='secundaryDark'
-              borderRadius='8px'
+              variant='secondary'
               onClick={() => handleClearFilter()}
             >
               {t('CLEAR', 'Clear')}
             </Button>
           </ButtonGroup>
         </Container>
-      </Modal>
+      </Dialog>
       : null
   )
 }

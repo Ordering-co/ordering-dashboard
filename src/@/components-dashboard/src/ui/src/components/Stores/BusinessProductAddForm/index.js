@@ -1,17 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Alert } from '../../Shared/Confirm'
+import { AlertDialog, Button, Dialog, Field, Skeleton, TextArea, TextField } from '../../Shared/Product'
+import { Image } from '../../Shared/Icon'
 import { ImageCrop } from '../../Shared/ImageCrop'
-import { Modal } from '../../Shared/Modal'
 import { bytesConverter } from '../../../utils'
-import BiImage from '@meronex/icons/bi/BiImage'
-import { Button, Input, TextArea } from '../../../styles'
 import { Select } from '../../../styles/Select/FirstSelect'
 import { MultiSelect } from '../../../styles/MultiSelect'
 import { SCHOOL_ALLERGENS, SCHOOL_DIETARY_TAGS, SCHOOL_VERTICAL } from '../../../../../constants/school'
 import { useDraftImageRead } from '../../../hooks/useDraftImageRead'
-import { StandardField } from '../../../styles/StandardField'
 
 import {
   useLanguage,
@@ -28,9 +23,9 @@ import {
   UploadImageIcon,
   InputWrapper,
   ActionsForm,
-  SkipButton,
   SelectWrapper,
   Option,
+  OptionText,
   FieldRow,
   TimeContent,
   TimeBlock
@@ -52,8 +47,8 @@ export const BusinessProductAddFormUI = (props) => {
   const [, t] = useLanguage()
 
   const isSchool = business?.vertical === SCHOOL_VERTICAL
-  const allergenOptions = SCHOOL_ALLERGENS.map((a) => ({ value: a.value, content: <span style={{ marginLeft: '8px' }}>{t(`SCHOOL_ALLERGEN_${a.value.toUpperCase()}`, a.name)}</span> }))
-  const dietaryOptions = SCHOOL_DIETARY_TAGS.map((d) => ({ value: d.value, content: <span style={{ marginLeft: '8px' }}>{t(`SCHOOL_DIETARY_${d.value.toUpperCase()}`, d.name)}</span> }))
+  const allergenOptions = SCHOOL_ALLERGENS.map((a) => ({ value: a.value, content: <OptionText>{t(`SCHOOL_ALLERGEN_${a.value.toUpperCase()}`, a.name)}</OptionText> }))
+  const dietaryOptions = SCHOOL_DIETARY_TAGS.map((d) => ({ value: d.value, content: <OptionText>{t(`SCHOOL_DIETARY_${d.value.toUpperCase()}`, d.name)}</OptionText> }))
 
   const productImageInputRef = useRef(null)
   const imageRead = useDraftImageRead(onboardingMode)
@@ -64,6 +59,9 @@ export const BusinessProductAddFormUI = (props) => {
   const [cropState, setCropState] = useState({ name: null, data: null, open: false })
   const [curPreorderTime, setCurPreorderTime] = useState({})
   const [isCustom, setIsCustom] = useState(false)
+  // the text fields are uncontrolled: their `defaultValue` is what the form started with. Following `formState.changes` made Base UI warn
+  // («changing the default value state of an uncontrolled FieldControl») on every keystroke.
+  const [initialChanges] = useState(formState?.changes)
 
   const typeList = [
     { value: 'item', content: <Option>{t('ITEM', 'Item')}</Option> },
@@ -197,16 +195,16 @@ export const BusinessProductAddFormUI = (props) => {
           <ExamineClick
             onFiles={files => handleFiles(files)}
             childRef={(e) => { productImageInputRef.current = e }}
-            accept='image/png, image/jpeg, image/jpg'
+            accept='image/png, image/jpeg, image/jpg, image/webp'
             disabled={formState.loading}
           >
             <DragAndDrop
               onDrop={dataTransfer => handleFiles(dataTransfer.files)}
-              accept='image/png, image/jpeg, image/jpg'
+              accept='image/png, image/jpeg, image/jpg, image/webp'
               disabled={formState.loading}
             >
               {formState?.loading
-                ? (<SkeletonWrapper><Skeleton /></SkeletonWrapper>)
+                ? (<SkeletonWrapper><Skeleton block='100%' /></SkeletonWrapper>)
                 : ((!formState?.changes?.images)
                     ? <div />
                     : formState?.changes?.images &&
@@ -216,7 +214,7 @@ export const BusinessProductAddFormUI = (props) => {
                   )}
               <UploadImageIconContainer>
                 <UploadImageIcon>
-                  <BiImage />
+                  <Image />
                   <span>{t('DRAG_DROP_IMAGE_HERE', 'Put your image here')}</span>
                 </UploadImageIcon>
               </UploadImageIconContainer>
@@ -280,23 +278,23 @@ export const BusinessProductAddFormUI = (props) => {
           </FieldRow>
         )}
         <InputWrapper>
-          <label>{t('PRODUCT_NAME', 'Product name')}</label>
-          <Input
+          <TextField
+            label={t('PRODUCT_NAME', 'Product name')}
             type='text'
             name='name'
-            defaultValue={formState?.changes?.name || ''}
-            onChange={handleChangeInput}
+            defaultValue={initialChanges?.name || ''}
+            onChange={(_, e) => handleChangeInput(e)}
             placeholder={t('WRITE_A_NAME', 'Write a name')}
             autoComplete='off'
           />
         </InputWrapper>
         <InputWrapper>
-          <label>{t('PRICE', 'Price')}</label>
-          <Input
+          <TextField
+            label={t('PRICE', 'Price')}
             type='number'
             name='price'
-            defaultValue={onboardingMode ? (formState?.changes?.price ?? '') : (formState?.changes?.price || '')}
-            onChange={handleChangeInput}
+            defaultValue={onboardingMode ? (initialChanges?.price ?? '') : (initialChanges?.price || '')}
+            onChange={(_, e) => handleChangeInput(e)}
             placeholder={t('WRITE_PRICE', 'Write price')}
             autoComplete='off'
             onKeyPress={(e) => {
@@ -307,27 +305,26 @@ export const BusinessProductAddFormUI = (props) => {
           />
         </InputWrapper>
         <InputWrapper>
-          <label>{t('DESCRIPTION', 'Description')}</label>
           <TextArea
+            label={t('DESCRIPTION', 'Description')}
             rows={4}
             name='description'
-            defaultValue={formState?.changes?.description || ''}
-            onChange={handleChangeInput}
+            defaultValue={initialChanges?.description || ''}
+            onChange={(_, e) => handleChangeInput(e)}
             placeholder={t('WRITE_DESCRIPTION', 'Write description')}
             autoComplete='off'
           />
         </InputWrapper>
         {isSchool && (
-          <StandardField>
-            <InputWrapper>
-              <label>{t('SCHOOL_ALLERGENS', 'Allergens')}</label>
+          <div>
+            <Field label={t('SCHOOL_ALLERGENS', 'Allergens')}>
               <MultiSelect
                 placeholder={t('SCHOOL_SELECT_ALLERGENS', 'Select allergens')}
                 options={allergenOptions}
                 optionsPosition='left'
                 dropdownMinWidth='100%'
                 isFullWidthOptions
-                optionInnerMaxHeight='260px'
+                optionInnerMaxHeight='calc(26 * var(--od-x-space-2-5))'
                 optionBottomBorder
                 defaultValue={Array.isArray(formState?.changes?.allergens) ? formState.changes.allergens : []}
                 onChange={(val) => {
@@ -336,16 +333,15 @@ export const BusinessProductAddFormUI = (props) => {
                   handleChangeItem({ allergens: next })
                 }}
               />
-            </InputWrapper>
-            <InputWrapper>
-              <label>{t('SCHOOL_DIETARY_TAGS', 'Dietary tags')}</label>
+            </Field>
+            <Field label={t('SCHOOL_DIETARY_TAGS', 'Dietary tags')}>
               <MultiSelect
                 placeholder={t('SCHOOL_SELECT_DIETARY_TAGS', 'Select dietary tags')}
                 options={dietaryOptions}
                 optionsPosition='left'
                 dropdownMinWidth='100%'
                 isFullWidthOptions
-                optionInnerMaxHeight='260px'
+                optionInnerMaxHeight='calc(26 * var(--od-x-space-2-5))'
                 optionBottomBorder
                 defaultValue={Array.isArray(formState?.changes?.dietary_tags) ? formState.changes.dietary_tags : []}
                 onChange={(val) => {
@@ -354,24 +350,22 @@ export const BusinessProductAddFormUI = (props) => {
                   handleChangeItem({ dietary_tags: next })
                 }}
               />
-            </InputWrapper>
-          </StandardField>
+            </Field>
+          </div>
         )}
         <ActionsForm>
           {isTutorialMode && (
-            <SkipButton
-              as='button'
-              type='button'
+            <Button
+              variant='ghost'
               onClick={() => handleTutorialSkip()}
             >
               {t('TUTORIAL_SKIP', 'Skip')}
-            </SkipButton>
+            </Button>
           )}
           {((formState && Object.keys(formState?.changes).length > 0)) && (
             <Button
               type='submit'
-              color='primary'
-              borderRadius='7.6px'
+              variant='primary'
               disabled={formState.loading || Object.keys(formState?.changes).length === 1 || (onboardingMode && (imageRead.reading || cropState.open))}
               onClick={() => Object.keys(formState?.changes).length > 1 && handleUpdateClick()}
             >
@@ -384,29 +378,27 @@ export const BusinessProductAddFormUI = (props) => {
           )}
         </ActionsForm>
       </FormInput>
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
       {cropState?.open && (
-        <Modal
-          width='700px'
-          height='80vh'
-          padding='30px'
+        <Dialog
+          size='lg'
           title={t('IMAGE_CROP', 'Image crop')}
+          closeLabel={t('CLOSE', 'Close')}
           open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
+          onOpenChange={(open) => { if (!open) setCropState({ ...cropState, open: false }) }}
         >
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
+        </Dialog>
       )}
     </>
   )

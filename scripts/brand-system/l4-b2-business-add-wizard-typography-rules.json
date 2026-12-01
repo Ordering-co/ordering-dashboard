@@ -265,17 +265,6 @@
    "evidence": "Evidence: Stores/BusinessPreview/styles.js Container sets width 270px height 540px with a phone mockup background-image under isMobileView, growing to 325x650 above 576px; BusinessSummary/index.js opens the component inside a preview Modal. This is the same class of decision L3 took when it preserved Arial in OrderToPrintTicket as a physical contract."
   },
   {
-   "id": "b2-preview-emptycart-35px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessPreview/styles.js",
-   "component": "EmptyCart",
-   "property": "font-size",
-   "context": null,
-   "match": "35px",
-   "reason": "This font-size controls icon glyph geometry inside the BusinessPreview simulation. Preserved on both counts: glyph geometry and simulation contract.",
-   "evidence": "Evidence: Stores/BusinessPreview/styles.js Container sets width 270px height 540px with a phone mockup background-image under isMobileView, growing to 325x650 above 576px; BusinessSummary/index.js opens the component inside a preview Modal. This is the same class of decision L3 took when it preserved Arial in OrderToPrintTicket as a physical contract."
-  },
-  {
    "id": "b2-preview-emptycart-12px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Stores/BusinessPreview/styles.js",

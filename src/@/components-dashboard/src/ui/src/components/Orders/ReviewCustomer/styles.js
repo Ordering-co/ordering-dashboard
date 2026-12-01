@@ -1,6 +1,6 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
-import { Button } from '../../../styles/Buttons'
+import { Button } from '../../Shared/Product/Button'
 
 export const ReviewContainer = styled.div`
   display: flex;

@@ -1,48 +1,48 @@
 import styled, { css } from 'styled-components'
 
 export const TabContent = styled.div`
-  margin-top: 10px;
+  margin-block-start: var(--od-x-space-2-5);
 `
 
 export const PayoutsStack = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--od-space-3);
 `
 
 export const PayoutsHelp = styled.p`
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text-muted);
 `
 
 export const PayoutsEmpty = styled.p`
   margin: 0;
-  padding: 20px;
-  border: 1px dashed ${props => props.theme.colors.borderColor};
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 18px;
+  padding: var(--od-space-5);
+  border: var(--od-x-hairline) dashed var(--od-border);
+  border-radius: var(--od-radius-panel);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
   text-align: center;
-  color: ${props => props.theme.colors.secundaryContrast};
+  color: var(--od-text-muted);
 `
 
 export const PayoutError = styled.p`
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.danger};
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-danger-functional);
 `
 
 export const PayoutCard = styled.article`
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid ${props => props.theme.colors.borderColor};
-  border-radius: 12px;
-  background: ${props => props.theme.colors.backgroundPage};
+  gap: var(--od-x-space-2-5);
+  padding: var(--od-x-space-3-5) var(--od-space-4);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-panel);
+  background: var(--od-surface);
 `
 
 export const PayoutHeader = styled.div`
@@ -50,65 +50,65 @@ export const PayoutHeader = styled.div`
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--od-space-2);
 `
 
 export const PayoutOrder = styled.p`
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-body);
 
   a {
-    color: ${props => props.theme.colors.headingColor};
+    color: var(--od-text);
     text-decoration: underline;
   }
 `
 
 export const PayoutDate = styled.p`
   margin: 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text-muted);
 `
 
 export const PayoutBadge = styled.span`
-  padding: 2px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 18px;
+  padding: var(--od-x-space-half) var(--od-x-space-2-5);
+  border-radius: var(--od-radius-round);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
   white-space: nowrap;
-  color: #8A5A00;
-  background: #FFF4D6;
+  color: var(--od-warning-functional);
+  background: var(--od-warning-soft);
 
   ${({ $status }) => $status === 'paid' && css`
-    color: ${props => props.theme.colors.deadlineOk};
-    background: ${props => props.theme.colors.lightGreen};
+    color: var(--od-success-functional);
+    background: var(--od-success-soft);
   `}
 
   ${({ $status }) => $status === 'needs_review' && css`
-    color: ${props => props.theme.colors.danger};
-    background: #FDECEF;
+    color: var(--od-danger-functional);
+    background: var(--od-danger-soft);
   `}
 `
 
 export const PayoutLines = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--od-x-space-half);
 `
 
 export const PayoutLine = styled.div`
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  line-height: 20px;
-  color: ${props => props.theme.colors.secundaryContrast};
+  gap: var(--od-space-3);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text-muted);
 
   ${({ $strong }) => $strong && css`
-    font-weight: 600;
-    color: ${props => props.theme.colors.headingColor};
+    font-weight: var(--od-font-weight-semibold);
+    color: var(--od-text);
   `}
 `
 
@@ -118,12 +118,12 @@ export const PayoutAmount = styled.span`
 
 export const PayoutReason = styled.p`
   margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 18px;
-  color: ${props => props.theme.colors.headingColor};
-  background: ${props => props.theme.colors.backgroundInfo};
+  padding: var(--od-space-2) var(--od-x-space-2-5);
+  border-radius: var(--od-radius-component);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
+  background: var(--od-x-info-soft);
 `
 
 export const PayoutsPagination = styled.div`

@@ -45,6 +45,17 @@
 
 .odc-bdz-body { min-inline-size: 0; }
 
+/* A tab whose panel has an error: a dot after its name (the text for a screen reader is .odc-sr-only). */
+.odc-bdz-tab-dot {
+  display: inline-block;
+  inline-size: var(--od-x-dot);
+  block-size: var(--od-x-dot);
+  margin-inline-start: var(--od-space-1);
+  border-radius: var(--od-radius-round);
+  background: var(--od-danger-signal);
+  vertical-align: middle;
+}
+
 /* Delete: the consequence, then the error of a failed delete (the dialog stays open) */
 .odc-bdz-delete-body { margin: 0; }
 

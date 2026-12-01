@@ -1,6 +1,6 @@
 /* eslint-disable import/first */
 // redesign UC-B5 (decisions 4 and 5, M-C1, M-C3, M-C4, M-C9, M-C16): the Wallet section of the customer panel.
-// The wallet controller (K/UserWallet) and the customer helpers (customerData) are mocks: NOTHING here sends a request, so
+// The wallet controller is mocked: this test sends no requests, so
 // no wallet event is ever posted. What is pinned is what the section writes into the controller and when it calls it.
 import React from 'react'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
@@ -21,18 +21,13 @@ vi.mock('../../../../../../index', () => ({
     return <UIComponent {...props} {...mocks.controllers[props.walletType]} />
   }
 }))
-vi.mock('../customerData', () => ({
-  customerName: (user, t) => [user?.name, user?.lastname].filter(Boolean).join(' ') || t('CUSTOMERS_NO_NAME', 'No name'),
-  isCashWalletOn: configs => Boolean(configs?.addon_cash_wallet_and_refunds?.value),
-  isPointsWalletOn: configs => Boolean(configs?.addon_points_and_levels?.value)
-}))
 
 import { CustomerWalletSection } from '../CustomerWalletSection'
 
 const user = { id: 42, name: 'Grace', lastname: 'Okafor' }
-const CASH_ONLY = { addon_cash_wallet_and_refunds: { value: '1' } }
-const POINTS_ONLY = { addon_points_and_levels: { value: '1' } }
-const BOTH = { ...CASH_ONLY, ...POINTS_ONLY }
+const CASH_ONLY = { cash: true, points: false }
+const POINTS_ONLY = { cash: false, points: true }
+const BOTH = { cash: true, points: true }
 
 const controller = (overrides = {}) => ({
   walletState: { loading: false, wallet: { id: 11, balance: 10, locked: false }, error: null },
@@ -48,7 +43,7 @@ const controller = (overrides = {}) => ({
 
 const renderSection = (props = {}) => {
   const handlers = { onWalletChange: vi.fn(), onDirtyChange: vi.fn() }
-  const view = render(<CustomerWalletSection user={user} configs={CASH_ONLY} wallet='cash' {...handlers} {...props} />)
+  const view = render(<CustomerWalletSection user={user} walletAvailability={CASH_ONLY} wallet='cash' {...handlers} {...props} />)
   return { ...view, ...handlers }
 }
 
@@ -68,27 +63,44 @@ const choose = (user, name) => user.click(screen.getByRole('button', { name }))
 const submitButton = name => within(screen.getByRole('form', { name: 'Adjust balance' })).getByRole('button', { name })
 
 describe('which wallets are shown', () => {
-  it('the cash add-on alone mounts the cash controller for this customer and shows no control', () => {
+  it('cash alone mounts the cash controller for this customer and shows no control', () => {
     renderSection()
     expect(mocks.mounts.every(mount => mount.userId === 42 && mount.walletType === 'cash')).toBe(true)
     expect(mocks.mounts.length).toBeGreaterThan(0)
     expect(screen.queryByRole('group', { name: 'Wallet' })).toBeNull()
   })
 
-  it('the points add-on alone mounts the credit_point controller and shows no control', () => {
-    renderSection({ configs: POINTS_ONLY, wallet: 'points' })
+  it('points alone mounts the credit_point controller and shows no control', () => {
+    renderSection({ walletAvailability: POINTS_ONLY, wallet: 'cash', intent: { mode: 'add', wallet: 'cash', id: 1 } })
+    expect(mocks.mounts.length).toBeGreaterThan(0)
     expect(mocks.mounts.every(mount => mount.walletType === 'credit_point')).toBe(true)
     expect(screen.queryByRole('group', { name: 'Wallet' })).toBeNull()
+    expect(screen.getByText('20.37')).toBeInTheDocument()
+    expect(amountField()).not.toHaveFocus()
   })
 
-  it('one add-on wins over a wallet prop for the other: the cash-only section never mounts points', () => {
-    renderSection({ configs: CASH_ONLY, wallet: 'points' })
+  it('does not guard navigation for a draft in the wallet that just became disabled', async () => {
+    const user = userEvent.setup()
+    const onDirtyChange = vi.fn()
+    const { rerender } = renderSection({ walletAvailability: BOTH, onDirtyChange })
+    await user.type(amountField(), '15')
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true)
+
+    rerender(<CustomerWalletSection user={{ id: 42 }} walletAvailability={POINTS_ONLY} onDirtyChange={onDirtyChange} />)
+
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false)
+    expect(screen.getByText('20.37')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cash' })).not.toBeInTheDocument()
+  })
+
+  it('an enabled type wins over a wallet prop for a disabled type: the cash-only section never mounts points', () => {
+    renderSection({ walletAvailability: CASH_ONLY, wallet: 'points' })
     expect(mocks.mounts.every(mount => mount.walletType === 'cash')).toBe(true)
   })
 
-  it('both add-ons: a segmented control «Cash» / «Points» that asks the parent to switch', async () => {
+  it('both enabled: a segmented control «Cash» / «Points» that asks the parent to switch', async () => {
     const user = userEvent.setup()
-    const { onWalletChange } = renderSection({ configs: BOTH })
+    const { onWalletChange } = renderSection({ walletAvailability: BOTH })
     const group = screen.getByRole('group', { name: 'Wallet' })
     expect(within(group).getAllByRole('button').map(button => button.textContent)).toEqual(['Cash', 'Points'])
     expect(within(group).getByRole('button', { name: 'Cash' })).toHaveAttribute('aria-pressed', 'true')
@@ -97,16 +109,16 @@ describe('which wallets are shown', () => {
   })
 
   it('the wallet prop chooses the wallet that is mounted', () => {
-    const { rerender } = renderSection({ configs: BOTH, wallet: 'cash' })
+    const { rerender } = renderSection({ walletAvailability: BOTH, wallet: 'cash' })
     expect(mocks.mounts.every(mount => mount.walletType === 'cash')).toBe(true)
     mocks.mounts = []
-    rerender(<CustomerWalletSection user={user} configs={BOTH} wallet='points' onWalletChange={vi.fn()} onDirtyChange={vi.fn()} />)
+    rerender(<CustomerWalletSection user={user} walletAvailability={BOTH} wallet='points' onWalletChange={vi.fn()} onDirtyChange={vi.fn()} />)
     expect(mocks.mounts.every(mount => mount.walletType === 'credit_point' && mount.userId === 42)).toBe(true)
     expect(screen.getByRole('group', { name: 'Wallet' })).toBeInTheDocument()
   })
 
   it('no add-on, no section', () => {
-    const { container } = renderSection({ configs: {} })
+    const { container } = renderSection({ walletAvailability: { cash: false, points: false } })
     expect(container).toBeEmptyDOMElement()
     expect(mocks.mounts).toEqual([])
   })
@@ -140,7 +152,7 @@ describe('the balance', () => {
   })
 
   it('points are a plain number labelled «Points» (M-C9)', () => {
-    renderSection({ configs: POINTS_ONLY, wallet: 'points' })
+    renderSection({ walletAvailability: POINTS_ONLY, wallet: 'points' })
     expect(balanceText()).toBe('20.37')
     expect(document.querySelector('.cw-balance').textContent).toContain('Points')
     expect(document.querySelector('.cw-balance').textContent).not.toContain('$')
@@ -180,7 +192,7 @@ describe('the «Add points» intent (apply-list row 20)', () => {
 
   it('with an add intent the section opens in Add, the amount is focused, and the intent is consumed once', () => {
     const onIntentConsumed = vi.fn()
-    renderSection({ configs: POINTS_ONLY, wallet: 'points', intent: { mode: 'add', id: 1 }, onIntentConsumed })
+    renderSection({ walletAvailability: POINTS_ONLY, wallet: 'points', intent: { mode: 'add', id: 1 }, onIntentConsumed })
     expect(pressed('Add')).toBe('true')
     expect(amountField()).toHaveFocus()
     expect(onIntentConsumed).toHaveBeenCalledTimes(1)
@@ -189,7 +201,7 @@ describe('the «Add points» intent (apply-list row 20)', () => {
   it('an intent that arrives while Remove is chosen switches to Add, keeps what was typed, and focuses the amount', async () => {
     const user = userEvent.setup()
     const onIntentConsumed = vi.fn()
-    const props = { user, configs: POINTS_ONLY, wallet: 'points', onWalletChange: vi.fn(), onDirtyChange: vi.fn() }
+    const props = { user, walletAvailability: POINTS_ONLY, wallet: 'points', onWalletChange: vi.fn(), onDirtyChange: vi.fn() }
     const { rerender } = render(<CustomerWalletSection {...props} user={{ id: 42, name: 'Grace', lastname: 'Okafor' }} />)
     await choose(user, 'Remove')
     await user.type(amountField(), '7')
@@ -204,7 +216,7 @@ describe('the «Add points» intent (apply-list row 20)', () => {
 
   it('without an intent the section keeps its behaviour: Add chosen, nothing focused, nothing consumed', () => {
     const onIntentConsumed = vi.fn()
-    renderSection({ configs: POINTS_ONLY, wallet: 'points', onIntentConsumed })
+    renderSection({ walletAvailability: POINTS_ONLY, wallet: 'points', onIntentConsumed })
     expect(pressed('Add')).toBe('true')
     expect(amountField()).not.toHaveFocus()
     expect(onIntentConsumed).not.toHaveBeenCalled()
@@ -213,7 +225,7 @@ describe('the «Add points» intent (apply-list row 20)', () => {
   it('the same intent is not applied twice when the section renders again', async () => {
     const user = userEvent.setup()
     const intent = { mode: 'add', id: 3 }
-    const props = { configs: POINTS_ONLY, wallet: 'points', onWalletChange: vi.fn(), onDirtyChange: vi.fn(), intent, onIntentConsumed: vi.fn() }
+    const props = { walletAvailability: POINTS_ONLY, wallet: 'points', onWalletChange: vi.fn(), onDirtyChange: vi.fn(), intent, onIntentConsumed: vi.fn() }
     const stable = { id: 42, name: 'Grace', lastname: 'Okafor' }
     const { rerender } = render(<CustomerWalletSection user={stable} {...props} />)
     await choose(user, 'Remove')
@@ -234,7 +246,7 @@ describe('the Adjust balance form', () => {
 
   it('the submit names the amount, in points, with the plural', async () => {
     const user = userEvent.setup()
-    renderSection({ configs: POINTS_ONLY, wallet: 'points' })
+    renderSection({ walletAvailability: POINTS_ONLY, wallet: 'points' })
     await user.type(amountField(), '5')
     expect(submitButton('Add 5 points')).toBeEnabled()
     await user.clear(amountField())
@@ -387,7 +399,7 @@ describe('the confirmation (C8, decision 25)', () => {
 
   it('points: the title and the figures are in points, with the singular for one', async () => {
     const user = userEvent.setup()
-    renderSection({ configs: POINTS_ONLY, wallet: 'points' })
+    renderSection({ walletAvailability: POINTS_ONLY, wallet: 'points' })
     await user.type(amountField(), '5')
     await user.click(submitButton('Add 5 points'))
     const dialog = await screen.findByRole('alertdialog')
@@ -499,7 +511,7 @@ describe('unsaved changes (auditor #16)', () => {
 describe('a draft per wallet', () => {
   const Harness = ({ initial = 'cash', ...props }) => {
     const [wallet, setWallet] = React.useState(initial)
-    return <CustomerWalletSection user={user} configs={BOTH} wallet={wallet} onWalletChange={setWallet} {...props} />
+    return <CustomerWalletSection user={user} walletAvailability={BOTH} wallet={wallet} onWalletChange={setWallet} {...props} />
   }
   const pick = (user, name) => user.click(within(screen.getByRole('group', { name: 'Wallet' })).getByRole('button', { name }))
   const pressed = name => screen.getByRole('button', { name }).getAttribute('aria-pressed')
@@ -683,7 +695,7 @@ describe('the history', () => {
     mocks.controllers.credit_point = controller({
       walletEventsState: { loading: false, events: [{ id: 5, event_type: 'refund', amount: 20.37, author_id: null, created_at: '2026-10-09 14:05:00' }], error: null }
     })
-    renderSection({ configs: POINTS_ONLY, wallet: 'points' })
+    renderSection({ walletAvailability: POINTS_ONLY, wallet: 'points' })
     const item = within(screen.getByRole('list', { name: 'Transaction history' })).getByRole('listitem')
     expect(item).toHaveTextContent('+20.37')
     expect(item).not.toHaveTextContent('$')

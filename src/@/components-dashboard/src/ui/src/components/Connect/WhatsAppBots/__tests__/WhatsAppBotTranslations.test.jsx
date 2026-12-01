@@ -375,6 +375,6 @@ describe('WhatsApp bot translation editor', () => {
     )
     expect(screen.getByRole('status')).toHaveTextContent('Loading translations...')
     expect(screen.queryByText('No customer messages are available.')).toBeNull()
-    expect(document.querySelectorAll('[data-skeleton="translation"]').length).toBeGreaterThan(4)
+    expect(document.querySelectorAll('.odc-skeleton').length).toBeGreaterThan(4)
   })
 })

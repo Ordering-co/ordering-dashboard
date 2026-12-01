@@ -1,0 +1,59 @@
+/* redesign : the rules of the batch image form that sit under a media query. A breakpoint is a length a styled-components
+   template cannot hold (the literal guard), so they live here, next to styles.js, which imports it. Each selector repeats its stable
+   class (od-bif-*, set by .attrs in styles.js) so it outranks the rule it overrides in the template whichever sheet loads last; they
+   are the same rules that used to be nested under those templates. */
+@media (min-width: 768px) {
+  .od-bif-title.od-bif-title {
+    margin-bottom: calc(var(--od-space-5) + var(--od-x-hairline));
+  }
+
+  .od-bif-title.od-bif-title h2 {
+    font-size: var(--od-type-title-size);
+  }
+
+  .od-bif-condition-title.od-bif-condition-title {
+    font-size: var(--od-type-content-size);
+    line-height: var(--od-line-body); /* 1.6 of the content size; was 28px, the CSS guard takes a leading token, not a spacing calc */
+  }
+
+  .od-bif-conditions.od-bif-conditions {
+    padding-left: calc(2 * var(--od-x-space-2-5));
+  }
+
+  .od-bif-conditions.od-bif-conditions li {
+    font-size: var(--od-type-content-size);
+  }
+
+  .od-bif-form-container.od-bif-form-container {
+    flex-direction: row;
+    margin-top: calc(3 * var(--od-x-space-2-5));
+  }
+
+  .od-bif-form.od-bif-form {
+    inline-size: 50%;
+  }
+
+  .od-bif-issue.od-bif-issue {
+    inline-size: 50%;
+    padding: 0 calc(2 * var(--od-x-space-2-5));
+    border-left: var(--od-x-hairline) solid var(--od-border);
+    margin-left: calc(var(--od-space-5) + var(--od-x-hairline));
+  }
+
+  .od-bif-issue.od-bif-issue::after {
+    display: block;
+  }
+
+  .od-bif-input.od-bif-input {
+    padding: 0;
+  }
+
+  .od-bif-action.od-bif-action {
+    padding: 0;
+    padding-top: calc(2 * var(--od-x-space-2-5));
+  }
+
+  .od-bif-action.od-bif-action button {
+    inline-size: fit-content;
+  }
+}

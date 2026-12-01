@@ -1,0 +1,120 @@
+/*
+ * redesign  (/delivery/drivers-groups): the zone form of a delivery group. TextField, SelectField, MapFrame and Button own their
+ * look; this lays the form out. Values come from --od-* (release) and --od-x-* (src/brand/candidates.css) only; logical properties only.
+ * Component classes use the `dgz-` prefix.
+ */
+
+.dgz-form {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+/* The save button stays at the foot of the panel while the form scrolls */
+.dgz-submit {
+  inline-size: fit-content;
+  position: sticky;
+  inset-block-start: 100%;
+  margin-block-start: var(--od-space-5);
+}
+
+/* The slot of P/MapFrame. The frame (size='fill') takes the height of this container, which is the height token of an embedded map;
+   the frame owns the radius, the border and the notice. */
+.dgz-map {
+  inline-size: 100%;
+  block-size: var(--od-x-map-height);
+  box-sizing: border-box;
+  margin-block: var(--od-space-5) var(--od-space-4);
+  position: relative;
+}
+
+/* The ready map and its Clear button, inside the frame. BusinessZoneGoogleMaps paints one absolutely positioned div; it fills the stage. */
+.dgz-stage {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.dgz-stage > div {
+  position: relative !important;
+  inline-size: 100% !important;
+  block-size: 100% !important;
+}
+
+.dgz-stage > .odc-btn {
+  position: absolute;
+  inset-block-start: var(--od-space-2);
+  inset-inline-start: var(--od-space-2);
+  z-index: var(--od-x-layer-raised);
+}
+
+.dgz-control {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.dgz-row {
+  display: flex;
+  justify-content: space-between;
+  margin-block-end: var(--od-space-5);
+}
+
+.dgz-row > div {
+  inline-size: 45%;
+}
+
+@media (max-width: 620px) {
+  .dgz-row {
+    flex-direction: column;
+    gap: var(--od-space-4);
+    margin-block-end: var(--od-space-4);
+  }
+
+  .dgz-row > div {
+    inline-size: 100%;
+  }
+}
+
+.dgz-kml {
+  margin-block-end: var(--od-space-4);
+}
+
+/* The radius note the map shows over a circle (HTML of the Google info window) */
+.dgz-radius {
+  white-space: nowrap;
+}
+
+/* A circle: whether it follows each store, and its radius */
+.dgz-circle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--od-space-4);
+  align-items: start;
+  margin-block-end: var(--od-space-5);
+}
+
+.dgz-circle > * { min-inline-size: 0; }
+
+@media (max-width: 619px) {
+  .dgz-circle { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dgz-switch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-1);
+  padding-block: var(--od-space-2);
+  padding-inline: var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+}
+
+.dgz-switch-title { font-weight: var(--od-font-weight-semibold); }
+
+.dgz-note {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}

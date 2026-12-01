@@ -1,6 +1,7 @@
 /* eslint-disable import/first */
 import React from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from 'styled-components'
 
@@ -33,17 +34,8 @@ vi.mock('../../../../../index', async () => {
   }
 })
 
-vi.mock('react-loading-skeleton', () => ({
-  default: () => <span data-testid='skeleton' />
-}))
-
 vi.mock('react-syntax-highlighter', () => ({
   default: ({ children }) => <pre>{children}</pre>
-}))
-
-vi.mock('..', () => ({
-  Modal: () => null,
-  Pagination: () => null
 }))
 
 import theme from '~/theme.json'
@@ -99,10 +91,10 @@ const integrationProps = createdAt => ({
   setRelatedGroupEvent: vi.fn()
 })
 
-const Harness = ({ createdAt = timestamp, includeProbe = false }) => (
+const Harness = ({ createdAt = timestamp, includeProbe = false, logProps }) => (
   <ThemeProvider theme={dashboardTheme}>
     <UtilsProviders>
-      <IntegrationLogsUI {...integrationProps(createdAt)} />
+      <IntegrationLogsUI {...integrationProps(createdAt)} {...logProps} />
       {includeProbe && <FormatterProbe value={createdAt} />}
     </UtilsProviders>
   </ThemeProvider>
@@ -144,6 +136,30 @@ describe('IntegrationLogs with the real Utils date provider', () => {
       expect(expectedUtc12).toBe('02 Jan 2026 06:34 AM')
       expect(expectedUtc12).not.toBe(expectedLocal12)
     }
+  })
+
+  it('opens log details from the row and separates dismissal from applying the group filter', async () => {
+    const user = userEvent.setup()
+    const setSelectedLogState = vi.fn()
+    const setRelatedGroupEvent = vi.fn()
+    const selectedLogState = { loading: false, log: { id: 81, group_key: 'fixture-group' } }
+    render(<Harness logProps={{ selectedLogState, setSelectedLogState, setRelatedGroupEvent }} />)
+
+    const trigger = screen.getByRole('button', { name: /View details/ })
+    fireEvent.click(integrationRow())
+    const dialog = await screen.findByRole('dialog', { name: 'Log' })
+    expect(setSelectedLogState).toHaveBeenCalledWith(expect.objectContaining({ log: expect.objectContaining({ id: 81 }) }))
+
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(trigger).toHaveFocus())
+    expect(setRelatedGroupEvent).not.toHaveBeenCalled()
+    expect(setSelectedLogState.mock.lastCall[0](selectedLogState)).toEqual({ loading: false, log: {} })
+
+    await user.click(trigger)
+    const reopened = await screen.findByRole('dialog', { name: 'Log' })
+    await user.click(within(reopened).getByRole('button', { name: 'View group related events' }))
+    expect(setRelatedGroupEvent).toHaveBeenCalledExactlyOnceWith('fixture-group')
+    expect(setSelectedLogState.mock.lastCall[0](selectedLogState)).toEqual({ loading: false, log: {} })
   })
 
   it('updates the mounted formatter when the language provider changes', () => {

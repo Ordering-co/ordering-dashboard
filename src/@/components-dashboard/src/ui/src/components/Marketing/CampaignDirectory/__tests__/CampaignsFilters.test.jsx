@@ -145,7 +145,7 @@ describe('Channel pill', () => {
     const box = await popup('Channel')
     await user.click(within(box).getByRole('checkbox', { name: 'Push notification' }))
     expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith({ contact_type: ['notification'], audience_type: ['fixed'] })
+    expect(onChange).toHaveBeenCalledWith({ contact_type: ['notification'], audience_type: ['fixed'], origin: [] })
   })
 
   it('toggles: a second channel is added and a checked one is removed', async () => {
@@ -155,10 +155,10 @@ describe('Channel pill', () => {
     const box = await popup('Channel')
     await user.click(within(box).getByRole('checkbox', { name: 'Push notification' }))
     await user.click(within(box).getByRole('checkbox', { name: 'Email' }))
-    expect(lastWrite(onChange)).toEqual({ contact_type: ['notification', 'email'], audience_type: [] })
+    expect(lastWrite(onChange)).toEqual({ contact_type: ['notification', 'email'], audience_type: [], origin: [] })
     expect(within(box).getByRole('checkbox', { name: 'Email' })).toHaveAttribute('aria-checked', 'true')
     await user.click(within(box).getByRole('checkbox', { name: 'Push notification' }))
-    expect(lastWrite(onChange)).toEqual({ contact_type: ['email'], audience_type: [] })
+    expect(lastWrite(onChange)).toEqual({ contact_type: ['email'], audience_type: [], origin: [] })
     expect(onChange).toHaveBeenCalledTimes(3)
   })
 
@@ -169,7 +169,7 @@ describe('Channel pill', () => {
     const box = await popup('Channel')
     await user.click(within(box).getByRole('button', { name: 'Clear' }))
     expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith({ contact_type: [], audience_type: ['dynamic'] })
+    expect(onChange).toHaveBeenCalledWith({ contact_type: [], audience_type: ['dynamic'], origin: [] })
   })
 
   it('the pill says the name of one channel and the count of several', () => {
@@ -202,11 +202,11 @@ describe('Audience pill', () => {
     const box = await popup('Audience')
     await user.click(within(box).getByRole('checkbox', { name: 'Dynamic' }))
     expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith({ contact_type: ['sms'], audience_type: ['dynamic'] })
+    expect(onChange).toHaveBeenCalledWith({ contact_type: ['sms'], audience_type: ['dynamic'], origin: [] })
     await user.click(within(box).getByRole('checkbox', { name: 'Fixed' }))
-    expect(lastWrite(onChange)).toEqual({ contact_type: ['sms'], audience_type: ['dynamic', 'fixed'] })
+    expect(lastWrite(onChange)).toEqual({ contact_type: ['sms'], audience_type: ['dynamic', 'fixed'], origin: [] })
     await user.click(within(box).getByRole('checkbox', { name: 'Dynamic' }))
-    expect(lastWrite(onChange)).toEqual({ contact_type: ['sms'], audience_type: ['fixed'] })
+    expect(lastWrite(onChange)).toEqual({ contact_type: ['sms'], audience_type: ['fixed'], origin: [] })
   })
 
   it('«Clear» in the popover empties only the audiences', async () => {
@@ -215,7 +215,56 @@ describe('Audience pill', () => {
     await user.click(screen.getByRole('button', { name: /^Audience/ }))
     const box = await popup('Audience')
     await user.click(within(box).getByRole('button', { name: 'Clear' }))
-    expect(onChange).toHaveBeenCalledWith({ contact_type: ['sms'], audience_type: [] })
+    expect(onChange).toHaveBeenCalledWith({ contact_type: ['sms'], audience_type: [], origin: [] })
+  })
+})
+
+describe('Origin pill', () => {
+  it('lists Manual and AI, none checked: no choice is «All»', async () => {
+    const user = userEvent.setup()
+    renderBar()
+    expect(screen.getByRole('button', { name: 'Origin' })).not.toHaveAttribute('data-active')
+    await user.click(screen.getByRole('button', { name: 'Origin' }))
+    const box = await popup('Origin')
+    const rows = within(box).getAllByRole('checkbox')
+    expect(rows.map(row => row.textContent)).toEqual(['Manual', 'AI'])
+    rows.forEach(row => expect(row).toHaveAttribute('aria-checked', 'false'))
+  })
+
+  it('an origin is written under origin with the raw value the API filters by, and the other filters are kept', async () => {
+    const user = userEvent.setup()
+    const { onChange } = renderBar({ values: { contact_type: ['email'], audience_type: ['fixed'], origin: [] } })
+    await user.click(screen.getByRole('button', { name: 'Origin' }))
+    const box = await popup('Origin')
+    await user.click(within(box).getByRole('checkbox', { name: 'AI' }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith({ contact_type: ['email'], audience_type: ['fixed'], origin: ['ai'] })
+    await user.click(within(box).getByRole('checkbox', { name: 'AI' }))
+    expect(lastWrite(onChange)).toEqual({ contact_type: ['email'], audience_type: ['fixed'], origin: [] })
+  })
+
+  it('«Clear» in the popover empties only the origins', async () => {
+    const user = userEvent.setup()
+    const { onChange } = renderBar({ values: { contact_type: ['sms'], audience_type: [], origin: ['ai'] } })
+    await user.click(screen.getByRole('button', { name: /^Origin/ }))
+    const box = await popup('Origin')
+    await user.click(within(box).getByRole('button', { name: 'Clear' }))
+    expect(onChange).toHaveBeenCalledWith({ contact_type: ['sms'], audience_type: [], origin: [] })
+  })
+
+  it('the pill says the origin chosen, and a chip removes it', async () => {
+    const user = userEvent.setup()
+    const { onChange } = renderBar({ values: { contact_type: [], audience_type: [], origin: ['ai'] } })
+    expect(screen.getByRole('button', { name: /^Origin\s*AI$/ })).toBeInTheDocument()
+    expect(chipTexts()).toEqual(['Origin: AI'])
+    await user.click(within(screen.getByRole('list', { name: 'Active filters' })).getByRole('button', { name: 'Remove Origin: AI filter' }))
+    expect(onChange).toHaveBeenCalledWith({ contact_type: [], audience_type: [], origin: [] })
+  })
+
+  it('takes its words from the catalog', () => {
+    mockState.catalog = { CAMPAIGNS_FILTER_ORIGIN: 'Origen', CAMPAIGNS_ORIGIN_AI: 'IA' }
+    renderBar({ values: { contact_type: [], audience_type: [], origin: ['ai'] } })
+    expect(screen.getByRole('button', { name: /^Origen\s*IA$/ })).toBeInTheDocument()
   })
 })
 
@@ -232,7 +281,7 @@ describe('values the host holds in a partial shape', () => {
     await user.click(screen.getByRole('button', { name: 'Audience' }))
     const box = await popup('Audience')
     await user.click(within(box).getByRole('checkbox', { name: 'Fixed' }))
-    expect(bareChange).toHaveBeenCalledWith({ contact_type: [], audience_type: ['fixed'] })
+    expect(bareChange).toHaveBeenCalledWith({ contact_type: [], audience_type: ['fixed'], origin: [] })
   })
 })
 
@@ -263,10 +312,10 @@ describe('chips and «Clear filters»', () => {
     const { onChange } = renderBar({ values: FULL })
     await user.click(screen.getByRole('button', { name: 'Remove Channel: Push notification filter' }))
     expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith({ contact_type: ['sms'], audience_type: ['fixed'] })
+    expect(onChange).toHaveBeenCalledWith({ contact_type: ['sms'], audience_type: ['fixed'], origin: [] })
     expect(chipTexts()).toEqual(['Channel: SMS', 'Audience: Fixed'])
     await user.click(screen.getByRole('button', { name: 'Remove Audience: Fixed filter' }))
-    expect(lastWrite(onChange)).toEqual({ contact_type: ['sms'], audience_type: [] })
+    expect(lastWrite(onChange)).toEqual({ contact_type: ['sms'], audience_type: [], origin: [] })
   })
 
   it('removing the last chip leaves no chips and no «Clear filters»', async () => {

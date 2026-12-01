@@ -88,6 +88,20 @@ th .odc-campaign-name {
   min-inline-size: min-content;
 }
 
+/* The name and, for a campaign the AI created, its «AI» tag: the name gives way, the tag never shrinks */
+.odc-campaign-name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-campaign-name-row > .odc-campaign-name,
+.odc-campaign-name-row > .odc-campaign-card-name {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
 .odc-campaign-card-name {
   display: block;
   overflow: hidden;

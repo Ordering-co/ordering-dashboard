@@ -1,6 +1,5 @@
 import styled, { css } from 'styled-components'
-
-import { getOrderingAction } from '~/brand/adapter'
+import { minWidth } from '../../../../../utils/breakpoints'
 
 export const OrdersContainer = styled.div`
   overflow: auto;
@@ -9,52 +8,52 @@ export const OrdersContainer = styled.div`
     overflow: hidden;
   `}
 
-  @media (min-width: 992px) {
+  @media ${minWidth(992)} {
     ${({ isSelectedOrders }) => isSelectedOrders && css`
-      max-height: calc(var(--vh, 1vh) * 100 - 345px);
+      max-block-size: calc(var(--vh, 1vh) * 100 - var(--od-x-detail-offset));
     `}
   }
 
-  @media (min-width: 1200px) {
+  @media ${minWidth(1200)} {
     ${({ isSelectedOrders }) => isSelectedOrders && css`
-      max-height: calc(var(--vh, 1vh) * 100 - 345px);
+      max-block-size: calc(var(--vh, 1vh) * 100 - var(--od-x-detail-offset));
     `}
   }
 `
 
 export const Table = styled.table`
-  width: calc(100% - 10px);
-  min-width: 900px;
+  inline-size: calc(100% - var(--od-x-space-2-5));
+  min-inline-size: var(--od-x-page-content);
 
   th,
   td {
-    padding: 15px;
+    padding: var(--od-space-4);
     box-sizing: border-box;
     font-size: var(--od-type-content-size);
 
     &:first-child {
-      padding-left: 0px;
-      padding-right: 0px;
+      padding-left: 0;
+      padding-right: 0;
     }
   }
 
   th {
-    padding-top: 0px;
+    padding-top: 0;
   }
 
   thead {
     tr {
-      width: 100%;
-      border-bottom: solid 1px ${props => props.theme?.ordering?.semantic?.border?.strong ?? props.theme.colors.disabled};
+      inline-size: 100%;
+      border-bottom: solid var(--od-x-hairline) var(--od-border-strong);
       th {
-        color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+        color: var(--od-text);
         white-space: nowrap;
         ${({ noFixedHeader }) => !noFixedHeader && css`
           position: sticky;
-          top: 0px;
+          inset-block-start: 0;
           z-index: var(--od-x-layer-sticky);
         `}
-        background: ${props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors.backgroundPage};
+        background: var(--od-surface);
       }
     }
   }
@@ -67,9 +66,9 @@ export const Table = styled.table`
   .cloned {
     text-align: center;
     svg {
-      width: 18px;
-      height: 18px;
-      color: ${props => props.theme?.ordering?.semantic?.state?.success?.functional ?? props.theme.colors.green};
+      inline-size: var(--od-x-icon-md);
+      block-size: var(--od-x-icon-md);
+      color: var(--od-success-functional);
     }
   }
   .orderPrice {
@@ -83,53 +82,53 @@ export const Table = styled.table`
   thead th.orderPrice.total {
     text-align: end;
     /* the floating manage-columns button (44px touch target) sits over the end of this header */
-    padding-inline-end: calc(15px + 44px);
+    padding-inline-end: calc(var(--od-space-4) + var(--od-x-target-coarse));
   }
 
   div.info {
     p {
-      margin: 0px;
-      color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};
+      margin: 0;
+      color: var(--od-text-muted);
       font-size: var(--od-type-secondary-size);
     }
     p.date {
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+      color: var(--od-text);
     }
     p.bold {
       font-size: var(--od-type-content-size);
-      font-weight: 600;
-      color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+      font-weight: var(--od-font-weight-semibold);
+      color: var(--od-text);
     }
   }
 `
 
 export const OrderTbody = styled.tbody`
   tr {
-    border-bottom: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor};
+    border-bottom: var(--od-x-hairline) solid var(--od-border);
     cursor: pointer;
 
     &[data-status="delayed"] {
-      background-color: ${props => props.theme?.ordering?.semantic?.state?.danger?.soft ?? props.theme.colors.danger100};
+      background-color: var(--od-danger-soft);
       td {
-        border-top: 1px solid ${props => props.theme?.ordering?.semantic?.state?.danger?.signal ?? props.theme.colors.danger} !important;
-        border-bottom: 1px solid ${props => props.theme?.ordering?.semantic?.state?.danger?.signal ?? props.theme.colors.danger} !important;
+        border-top: var(--od-x-hairline) solid var(--od-danger-signal) !important;
+        border-bottom: var(--od-x-hairline) solid var(--od-danger-signal) !important;
       }
     }
     &[data-status="at_risk"] {
-      background-color: ${props => props.theme?.ordering?.semantic?.state?.warning?.soft ?? props.theme.colors.warning100};
+      background-color: var(--od-warning-soft);
       td {
-        border-top: 1px solid ${props => props.theme?.ordering?.semantic?.state?.warning?.signal ?? props.theme.colors.warning} !important;
-        border-bottom: 1px solid ${props => props.theme?.ordering?.semantic?.state?.warning?.signal ?? props.theme.colors.warning} !important;
+        border-top: var(--od-x-hairline) solid var(--od-warning-signal) !important;
+        border-bottom: var(--od-x-hairline) solid var(--od-warning-signal) !important;
       }
     }
     &:hover {
-      background-color: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.lightPrimary};
+      background-color: var(--od-action-soft);
     }
     &.active {
-      background-color: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.lightPrimary};
+      background-color: var(--od-action-soft);
       td {
-        border-top: 1px solid ${props => getOrderingAction(props.theme) ?? props.theme.colors.primary} !important;
-        border-bottom: 1px solid ${props => getOrderingAction(props.theme) ?? props.theme.colors.primary} !important;
+        border-top: var(--od-x-hairline) solid var(--od-action) !important;
+        border-bottom: var(--od-x-hairline) solid var(--od-action) !important;
       }
     }
   }
@@ -140,11 +139,11 @@ export const OrderNumberContainer = styled.div`
   align-items: center;
 
   p {
-    max-width: 180px;
+    max-inline-size: var(--od-x-col-status-max);
   }
 
-  border-inline-end: 1px solid ${props => props.theme?.ordering?.semantic?.border?.default ?? '#E9ECEF'};
-  padding-inline-end: 15px;
+  border-inline-end: var(--od-x-hairline) solid var(--od-border);
+  padding-inline-end: var(--od-space-4);
 `
 
 export const CheckBox = styled.button.attrs({ type: 'button' })`
@@ -154,16 +153,16 @@ export const CheckBox = styled.button.attrs({ type: 'button' })`
   padding: 0;
   border: 0;
   background: transparent;
-  margin-inline-end: 10px;
+  margin-inline-end: var(--od-x-space-2-5);
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme?.ordering?.semantic?.action?.focus ?? getOrderingAction(props.theme)};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
   }
 
   @media (pointer: coarse) {
-    min-width: 44px;
-    min-height: 44px;
+    min-inline-size: var(--od-x-target-coarse);
+    min-block-size: var(--od-x-target-coarse);
   }
 
   &:disabled {
@@ -171,11 +170,11 @@ export const CheckBox = styled.button.attrs({ type: 'button' })`
   }
 
   svg {
-    font-size: 24px;
-    color: ${props => props.theme?.ordering?.semantic?.text?.subtle ?? '#B1BCCC'};
+    font-size: var(--od-x-icon-lg);
+    color: var(--od-x-text-subtle);
 
     ${({ isChecked }) => isChecked && css`
-      color: ${props => getOrderingAction(props.theme) ?? props.theme.colors?.primary};
+      color: var(--od-action);
     `}
   }
 `
@@ -184,39 +183,39 @@ export const BusinessInfo = styled.div`
   display: flex;
   align-items: center;
   p {
-    max-width: 125px;
+    max-inline-size: var(--od-x-cell-person);
   }
   div.info {
-    margin-inline-start: 10px;
+    margin-inline-start: var(--od-x-space-2-5);
   }
 `
 
 export const CustomerInfo = styled(BusinessInfo)`
   p {
-    max-width: 125px;
+    max-inline-size: var(--od-x-cell-person);
   }
 `
 
 export const StatusInfo = styled.div`
   .bold {
-    max-width: 150px;
-    font-weight: 600;
+    max-inline-size: var(--od-x-pill-value-max);
+    font-weight: var(--od-font-weight-semibold);
     margin: 0;
   }
 `
 
 export const ChannelInfo = styled.div`
   .bold {
-    max-width: 150px;
-    font-weight: 600;
+    max-inline-size: var(--od-x-pill-value-max);
+    font-weight: var(--od-font-weight-semibold);
     margin: 0;
   }
 `
 
 export const EtaInfo = styled.div`
   .bold {
-    max-width: 150px;
-    font-weight: 600;
+    max-inline-size: var(--od-x-pill-value-max);
+    font-weight: var(--od-font-weight-semibold);
     margin: 0;
   }
 
@@ -227,8 +226,8 @@ export const EtaInfo = styled.div`
 
 export const PodInfo = styled.div`
   .bold {
-    max-width: 150px;
-    font-weight: 600;
+    max-inline-size: var(--od-x-pill-value-max);
+    font-weight: var(--od-font-weight-semibold);
     margin: 0;
   }
 
@@ -249,14 +248,14 @@ export const DriversInfo = styled.div`
       border: none;
       &:first-child {
         .driver-photo {
-          width: 45px;
-          height: 45px;
+          inline-size: calc(var(--od-x-avatar-lg) * 1.5);
+          block-size: calc(var(--od-x-avatar-lg) * 1.5);
         }
         .driver-info {
           p {
-            color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+            color: var(--od-text);
             font-size: var(--od-type-control-value-size);
-            font-weight: 600;
+            font-weight: var(--od-font-weight-semibold);
           }
           span {
             display: initial;
@@ -271,25 +270,26 @@ export const DriversInfo = styled.div`
 `
 
 export const WrapperImage = styled.div`
-  max-width: 45px;
-  max-height: 45px;
-  height: 45px;
-  width: 45px;
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[1] ?? '0px 1px 4px rgba(0, 0, 0, 0.1)'};
-  border-radius: 7.6px;
+  --image-size: calc(var(--od-x-avatar-lg) * 1.5);
+  max-inline-size: var(--image-size);
+  max-block-size: var(--image-size);
+  block-size: var(--image-size);
+  inline-size: var(--image-size);
+  box-shadow: var(--od-shadow-1);
+  border-radius: var(--od-radius-component);
   position: relative;
 
   img {
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
-    border-radius: 7.6px;
+    border-radius: var(--od-radius-component);
   }
 
   svg {
-    width: 100%;
-    height: 100%;
-    padding: 7px;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--od-x-space-1-5);
     box-sizing: border-box;
     border-radius: 50%;
   }
@@ -300,8 +300,8 @@ export const OrderType = styled.div`
   align-items: center;
 
   img, svg {
-    width: 25px;
-    height: 30px;
+    inline-size: var(--od-x-icon-lg);
+    block-size: calc(var(--od-x-icon-lg) * 1.25);
   }
 
   img {
@@ -310,9 +310,9 @@ export const OrderType = styled.div`
   }
 
   span {
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+    color: var(--od-text);
     font-size: var(--od-type-content-size);
-    margin-inline-start: 5px;
+    margin-inline-start: var(--od-space-1);
   }
 `
 
@@ -323,80 +323,80 @@ export const WrapOrderStatusSelector = styled.div`
     }
     > div:first-child {
       p {
-        color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
-        max-width: 140px;
+        color: var(--od-text);
+        max-inline-size: var(--od-x-cell-person);
       }
     }
   }
 `
 
 export const WrapperPagination = styled.div`
-  padding-top: 5px;
+  padding-top: var(--od-space-1);
 `
 export const LogisticStatusDot = styled.span`
-  width: 6px;
-  height: 6px;
+  inline-size: var(--od-x-dot);
+  block-size: var(--od-x-dot);
   border-radius: 50%;
   display: inline-block;
 
-  margin-inline-start: 6px;
+  margin-inline-start: var(--od-x-space-1-5);
 
   ${({ status }) => status === 0 && css`
-    background-color: ${props => props.theme.colors.orange};
+    background-color: var(--od-x-chart-2);
   `}
   ${({ status }) => status === 1 && css`
-    background-color: ${props => props.theme.colors.warning};
+    background-color: var(--od-warning-signal);
   `}
   ${({ status }) => status === 2 && css`
-    background-color: ${props => props.theme.colors.info};
+    background-color: var(--od-action);
   `}
   ${({ status }) => status === 3 && css`
-    background-color: ${props => props.theme.colors.danger};
+    background-color: var(--od-danger-signal);
   `}
   ${({ status }) => status === 4 && css`
-    background-color: ${props => props.theme.colors.success};
+    background-color: var(--od-success-signal);
   `}
 `
 export const PriorityDot = styled.span`
-  width: 6px;
-  height: 6px;
+  inline-size: var(--od-x-dot);
+  block-size: var(--od-x-dot);
   border-radius: 50%;
   display: inline-block;
 
-  margin-inline-start: 6px;
+  margin-inline-start: var(--od-x-space-1-5);
 
   ${({ priority }) => priority === -1 && css`
-    background-color: ${props => props.theme.colors.secundaryLight};
+    background-color: var(--od-border-strong);
   `}
   ${({ priority }) => priority === 0 && css`
-    background-color: ${props => props.theme.colors.primary};
+    background-color: var(--od-action);
   `}
   ${({ priority }) => priority === 1 && css`
-    background-color: ${props => props.theme.colors.warning};
+    background-color: var(--od-warning-signal);
   `}
   ${({ priority }) => priority === 2 && css`
-    background-color: ${props => props.theme.colors.danger};
+    background-color: var(--od-danger-signal);
   `}
 `
 export const Timestatus = styled.div`
-  width: 4px;
-  height: 37px;
-  border-radius: ${props => props.theme?.ordering?.radius?.round ?? '20px'};
+  inline-size: var(--od-space-1);
+  block-size: var(--od-x-row-compact-orders);
+  border-radius: var(--od-radius-round);
   ${({ timeState }) => timeState === 'in_time' && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.state?.success?.signal ?? '#00D27A'};
+    background-color: var(--od-success-signal);
   `}
   ${({ timeState }) => timeState === 'at_risk' && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.state?.warning?.signal ?? '#FFC700'};
+    background-color: var(--od-warning-signal);
   `}
   ${({ timeState }) => timeState === 'delayed' && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.state?.danger?.signal ?? '#E63757'};
+    background-color: var(--od-danger-signal);
   `}
 `
 export const Timer = styled.div`
-  min-width: 65px;
+  min-inline-size: var(--od-x-col-floor-sla);
   p {
-    margin: 0px;
-    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};
+    margin: 0;
+    color: var(--od-text-muted);
     font-size: var(--od-type-identifier-size);
     font-family: var(--od-type-identifier-font);
     font-variant-ligatures: var(--od-type-identifier-ligatures);
@@ -406,63 +406,63 @@ export const Timer = styled.div`
 
   .bold {
     font-size: var(--od-type-content-size);
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-family: inherit;
     font-variant-ligatures: normal;
     direction: inherit;
     unicode-bidi: normal;
-    color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
+    color: var(--od-text);
   }
 
-  .in_time{
-    color: ${props => props.theme?.ordering?.semantic?.state?.success?.functional ?? '#00D27A'};
+  .in_time {
+    color: var(--od-x-timer-ok);
   }
 
   .at_risk {
-    color: ${props => props.theme?.ordering?.semantic?.state?.warning?.functional ?? '#FFC700'};
+    color: var(--od-warning-functional);
   }
 
   .delayed {
-    color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? '#E63757'};
+    color: var(--od-danger-functional);
   }
 `
 
 export const OrdersCountWrapper = styled.div`
-  height: 16px;
+  block-size: var(--od-x-count-height);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: ${props => props.theme?.ordering?.radius?.round ?? '50px'};
-  background-color: ${props => props.theme?.ordering?.semantic?.action?.soft ?? props.theme.colors.backgroundInfo};
-  color: ${props => props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors.primary};
-  font-weight: 400;
+  border-radius: var(--od-radius-round);
+  background-color: var(--od-action-soft);
+  color: var(--od-action-content);
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-identifier-size);
   font-family: var(--od-type-identifier-font);
   font-variant-ligatures: var(--od-type-identifier-ligatures);
-  line-height: 12px;
-  padding: 2px 5px;
+  line-height: var(--od-line-tight);
+  padding: var(--od-x-space-half) var(--od-x-space-1-5);
   position: absolute;
-  top: -9px;
-  inset-inline-end: -5px;
+  inset-block-start: calc(var(--od-x-space-1-5) * -1.5);
+  inset-inline-end: calc(var(--od-x-space-1-5) * -1);
 
   ${({ isNew }) => isNew && css`
-    background-color: ${props => props.theme?.ordering?.semantic?.state?.success?.soft ?? props.theme.colors.lightGreen};
-    color: ${props => props.theme?.ordering?.semantic?.state?.success?.functional ?? props.theme.colors.success};
+    background-color: var(--od-success-soft);
+    color: var(--od-success-functional);
   `}
 `
 export const DragTh = styled.th`
   cursor: pointer;
   ${({ selectedDragOver }) => selectedDragOver && css`
-    border: 1px solid ${props => getOrderingAction(props.theme) ?? props.theme.colors.primary};
+    border: var(--od-x-hairline) solid var(--od-action);
   `}
 `
 export const InfoWrapper = styled.div`
   position: relative;
-  margin-inline-end: 4px;
+  margin-inline-end: var(--od-space-1);
 
   .bold {
-    max-width: 150px;
-    font-weight: 600;
+    max-inline-size: var(--od-x-pill-value-max);
+    font-weight: var(--od-font-weight-semibold);
     margin: 0;
   }
 

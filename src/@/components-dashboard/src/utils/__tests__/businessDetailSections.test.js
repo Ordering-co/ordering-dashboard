@@ -89,11 +89,11 @@ const CONFIGS = [
 const KEYS = STORE_SECTION_DEFS.map(def => def.key)
 
 describe('store editor sections: one source', () => {
-  // Personalization, which main's menu never showed, was deleted (decision 8, n.º 22): 24 of the 25 remain.
+  // Personalization, which main's menu never showed, was deleted (decision 8, n.º 22): 23 of the 24 remain (Layout was removed too).
   // plus Order with Google (Channels).
-  it('lists 24 of the 25 sections of BusinessSummary, Order with Google and the Overview, each in one of the five groups', () => {
-    expect(KEYS).toHaveLength(26)
-    expect(new Set(KEYS).size).toBe(26)
+  it('lists 23 of the 24 sections of BusinessSummary, Order with Google and the Overview, each in one of the five groups', () => {
+    expect(KEYS).toHaveLength(25)
+    expect(new Set(KEYS).size).toBe(25)
     expect(KEYS).not.toContain('personalization')
     expect(KEYS).not.toContain('support')
     expect(STORE_SECTION_GROUPS).toEqual(['store', 'orders', 'payments', 'channels', 'integrations'])
@@ -201,9 +201,9 @@ describe('canAccessBusinessSection (decision 11)', () => {
   })
 
   // main 441a22ccd: the EatStreet owner sees and opens what any owner does
-  it('an EatStreet owner opens Taxes, Layout, Webhooks and Logs as any owner', () => {
+  it('a restricted owner opens Taxes, Webhooks and Logs as any owner', () => {
     const eatstreetAdmin = getSectionAccess({ user: { level: 0 }, project: 'example-backoffice' })
-    ;['tax_fees', 'layout', 'webhooks', 'logs'].forEach(key => {
+    ;['tax_fees', 'webhooks', 'logs'].forEach(key => {
       expect(isSectionInRoleMenu(key, eatstreetOwner)).toBe(true)
       expect(isSectionInRoleMenu(key, eatstreetAdmin)).toBe(true)
       expect(canAccessBusinessSection(key, eatstreetOwner)).toBe(true)

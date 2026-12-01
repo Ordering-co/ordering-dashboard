@@ -3,9 +3,8 @@ import { useLanguage, LanguageTransSpread as LanguageTransSpreadController } fro
 import {
   TransSpreadContainer
 } from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Alert, SpreadSheetEditor } from '../../Shared'
+import { SpreadSheetEditor } from '../../Shared'
+import { AlertDialog, Skeleton } from '../../Shared/Product'
 
 const LanguageTransSpreadUI = (props) => {
   const {
@@ -64,7 +63,9 @@ const LanguageTransSpreadUI = (props) => {
         {
           (translationList?.loading && !creationFormState?.result)
             ? (
-            <Skeleton height={200} />
+            <div role='status' aria-busy='true' aria-label={t('LOADING', 'Loading')}>
+              <Skeleton size='100%' block='calc(var(--od-x-control-height-lg) * 5)' />
+            </div>
               )
             : (
             <SpreadSheetEditor
@@ -77,14 +78,13 @@ const LanguageTransSpreadUI = (props) => {
               )
         }
       </TransSpreadContainer>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('TRANSLATIONS', 'Translations')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
     </>
   )

@@ -18,6 +18,7 @@ import {
   Status
 } from '../../Shared/Product'
 import { BuilderCreatePanel } from '../BuilderCreatePanel'
+import { StoreVisibilityLink } from '../../Settings/StoreVisibility/StoreVisibilityLink'
 import {
   BUILDER_STATUS_OPTIONS,
   getDomainUrl,
@@ -269,6 +270,7 @@ const BuilderProductsListUI = (props) => {
         leading={isCollapse && <IconButton icon={MenuIcon} label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)} />}
         title={t('BUILDER', 'Builder')}
         description={t('BUILDER_SUBTITLE_WEBSITES', 'Create your apps and websites, edit them and follow their builds.')}
+        actions={<StoreVisibilityLink />}
         primaryAction={canCreate && !blockedKind
           ? (
             <Button variant='primary' icon={Plus} title={createLabel} onClick={openCreate}>

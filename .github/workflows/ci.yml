@@ -31,6 +31,9 @@ jobs:
       - run: pnpm redesign:ratchet
       - run: pnpm redesign:orders-imports
       - run: pnpm redesign:dates
+      - run: pnpm redesign:ui-literals
+      - run: pnpm redesign:ownership
+      - run: pnpm redesign:coherence
       - run: node --test scripts/onboarding/core.test.mjs scripts/onboarding/product.test.mjs
       - run: pnpm build
       - run: pnpm exec vitest --coverage --run --pool=forks --maxWorkers=2

@@ -8,7 +8,7 @@
  */
 export { Button, IconButton } from './Button'
 export { Checkbox } from './Checkbox'
-export { Status, StatusBadge, SlaBadge, Count, STATUS_FAMILIES, SLA_LEVELS } from './Status'
+export { Status, StatusBadge, SlaBadge, Count, TestTag, STATUS_FAMILIES, SLA_LEVELS } from './Status'
 export { Avatar, getInitials } from './Avatar'
 export { EmptyState, Skeleton } from './Feedback'
 export { Tabs, TabPanel } from './Tabs'
@@ -20,7 +20,7 @@ export { SaveBar } from './SaveBar' // redesign UF-B1b
 export { LeaveGuardContext, LeaveDialog, useLeaveGuardHost, useLeaveGuard, useNestedLeaveGuard, useRequestLeave } from './LeaveGuard' // redesign stores 2.A
 export { ColumnManager } from './ColumnManager'
 export { FilterBar, SearchField, FilterPill, FilterChips, InlineNotice } from './FilterBar'
-export { FilterPopover, ChecklistPopover, PopoverFoot, summarizeIds } from './FilterPopover'
+export { FilterPopover, HelpPopover, ChecklistPopover, PopoverFoot, summarizeIds } from './FilterPopover'
 export { ListPopover } from './ListPopover' // redesign stores 2.D
 export { Select, SelectField } from './Select' // redesign (K-1): the form select
 export { pillValue, withoutLeadingLabel } from './filterValueText'

@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { TextField, Menu, ConfirmDialog, AlertDialog } from '../../Shared/Product'
+import { Ellipsis } from '../../Shared/Icon'
 import { useLanguage, BannerDetails as BannerDetailsController } from '../../../../../index'
-import { Input, Switch } from '../../../styles'
+import { Switch } from '../../../styles'
 import { BannerImages } from './BannerImages'
 import { AddBanner } from './AddBanner'
-import { Alert, Confirm } from '../../Shared'
-import { useTheme } from 'styled-components'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import { ThreeDots } from 'react-bootstrap-icons'
 import { Businesses } from './Businesses'
 
 import {
@@ -16,7 +14,6 @@ import {
   RightHeader,
   TabsConatiner,
   Tab,
-  ActionSelectorWrapper,
   FormController
 } from './styles'
 
@@ -40,10 +37,9 @@ const BannerDetailsUI = (props) => {
     defaultPosition
   } = props
 
-  const theme = useTheme()
   const [, t] = useLanguage()
   const [selectedTab, setSelectedTab] = useState('images')
-  const [alertState, setAlertState] = useState({ open: false, content: [], handleOnAccept: null })
+  const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
 
   const tabOptions = useMemo(() => {
@@ -103,27 +99,19 @@ const BannerDetailsUI = (props) => {
           )}
         </LeftHeader>
         <RightHeader>
-          <ActionSelectorWrapper>
-            <DropdownButton
-              menuAlign={theme?.rtl ? 'left' : 'right'}
-              title={<ThreeDots />}
-              id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-            >
-              <Dropdown.Item
-                onClick={() => onClickDeleteBanner()}
-              >
-                {t('DELETE', 'Delete')}
-              </Dropdown.Item>
-            </DropdownButton>
-          </ActionSelectorWrapper>
+          <Menu
+            label={t('MORE_ACTIONS', 'More actions')}
+            icon={Ellipsis}
+            items={[{ key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: onClickDeleteBanner }]}
+          />
         </RightHeader>
       </HeaderContainer>
       {!isAddMode && (
         <FormController key={bannerState?.banner?.id}>
-          <label>{t('NAME', 'Name')}</label>
-          <Input
+          <TextField
+            label={t('NAME', 'Name')}
             defaultValue={bannerState?.banner?.name || ''}
-            onChange={e => handleChangeBannerName(e.target.value)}
+            onChange={handleChangeBannerName}
           />
         </FormController>
       )}
@@ -183,26 +171,25 @@ const BannerDetailsUI = (props) => {
           )}
         </>
           )}
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => alertState?.handleOnAccept ? alertState.handleOnAccept() : setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        width='700px'
+      <ConfirmDialog
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        onConfirm={confirm.handleOnAccept}
+        cancelLabel={t('CANCEL', 'Cancel')}
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </Container>
   )
 }

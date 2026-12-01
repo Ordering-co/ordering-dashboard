@@ -1,0 +1,93 @@
+/*
+ * redesign  · Product › Images: a wrapping grid of square tiles (the image, its title and its menu) and one
+ * more tile to add an image. Values: --od-* and --od-x-* only. Logical properties.
+ */
+
+.odc-pgal {
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding-block: var(--od-space-5);
+  padding-inline: var(--od-x-space-2-5);
+  position: relative;
+  overflow-x: hidden;
+  font-family: var(--od-font-sans);
+  color: var(--od-text);
+}
+
+.odc-pgal > h1 {
+  margin-block: 0 var(--od-space-5);
+  padding-block: 0;
+  padding-inline: var(--od-x-space-2-5);
+  font-size: var(--od-type-title-size);
+  font-weight: var(--od-font-weight-bold);
+}
+
+.odc-pgal-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.odc-pgal-item {
+  inline-size: var(--od-x-product-tile);
+  margin: var(--od-x-space-2-5);
+}
+
+.odc-pgal-image {
+  position: relative;
+  inline-size: 100%;
+  block-size: var(--od-x-product-tile);
+  border-radius: var(--od-radius-panel);
+  overflow: hidden;
+  cursor: grab;
+  box-shadow: var(--od-shadow-1);
+}
+
+.odc-pgal-image img,
+.odc-pgal-image div {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--od-radius-panel);
+  overflow: hidden;
+}
+
+.odc-pgal-image img {
+  object-fit: cover;
+}
+
+.odc-pgal-upload {
+  position: absolute;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--od-space-2);
+  background: color-mix(in srgb, var(--od-text) 10%, transparent);
+}
+
+.odc-pgal-upload svg {
+  inline-size: calc(2 * var(--od-x-icon-lg));
+  block-size: calc(2 * var(--od-x-icon-lg));
+  color: var(--od-text-muted);
+}
+
+.odc-pgal-upload p {
+  margin: 0;
+  padding-block-start: var(--od-x-space-3-5);
+  font-size: var(--od-type-secondary-size);
+  color: var(--od-text-muted);
+  text-align: center;
+}
+
+.odc-pgal-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-1);
+  margin-block: var(--od-space-5);
+}
+
+.odc-pgal-bottom-field {
+  flex: 1;
+  min-inline-size: 0;
+}

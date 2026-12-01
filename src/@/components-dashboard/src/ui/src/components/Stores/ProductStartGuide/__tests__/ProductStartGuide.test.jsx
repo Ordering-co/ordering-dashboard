@@ -40,6 +40,12 @@ describe('ProductStartGuide', () => {
     expect(screen.queryByText('Import Menu (Only if USA and Canada)')).not.toBeInTheDocument()
   })
 
+  it('does not repeat the dialog title: the dialog names itself, the guide only has the h3 of each way in', () => {
+    renderGuide()
+    expect(screen.queryByText('How do you want to start?')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+  })
+
   it('hides the importer from a business owner, who cannot sync menus in api-core', () => {
     state.level = 2
     renderGuide()

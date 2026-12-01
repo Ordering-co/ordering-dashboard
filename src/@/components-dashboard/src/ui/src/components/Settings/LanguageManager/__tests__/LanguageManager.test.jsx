@@ -20,7 +20,6 @@ vi.mock('../../../../utils', () => ({
   addQueryToUrl: vi.fn()
 }))
 
-vi.mock('../../../Shared', () => ({ SearchBar: () => null }))
 vi.mock('../../LanguageSelector', () => ({ LanguageSelector: () => null }))
 vi.mock('../../LanguageTransTable', () => ({
   LanguageTransTable: () => <div data-testid='trans-table' />
@@ -28,7 +27,6 @@ vi.mock('../../LanguageTransTable', () => ({
 vi.mock('../../LanguageTransSpread', () => ({
   LanguageTransSpread: () => <div data-testid='trans-spread' />
 }))
-vi.mock('../../../styles/Select', () => ({ Select: () => null }))
 
 import { LanguageManager } from '../index'
 
@@ -66,7 +64,8 @@ describe('LanguageManager view-mode switch', () => {
     const table = screen.getByRole('button', { name: 'List view' })
     const spread = screen.getByRole('button', { name: 'Spreadsheet' })
 
-    await user.tab()
+    // the search field comes first in the tab order; the two view buttons follow it
+    for (let i = 0; i < 4 && document.activeElement !== table; i++) await user.tab()
     expect(table).toHaveFocus()
     await user.tab()
     expect(spread).toHaveFocus()

@@ -1,6 +1,7 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 import { LeaveGuardContext, useLeaveGuardHost } from '../../Product/LeaveGuard'
 import { SettingsHubFormContext } from '../../../Settings/SettingsHubForm/SettingsHubFormContext'
@@ -27,30 +28,21 @@ vi.mock('../../../../../../index', () => ({
   )
 }))
 
-vi.mock('../../Confirm', () => ({
-  Alert: ({ open, content }) => open ? <div role='alertdialog'>{content.join(' ')}</div> : null,
-  Confirm: ({ open, content, onAccept }) => open
-    ? <div role='dialog'>{content}<button type='button' onClick={onAccept}>Accept</button></div>
-    : null
-}))
-
-vi.mock('../../../../styles', () => ({
-  Button: ({ children, color, ...props }) => <button type='button' {...props}>{children}</button>
-}))
-
-vi.mock('../../../../styles/Select', () => ({
-  Select: ({ defaultValue, options, onChange }) => (
-    <select aria-label='unit' defaultValue={defaultValue} onChange={e => onChange(e.target.value)}>
-      {options.map(option => <option key={option.value} value={option.value}>{option.value}</option>)}
-    </select>
-  )
-}))
-
 import { PayoutRuleForm } from '../index'
 import { SectionSplit } from '../../Product/SectionSplit'
 
 const platformRule = { fixed: 1, percentage: 10, percentage_base: 'subtotal' }
 const driverTotal = () => screen.getByTestId('payout-rule-driver-example-total')
+
+// The one place that knows how a unit control is wired: a P/Select whose accessible name starts with the row's title
+// ("<title> unit", so it never collides with the row's own TextField, named by the title alone) and whose
+// listbox carries that same combined name (mirrors CustomerFeeDetail's condition selects).
+const comboOf = (title) => screen.getByRole('combobox', { name: (name) => name.startsWith(title) })
+const chooseUnit = async (user, title, optionName) => {
+  await user.click(comboOf(title))
+  const list = await screen.findByRole('listbox', { name: `${title} unit`, hidden: true })
+  await user.click(within(list).getByRole('option', { name: optionName, hidden: true }))
+}
 
 // The leave-guard host the way a panel shell reads it (Stores/BusinessSchedule test)
 const GuardProbe = ({ hostRef, children }) => {
@@ -100,7 +92,7 @@ describe('PayoutRuleForm', () => {
     expect(screen.getByLabelText('Fixed amount')).toHaveValue('1')
     expect(screen.getByLabelText('Percentage')).toHaveValue('10')
     expect(screen.getByText('$ fixed per order')).toBeInTheDocument()
-    expect(screen.getByLabelText('unit')).toHaveValue('subtotal')
+    expect(comboOf('Percentage')).toHaveTextContent('% of product subtotal')
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Fixed amount'), { target: { value: '1.5' } })
@@ -124,14 +116,15 @@ describe('PayoutRuleForm', () => {
     expect(hostRef.current.dialog.count).toBe(1)
   })
 
-  it('works the platform rule out on the example order as it is typed', () => {
+  it('works the platform rule out on the example order as it is typed', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<PayoutRuleForm scope='platform' />)
 
     expect(screen.getByText('Order with $20.00 in products, $3.00 delivery fee and $2.00 tip. The customer pays $25.00.')).toBeInTheDocument()
     // 1.00 + 10% of 20.00
     expect(screen.getByTestId('payout-rule-platform-example-total')).toHaveTextContent('$3.00')
 
-    fireEvent.change(screen.getByLabelText('unit'), { target: { value: 'total' } })
+    await chooseUnit(user, 'Percentage', '% of order total')
     // 1.00 + 10% of 25.00
     expect(screen.getByTestId('payout-rule-platform-example-total')).toHaveTextContent('$3.50')
 
@@ -170,7 +163,13 @@ describe('PayoutRuleForm', () => {
     fireEvent.change(screen.getByLabelText('Fixed amount'), { target: { value: '2.5' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Somebody else saved this rule')
+    const alert = await screen.findByRole('alertdialog', { name: 'Stripe Connect' })
+    expect(alert).toHaveAccessibleDescription('Somebody else saved this rule')
+    fireEvent.click(alert.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(alert).toBeVisible()
+    fireEvent.click(within(alert).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(screen.getByLabelText('Fixed amount')).toHaveValue('2.5')
     expect(showToast).not.toHaveBeenCalled()
   })
 
@@ -193,26 +192,26 @@ describe('PayoutRuleForm', () => {
   it('keeps the per-order number when its unit changes and saves it as the API keeps it', async () => {
     ruleState = { loading: false, error: null, rule: null, override: null }
     handleSaveRule.mockResolvedValue({ error: false, result: {} })
+    const user = userEvent.setup()
     renderWithProviders(<PayoutRuleForm scope='driver' />)
 
-    const perOrderUnit = () => screen.getAllByLabelText('unit')[0]
-    expect(perOrderUnit()).toHaveValue('fixed')
+    expect(comboOf('Per order')).toHaveTextContent('$ fixed per order')
 
     fireEvent.change(screen.getByLabelText('Per order'), { target: { value: '10' } })
     // 10.00 fixed + 3.00 + 2.00
     expect(driverTotal()).toHaveTextContent('$15.00')
 
-    fireEvent.change(perOrderUnit(), { target: { value: 'total' } })
+    await chooseUnit(user, 'Per order', '% of order total')
     expect(screen.getByLabelText('Per order')).toHaveValue('10')
-    expect(perOrderUnit()).toHaveValue('total')
+    expect(comboOf('Per order')).toHaveTextContent('% of order total')
     // 10% of 25.00 + 3.00 + 2.00
     expect(driverTotal()).toHaveTextContent('$7.50')
 
-    fireEvent.change(perOrderUnit(), { target: { value: 'subtotal' } })
+    await chooseUnit(user, 'Per order', '% of product subtotal')
     // 10% of 20.00 + 3.00 + 2.00
     expect(driverTotal()).toHaveTextContent('$7.00')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(handleSaveRule).toHaveBeenCalledTimes(1))
     expect(handleSaveRule).toHaveBeenCalledWith({
       order_type: 'percentage',
@@ -227,13 +226,14 @@ describe('PayoutRuleForm', () => {
     })
   })
 
-  it('does not carry a number that only fits the other unit into a save', () => {
+  it('does not carry a number that only fits the other unit into a save', async () => {
     ruleState = { loading: false, error: null, rule: null, override: null }
+    const user = userEvent.setup()
     renderWithProviders(<PayoutRuleForm scope='driver' />)
 
     fireEvent.change(screen.getByLabelText('Per order'), { target: { value: '150' } })
-    fireEvent.change(screen.getAllByLabelText('unit')[0], { target: { value: 'subtotal' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await chooseUnit(user, 'Per order', '% of product subtotal')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(handleSaveRule).not.toHaveBeenCalled()
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a percentage from 0 to 100, with up to 2 decimals.')
@@ -268,7 +268,7 @@ describe('PayoutRuleForm', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Inherit global' }))
 
     expect(handleInheritRule).not.toHaveBeenCalled()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Fixed amount')).toHaveValue('1')
     expect(screen.getByLabelText('Fixed amount')).toBeDisabled()
   })
@@ -283,10 +283,19 @@ describe('PayoutRuleForm', () => {
     expect(screen.getByLabelText('Fixed amount')).toHaveValue('2')
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Inherit global' }))
-    expect(handleInheritRule).not.toHaveBeenCalled()
-    expect(screen.getByRole('dialog')).toHaveTextContent('Remove this rule?')
+    const inherit = screen.getByRole('radio', { name: 'Inherit global' })
+    fireEvent.click(inherit)
+    const confirmation = screen.getByRole('alertdialog', { name: 'Stripe Connect' })
+    expect(confirmation).toHaveTextContent('Remove this rule?')
+    fireEvent.click(confirmation.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(confirmation).toBeVisible()
 
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Override' })).toHaveAttribute('aria-checked', 'true')
+    expect(handleInheritRule).not.toHaveBeenCalled()
+
+    fireEvent.click(inherit)
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }))
     await waitFor(() => expect(showToast).toHaveBeenCalledWith('success', 'Now follows the global rule'))
     expect(handleInheritRule).toHaveBeenCalledTimes(1)
@@ -346,10 +355,11 @@ describe('PayoutRuleForm', () => {
       expect(host.current.isDirty()).toBe(true)
     })
 
-    it('discards back to the saved rule, unit included', () => {
+    it('discards back to the saved rule, unit included', async () => {
+      const user = userEvent.setup()
       const host = renderInHost(<PayoutRuleForm scope='platform' />)
       fireEvent.change(screen.getByLabelText('Fixed amount'), { target: { value: '2.5' } })
-      fireEvent.change(screen.getByLabelText('unit'), { target: { value: 'total' } })
+      await chooseUnit(user, 'Percentage', '% of order total')
       const proceed = vi.fn()
       act(() => { host.current.requestLeave(proceed) })
 
@@ -357,7 +367,7 @@ describe('PayoutRuleForm', () => {
 
       expect(proceed).toHaveBeenCalledTimes(1)
       expect(screen.getByLabelText('Fixed amount')).toHaveValue('1')
-      expect(screen.getByLabelText('unit')).toHaveValue('subtotal')
+      expect(comboOf('Percentage')).toHaveTextContent('% of product subtotal')
       expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
       expect(host.current.isDirty()).toBe(false)
     })

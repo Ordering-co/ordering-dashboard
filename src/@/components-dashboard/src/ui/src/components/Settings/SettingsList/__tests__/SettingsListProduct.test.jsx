@@ -43,9 +43,6 @@ vi.mock('../../../../../../contexts/ConfigContext', () => ({
 }))
 
 vi.mock('../../../Shared', () => ({
-  Alert: ({ content, open }) => open
-    ? <div role='alert' data-testid='legacy-alert'>{(Array.isArray(content) ? content : [content]).filter(Boolean).join(' ')}</div>
-    : null,
   ColorPicker: () => null,
   NotFoundSource: () => null
 }))
@@ -602,7 +599,7 @@ describe('SettingsListUI inside the hub: save bar', () => {
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(input).toHaveAccessibleDescription(expect.stringContaining('Use numbers separated by commas.'))
     expect(within(barOf()).getByRole('alert')).toHaveTextContent('Fix 1 field to save.')
-    expect(screen.queryByTestId('legacy-alert')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
 
     // fixing the field clears its message and the bar's count of fields to fix
     await userEvent.clear(input)
@@ -622,7 +619,7 @@ describe('SettingsListUI inside the hub: save bar', () => {
     const alert = await within(barOf()).findByRole('alert')
     expect(alert).toHaveTextContent('We couldn\'t save your changes. Invalid credentials')
     expect(screen.getByText('1 unsaved change')).toBeInTheDocument()
-    expect(screen.queryByTestId('legacy-alert')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(mocks.refreshConfigs).not.toHaveBeenCalled()
   })
 
@@ -660,8 +657,8 @@ describe('SettingsListUI inside the hub: save bar', () => {
     expect(view.container.querySelector('.odc-hub-form')).toBe(form)
     expect(form).toHaveAttribute('inert')
     expect(form).toHaveAttribute('aria-busy', 'true')
-    expect(view.container.querySelector('.react-loading-skeleton')).toBeNull()
-    expect(screen.queryByTestId('legacy-alert')).toBeNull()
+    expect(view.container.querySelector('.odc-skeleton')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(screen.getByRole('button', { name: 'Save changes' })).toHaveAttribute('aria-busy', 'true')
 
     vi.useFakeTimers({ shouldAdvanceTime: true })

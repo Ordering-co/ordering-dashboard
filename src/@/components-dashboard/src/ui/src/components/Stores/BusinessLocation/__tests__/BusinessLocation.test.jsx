@@ -44,8 +44,10 @@ vi.mock('../../../../../../utils', () => ({ normalizeTimezone: zone => (zone ===
 vi.mock('../../../../hooks/useGoogleMapsSdk', () => ({
   useGoogleMapsSdk: () => probe.sdk
 }))
+vi.mock('../../../../../../utils/useStoreTimezone', () => ({
+  useStoreTimezone: () => (...args) => probe.fetchTimezone(...args)
+}))
 vi.mock('../geo', () => ({
-  fetchTimezone: (...args) => probe.fetchTimezone(...args),
   reverseGeocode: (...args) => probe.reverseGeocode(...args)
 }))
 
@@ -155,7 +157,7 @@ describe('Store details › Location', () => {
     render(<Harness spy={spy} />)
     await act(async () => { probe.pick(PLACE) })
     await settle()
-    expect(probe.fetchTimezone).toHaveBeenCalledWith({ lat: 40.41, lng: -3.70 }, 'maps-key')
+    expect(probe.fetchTimezone).toHaveBeenCalledWith({ lat: 40.41, lng: -3.70 })
     const changes = Harness.formState.changes
     expect(changes.address).toBe('5th Avenue, New York, NY, USA') // the input's text, as before (Google writes the pick there)
     expect(changes.location).toEqual({ lat: 40.41, lng: -3.70, zipcode: '28013', zoom: 15 })

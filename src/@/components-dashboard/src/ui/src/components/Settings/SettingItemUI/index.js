@@ -1,6 +1,5 @@
 import React from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../Shared/Product/Feedback'
 import {
   SettingItemContainer,
   TitleContainer,
@@ -21,18 +20,18 @@ export const SettingItemUI = (props) => {
   } = props
 
   return (
-    <SettingItemContainer active={!isSkeleton && active} disabledFeature={disabledFeature}>
+    <SettingItemContainer aria-busy={!!isSkeleton} active={!isSkeleton && active} disabledFeature={disabledFeature}>
       <IconWrapper>
         {
           isSkeleton
-            ? <Skeleton width={24} height={24} />
+            ? <Skeleton size='var(--od-x-avatar)' block='var(--od-x-avatar)' shape='box' />
             : icon
         }
       </IconWrapper>
       <SettingItemContent>
         {
           isSkeleton
-            ? <Skeleton height={20} style={{ width: '80%', marginBottom: '10px' }} />
+            ? <Skeleton size='80%' block='var(--od-space-4)' />
             : (
               <TitleContainer>
                 <Title>{title}</Title>
@@ -41,7 +40,7 @@ export const SettingItemUI = (props) => {
         }
         {
           isSkeleton
-            ? (<><Skeleton height={15} /><Skeleton height={15} /></>)
+            ? (<><Skeleton block='var(--od-x-skeleton-line)' /><Skeleton block='var(--od-x-skeleton-line)' /></>)
             : (
               <SettingItemDescription>{description}</SettingItemDescription>
               )

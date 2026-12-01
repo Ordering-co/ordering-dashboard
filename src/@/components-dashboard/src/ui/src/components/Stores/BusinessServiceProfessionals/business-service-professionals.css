@@ -1,0 +1,10 @@
+/* The padding of the professionals list under a media query: the literal guard keeps breakpoints out of styled-components templates. */
+@media (min-width: 576px) {
+  .od-bsp-inner {
+    padding: calc(2 * var(--od-x-space-2-5));
+  }
+
+  .od-bsp-inner-hidden {
+    padding: 0;
+  }
+}

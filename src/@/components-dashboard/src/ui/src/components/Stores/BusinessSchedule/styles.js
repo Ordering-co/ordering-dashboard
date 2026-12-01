@@ -1,18 +1,13 @@
 import styled from 'styled-components'
+import './business-schedule.css'
 
-export const ScheduleContainer = styled.div`
-  @media (min-width: 1000px) {
-    padding: 20px;
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-`
+// the wide-screen frame (padding, column layout) is in business-schedule.css: the breakpoint is a literal that CSS-in-JS cannot hold
+export const ScheduleContainer = styled.div.attrs({ className: 'odc-bs-container' })``
 
 export const ScheduleSection = styled.div`
-  border-top: 1px solid ${props => props.theme.colors.borderColor};
-  margin-top: 30px;
-  margin-bottom: 20px;
+  border-top: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+  margin-top: var(--od-space-6);
+  margin-bottom: var(--od-space-5);
 `
 
 export const Title = styled.h1`

@@ -1,6 +1,5 @@
 import React from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../../Shared/Product'
 import {
   ItemContainer,
   TitleContainer,
@@ -23,6 +22,7 @@ export const PostionItemUI = (props) => {
     <ItemContainer
       as='button'
       type='button'
+      aria-busy={isSkeleton || undefined}
       active={!isSkeleton && active}
       aria-pressed={!isSkeleton && active}
       onClick={() => props.onClick()}
@@ -30,14 +30,14 @@ export const PostionItemUI = (props) => {
       <IconWrapper>
         {
           isSkeleton
-            ? <Skeleton width={24} height={24} />
+            ? <Skeleton shape='box' size='var(--od-space-6)' block='var(--od-space-6)' />
             : icon
         }
       </IconWrapper>
       <ItemContent>
         {
           isSkeleton
-            ? <Skeleton height={20} style={{ width: '80%', marginBottom: '10px' }} />
+            ? <Skeleton size='80%' block='var(--od-space-5)' className='odc-banner-position-skeleton-title' />
             : (
               <TitleContainer>
                 <Title>{title}</Title>
@@ -46,7 +46,7 @@ export const PostionItemUI = (props) => {
         }
         {
           isSkeleton
-            ? (<><Skeleton height={15} /><Skeleton height={15} /></>)
+            ? (<><Skeleton block='var(--od-type-control-line)' /><Skeleton block='var(--od-type-control-line)' /></>)
             : (
               <Description>{description}</Description>
               )

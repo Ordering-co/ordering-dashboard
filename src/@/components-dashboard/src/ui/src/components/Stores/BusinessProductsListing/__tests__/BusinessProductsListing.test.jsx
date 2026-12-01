@@ -6,12 +6,16 @@ import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 import themeJson from '~/theme.json'
 
 const websiteState = vi.hoisted(() => ({
-  project: '22sept',
+  project: 'example-preview-tenant',
   websiteProduct: 'web_marketplace_26',
-  legacySiteUrl: 'https://22sept.orderingplus.com',
+  legacySiteUrl: 'https://example-preview-tenant.orderingplus.com',
+  whiteLabel: false, // `configs.white_label_module`
   sites: [],
   loading: false
 }))
+
+// the Builder sites the page reads (the context is replaced); `unavailable` is the project without the Builder
+const builder = vi.hoisted(() => ({ value: { status: 'unavailable', sites: [] } }))
 
 // What the controller gives the page in each test (the controller itself is replaced below)
 const controller = vi.hoisted(() => ({
@@ -35,7 +39,8 @@ vi.mock('../../../../../../index', async () => {
   return {
     useLanguage: () => [{}, (_key, fallback) => fallback],
     useApi: () => [{ project: websiteState.project, root: 'https://api.test' }, { configurations: { subdomain: 'orderingplus' } }],
-    useConfig: () => [{ configs: { site_url: { value: websiteState.legacySiteUrl } } }],
+    useConfig: () => [{ configs: { site_url: { value: websiteState.legacySiteUrl }, white_label_module: { value: websiteState.whiteLabel } } }],
+    useSession: () => [{ token: 'token', user: { level: 0 } }],
     useSite: () => [{ sites: websiteState.sites, loading: websiteState.loading }],
     useToast: () => [{}, { showToast: () => {} }],
     ToastType: { Info: 'info' },
@@ -57,6 +62,7 @@ vi.mock('../../../../../../index', async () => {
   }
 })
 
+vi.mock('../../../../contexts/BuilderSitesContext', () => ({ useBuilderSites: () => builder.value }))
 vi.mock('../../../../contexts/ProjectContext', () => ({
   useProjectState: () => [{ websiteProduct: websiteState.websiteProduct }]
 }))
@@ -65,9 +71,7 @@ vi.mock('../../../../contexts/InfoShareContext', () => ({
   useInfoShare: () => [{ isCollapse: false }, { handleMenuCollapse: () => {} }]
 }))
 vi.mock('../../../Shared', () => ({
-  Modal: ({ open, children }) => (open ? <div data-testid='modal'>{children}</div> : null),
   SearchBar: () => null,
-  SideBar: () => null,
   ColumnAllowSettingPopover: () => null,
   LearnDropDown: () => null
 }))
@@ -129,7 +133,7 @@ vi.mock('../../../Connect/BusinessImporters', () => ({
 
 import { BusinessProductsListing } from '../index'
 
-// redesign tanda AB (C-5): Refresh, Add category and Store website are items of the head's «More actions» menu
+// redesign tanda AB (C-5): Refresh, Add category and Preview are items of the head's «More actions» menu
 const chooseFromMore = async (user, name) => {
   screen.getByRole('button', { name: 'More actions' }).focus()
   await user.keyboard('{Enter}')
@@ -142,6 +146,8 @@ const renderListing = (props, url) => renderWithProviders(
 )
 
 beforeEach(() => {
+  builder.value = { status: 'unavailable', sites: [] }
+  websiteState.whiteLabel = false
   controller.categories = undefined
   controller.categorySelected = null
   controller.businessError = null
@@ -179,7 +185,7 @@ describe('BusinessProductsListing', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(message)
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(retryCatalogs).toHaveBeenCalledTimes(1)
-    // non-blocking: the page head is still there (Store website lives in its «More actions» menu in beta)
+    // non-blocking: the page head is still there (Preview lives in its «More actions» menu)
     expect(screen.getByRole('button', { name: 'More actions' })).toBeInTheDocument()
   })
 
@@ -210,18 +216,81 @@ describe('BusinessProductsListing', () => {
     expect(screen.queryByTestId('product-details')).not.toBeInTheDocument()
   })
 
+  // without the Builder («unavailable») the item keeps opening the project's website, as the store editor's Preview does
   it('opens the subscribed Marketplace v26 store URL instead of the legacy configured URL', async () => {
     const user = userEvent.setup()
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null)
-    renderListing({ slug: 'chick_fil_a' }, '/stores/products/chick_fil_a')
+    renderListing({ slug: 'sample_kitchen' }, '/stores/products/sample_kitchen')
 
-    await chooseFromMore(user, 'Store website')
+    await chooseFromMore(user, 'Preview')
 
     expect(openWindow).toHaveBeenCalledWith(
-      'https://v26-22sept.orderingplus.com/store/chick_fil_a',
+      'https://v26-example-preview-tenant.orderingplus.com/store/sample_kitchen',
       '_blank',
       'noopener,noreferrer'
     )
+  })
+
+  it('keeps Preview in the menu with the white label module on', async () => {
+    const user = userEvent.setup()
+    const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null)
+    websiteState.whiteLabel = true
+    renderListing({ slug: 'sample_kitchen' }, '/stores/products/sample_kitchen')
+
+    await chooseFromMore(user, 'Preview')
+
+    expect(openWindow).toHaveBeenCalledWith('https://v26-example-preview-tenant.orderingplus.com/store/sample_kitchen', '_blank', 'noopener,noreferrer')
+  })
+
+  describe('Preview with the Builder', () => {
+    const site = (id, name, url) => ({ id, name, product_type: 'marketplace_website', published: true, url })
+    const legacyOpen = () => vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    it('opens the only site directly, never the project’s old website', async () => {
+      const user = userEvent.setup()
+      const openWindow = legacyOpen()
+      builder.value = { status: 'ready', sites: [site(1, 'Main site', 'https://shop.example/')], retry: vi.fn() }
+      renderListing({ slug: 'sample_kitchen' }, '/stores/products/sample_kitchen')
+
+      await chooseFromMore(user, 'Preview')
+
+      expect(openWindow).toHaveBeenCalledTimes(1)
+      expect(openWindow).toHaveBeenCalledWith('https://shop.example/store/sample_kitchen', '_blank', 'noopener,noreferrer')
+    })
+
+    it('lists the sites that show the store and opens the chosen one', async () => {
+      const user = userEvent.setup()
+      const openWindow = legacyOpen()
+      builder.value = { status: 'ready', sites: [site(1, 'Main site', 'https://shop.example/'), site(2, 'Second site', 'https://second.example/')], retry: vi.fn() }
+      renderListing({ slug: 'sample_kitchen' }, '/stores/products/sample_kitchen')
+
+      screen.getByRole('button', { name: 'More actions' }).focus()
+      await user.keyboard('{Enter}')
+      await user.click(await screen.findByRole('menuitem', { name: 'Preview' }))
+      expect(openWindow).not.toHaveBeenCalled()
+      expect(await screen.findByRole('menuitem', { name: /Main site/ })).toBeInTheDocument()
+      // base-ui leaves the parent menu without pointer events while the submenu is open: the keyboard is the way in jsdom
+      act(() => screen.getByRole('menuitem', { name: /Second site/ }).focus())
+      await user.keyboard('{Enter}')
+
+      expect(openWindow).toHaveBeenCalledTimes(1)
+      expect(openWindow).toHaveBeenCalledWith('https://second.example/store/sample_kitchen', '_blank', 'noopener,noreferrer')
+    })
+
+    it('says no site shows the store and offers to create one, without opening anything', async () => {
+      const user = userEvent.setup()
+      const openWindow = legacyOpen()
+      builder.value = { status: 'ready', sites: [], retry: vi.fn() }
+      renderListing({ slug: 'sample_kitchen' }, '/stores/products/sample_kitchen')
+
+      screen.getByRole('button', { name: 'More actions' }).focus()
+      await user.keyboard('{Enter}')
+      await user.click(await screen.findByRole('menuitem', { name: 'Preview' }))
+
+      expect(await screen.findByText('No sites show this store yet')).toBeInTheDocument()
+      expect(screen.getByRole('menuitem', { name: 'Create my site' })).toBeInTheDocument()
+      expect(openWindow).not.toHaveBeenCalled()
+    })
   })
 })
 
@@ -372,9 +441,14 @@ describe('BusinessProductsListing · page (SP-FA)', () => {
     const user = userEvent.setup()
     renderListing({ slug: 'tastewine' }, '/stores/products/tastewine')
 
-    // the panel is the legacy SideBar (mocked to null here): what the click changes is the product-add state, so check it does not throw
+    // the panel is the Product Sheet (the controller of its content is mocked to null here): what the click changes is the product-add state, so check it does not throw
     await chooseFromMore(user, 'Add category')
+    // the Sheet is modal: the page behind waits until it closes
+    expect(await screen.findByRole('dialog', { name: 'Category' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Category' })).not.toBeInTheDocument())
     await user.click(screen.getByRole('button', { name: 'tree-add-category' }))
+    expect(await screen.findByRole('dialog', { name: 'Category' })).toBeInTheDocument()
     expect(screen.getByTestId('catalog-categories')).toBeInTheDocument()
   })
 

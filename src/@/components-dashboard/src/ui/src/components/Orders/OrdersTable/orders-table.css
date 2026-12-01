@@ -44,6 +44,14 @@
 
 .odc-orders-cell-id { font-weight: var(--od-font-weight-semibold); }
 
+/* : the number and its «Test» tag on one line */
+.odc-orders-cell-head {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
 .odc-orders-sub {
   font-size: var(--od-x-type-caption-size);
   font-weight: var(--od-font-weight-regular);

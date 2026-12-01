@@ -45,12 +45,12 @@ export const HeaderItem = styled.div.attrs({
   cursor: pointer;
   display: flex;
   min-width: 0;
-  max-width: 100%;
+  max-inline-size: 100%;
   min-height: ${props => resolveSelectTheme(props.theme).compactHeight};
   color: ${props => resolveSelectTheme(props.theme).text};
   background: ${props => resolveSelectTheme(props.theme).surface};
   border-radius: ${props => resolveSelectTheme(props.theme).radiusControl};
-  border: 1px solid ${props => resolveSelectTheme(props.theme).border};
+  border: var(--od-x-hairline) solid ${props => resolveSelectTheme(props.theme).border};
   padding: 0;
   font-family: ${props => resolveSelectTheme(props.theme).fontFamily};
   font-size: ${props => resolveSelectTheme(props.theme).fontSize};

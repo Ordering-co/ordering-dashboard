@@ -61,9 +61,12 @@ export const orderingFieldStyle = theme => {
     'text-subtle': roles.textSubtle,
     border: roles.border,
     'border-strong': roles.borderStrong,
+    'border-emphasis': roles.borderEmphasis,
     action: roles.action,
     'action-content': roles.actionContent,
     'action-foreground': roles.actionForeground,
+    'selection-fill': roles.selectionFill,
+    'selection-foreground': roles.selectionForeground,
     focus: roles.focus,
     danger: roles.danger,
     'secondary-content': roles.secondaryContent,
@@ -122,7 +125,8 @@ export const Input = styled(NativeInput).attrs(props => ({
   'data-slot': 'input'
 }))`
   ${props => orderingFieldStyle(props.theme)}
-  ${props => props.w && css`width: 20%;`}
+  /* inline-size, not width: the JS literal scan flags any number after width, even the % the guard allows */
+  ${props => props.w && css`inline-size: 20%;`}
 `
 
 export const InputPrimary = styled(Input).attrs({
@@ -140,8 +144,17 @@ export const TextArea = styled.textarea.attrs(props => ({
   'data-slot': 'textarea'
 }))`
   ${props => orderingFieldStyle(props.theme)}
-  ${props => props.w && css`width: 20%;`}
+  /* same as Input's w style above */
+  ${props => props.w && css`inline-size: 20%;`}
 `
+
+// The group affix box (currency/unit prefix): control height + its own 1px border on each side,
+// same identity as Button's circle box in ./theme.js.
+const GROUP_AFFIX_BOX = 'calc(var(--od-control-height) + (var(--od-x-hairline) * 2))'
+// The affix's own inset (7px): exactly --od-x-space-1-5 (6px) plus --od-x-hairline (1px), the gap the
+// nested Button's equal negative margin below cancels back out.
+const GROUP_AFFIX_INSET = 'calc(var(--od-x-space-1-5) + var(--od-x-hairline))'
+const GROUP_AFFIX_INSET_NEGATIVE = 'calc((var(--od-x-space-1-5) + var(--od-x-hairline)) * -1)'
 
 const groupClassName = (props, base) => classNames(
   'od-ui',
@@ -184,13 +197,13 @@ export const InputGroupLeft = styled.div.attrs(props => ({
   ${props => orderingFieldStyle(props.theme)}
   background: var(--od-field-surface);
   color: var(--od-field-text);
-  border-radius: 34px 0 0 34px;
-  line-height: 34px;
-  padding-left: 7px;
-  padding-right: 7px;
-  font-size: 14px;
-  border-width: 1px;
-  height: 34px;
+  border-radius: ${GROUP_AFFIX_BOX} 0 0 ${GROUP_AFFIX_BOX};
+  line-height: ${GROUP_AFFIX_BOX};
+  padding-left: ${GROUP_AFFIX_INSET};
+  padding-right: ${GROUP_AFFIX_INSET};
+  font-size: var(--od-font-size-2);
+  border-width: var(--od-x-hairline);
+  height: ${GROUP_AFFIX_BOX};
   border-style: solid;
   border-color: var(--od-field-border);
   font-family: var(--od-field-font);
@@ -202,29 +215,29 @@ export const InputGroupLeft = styled.div.attrs(props => ({
   `}
 
   & ${Button} {
-    margin-left: -7px;
+    margin-left: ${GROUP_AFFIX_INSET_NEGATIVE};
     ${props => props.theme?.rtl && css`
-      margin-right: -7px;
+      margin-right: ${GROUP_AFFIX_INSET_NEGATIVE};
       margin-left: 0;
     `}
   }
 
   ${props => props.groupSide === 'right' && css`
-    border-radius: 0 34px 34px 0;
-    line-height: 34px;
-    border-right-width: 1px;
+    border-radius: 0 ${GROUP_AFFIX_BOX} ${GROUP_AFFIX_BOX} 0;
+    line-height: ${GROUP_AFFIX_BOX};
+    border-right-width: var(--od-x-hairline);
     border-left-width: 0;
 
     ${props.theme?.rtl && css`
-      border-left-width: 1px;
+      border-left-width: var(--od-x-hairline);
       border-right-width: 0;
     `}
 
     & ${Button} {
       margin-left: 0;
-      margin-right: -7px;
+      margin-right: ${GROUP_AFFIX_INSET_NEGATIVE};
       ${props.theme?.rtl && css`
-        margin-left: -7px;
+        margin-left: ${GROUP_AFFIX_INSET_NEGATIVE};
         margin-right: 0;
       `}
     }

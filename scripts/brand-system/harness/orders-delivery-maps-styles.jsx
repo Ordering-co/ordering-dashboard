@@ -35,7 +35,7 @@ import {
   TimeofSent,
   WraaperLogs
 } from '../../../src/@/components-dashboard/src/ui/src/components/Orders/Logistics/styles'
-import { Button } from '../../../src/@/components-dashboard/src/ui/src/styles'
+import { Button } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Button'
 
 export const OrdersDeliveryMapsStylesFixture = () => {
   const [markerOpen, setMarkerOpen] = useState(true)

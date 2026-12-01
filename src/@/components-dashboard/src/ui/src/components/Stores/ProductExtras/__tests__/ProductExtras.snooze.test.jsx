@@ -1,7 +1,7 @@
 /* eslint-disable import/first */
 // redesign bugs F row 25: S-4 / N-2 the product option's Snooze opens in the Product Dialog with a title (it was an
 // untitled legacy Modal at 85 %), and S-5 the pencil next to each option has an accessible name («Edit <name>»).
-// The controller, the option detail, the legacy Modal / Alert / Confirm and the Snooze body are stand-ins.
+// The controller, the option detail and the Snooze body are stand-ins. the edit form is a Product Dialog now (it was a legacy Modal).
 import React from 'react'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -15,14 +15,6 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, text) => text],
   ProductExtras: ({ UIComponent, ...props }) => <UIComponent {...props} />
 }))
-vi.mock('../../../Shared', async () => {
-  const React = await import('react')
-  return {
-    Alert: () => null,
-    Confirm: () => null,
-    Modal: ({ open, children }) => open ? React.createElement('div', { 'data-testid': 'legacy-modal' }, children) : null
-  }
-})
 vi.mock('../../../../utils', () => ({
   addQueryToUrl: vi.fn(),
   removeQueryToUrl: vi.fn()
@@ -63,7 +55,7 @@ const draw = () => {
 
 const openSnooze = async (user) => {
   await user.click(screen.getByRole('button', { name: 'Edit Toppings' }))
-  await user.click(within(screen.getByTestId('legacy-modal')).getByRole('button', { name: 'Snooze' }))
+  await user.click(within(await screen.findByRole('dialog', { name: 'Product option' })).getByRole('button', { name: 'Snooze' }))
   return screen.findByRole('dialog', { name: 'Snooze' })
 }
 
@@ -81,16 +73,15 @@ describe('ProductExtras · pencil (S-5)', () => {
 })
 
 describe('ProductExtras · Snooze', () => {
-  it('opens the Snooze body in a Dialog named Snooze, and its X closes it, leaving the edit modal open', async () => {
+  it('opens the Snooze body in a Dialog named Snooze, and its X closes it, leaving the edit dialog open', async () => {
     const user = userEvent.setup()
     draw()
     expect(screen.queryByRole('dialog', { name: 'Snooze' })).toBeNull()
     const dialog = await openSnooze(user)
     expect(within(dialog).getByTestId('snooze')).toBeTruthy()
-    expect(within(dialog).queryByTestId('legacy-modal')).toBeNull()
     await user.click(within(dialog).getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Snooze' })).toBeNull())
-    expect(screen.getByTestId('legacy-modal')).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Product option' })).toBeTruthy()
   })
 
   it('still snoozes the selected option on its own and saves only snooze_until; its own close closes the dialog', async () => {

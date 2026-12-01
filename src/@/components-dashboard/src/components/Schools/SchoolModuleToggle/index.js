@@ -5,19 +5,16 @@ import { useConfig } from '../../../contexts/ConfigContext'
 import { useLanguage } from '../../../contexts/LanguageContext'
 import { useSession } from '../../../contexts/SessionContext'
 import { ToastType, useToast } from '../../../contexts/ToastContext'
-import { SCHOOL_MODULE_CONFIG_KEY, isDashboardFeatureEnabled } from '../../../utils/dashboardFeatureAccess'
+import { DASHBOARD_FEATURE_RULES, isDashboardFeatureEnabled } from '../../../utils/dashboardFeatureAccess'
 
 const ENABLED_VALUE = '1'
 const DISABLED_VALUE = '0'
 
 /**
- * Turns the School module on or off through the `school_module_enabled`
- * project config. Only administrators (level 0) with an existing config row
- * can toggle; everyone else only reads the state.
+ * Updates the registered config row. Only administrators (level 0) with
+ * an existing row can toggle a module.
  */
-export const SchoolModuleToggle = (props) => {
-  const { UIComponent } = props
-
+export const useDashboardModuleToggle = (module) => {
   const [ordering] = useApi()
   const [{ token, user }] = useSession()
   const [{ configs }, { refreshConfigs }] = useConfig()
@@ -25,8 +22,8 @@ export const SchoolModuleToggle = (props) => {
   const [, t] = useLanguage()
   const [saving, setSaving] = useState(false)
 
-  const config = configs?.[SCHOOL_MODULE_CONFIG_KEY]
-  const isEnabled = isDashboardFeatureEnabled({ featureKey: 'schools', configs })
+  const config = configs?.[module.configKey]
+  const isEnabled = isDashboardFeatureEnabled({ featureKey: module.key, configs })
   const canToggle = user?.level === 0 && !!config?.id
 
   const saveValue = async (value) => {
@@ -51,24 +48,20 @@ export const SchoolModuleToggle = (props) => {
     }
   }
 
-  const handleEnable = () => saveValue(ENABLED_VALUE)
-  const handleDisable = () => saveValue(DISABLED_VALUE)
+  return {
+    isEnabled,
+    canToggle,
+    config,
+    saving,
+    handleEnable: () => saveValue(ENABLED_VALUE),
+    handleDisable: () => saveValue(DISABLED_VALUE)
+  }
+}
 
-  return (
-    <>
-      {UIComponent && (
-        <UIComponent
-          {...props}
-          isEnabled={isEnabled}
-          canToggle={canToggle}
-          config={config}
-          saving={saving}
-          handleEnable={handleEnable}
-          handleDisable={handleDisable}
-        />
-      )}
-    </>
-  )
+export const SchoolModuleToggle = (props) => {
+  const { UIComponent, module = DASHBOARD_FEATURE_RULES.schools } = props
+  const toggle = useDashboardModuleToggle(module)
+  return UIComponent ? <UIComponent {...props} {...toggle} /> : null
 }
 
 SchoolModuleToggle.propTypes = {

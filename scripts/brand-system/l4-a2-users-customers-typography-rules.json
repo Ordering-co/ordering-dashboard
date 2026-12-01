@@ -301,17 +301,6 @@
    "evidence": "OptionMenu scopes the declaration to its chevron svg; the adjacent span carries the readable menu label."
   },
   {
-   "id": "a2-pres-customerwalletevents-transactionheader-svg-6px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Users/CustomerWalletEvents/styles.js",
-   "component": "TransactionHeader",
-   "property": "font-size",
-   "context": "svg",
-   "match": "6px",
-   "reason": "This font-size controls the inherited icon SVG geometry, not readable text; any change to the component, value, context or cardinality reopens classification.",
-   "evidence": "TransactionHeader scopes 6px to the separator dot svg. Six pixels is not a readable text size in any role; it is glyph geometry."
-  },
-  {
    "id": "a2-pres-customerslisting-verifiedstatusfiltercontainer-button-svg-20px",
    "kind": "static-declaration",
    "file": "src/@/components-dashboard/src/ui/src/components/Users/CustomersListing/styles.js",

@@ -76,7 +76,7 @@ describe('ConfigProvider country lookup', () => {
     renderProvider()
 
     await waitFor(() => expect(screen.getByTestId('country').textContent).toBe('MX'))
-    expect(global.fetch).toHaveBeenCalledWith('https://ipapi.co/json/')
+    expect(global.fetch).toHaveBeenCalledWith('https://ipapi.co/json/', { signal: expect.any(AbortSignal) })
   })
 
   it('defaults to US when the IP lookup fails', async () => {

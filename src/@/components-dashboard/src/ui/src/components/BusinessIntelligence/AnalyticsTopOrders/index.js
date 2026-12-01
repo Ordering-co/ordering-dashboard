@@ -1,4 +1,6 @@
 import React, { useRef } from 'react'
+import { Skeleton, IconButton } from '../../Shared/Product'
+import { Download as BsDownload } from '../../Shared/Icon'
 import { useLanguage } from '../../../../../index'
 import {
   Container,
@@ -13,9 +15,6 @@ import {
   ValueWrapper,
   ValueContainer
 } from './styles'
-import BsDownload from '@meronex/icons/bs/BsDownload'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import { GraphLoadingMessage } from '../GraphLoadingMessage'
 
 export const AnalyticsTopOrders = (props) => {
@@ -44,14 +43,14 @@ export const AnalyticsTopOrders = (props) => {
     document.body.removeChild(downloadLink)
   }
 
+  const actionsDisabled = dataList?.data?.length === 0
+
   return (
-    <Container>
+    <Container aria-busy={dataList?.loading}>
       <AnalyticsTopOrdersHeader>
         <p>{t('TOP_ORDERS', 'Top Orders')}</p>
-        <ActionBlock disabled={dataList?.data.length === 0}>
-          <button type='button' aria-label={t('DOWNLOAD_CSV', 'Download CSV')} onClick={downloadCSV}>
-            <BsDownload />
-          </button>
+        <ActionBlock>
+          <IconButton icon={BsDownload} label={t('DOWNLOAD_CSV', 'Download CSV')} disabled={actionsDisabled} onClick={downloadCSV} />
         </ActionBlock>
       </AnalyticsTopOrdersHeader>
       {
@@ -61,7 +60,7 @@ export const AnalyticsTopOrders = (props) => {
             {
               [...Array(5).keys()].map(i => (
                 <div key={i}>
-                  <Skeleton height={30} />
+                  <Skeleton block='var(--od-x-control-height)' />
                 </div>
               ))
             }

@@ -1,40 +1,24 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
+// redesign tokens only. The amount is a Product TextField (label, border, ring and the error state come from the
+// field); this file only places it.
 export const PaymentCashContainer = styled.div`
-  margin: 20px 0px 0px;
+  margin-block: var(--od-space-5) 0;
 `
 
 export const FormCash = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  label {
-    font-size: var(--od-type-control-size);
-    margin-right: 20px;
-    ${props => props.theme?.rtl && css`
-        margin-left: 20px;
-        margin-right: 0;
-    `}
-  }
 `
 
 export const WrapperInput = styled.div`
-  width: 100%;
-  label {
-    font-size: var(--od-type-control-size);
-  }
-  
-  input {
-    margin-top: 10px;
-    width: 100%;
-    box-sizing: border-box;
-    height: 44px;
-  }
+  inline-size: 100%;
 `
 
 export const ErrorText = styled.p`
-  margin: 10px 0px 0px;
+  margin: var(--od-x-space-2-5) 0 0;
   color: var(--od-danger-functional);
   font-size: var(--od-type-content-size);
-  font-weight: bold;
+  font-weight: var(--od-font-weight-bold);
 `

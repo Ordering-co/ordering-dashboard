@@ -46,73 +46,10 @@
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "WrapperMap",
-            "property": "background-color",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.subtle ?? '#EEE'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperOnlineDrivers",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperOnlineDrivers",
-            "property": "border",
-            "match": "props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperOnlineDrivers",
-            "property": "box-shadow",
-            "match": "props => props.theme?.ordering?.shadow?.[2] ?? '0px 3px 6px #00000029'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
             "component": "WrapperOnlineDrivers",
             "property": "color",
-            "match": "props => props.theme?.ordering?.actionOverride ?? props.theme?.ordering?.semantic?.action?.content ?? props.theme.colors.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapDriverInfo",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperDriverImage",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperDriverImage",
-            "property": "box-shadow",
-            "match": "props => props.theme?.ordering?.shadow?.[1] ?? '0px 3px 6px #00000029'",
-            "context": "<dynamic>",
+            "match": "var(--od-x-tenant-action, var(--od-action-content))",
+            "context": "& > p",
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
@@ -232,22 +169,13 @@
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "FilterContainer",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
             "component": "OrdersContainer",
             "property": "border",
-            "match": "props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors.borderColor",
-            "context": "<dynamic>",
+            "match": "var(--od-x-hairline) solid var(--od-border)",
+            "context": "<root>",
             "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -334,7 +262,7 @@
           {
             "component": "Text",
             "property": "font",
-            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: 600;\n  `",
+            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -365,8 +293,8 @@
           {
             "component": "WrapperMapMarker",
             "property": "outline",
-            "match": "props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
+            "match": "var(--od-focus-ring-width) solid var(--od-focus-ring-color)",
+            "context": "&:focus-visible",
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
@@ -374,7 +302,7 @@
           {
             "component": "WrapperMapMarker",
             "property": "border-top",
-            "match": "solid 22px var(--od-marker-status)",
+            "match": "solid var(--marker-pointer) var(--od-marker-status)",
             "context": "&:after",
             "count": 1,
             "reason": "W1-2 (T1-2-4): the marker state colour is one shared product-token mapping (mapMarkerShared.js markerStatusColor, keyed by data-status); this exact interpolation is pinned and any change reopens review.",
@@ -383,7 +311,7 @@
           {
             "component": "WrapperMapMarker",
             "property": "border-left",
-            "match": "solid 22px transparent",
+            "match": "solid var(--marker-pointer) transparent",
             "context": "&:after",
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -392,7 +320,7 @@
           {
             "component": "WrapperMapMarker",
             "property": "border-right",
-            "match": "solid 22px transparent",
+            "match": "solid var(--marker-pointer) transparent",
             "context": "&:after",
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -400,36 +328,9 @@
           },
           {
             "component": "DriverInfo",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DriverInfo",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DriverInfo",
             "property": "border",
-            "match": "props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DriverInfo",
-            "property": "box-shadow",
-            "match": "props => props.theme?.ordering?.shadow?.[2] ?? '0px 2px 2px #00000029'",
-            "context": "<dynamic>",
+            "match": "var(--od-x-hairline) solid var(--od-border)",
+            "context": "<root>",
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
@@ -437,7 +338,7 @@
           {
             "component": "Text",
             "property": "color-block",
-            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: 600;\n  `",
+            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -505,142 +406,70 @@
           {
             "component": "Option",
             "property": "font",
-            "match": "({ isPhoneView }) => isPhoneView && css`\n    width: 100%;\n  `",
+            "match": "({ isPhoneView }) => isPhoneView && css`\n    inline-size: 100%;\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The delivery and maps typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact conditional block contains state or layout declarations and no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
             "component": "Option",
             "property": "font",
-            "match": "({ isRemove }) => isRemove && css`\n    color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors.danger};\n    padding: 3px 10px;\n    font-size: var(--od-type-control-size);\n  `",
+            "match": "({ isRemove }) => isRemove && css`\n    color: var(--od-danger-functional);\n    padding: var(--od-x-space-half) var(--od-x-space-2-5);\n    font-size: var(--od-type-control-size);\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The delivery and maps typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact conditional block contains an already governed typography role plus non-typographic state or layout declarations.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
             "component": "Option",
             "property": "font",
-            "match": "({ small }) => small && css`\n    padding: ${({ padding }) => padding || '5px 0px'};\n    img {\n      width: 25px;\n    }\n  `",
+            "match": "({ small }) => small && css`\n    padding: ${({ padding }) => padding || 'var(--od-x-space-1-5) 0'};\n    img {\n      width: var(--od-x-avatar);\n    }\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The delivery and maps typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact conditional block contains state or layout declarations and no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "Option",
+            "property": "font",
+            "match": "PHONE_DOWN_PX",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact breakpoint media-query interpolation (a utils/breakpoints constant or helper call) carries no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
             "component": "DriverName",
             "property": "font",
-            "match": "({ small }) => small && css`\n    font-weight: 400;\n  `",
+            "match": "({ small }) => small && css`\n    font-weight: var(--od-font-weight-regular);\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The delivery and maps typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact conditional block contains state or layout declarations and no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "DriverName",
+            "property": "font",
+            "match": "PHONE_DOWN_PX",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact breakpoint media-query interpolation (a utils/breakpoints constant or helper call) carries no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           },
           {
             "component": "WrapperDriverImage",
             "property": "font",
-            "match": "({ small }) => small && css`\n    width: 24px;\n    height: 24px;\n    border-radius: 8px;\n    svg {\n      padding: 3px;\n    }\n  `",
+            "match": "({ small }) => small && css`\n    width: var(--od-x-avatar);\n    height: var(--od-x-avatar);\n    border-radius: var(--od-radius-component);\n    svg {\n      padding: var(--od-x-space-half);\n    }\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The delivery and maps typography inventory pins expression, context and cardinality while readable sizes use central roles."
+            "reason": "This exact conditional block contains state or layout declarations and no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "Option",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Option",
-            "property": "color-block",
-            "match": "({ isPhoneView }) => isPhoneView && css`\n    width: 100%;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Option",
-            "property": "color-block",
-            "match": "({ isRemove }) => isRemove && css`\n    color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors.danger};\n    padding: 3px 10px;\n    font-size: var(--od-type-control-size);\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Option",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors.danger",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Option",
-            "property": "color-block",
-            "match": "({ small }) => small && css`\n    padding: ${({ padding }) => padding || '5px 0px'};\n    img {\n      width: 25px;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DriverNameContainer",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? '#263238'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DriverName",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DriverName",
-            "property": "color-block",
-            "match": "({ small }) => small && css`\n    font-weight: 400;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperDriverImage",
-            "property": "box-shadow",
-            "match": "props => props.theme?.ordering?.shadow?.[1] ?? '0px 1px 4px rgba(0, 0, 0, 0.1)'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperDriverImage",
-            "property": "color-block",
-            "match": "({ small }) => small && css`\n    width: 24px;\n    height: 24px;\n    border-radius: 8px;\n    svg {\n      padding: 3px;\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
           {
             "component": "jsx-prop",
             "property": "color-block",
@@ -649,6 +478,69 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+          },
+          {
+            "component": "Option",
+            "property": "color-block",
+            "match": "({ isPhoneView }) => isPhoneView && css`\n    inline-size: 100%;\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact conditional block contains layout or state composition; governed colors remain explicit and any data color is separately preserved.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "Option",
+            "property": "color-block",
+            "match": "({ isRemove }) => isRemove && css`\n    color: var(--od-danger-functional);\n    padding: var(--od-x-space-half) var(--od-x-space-2-5);\n    font-size: var(--od-type-control-size);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact conditional block contains layout or state composition; governed colors remain explicit and any data color is separately preserved.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "Option",
+            "property": "color-block",
+            "match": "({ small }) => small && css`\n    padding: ${({ padding }) => padding || 'var(--od-x-space-1-5) 0'};\n    img {\n      width: var(--od-x-avatar);\n    }\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact conditional block contains layout or state composition; governed colors remain explicit and any data color is separately preserved.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "Option",
+            "property": "color-block",
+            "match": "PHONE_DOWN_PX",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact breakpoint media-query interpolation carries no color; any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "DriverName",
+            "property": "color-block",
+            "match": "({ small }) => small && css`\n    font-weight: var(--od-font-weight-regular);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact conditional block contains layout or state composition; governed colors remain explicit and any data color is separately preserved.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "DriverName",
+            "property": "color-block",
+            "match": "PHONE_DOWN_PX",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact breakpoint media-query interpolation carries no color; any change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "WrapperDriverImage",
+            "property": "color-block",
+            "match": "({ small }) => small && css`\n    width: var(--od-x-avatar);\n    height: var(--od-x-avatar);\n    border-radius: var(--od-radius-component);\n    svg {\n      padding: var(--od-x-space-half);\n    }\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact conditional block contains layout or state composition; governed colors remain explicit and any data color is separately preserved.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -776,17 +668,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "WrapperMap",
-            "property": "background-color",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.subtle ?? '#EEE'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -890,11 +772,11 @@
           {
             "component": "Container",
             "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 8px;\n  `\n    : css`\n    margin-right: 8px;\n  `",
+            "match": "props => props.theme?.rtl\n? css`\n    margin-left: var(--od-space-2);\n  `\n    : css`\n    margin-right: var(--od-space-2);\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact complete interpolation contains only rtl margin composition and no readable-text size; any change reopens classification.",
-            "evidence": "Main (41497d0d..the dashboard,  settings hub) replaced the API-key modal with this banner; the guard pins main literals as shipped."
+            "reason": "This exact conditional block contains state or layout declarations and no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       },
@@ -903,11 +785,20 @@
           {
             "component": "Container",
             "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 8px;\n  `\n    : css`\n    margin-right: 8px;\n  `",
+            "match": "props => props.theme?.rtl\n? css`\n    margin-left: var(--od-space-2);\n  `\n    : css`\n    margin-right: var(--od-space-2);\n  `",
             "context": "<dynamic>",
             "count": 1,
-            "reason": "This exact expression comes from main's Maps-key WarningBanner (, 5051998d); it is pinned as shipped by main and any change reopens review.",
-            "evidence": "Main (41497d0d..the dashboard,  settings hub) replaced the API-key modal with this banner; the guard pins main literals as shipped."
+            "reason": "This exact conditional block contains layout or state composition; governed colors remain explicit and any data color is separately preserved.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "WarningBanner",
+            "property": "border",
+            "match": "var(--od-x-hairline) solid var(--od-warning-signal)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -950,15 +841,6 @@
         ],
         "exceptions": [
           {
-            "component": "Text",
-            "property": "font",
-            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: 600;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-            "evidence": "The delivery and maps typography inventory pins expression, context and cardinality while readable sizes use central roles."
-          },
-          {
             "component": "WrapperMapMarker",
             "property": "font",
             "match": "markerStatusColor",
@@ -966,20 +848,20 @@
             "count": 1,
             "reason": "This exact complete interpolation is the shared marker status colour block (custom properties only) and carries no readable-text size; any change reopens classification.",
             "evidence": "W1-2 (T1-2-4): the block declares only --od-marker-status values per data-status."
+          },
+          {
+            "component": "Text",
+            "property": "font",
+            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact conditional block contains state or layout declarations and no readable-text size; any change reopens typography classification.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "WrapperMapMarker",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
           {
             "component": "WrapperMapMarker",
             "property": "color-block",
@@ -988,96 +870,6 @@
             "count": 1,
             "reason": "W1-2 (T1-2-4): the marker state colour is one shared product-token mapping (mapMarkerShared.js markerStatusColor, keyed by data-status); this exact interpolation is pinned and any change reopens review.",
             "evidence": "Both markers read --od-marker-status from the same shared block, whose delayed, offline, busy and available values are var(--od-*) status tokens; the accessible name still carries the state in text."
-          },
-          {
-            "component": "WrapperMapMarker",
-            "property": "outline",
-            "match": "props => props.theme?.ordering?.semantic?.action?.focus ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperMapMarker",
-            "property": "border-top",
-            "match": "solid 22px var(--od-marker-status)",
-            "context": "&:after",
-            "count": 1,
-            "reason": "W1-2 (T1-2-4): the marker state colour is one shared product-token mapping (mapMarkerShared.js markerStatusColor, keyed by data-status); this exact interpolation is pinned and any change reopens review.",
-            "evidence": "Both markers read --od-marker-status from the same shared block, whose delayed, offline, busy and available values are var(--od-*) status tokens; the accessible name still carries the state in text."
-          },
-          {
-            "component": "WrapperMapMarker",
-            "property": "border-left",
-            "match": "solid 22px transparent",
-            "context": "&:after",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "WrapperMapMarker",
-            "property": "border-right",
-            "match": "solid 22px transparent",
-            "context": "&:after",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "MapMarkerImgStyled",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "InfoContainer",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.surface?.default ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "InfoContainer",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "InfoContainer",
-            "property": "border",
-            "match": "props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "InfoContainer",
-            "property": "box-shadow",
-            "match": "props => props.theme?.ordering?.shadow?.[2] ?? '0px 2px 2px #00000029'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Text",
-            "property": "color-block",
-            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: 600;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
           },
           {
             "component": "jsx-prop",
@@ -1087,6 +879,69 @@
             "count": 1,
             "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
+          },
+          {
+            "component": "WrapperMapMarker",
+            "property": "border",
+            "match": "calc(var(--od-x-indicator) * 1.5) solid var(--od-marker-status)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "WrapperMapMarker",
+            "property": "outline",
+            "match": "var(--od-focus-ring-width) solid var(--od-focus-ring-color)",
+            "context": "&:focus-visible",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "WrapperMapMarker",
+            "property": "border-top",
+            "match": "solid var(--marker-pointer) var(--od-marker-status)",
+            "context": "&:after",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "WrapperMapMarker",
+            "property": "border-left",
+            "match": "solid var(--marker-pointer) transparent",
+            "context": "&:after",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "WrapperMapMarker",
+            "property": "border-right",
+            "match": "solid var(--marker-pointer) transparent",
+            "context": "&:after",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "InfoContainer",
+            "property": "border",
+            "match": "var(--od-x-hairline) solid var(--od-border)",
+            "context": "<root>",
+            "count": 1,
+            "reason": "This exact complete expression reads only --od-* Design System tokens (width, color and focus-ring tokens, no literal color); any branch, token or cardinality change reopens review.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
+          },
+          {
+            "component": "Text",
+            "property": "color-block",
+            "match": "({ fontWeight }) => fontWeight && css`\n    font-weight: var(--od-font-weight-semibold);\n  `",
+            "context": "<dynamic>",
+            "count": 1,
+            "reason": "This exact conditional block contains layout or state composition; governed colors remain explicit and any data color is separately preserved.",
+            "evidence": "The Orders surfaces moved to Design System tokens; this expression was re-pinned to the current source and checked with verifyMigration."
           }
         ]
       }
@@ -1110,15 +965,6 @@
       },
       "semanticColorPolicy": {
         "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'primary'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, status, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The delivery and maps semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
           {
             "component": "jsx-prop",
             "property": "color-block",

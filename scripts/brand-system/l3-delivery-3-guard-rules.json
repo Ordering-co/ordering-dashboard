@@ -162,245 +162,6 @@
       }
     },
     {
-      "id": "l3-delivery-3-delivery-driversgroupsdeliveryzonedetails-styles-js",
-      "kind": "pilot-guard",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsDeliveryZoneDetails/styles.js",
-      "allowedBaseUiSources": [],
-      "typographyPolicy": {
-        "roles": [
-          "control",
-          "controlValue",
-          "content",
-          "secondary",
-          "sectionTitle",
-          "title",
-          "identifier"
-        ],
-        "exceptions": [
-          {
-            "component": "Header",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 35px;\n  `\n: css`\n    margin-right: 35px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "Tab",
-            "property": "font",
-            "match": "inherit",
-            "context": "<root>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "Tab",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 30px;\n  `\n: css`\n    margin-right: 30px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "Tab",
-            "property": "font",
-            "match": "({ active }) => active && css`\n    font-weight: 500;\n\n    &::after {\n      content: \"\";\n      background: ${props => props.theme?.ordering?.semantic?.text?.default ?? '#344050'};\n      height: 1px;\n      position: absolute;\n      width: 100%;\n      bottom: -1px;\n      ${props => props.theme?.rtl\n? css`\n        right: 0;\n      `\n: css`\n        left: 0;\n      `}\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "Tab",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n        right: 0;\n      `\n: css`\n        left: 0;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "Tab",
-            "property": "font",
-            "match": "({ active }) => !active && css`\n    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "font-size",
-            "match": "20px",
-            "context": "button > svg",
-            "count": 1,
-            "reason": "This exact font-size controls reviewed glyph or control geometry rather than readable text.",
-            "evidence": "The Delivery-3 typography inventory centralizes every readable size on a role while the reviewed icon dimensions stay literal."
-          }
-        ]
-      },
-      "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "Header",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Header",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 35px;\n  `\n: css`\n    margin-right: 35px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation carries reviewed layout, direction or state composition rather than a color decision.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "TabContainer",
-            "property": "border-bottom",
-            "match": "props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    margin-left: 30px;\n  `\n: css`\n    margin-right: 30px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation carries reviewed layout, direction or state composition rather than a color decision.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "color-block",
-            "match": "({ active }) => active && css`\n    font-weight: 500;\n\n    &::after {\n      content: \"\";\n      background: ${props => props.theme?.ordering?.semantic?.text?.default ?? '#344050'};\n      height: 1px;\n      position: absolute;\n      width: 100%;\n      bottom: -1px;\n      ${props => props.theme?.rtl\n? css`\n        right: 0;\n      `\n: css`\n        left: 0;\n      `}\n    }\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? '#344050'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n        right: 0;\n      `\n: css`\n        left: 0;\n      `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation carries reviewed layout, direction or state composition rather than a color decision.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "color-block",
-            "match": "({ active }) => !active && css`\n    color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray};\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "Tab",
-            "property": "outline",
-            "match": "props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "background",
-            "match": "props => darken(0.04, props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors?.secundary)",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "background",
-            "match": "props => darken(0.1, props.theme?.ordering?.semantic?.surface?.subtle ?? props.theme.colors?.secundary)",
-            "context": "<dynamic>",
-            "count": 2,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "border",
-            "match": "props => props.theme?.ordering?.semantic?.border?.default ?? props.theme.colors?.borderColor",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "box-shadow",
-            "match": "props => props.theme?.ordering?.shadow?.[2] ?? '0px 4px 10px rgba(0, 0, 0, 0.12)'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "ActionSelectorWrapper",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.state?.danger?.signal ?? '#E63757'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          }
-        ]
-      }
-    },
-    {
       "id": "l3-delivery-3-delivery-driversgroupslist-index-js",
       "kind": "pilot-guard",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsList/index.js",
@@ -952,99 +713,17 @@
           "title",
           "identifier"
         ],
-        "exceptions": [
-          {
-            "component": "CheckboxWrapper",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-right: 10px;\n    `\n: css`\n      margin-left: 10px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "DotLine",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n    right: 18px;\n  `\n: css`\n    left: 18px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "StepItem",
-            "property": "font",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-right: 50px;\n    `\n: css`\n      margin-left: 50px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
-            "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          }
-        ]
+        "exceptions": []
       },
       "semanticColorPolicy": {
         "exceptions": [
           {
-            "component": "CheckboxWrapper",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors?.lightGray",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "CheckboxWrapper",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-right: 10px;\n    `\n: css`\n      margin-left: 10px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation carries reviewed layout, direction or state composition rather than a color decision.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DotLine",
-            "property": "background-color",
-            "match": "props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "DotLine",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n    right: 18px;\n  `\n: css`\n    left: 18px;\n  `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation carries reviewed layout, direction or state composition rather than a color decision.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
             "component": "StepItem",
             "property": "border",
-            "match": "props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
+            "match": "var(--od-x-hairline) solid var(--od-action)",
+            "context": "div.number",
             "count": 1,
             "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "StepItem",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.background ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "StepItem",
-            "property": "color-block",
-            "match": "props => props.theme?.rtl\n? css`\n      margin-right: 50px;\n    `\n: css`\n      margin-left: 50px;\n    `",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact complete interpolation carries reviewed layout, direction or state composition rather than a color decision.",
             "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
           }
         ]
@@ -1105,15 +784,6 @@
             "count": 1,
             "reason": "This exact complete interpolation contains reviewed layout, direction or state composition and no ungoverned readable-text size.",
             "evidence": "The Delivery-3 typography inventory pins expression, context and cardinality; a nested readable size would reopen classification."
-          },
-          {
-            "component": "GpsButtonStyle",
-            "property": "font-size",
-            "match": "25px",
-            "context": "svg",
-            "count": 1,
-            "reason": "This exact font-size controls reviewed glyph or control geometry rather than readable text.",
-            "evidence": "The Delivery-3 typography inventory centralizes every readable size on a role while the reviewed icon dimensions stay literal."
           }
         ]
       },
@@ -1121,47 +791,11 @@
         "exceptions": [
           {
             "component": "GpsButtonStyle",
-            "property": "background",
-            "match": "props => props.theme?.ordering?.semantic?.background ?? props.theme.colors?.backgroundPage ?? '#FFF'",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "GpsButtonStyle",
-            "property": "border-color",
-            "match": "props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "GpsButtonStyle",
-            "property": "outline",
-            "match": "props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "GpsButtonStyle",
             "property": "color-block",
             "match": "props => props.theme?.rtl && css`\n    left: 0;\n    right: initial;\n  `",
             "context": "<dynamic>",
             "count": 1,
             "reason": "This exact complete interpolation carries reviewed layout, direction or state composition rather than a color decision.",
-            "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
-          },
-          {
-            "component": "GpsButtonStyle",
-            "property": "color",
-            "match": "props => props.theme?.ordering?.semantic?.action?.default ?? props.theme.colors?.primary",
-            "context": "<dynamic>",
-            "count": 1,
-            "reason": "This exact expression resolves through the Ordering.co semantic, shadow or motion role and keeps the prior value only as an offline fallback.",
             "evidence": "The Delivery-3 semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation."
           }
         ]

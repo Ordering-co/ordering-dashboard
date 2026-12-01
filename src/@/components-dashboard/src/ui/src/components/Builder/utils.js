@@ -3,6 +3,8 @@
  * per-platform values an app inherits.
  */
 
+import { getConfiguredBuilderDomain, getReadyBuilderDomain } from '../../../../utils/builderSites'
+
 const defaultT = (_key, fallback) => fallback
 
 export const BUILDER_TYPE_OPTIONS = [
@@ -107,21 +109,16 @@ export const byKind = (kind, web, app) => kind === 'app' ? app : web
  * its name, or null. The product gives it as a string; a domain answer's
  * `own` (`{ name, status }`) is read too.
  */
-export const getOwnDomain = (product) => {
-  const domain = product?.domain
-  if (!domain) return null
-  const name = typeof domain === 'string' ? domain : domain.name
-  return typeof name === 'string' && name.trim() ? name.trim() : null
-}
+export const getOwnDomain = getConfiguredBuilderDomain
 
-/**
- * A website's domains: its own (`domain`) when set, and its temporary one,
- * which it is always online at. `[{ domain, temporary }]`.
- */
-export const getProductDomains = (product) => [
-  getOwnDomain(product) && { domain: getOwnDomain(product), temporary: false },
-  product?.temporal_domain && { domain: product.temporal_domain, temporary: true }
-].filter(Boolean)
+/** A website's reachable domains: its own once active, then its temporary address. */
+export const getProductDomains = (product) => {
+  const domain = getReadyBuilderDomain(product)
+  return [
+    domain && { domain, temporary: false },
+    product?.temporal_domain && { domain: product.temporal_domain, temporary: true }
+  ].filter(Boolean)
+}
 
 /** An `https://` link for a domain the API gives without scheme. */
 export const getDomainUrl = (domain) => /^https?:\/\//i.test(domain) ? domain : `https://${domain}`
@@ -518,10 +515,25 @@ export const BUILDER_WEB_TABS = [
   BUILDER_THEME_TAB
 ]
 
-/** Tabs of a website's detail: Theme only with themes. */
-export const getWebDetailTabs = (hasThemes) => hasThemes
-  ? BUILDER_WEB_TABS
-  : BUILDER_WEB_TABS.filter(tab => tab.value !== BUILDER_THEME_TAB.value)
+/** The Pages and Navigation tabs: only a Full Website has its own pages and menus. */
+export const BUILDER_FULL_WEBSITE_TABS = [
+  { value: 'pages', label: (t) => t('BUILDER_TAB_PAGES', 'Pages') },
+  { value: 'navigation', label: (t) => t('BUILDER_TAB_NAVIGATION', 'Navigation') }
+]
+
+/** The Modals tab: only a website whose schema has `site.modals`. */
+export const BUILDER_MODALS_TAB = { value: 'modals', label: (t) => t('BUILDER_TAB_MODALS', 'Modals') }
+
+/** Whether a website opens on its own pages (`settings.experience`), not straight on the menu. */
+export const getProductIsFullWebsite = (product) => product?.settings?.experience === 'full_website'
+
+/** Tabs of a website's detail: Theme only with themes, Pages and Navigation (after Website settings) only on a Full Website, Modals (last) only with `site.modals` in its schema. */
+export const getWebDetailTabs = (hasThemes, fullWebsite = false, hasModals = false) => [
+  ...BUILDER_WEB_TABS
+    .filter(tab => hasThemes || tab.value !== BUILDER_THEME_TAB.value)
+    .flatMap(tab => (tab.value === 'site' && fullWebsite ? [tab, ...BUILDER_FULL_WEBSITE_TABS] : [tab])),
+  ...(hasModals ? [BUILDER_MODALS_TAB] : [])
+]
 
 export const getWebDetailTab = (value, tabs = BUILDER_WEB_TABS) =>
   tabs.some(tab => tab.value === value) ? value : 'general'
@@ -944,7 +956,9 @@ export const getDomainErrorMessage = (codes = [], domain = '', t = defaultT) => 
     message = (isRootDomain(domain)
       ? t('BUILDER_DOMAIN_ERROR_ROOT', '_domain_ is a root domain, and a root domain can’t have a CNAME record.')
       : t('BUILDER_DOMAIN_ERROR_CNAME', 'We couldn’t find a CNAME record for _domain_.')).replace('_domain_', domain)
-  } else if (has('domain.unsupported')) message = t('BUILDER_DOMAIN_ERROR_UNSUPPORTED', 'This website’s domain is managed by support. Contact support to change it.')
+  } else if (has('domain.txt_missing')) message = t('BUILDER_DOMAIN_ERROR_TXT_MISSING', "We couldn't find the TXT record yet. DNS changes can take a few minutes.")
+  else if (has('domain.transfer_unavailable')) message = t('BUILDER_DOMAIN_ERROR_TRANSFER_UNAVAILABLE', "This domain can't be moved automatically. Contact support.")
+  else if (has('domain.unsupported')) message = t('BUILDER_DOMAIN_ERROR_UNSUPPORTED', 'This website’s domain is managed by support. Contact support to change it.')
   else message = t('BUILDER_DOMAIN_SAVE_ERROR', 'We couldn’t save the domain. Try again.')
   return { message, inField }
 }

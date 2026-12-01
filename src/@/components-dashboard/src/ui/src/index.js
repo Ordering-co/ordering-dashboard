@@ -201,7 +201,6 @@ import {
   BusinessDeliveryPickupMore,
   BusinessDetail,
   BusinessDetails,
-  BusinessFrontLayout,
   BusinessMenu,
   BusinessNotifications,
   BusinessOrderingChannels,
@@ -360,16 +359,13 @@ import {
   Personalization,
   Confirm,
   Schedule,
-  SearchBar,
   AutoScroll,
   DragScroll,
   LearnDropDown,
   CitySelector,
   ColumnAllowSettingPopover,
-  Pagination,
   ImageCrop,
   NotFoundSource,
-  RangeCalendar,
   InputPhoneNumber,
   IntegrationLogs,
   TaxBillRows,
@@ -393,8 +389,6 @@ import { useOnlineStatus } from './hooks/useOnlineStatus'
 import { useWindowSize } from './hooks/useWindowSize'
 
 // styles
-import { Button, IconButton } from './styles/Buttons'
-import { Input, InputGroup, InputPrimary, InputGroupLeft, InputGroupPrimary, InputGroupRight, InputSecundary, TextArea } from './styles/Inputs'
 import { Select } from './styles/Select'
 import { Tab, Tabs } from './styles/Tabs'
 import { Toast } from './styles/Toast'
@@ -596,7 +590,6 @@ export {
   BusinessDeliveryPickupMore,
   BusinessDetail,
   BusinessDetails,
-  BusinessFrontLayout,
   BusinessMenu,
   BusinessAdd,
   BusinessNotifications,
@@ -757,16 +750,13 @@ export {
   Personalization,
   Confirm,
   Schedule,
-  SearchBar,
   AutoScroll,
   DragScroll,
   LearnDropDown,
   CitySelector,
   ColumnAllowSettingPopover,
-  Pagination,
   ImageCrop,
   NotFoundSource,
-  RangeCalendar,
   InputPhoneNumber,
   IntegrationLogs,
   TaxBillRows,
@@ -822,19 +812,9 @@ export {
   useWindowSize,
 
   // styles
-  Button,
-  IconButton,
-  Input,
-  InputGroup,
-  InputPrimary,
-  InputGroupLeft,
-  InputGroupPrimary,
-  InputGroupRight,
-  InputSecundary,
   Select,
   Tab,
   Tabs,
-  TextArea,
   Toast,
   Switch,
   Checkbox

@@ -6,7 +6,8 @@ export const progressRingStyle = (theme, { percentColor, fontSize } = {}) => {
   const roles = resolveFeedbackTheme(theme)
   const labelSize = fontSize
     ? typeof fontSize === 'number' ? `${fontSize}px` : fontSize
-    : '14px'
+    // --od-font-size-2 is exactly 14px.
+    : 'var(--od-font-size-2)'
   return cssVariables('progress-ring', {
     font: roles.fontFamily,
     'label-color': percentColor || roles.actionContent,

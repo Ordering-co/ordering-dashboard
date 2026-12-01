@@ -8,7 +8,7 @@ import {
 
 import { BillingCardForm as CardFormController } from '../../../../../../../components/BillingCardForm'
 
-import { Button } from '~ui'
+import { Button } from '../../../../Shared/Product/Button'
 
 import {
   FormStripe,
@@ -76,7 +76,7 @@ const CardFormUI = (props) => {
       </FormRow>
       <FormActions>
         <Button
-          color={isFocus ? 'primary' : 'secundaryLight'}
+          variant={isFocus ? 'primary' : 'secondary'}
           type='submit'
           disabled={loading}
         >

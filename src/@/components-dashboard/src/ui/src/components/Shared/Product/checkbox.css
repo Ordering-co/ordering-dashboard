@@ -32,13 +32,18 @@
   background: var(--od-bg);
 }
 
+/* : the tenant accent, same token and fallback as the primary button (product.css), so the
+   checkbox fill follows the tenant color instead of the fixed Ordering blue; the mark stays white (--od-action-foreground). */
 .odc-checkbox[data-checked] .odc-checkbox-box,
 .odc-checkbox[data-indeterminate] .odc-checkbox-box {
-  border-color: var(--od-action);
-  background: var(--od-action);
+  border-color: var(--od-x-tenant-action, var(--od-action));
+  background: var(--od-x-tenant-action, var(--od-action));
 }
 
-.odc-checkbox-mark { display: grid; place-items: center; }
+/* : the labelled variant (ProductSettingsRow) sets its own `color: var(--od-text)` on this same
+   button for the row text, which currentColor would otherwise hand to the mark's icon too. Pin the mark to
+   the fill's own foreground so it stays white/readable regardless of the row text color. */
+.odc-checkbox-mark { display: grid; place-items: center; color: var(--od-action-foreground); }
 
 .odc-checkbox-mark .odc-icon {
   inline-size: var(--od-x-icon-xs);

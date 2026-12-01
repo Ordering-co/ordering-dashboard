@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import * as dashboardFeatureAccess from '../dashboardFeatureAccess'
+import { getDashboardNavSections, getDashboardRouteLevels } from '../dashboardNavigation'
 
 const {
   BUILDER_ALLOWED_LEVELS,
   DASHBOARD_FEATURE_RULES,
+  DASHBOARD_MODULES,
   SCHOOLS_ALLOWED_LEVELS,
   canAccessBuilder,
   canAccessSchoolsPage,
@@ -54,7 +56,7 @@ describe('isDashboardFeatureEnabled', () => {
   })
 
   it('lets a later setting lock be added in the rules map', () => {
-    expect(DASHBOARD_FEATURE_RULES.schools).toEqual({
+    expect(DASHBOARD_FEATURE_RULES.schools).toMatchObject({
       mode: 'setting',
       configKey: 'school_module_enabled'
     })
@@ -74,6 +76,25 @@ describe('isDashboardFeatureEnabled', () => {
         claude_plugins: { mode: 'setting', configKey: 'claude_plugins_module' }
       }
     })).toBe(true)
+  })
+})
+
+describe('Dashboard module registry', () => {
+  it('uses the Schools feature rule for the module catalog, navigation and route access', () => {
+    expect(DASHBOARD_MODULES.map(module => module.key)).toEqual(['schools'])
+    const [module] = DASHBOARD_MODULES
+    expect(module.configKey).toBe('school_module_enabled')
+    expect(getDashboardRouteLevels(module.route)).toBe(module.allowedLevels)
+    const sections = getDashboardNavSections({
+      user: { level: 0 },
+      configs: { [module.configKey]: { value: '1' } }
+    })
+    expect(sections[module.navSection].items[0]).toMatchObject({
+      pageName: module.key,
+      url: module.route,
+      icon: module.icon,
+      aliases: module.aliases
+    })
   })
 })
 

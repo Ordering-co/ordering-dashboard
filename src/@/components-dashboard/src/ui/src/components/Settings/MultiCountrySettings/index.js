@@ -1,11 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLanguage, MultiCountrySettings as MultiCountrySettingsController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import BsChevronRight from '@meronex/icons/bs/BsChevronRight'
+import { ChevronRight } from '../../Shared/Icon'
 import { CountrySettingDetail } from '../CountrySettingDetail'
-import { Alert, SideBar } from '../../Shared'
-import { ConfirmDialog } from '../../Shared/Product'
+import { AlertDialog, ConfirmDialog, Sheet, Skeleton } from '../../Shared/Product'
 import { translateApiMessage } from '../../../../../utils/translateApiMessage'
 import { useSettingsHubForm } from '../SettingsHubForm/SettingsHubFormContext' // n.1 (D-56 a)
 import { useHubFormReport, useSavedNotice } from '../SettingsHubForm/useHubFormReport'
@@ -90,6 +87,9 @@ const MultiCountrySettingsUI = (props) => {
   const isDirty = changedConfigs.length > 0
   const saving = saveState.saving
   const selectedCountryName = countryState?.countries?.find(country => country?.id === selectedCountryId)?.name || ''
+  // the Sheet keeps its title while it slides out, when the selection is already gone
+  const sheetTitleRef = useRef('')
+  if (selectedCountryName) sheetTitleRef.current = selectedCountryName
 
   const saved = useSavedNotice({ saving, succeeded: product && !saveState.error && !isDirty })
   useHubFormReport('multi_country', { dirty: isDirty, saving })
@@ -195,7 +195,7 @@ const MultiCountrySettingsUI = (props) => {
             */}
             {[...Array(5).keys()].map(i => (
               <SiteItem key={i} disabled>
-                <Skeleton width={100} height={14} />
+                <Skeleton size='30%' />
               </SiteItem>
             ))}
           </SitesWrapper>
@@ -213,21 +213,21 @@ const MultiCountrySettingsUI = (props) => {
                 )}
               >
                 <span>{country?.name}</span>
-                <BsChevronRight />
+                <ChevronRight aria-hidden='true' />
               </SiteItem>
             ))}
           </SitesWrapper>
             )}
       </SitesListContainer>
-      {selectedCountryId && (
-        <SideBar
-          isBorderShow
-          open={selectedCountryId}
-          onClose={() => requestCloseRef.current()}
-        >
-          {product
-            ? (
-              // the legacy SideBar lays its children in a row: the form and its bar go in one column that takes the panel's width
+      <Sheet
+        open={selectedCountryId != null}
+        onOpenChange={(next) => { if (!next) requestCloseRef.current() }}
+        title={selectedCountryName || sheetTitleRef.current || t('SETTINGS', 'All Settings')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        {selectedCountryId != null && (product
+          ? (
+              // the form and its bar go in one column that takes the panel's width
               <HubFormColumn>
                 {/* inside the hub the form stays mounted while it saves (inert, aria-busy), so there is no skeleton */}
                 <div
@@ -254,16 +254,15 @@ const MultiCountrySettingsUI = (props) => {
                   onSave={handleSave}
                 />
               </HubFormColumn>
-              )
-            : (
+            )
+          : (
               <CountrySettingDetail
                 selectedCountryId={selectedCountryId}
                 countryConfigState={countryConfigState}
                 handleChangeConfig={handleChangeConfig}
               />
-              )}
-        </SideBar>
-      )}
+            ))}
+      </Sheet>
       {product && (
         <ConfirmDialog
           open={leaveTarget !== null}
@@ -279,14 +278,13 @@ const MultiCountrySettingsUI = (props) => {
             .replace('_section_', lastLeaveRef.current.countryName)}
         </ConfirmDialog>
       )}
-      <Alert
+      <AlertDialog
         title={t('SETTINGS', 'Settings')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

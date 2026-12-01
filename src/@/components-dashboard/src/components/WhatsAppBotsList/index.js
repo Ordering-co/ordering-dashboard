@@ -159,8 +159,8 @@ export const WhatsAppBotsList = (props) => {
         pagination: {
           currentPage: content?.pagination?.current_page ?? page,
           pageSize: content?.pagination?.page_size ?? size,
-          totalPages: content?.pagination?.total_pages ?? 1,
-          total: content?.pagination?.total ?? agents.length
+          totalPages: content?.pagination?.total_pages ?? null,
+          total: content?.pagination?.total ?? null
         }
       })
       await getBrands(bots, abortController.signal)
@@ -348,6 +348,20 @@ export const WhatsAppBotsList = (props) => {
   }
 
   /**
+   * Add a brand just created by the quick-create dialog (redesign ) to the picker's options, without
+   * a refetch. A brand already in the list (unlikely right after creating it) is left as it is.
+   * @param {Object} brand brand `BusinessBrandGENDetail.onSelectedBrand` handed back
+   */
+  const addBrand = (brand) => {
+    if (!brand?.id) return
+    setBrandsState(prev => (
+      prev.brands.some(existing => existing.id === brand.id)
+        ? prev
+        : { ...prev, loaded: true, brands: [...prev.brands, toBrandOption(brand)] }
+    ))
+  }
+
+  /**
    * Append the next brand page. A second call while one is in flight does nothing.
    */
   const loadMoreBrands = async () => {
@@ -444,6 +458,7 @@ export const WhatsAppBotsList = (props) => {
       reloadBotSettings={() => botId && loadBotSettings(botId)}
       loadBrands={loadBrands}
       loadMoreBrands={loadMoreBrands}
+      addBrand={addBrand}
       createBot={createBot}
       {...connectionProps}
       {...translationProps}

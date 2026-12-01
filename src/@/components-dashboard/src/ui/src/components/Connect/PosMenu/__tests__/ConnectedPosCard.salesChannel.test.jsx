@@ -91,9 +91,14 @@ describe('ConnectedPosCard kind=sales_channel actions', () => {
   it('Push menu is off, with the reason, while the connection is pending or the plugin is off', () => {
     const { rerenderWith } = setup({ link: { ...link, setup_status: 'pending' } })
     expect(screen.getByRole('button', { name: 'Push menu' })).toBeDisabled()
+    // the reason of the state says it once; a plugin's own message keeps the note that says when the push comes back
+    expect(screen.getByText('The connection was started but not finished. Finish the setup to start syncing.')).toBeInTheDocument()
+    expect(screen.queryByText('Available once the sales channel is connected.')).not.toBeInTheDocument()
+    rerenderWith({ link: { ...link, setup_status: 'pending', setup_message: 'Waiting for the channel' } })
     expect(screen.getByText('Available once the sales channel is connected.')).toBeInTheDocument()
     rerenderWith({ link, integration: { ...uberEats, plugin: { ...uberEats.plugin, enabled: false } } })
     expect(screen.getByRole('button', { name: 'Push menu' })).toBeDisabled()
+    expect(screen.getByRole('note')).toHaveTextContent("The Uber Eats plugin is disabled, so this store isn't syncing.")
   })
 
   it('says a connected sales channel is a sales channel, not a POS', () => {

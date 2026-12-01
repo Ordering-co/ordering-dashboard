@@ -214,16 +214,6 @@
    "context": "> h1",
    "match": "20px",
    "replace": "var(--od-type-title-size)"
-  },
-  {
-   "id": "a1-userslistingheader-infocontent-root-12px",
-   "kind": "static-declaration",
-   "file": "src/@/components-dashboard/src/ui/src/components/Users/UsersListingHeader/styles.js",
-   "component": "InfoContent",
-   "property": "font-size",
-   "context": "<root>",
-   "match": "12px",
-   "replace": "var(--od-type-secondary-size)"
   }
  ],
  "preservations": [

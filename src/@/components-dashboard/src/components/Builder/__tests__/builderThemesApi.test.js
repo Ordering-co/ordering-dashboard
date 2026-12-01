@@ -73,7 +73,13 @@ describe('builderApi themes (themes v2)', () => {
     expect(lastCall().options.method).toBe('PUT')
     expect(JSON.parse(lastCall().options.body)).toEqual({ name: 'Night' })
 
-    const values = { components: { button: { colors: { primary: { main: '#00AA00' } } } }, tokens: { color: { secondary: null } } }
+    const values = {
+      components: {
+        button: { colors: { primary: { main: '#00AA00' } } },
+        landing: { base: { show_name_with_logo: false } }
+      },
+      tokens: { color: { secondary: null } }
+    }
     await saveBuilderThemeDraft(ordering, 'tok', 45, 10, values)
     expect(lastCall().url.pathname).toBe(`${THEMES}/10/draft`)
     expect(lastCall().options.method).toBe('PUT')

@@ -1,30 +1,31 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
+import { PHONE_DOWN_PX } from '../../../../../utils/breakpoints'
 
 export const Option = styled.div`
   display: flex;
   align-items: center;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors?.headingColor};
-  padding: ${({ padding }) => padding || '5px 10px'};
+  color: var(--od-text);
+  padding: ${({ padding }) => padding || 'var(--od-x-space-1-5) var(--od-x-space-2-5)'};
   white-space: nowrap;
   ${({ isPhoneView }) => isPhoneView && css`
-    width: 100%;
+    inline-size: 100%;
   `}
   ${({ isRemove }) => isRemove && css`
-    color: ${props => props.theme?.ordering?.semantic?.state?.danger?.functional ?? props.theme.colors.danger};
-    padding: 3px 10px;
+    color: var(--od-danger-functional);
+    padding: var(--od-x-space-half) var(--od-x-space-2-5);
     font-size: var(--od-type-control-size);
   `}
 
   img {
-    width: 45px;
-    border-radius: 8px;
+    width: var(--od-x-avatar-lg);
+    border-radius: var(--od-radius-component);
   }
 
   ${({ small }) => small && css`
-    padding: ${({ padding }) => padding || '5px 0px'};
+    padding: ${({ padding }) => padding || 'var(--od-x-space-1-5) 0'};
     img {
-      width: 25px;
+      width: var(--od-x-avatar);
     }
   `}
 
@@ -32,17 +33,17 @@ export const Option = styled.div`
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    max-width: 350px;
+    max-width: var(--od-x-search);
     font-size: var(--od-type-control-value-size);
   }
 
-  @media (max-width: 576px) {
-    padding: ${({ padding }) => padding || '5px 0px'};
+  @media ${PHONE_DOWN_PX} {
+    padding: ${({ padding }) => padding || 'var(--od-x-space-1-5) 0'};
     ${({ isFilterView }) => isFilterView && css`
-      margin-inline-start: 10px;
+      margin-inline-start: var(--od-x-space-2-5);
     `}
     span {
-      max-width: 280px;
+      max-width: var(--od-x-search-min);
     }
   }
 `
@@ -55,74 +56,74 @@ export const OptionContent = styled.div`
 `
 
 export const CompanyNameContainer = styled.div`
-  line-height: 1.3;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? '#263238'};
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
 `
 
 export const CompanyName = styled.p`
   font-size: var(--od-type-control-value-size);
-  font-weight: 600;
-  line-height: 1.3;
-  color: ${props => props.theme?.ordering?.semantic?.text?.default ?? props.theme.colors.headingColor};
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+  color: var(--od-text);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  max-width: 150px;
-  margin: 0px;
+  max-width: var(--od-x-search-min);
+  margin: 0;
 
   ${({ small }) => small && css`
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
   `}
 
-  @media (max-width: 576px) {
-    max-width: 90px;
+  @media ${PHONE_DOWN_PX} {
+    max-width: calc(var(--od-space-5) * 4);
   }
 `
 export const CompanyText = styled.span`
   font-size: var(--od-type-secondary-size);
-  color: ${props => props.theme?.ordering?.semantic?.text?.muted ?? props.theme.colors.lightGray};
+  color: var(--od-text-muted);
   ${({ small }) => small && css`
     display: none;
   `}
 `
 
 export const WrapperCompanyImage = styled.div`
-  width: 45px;
-  height: 45px;
-  box-shadow: ${props => props.theme?.ordering?.shadow?.[1] ?? '0px 1px 4px rgba(0, 0, 0, 0.1)'};
-  border-radius: 8px;
+  width: var(--od-x-avatar-lg);
+  height: var(--od-x-avatar-lg);
+  box-shadow: var(--od-shadow-1);
+  border-radius: var(--od-radius-component);
   display: flex;
 
   svg {
-    width: 100%;
-    height: 100%;
-    padding: 7px;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--od-space-1);
     box-sizing: border-box;
     border-radius: 50%;
   }
 
   ${({ small }) => small && css`
-    width: 24px;
-    height: 24px;
-    border-radius: 8px;
+    width: var(--od-x-avatar);
+    height: var(--od-x-avatar);
+    border-radius: var(--od-radius-component);
     svg {
-      padding: 3px;
+      padding: var(--od-x-space-half);
     }
   `}
 
-  margin-inline-end: 8px;
+  margin-inline-end: var(--od-space-2);
 `
 const CompanyImageStyled = styled.div`
   display: flex;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   box-sizing: border-box;
   position: relative;
   background-repeat: no-repeat, repeat;
   background-size: cover;
   object-fit: cover;
   background-position: center;
-  border-radius: 8px;
+  border-radius: var(--od-radius-component);
 `
 export const CompanyImage = (props) => {
   return (
@@ -136,10 +137,10 @@ export const CompanyImage = (props) => {
 }
 
 export const PlaceholderTitle = styled(Option)`
-  padding: 10px;
+  padding: var(--od-x-space-2-5);
 
   ${({ isSingle }) => isSingle && css`
-    padding: 0px;
+    padding: 0;
     font-size: var(--od-type-control-value-size);
   `}
 `

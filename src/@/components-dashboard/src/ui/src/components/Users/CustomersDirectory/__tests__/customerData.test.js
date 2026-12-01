@@ -1,7 +1,7 @@
 // redesign UC-B2 (decisions 5, 7): the helpers the customers table and its cards read.
 import { describe, expect, it } from 'vitest'
 
-import { customerName, isCashWalletOn, isPointsWalletOn, phoneOf, walletOf } from '../customerData'
+import { customerName, getCustomerWalletAvailability, isCashWalletOn, phoneOf, walletOf } from '../customerData'
 
 const t = (_key, fallback) => fallback
 
@@ -44,16 +44,37 @@ describe('walletOf', () => {
 })
 
 describe('the wallet flags', () => {
-  // main: the wallets stay on in every project, whatever its add-ons (docs/SETTINGS.md › Addon sections are universal)
   it.each([
     [{ addon_cash_wallet_and_refunds: { value: '1' } }],
     [{ addon_cash_wallet_and_refunds: { value: '' }, addon_points_and_levels: { value: 0 } }],
     [{}],
     [undefined],
     [null]
-  ])('cash and points are on with configs %j', (configs) => {
+  ])('the table still shows Cash with configs %j', (configs) => {
     expect(isCashWalletOn(configs)).toBe(true)
-    expect(isPointsWalletOn(configs)).toBe(true)
+  })
+})
+
+describe('customer profile wallet availability', () => {
+  const active = {
+    cash_wallet: { value: true },
+    wallet_enabled: { value: '1' },
+    wallet_cash_enabled: { value: '1' },
+    wallet_credit_point_enabled: { value: '1' }
+  }
+
+  it('waits for authenticated configuration, regardless of cached flags', () => {
+    expect(getCustomerWalletAvailability(active, false)).toBeNull()
+  })
+
+  it.each([
+    [{}, { cash: true, points: true }],
+    [{ wallet_cash_enabled: { value: '0' } }, { cash: false, points: true }],
+    [{ wallet_credit_point_enabled: { value: '0' } }, { cash: true, points: false }],
+    [{ wallet_enabled: { value: '0' } }, { cash: false, points: false }],
+    [{ cash_wallet: undefined }, { cash: false, points: false }]
+  ])('applies the module, project and type switches with %j', (overrides, expected) => {
+    expect(getCustomerWalletAvailability({ ...active, ...overrides }, true)).toEqual(expected)
   })
 })
 

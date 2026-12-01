@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 
 import { LanguageSelector as LanguageSelectorController, useLanguage } from '../../../../../index'
+import { PHONE_DOWN_PX } from '../../../../../utils/breakpoints'
 import { Globe } from '../Icon'
 import { Menu } from '../Product/Menu'
 import { Select } from '../../../styles/Select'
@@ -14,11 +15,10 @@ import {
 // Product Menu instead of the legacy select, which opened upward over the account header and cut the last language.
 // The trigger is the current language (Globe, name, chevron); the menu is as wide as the trigger and as tall as the room it
 // has (it scrolls past that), so no language is ever out of reach. Same `handleChangeLanguage(code, true)`.
-const PHONE = '(max-width: 767px)'
 const usePhone = () => {
-  const [phone, setPhone] = useState(() => !!window.matchMedia?.(PHONE).matches)
+  const [phone, setPhone] = useState(() => !!window.matchMedia?.(PHONE_DOWN_PX).matches)
   useEffect(() => {
-    const query = window.matchMedia?.(PHONE)
+    const query = window.matchMedia?.(PHONE_DOWN_PX)
     if (!query) return undefined
     const update = () => setPhone(query.matches)
     query.addEventListener('change', update)
@@ -90,12 +90,11 @@ export const LanguageSelectorUI = (props) => {
       <SelectWrapper>
         <Globe />
         <Select
-          optionInnerMaxHeight='300px'
+          optionInnerMaxHeight='var(--od-x-select-list-max)'
           options={languagesState?.loading ? defaultLanguages : _languages}
           defaultValue={languagesState?.loading ? defaultCurrentLanguage : currentLanguage}
           onChange={(languageId) => handleChangeLanguage(languageId, true)}
           notReload={notReload}
-          minWidth='200px'
         />
       </SelectWrapper>
         )

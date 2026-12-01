@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
 import {
   useLanguage,
   useSession,
@@ -8,7 +6,7 @@ import {
   ProductDetailsAdvanced as ProductDetailsAdvancedController
 } from '../../../../../index'
 import { EditTaxManager } from '../EditTaxManager'
-import { Button, Input, Switch } from '../../../styles'
+import { AlertDialog, Button, ConfirmDialog, Dialog, Skeleton, Switch, TextField } from '../../Shared/Product'
 import { useForm } from 'react-hook-form'
 import {
   PropertiesContainer,
@@ -25,7 +23,6 @@ import {
 } from './styles'
 import { Select } from '../../../styles/Select/FirstSelect'
 import { MultiSelect } from '../../../styles/MultiSelect'
-import { Alert, Modal } from '../../Shared'
 
 const getProductTaxIds = (productState, formState) => {
   let ids = []
@@ -39,10 +36,13 @@ const getProductTaxIds = (productState, formState) => {
   return ids.map(Number).filter(id => !Number.isNaN(id))
 }
 
+// the loading ghost of a catalog selector: as tall as the selector
+const FIELD_SKELETON = 'calc(4 * var(--od-x-space-2-5))'
+
 const TAX_MULTI_SELECT_PROPS = {
   optionBottomBorder: true,
-  optionInnerMaxHeight: '240px',
-  optionInnerMargin: '4px',
+  optionInnerMaxHeight: 'calc(24 * var(--od-x-space-2-5))',
+  optionInnerMargin: 'var(--od-space-1)',
   dropdownMinWidth: '100%',
   optionsPosition: 'left',
   isFullWidthOptions: true
@@ -84,18 +84,18 @@ const ProductDetailsAdvancedUI = (props) => {
 
   const renderCatalogFallback = (state, message) => {
     if (!state || state.loaded !== false) return null
-    if (state.loading) return <Skeleton height={40} />
+    if (state.loading) return <Skeleton block={FIELD_SKELETON} />
     if (state.error) {
       return (
         <>
           <EmptyWrapper>{message}</EmptyWrapper>
-          <Button type='button' color='primary' outline onClick={retryCatalogs}>
+          <Button type='button' onClick={retryCatalogs}>
             {t('RETRY', 'Retry')}
           </Button>
         </>
       )
     }
-    return <Skeleton height={40} />
+    return <Skeleton block={FIELD_SKELETON} />
   }
 
   const estimatedPersons = [
@@ -347,13 +347,13 @@ const ProductDetailsAdvancedUI = (props) => {
     <PropertiesContainer onSubmit={formMethods.handleSubmit(onSubmit)}>
       {isSku && (
         <>
-          <LabelCustom htmlFor='sku'>SKU</LabelCustom>
-          <Input
+          <TextField
+            label='SKU'
             name='sku'
             id='sku'
             placeholder={t('SKU', 'Stock Keeping Unit (SKU)')}
             defaultValue={parseInt(productState?.sku) !== -1 ? productState?.sku : ''}
-            onChange={(e) => handleClickProperty('sku', e.target.value ?? null)}
+            onChange={(value) => handleClickProperty('sku', value ?? null)}
           />
         </>
       )}
@@ -414,12 +414,12 @@ const ProductDetailsAdvancedUI = (props) => {
       </TypeSelectWrapper>
       <FieldRow fullWidth>
         <InputContainer>
-          <LabelCustom htmlFor='external_id'>{t('EXTERNAL_ID', 'External ID')}</LabelCustom>
-          <Input
+          <TextField
+            label={t('EXTERNAL_ID', 'External ID')}
             name='external_id'
             placeholder={t('EXTERNAL_ID', 'External ID')}
             defaultValue={productState?.external_id}
-            onChange={(e) => handleClickProperty('external_id', e.target.value ?? null)}
+            onChange={(value) => handleClickProperty('external_id', value ?? null)}
             disabled={formState.loading}
             autoComplete='off'
             onKeyPress={(e) => {
@@ -432,13 +432,13 @@ const ProductDetailsAdvancedUI = (props) => {
       </FieldRow>
       <FieldRow>
         <InputContainer>
-          <LabelCustom htmlFor='cost_price'>{t('PRODUCT_COST', 'Product cost')}</LabelCustom>
-          <Input
+          <TextField
+            label={t('PRODUCT_COST', 'Product cost')}
             name='cost_price'
             id='cost_price'
             placeholder='0.00'
             defaultValue={productState?.cost_price ?? ''}
-            onChange={(e) => handleClickProperty('cost_price', e.target.value ?? null)}
+            onChange={(value) => handleClickProperty('cost_price', value ?? null)}
             disabled={formState.loading}
             autoComplete='off'
             onKeyPress={(e) => {
@@ -449,13 +449,13 @@ const ProductDetailsAdvancedUI = (props) => {
           />
         </InputContainer>
         <InputContainer>
-          <LabelCustom htmlFor='cost_offer_price'>{t('PRODUCT_REGULAR_COST', 'Product cost - regular price')}</LabelCustom>
-          <Input
+          <TextField
+            label={t('PRODUCT_REGULAR_COST', 'Product cost - regular price')}
             name='cost_offer_price'
             id='cost_offer_price'
             placeholder='0.00'
             defaultValue={productState?.cost_offer_price ?? ''}
-            onChange={(e) => handleClickProperty('cost_offer_price', e.target.value ?? null)}
+            onChange={(value) => handleClickProperty('cost_offer_price', value ?? null)}
             disabled={formState.loading}
             autoComplete='off'
             onKeyPress={(e) => {
@@ -468,8 +468,8 @@ const ProductDetailsAdvancedUI = (props) => {
       </FieldRow>
       <FieldRow>
         <InputContainer>
-          <LabelCustom htmlFor='minimum_per_order'>{t('MINIMUM_QUANTITY_ORDER', 'Minimum quantity to order')}</LabelCustom>
-          <Input
+          <TextField
+            label={t('MINIMUM_QUANTITY_ORDER', 'Minimum quantity to order')}
             name='minimum_per_order'
             id='minimum_per_order'
             placeholder='0'
@@ -477,7 +477,7 @@ const ProductDetailsAdvancedUI = (props) => {
             ref={formMethods.register({
               required: t('MINIMUM_QUANTITY_REQUIRED', 'The minimum quantity is required')
             })}
-            onChange={(e) => handleClickProperty('minimum_per_order', e.target.value ?? null)}
+            onChange={(value) => handleClickProperty('minimum_per_order', value ?? null)}
             disabled={formState.loading}
             autoComplete='off'
             onKeyPress={(e) => {
@@ -488,13 +488,13 @@ const ProductDetailsAdvancedUI = (props) => {
           />
         </InputContainer>
         <InputContainer>
-          <LabelCustom htmlFor='maximum_per_order'>{t('MAXIMUM_QUANTITY_ORDER', 'Maximum quantity to order')}</LabelCustom>
-          <Input
+          <TextField
+            label={t('MAXIMUM_QUANTITY_ORDER', 'Maximum quantity to order')}
             name='maximum_per_order'
             id='maximum_per_order'
             placeholder={t('NO_LIMITS_IN_MAX_QUANTITY_TO_ORDER', 'No limits in max quantity to order')}
             defaultValue={productState?.maximum_per_order ?? ''}
-            onChange={(e) => { handleClickProperty('maximum_per_order', e.target.value === '' ? null : e.target.value) }}
+            onChange={(value) => { handleClickProperty('maximum_per_order', value === '' ? null : value) }}
             disabled={formState.loading}
             autoComplete='off'
             onKeyPress={(e) => {
@@ -507,13 +507,13 @@ const ProductDetailsAdvancedUI = (props) => {
       </FieldRow>
       <FieldRow>
         <InputContainer className={`${isShowPriceByWeight ? 'growUnset showWeight' : 'growUnset'}`}>
-          <LabelCustom htmlFor='calories'>{t('CALORIES', 'Calories')}</LabelCustom>
-          <Input
+          <TextField
+            label={t('CALORIES', 'Calories')}
             name='calories'
             id='calories'
             placeholder='0.00'
             defaultValue={productState?.calories ?? ''}
-            onChange={(e) => handleClickProperty('calories', e.target.value ?? null)}
+            onChange={(value) => handleClickProperty('calories', value ?? null)}
             disabled={formState.loading}
             autoComplete='off'
             onKeyPress={(e) => {
@@ -527,12 +527,13 @@ const ProductDetailsAdvancedUI = (props) => {
           <InputContainer>
             <LabelCustom htmlFor='weight'>{t('PRODUCT_WEIGHT', 'Product weight')}</LabelCustom>
             <WeightWrapper>
-              <Input
+              <TextField
+                aria-label={t('PRODUCT_WEIGHT', 'Product weight')}
                 name='weight'
                 id='weight'
                 placeholder='0.00'
                 defaultValue={productState?.weight ?? ''}
-                onChange={(e) => handleClickProperty('weight', e.target.value ?? null)}
+                onChange={(value) => handleClickProperty('weight', value ?? null)}
                 disabled={formState.loading}
                 autoComplete='off'
                 onKeyPress={(e) => {
@@ -553,84 +554,92 @@ const ProductDetailsAdvancedUI = (props) => {
       </FieldRow>
       <PropertyOptionWrapper>
         <PropertyOption>
-          <label>{t('FEATURED', 'Featured')}</label>
           <Switch
             defaultChecked={productState?.featured || false}
-            onChange={enabled => handleClickProperty('featured', enabled)}
-          />
+            onCheckedChange={enabled => handleClickProperty('featured', enabled)}
+          >{t('FEATURED', 'Featured')}</Switch>
         </PropertyOption>
         <PropertyOption>
-          <label>{t('UPSELLING', 'Upselling')}</label>
           <Switch
             defaultChecked={productState?.upselling || false}
-            onChange={enabled => handleClickProperty('upselling', enabled)}
-          />
+            onCheckedChange={enabled => handleClickProperty('upselling', enabled)}
+          >{t('UPSELLING', 'Upselling')}</Switch>
         </PropertyOption>
         <PropertyOption>
-          <label>{t('SKU', 'Stock Keeping Unit (SKU)')}</label>
           <Switch
-            defaultChecked={isSku}
-            onChange={enabled => handleEnableSKU(enabled)}
-          />
+            checked={isSku}
+            onCheckedChange={enabled => handleEnableSKU(enabled)}
+          >{t('SKU', 'Stock Keeping Unit (SKU)')}</Switch>
         </PropertyOption>
         <PropertyOption>
-          <label>{t('HIDE_SPECIAL_INSTRUCTIONS', 'Hide special instructions')}</label>
           <Switch
             defaultChecked={productState?.hide_special_instructions}
-            onChange={enabled => handleClickProperty('hide_special_instructions', enabled)}
-          />
+            onCheckedChange={enabled => handleClickProperty('hide_special_instructions', enabled)}
+          >{t('HIDE_SPECIAL_INSTRUCTIONS', 'Hide special instructions')}</Switch>
         </PropertyOption>
         <PropertyOption>
-          <label>{t('SHOW_PRICE_BY_WEIGHT', 'Show price by weight')}</label>
           <Switch
-            defaultChecked={isShowPriceByWeight}
-            onChange={enabled => handleEnablePriceWeight(enabled)}
-          />
+            checked={isShowPriceByWeight}
+            onCheckedChange={enabled => handleEnablePriceWeight(enabled)}
+          >{t('SHOW_PRICE_BY_WEIGHT', 'Show price by weight')}</Switch>
         </PropertyOption>
         <PropertyOption>
-          <label>{t('IS_ALCOHOL', 'Is Alcohol')}</label>
           <Switch
             defaultChecked={productState?.is_alcohol}
-            onChange={enabled => handleClickProperty('is_alcohol', enabled)}
-          />
+            onCheckedChange={enabled => handleClickProperty('is_alcohol', enabled)}
+          >{t('IS_ALCOHOL', 'Is Alcohol')}</Switch>
         </PropertyOption>
       </PropertyOptionWrapper>
       <Button
         type='submit'
-        color='primary'
-        borderRadius='7.6px'
+        variant='primary'
         disabled={formState.loading || Object.keys(formState?.changes).length === 0}
       >
         {formState?.loading ? t('LOADING', 'Loading') : t('SAVE', 'Save')}
       </Button>
       {!!taxToEdit?.action && (
-        <Modal
+        <Dialog
           open={!!taxToEdit?.action}
-          width='80%'
-          padding='30px'
+          onOpenChange={(next) => { if (!next) handleCloseModal() }}
+          size='lg'
           title={typeof taxToEdit?.payload === 'boolean'
             ? t(`ADD_${getTaxOrFeeString(taxToEdit?.action).toUpperCase()}`, `Add ${getTaxOrFeeString(taxToEdit?.action)}`)
             : t(`EDIT_${getTaxOrFeeString(taxToEdit?.action).toUpperCase()}`, `Edit ${getTaxOrFeeString(taxToEdit?.action)}`)}
-          onClose={handleCloseModal}
+          closeLabel={t('CLOSE', 'Close')}
         >
-          <EditTaxManager
-            type={taxToEdit?.action}
-            data={taxToEdit?.payload}
-            onChange={handleChangeTax}
-            formChanges={formTaxChanges}
-            onClose={handleCloseModal}
-            handleSave={handleSaveTax}
-          />
-        </Modal>
+          {/* the dialog is a portal, but React still bubbles its form's submit to the product form around it (it validated the
+              product's «minimum quantity» and raised an error on every Accept): the tax form's submit stops here */}
+          <div onSubmit={(event) => event.stopPropagation()}>
+            <EditTaxManager
+              type={taxToEdit?.action}
+              data={taxToEdit?.payload}
+              onChange={handleChangeTax}
+              formChanges={formTaxChanges}
+              onClose={handleCloseModal}
+              handleSave={handleSaveTax}
+            />
+          </div>
+        </Dialog>
       )}
-      <Alert
-        title={taxToDelete.action ? t(`DELETE_${getTaxOrFeeString(taxToDelete?.action).toUpperCase()}`, `Delete ${getTaxOrFeeString(taxToDelete?.action)}`) : t('ERROR')}
+      {/* deleting a tax or a fee asks first (accept deletes, close keeps it); every other message is an alert with one Accept */}
+      <ConfirmDialog
+        open={alertState.open && !!taxToDelete.action}
+        title={t(`DELETE_${getTaxOrFeeString(taxToDelete?.action).toUpperCase()}`, `Delete ${getTaxOrFeeString(taxToDelete?.action)}`)}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={() => deleteTax(taxToDelete)}
+        onCancel={() => closeAlert()}
+      >
+        {alertState.content}
+      </ConfirmDialog>
+      <AlertDialog
+        open={alertState.open && !taxToDelete.action}
+        title={t('ERROR', 'Error')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => closeAlert()}
-        onAccept={() => taxToDelete.action ? deleteTax(taxToDelete) : closeAlert()}
-        closeOnBackdrop={false}
       />
     </PropertiesContainer>
   )

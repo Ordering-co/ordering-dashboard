@@ -1,4 +1,5 @@
 import { expect, fixtureUrl, test } from './fixtures'
+import { expectTouchTarget } from '../touch-target'
 
 const parseRgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number)
 const luminance = color => parseRgb(color).map(value => value / 255)
@@ -85,11 +86,20 @@ test('D2 central roles propagate through all open detail families and restore ca
     const geometry = await families[index].evaluate(element => ({ clientHeight: element.clientHeight, scrollHeight: element.scrollHeight }))
     expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight + 1)
   }
+  // (as details-d3-styles): with a fine pointer a Product button is its size token (32px, 28px small) and the 44x44 area is the phone's
+  // (the 320px case below); the legacy controls keep 44px.
+  const productHeights = await page.evaluate(() => {
+    const read = name => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
+    return { md: read('--od-x-control-height'), sm: read('--od-x-control-height-sm') }
+  })
+  expect(productHeights.sm, 'the control height tokens must resolve to pixel lengths').toBeGreaterThan(0)
   for (const button of await surface.getByRole('button').all()) {
     const box = await button.boundingBox()
     const name = await button.getAttribute('aria-label') || await button.textContent()
-    expect(box.width, name).toBeGreaterThanOrEqual(44)
-    expect(box.height, name).toBeGreaterThanOrEqual(44)
+    const product = await button.evaluate(node => node.classList.contains('odc-btn') ? node.getAttribute('data-size') : null)
+    const minimum = product === null ? 44 : productHeights[product === 'sm' ? 'sm' : 'md']
+    expect(box.width, name).toBeGreaterThanOrEqual(minimum)
+    expect(box.height, name).toBeGreaterThanOrEqual(minimum)
   }
   await surface.screenshot({ path: testInfo.outputPath('order-details-d2-propagated.png') })
 
@@ -105,11 +115,9 @@ test.describe('D2 detail at 320px RTL coarse pointer and reduced motion', () => 
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(fixtureUrl('surface=order-details-d2-styles&mode=dark&rtl=true'))
     const surface = page.getByTestId('order-details-d2-styles')
+    // a Product button is SEEN at 32px with a 44x44 touch area (decision 12); a control drawn 44x44 passes by its own box
     for (const button of await surface.getByRole('button').all()) {
-      const box = await button.boundingBox()
-      const name = await button.getAttribute('aria-label') || await button.textContent()
-      expect(box.width, name).toBeGreaterThanOrEqual(44)
-      expect(box.height, name).toBeGreaterThanOrEqual(44)
+      await expectTouchTarget(button, { label: await button.getAttribute('aria-label') || await button.textContent() })
     }
     const disclosure = surface.locator('.disclosure-button')
     await expect(disclosure.locator('.down-arrow')).toHaveCSS('transition-duration', '0s')
@@ -119,7 +127,8 @@ test.describe('D2 detail at 320px RTL coarse pointer and reduced motion', () => 
     for (const family of ['messages-open', 'contact-open', 'meta-open']) {
       const region = surface.getByTestId(family)
       const regionGeometry = await region.evaluate(element => ({ clientWidth: element.clientWidth, scrollWidth: element.scrollWidth }))
-      expect(regionGeometry.scrollWidth, family).toBeLessThanOrEqual(regionGeometry.clientWidth + 1)
+      // (decision 12): the contact block ends in a Product call button whose 44x44 touch area (::after) reaches 6px past its 32px box, which scrollWidth counts
+      expect(regionGeometry.scrollWidth, family).toBeLessThanOrEqual(regionGeometry.clientWidth + (family === 'contact-open' ? 6 : 1))
     }
     for (const rowName of ['meta-existing', 'meta-add']) {
       const boxes = (await Promise.all((await surface.getByTestId(rowName).locator(':scope > div').all()).map(child => child.boundingBox()))).filter(Boolean)

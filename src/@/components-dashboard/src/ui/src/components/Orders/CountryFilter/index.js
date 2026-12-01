@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useLanguage, CountryList as CountryListControler } from '../../../../../index'
 import { MultiSelect } from '../../../styles/MultiSelect'
 import { PlaceholderTitle, Option, SkeletonWrapper } from './styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../Shared/Product'
 
 const CountryFilterUI = (props) => {
   const {
@@ -86,7 +85,7 @@ const CountryFilterUI = (props) => {
           defaultValue={filterValues.countryCode}
           options={countryTypes}
           onChange={(code) => handleChangeCountryCode(code)}
-          optionInnerMaxHeight='200px'
+          optionInnerMaxHeight='calc(var(--od-space-6) * 6)'
           isShowSearchBar
           searchBarIsCustomLayout
           searchBarIsNotLazyLoad
@@ -100,7 +99,7 @@ const CountryFilterUI = (props) => {
           )
         : (
         <SkeletonWrapper>
-          <Skeleton style={{ height: '57px' }} />
+          <Skeleton block='var(--od-x-control-height-lg)' />
         </SkeletonWrapper>
           )}
     </>

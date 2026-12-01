@@ -16,36 +16,6 @@
       "replace": "var(--od-type-content-size)"
     },
     {
-      "id": "driversgroupsdeliveryzonedetails-header-h1-20px",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsDeliveryZoneDetails/styles.js",
-      "component": "Header",
-      "property": "font-size",
-      "context": "h1",
-      "match": "20px",
-      "replace": "var(--od-type-title-size)"
-    },
-    {
-      "id": "driversgroupsdeliveryzonedetails-tab-root-14px",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsDeliveryZoneDetails/styles.js",
-      "component": "Tab",
-      "property": "font-size",
-      "context": "<root>",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
-      "id": "driversgroupsdeliveryzonedetails-actionselectorwrapper-div-div-dropdown-item-12px",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsDeliveryZoneDetails/styles.js",
-      "component": "ActionSelectorWrapper",
-      "property": "font-size",
-      "context": "> div > > div > .dropdown-item",
-      "match": "12px",
-      "replace": "var(--od-type-secondary-size)"
-    },
-    {
       "id": "driversgroupslist-groupstable-td-th-12px",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsList/styles.js",
@@ -136,22 +106,12 @@
       "replace": "var(--od-type-title-size)"
     },
     {
-      "id": "driversmarkasbusy-inputwrapper-label-14px",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversMarkAsBusy/styles.js",
-      "component": "InputWrapper",
-      "property": "font-size",
-      "context": "label",
-      "match": "14px",
-      "replace": "var(--od-type-control-size)"
-    },
-    {
       "id": "driversmarkasbusy-checkboxwrapper-div-p-first-child-14px",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversMarkAsBusy/styles.js",
-      "component": "CheckboxWrapper",
+      "component": "CheckboxLabel",
       "property": "font-size",
-      "context": "div > p > &:first-child",
+      "context": "> span:first-child",
       "match": "14px",
       "replace": "var(--od-type-content-size)"
     },
@@ -159,9 +119,9 @@
       "id": "driversmarkasbusy-checkboxwrapper-div-p-last-child-12px",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversMarkAsBusy/styles.js",
-      "component": "CheckboxWrapper",
+      "component": "CheckboxLabel",
       "property": "font-size",
-      "context": "div > p > &:last-child",
+      "context": "> span:last-child",
       "match": "12px",
       "replace": "var(--od-type-secondary-size)"
     },
@@ -181,7 +141,7 @@
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversMarkAsBusy/styles.js",
       "component": "StepItem",
       "property": "font-size",
-      "context": "span",
+      "context": "> span",
       "match": "14px",
       "replace": "var(--od-type-content-size)"
     },
@@ -228,16 +188,6 @@
   ],
   "preservations": [
     {
-      "id": "driversgroupsdeliveryzonedetails-actionselectorwrapper-glyph",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsDeliveryZoneDetails/styles.js",
-      "component": "ActionSelectorWrapper",
-      "property": "font-size",
-      "match": "20px",
-      "reason": "This exact font-size controls the delivery-zone action menu trigger glyph geometry rather than readable text.",
-      "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
-    },
-    {
       "id": "driversgroupslist-checkboxwrapper-glyph",
       "kind": "static-declaration",
       "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsList/styles.js",
@@ -245,16 +195,6 @@
       "property": "font-size",
       "match": "24px",
       "reason": "This exact font-size controls the driver-group selection checkbox glyph geometry rather than readable text.",
-      "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
-    },
-    {
-      "id": "googlegpsbutton-gpsbuttonstyle-glyph",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/GoogleGpsButton/styles.js",
-      "component": "GpsButtonStyle",
-      "property": "font-size",
-      "match": "25px",
-      "reason": "This exact font-size controls the map GPS recenter control glyph geometry rather than readable text.",
       "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
     },
     {
@@ -276,17 +216,6 @@
       "match": "16px",
       "reason": "This exact font-size controls the profile photo camera badge glyph geometry rather than readable text.",
       "evidence": "The adjacent readable content uses central roles while the reviewed icon/control dimensions remain unchanged."
-    },
-    {
-      "id": "driversgroupsdeliveryzonedetails-tab-native-reset",
-      "kind": "static-declaration",
-      "file": "src/@/components-dashboard/src/ui/src/components/Delivery/DriversGroupsDeliveryZoneDetails/styles.js",
-      "component": "Tab",
-      "property": "font",
-      "context": "<root>",
-      "match": "inherit",
-      "reason": "This exact declaration resets inherited button chrome on the delivery-zone tab so the surrounding central role keeps governing its text.",
-      "evidence": "The native control was introduced by the Delivery-3 accessibility pass; it declares no size of its own and inherits the governed role."
     },
     {
       "id": "driversgroupslist-checkboxwrapper-native-reset",

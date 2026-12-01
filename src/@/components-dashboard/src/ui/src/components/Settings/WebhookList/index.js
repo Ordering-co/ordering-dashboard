@@ -1,13 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage, WebhookList as WebhookListController } from '../../../../../index'
-import { Button, IconButton } from '../../../styles'
-import { Alert, Confirm, Pagination, SearchBar } from '../../Shared'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
-import FiMoreVertical from '@meronex/icons/fi/FiMoreVertical'
-import { useTheme } from 'styled-components'
-import { PlusCircleFill } from 'react-bootstrap-icons'
+import { AlertDialog, Button, ConfirmDialog, EmptyState, IconButton, Menu, Pagination, SearchField, Skeleton, TextField } from '../../Shared/Product'
+import { CirclePlus, Ellipsis } from '../../Shared/Icon'
 import { WebhookDelaySelector } from '../WebhookDelaySelector'
 import { WebhookListSelector } from '../WebhookListSelector'
 
@@ -16,10 +10,12 @@ import {
   Header,
   WebhookListTable,
   TableScroller,
-  DropdownButtonWrapper,
+  RowActions,
   SelectorWrapper,
   PagesBottomContainer
 } from './styles'
+
+const PAGE_SIZES = [10, 25, 50]
 
 const WebhookListUI = (props) => {
   const {
@@ -30,11 +26,11 @@ const WebhookListUI = (props) => {
     handleChangeAddState,
     actionState,
     changesState,
-    handleDeleteWebhook
+    handleDeleteWebhook,
+    hideHeader // the host (a Sheet) already titles the panel
   } = props
 
   const [, t] = useLanguage()
-  const theme = useTheme()
 
   const [searchValue, setSearchValue] = useState(null)
 
@@ -47,7 +43,7 @@ const WebhookListUI = (props) => {
 
   // Get current webhooks
   const [currentWebhooks, setCurrentWebhooks] = useState([])
-  const [totalPages, setTotalPages] = useState(null)
+  const [totalItems, setTotalItems] = useState(0)
 
   // The three-dots button has no text of its own: its name carries the row it belongs to.
   const rowActionsLabel = (name) => t('STORES_ROW_ACTIONS', 'Actions for _name_').replace('_name_', name ?? '')
@@ -75,20 +71,16 @@ const WebhookListUI = (props) => {
 
   useEffect(() => {
     if (webhookListState.loading) return
-    let _totalPages
     let webhooks = []
     if (searchValue) {
       webhooks = webhookListState.webhooks.filter(plugin => plugin.name?.toLowerCase().includes(searchValue?.toLowerCase()))
     } else {
       webhooks = [...webhookListState.webhooks]
     }
-    if (webhooks.length > 0) {
-      _totalPages = Math.ceil(webhooks.length / webhooksPerPage)
-    }
     const indexOfLastPost = currentPage * webhooksPerPage
     const indexOfFirstPost = indexOfLastPost - webhooksPerPage
     const _currentWebhooks = webhooks.slice(indexOfFirstPost, indexOfLastPost)
-    setTotalPages(_totalPages)
+    setTotalItems(webhooks.length)
     setCurrentWebhooks(_currentWebhooks)
   }, [webhookListState, currentPage, webhooksPerPage, searchValue])
 
@@ -103,22 +95,18 @@ const WebhookListUI = (props) => {
   return (
     <>
       <WebhookListContainer>
-        <Header>
-          <h1>{t('TITLE_WEBHOOKS', 'Webhooks')}</h1>
-          <Button
-            borderRadius='8px'
-            color='lightPrimary'
-            onClick={() => setIsAddMode(true)}
-          >
+        <Header data-embedded={hideHeader ? '' : undefined}>
+          {!hideHeader && <h1>{t('TITLE_WEBHOOKS', 'Webhooks')}</h1>}
+          <Button variant='secondary' onClick={() => setIsAddMode(true)}>
             {t('ADD_NEW_WEBHOOK', 'Add webhook')}
           </Button>
         </Header>
-        <SearchBar
-          isCustomLayout
-          lazyLoad
+        <SearchField
+          value={searchValue ?? ''}
+          onChange={val => setSearchValue(val)}
+          label={t('SEARCH', 'Search')}
           placeholder={t('SEARCH', 'Search')}
-          search={searchValue}
-          onSearch={val => setSearchValue(val)}
+          clearLabel={t('CLEAR_SEARCH', 'Clear search')}
         />
         <TableScroller role='region' tabIndex={0} aria-label={t('TITLE_WEBHOOKS', 'Webhooks')}>
         <WebhookListTable>
@@ -135,10 +123,10 @@ const WebhookListUI = (props) => {
                 [...Array(10).keys()].map(i => (
               <tbody key={i}>
                 <tr>
-                  <td><Skeleton width={100} /></td>
-                  <td><Skeleton width={50} /></td>
-                  <td><Skeleton width={50} /></td>
-                  <td><Skeleton width={20} /></td>
+                  <td><Skeleton size='70%' /></td>
+                  <td><Skeleton size='50%' /></td>
+                  <td><Skeleton size='50%' /></td>
+                  <td><Skeleton size='20%' /></td>
                 </tr>
               </tbody>
                 ))
@@ -160,24 +148,15 @@ const WebhookListUI = (props) => {
                   </td>
                   <td>
                     <div>
-                      <DropdownButtonWrapper>
-                        <DropdownButton
-                          menuAlign={theme?.rtl ? 'left' : 'right'}
-                          title={(
-                            <>
-                              <FiMoreVertical aria-hidden='true' />
-                              <span className='odc-sr-only'>{rowActionsLabel(webhook.url)}</span>
-                            </>
-                          )}
-                          id={`webhook-actions-${webhook.id}`}
-                        >
-                          <Dropdown.Item
-                            onClick={() => onClickDeleteWebhook(webhook.id)}
-                          >
-                            {t('DELETE', 'Delete')}
-                          </Dropdown.Item>
-                        </DropdownButton>
-                      </DropdownButtonWrapper>
+                      <RowActions>
+                        <Menu
+                          icon={Ellipsis}
+                          label={rowActionsLabel(webhook.url)}
+                          items={[
+                            { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: () => onClickDeleteWebhook(webhook.id) }
+                          ]}
+                        />
+                      </RowActions>
                     </div>
                   </td>
                 </tr>
@@ -189,9 +168,10 @@ const WebhookListUI = (props) => {
               <tr>
                 <td>
                   <div>
-                    <input
+                    <TextField
                       value={changesState?.url || ''}
-                      onChange={e => handleChangeAddState('url', e.target.value)}
+                      onChange={url => handleChangeAddState('url', url)}
+                      aria-label={t('URL', 'Url')}
                       placeholder={t('URL', 'Url')}
                     />
                   </div>
@@ -216,58 +196,66 @@ const WebhookListUI = (props) => {
                 </td>
                 <td>
                   <IconButton
-                    aria-label={t('ADD_NEW_WEBHOOK', 'Add webhook')}
-                    color='primary'
+                    icon={CirclePlus}
+                    label={t('ADD_NEW_WEBHOOK', 'Add webhook')}
+                    variant='primary'
                     onClick={() => handleAddNewWebhook()}
-                  >
-                    <PlusCircleFill />
-                  </IconButton>
+                  />
                 </td>
               </tr>
             </tbody>
           )}
         </WebhookListTable>
         </TableScroller>
+        {!webhookListState.loading && searchValue && currentWebhooks.length === 0 && (
+          <EmptyState role='status' title={t('NO_RESULTS_FOUND', 'No results found')} />
+        )}
         {!webhookListState.loading && (
           <PagesBottomContainer>
-            <Button
-              onClick={() => setIsAddMode(true)}
-              color='primary'
-              borderRadius='8px'
-            >
+            <Button variant='primary' onClick={() => setIsAddMode(true)}>
               {t('ADD_NEW_WEBHOOK ', 'Add new webhook')}
             </Button>
             {currentWebhooks?.length > 0 && (
               <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                handleChangePage={handleChangePage}
-                defaultPageSize={webhooksPerPage}
-                handleChangePageSize={handleChangePageSize}
+                page={currentPage}
+                pageSize={webhooksPerPage}
+                total={totalItems}
+                pageSizeOptions={PAGE_SIZES}
+                onPageChange={handleChangePage}
+                onPageSizeChange={handleChangePageSize}
+                showPageInput
+                label={t('PAGINATION', 'Pagination')}
+                previousLabel={t('PREVIOUS_PAGE', 'Previous page')}
+                nextLabel={t('NEXT_PAGE', 'Next page')}
+                pageSizeLabel={t('ITEMS_PER_PAGE', 'Items per page')}
+                pageLabel={t('PAGE', 'Page')}
+                pageOfLabel={(total) => t('PAGE_OF_TOTAL', 'of _total_').replace('_total_', String(total))}
+                rangeLabel={(from, to, total) => t('SHOWING_RANGE', 'Showing _from_–_to_ of _total_').replace('_from_', String(from)).replace('_to_', String(to)).replace('_total_', String(total))}
+                pageStatusLabel={(current, total) => t('PAGE_STATUS', 'Page _page_ of _total_').replace('_page_', String(current)).replace('_total_', String(total))}
               />
             )}
           </PagesBottomContainer>
         )}
       </WebhookListContainer>
-      <Alert
+      <AlertDialog
+        open={alertState.open}
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      <Confirm
-        title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
+      <ConfirmDialog
         open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
+        title={t('WEB_APPNAME', 'Ordering')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        closeLabel={t('CLOSE', 'Close')}
+        onConfirm={confirm.handleOnAccept}
         onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+      >
+        {confirm.content}
+      </ConfirmDialog>
     </>
   )
 }

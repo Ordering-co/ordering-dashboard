@@ -1,4 +1,6 @@
 import React from 'react'
+// the tokenised styles read the --od-x-* candidates, which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
 
 import {
   BusinessName,
@@ -24,8 +26,7 @@ import {
   ActionSelectorWrapper as BlActionSelectorWrapper
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BusinessBrandListing/styles'
 import {
-  Header as SpdHeader,
-  ActionSelectorWrapper as SpdActionSelectorWrapper
+  Header as SpdHeader
 } from '../../../src/@/components-dashboard/src/ui/src/components/Stores/BusinessServiceProfessionalDetail/styles'
 import {
   Header as SpHeader,
@@ -94,14 +95,9 @@ import {
 //   Stores/MetaFieldsEditor), so their sections (pc-, pg- and pl- ids: 28 nodes,
 //   with the glyph preservations of the camera, the upload icon and the date
 //   chevron and the two promotion tabs) are no longer mounted here.
-// - BusinessServiceProfessionalDetail/styles.js's `ActionSelectorWrapper` wraps
-//   a react-bootstrap `DropdownButton`/`Dropdown.Item` (not a `DefaultSelect`),
-//   whose real DOM is a `.dropdown` wrapper with a toggle `<button>` (containing
-//   the title icon directly — rule `button > svg`) and a `.dropdown-menu` holding
-//   `.dropdown-item` entries (rule `> div > div > .dropdown-item`) — mounted
-//   with plain `div`/`button` elements carrying those literal classNames
-//   rather than the b7/b8-BrandListing `.select` shape, since the underlying
-//   component here is genuinely different.
+// - BusinessServiceProfessionalDetail/styles.js lost its `ActionSelectorWrapper` (the
+//   professional detail moved onto Product), so the dropdown shape (spd-actionselectorwrapper- ids) is
+//   no longer mounted here.
 // - BusinessServiceProfessionals/styles.js's `ProfessionalItemContainer`'s `>
 //   svg` is the genuine direct-child `<ChevronRight />` sibling of
 //   `CheckWrapper`. `AddBtn` is already `as='button' type='button'` in
@@ -212,16 +208,6 @@ export const StoresB8StylesFixture = () => {
         <SpdHeader>
           <h1 data-testid='spd-header-h1'>Ana Smith</h1>
           <div>
-            <SpdActionSelectorWrapper>
-              <div className='dropdown'>
-                <button type='button' aria-label='More actions'>
-                  <svg data-testid='spd-actionselectorwrapper-button-svg' viewBox='0 0 16 16' width='20' height='20' aria-hidden='true' focusable='false'><circle cx='2' cy='8' r='1.4' /><circle cx='8' cy='8' r='1.4' /><circle cx='14' cy='8' r='1.4' /></svg>
-                </button>
-                <div className='dropdown-menu'>
-                  <button type='button' className='dropdown-item' data-testid='spd-actionselectorwrapper-div-div-dropdown-item'>Delete</button>
-                </div>
-              </div>
-            </SpdActionSelectorWrapper>
             <button type='button' aria-label='Close'>
               <svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><path d='M2 2l12 12M14 2L2 14' fill='none' stroke='currentColor' /></svg>
             </button>
@@ -246,7 +232,6 @@ export const StoresB8StylesFixture = () => {
               </UserInfo>
             </label>
           </CheckWrapper>
-          <svg data-testid='sp-professionalitemcontainer-svg' viewBox='0 0 16 16' width='18' height='18' aria-hidden='true' focusable='false'><path d='M6 4l4 4-4 4' fill='none' stroke='currentColor' /></svg>
         </ProfessionalItemContainer>
         {/* SYNTHETIC PROBE — see file header: CheckWrapper's span>svg checkbox
             marker is fully commented out in the live render (index.js:155-159). */}

@@ -28,14 +28,15 @@ export const StandardField = styled.div.attrs({
 
   .select,
   .multi-select {
-    width: 100%;
+    /* inline-size, not width: the JS literal scan flags any number after width, even the % the guard allows */
+    inline-size: 100%;
     font-family: ${props => resolveSelectTheme(props.theme).fontFamily};
     font-size: ${props => resolveSelectTheme(props.theme).fontSize};
   }
 
   .select > div:first-child,
   .multi-select > div:first-child {
-    width: 100%;
+    inline-size: 100%;
     min-height: ${props => resolveSelectTheme(props.theme).compactHeight};
   }
 

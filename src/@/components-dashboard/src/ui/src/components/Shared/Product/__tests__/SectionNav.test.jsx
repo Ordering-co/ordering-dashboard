@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SectionNav } from '../SectionNav'
+import { Plug, Store } from '../../Icon'
 
 // redesign W0-7 (T0-27)
 const ITEMS = [
@@ -512,6 +513,74 @@ describe('Product SectionNav (W0-7)', () => {
       screen.getByRole('button', { name: 'Basic info' }).focus()
       await user.keyboard('{ArrowDown}{End}')
       expect(onValueChange.mock.calls.map(call => call[0])).toEqual(['hours', 'taxes'])
+    })
+  })
+
+  // opt-in variant, a title with the tile of its group's icon; the selector says the groups too
+  describe("variant='icons'", () => {
+    const ICON_ITEMS = ITEMS.map(item => ({ ...item, groupIcon: item.group === 'Store' ? Store : Plug }))
+    const wide = { width: 800, viewportWide: true }
+
+    it('draws a decorative tile with the icon of each group before its title, and names the list by the title', () => {
+      Object.assign(layout, wide)
+      const { container } = setup({ items: ICON_ITEMS, variant: 'icons' })
+      expect(container.querySelector('.odc-sectionnav')).toHaveAttribute('data-variant', 'icons')
+      const titles = [...container.querySelectorAll('.odc-sectionnav-group')]
+      expect(titles.map(title => title.textContent)).toEqual(['Store', 'Operation'])
+      for (const title of titles) {
+        const tile = title.querySelector('.odc-sectionnav-tile')
+        expect(tile).toHaveAttribute('aria-hidden', 'true')
+        expect(tile.querySelector('svg')).not.toBeNull()
+      }
+      expect(screen.getByRole('list', { name: 'Operation' })).toBeInTheDocument()
+    })
+
+    it('without the variant nothing changes: no tile, no data-variant', () => {
+      Object.assign(layout, wide)
+      const { container } = setup({ items: ICON_ITEMS })
+      expect(container.querySelector('.odc-sectionnav-tile')).toBeNull()
+      expect(container.querySelector('.odc-sectionnav')).not.toHaveAttribute('data-variant')
+    })
+
+    it('items with no group are a plain list, with no title, tile or indent', () => {
+      Object.assign(layout, wide)
+      const { container } = setup({ items: ITEMS.map(({ group, ...item }) => item), variant: 'icons' })
+      expect(container.querySelector('.odc-sectionnav-group')).toBeNull()
+      expect(container.querySelector('.odc-sectionnav-items')).not.toHaveAttribute('data-titled')
+    })
+
+    it('the selector draws the title of each group above its options, and keeps the options as radios', async () => {
+      Object.assign(layout, { width: 320, viewportWide: false })
+      const user = userEvent.setup()
+      const { onValueChange } = setup({ items: ICON_ITEMS, variant: 'icons' })
+      await user.click(screen.getByRole('button', { name: /Section/ }))
+      const menu = await screen.findByRole('menu')
+      expect(within(menu).getByRole('group', { name: 'Store' })).toContainElement(within(menu).getByRole('menuitemradio', { name: 'Basic info' }))
+      expect(within(menu).getByRole('group', { name: 'Operation' })).toContainElement(within(menu).getByRole('menuitemradio', { name: /Delivery zones/ }))
+      expect(menu.querySelectorAll('.odc-menu-heading')).toHaveLength(2)
+      expect(menu.querySelectorAll('.odc-menu-heading .odc-menu-heading-tile svg')).toHaveLength(2)
+      expect(within(menu).getAllByRole('menuitemradio')).toHaveLength(5)
+      await user.click(within(menu).getByRole('menuitemradio', { name: /Delivery zones/ }))
+      expect(onValueChange).toHaveBeenCalledWith('delivery')
+    })
+
+    it('the selector has no group titles without the variant (Settings and the others are as they were)', async () => {
+      Object.assign(layout, { width: 320, viewportWide: false })
+      const user = userEvent.setup()
+      setup({ items: ICON_ITEMS })
+      await user.click(screen.getByRole('button', { name: /Section/ }))
+      const menu = await screen.findByRole('menu')
+      expect(menu.querySelector('.odc-menu-heading')).toBeNull()
+      expect(within(menu).queryByRole('group', { name: 'Store' })).toBeNull()
+    })
+
+    it('reads as a title: the body size, semibold and the full text color, not the caption of the plain list', () => {
+      const css = readFileSync(resolve(__dirname, '../section-nav.css'), 'utf8')
+      const block = css.slice(css.indexOf(".odc-sectionnav[data-variant='icons'] .odc-sectionnav-group"))
+      const group = block.slice(0, block.indexOf('}'))
+      expect(group).toMatch(/color:\s*var\(--od-text\)/)
+      expect(group).toMatch(/font-size:\s*var\(--od-x-type-body-size\)/)
+      expect(group).toMatch(/font-weight:\s*var\(--od-font-weight-semibold\)/)
     })
   })
 

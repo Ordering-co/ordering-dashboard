@@ -24,7 +24,9 @@ const open = async (page, section, query = '') => {
   for (const selector of READY[section] ?? []) await page.locator(`[data-testid="section-${section}"] ${selector}`).first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   // The gallery starts in light and the script switches the theme: let the colour transitions finish before axe measures contrast.
-  await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(animation => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+    .map(animation => animation.finished.catch(() => {}))))
   return errors
 }
 
@@ -1371,6 +1373,35 @@ test.describe('legacy fields', () => {
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(change).toBeFocused()
+  })
+
+  test('ImageField: a WebP can be decoded, cropped and displayed as WebP', async ({ page }) => {
+    await open(page, 'legacy-fields')
+    const group = page.getByRole('group', { name: 'Logo' })
+    const input = group.locator('input[type="file"]')
+    await expect(input).toHaveAttribute('accept', /image\/webp/)
+    const dataUrl = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 32
+      canvas.height = 32
+      const context = canvas.getContext('2d')
+      context.fillStyle = 'blue'
+      context.fillRect(4, 4, 24, 24)
+      return canvas.toDataURL('image/webp')
+    })
+    expect(dataUrl).toMatch(/^data:image\/webp;base64,/)
+    await input.setInputFiles({
+      name: 'logo.webp',
+      mimeType: 'image/webp',
+      buffer: Buffer.from(dataUrl.split(',')[1], 'base64')
+    })
+    const dialog = page.getByRole('dialog', { name: 'Crop the logo' })
+    await expect(dialog.locator('.cropper-container')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Crop', exact: true }).click()
+    await expect(dialog).toBeHidden()
+    const preview = group.getByRole('img', { name: 'Current logo' })
+    await expect(preview).toHaveAttribute('src', /^data:image\/webp;base64,/)
+    await expect.poll(() => preview.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
   })
 
   test('ColorField: the trigger is named by label and value, the value is text beside the swatch, the error describes it', async ({ page }) => {

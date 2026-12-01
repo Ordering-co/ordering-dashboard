@@ -9,11 +9,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, text) => text]
 }))
-vi.mock('../../../Shared', () => ({
-  SearchBar: ({ placeholder, search, onSearch }) => (
-    <input aria-label={placeholder} value={search} onChange={event => onSearch(event.target.value)} />
-  )
-}))
 
 import { BusinessMenuChannels } from '../index'
 
@@ -51,13 +46,13 @@ afterEach(() => cleanup())
 describe('BusinessMenuChannels · search (G3-15)', () => {
   it('finds «Main site» typing MAIN', () => {
     renderTab(buildProps())
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'MAIN' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'MAIN' } })
     expect(siteNames()).toEqual(['Main site'])
   })
 
   it('finds an upper-case name typing it in lower case', () => {
     renderTab(buildProps())
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'kiosk' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'kiosk' } })
     expect(siteNames()).toEqual(['KIOSK'])
   })
 

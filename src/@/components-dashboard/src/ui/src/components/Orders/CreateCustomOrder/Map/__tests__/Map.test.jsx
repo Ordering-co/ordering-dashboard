@@ -107,4 +107,35 @@ describe('Map · with Google Maps', () => {
     expect(screen.getByTestId('google-map')).toBeInTheDocument()
     expect(screen.queryByText('Map unavailable')).not.toBeInTheDocument()
   })
+
+  it('draws a circle centered on each store around this store, and a fixed circle at its own center', () => {
+    class LatLng { constructor (lat, lng) { this.lat = () => lat; this.lng = () => lng } }
+    class LatLngBounds {
+      extend () {}
+      union () {}
+      getNorthEast () { return new LatLng(41, -73) }
+      getSouthWest () { return new LatLng(40, -74) }
+    }
+    const circles = []
+    class Circle {
+      constructor (options) { circles.push(options) }
+      setMap () {}
+      getBounds () { return {} }
+    }
+    window.google = { maps: { LatLng, LatLngBounds, Circle } }
+    mocks.loadWith = { map: { fitBounds () {} }, maps: window.google.maps }
+    const business = {
+      ...props.business,
+      zones: [
+        // `data.center` of a circle centered on each store is only a placeholder
+        { id: 1, type: 1, circle_center: 'business', data: { center: { lat: 0, lng: 0 }, radio: 3 } },
+        { id: 2, type: 1, data: { center: { lat: 41.5, lng: -74.5 }, radio: 2 } }
+      ]
+    }
+    renderWithProviders(<Map {...props} business={business} />)
+    expect(circles.map(circle => [circle.center, circle.radius])).toEqual([
+      [{ lat: 41, lng: -74 }, 3000],
+      [{ lat: 41.5, lng: -74.5 }, 2000]
+    ])
+  })
 })

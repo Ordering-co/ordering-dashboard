@@ -359,6 +359,15 @@ describe('General · image (D41; inventory F1)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Image crop' })).toBeNull())
   })
 
+  it('accepts WebP and opens the existing crop flow', async () => {
+    const { container } = render(<Host promotion={record} />)
+    const file = new File(['x'], 'a.webp', { type: 'image/webp' })
+    expect(fileInput(container)).toHaveAttribute('accept', 'image/png, image/jpeg, image/jpg, image/webp')
+    upload(container, file)
+    expect(spies.handleChangeImage).toHaveBeenCalledWith(file)
+    expect(await screen.findByRole('dialog', { name: 'Image crop' })).toBeInTheDocument()
+  })
+
   it('dropping an image does the same as picking it', async () => {
     const { container } = render(<Host promotion={record} />)
     const file = new File(['x'], 'a.png', { type: 'image/png' })

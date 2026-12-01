@@ -20,7 +20,7 @@
   font-family: var(--od-font-sans);
 }
 
-/* redesign stores 5.18: as .odc-field-label, the global Bootstrap label margin does not reach it */
+/* redesign stores 5.18 (): as .odc-field-label, the global Bootstrap label margin does not reach it */
 .odc-legacy-field-label {
   margin: 0;
   color: var(--od-text);
@@ -58,7 +58,7 @@
 }
 
 .odc-legacy-field[data-disabled] .odc-legacy-field-label,
-.odc-legacy-field[data-disabled] .odc-legacy-field-hint { color: var(--od-x-text-subtle); }
+.odc-legacy-field[data-disabled] .odc-legacy-field-hint { color: var(--od-x-text-disabled); }
 
 /* ── ImageField ── */
 .odc-image-field-body {
@@ -68,8 +68,14 @@
   gap: var(--od-space-3);
 }
 
+/* : `display: grid` with no `grid-template` leaves an implicit `auto` row, which sizes to the image's own content
+   (a square logo as wide as the box, so as tall), not to the box: a percentage `block-size` on the image could not resolve
+   against it and `overflow: hidden` cut the rest. A `minmax(0, 1fr)` track on both axes is definite, so the image's
+   `block-size: 100%` fills it and `object-fit: contain` actually contains. `position: relative` anchors the loading overlay. */
 .odc-image-field-preview {
+  position: relative;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   flex: none;
   inline-size: calc(var(--od-x-control-height) * 4);
@@ -98,6 +104,15 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: contain;
+}
+
+/*  OPT-IN `previewFit='cover'`: the store crops the header the same way. */
+.odc-image-field-img[data-fit='cover'] { object-fit: cover; }
+
+/* : a shimmer (Skeleton, feedback.css) over the preview while the value has not loaded or a file is being read. */
+.odc-image-field-preview .odc-skeleton {
+  position: absolute;
+  inset: 0;
 }
 
 .odc-image-field-actions {
@@ -303,7 +318,7 @@
 
 .odc-phone-field .od-phone-input input.PhoneInputInput:disabled {
   background: transparent;
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   opacity: 1;
 }
 
@@ -359,8 +374,10 @@
   .odc-phone-field .od-phone-input .PhoneInput { transition: none; }
 }
 
-/* redesign stores 5.1a: a file dragged over a droppable ImageField */
+/* redesign stores 5.1a (): a file dragged over a droppable ImageField. : a light action tint on the
+   preview itself, so the state reads at a glance and not only from the dashed border. */
 .odc-image-field[data-dragging] .odc-image-field-preview {
   border-color: var(--od-action);
   border-style: dashed;
+  background: var(--od-action-soft);
 }

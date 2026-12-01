@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useTheme } from 'styled-components'
 
 import { useLanguage } from '../../../../../index'
 import { useWindowSize } from '../../../hooks/useWindowSize'
-import { IconButton } from '../../../styles/Buttons'
 import { X, Maximize2, Minimize2 } from '../Icon'
+import { IconButton } from '../Product/Button'
 import { hasActiveDialogLayer } from './dialog-layer'
 import { captureSidebarDismissal, ownsCapturedSidebarDismissal, registerSidebar } from './sidebar-layer'
 import { BarContainer, IconButtonWrapper } from './sidebar-styles'
@@ -20,10 +21,12 @@ export const SideBar = props => {
     handleCloseWizard,
     IconTop,
     showExpandIcon,
+    hideCloseAction,
     sidebarId,
     sidebarSettingContainer
   } = props
   const [, t] = useLanguage()
+  const dir = useTheme()?.rtl ? 'rtl' : 'ltr'
   const sideBarRef = useRef(null)
   const { width } = useWindowSize()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -35,7 +38,7 @@ export const SideBar = props => {
   useEffect(() => {
     if (!sideBarRef.current) return
     if (!isMenuOpen) {
-      sideBarRef.current.style.width = '0px'
+      sideBarRef.current.style.width = '0'
       return
     }
     if (width <= 768 || width <= sideBarWidth) {
@@ -102,21 +105,23 @@ export const SideBar = props => {
       <IconButtonWrapper IconTop={IconTop}>
         {width > 576 && showExpandIcon && (
           <IconButton
-            color='black'
-            aria-label={isExpand ? t('COLLAPSE', 'Collapse') : t('CLICK_TO_EXPAND', 'Click to expand')}
+            icon={isExpand ? Minimize2 : Maximize2}
+            label={isExpand ? t('COLLAPSE', 'Collapse') : t('CLICK_TO_EXPAND', 'Click to expand')}
+            dir={dir}
+            type='button'
             aria-expanded={isExpand}
             onClick={() => expandSideBar()}
-          >
-            {isExpand ? <Minimize2 /> : <Maximize2 />}
-          </IconButton>
+          />
         )}
-        <IconButton
-          color='black'
-          aria-label={t('CLOSE', 'Close')}
-          onClick={() => props.onClose()}
-        >
-          <X />
-        </IconButton>
+        {!hideCloseAction && (
+          <IconButton
+            icon={X}
+            label={t('CLOSE', 'Close')}
+            dir={dir}
+            type='button'
+            onClick={() => props.onClose()}
+          />
+        )}
       </IconButtonWrapper>
       {props.children}
     </BarContainer>

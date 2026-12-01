@@ -1,8 +1,7 @@
 import React from 'react'
+import { Skeleton } from '../../Shared/Product'
 import { useUtils, useLanguage } from '../../../../../index'
-import { CircleFill } from 'react-bootstrap-icons'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Circle } from '../../Shared/Icon'
 
 import {
   Container,
@@ -45,7 +44,7 @@ export const CustomerWalletEvents = (props) => {
               key={event.id}
             >
               <TransactionHeader>
-                <CircleFill />
+                <Circle fill='currentColor' />
                 <span className='date'>
                   {parseDate(event?.created_at, { utc: false })}
                 </span>

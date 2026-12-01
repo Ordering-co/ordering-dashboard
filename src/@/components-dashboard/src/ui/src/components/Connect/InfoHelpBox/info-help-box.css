@@ -1,0 +1,53 @@
+/*
+ * redesign : the help box of /connect (InfoHelpBox) on Product Dialog. Values come from --od-* (release) and
+ * --od-x-* (src/brand/candidates.css) only. Logical properties only, so the box reads the same in RTL.
+ */
+
+.odc-ihb-video {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--od-radius-component);
+  background: var(--od-x-hover);
+}
+
+.odc-ihb-frame {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--od-x-help-video-height);
+  border: 0;
+}
+
+.odc-ihb-video video {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  background: var(--od-x-hover);
+}
+
+/* The play glyph of a mp4, centred over the video: a real button, invisible apart from its glyph */
+.odc-ihb-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  inline-size: var(--od-x-target-coarse);
+  block-size: var(--od-x-target-coarse);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--od-text-muted);
+  cursor: pointer;
+}
+
+.odc-ihb-play:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+  border-radius: var(--od-radius-control);
+}
+
+.odc-ihb-play svg {
+  inline-size: var(--od-x-help-play);
+  block-size: var(--od-x-help-play);
+}

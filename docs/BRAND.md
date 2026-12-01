@@ -70,3 +70,7 @@ status meanings; use the semantic roles for those.
 Quick Offers lives inside `src/@/components-dashboard`, reuses the tenant theme and shared components, and uses compact product proportions as fallbacks. Keep its styles scoped to the feature.
 
 The first-store flow follows the active dashboard theme, logo, font and shared Button/Input primitives. It reuses `InputPhoneNumber`, the `BusinessAdd`/`BusinessDetails` address components (`GoogleAutocompleteInput` and `GoogleMapsMap`), and the Schedule editor. Address-only mode and managed native widget lifecycle are opt-in; existing callers keep their layout and behavior. Inline menu drafts remain local until publication, and the API-backed menu editor remains available after setup.
+
+### Storefront preview fonts
+
+The local onboarding storefront preview uses the [Archivo](https://www.ordering.co/assets/fonts/onboarding-preview/archivo-latin-variable.woff2) and [Montserrat](https://www.ordering.co/assets/fonts/onboarding-preview/montserrat-latin-600.woff2) WOFF2 files published on the Ordering.co site. Their license and copyright notices are in [OFL.txt](../public/assets/fonts/onboarding-preview/OFL.txt). The preview’s tests pin both local binary files.

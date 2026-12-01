@@ -1,48 +1,49 @@
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
+import { minWidth } from '../../../../../../utils/breakpoints'
 
+// redesign tokens only (--od-* / --od-x-*), no theme.colors.* and no px. The step is drawn by steps.css and the
+// Product pieces (InlineNotice, Button); the exports below that no component imports any more stay because the brand-system
+// harness mounts them by name.
 export const Conatiner = styled.div`
 
 `
 
 export const WarningMessage = styled.div`
-  width: 100%;
-  height: fit-content;
-  max-height: fit-content;
-  min-height: 150px;
+  inline-size: 100%;
+  block-size: fit-content;
+  max-block-size: fit-content;
+  min-block-size: calc(var(--od-space-9) * 1.5);
   background-color: var(--od-warning-soft);
   color: var(--od-text);
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 10px;
+  border-radius: var(--od-radius-panel);
   position: relative;
 
   svg {
     position: absolute;
-    font-size: 30px;
-    top: 0;
-    left: 0;
-    margin: 11px;
-    ${props => props.theme?.rtl && css`
-        right: 0;
-        left: initial;
-    `}
+    inline-size: var(--od-x-icon-lg);
+    block-size: var(--od-x-icon-lg);
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    margin: var(--od-space-3);
   }
 
   p {
     font-size: var(--od-type-title-size);
-    margin: 0px 60px;
+    margin: 0 var(--od-space-7);
     text-align: center;
   }
 `
 export const Flag = styled.span`
   font-size: var(--od-type-secondary-size);
-  margin: 0px;
+  margin: 0;
   text-transform: capitalize;
   color: var(--od-danger-functional);
-  font-weight: 500;
+  font-weight: var(--od-font-weight-medium);
 
-  @media (min-width: 381px) {
+  @media ${minWidth(381)} {
     font-size: var(--od-type-content-size);
   }
 `
@@ -54,32 +55,27 @@ export const SectionTitleContainer = styled.div`
 export const PaymentMethodContainer = styled.div`
   display: flex;
   flex-direction: column;
-  margin: 50px 0px 0px;
+  margin: var(--od-space-7) 0 0;
 `
 export const WarningText = styled.p`
-  margin: 10px auto;
+  margin: var(--od-x-space-2-5) auto;
   text-align: center;
-  color: ${props => props.theme.colors.primary};
+  color: var(--od-action-content);
 `
 export const WrapperPlaceOrderButton = styled.div`
-  padding: 15px 0px;
+  padding-block: var(--od-space-4);
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
 
   span {
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
     font-size: var(--od-type-content-size);
 
-    @media (min-width: 1200px) {
+    @media ${minWidth(1200)} {
       font-size: var(--od-type-section-title-size);
-      padding-left: 20px;
+      padding-inline-start: var(--od-space-5);
     }
-  }
-
-  button {
-    min-height: 44px;
-    border-radius: 7.6px;
   }
 `

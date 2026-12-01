@@ -59,6 +59,7 @@ const open = async (props = {}) => {
   const onDirtyChange = vi.fn()
   const view = render(<ManagedGroupsSection userId={USER_ID} label='Managed groups' onDirtyChange={onDirtyChange} {...props} />)
   await screen.findByRole('list', { name: 'All groups' })
+  await waitFor(() => expect(heading()).toHaveTextContent('Assigned (2)'))
   return { onDirtyChange, ...view }
 }
 const assigned = () => screen.getByRole('list', { name: 'Assigned' })
@@ -168,7 +169,7 @@ describe('ManagedGroupsSection', () => {
     failReads = false
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     await screen.findByRole('list', { name: 'All groups' })
-    expect(heading()).toHaveTextContent('Assigned (2)')
+    await waitFor(() => expect(heading()).toHaveTextContent('Assigned (2)'))
   })
 
   it('tells the panel it is clean again when it goes away with changes', async () => {

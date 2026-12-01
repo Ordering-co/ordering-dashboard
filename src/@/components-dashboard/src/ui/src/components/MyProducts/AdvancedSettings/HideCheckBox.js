@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useLanguage } from '../../../../../index'
-import {
-  CheckSquareFill as CheckedIcon,
-  Square as UnCheckedIcon
-} from 'react-bootstrap-icons'
-import { FormControl, HideCheckWrapper } from './styles'
+import { Checkbox } from '../../Shared/Product'
+import { FormControl } from './styles'
 
 export const HideCheckBox = (props) => {
   const { handleUpdateThemeValue, setting, initialCheck, noLabel } = props
@@ -24,10 +21,9 @@ export const HideCheckBox = (props) => {
   return (
     <FormControl>
       {!noLabel && (<label>{setting.name}</label>)}
-      <HideCheckWrapper onClick={() => handleClick()}>
-        {isCheck ? <CheckedIcon className='active' /> : <UnCheckedIcon />}
-        <span>{noLabel ? setting.name : t('HIDDEN', 'Hidden')} </span>
-      </HideCheckWrapper>
+      <Checkbox checked={!!isCheck} onCheckedChange={() => handleClick()}>
+        {noLabel ? setting.name : t('HIDDEN', 'Hidden')}
+      </Checkbox>
     </FormControl>
   )
 }

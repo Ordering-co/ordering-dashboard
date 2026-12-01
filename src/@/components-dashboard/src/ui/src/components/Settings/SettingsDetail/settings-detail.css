@@ -1,0 +1,56 @@
+/*
+ * Settings › Settings detail: the side padding of the description grows and the description stops being justified from a tablet.
+ * The element in the selector wins over the styled rule of the same class weight, which is injected later. Values: --od-* only; the breakpoint is the one literal a media query may hold.
+ */
+
+@media (min-width: 768px) {
+  div.odc-settings-detail-content {
+    padding: var(--od-space-5) var(--od-space-6);
+  }
+
+  p.odc-settings-detail-description {
+    text-align: initial;
+  }
+}
+
+/*
+ * The panel's shadow on its start edge (none when it sits in the driver orders, none when printed) and the play button laid over the video
+ * (the overlayGlyphButton of styles/glyphButton.js, with the tokens of the system in place of the theme's values).
+ */
+div.odc-settings-detail {
+  box-shadow: calc(var(--od-space-1) * -1) 0 var(--od-x-space-1-5) var(--od-x-edge-shadow);
+}
+
+div.odc-settings-detail[data-driver-orders] {
+  box-shadow: none;
+}
+
+@media print {
+  div.odc-settings-detail {
+    box-shadow: none;
+  }
+}
+
+.odc-settings-detail-video button.od-glyph-overlay {
+  position: absolute;
+  top: 45%;
+  left: 45%;
+  justify-content: center;
+}
+
+.odc-settings-detail-video button.od-glyph-overlay:focus-visible {
+  outline-width: var(--od-focus-ring-width);
+  outline-style: solid;
+  outline-color: var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+  border-radius: var(--od-radius-control);
+}
+
+@media (pointer: coarse) {
+  .odc-settings-detail-video button.od-glyph-overlay {
+    min-block-size: var(--od-touch-target-minimum);
+    min-inline-size: var(--od-touch-target-minimum);
+    /* the 32 px glyph is always smaller than the 44 px target, so this pull-back is always negative */
+    margin: calc((var(--od-space-6) - var(--od-touch-target-minimum)) / 2);
+  }
+}

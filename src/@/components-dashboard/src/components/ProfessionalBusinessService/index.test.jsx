@@ -4,10 +4,20 @@ import React from 'react'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const state = vi.hoisted(() => ({ props: null, showToast: vi.fn() }))
+const state = vi.hoisted(() => ({ props: null, showToast: vi.fn(), getBusinesses: vi.fn() }))
 
 vi.mock('../../contexts/ApiContext', () => ({
-  useApi: () => [{ root: 'https://api.test/v1/en', businesses: () => ({ asDashboard: () => ({ select: () => ({ get: async () => ({ content: { error: false, result: [] } }) }) }) }) }]
+  useApi: () => [{
+    root: 'https://api.test/v1/en',
+    businesses: () => ({
+      asDashboard: () => ({
+        select: () => ({
+          get: state.getBusinesses,
+          where: () => ({ get: state.getBusinesses })
+        })
+      })
+    })
+  }]
 }))
 vi.mock('../../contexts/SessionContext', () => ({ useSession: () => [{ token: 'tkn' }] }))
 vi.mock('../../contexts/LanguageContext', () => ({ useLanguage: () => [{}, (_key, fallback) => fallback] }))
@@ -39,11 +49,29 @@ const mount = async () => {
 beforeEach(() => {
   state.props = null
   state.showToast.mockReset()
+  state.getBusinesses.mockReset().mockResolvedValue({ content: { error: false, result: [] } })
   global.fetch = vi.fn(async (url, options) => (options.method === 'GET' ? reply({ error: false, result: services }) : reply({ error: false, result: 'ok' })))
 })
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+})
+
+it('keeps the previous businesses on a failed search and clears the error on a successful empty search', async () => {
+  const businesses = [{ id: 42, name: 'Bakery' }]
+  state.getBusinesses
+    .mockResolvedValueOnce({ content: { error: false, result: businesses } })
+    .mockResolvedValueOnce({ content: { error: true, result: ['Offline'] } })
+    .mockResolvedValueOnce({ content: { error: false, result: [] } })
+
+  await mount()
+  await waitFor(() => expect(state.props.businessList.businesses).toEqual(businesses))
+
+  await act(async () => { state.props.onSearch('missing') })
+  expect(state.props.businessList).toMatchObject({ loading: false, businesses, error: ['Offline'] })
+
+  await act(async () => { state.props.onSearch('still missing') })
+  expect(state.props.businessList).toMatchObject({ loading: false, businesses: [], error: null })
 })
 
 describe('handleRemoveBusinessServices', () => {

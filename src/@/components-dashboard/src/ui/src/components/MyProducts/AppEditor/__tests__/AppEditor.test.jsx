@@ -49,6 +49,13 @@ vi.mock('../../OrderingWebsite/SectionsEditor/AdvancedSection', () => ({
     return <div data-testid='advanced-settings' />
   }
 }))
+vi.mock('../../AppMigration', () => ({
+  AppMigration: ({ appId, onMigrated }) => (
+    <div data-testid='app-migration' data-app-id={appId}>
+      <button type='button' onClick={() => onMigrated && onMigrated({ status: 'migrated', product_id: 9 })}>run the migration</button>
+    </div>
+  )
+}))
 vi.mock('../BuildsSection', () => ({ BuildsSection: (props) => <MockSection id='builds' {...props} /> }))
 vi.mock('../GeneralSection', () => ({ GeneralSection: (props) => <MockSection id='general' {...props} /> }))
 vi.mock('../ConstantsSection', () => ({ ConstantsSection: (props) => <MockSection id='constants' {...props} /> }))
@@ -382,6 +389,14 @@ describe('mounting · one BuildApps around every section', () => {
     expect(given.orderingTheme).toBe(props.orderingTheme)
     expect(given.advancedValues).toBe(props.advancedValues)
   })
+
+  it('asks for the migration to the new app by the app\'s numeric id, once, above the navigation; not while it loads or fails', () => {
+    render(makeProps())
+    const notice = screen.getByTestId('app-migration')
+    expect(notice).toHaveAttribute('data-app-id', '677')
+    expect(screen.getAllByTestId('app-migration')).toHaveLength(1)
+    expect(notice.compareDocumentPosition(navigation()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })
 
 describe('header (D4)', () => {
@@ -426,6 +441,13 @@ describe('header (D4)', () => {
 })
 
 describe('loading and error (D7)', () => {
+  it('has no migration notice while it loads or after an error', () => {
+    render(makeProps('app_marketplace_x', { singleAppState: { loading: true, error: null, app: null } }))
+    expect(screen.queryByTestId('app-migration')).toBeNull()
+    render(makeProps('app_marketplace_x', { singleAppState: { loading: false, error: ['x'], app: null } }))
+    expect(screen.queryByTestId('app-migration')).toBeNull()
+  })
+
   it('while the app loads: the header with a skeleton, a busy status in the place of the content, no BuildApps and no navigation', () => {
     render(makeProps('app_marketplace_x', { singleAppState: { loading: true, error: null, app: null } }))
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -536,5 +558,18 @@ describe('AppEditorView', () => {
     )
     expect(navLabels()).toContain('Builds')
     expect(openSection()).toHaveAttribute('data-section', 'builds')
+  })
+
+  it('once the app is migrated only its notice stays: the navigation and the sections leave', async () => {
+    const user = userEvent.setup()
+    const props = makeProps()
+    renderWithProviders(
+      <AppEditorView {...props} app={props.singleAppState.app} appId={677} appCode='app_marketplace_x' />,
+      { initialEntries: ['/my-products?id=677'], theme }
+    )
+    expect(document.querySelector('.odc-ape-body')).not.toBeNull()
+    await user.click(screen.getByRole('button', { name: 'run the migration' }))
+    expect(document.querySelector('.odc-ape-body')).toBeNull()
+    expect(screen.getByTestId('app-migration')).toBeInTheDocument()
   })
 })

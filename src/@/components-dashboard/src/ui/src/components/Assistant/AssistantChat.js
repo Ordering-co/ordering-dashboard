@@ -181,6 +181,7 @@ export const AssistantChat = ({ page }) => {
   const suggestions = [
     t('ASSISTANT_SUGGESTION_SALES', 'How much did each store sell yesterday?'),
     t('ASSISTANT_SUGGESTION_PENDING', 'Which orders are still pending right now?'),
+    t('ASSISTANT_SUGGESTION_SOLD_OUT', 'Mark a product as sold out'),
     t('ASSISTANT_SUGGESTION_DISABLED', 'Which products are disabled?')
   ]
   // The title of the page is the h1 and the one of the panel an h2, so the empty state goes one level under
@@ -192,8 +193,8 @@ export const AssistantChat = ({ page }) => {
         {loadingConversation && <LoadingLines t={t} />}
         {!loadingConversation && items.length === 0 && (
           <div className='odc-as-center'>
-            <Heading className='odc-as-heading'>{t('ASSISTANT_EMPTY_TITLE', 'How can I help?')}</Heading>
-            <p className='odc-as-lead'>{t('ASSISTANT_EMPTY_TEXT', 'Ask about your orders, sales and catalog, or ask for a change.')}</p>
+            <Heading className='odc-as-heading'>{t('ASSISTANT_INTRO_TITLE', 'Your AI assistant for the Dashboard')}</Heading>
+            <p className='odc-as-lead'>{t('ASSISTANT_INTRO_TEXT', "Ask in your own words about orders, sales, stores and menus, or ask for a change. You'll see it before it's applied.")}</p>
             <div className='odc-as-suggestions'>
               {suggestions.map(suggestion => (
                 <Button key={suggestion} className='odc-as-suggestion' disabled={isLimited} onClick={() => {

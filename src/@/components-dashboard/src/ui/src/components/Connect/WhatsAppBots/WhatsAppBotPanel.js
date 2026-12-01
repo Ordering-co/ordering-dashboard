@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react'
-import Skeleton from 'react-loading-skeleton'
 import { settingsPatch } from '../../../../../components/WhatsAppBotsList/botSettings'
 import { useLanguage } from '../../../../../index'
-import { Button, Input, Switch } from '../../../styles'
-import { Confirm, SideBar } from '../../Shared'
+import { DEFAULT_BOT_PRIMARY, DEFAULT_BOT_SECONDARY, INVALID_SWATCH_COLOR } from '../../../../../utils/whatsAppBotContent'
+import { Button, ConfirmDialog, Sheet, Skeleton, Switch, TextField } from '../../Shared/Product'
 import { BrandSelect } from './BrandSelect'
 import { WhatsAppBotConnection } from './WhatsAppBotConnection'
 import { WhatsAppBotTranslations } from './WhatsAppBotTranslations'
+import './whatsapp-bot-panels.css'
 import {
   PanelBody,
-  PanelTitle,
   Field,
   Hint,
   ColorRow,
@@ -22,56 +21,50 @@ import {
   SavedNote,
   ErrorBox,
   ConnectionCard,
-  ConnectionActions,
-  EnableRow
+  ConnectionActions
 } from './styles'
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
-const DEFAULT_PRIMARY = '#c4271b'
-const DEFAULT_SECONDARY = '#ffc72c'
 
 const swatchValue = (value, fallback) => {
   if (HEX_COLOR.test(value)) return value
-  return value ? '#ffffff' : fallback
+  return value ? INVALID_SWATCH_COLOR : fallback
 }
 
-const SKELETON_FILL = { line: 'sk-line', grow: 'sk-grow', fixed: 'sk-fixed' }
+const CONTROL = 'var(--od-x-control-height-lg)'
 
-const Bar = ({ width, height, radius = 8, fill = 'line' }) => (
-  <Skeleton
-    inline
-    width={width}
-    height={height}
-    borderRadius={radius}
-    containerClassName={SKELETON_FILL[fill]}
-  />
-)
-
+// The shape of the form while it loads: a label and a control per field, then the colours and the button. Widths are shares of the row.
 export const SettingsSkeleton = () => (
   <SkeletonStack aria-hidden='true'>
-    {[['72px', 40], ['64px', 22], ['140px', 40]].map(([labelWidth, controlHeight]) => (
-      <Field as='div' key={labelWidth}>
-        <Bar width={labelWidth} height={16} fill='fixed' />
-        <Bar height={controlHeight} width={controlHeight === 22 ? 42 : undefined} fill={controlHeight === 22 ? 'fixed' : 'line'} />
-      </Field>
-    ))}
+    <Field as='div'>
+      <Skeleton size='20%' />
+      <Skeleton block={CONTROL} />
+    </Field>
+    <Field as='div'>
+      <Skeleton size='18%' />
+      <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' shape='round' />
+    </Field>
+    <Field as='div'>
+      <Skeleton size='35%' />
+      <Skeleton block={CONTROL} />
+    </Field>
     <SectionLabel as='div'>
-      <Bar width={180} height={16} fill='fixed' />
+      <Skeleton size='45%' />
     </SectionLabel>
     <ColorPair>
-      {['108px', '132px'].map(labelWidth => (
-        <Field as='div' key={labelWidth}>
-          <Bar width={labelWidth} height={16} fill='fixed' />
+      {['40%', '50%'].map(labelSize => (
+        <Field as='div' key={labelSize}>
+          <Skeleton size={labelSize} />
           <ColorRow>
-            <Bar width={42} height={42} fill='fixed' />
-            <Bar height={42} fill='grow' />
-            <Bar width={72} height={42} fill='fixed' />
+            <Skeleton size={CONTROL} block={CONTROL} shape='box' />
+            <Skeleton block={CONTROL} />
+            <Skeleton size={CONTROL} block={CONTROL} shape='box' />
           </ColorRow>
         </Field>
       ))}
     </ColorPair>
     <ConnectionActions>
-      <Bar height={42} />
+      <Skeleton block={CONTROL} />
     </ConnectionActions>
   </SkeletonStack>
 )
@@ -89,13 +82,13 @@ export const ColorField = ({ label, hint, value, fallback, onChange }) => {
           value={swatchValue(value, fallback)}
           onChange={(event) => onChange(event.target.value)}
         />
-        <Input
+        <TextField
           aria-label={label}
           value={value}
           maxLength={7}
           spellCheck={false}
           placeholder={fallback}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={onChange}
         />
         <ColorClear type='button' onClick={() => onChange('')}>
           {t('WHATSAPP_BOT_CLEAR_COLOR', 'Clear')}
@@ -141,6 +134,7 @@ export const WhatsAppBotPanel = (props) => {
   const savedBrandId = brandIdText(brandId)
   const [draftBrandId, setDraftBrandId] = useState(savedBrandId)
   const [confirmBrand, setConfirmBrand] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
 
   useEffect(() => {
     setDraft(saved)
@@ -167,6 +161,15 @@ export const WhatsAppBotPanel = (props) => {
 
   const update = (key, value) => setDraft(prev => ({ ...(prev || saved), [key]: value }))
 
+  // The scrim, Escape and the close button ask first when something is changed and unsaved; saving blocks nothing.
+  const requestClose = () => {
+    if (!saving && (Object.keys(patch).length > 0 || brandChanged)) {
+      setConfirmDiscard(true)
+      return
+    }
+    onClose()
+  }
+
   const save = () => {
     if (!canSave) return
     if (brandChanged) {
@@ -185,15 +188,22 @@ export const WhatsAppBotPanel = (props) => {
   }
 
   return (
-    <SideBar open={open} onClose={onClose} defaultSideBarWidth={640} sidebarId='whatsapp_bot_settings'>
+    <>
+    <Sheet
+      open={open}
+      onOpenChange={(next) => { if (!next) requestClose() }}
+      title={title ?? ''}
+      closeLabel={t('CLOSE', 'Close')}
+      className='wabot-sheet'
+      id='whatsapp_bot_settings'
+    >
       <PanelBody>
-        <PanelTitle>{title}</PanelTitle>
         {loading && <SettingsSkeleton />}
         {error && (
           <ErrorBox role='alert'>
             <p>{error.map(code => t(code, code)).join(', ')}</p>
             {!saved && (
-              <Button color='primary' borderRadius='8px' onClick={reloadBotSettings}>
+              <Button variant='primary' onClick={reloadBotSettings}>
                 {t('RETRY', 'Retry')}
               </Button>
             )}
@@ -222,23 +232,20 @@ export const WhatsAppBotPanel = (props) => {
               {brandsError && (
                 <ErrorBox role='alert'>
                   <p>{t('WHATSAPP_BOT_BRANDS_ERROR', 'The brands could not be loaded.')}</p>
-                  <Button type='button' color='primary' borderRadius='8px' onClick={loadBrands}>
+                  <Button variant='primary' onClick={loadBrands}>
                     {t('RETRY', 'Retry')}
                   </Button>
                 </ErrorBox>
               )}
             </Field>
             {typeof enabled === 'boolean' && (
-              <EnableRow>
-                <span>{t('WHATSAPP_ENABLE_AGENT', 'Enable Agent')}</span>
-                <Switch
-                  notAsync
-                  ariaLabel={t('WHATSAPP_ENABLE_AGENT', 'Enable Agent')}
-                  defaultChecked={enabled}
-                  disabled={saving || enabledSaving}
-                  onChange={onEnabledChange}
-                />
-              </EnableRow>
+              <Switch
+                checked={enabled}
+                disabled={saving || enabledSaving}
+                onCheckedChange={(value) => onEnabledChange?.(value)}
+              >
+                {t('WHATSAPP_ENABLE_AGENT', 'Enable Agent')}
+              </Switch>
             )}
             <Field as='div'>
               {t('WHATSAPP_BOT_BRANCH_LABEL', 'Branch selection')}
@@ -262,19 +269,19 @@ export const WhatsAppBotPanel = (props) => {
                 <ColorField
                   label={t('WHATSAPP_BOT_PRIMARY_COLOR', 'Primary color')}
                   value={draft.primaryColor}
-                  fallback={DEFAULT_PRIMARY}
+                  fallback={DEFAULT_BOT_PRIMARY}
                   onChange={(value) => update('primaryColor', value)}
                 />
                 <ColorField
                   label={t('WHATSAPP_BOT_SECONDARY_COLOR', 'Secondary color')}
                   value={draft.secondaryColor}
-                  fallback={DEFAULT_SECONDARY}
+                  fallback={DEFAULT_BOT_SECONDARY}
                   onChange={(value) => update('secondaryColor', value)}
                 />
               </ColorPair>
               <Hint>{t('WHATSAPP_BOT_COLOR_HINT', 'Six characters, like #c4271b. Clear the field to use the default.')}</Hint>
               <ConnectionActions>
-                <Button color='primary' borderRadius='8px' disabled={!canSave} onClick={save}>
+                <Button variant='primary' disabled={!canSave} onClick={save}>
                   {saving ? t('WHATSAPP_BOT_SAVING', 'Saving') : t('WHATSAPP_BOT_SAVE', 'Save')}
                 </Button>
                 {showSaved && <SavedNote>{t('WHATSAPP_BOT_SAVED', 'Saved')}</SavedNote>}
@@ -291,17 +298,30 @@ export const WhatsAppBotPanel = (props) => {
         )}
         {connectionProps && <WhatsAppBotConnection {...connectionProps} />}
       </PanelBody>
-      <Confirm
-        open={confirmBrand}
-        title={t('WHATSAPP_BOT_BRAND_CHANGE_TITLE', 'Are you sure you want to change the brand?')}
-        content={t('WHATSAPP_BOT_BRAND_CHANGE_MESSAGE', 'Active conversations will be reset and move to the new brand. Closed conversations stay as they are.')}
-        acceptText={t('WHATSAPP_BOT_BRAND_CHANGE_CONFIRM', 'Confirm change')}
-        cancelText={t('CANCEL', 'Cancel')}
-        onAccept={confirmBrandChange}
-        onCancel={() => setConfirmBrand(false)}
-        onClose={() => setConfirmBrand(false)}
-        closeOnBackdrop={false}
-      />
-    </SideBar>
+    </Sheet>
+    <ConfirmDialog
+      open={confirmBrand}
+      tone='primary'
+      title={t('WHATSAPP_BOT_BRAND_CHANGE_TITLE', 'Are you sure you want to change the brand?')}
+      confirmLabel={t('WHATSAPP_BOT_BRAND_CHANGE_CONFIRM', 'Confirm change')}
+      cancelLabel={t('CANCEL', 'Cancel')}
+      closeLabel={t('CLOSE', 'Close')}
+      onConfirm={confirmBrandChange}
+      onCancel={() => setConfirmBrand(false)}
+    >
+      {t('WHATSAPP_BOT_BRAND_CHANGE_MESSAGE', 'Active conversations will be reset and move to the new brand. Closed conversations stay as they are.')}
+    </ConfirmDialog>
+    <ConfirmDialog
+      open={confirmDiscard}
+      title={t('ORDER_PANEL_DISCARD_TITLE', 'Discard your changes?')}
+      confirmLabel={t('DISCARD', 'Discard')}
+      cancelLabel={t('KEEP_EDITING', 'Keep editing')}
+      closeLabel={t('CLOSE', 'Close')}
+      onConfirm={() => { setConfirmDiscard(false); onClose() }}
+      onCancel={() => setConfirmDiscard(false)}
+    >
+      {t('DRIVERS_DISCARD_BODY', 'What you changed here is not saved yet.')}
+    </ConfirmDialog>
+    </>
   )
 }

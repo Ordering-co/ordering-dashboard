@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage } from '../../../../../index'
 import { Select } from '../../../styles/Select'
-import { Input } from '../../../styles/Inputs'
+import { TextField } from '../../Shared/Product'
 import { applySettingsConfigCopy } from '../../../../../utils/settingsCustomSections'
 import { getSettingsSelectOptions } from '../../../../../utils/settingsSelectOptions'
 
@@ -38,10 +38,11 @@ export const SettingsSelectUI = (props) => {
             content: <Option>{item.label}</Option>,
             showOnSelected: (
               <InputWrapper className='open-disabled'>
-                <Input
+                <TextField
+                  aria-label={t('CUSTOM', 'Custom')}
                   placeholder={t('CUSTOM', 'Custom')}
                   defaultValue={config?.value}
-                  onChange={e => handleSelectChange(e.target.value)}
+                  onChange={value => handleSelectChange(value)}
                 />
               </InputWrapper>
             )

@@ -1,0 +1,16 @@
+/*
+ * The sample stores of a marketplace demo (). The rows are the demo card's own (`.odc-arrival-demo-row` in
+ * onboarding-arrival.css); this file only owns the list around them. Values come from --od-* and --od-x-* only.
+ */
+.odc-arrival-stores-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-arrival-stores-list > li {
+  min-inline-size: 0;
+}

@@ -41,12 +41,13 @@ test('legacy empty, progress and loader contracts remain exact through the publi
 
   const action = page.getByTestId('not-found-action')
   await expect(action.getByRole('heading', { name: 'No matching orders', exact: true })).toBeVisible()
-  await expect(action.getByAltText('Not Found')).toHaveAttribute('src', /not-found/)
+  await expect(action.locator('img')).toHaveCount(0)
+  await expect(action.locator('.odc-state-icon')).toBeVisible()
   await expect(action.getByTestId('callback-losing-child')).toHaveCount(0)
   await action.getByRole('button', { name: 'Clear filters', exact: true }).click()
   expect(await json(page.getByTestId('not-found-events'))).toEqual([[]])
   await expect(page.getByTestId('not-found-child').getByRole('link', { name: 'Create an export', exact: true })).toBeVisible()
-  await expect(page.getByTestId('not-found-empty').getByAltText('Not Found')).toBeVisible()
+  await expect(page.getByTestId('not-found-empty').locator('.odc-state-icon')).toBeVisible()
   await expect(page.getByTestId('not-found-empty').locator('h1')).toBeEmpty()
 
   await expect(page.getByTestId('progress-numeric').getByText('25%', { exact: true })).toHaveCSS('font-size', '18px')

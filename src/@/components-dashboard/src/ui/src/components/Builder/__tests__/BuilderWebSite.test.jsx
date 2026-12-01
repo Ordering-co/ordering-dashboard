@@ -68,18 +68,12 @@ describe('Settings of a website', () => {
     expect(state.site.reloadSchema).toHaveBeenCalled()
   })
 
-  it('says the settings wait for an active theme, and goes to the themes', () => {
-    const onGoToTheme = vi.fn()
-    renderSettings({ hasActiveTheme: false, onGoToTheme })
-    expect(screen.getByText('Your website doesn’t use these settings yet')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Go to Theme' }))
-    expect(onGoToTheme).toHaveBeenCalled()
+  // (updated): first_load delivers these settings whether or not the website has an active theme, so no notice waits for one
+  it('says nothing about an active theme: these settings apply with or without one', () => {
+    renderSettings()
+    expect(screen.queryByText(/active theme/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Go to Theme' })).toBeNull()
     expect(screen.getByRole('textbox', { name: 'Website name' })).toHaveValue('Burger Town')
-  })
-
-  it.each([true, null])('says nothing about the theme when it has an active one, or before it knows (%s)', (hasActiveTheme) => {
-    renderSettings({ hasActiveTheme })
-    expect(screen.queryByText('Your website doesn’t use these settings yet')).toBeNull()
   })
 
   it('says when the website’s schema isn’t in the new format yet', () => {

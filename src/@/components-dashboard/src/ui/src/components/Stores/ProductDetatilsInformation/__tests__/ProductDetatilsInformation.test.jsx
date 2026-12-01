@@ -5,7 +5,8 @@
 // X-3: the three switches (Regular Price, Inventory, Ribbon) are named by the visible text beside them.
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
@@ -100,15 +101,40 @@ describe('Information form · switches', () => {
     draw()
 
     for (const name of ['Regular Price', 'Inventory', 'Ribbon']) {
-      expect(screen.getByRole('checkbox', { name })).toBeInTheDocument()
+      expect(screen.getByRole('switch', { name })).toBeInTheDocument()
     }
   })
 
   it('keeps each switch working after being named', () => {
     const { handleChangeFormState } = draw()
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Inventory' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'Inventory' }))
 
     expect(handleChangeFormState).toHaveBeenCalledWith({ inventoried: false })
+  })
+})
+
+describe('Information form · alert', () => {
+  it('a missing name is said in an alert with one Accept that only closes it, and nothing is saved', async () => {
+    const user = userEvent.setup()
+    const handleButtonUpdateClick = vi.fn()
+    renderWithProviders(
+      <ProductDetatilsInformation
+        product={{ name: '' }}
+        business={{ id: 3 }}
+        formState={{ loading: false, changes: { price: 5 }, result: { error: false } }}
+        handleChangeInput={vi.fn()}
+        handleChangeFormState={vi.fn()}
+        handleChangeRibbon={vi.fn()}
+        handlechangeImage={vi.fn()}
+        handleButtonUpdateClick={handleButtonUpdateClick}
+      />
+    )
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    const alert = await screen.findByRole('alertdialog', { name: 'Ordering' })
+    expect(within(alert).getByText('The name is required')).toBeInTheDocument()
+    await user.click(within(alert).getByRole('button', { name: 'Accept' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog', { name: 'Ordering' })).toBeNull())
+    expect(handleButtonUpdateClick).not.toHaveBeenCalled()
   })
 })

@@ -1,8 +1,8 @@
 /* Scoped SelectSites surface. Tailwind utilities only; Preflight stays off. */
 .od-ui:where(.od-select-sites) {
   box-sizing: border-box;
-  height: calc(100% - 130px);
-  margin-top: 27px;
+  height: calc(100% - var(--od-x-entity-select-reserve));
+  margin-top: var(--od-space-5);
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--od-entity-selector-text);
@@ -18,13 +18,13 @@
 }
 
 .od-ui:where(.od-entity-selector-search) {
-  margin-bottom: 15px;
+  margin-bottom: var(--od-space-4);
 }
 
 .od-ui:where(.od-entity-selector-actions) {
   @apply od-flex od-items-center od-gap-4;
-  padding-bottom: 17px;
-  border-bottom: 1px solid var(--od-entity-selector-border);
+  padding-bottom: var(--od-space-4);
+  border-bottom: var(--od-x-hairline) solid var(--od-entity-selector-border);
 }
 
 .od-ui:where(.od-entity-selector-actions) > .od-button {
@@ -35,8 +35,8 @@
   @apply od-flex od-items-center;
   box-sizing: border-box;
   min-height: var(--od-entity-selector-touch-target);
-  padding: 15px 0;
-  border-bottom: 1px solid var(--od-entity-selector-border);
+  padding: var(--od-space-4) 0;
+  border-bottom: var(--od-x-hairline) solid var(--od-entity-selector-border);
   color: var(--od-entity-selector-text);
   font-family: var(--od-entity-selector-font);
   font-size: var(--od-entity-selector-font-size);
@@ -44,6 +44,6 @@
 
 .od-ui:where(.od-select-sites-row) > span {
   min-width: 0;
-  margin-inline-start: 14px;
+  margin-inline-start: var(--od-x-space-3-5);
   overflow-wrap: anywhere;
 }

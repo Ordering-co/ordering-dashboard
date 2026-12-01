@@ -8,6 +8,9 @@ import { ImageBox } from '../../MyProducts/AdvancedSettings/ImageBox'
 import { WrapperEditor } from './styles'
 import './page-form.css'
 
+// The size the API asks of the SEO image: a square of this many pixels
+const SEO_IMAGE_SIZE = 1500
+
 // What a page with no content holds (the editor of before gave it; the API refuses an empty body).
 const EMPTY_BODY = '<p><br></p>'
 
@@ -119,12 +122,13 @@ const PageFormUI = (props) => {
                 useAlertToast
                 disableCrop
                 editable
-                ratio={'1500 x 1500 px'}
+                ratio={`${SEO_IMAGE_SIZE} x ${SEO_IMAGE_SIZE} px`}
                 photo={pageState.page?.seo_image}
                 path={'seo_image_file'}
-                requireDimentions={{ width: 1500, height: 1500 }}
+                requireDimentions={{ width: SEO_IMAGE_SIZE, height: SEO_IMAGE_SIZE }}
                 fileSize={1024}
-                extensionFile={'png, jpg'}
+                extensionFile='png, jpg, webp'
+                mimeTypeAccept='image/png, image/jpeg, image/webp'
                 handleChangePhoto={(img) => allowAutoUpload ? handleImageChange({ id: 'seo_image_file', img }) : handleChangeFormState('seo_image_file', img)}
               />
             </div>

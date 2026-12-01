@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components'
+import './product-details-advanced.css' // the FieldRow rules under a media query (the literal guard keeps breakpoints out of the templates)
 
 export const PropertiesContainer = styled.form`
   label:first-child{
@@ -6,12 +7,11 @@ export const PropertiesContainer = styled.form`
   }
 
   > input {
-    width: 100%;
+    inline-size: 100%;
   }
 
   > button {
-    height: 44px;
-    margin-top: 30px;
+    margin-top: calc(3 * var(--od-x-space-2-5));
   }
 `
 
@@ -19,29 +19,23 @@ export const PropertyOption = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
-  max-width: 300px;
-
-  label:first-child {
-    margin: 0;
-    font-size: var(--od-type-control-size);
-    width: calc(100% - 50px);
-  }
+  margin-bottom: calc(2 * var(--od-x-space-2-5));
+  max-width: calc(30 * var(--od-x-space-2-5));
 `
 
 export const TypeSelectWrapper = styled.div`
   > div {
-    max-width: 100%;
-    min-width: 100%;
-    padding: 3.5px 15px;
+    max-inline-size: 100%;
+    min-inline-size: 100%;
+    padding: calc(1.75 * var(--od-x-space-half)) calc(1.5 * var(--od-x-space-2-5));
   }
 `
 
 export const EmptyWrapper = styled.div`
   text-align: center;
-  padding: 24px 0;
-  color: ${props => props.theme.colors?.disabled || '#748194'};
-  font-size: 13px;
+  padding: var(--od-space-5) 0;
+  color: ${props => props.theme.colors?.disabled || 'var(--od-x-text-subtle)'};
+  font-size: var(--od-x-type-ui-size);
 `
 
 export const Option = styled.div`
@@ -49,12 +43,12 @@ export const Option = styled.div`
   /* white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 95%; */
+  max-inline-size: 95%; */
   ${({ padding }) => padding && css`
-    padding: 5px 0;
+    padding: calc(0.5 * var(--od-x-space-2-5)) 0;
   `}
   ${({ isWeight }) => isWeight && css`
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   `}
 `
 
@@ -64,139 +58,48 @@ export const OptionCenter = styled.div`
   align-items: center;
   flex: 1;
   font-size: var(--od-type-control-value-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   ${({ padding }) => padding && css`
-    padding: 5px 0;
+    padding: calc(0.5 * var(--od-x-space-2-5)) 0;
   `}
   ${({ isWeight }) => isWeight && css`
-    font-weight: 600;
+    font-weight: var(--od-font-weight-semibold);
   `}
 `
 
 export const LabelCustom = styled.label`
-  margin-top: 30px;
-  margin-bottom: 10px;
+  margin-top: calc(3 * var(--od-x-space-2-5));
+  margin-bottom: var(--od-x-space-2-5);
   font-size: var(--od-type-control-size);
 `
 
-export const ButtonGroup = styled.div`
-  display: flex;
-  align-items: center;
-  margin-top: 40px;
-
-  button {
-    padding-top: 5px;
-    padding-bottom: 5px;
-
-    &:last-child {
-      ${props => props.theme?.rtl
-? css`
-        margin-right: 20px;
-      `
-: css`
-        margin-left: 20px;
-      `}
-    }
-  }
-`
-
-export const EditTaxContainer = styled.form`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-
-  & > div {
-    width: 48%;
-  }
-
-  @media (max-width: 576px) {
-    flex-direction: column;
-    & > div {
-      width: 100%;
-    }
-  }
-`
-
-export const WrapperRow = styled.div`
-  display: flex;
-  width: 100% !important;
-  flex-direction: column;
-  justify-content: space-between;
-
-  & > div {
-    width: 100%;
-    height: 100px;
-    margin-bottom: 20px;
-    border: none;
-  }
-
-  .date-filter-container {
-    z-index: var(--od-x-layer-sticky);
-  }
-
-  > input {
-    width: 100%;
-    height: 57px;
-    margin-bottom: 20px;
-    padding: 10px 25px;
-    box-sizing: border-box;
-    &::-webkit-outer-spin-button,
-    &::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    -moz-appearance: textfield;
-  }
-
-  @media (min-width: 992px) {
-    flex-direction: row;
-    & > div {
-      width: 48%;
-    }
-
-    > input {
-      width: 48%;
-    }
-  }
-`
-
-export const FieldRow = styled.div`
+export const FieldRow = styled.div.attrs(({ fullWidth }) => ({ className: fullWidth ? 'od-pda-row od-pda-row-full' : 'od-pda-row' }))`
   display: flex;
   justify-content: space-between;
   flex-direction: column;
   label:first-child{
-    margin-top: 30px;
+    margin-top: calc(3 * var(--od-x-space-2-5));
   }
   > div {
-    width: 100%;
-    padding: 0px;
+    inline-size: 100%;
+    padding: 0;
   }
 
-  @media (min-width: 576px) {
-    flex-direction: row;
-    > div {
-      width: 48%;
-    }
-    ${({ fullWidth }) => fullWidth && css`
-      > div {
-        width: 100%;
-      }
-    `}
-  }
+  /* from 576px the row is a row of two columns, or one when it is full width (product-details-advanced.css) */
 `
 
 export const InputContainer = styled.div`
   display: flex;
   flex-direction: column;
-  max-width: 100%;
-  padding: 0 10px;
+  max-inline-size: 100%;
+  padding: 0 var(--od-x-space-2-5);
 
   &.growUnset {
     flex-grow: unset;
   }
 
   &.showWeight {
-    width: 40%;
+    inline-size: 40%;
   }
 `
 export const WeightWrapper = styled.div`
@@ -204,46 +107,22 @@ export const WeightWrapper = styled.div`
   justify-content: space-between;
 
   input {
-    width: 55%;
+    inline-size: 55%;
   }
 
   .select {
-    width: 40%;
-    padding-top: 3.5px;
+    inline-size: 40%;
+    padding-top: calc(1.75 * var(--od-x-space-half));
     font-size: var(--od-type-control-value-size);
 
     .list {
-      padding-top: 7px;
-      padding-bottom: 7px;
-      margin-bottom: 10px;
+      padding-top: calc(3.5 * var(--od-x-space-half));
+      padding-bottom: calc(3.5 * var(--od-x-space-half));
+      margin-bottom: var(--od-x-space-2-5);
     }
   }
 `
 export const PropertyOptionWrapper = styled.div`
   display: block;
-  margin-top: 30px;
-`
-
-export const PricePerUnit = styled.div`
-  display: flex;
-  align-items: center;
-
-  label {
-    font-size: var(--od-type-control-size);
-    margin: 0;
-    margin-right: 15px;
-    ${props => props.theme?.rtl && css`
-    margin-right: 0;
-    margin-left: 15px;
-    `}
-  }
-  
-  .select {
-    font-size: var(--od-type-control-value-size);
-    padding: 3.5px;
-    .list {
-      padding-top: 7px;
-      padding-bottom: 7px;
-    }
-  }
+  margin-top: calc(3 * var(--od-x-space-2-5));
 `

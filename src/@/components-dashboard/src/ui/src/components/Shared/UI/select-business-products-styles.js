@@ -1,7 +1,8 @@
 import React from 'react'
 import styled from 'styled-components'
 
-import { IconButton } from '../../../styles/Buttons'
+import { ChevronDown } from '../Icon'
+import { IconButton } from '../Product/Button'
 import { entitySelectorStyle } from './entity-selector-theme'
 import './select-business-products.css'
 
@@ -40,7 +41,10 @@ export const Accordion = (props) => {
   )
 }
 
+const DisclosureIcon = styled(ChevronDown).attrs({ className: 'accordion__icon' })``
+
 export const AccordionToggle = styled(IconButton).attrs({
+  icon: DisclosureIcon,
   className: 'od-selection-tree-disclosure',
   'data-selection-tree-slot': 'disclosure'
 })`

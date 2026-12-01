@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage, BusinessSpreadSheet as BusinessSpreadSheetController } from '../../../../../index'
-import { Alert, SpreadSheetEditor } from '../../Shared'
-import { ConfirmDialog } from '../../Shared/Product'
+import { SpreadSheetEditor } from '../../Shared'
+import { AlertDialog, ConfirmDialog } from '../../Shared/Product'
 import {
   BusinessSpreadSheetContainer
 } from './styles'
@@ -83,15 +83,13 @@ const BusinessSpreadSheetUI = (props) => {
           isRemove
         />
       </BusinessSpreadSheetContainer>
-      <Alert
-        width='700px'
+      <AlertDialog
         title={t('PRODUCT EDIT', 'Product Edit')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => closeAlert()}
-        onAccept={() => closeAlert()}
-        closeOnBackdrop={false}
       />
       <ConfirmDialog
         open={pendingRemoval != null}

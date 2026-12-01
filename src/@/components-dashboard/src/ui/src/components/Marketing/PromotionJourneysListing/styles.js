@@ -3,66 +3,18 @@
 // styles.jsx, l8-wave4-styles.jsx) and the l5-a3 rulesets still measure them; retire them together with those fixtures.
 import styled, { css } from 'styled-components'
 
-const primary = p => p.theme.colors?.primary || '#266DF0'
-const text = p => p.theme.colors?.headingColor || '#0B0C0D'
-const muted = p => p.theme.colors?.lightGray || '#3F4145'
-const border = p => p.theme.colors?.borderColor || '#DEE0E3'
-const surface = p => p.theme.colors?.backgroundPage || '#FFFFFF'
-const subtle = p => p.theme.colors?.secundary || '#F6F7F7'
+// Brand tokens only (--od-*): the page theme no longer colours this file.
+const primary = 'var(--od-action)'
+const text = 'var(--od-text)'
+const muted = 'var(--od-text-muted)'
+const border = 'var(--od-border)'
+const surface = 'var(--od-bg)'
+const subtle = 'var(--od-surface-subtle)'
 const focusRing = css`
   &:focus-visible {
-    outline: 2px solid ${primary};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid ${primary};
+    outline-offset: var(--od-focus-ring-offset);
   }
-`
-
-export const JourneysContainer = styled.div`
-  width: 100%;
-  min-width: 0;
-  max-width: 1180px;
-  padding: 20px 20px 40px;
-  color: ${text};
-  box-sizing: border-box;
-  @media (max-width: 480px) { padding: 16px 12px 32px; }
-`
-
-export const Hero = styled.div`
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  h2 { margin: 0 0 4px; color: ${text}; font-size: var(--od-type-title-size); font-weight: 600; line-height: 1.3; }
-  p { max-width: 680px; margin: 0; color: ${muted}; font-size: var(--od-type-content-size); line-height: 1.5; }
-  @media (max-width: 600px) { flex-direction: column; }
-`
-
-export const TemplateGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  @media (max-width: 760px) { grid-template-columns: 1fr; }
-`
-
-export const TemplateCard = styled.button`
-  display: grid;
-  min-width: 0;
-  min-height: 124px;
-  grid-template-columns: minmax(0, 1fr) 112px;
-  padding: 0;
-  border: 1px solid ${border};
-  border-radius: 6px;
-  background: ${surface};
-  color: ${text};
-  cursor: ${p => p.disabled ? 'not-allowed' : 'pointer'};
-  opacity: ${p => p.disabled ? 0.55 : 1};
-  overflow: hidden;
-  text-align: left;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-  ${focusRing}
-  &:hover:not(:disabled) { border-color: ${primary}; box-shadow: 0 2px 8px rgba(11, 12, 13, 0.08); }
-  @media (max-width: 420px) { min-height: 116px; grid-template-columns: minmax(0, 1fr) 84px; }
-  @media (prefers-reduced-motion: reduce) { transition: none; }
 `
 
 export const TemplateContent = styled.span`
@@ -70,16 +22,16 @@ export const TemplateContent = styled.span`
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  padding: 16px;
-  h3 { margin: 0 0 6px; color: ${text}; font-size: var(--od-type-section-title-size); font-weight: 600; line-height: 1.35; }
-  p { margin: 0 0 8px; color: ${muted}; font-size: var(--od-type-content-size); line-height: 1.45; }
+  padding: var(--od-space-4);
+  h3 { margin: 0 0 var(--od-x-space-1-5); color: ${text}; font-size: var(--od-type-section-title-size); font-weight: var(--od-font-weight-semibold); line-height: var(--od-x-leading-ui); }
+  p { margin: 0 0 var(--od-space-2); color: ${muted}; font-size: var(--od-type-content-size); line-height: var(--od-x-leading-body); }
 `
 
 export const TemplateMeta = styled.span`
   color: ${muted};
   font-size: var(--od-type-secondary-size);
-  font-weight: 500;
-  line-height: 1.35;
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
 `
 
 export const TemplateVisual = styled.span`
@@ -87,56 +39,49 @@ export const TemplateVisual = styled.span`
   display: flex;
   align-items: center;
   justify-content: center;
-  border-left: 1px solid ${border};
+  border-left: var(--od-x-hairline) solid ${border};
   background: ${subtle};
   color: ${primary};
-  > svg { width: 24px; height: 24px; }
+  > svg { width: var(--od-x-icon-lg); height: var(--od-x-icon-lg); }
 `
 
 export const TemplateAction = styled.span`
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: var(--od-x-space-2-5);
+  bottom: var(--od-x-space-2-5);
   display: flex;
-  width: 32px;
-  height: 32px;
+  width: var(--od-x-control-height);
+  height: var(--od-x-control-height);
   align-items: center;
   justify-content: center;
-  border: 1px solid ${border};
-  border-radius: 4px;
+  border: var(--od-x-hairline) solid ${border};
+  border-radius: var(--od-radius-control);
   background: ${surface};
   color: ${text};
-  svg { width: 16px; height: 16px; }
+  svg { width: var(--od-x-icon); height: var(--od-x-icon); }
 `
 
 export const Section = styled.section`
-  margin-top: 32px;
-  > h2 { margin: 0 0 4px; color: ${text}; font-size: var(--od-type-section-title-size); font-weight: 600; }
-  > p { margin: 0 0 14px; color: ${muted}; font-size: var(--od-type-content-size); line-height: 1.5; }
-`
-
-export const PromotionGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  @media (max-width: 760px) { grid-template-columns: 1fr; }
+  margin-top: var(--od-space-6);
+  > h2 { margin: 0 0 var(--od-space-1); color: ${text}; font-size: var(--od-type-section-title-size); font-weight: var(--od-font-weight-semibold); }
+  > p { margin: 0 0 var(--od-x-space-3-5); color: ${muted}; font-size: var(--od-type-content-size); line-height: var(--od-x-leading-body); }
 `
 
 export const PromotionCard = styled.article`
   min-width: 0;
-  padding: 16px;
-  border: 1px solid ${border};
-  border-radius: 6px;
+  padding: var(--od-space-4);
+  border: var(--od-x-hairline) solid ${border};
+  border-radius: var(--od-radius-component);
   background: ${surface};
-  header { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  h3 { min-width: 0; margin: 2px 0 0; color: ${text}; font-size: var(--od-type-section-title-size); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  header { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: var(--od-space-3); }
+  h3 { min-width: 0; margin: var(--od-x-space-half) 0 0; color: ${text}; font-size: var(--od-type-section-title-size); font-weight: var(--od-font-weight-semibold); line-height: var(--od-x-leading-body); overflow-wrap: anywhere; }
   > p {
     display: -webkit-box;
-    min-height: 40px;
-    margin: 10px 0;
+    min-height: var(--od-x-control-height-lg);
+    margin: var(--od-x-space-2-5) 0;
     color: ${muted};
     font-size: var(--od-type-content-size);
-    line-height: 1.5;
+    line-height: var(--od-x-leading-body);
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -147,66 +92,67 @@ export const PromotionControls = styled.div`
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--od-space-2);
 `
 
-export const Status = styled.span`
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: ${p => p.active ? '#E7F7ED' : subtle(p)};
-  color: ${p => p.active ? '#176B3A' : muted(p)};
+export const Status = styled.span.attrs(p => ({ 'data-active': p.active ? 'true' : undefined }))`
+  padding: var(--od-space-1) var(--od-x-space-1-5);
+  border-radius: var(--od-radius-control);
+  background: var(--od-surface-subtle);
+  color: var(--od-text-muted);
   font-size: var(--od-type-secondary-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
+  &[data-active='true'] { background: var(--od-success-soft); color: var(--od-text); }
 `
 
 export const PromotionToggle = styled.label`
   position: relative;
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: var(--od-x-target-coarse);
+  height: var(--od-x-target-coarse);
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  input { position: absolute; width: var(--od-x-hairline); height: var(--od-x-hairline); opacity: 0; }
   span {
     position: relative;
-    width: 30px;
-    height: 18px;
-    border-radius: 9px;
-    background: #A7ABB1;
-    transition: background 180ms ease;
+    width: var(--od-x-switch-width);
+    height: var(--od-x-switch-height);
+    border-radius: var(--od-radius-round);
+    background: var(--od-x-control-border);
+    transition: background var(--od-duration-base) var(--od-ease-standard);
     &::after {
       position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 14px;
-      height: 14px;
+      top: var(--od-x-space-half);
+      left: var(--od-x-space-half);
+      width: var(--od-x-switch-thumb);
+      height: var(--od-x-switch-thumb);
       border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 2px rgba(11, 12, 13, 0.22);
+      background: var(--od-white);
+      box-shadow: var(--od-shadow-1);
       content: '';
-      transition: transform 180ms ease;
+      transition: transform var(--od-duration-base) var(--od-ease-standard);
     }
   }
   input:checked + span { background: ${primary}; }
-  input:checked + span::after { transform: translateX(12px); }
-  input:focus-visible + span { outline: 2px solid ${primary}; outline-offset: 2px; }
+  input:checked + span::after { transform: translateX(calc(var(--od-x-switch-width) - var(--od-x-switch-thumb) - 2 * var(--od-x-space-half))); }
+  input:focus-visible + span { outline: var(--od-focus-ring-width) solid ${primary}; outline-offset: var(--od-focus-ring-offset); }
   input:disabled + span { cursor: wait; opacity: 0.55; }
   @media (prefers-reduced-motion: reduce) { span, span::after { transition: none; } }
 `
 
 export const PromotionAction = styled.button`
-  min-height: 44px;
-  padding: 8px 0;
+  min-height: var(--od-x-target-coarse);
+  padding: var(--od-space-2) 0;
   border: 0;
   background: transparent;
   color: ${primary};
   cursor: pointer;
   font: inherit;
   font-size: var(--od-type-control-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   ${focusRing}
-  svg { margin-left: 4px; vertical-align: -2px; }
+  svg { margin-left: var(--od-space-1); vertical-align: calc(var(--od-x-space-half) * -1); }
 `
 
 export const PromotionCardActions = styled.div`
@@ -214,14 +160,14 @@ export const PromotionCardActions = styled.div`
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--od-space-3);
 `
 
 export const PromotionDeleteAction = styled(PromotionAction)`
-  color: ${props => props.theme.colors?.danger || '#C8323E'};
+  color: var(--od-danger-functional);
   svg {
-    margin: 0 4px 0 0;
-    vertical-align: -2px;
+    margin: 0 var(--od-space-1) 0 0;
+    vertical-align: calc(var(--od-x-space-half) * -1);
   }
   &:disabled {
     cursor: wait;
@@ -229,44 +175,33 @@ export const PromotionDeleteAction = styled(PromotionAction)`
   }
 `
 
-export const PromotionPagination = styled.nav`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 14px;
-  color: ${muted};
-  font-size: var(--od-type-control-size);
-  @media (max-width: 480px) { justify-content: space-between; }
-`
-
 export const Builder = styled.section`
-  border: 1px solid ${border};
-  border-radius: 10px;
+  border: var(--od-x-hairline) solid ${border};
+  border-radius: var(--od-radius-panel);
   background: ${surface};
   overflow: hidden;
 `
 
 export const BuilderHeader = styled.header`
   display: flex;
-  min-height: 64px;
+  min-height: var(--od-x-profile-avatar);
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 20px;
-  border-bottom: 1px solid ${border};
-  h2 { margin: 0 0 2px; color: ${text}; font-size: var(--od-type-section-title-size); font-weight: 600; }
+  gap: var(--od-space-4);
+  padding: var(--od-x-space-3-5) var(--od-space-5);
+  border-bottom: var(--od-x-hairline) solid ${border};
+  h2 { margin: 0 0 var(--od-x-space-half); color: ${text}; font-size: var(--od-type-section-title-size); font-weight: var(--od-font-weight-semibold); }
   p { margin: 0; color: ${muted}; font-size: var(--od-type-content-size); }
 `
 
 export const CloseButton = styled.button`
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: var(--od-x-target-coarse);
+  height: var(--od-x-target-coarse);
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--od-radius-control);
   background: transparent;
   color: ${text};
   cursor: pointer;
@@ -274,39 +209,29 @@ export const CloseButton = styled.button`
   &:hover:not(:disabled) { background: ${subtle}; }
 `
 
-export const BuilderBody = styled.div`
-  padding: 20px;
-  @media (max-width: 480px) { padding: 16px; }
-`
-
-export const FormGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  @media (max-width: 700px) { grid-template-columns: 1fr; }
-`
-
-export const Field = styled.label`
+export const Field = styled.label.attrs(p => ({ 'data-error': p.error ? 'true' : undefined }))`
   display: flex;
   min-width: 0;
   grid-column: ${p => p.full ? '1 / -1' : 'auto'};
   flex-direction: column;
-  gap: 6px;
+  gap: var(--od-x-space-1-5);
   color: ${text};
   font-size: var(--od-type-control-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   input, select, textarea {
-    width: 100%;
-    min-height: 44px;
-    padding: 9px 11px;
-    border: 1px solid ${p => p.error ? '#C8323E' : border(p)};
-    border-radius: 6px;
+    inline-size: 100%;
+    min-height: var(--od-x-target-coarse);
+    padding: var(--od-x-space-2-5) var(--od-space-3);
+    border-width: var(--od-x-hairline);
+    border-style: solid;
+    border-color: var(--od-border);
+    border-radius: var(--od-radius-component);
     background: ${surface};
     color: ${text};
     box-sizing: border-box;
     font: inherit;
     font-size: var(--od-type-control-value-size);
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
   }
   input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
   input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-outer-spin-button {
@@ -314,140 +239,136 @@ export const Field = styled.label`
     appearance: none;
     -webkit-appearance: none;
   }
-  textarea { min-height: 92px; resize: vertical; }
+  textarea { min-height: calc(var(--od-x-row-comfortable) * 2); resize: vertical; }
   input:focus, select:focus, textarea:focus {
     border-color: ${primary};
-    outline: 2px solid ${p => `${primary(p)}33`};
-    outline-offset: 1px;
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-x-space-half);
   }
+  &[data-error='true'] input, &[data-error='true'] select, &[data-error='true'] textarea { border-color: var(--od-danger-functional); }
 `
 
 export const FieldHint = styled.span`
   color: ${muted};
   font-size: var(--od-type-secondary-size);
-  font-weight: 400;
-  line-height: 1.4;
+  font-weight: var(--od-font-weight-regular);
+  line-height: var(--od-x-leading-body);
 `
 
 export const UnavailableNotice = styled.div`
-  padding: 10px 12px;
-  border: 1px solid ${border};
-  border-inline-start: 3px solid ${primary};
-  border-radius: 6px;
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border: var(--od-x-hairline) solid ${border};
+  border-inline-start: var(--od-x-indicator) solid ${primary};
+  border-radius: var(--od-radius-component);
   background: ${subtle};
   color: ${muted};
   font-size: var(--od-type-content-size);
-  font-weight: 400;
-  line-height: 1.45;
+  font-weight: var(--od-font-weight-regular);
+  line-height: var(--od-x-leading-body);
 `
-export const ErrorText = styled.span`color: #B4232D; font-size: var(--od-type-secondary-size); font-weight: 500;`
+export const ErrorText = styled.span`color: var(--od-danger-functional); font-size: var(--od-type-secondary-size); font-weight: var(--od-font-weight-medium);`
 
-export const ScopeBox = styled.div`
+export const ScopeBox = styled.div.attrs(p => ({ 'data-error': p.error ? 'true' : undefined }))`
   grid-column: 1 / -1;
-  padding: 16px;
-  border: 1px solid ${p => p.error ? '#C8323E' : border(p)};
-  border-radius: 6px;
+  padding: var(--od-space-4);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
   background: ${surface};
-  > h3 { margin: 0 0 4px; color: ${text}; font-size: var(--od-type-section-title-size); font-weight: 600; }
-  > p { margin: 0 0 12px; color: ${muted}; font-size: var(--od-type-content-size); line-height: 1.45; }
+  &[data-error='true'] { border-color: var(--od-danger-functional); }
+  > h3 { margin: 0 0 var(--od-space-1); color: ${text}; font-size: var(--od-type-section-title-size); font-weight: var(--od-font-weight-semibold); }
+  > p { margin: 0 0 var(--od-space-3); color: ${muted}; font-size: var(--od-type-content-size); line-height: var(--od-x-leading-body); }
 `
 
-export const ScopeMode = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
-  @media (max-width: 520px) { grid-template-columns: 1fr; }
-`
-
-export const ScopeModeButton = styled.button`
+export const ScopeModeButton = styled.button.attrs(p => ({ 'data-active': p.active ? 'true' : undefined }))`
   display: flex;
-  min-height: 44px;
+  min-height: var(--od-x-target-coarse);
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 9px 11px;
-  border: 1px solid ${p => p.active ? primary(p) : border(p)};
-  border-radius: 6px;
-  background: ${p => p.active ? `${primary(p)}0D` : surface(p)};
+  gap: var(--od-space-2);
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  &[data-active='true'] { border-color: var(--od-action); background: var(--od-x-selected); }
   color: ${text};
   cursor: pointer;
   font: inherit;
   font-size: var(--od-type-control-size);
-  font-weight: 500;
+  font-weight: var(--od-font-weight-medium);
   text-align: left;
   ${focusRing}
 `
 
-export const BusinessList = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-  @media (max-width: 600px) { grid-template-columns: 1fr; }
-`
-
-export const BusinessOption = styled.label`
+export const BusinessOption = styled.label.attrs(p => ({ 'data-selected': p.selected ? 'true' : undefined }))`
   display: flex;
-  min-height: 44px;
+  min-height: var(--od-x-target-coarse);
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid ${p => p.selected ? primary(p) : border(p)};
-  border-radius: 6px;
-  background: ${p => p.selected ? `${primary(p)}0D` : surface(p)};
+  gap: var(--od-space-2);
+  padding: var(--od-space-2) var(--od-x-space-2-5);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  &[data-selected='true'] { border-color: var(--od-action); background: var(--od-x-selected); }
   color: ${text};
   cursor: pointer;
   font-size: var(--od-type-control-size);
-  input { width: 18px; height: 18px; accent-color: ${primary}; }
+  input { width: var(--od-x-checkbox-box); height: var(--od-x-checkbox-box); accent-color: ${primary}; }
 `
 
 export const ChoiceGroup = styled.div`
   display: flex;
-  min-height: 44px;
+  min-height: var(--od-x-target-coarse);
   align-items: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: var(--od-x-space-2-5);
+  margin-top: var(--od-x-space-2-5);
   color: ${muted};
   font-size: var(--od-type-control-size);
-  span { min-width: 40px; text-align: center; }
+  span { min-width: var(--od-x-control-height-lg); text-align: center; }
 `
-export const ScopeHint = styled.p`margin: 8px 0 0 !important; color: ${muted}; font-size: var(--od-type-secondary-size) !important;`
+export const ScopeHint = styled.p`margin: var(--od-space-2) 0 0 !important; color: ${muted}; font-size: var(--od-type-secondary-size) !important;`
 export const CheckGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
-  label { display: flex; min-height: 44px; align-items: center; gap: 8px; font-size: var(--od-type-control-size); }
+  grid-template-columns: repeat(auto-fit, minmax(var(--od-x-search-min), 1fr));
+  gap: var(--od-space-2);
+  label { display: flex; min-height: var(--od-x-target-coarse); align-items: center; gap: var(--od-space-2); font-size: var(--od-type-control-size); }
 `
 
 export const ProductPickerHeader = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin: 16px 0 10px;
-  h4 { margin: 0 0 3px; color: ${text}; font-size: var(--od-type-control-size); font-weight: 600; }
-  p { margin: 0; color: ${muted}; font-size: var(--od-type-secondary-size); line-height: 1.4; }
-  p + p { margin-top: 4px; }
+  gap: var(--od-space-3);
+  margin: var(--od-space-4) 0 var(--od-x-space-2-5);
+  h4 { margin: 0 0 var(--od-space-1); color: ${text}; font-size: var(--od-type-control-size); font-weight: var(--od-font-weight-semibold); }
+  p { margin: 0; color: ${muted}; font-size: var(--od-type-secondary-size); line-height: var(--od-x-leading-body); }
+  p + p { margin-top: var(--od-space-1); }
 `
 
 export const ProductSelectionCount = styled.span`
   flex: 0 0 auto;
-  padding: 4px 7px;
-  border-radius: 4px;
+  padding: var(--od-space-1) var(--od-x-space-1-5);
+  border-radius: var(--od-radius-control);
   background: ${subtle};
   color: ${muted};
   font-size: var(--od-type-secondary-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
 `
 
 export const ProductPickerSearch = styled.input`
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 11px;
-  border: 1px solid ${border};
-  border-radius: 6px;
+  inline-size: 100%;
+  min-height: var(--od-x-target-coarse);
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border: var(--od-x-hairline) solid ${border};
+  border-radius: var(--od-radius-component);
   background: ${surface};
   color: ${text};
   box-sizing: border-box;
@@ -455,104 +376,112 @@ export const ProductPickerSearch = styled.input`
   font-size: var(--od-type-control-value-size);
   &:focus {
     border-color: ${primary};
-    outline: 2px solid ${p => `${primary(p)}33`};
-    outline-offset: 1px;
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-x-space-half);
   }
 `
 
 export const ProductList = styled.div`
   display: flex;
-  width: 100%;
+  inline-size: 100%;
   min-width: 0;
-  max-height: 284px;
-  margin-top: 10px;
+  max-height: var(--od-x-select-list-max);
+  margin-top: var(--od-x-space-2-5);
   flex-direction: column;
-  gap: 6px;
+  gap: var(--od-x-space-1-5);
   overflow-y: auto;
   overscroll-behavior: contain;
 `
 
-export const ProductOption = styled.label`
+export const ProductOption = styled.label.attrs(p => ({ 'data-selected': p.selected ? 'true' : undefined }))`
   display: flex;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--od-x-target-coarse);
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  padding-inline-start: ${p => p.$depth ? '30px' : '10px'};
-  border: 1px solid ${p => p.selected ? primary(p) : border(p)};
-  border-radius: 6px;
-  background: ${p => p.selected ? `${primary(p)}0D` : surface(p)};
+  gap: var(--od-x-space-2-5);
+  padding: var(--od-space-2) var(--od-x-space-2-5);
+  padding-inline-start: ${p => p.$depth ? 'var(--od-space-6)' : 'var(--od-x-space-2-5)'};
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  &[data-selected='true'] { border-color: var(--od-action); background: var(--od-x-selected); }
   color: ${text};
   cursor: pointer;
   font-size: var(--od-type-control-size);
-  font-weight: 500;
-  input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: ${primary}; }
+  font-weight: var(--od-font-weight-medium);
+  input:not(.od-checkbox) { width: var(--od-x-checkbox-box); height: var(--od-x-checkbox-box); flex: 0 0 auto; accent-color: ${primary}; }
   span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
   svg { flex: 0 0 auto; color: ${primary}; }
 `
 
 export const ProductCategory = styled.div`
   min-width: 0;
-  margin-inline-start: ${p => p.$depth ? '14px' : '0'};
+  margin-inline-start: ${p => p.$depth ? 'var(--od-x-space-3-5)' : '0'};
 `
 
-export const ProductCategoryHeader = styled.div`
+export const ProductCategoryHeader = styled.div.attrs(p => ({ 'data-selected': p.selected ? 'true' : undefined }))`
   display: flex;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--od-x-target-coarse);
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px 6px 4px;
-  border: 1px solid ${p => p.selected ? primary(p) : border(p)};
-  border-radius: 6px;
-  background: ${p => p.selected ? `${primary(p)}0D` : surface(p)};
+  gap: var(--od-space-2);
+  padding: var(--od-x-space-1-5) var(--od-x-space-2-5) var(--od-x-space-1-5) var(--od-space-1);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-bg);
+  &[data-selected='true'] { border-color: var(--od-action); background: var(--od-x-selected); }
   color: ${text};
   font-size: var(--od-type-control-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   > span:not(:last-child) { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 `
 
 export const ProductCategorySelection = styled.label`
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: var(--od-x-target-coarse);
+  height: var(--od-x-target-coarse);
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   cursor: ${p => p.$disabled ? 'wait' : 'pointer'};
   opacity: ${p => p.$disabled ? 0.55 : 1};
-  input {
-    width: 18px;
-    height: 18px;
+  input:not(.od-checkbox) {
+    width: var(--od-x-checkbox-box);
+    height: var(--od-x-checkbox-box);
     accent-color: ${primary};
     cursor: ${p => p.$disabled ? 'wait' : 'pointer'};
   }
   input:focus-visible {
-    outline: 2px solid ${primary};
-    outline-offset: 2px;
+    outline: var(--od-focus-ring-width) solid ${primary};
+    outline-offset: var(--od-focus-ring-offset);
   }
 `
 
 export const ProductCategoryToggle = styled.button`
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: var(--od-x-target-coarse);
+  height: var(--od-x-target-coarse);
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--od-radius-control);
   background: transparent;
   color: ${muted};
   cursor: pointer;
   ${focusRing}
   svg {
-    width: 16px;
-    height: 16px;
+    width: var(--od-x-icon);
+    height: var(--od-x-icon);
     transform: ${p => p.theme?.rtl ? 'scaleX(-1) ' : ''}rotate(${p => p['aria-expanded'] ? '90deg' : '0deg'});
-    transition: transform 160ms ease;
+    transition: transform var(--od-duration-base) var(--od-ease-standard);
   }
   &:hover { background: ${subtle}; }
   @media (prefers-reduced-motion: reduce) { svg { transition: none; } }
@@ -560,92 +489,82 @@ export const ProductCategoryToggle = styled.button`
 
 export const ProductCategoryMeta = styled.span`
   flex: 0 0 auto;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: var(--od-x-space-half) var(--od-x-space-1-5);
+  border-radius: var(--od-radius-control);
   background: ${subtle};
   color: ${muted};
   font-size: var(--od-type-secondary-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
 `
 
 export const ProductCategoryChildren = styled.div`
   display: flex;
   min-width: 0;
-  margin-top: 6px;
+  margin-top: var(--od-x-space-1-5);
   flex-direction: column;
-  gap: 6px;
+  gap: var(--od-x-space-1-5);
 `
 
 export const ProductPickerEmpty = styled.div`
-  margin-top: 10px;
-  padding: 18px;
-  border: 1px dashed ${border};
-  border-radius: 6px;
+  margin-top: var(--od-x-space-2-5);
+  padding: var(--od-space-4);
+  border: var(--od-x-hairline) dashed ${border};
+  border-radius: var(--od-radius-component);
   color: ${muted};
   font-size: var(--od-type-content-size);
   text-align: center;
 `
 
 export const ProductPickerLoadMore = styled.button`
-  min-height: 44px;
-  margin-top: 10px;
-  padding: 8px 14px;
-  border: 1px solid ${border};
-  border-radius: 4px;
+  min-height: var(--od-x-target-coarse);
+  margin-top: var(--od-x-space-2-5);
+  padding: var(--od-space-2) var(--od-x-space-3-5);
+  border: var(--od-x-hairline) solid ${border};
+  border-radius: var(--od-radius-control);
   background: ${surface};
   color: ${text};
   cursor: pointer;
   font: inherit;
   font-size: var(--od-type-control-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   ${focusRing}
   &:disabled { cursor: wait; opacity: 0.55; }
 `
 
-export const ActionBar = styled.footer`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-top: 1px solid ${border};
-  > div { display: flex; gap: 8px; }
-  @media (max-width: 520px) {
-    align-items: stretch;
-    flex-direction: column-reverse;
-    > div { flex-direction: column; }
-  }
-`
-
-export const ActionButton = styled.button`
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid ${p => p.primary ? primary(p) : border(p)};
-  border-radius: 4px;
-  background: ${p => p.primary ? primary(p) : surface(p)};
-  color: ${p => p.primary ? '#FFFFFF' : text(p)};
+export const ActionButton = styled.button.attrs(p => ({ 'data-primary': p.primary ? 'true' : undefined }))`
+  min-height: var(--od-x-target-coarse);
+  padding: var(--od-space-2) var(--od-x-space-3-5);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border);
+  border-radius: var(--od-radius-control);
+  background: var(--od-bg);
+  color: var(--od-text);
   cursor: ${p => p.disabled ? 'not-allowed' : 'pointer'};
   opacity: ${p => p.disabled ? 0.55 : 1};
   font: inherit;
   font-size: var(--od-type-control-size);
-  font-weight: 600;
+  font-weight: var(--od-font-weight-semibold);
   ${focusRing}
+  &[data-primary='true'] { border-color: var(--od-action); background: var(--od-action); color: var(--od-action-foreground); }
 `
 
 export const ApiError = styled.div`
-  margin: 0 20px 14px;
-  padding: 10px 12px;
-  border: 1px solid #E49AA1;
-  border-radius: 6px;
-  background: #FFF2F3;
-  color: #8C1D27;
+  margin: 0 var(--od-space-5) var(--od-x-space-3-5);
+  padding: var(--od-x-space-2-5) var(--od-space-3);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-danger-signal);
+  border-radius: var(--od-radius-component);
+  background: var(--od-danger-soft);
+  color: var(--od-danger-functional);
   font-size: var(--od-type-content-size);
-  line-height: 1.45;
+  line-height: var(--od-x-leading-body);
 `
 export const EmptyState = styled.div`
-  padding: 24px;
-  border: 1px dashed ${border};
-  border-radius: 6px;
+  padding: var(--od-space-5);
+  border: var(--od-x-hairline) dashed ${border};
+  border-radius: var(--od-radius-component);
   color: ${muted};
   font-size: var(--od-type-content-size);
   text-align: center;

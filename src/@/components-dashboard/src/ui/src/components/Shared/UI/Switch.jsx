@@ -5,8 +5,13 @@ import { resolveFieldTheme } from '../../../styles/fieldsTheme'
 import { NativeInput, orderingFieldStyle } from './Input'
 import './switch.css'
 
+// 11px = switch.css's own track (25px) minus its thumb (12px) minus the 1px inset on each side
+// (lines below); switch.css is out of scope here (report), but the travel itself is
+// exactly --od-space-3 (12px) minus --od-x-hairline (1px).
 const switchVariables = theme => ({
-  '--od-switch-checked-transform': theme?.rtl ? 'translateX(-11px)' : 'translateX(11px)'
+  '--od-switch-checked-transform': theme?.rtl
+    ? 'translateX(calc((var(--od-space-3) - var(--od-x-hairline)) * -1))'
+    : 'translateX(calc(var(--od-space-3) - var(--od-x-hairline)))'
 })
 
 const switchThumbVariables = theme => {
@@ -17,8 +22,9 @@ const switchThumbVariables = theme => {
     '--od-switch-thumb-own-border-strong': roles.borderStrong,
     '--od-switch-thumb-own-duration': String(roles.duration),
     '--od-switch-thumb-own-easing': roles.easing,
-    '--od-switch-thumb-own-left': theme?.rtl ? 'auto' : '1px',
-    '--od-switch-thumb-own-right': theme?.rtl ? '1px' : 'auto'
+    '--od-switch-thumb-own-left': theme?.rtl ? 'auto' : 'var(--od-x-hairline)',
+    // same 1px inset as the left side above, mirrored for rtl.
+    '--od-switch-thumb-own-right': theme?.rtl ? 'var(--od-x-hairline)' : 'auto'
   }
 }
 

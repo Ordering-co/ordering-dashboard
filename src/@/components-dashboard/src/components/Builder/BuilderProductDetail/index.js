@@ -8,11 +8,15 @@ import {
   getBuilderErrorKind,
   getBuilderPageFailure,
   getBuilderProduct,
+  getBuilderThemeSchema,
+  BUILDER_PAGE_SIZE_MAX,
+  listBuilderProducts,
   updateBuilderApp,
   updateBuilderAppPlatform,
   updateBuilderProduct,
   updateBuilderProductStatus
 } from '../builderApi'
+import { STOREFRONT_PRODUCT_TYPES, isStorefrontWebsite } from '../../../utils/storefrontWebsite'
 import { useAppBuilds } from './useAppBuilds'
 
 /** Error kinds that replace the whole page instead of a toast. */
@@ -37,6 +41,10 @@ export const BuilderProductDetail = (props) => {
   const [statusState, setStatusState] = useState({ loading: false, nextStatus: null })
   const [checksState, setChecksState] = useState({ loading: false, checks: null, error: false })
   const checksRequest = useRef(0)
+  const [websitesState, setWebsitesState] = useState({ loading: false, loaded: false, sites: [], error: false })
+  const websitesRequest = useRef(null)
+  // whether the website's schema has modals (`site.modals`); the Modals tab shows only then
+  const [siteHasModals, setSiteHasModals] = useState(false)
 
   const product = productState.product
   const app = product?.apps?.[0] ?? null
@@ -158,6 +166,47 @@ export const BuilderProductDetail = (props) => {
     })
   }
 
+  const loadWebsites = async (options) => {
+    if (websitesRequest.current && options?.force !== true) return websitesRequest.current
+    const run = async () => {
+      setWebsitesState(prev => ({ ...prev, loading: true, error: false }))
+      const sites = []
+      let page = 1
+      let totalPages = 1
+      while (page <= totalPages) {
+        const response = await listBuilderProducts(ordering, token, {
+          page,
+          pageSize: BUILDER_PAGE_SIZE_MAX,
+          productTypes: STOREFRONT_PRODUCT_TYPES
+        })
+        if (response.error || !Array.isArray(response.result)) {
+          websitesRequest.current = null
+          setWebsitesState(prev => ({ ...prev, loading: false, error: true }))
+          return
+        }
+        sites.push(...response.result.filter(isStorefrontWebsite))
+        totalPages = response.pagination?.total_pages ?? 1
+        page++
+      }
+      setWebsitesState({ loading: false, loaded: true, sites, error: false })
+    }
+    websitesRequest.current = run()
+    return websitesRequest.current
+  }
+
+  const linkWebsite = async (webSiteId) => {
+    const response = await updateBuilderProduct(ordering, token, productId, { name: productState.product?.name, webSiteId })
+    const answer = settle(response)
+    if (answer.ok) {
+      const { apps, ...updated } = response.result || {}
+      setProductState(prev => ({
+        ...prev,
+        product: { ...prev.product, ...updated, web_site_id: updated.web_site_id !== undefined ? updated.web_site_id : webSiteId }
+      }))
+    }
+    return answer
+  }
+
   /** The app's name in the stores, description, version and package. */
   const updateApp = async (fields) => {
     const response = await updateBuilderApp(ordering, token, productId, app.id, fields)
@@ -194,12 +243,26 @@ export const BuilderProductDetail = (props) => {
     getChecks()
   }, [checksEnabled, app?.id])
 
+  // A schema we can't read, or without modals, shows no tab: nothing to tell the person about a tab that isn't offered
+  const isWebsite = isStorefrontWebsite(product)
+  useEffect(() => {
+    setSiteHasModals(false)
+    if (!token || !product?.id || !isWebsite) return undefined
+    let stale = false
+    getBuilderThemeSchema(ordering, token, product.id).then(response => {
+      const modals = response?.result?.schema?.site?.modals
+      if (!stale && !response?.error) setSiteHasModals(!!modals && typeof modals === 'object')
+    }).catch(() => {})
+    return () => { stale = true }
+  }, [token, product?.id, isWebsite, ordering.root])
+
   return (
     <>
       {UIComponent && (
         <UIComponent
           {...props}
           productState={productState}
+          siteHasModals={siteHasModals}
           reloadProduct={getProduct}
           statusState={statusState}
           changeStatus={changeStatus}
@@ -222,6 +285,9 @@ export const BuilderProductDetail = (props) => {
           mergeProduct={mergeProduct}
           updateApp={updateApp}
           updatePlatform={updatePlatform}
+          websitesState={websitesState}
+          loadWebsites={loadWebsites}
+          linkWebsite={linkWebsite}
           failPage={failPage}
         />
       )}

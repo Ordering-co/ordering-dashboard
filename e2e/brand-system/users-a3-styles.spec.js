@@ -34,11 +34,12 @@ const ROLE_SIZES = [
   ['professional-services-title', '22px']
 ]
 
-// The six declared glyph preservations keep their literal size.
+// The five declared glyph preservations keep their literal size. The sixth (the
+// category-tree-node checkbox glyph) went away with the service row now
+// renders the Shared/Product Checkbox, whose box is drawn by its own token-sized spans.
 const GLYPH_PRESERVATIONS = [
   ['business-item-chevron-icon', '18px'],
   ['business-item-check-icon', '16px'],
-  ['category-tree-node-checkbox-icon', '18px'],
   ['professional-detail-action-toggle-icon', '20px'],
   ['professional-list-checkbox-icon', '16px'],
   ['professional-list-verified-icon', '12px']
@@ -70,9 +71,12 @@ for (const mode of ['light', 'dark']) {
     await expect(rowCheckbox).toHaveAttribute('role', 'checkbox')
     await expect(rowCheckbox).toHaveAttribute('aria-checked', 'false')
 
-    const productCheckbox = surface.getByTestId('category-tree-node-checkbox-wrapper')
+    // the service checkbox is the Shared/Product Checkbox (native button, role checkbox).
+    const productCheckbox = surface.getByTestId('category-tree-node-checkbox')
     await expect(productCheckbox).toHaveAttribute('type', 'button')
     await expect(productCheckbox).toHaveAttribute('role', 'checkbox')
+    await expect(productCheckbox).toHaveAttribute('aria-checked', 'true')
+    await expect(productCheckbox).toHaveAccessibleName('Haircut')
 
     // Keyboard focus, not a pointer, must paint the governed 2px focus ring.
     await rowCheckbox.focus()
@@ -80,11 +84,17 @@ for (const mode of ['light', 'dark']) {
     await expect(rowCheckbox).toHaveCSS('outline-width', '2px')
     await expect(rowCheckbox).toHaveCSS('outline-style', 'solid')
 
+    // The product checkbox paints the same governed ring on keyboard focus.
+    await productCheckbox.focus()
+    await expect(productCheckbox).toBeFocused()
+    await expect(productCheckbox).toHaveCSS('outline-width', '2px')
+    await expect(productCheckbox).toHaveCSS('outline-style', 'solid')
+
     await page.screenshot({ path: testInfo.outputPath(`users-a3-${mode}.png`), fullPage: true })
   })
 }
 
-test('the six declared glyph preservations keep their literal size', async ({ page }) => {
+test('the five declared glyph preservations keep their literal size', async ({ page }) => {
   await page.goto(batchUrl('mode=light'))
   const surface = page.getByTestId('users-a3-styles')
   for (const [testid, size] of GLYPH_PRESERVATIONS) {
@@ -151,7 +161,7 @@ test.describe('users-a3 at 320px RTL coarse pointer and reduced motion', () => {
       expect(sizes.scrollWidth, id).toBeLessThanOrEqual(sizes.clientWidth + 1)
     }
 
-    for (const id of ['professional-list-checkbox-wrapper', 'category-tree-node-checkbox-wrapper']) {
+    for (const id of ['professional-list-checkbox-wrapper', 'category-tree-node-checkbox']) {
       const box = await surface.getByTestId(id).boundingBox()
       expect(box.width, id).toBeGreaterThanOrEqual(44)
       expect(box.height, id).toBeGreaterThanOrEqual(44)

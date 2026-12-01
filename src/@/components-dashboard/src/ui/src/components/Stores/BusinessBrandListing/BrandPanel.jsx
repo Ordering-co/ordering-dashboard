@@ -6,6 +6,7 @@ import { AsyncSwitch, IconButton, Menu, RecordPanel, useSplitView } from '../../
 import { BusinessBrandGENDetail } from '../BusinessBrandGENDetail'
 import { BusinessBrandBUSIDetail } from '../BusinessBrandBUSIDetail'
 import { BrandWhiteLabel } from '../BrandWhiteLabel'
+import { BrandItemMatching } from '../BrandItemMatching'
 
 // redesign SB-B2 (; decisions 1, 6, 7; G5-30, G5-47, M-SB9): the brand's ficha, a Product RecordPanel inside the SplitView of the
 // list. Header: name (or «Add new brand»), `#id`, the Enabled switch of a saved brand (AsyncSwitch: waits for the API and goes back if it
@@ -31,6 +32,7 @@ export const BrandPanel = ({
   onDirtyChange,
   onSelectedBrand,
   onUpdateBrand,
+  itemMatchingReference = null,
   controllerProps
 }) => {
   const [, t] = useLanguage()
@@ -102,6 +104,12 @@ export const BrandPanel = ({
         content: tab === 'white_label' ? <BrandWhiteLabel brand={brand} handleUpdateBrand={onUpdateBrand} /> : undefined
       })
     }
+    // no flag; the tab asks for nothing until it opens, and a person who is not an administrator sees why (no request)
+    items.push({
+      value: 'item_matching',
+      label: t('BRAND_ITEM_MATCHING_TAB', 'Item matching'),
+      content: tab === 'item_matching' ? <BrandItemMatching brand={brand} reference={itemMatchingReference} /> : undefined
+    })
   }
 
   return (
@@ -119,7 +127,7 @@ export const BrandPanel = ({
         onValueChange: onTabChange
       }}
       // the White label editor is a wide surface: opened as a page it takes the whole width (auditor 2)
-      fullWidth={tab === 'white_label'}
+      fullWidth={tab === 'white_label' || tab === 'item_matching'}
       dirty={dirty}
       discardTitle={t('ORDER_PANEL_DISCARD_TITLE', 'Discard your changes?')}
       discardDescription={t('DRIVERS_DISCARD_BODY', 'What you changed here is not saved yet.')}

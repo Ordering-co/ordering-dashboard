@@ -1,12 +1,11 @@
 import React from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button, Input, DefaultSelect } from '../../../styles'
+import { Button, SelectField, TextField } from '../../Shared/Product'
+import '../EnterprisePromotionEditCondition/condition-editor.css'
 
-import {
-  Container,
-  InputWrapper,
-  Option
-} from './styles'
+// redesign (promotions-enterprise): the max. orders of a user, with the pieces of Product. Same staged keys
+// (`user_order_count`, `user_order_count_condition`) and same digits-only rule as main; the dialog Conditions opens for it has the title.
+const CONDITIONS = ['>', '=', '<', '>=', '<=', '<>']
 
 export const EnterprisePromotionMaxOrders = (props) => {
   const {
@@ -19,48 +18,35 @@ export const EnterprisePromotionMaxOrders = (props) => {
 
   const [, t] = useLanguage()
 
-  const conditions = [
-    { value: '>', content: <Option>{'>'}</Option> },
-    { value: '=', content: <Option>=</Option> },
-    { value: '<', content: <Option>{'<'}</Option> },
-    { value: '>=', content: <Option>{'>='}</Option> },
-    { value: '<=', content: <Option>{'<='}</Option> },
-    { value: '<>', content: <Option>{'<>'}</Option> }
-  ]
+  const conditions = CONDITIONS.map(value => ({ value, label: value }))
 
   return (
-    <Container>
-      <h1>{t('OFFER_USER_ORDER_COUNT', 'Max. amount of orders in platform of user')}</h1>
-      <InputWrapper>
-        <label>{t('OFFER_USER_ORDER_COUNT', 'Max. amount of orders in platform of user')}</label>
-        <Input
-          name='user_order_count'
-          value={formState.changes?.user_order_count ?? promotionState?.promotion?.user_order_count ?? ''}
-          onChange={handleChangeInput}
-          onKeyPress={(e) => {
-            if (!/^[0-9]$/.test(e.key)) {
-              e.preventDefault()
-            }
-          }}
-        />
-      </InputWrapper>
-      <InputWrapper>
-        <label>{t('CONDITION', 'Condition')}</label>
-        <DefaultSelect
-          placeholder={t('SELECT_CONDITION', 'Select a condition')}
-          defaultValue={formState.changes?.user_order_count_condition ?? promotionState.promotion?.user_order_count_condition}
-          options={conditions}
-          onChange={val => handleChangeItem({ user_order_count_condition: val })}
-          optionInnerMaxHeight='300px'
-        />
-      </InputWrapper>
-      <Button
-        borderRadius='8px'
-        color='primary'
-        onClick={() => onClickDone()}
-      >
-        {t('DONE', 'Done')}
-      </Button>
-    </Container>
+    <div className='odc-pcond'>
+      <TextField
+        label={t('OFFER_USER_ORDER_COUNT', 'Max. amount of orders in platform of user')}
+        name='user_order_count'
+        inputMode='numeric'
+        value={formState.changes?.user_order_count ?? promotionState?.promotion?.user_order_count ?? ''}
+        onChange={(value) => handleChangeInput({ target: { name: 'user_order_count', value } })}
+        onKeyPress={(e) => {
+          if (!/^[0-9]$/.test(e.key)) {
+            e.preventDefault()
+          }
+        }}
+        autoComplete='off'
+      />
+      <SelectField
+        label={t('CONDITION', 'Condition')}
+        placeholder={t('SELECT_CONDITION', 'Select a condition')}
+        value={formState.changes?.user_order_count_condition ?? promotionState.promotion?.user_order_count_condition}
+        options={conditions}
+        onValueChange={val => handleChangeItem({ user_order_count_condition: val })}
+      />
+      <div className='odc-pcond-actions'>
+        <Button variant='primary' onClick={() => onClickDone()}>
+          {t('DONE', 'Done')}
+        </Button>
+      </div>
+    </div>
   )
 }

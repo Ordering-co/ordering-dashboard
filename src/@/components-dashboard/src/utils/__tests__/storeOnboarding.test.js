@@ -43,6 +43,22 @@ describe('local store onboarding contract', () => {
     expect(JSON.parse(p.location)).toEqual({ lat: 0, lng: 0 })
     expect(p).not.toHaveProperty('types')
   })
+  it('sends the logo and the cover to the business, and nothing when they are empty', () => {
+    const d = createDraft('owner@example.com'); Object.assign(d.form, { name: 'Test', location: { lat: 0, lng: 0 } })
+    expect(d.form.header).toBe('')
+    expect(businessPayload(d, 9)).not.toHaveProperty('logo')
+    expect(businessPayload(d, 9)).not.toHaveProperty('header')
+    Object.assign(d.form, { logo: 'https://cdn.example.invalid/logo.png', header: 'https://cdn.example.invalid/cover.jpg' })
+    expect(businessPayload(d, 9)).toMatchObject({ logo: 'https://cdn.example.invalid/logo.png', header: 'https://cdn.example.invalid/cover.jpg' })
+  })
+  it('reads a draft saved before the cover existed, and rejects a header that is not a string', () => {
+    const draft = createDraft('owner@example.com'); delete draft.form.header
+    expect(readDraft({ getItem: () => JSON.stringify(draft) }, 'draft')).not.toBeNull()
+    draft.form.header = 'https://cdn.example.invalid/cover.jpg'
+    expect(readDraft({ getItem: () => JSON.stringify(draft) }, 'draft')).not.toBeNull()
+    draft.form.header = 5
+    expect(readDraft({ getItem: () => JSON.stringify(draft) }, 'draft')).toBeNull()
+  })
   it('serializes seven days and prevents invalid hours', () => {
     const f = createDraft('').form
     expect(schedulePayload(f.hours)).toHaveLength(7)
@@ -177,4 +193,59 @@ it('removes untouched legacy placeholder rows while retaining real products and 
 
 it('does not choose the first franchise when its subscription product is unresolved', () => {
   expect(getRestaurantUrl([{ id: 1, type: 'franchiseweb', url: 'https://franchise.example' }], 'restaurant')).toBeNull()
+})
+
+describe('website onboarding arrival', () => {
+  const eligible = { development: false, hostname: 'dashboard.example', auth: true, level: 0, root: '/a', userId: 1 }
+  const onboardingDraft = (patch = {}) => ({ ...createDraft('owner@example.com'), source: 'onboarding-a', sessionId: 'abc-123_X', ...patch })
+  const read = draft => readDraft({ getItem: () => JSON.stringify(draft) }, 'draft')
+
+  it('opens in production only for a project that comes from the onboarding, and still needs a level 0 owner', () => {
+    expect(isOnboardingEligible(eligible)).toBe(false)
+    expect(isOnboardingEligible({ ...eligible, fromOnboarding: false })).toBe(false)
+    expect(isOnboardingEligible({ ...eligible, fromOnboarding: 'yes' })).toBe(false)
+    expect(isOnboardingEligible({ ...eligible, fromOnboarding: true })).toBe(true)
+    for (const change of [{ auth: false }, { level: 2 }, { root: '' }, { userId: null }]) expect(isOnboardingEligible({ ...eligible, fromOnboarding: true, ...change })).toBe(false)
+    expect(isOnboardingEligible({ ...eligible, development: true, hostname: 'localhost' })).toBe(true)
+  })
+
+  it('names the store after the session, and keeps the nonce identity for every other draft', () => {
+    const draft = onboardingDraft(); Object.assign(draft.form, { name: 'Test', phone: '1234567', address: 'Road', location: { lat: 0, lng: 0 } })
+    expect(businessPayload(draft, 9).external_id).toBe('onboarding-a:abc-123_X')
+    expect(businessPayload(draft, 9).slug).toBe(`test_${draft.nonce.slice(0, 8)}`)
+    expect(businessPayload({ ...draft, source: undefined }, 9).external_id).toBe(`onboarding:${draft.nonce}`)
+  })
+
+  it('accepts an empty menu only while the website onboarding still has the menu pending', () => {
+    const f = createDraft('').form
+    expect(validateStep(f, 5)).toContain('menu')
+    f.menuPending = false
+    expect(validateStep(f, 5)).toContain('menu')
+    f.menuPending = 'true'
+    expect(validateStep(f, 5)).toContain('menu')
+    f.menuPending = true
+    expect(validateStep(f, 5)).toEqual([])
+    // a menu that was started still has to be complete
+    f.categories = [{ key: 'c', name: 'Food', products: [] }]
+    expect(validateStep(f, 5)).toContain('menu')
+    f.categories = [{ key: 'c', name: 'Food', products: [{ key: 'p', name: 'Pizza', price: '1' }] }]
+    expect(validateStep(f, 5)).toEqual([])
+  })
+
+  it('reads and validates the new draft fields', () => {
+    expect(read(onboardingDraft())).toMatchObject({ source: 'onboarding-a', sessionId: 'abc-123_X' })
+    const pending = onboardingDraft(); pending.form.menuPending = true
+    expect(read(pending).form.menuPending).toBe(true)
+    expect(read(createDraft('owner@example.com'))).not.toBeNull()
+    for (const bad of [{ source: 'other' }, { source: 'onboarding-a', sessionId: undefined }, { sessionId: 'has space' }, { sessionId: '' }, { sessionId: 'x'.repeat(65) }, { sessionId: 7 }, { source: null }]) {
+      expect(read(onboardingDraft(bad))).toBeNull()
+    }
+    const wrong = onboardingDraft(); wrong.form.menuPending = 'yes'
+    expect(read(wrong)).toBeNull()
+  })
+
+  it('refuses to resume a started publish whose form is no longer valid', () => {
+    const draft = onboardingDraft(); draft.journal.started = true
+    expect(read(draft)).toBeNull()
+  })
 })

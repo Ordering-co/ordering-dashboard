@@ -13,8 +13,7 @@ import {
   BusinessName
 } from '../../../src/@/components-dashboard/src/ui/src/components/Users/ProfessionalBusinessService/styles'
 import {
-  AccordionItem,
-  CheckboxWrapper as CategoryTreeNodeCheckboxWrapper
+  AccordionItem
 } from '../../../src/@/components-dashboard/src/ui/src/components/Users/ProfessionalCategoryTreeNode/styles'
 import {
   UserName as ProfessionalDetailUserName,
@@ -34,6 +33,9 @@ import {
   RangeItem,
   ScheduleWrapper
 } from '../../../src/@/components-dashboard/src/ui/src/components/Users/ProfessionalSchedule/styles'
+// the Product Checkbox and the tokenised styles read the --od-x-* candidates, which the app loads from src/index.js
+import '../../../src/brand/candidates.css'
+import { Checkbox } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Product'
 import {
   Container as ProfessionalServicesContainer
 } from '../../../src/@/components-dashboard/src/ui/src/components/Users/ProfessionalServices/styles'
@@ -69,7 +71,7 @@ import {
 //   `span.check-box`, matching index.js's
 //   `<span className='check-box'><CheckSquareFill/></span>`.
 // - ProfessionalCategoryTreeNode/styles.js's `AccordionItem` rule is
-//   `> div { span { font-size } }`: a direct-child div wraps the span,
+//   `> div { > span { font-size } }`: a direct-child div wraps the span,
 //   matching index.js's `<AccordionItem><div><span>…</span></div>
 //   <GoTriangleDown/></AccordionItem>`. The `isProduct` variant only flips
 //   `font-weight` (400 vs 600), never `font-size`, so both the category and
@@ -151,15 +153,16 @@ export const UsersA3StylesFixture = () => {
         </div>
       </AccordionItem>
 
-      <AccordionItem isProduct data-testid='category-tree-node-accordion-item-product'>
+      {/* Real nesting (ProfessionalCategoryTreeNode/index.js): the service row is
+          <AccordionItem level isProduct><div><Checkbox/><span>name</span></div>. The checkbox
+          is the Shared/Product Checkbox, not a styled wrapper, and `level` (not `margin`)
+          sets the indent. */}
+      <AccordionItem level={1} isProduct data-testid='category-tree-node-accordion-item-product'>
         <div>
+          <Checkbox checked label='Haircut' data-testid='category-tree-node-checkbox' />
           <span data-testid='category-tree-node-product-label'>Haircut</span>
         </div>
       </AccordionItem>
-
-      <CategoryTreeNodeCheckboxWrapper as='button' type='button' role='checkbox' aria-checked='true' aria-label='Margherita pizza' active data-testid='category-tree-node-checkbox-wrapper'>
-        <svg data-testid='category-tree-node-checkbox-icon' viewBox='0 0 16 16' width='16' height='16' aria-hidden='true' focusable='false'><rect x='2' y='2' width='12' height='12' rx='2' fill='none' stroke='currentColor' /></svg>
-      </CategoryTreeNodeCheckboxWrapper>
 
       <ProfessionalDetailUserName data-testid='professional-detail-user-name-wrapper'>
         <span className='customer-name' data-testid='professional-detail-name'>Jordan Lee</span>

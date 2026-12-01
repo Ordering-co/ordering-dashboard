@@ -3,6 +3,7 @@ import { useLanguage, useAssistant, useUtils } from '../../../../index'
 import { Button, IconButton, InlineNotice } from '../Shared/Product'
 import { ArrowUp, LockKeyhole, Square } from '../Shared/Icon'
 import { formatRetryAt } from './format'
+import { ASSISTANT_NAME } from '../../../../contexts/AssistantContext/name'
 import './assistant.css'
 
 const MAX_LENGTH = 4000
@@ -54,6 +55,9 @@ export const AssistantComposer = (props) => {
   // redesign AS-B (D3, M-AS7): the box, the send / stop buttons and the notices are Product's
   const dataPage = page ? '' : undefined
 
+  // The brand signature under the box, in both states of the composer
+  const signature = <p className='odc-as-signature'>{t('ASSISTANT_POWERED_BY', 'Powered by _name_').replace('_name_', ASSISTANT_NAME)}</p>
+
   if (limited) {
     return (
       <div className='odc-root odc-as-composer' data-page={dataPage}>
@@ -67,6 +71,7 @@ export const AssistantComposer = (props) => {
             </span>
           </span>
         </InlineNotice>
+        {signature}
       </div>
     )
   }
@@ -99,6 +104,7 @@ export const AssistantComposer = (props) => {
           ? <Button size='sm' icon={Square} onClick={stopMessage}>{t('ASSISTANT_STOP', 'Stop')}</Button>
           : <IconButton type='submit' variant='primary' icon={ArrowUp} label={t('ASSISTANT_SEND', 'Send')} disabled={!canSend} />}
       </form>
+      {signature}
     </div>
   )
 }

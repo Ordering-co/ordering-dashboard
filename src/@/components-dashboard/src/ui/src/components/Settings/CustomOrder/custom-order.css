@@ -1,0 +1,55 @@
+/*
+ * Settings › Custom order (): the plugin settings as Product fields. Values come from --od-* / --od-x-* only;
+ * logical properties only. Inside the hub the section body pads the sides (`data-embedded`).
+ */
+.odc-co {
+  box-sizing: border-box;
+}
+
+@media (min-width: 576px) {
+  .odc-co:not([data-embedded]) {
+    padding-inline: var(--od-space-5);
+  }
+}
+
+.odc-co-title {
+  margin-block: var(--od-space-1) var(--od-space-6);
+  color: var(--od-text);
+  font-size: var(--od-type-title-size);
+  font-weight: var(--od-font-weight-bold);
+}
+
+.odc-co-list {
+  display: grid;
+  gap: var(--od-space-5);
+  margin-block-end: var(--od-space-5);
+}
+
+.odc-co-skeleton {
+  display: grid;
+  gap: var(--od-space-2);
+}
+
+.odc-co-field {
+  max-inline-size: var(--od-x-measure);
+}
+
+.odc-co-badge {
+  margin-inline-start: var(--od-space-2);
+  padding-block: var(--od-x-space-half);
+  padding-inline: var(--od-x-space-1-5);
+  border-radius: var(--od-radius-control);
+  background: var(--od-action-soft);
+  color: var(--od-action-content);
+  font-size: var(--od-type-secondary-size);
+  font-weight: var(--od-font-weight-semibold);
+}
+
+.odc-co-notice {
+  margin-block-end: var(--od-space-3);
+}
+
+.odc-co-saving {
+  opacity: 0.6;
+  pointer-events: none;
+}

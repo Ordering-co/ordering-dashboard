@@ -1,31 +1,37 @@
-import styled, { css } from 'styled-components'
-import { brandFocusRing, coarseHitArea } from '../../../styles/touchTarget'
+import styled from 'styled-components'
+import { coarseHitArea } from '../../../styles/touchTarget'
 
 export const LanguageDetailsContainer = styled.div`
-  padding: 0px 15px 70px 15px;
+  padding: 0 var(--od-space-4) var(--od-space-8);
   box-sizing: border-box;
-  width: 100%;
+  inline-size: 100%;
   overflow-x: hidden;
 
   h1 {
-    font-weight: 700;
+    font-weight: var(--od-font-weight-bold);
     font-size: var(--od-type-title-size);
-    margin-bottom: 10px;
+    margin-bottom: var(--od-x-space-2-5);
   }
+`
+
+export const FieldsWrapper = styled.div`
+  padding: var(--od-space-4);
 `
 
 export const FieldContainer = styled.div`
   display: flex;
   align-items: center;
-  padding: 10px 0;
-  ${({ isHeader }) => isHeader && css`
-    border-bottom: 1px solid ${props => props.theme.colors.borderColor};
-    margin-bottom: 15px;
+  padding: var(--od-x-space-2-5) 0;
+  &[data-header] {
+    border-bottom-width: var(--od-x-hairline);
+    border-bottom-style: solid;
+    border-bottom-color: var(--od-border);
+    margin-bottom: var(--od-space-4);
     > div {
-      font-weight: 700;
+      font-weight: var(--od-font-weight-bold);
       font-size: var(--od-type-control-size);
     }
-  `}
+  }
 
   .name {
     flex: 1;
@@ -33,49 +39,64 @@ export const FieldContainer = styled.div`
   }
 
   .default {
-    width: 80px;
+    width: calc(var(--od-x-control-height) * 2.5);
     display: flex;
     justify-content: center;
     align-items: center;
-
-    svg {
-      cursor: pointer;
-      font-size: 20px;
-    }
-  }
-
-  .checked {
-    svg {
-      color: ${props => props.theme.colors.primary};
-    }
   }
 
   .status {
-    width: 80px;
+    width: calc(var(--od-x-control-height) * 2.5);
     display: flex;
     justify-content: center;
     align-items: center;
   }
 `
 
-// The Default mark is a real radio button: the reset keeps the bare icon box the div was, the hit area grows to 44px only for a
+// The Default mark is a real radio button: the reset keeps the bare circle box the div was, the hit area grows to 44px only for a
 // coarse pointer (without moving it), and a language that is not enabled is disabled (it was pointer-events: none).
+// The circle and its dot are drawn here, with the control border and the action colour, as the Product radio does.
 export const RadioWrapper = styled.button.attrs({ type: 'button' })`
+  position: relative;
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
   color: inherit;
+  cursor: pointer;
   ${coarseHitArea}
-  ${brandFocusRing}
+
+  &::before {
+    content: '';
+    display: block;
+    box-sizing: border-box;
+    width: var(--od-x-icon-md);
+    height: var(--od-x-icon-md);
+    border-width: var(--od-x-hairline);
+    border-style: solid;
+    border-color: var(--od-x-control-border);
+    border-radius: var(--od-radius-round);
+    background: var(--od-bg);
+  }
+
+  &.checked::before {
+    border-color: var(--od-action);
+    background-color: transparent;
+    background-image: radial-gradient(circle, var(--od-action) 0 var(--od-x-dot), transparent var(--od-x-dot));
+  }
+
+  &:focus-visible {
+    outline-width: var(--od-focus-ring-width);
+    outline-style: solid;
+    outline-color: var(--od-focus-ring-color);
+    outline-offset: var(--od-focus-ring-offset);
+  }
 
   &:disabled {
     cursor: not-allowed;
-    svg {
-      color: ${props => props.theme.colors.disabled};
+    &::before {
       opacity: 0.6;
-      cursor: not-allowed;
     }
   }
 `

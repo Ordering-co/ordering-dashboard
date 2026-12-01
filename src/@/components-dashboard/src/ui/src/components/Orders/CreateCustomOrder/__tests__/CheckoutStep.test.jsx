@@ -195,3 +195,28 @@ describe('Checkout · inline notices (5.5-B)', () => {
     expect(container.querySelector('.odc-steps-checkout')).not.toBeNull()
   })
 })
+
+describe('· checkout feedback', () => {
+  it('keeps the empty-cart message and routes back to businesses', async () => {
+    mocks.cart = null
+    const redirect = vi.fn()
+    renderCheckout({ cartUuid: null, handleSearchRedirect: redirect })
+    expect(screen.getByText("Sorry, You don't seem to have any carts.")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Businesses' }))
+    expect(redirect).toHaveBeenCalledTimes(1)
+  })
+
+  it('announces a missing selected cart and keeps the checkout-list action', async () => {
+    mocks.cart = null
+    const redirect = vi.fn()
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ json: async () => ({ result: ['not found'] }) })
+    try {
+      renderCheckout({ handleCheckoutListRedirect: redirect })
+      expect(await screen.findByRole('alert')).toHaveTextContent('Sorry, the selected cart was not found.')
+      await userEvent.click(screen.getByRole('button', { name: 'Go to Checkout list' }))
+      expect(redirect).toHaveBeenCalledTimes(1)
+    } finally {
+      fetchMock.mockRestore()
+    }
+  })
+})

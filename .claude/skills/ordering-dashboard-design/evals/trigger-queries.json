@@ -1,0 +1,21 @@
+[
+  {"query": "In the ordering-dashboard repo, Connect > WhatsApp bots > Add WhatsApp bot only says 'There are no brands yet.' when the project is new. Make it so the admin can create the brand right there and finish the bot.", "should_trigger": true},
+  {"query": "necesito rediseñar el panel lateral de crear promoción en el dashboard (Marketing > Promotions), que se vea como Shared/Product y que el usuario no se quede atascado si no hay tiendas", "should_trigger": true},
+  {"query": "Add a 'Create category' option to the category select in the product create form of the dashboard (Stores > Menu), the store owner should not have to leave the form", "should_trigger": true},
+  {"query": "Should the 'Add driver group' form in the dashboard be a modal, a side panel or its own page? It has like 8 fields and a map. Give me a recommendation for our dashboard.", "should_trigger": true},
+  {"query": "Review the UX of the new custom order wizard in src/@/components-dashboard/src/ui/src/components/Settings/CustomOrder — walk it from an empty project and tell me where users get stuck", "should_trigger": true},
+  {"query": "the empty state in the stores list just says 'No stores' — make it useful, it's the dashboard home for new customers", "should_trigger": true},
+  {"query": "Design the edit form for delivery zones inside the store detail panel of the Ordering dashboard: field order, validation, what happens on Esc with unsaved changes", "should_trigger": true},
+  {"query": "un cliente nuevo no pudo crear un producto porque su tienda no tenía categorías y no entendió qué hacer. Arréglalo en el dashboard", "should_trigger": true},
+  {"query": "Turn the 'Add business' modal of the dashboard into a proper flow, it currently has 20 fields crammed in a dialog", "should_trigger": true},
+  {"query": "Add a new endpoint to api-core that returns the brands of a project paginated by 50", "should_trigger": false},
+  {"query": "In ordering-dashboard, the WhatsAppBotsList controller refetches the bots twice on mount; find and fix the duplicate request without changing the UI", "should_trigger": false},
+  {"query": "Translate the new WHATSAPP_BOT_* keys in i18n/translations.json to all locales of the dashboard", "should_trigger": false},
+  {"query": "Which --od-* token should I use for the muted text color in the dashboard? Just the token name please.", "should_trigger": false},
+  {"query": "The dashboard build fails on Cloudflare Workers with 'heap out of memory', fix the build script", "should_trigger": false},
+  {"query": "Write the copy for an Ordering.co LinkedIn post announcing WhatsApp bots, in our brand voice", "should_trigger": false},
+  {"query": "Redesign the checkout page of the customer marketplace website (ordering-marketplace repo) so it converts better", "should_trigger": false},
+  {"query": "Add a vitest for the botCreate.js payload builder in the dashboard: createBotPayload should return null without a language", "should_trigger": false},
+  {"query": "Update a dependency lockfile without changing any Dashboard UI", "should_trigger": false},
+  {"query": "Update the CI workflow of ordering-dashboard so redesign gates run on every PR", "should_trigger": false}
+]

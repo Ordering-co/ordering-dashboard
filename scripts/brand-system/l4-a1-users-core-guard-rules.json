@@ -344,15 +344,6 @@
     "exceptions": [
      {
       "component": "jsx-prop",
-      "property": "color",
-      "match": "'black'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "jsx-prop",
       "property": "color-block",
       "match": "userDetailsControlProps /* binding-sha256:453cb17222797c5d5f4d35fe9d7c1ee1c4e372f246be07c86a8d95749b4f5ede */",
       "context": "JSXSpreadAttribute",
@@ -639,15 +630,6 @@
    },
    "semanticColorPolicy": {
     "exceptions": [
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'black'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
      {
       "component": "jsx-prop",
       "property": "color-block",
@@ -998,24 +980,6 @@
    },
    "semanticColorPolicy": {
     "exceptions": [
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'primary'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'secundaryDark'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
      {
       "component": "jsx-prop",
       "property": "color-block",
@@ -1702,7 +1666,7 @@
      {
       "component": "Option",
       "property": "font",
-      "match": "({ padding }) => padding && css`\n    padding: 5px 0;  \n  `",
+      "match": "({ padding }) => padding && css`\n    padding: var(--od-space-1) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -1724,7 +1688,7 @@
      {
       "component": "Option",
       "property": "color-block",
-      "match": "({ padding }) => padding && css`\n    padding: 5px 0;  \n  `",
+      "match": "({ padding }) => padding && css`\n    padding: var(--od-space-1) 0;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
@@ -1772,17 +1736,7 @@
     "exceptions": []
    },
    "semanticColorPolicy": {
-    "exceptions": [
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'secundary'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     }
-    ]
+    "exceptions": []
    }
   },
   {
@@ -1804,15 +1758,6 @@
    },
    "semanticColorPolicy": {
     "exceptions": [
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'secundary'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
      {
       "component": "jsx-prop",
       "property": "color-block",
@@ -1929,26 +1874,7 @@
     "exceptions": []
    },
    "semanticColorPolicy": {
-    "exceptions": [
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'black'",
-      "context": "JSXAttribute",
-      "count": 2,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "jsx-prop",
-      "property": "color",
-      "match": "'primary'",
-      "context": "JSXAttribute",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     }
-    ]
+    "exceptions": []
    }
   },
   {
@@ -1968,15 +1894,6 @@
     ],
     "exceptions": [
      {
-      "component": "ActionContainer",
-      "property": "font",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 10px;\n    `\n: css`\n      margin-right: 10px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over the 55 font interpolations of the batch: none contains a literal font-size declaration. The interpolations carry RTL direction, active/selected state and layout composition only."
-     },
-     {
       "component": "HeaderTitleContainer",
       "property": "font",
       "match": "props => props.theme?.rtl\n? css`\n        margin-left: -8px;\n        margin-right: 8px;\n      `\n: css`\n        margin-right: -8px;\n        margin-left: 8px;\n      `",
@@ -1989,24 +1906,6 @@
       "component": "HeaderTitleContainer",
       "property": "font",
       "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n      margin-right: -8px;\n    `\n: css`\n      margin-right: 8px;\n      margin-left: -8px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over the 55 font interpolations of the batch: none contains a literal font-size declaration. The interpolations carry RTL direction, active/selected state and layout composition only."
-     },
-     {
-      "component": "InfoContent",
-      "property": "font",
-      "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
-      "evidence": "Verified mechanically over the 55 font interpolations of the batch: none contains a literal font-size declaration. The interpolations carry RTL direction, active/selected state and layout composition only."
-     },
-     {
-      "component": "InfoContent",
-      "property": "font",
-      "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact complete interpolation contains reviewed layout or state composition and no ungoverned readable-text size; any change reopens classification.",
@@ -2026,24 +1925,6 @@
    "semanticColorPolicy": {
     "exceptions": [
      {
-      "component": "ActionContainer",
-      "property": "background",
-      "match": "props => props.theme.colors.secundary",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "ActionContainer",
-      "property": "color-block",
-      "match": "props => props.theme?.rtl\n? css`\n      margin-left: 10px;\n    `\n: css`\n      margin-right: 10px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
       "component": "HeaderTitleContainer",
       "property": "color-block",
       "match": "props => props.theme?.rtl\n? css`\n        margin-left: -8px;\n        margin-right: 8px;\n      `\n: css`\n        margin-right: -8px;\n        margin-left: 8px;\n      `",
@@ -2056,51 +1937,6 @@
       "component": "HeaderTitleContainer",
       "property": "color-block",
       "match": "props => props.theme?.rtl\n? css`\n      margin-left: 8px;\n      margin-right: -8px;\n    `\n: css`\n      margin-right: 8px;\n      margin-left: -8px;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "InfoContent",
-      "property": "background",
-      "match": "props => props.theme.colors.backgroundInfo",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "InfoContent",
-      "property": "border",
-      "match": "props => props.theme.colors.primary",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "InfoContent",
-      "property": "box-shadow",
-      "match": "0px 4px 10px rgba(0, 0, 0, 0.12)",
-      "context": "<root>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "InfoContent",
-      "property": "color-block",
-      "match": "props => props.theme.rtl && css`\n      right: 0px;\n      left: initial;\n    `",
-      "context": "<dynamic>",
-      "count": 1,
-      "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-      "evidence": "The a1-users-core semantic inventory pins the full expression and rejects additions, substitutions, duplication and relocation. L4 changes no colour in this batch."
-     },
-     {
-      "component": "InfoContent",
-      "property": "color-block",
-      "match": "props => props.theme.rtl && css`\n    left: 0px;\n    right: initial;\n  `",
       "context": "<dynamic>",
       "count": 1,
       "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",

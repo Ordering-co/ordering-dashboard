@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react'
 
 import { useLanguage } from '../../../../../index'
+import { EMAIL_PREVIEW_FRAME_HEAD } from '../../../../../utils/emailPreviewFrameContent'
 import './email-preview-frame.css'
 
 // the preview of an email body (recovery rules and campaigns). The body is HTML typed by the project, so it is painted in an
@@ -42,12 +43,7 @@ const hostRules = (host) => {
   return rules
 }
 
-const FRAME_HEAD = [
-  '<meta charset="utf-8">',
-  '<meta http-equiv="Content-Security-Policy" content="script-src \'none\'; object-src \'none\'">',
-  '<base target="_blank">', // a link opens a new tab, never inside the frame
-  '<style>body{margin:0;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>'
-].join('')
+const FRAME_HEAD = EMAIL_PREVIEW_FRAME_HEAD
 
 export const buildEmailPreviewDoc = (body) => `<!doctype html><html><head>${FRAME_HEAD}</head><body>${body ?? ''}</body></html>`
 

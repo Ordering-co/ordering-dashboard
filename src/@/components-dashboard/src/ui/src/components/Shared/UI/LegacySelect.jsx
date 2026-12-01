@@ -4,10 +4,10 @@ import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible'
 import { usePopper } from 'react-popper'
 
 import { ChevronDown } from '../Icon'
-import { Pagination } from '../Pagination'
-import { SearchBar } from '../SearchBar'
 import { HeaderItem, PopoverBody, legacySelectStyle } from './legacy-select-styles'
 import { useSession } from '../../../../../index'
+import { useSearchFieldQuery } from '../../../hooks/useSearchFieldQuery'
+import { isPickerPageSizeMenuEvent, PickerPagination, PickerSearchField } from './picker-controls'
 import './legacy-select.css'
 
 const isActivationKey = event => event.key === 'Enter' || event.key === ' '
@@ -32,7 +32,6 @@ export const LegacySelect = (props) => {
     isShowSearchBar,
     searchValue,
     handleChangeSearch,
-    searchBarIsCustomLayout,
     searchBarPlaceholder,
     searchBarIsNotLazyLoad,
     className,
@@ -51,6 +50,7 @@ export const LegacySelect = (props) => {
   const [selectedOption, setSelectedOption] = useState(defaultOption)
   const [value, setValue] = useState(defaultValue)
   const [open, setOpen] = useState(false)
+  const searchQuery = useSearchFieldQuery(searchValue, handleChangeSearch, searchBarIsNotLazyLoad ? 0 : undefined)
   const [sessionState] = useSession()
   const referenceElement = useRef()
   const popperElement = useRef()
@@ -78,7 +78,7 @@ export const LegacySelect = (props) => {
 
   useEffect(() => {
     const handleClickOutside = event => {
-      if (!open) return
+      if (!open || isPickerPageSizeMenuEvent(popperElement.current, event.target)) return
       const outsidePopover = !popperElement.current?.contains(event.target)
       const outsideTrigger = !referenceElement.current?.contains(event.target)
       if (!outsidePopover || !outsideTrigger) return
@@ -86,7 +86,7 @@ export const LegacySelect = (props) => {
       setOpen(false)
     }
     const handleEscape = event => {
-      if (event.keyCode !== 27 || !open) return
+      if ((event.key !== 'Escape' && event.keyCode !== 27) || !open || isPickerPageSizeMenuEvent(popperElement.current, event.target)) return
       event.preventDefault()
       event.stopPropagation()
       setOpen(false)
@@ -173,9 +173,9 @@ export const LegacySelect = (props) => {
   const popupStyle = {
     ...styles.popper,
     display: open ? 'block' : 'none',
-    minWidth: referenceElement.current?.offsetWidth || '100px'
+    minWidth: referenceElement.current?.offsetWidth || 'var(--od-x-select-min)'
   }
-  if (!open) popupStyle.transform = 'translate3d(0px, 0px, 0px)'
+  if (!open) popupStyle.transform = 'translate3d(0, 0, 0)'
   const listStyle = {
     ...(props.optionInnerMargin !== undefined ? { '--od-legacy-select-option-margin': props.optionInnerMargin } : {}),
     ...(props.optionInnerMaxHeight !== undefined ? { '--od-legacy-select-option-max-height': props.optionInnerMaxHeight } : {})
@@ -240,11 +240,8 @@ export const LegacySelect = (props) => {
                     className='od-legacy-select-search search-bar-container'
                     onKeyDown={event => event.key !== 'Escape' && event.stopPropagation()}
                   >
-                    <SearchBar
-                      lazyLoad={!searchBarIsNotLazyLoad}
-                      isCustomLayout={searchBarIsCustomLayout}
-                      search={searchValue}
-                      onSearch={handleChangeSearch}
+                    <PickerSearchField
+                      query={searchQuery}
                       placeholder={searchBarPlaceholder || ''}
                     />
                   </div>
@@ -290,13 +287,13 @@ export const LegacySelect = (props) => {
 
                 {pagination && handleChangePageSize && handleChangePage && (
                   <div className='od-legacy-select-pagination' onClick={event => event.stopPropagation()}>
-                    <Pagination
-                      currentPage={pagination.currentPage}
-                      totalPages={pagination.totalPages}
-                      handleChangePage={handlePagination}
-                      handleChangePageSize={handleChangePageSize}
-                      defaultPageSize={pagination.pageSize}
-                      isHidePagecontrol={isHidePagecontrol}
+                    <PickerPagination
+                      page={pagination.currentPage}
+                      pageSize={pagination.pageSize}
+                      pageCount={pagination.totalPages}
+                      total={pagination.totalItems}
+                      onPageChange={handlePagination}
+                      onPageSizeChange={isHidePagecontrol ? undefined : handleChangePageSize}
                     />
                   </div>
                 )}

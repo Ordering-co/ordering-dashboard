@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from 'react'
 import { useTheme } from 'styled-components'
 
+// Product reads its border, scrim and dialog-background tokens from --od-x-* (candidates.css); other fixture
+// surfaces on Product import it too (e.g. floating-selectors.jsx, feedback.jsx). Without it those vars are
+// unset and `border-color` falls back to `currentcolor` (the text colour).
+import '../../../src/brand/candidates.css'
 import { InsertImage } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/HtmlEditor/InsertImage'
 import { InsertLink } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/HtmlEditor/InsertLink'
 import { InsertVideo } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/HtmlEditor/InsertVideo'
@@ -16,6 +20,11 @@ const Section = ({ children, label, testId }) => (
   </section>
 )
 
+// Each insertion dialog is a real Product Dialog, portaled into the shared layer
+// host instead of staying inside this cell: only one case renders at a time (picked by `?case=`,
+// as in auth-forms.jsx), so only one Dialog is ever open and there is no layer collision to
+// resolve. `open` stays a literal true: the harness never flips it off, so the spec can keep
+// interacting with the same dialog after an insert/close event fires.
 const InvokeCase = ({ children, testId }) => {
   const [events, setEvents] = useState([])
   const record = event => setEvents(current => [...current, event])
@@ -23,6 +32,7 @@ const InvokeCase = ({ children, testId }) => {
   return (
     <div data-testid={testId} className='html-editor-fixture-cell'>
       {children({
+        open: true,
         editorContext,
         handleRestoreEditor: () => record({ kind: 'restore' }),
         onClose: () => record({ kind: 'close' }),
@@ -35,23 +45,32 @@ const InvokeCase = ({ children, testId }) => {
 
 const DialogCases = () => {
   const [selectedImageUrl, setSelectedImageUrl] = useState(firstImage)
+  const activeCase = new URLSearchParams(window.location.search).get('case') || 'insert-link-case'
   return (
     <Section label='Insertion dialog contracts' testId='html-editor-dialogs'>
       <div className='html-editor-fixture-grid'>
-        <InvokeCase testId='insert-link-case'>{props => <InsertLink {...props} />}</InvokeCase>
-        <InvokeCase testId='insert-link-button-case'>{props => <InsertLink {...props} isLinkButton />}</InvokeCase>
-        <InvokeCase testId='insert-video-case'>{props => <InsertVideo {...props} />}</InvokeCase>
-        <InvokeCase testId='insert-image-case'>{props => (
-          <InsertImage
-            {...props}
-            imageListState={{ images: [{ id: 31, source: firstImage }, { id: 32, source: secondImage }], loading: false, error: null }}
-            insertImageState={{ loading: false, change: { source: secondImage } }}
-            handleInsertImage={file => props.record({ file: { name: file.name, size: file.size, type: file.type }, kind: 'upload' })}
-            handleDeleteImage={id => props.record({ id, kind: 'delete' })}
-            selectedImageUrl={selectedImageUrl}
-            setSelectedImageUrl={value => { setSelectedImageUrl(value); props.record({ kind: 'select-image', value }) }}
-          />
-        )}</InvokeCase>
+        {activeCase === 'insert-link-case' && (
+          <InvokeCase testId='insert-link-case'>{props => <InsertLink {...props} />}</InvokeCase>
+        )}
+        {activeCase === 'insert-link-button-case' && (
+          <InvokeCase testId='insert-link-button-case'>{props => <InsertLink {...props} isLinkButton />}</InvokeCase>
+        )}
+        {activeCase === 'insert-video-case' && (
+          <InvokeCase testId='insert-video-case'>{props => <InsertVideo {...props} />}</InvokeCase>
+        )}
+        {activeCase === 'insert-image-case' && (
+          <InvokeCase testId='insert-image-case'>{props => (
+            <InsertImage
+              {...props}
+              imageListState={{ images: [{ id: 31, source: firstImage }, { id: 32, source: secondImage }], loading: false, error: null }}
+              insertImageState={{ loading: false, change: { source: secondImage } }}
+              handleInsertImage={file => props.record({ file: { name: file.name, size: file.size, type: file.type }, kind: 'upload' })}
+              handleDeleteImage={id => props.record({ id, kind: 'delete' })}
+              selectedImageUrl={selectedImageUrl}
+              setSelectedImageUrl={value => { setSelectedImageUrl(value); props.record({ kind: 'select-image', value }) }}
+            />
+          )}</InvokeCase>
+        )}
       </div>
       <output data-testid='direct-selected-image'>{selectedImageUrl}</output>
     </Section>

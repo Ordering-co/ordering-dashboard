@@ -1,0 +1,20 @@
+/*
+ *  · The «Amount of orders» rule of a campaign: the relative options, the number and «Done» at the end.
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only (C17). Prefix odc-amount-option-.
+ */
+
+.odc-amount-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+/* the button stays at the end of the scrolling area it sits in, as the old wrapper did */
+.odc-amount-option-actions {
+  position: sticky;
+  inset-block-start: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--od-space-4);
+}

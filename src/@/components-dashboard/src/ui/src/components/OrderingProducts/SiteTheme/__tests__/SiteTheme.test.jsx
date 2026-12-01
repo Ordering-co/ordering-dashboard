@@ -21,9 +21,7 @@ vi.mock('../../../../../../index', () => ({
   SiteTheme: ({ UIComponent, ...props }) => <UIComponent {...props} {...mockState.controller} />
 }))
 vi.mock('../../../Shared', () => ({
-  Alert: () => null,
-  ImageCrop: () => null,
-  Modal: () => null
+  ImageCrop: ({ photo }) => <div data-testid='image-crop'>{photo}</div>
 }))
 // the C18 select: a native select that names itself with `ariaLabel` and emits the value of the option
 vi.mock('../../../Shared/UI/FirstSelect', () => ({

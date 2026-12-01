@@ -13,7 +13,6 @@ vi.mock('../../../../../../index', () => ({
   SettingsList: () => null
 }))
 vi.mock('../../../Shared', () => ({
-  Alert: () => null,
   ColorPicker: () => <div data-testid='color-picker' />,
   NotFoundSource: () => null
 }))

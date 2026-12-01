@@ -26,7 +26,7 @@ test('actual user details token tab retains sorted records and paginates raw syn
   const scope = page.getByTestId('user-token-consumer')
   await expect(scope.locator('tbody tr').first()).toContainText('fixture-only-token-12')
   await expect(scope.locator('tbody tr')).toHaveCount(10)
-  await scope.getByRole('button', { name: 'Page 2', exact: true }).click()
+  await scope.getByRole('button', { name: 'Next page', exact: true }).click()
   await expect(scope.locator('tbody tr')).toHaveCount(2)
   await expect(scope.locator('tbody tr').last()).toContainText('fixture-only-token-1')
 })

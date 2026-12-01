@@ -1,10 +1,10 @@
 # Open Source Code — public GitHub distribution
 
-Open Source Code (`/open-source-code`) helps administrators connect a coding agent and open an Ordering product locally. Dev Quick Start is the first action block, followed by seven product entries and the optional MCP plugin. Public source availability does not establish production deployment, compatibility, or permission to use Ordering APIs and data.
+Open Source Code (`/open-source-code`) helps administrators connect a coding agent and open an Ordering product locally. Dev Quick Start is the first action block, followed by five product entries and the optional MCP plugin. Public source availability does not establish production deployment, compatibility, or permission to use Ordering APIs and data.
 
 ## Page flow
 
-Dev Quick Start displays its connection prompt immediately, with copy, README, and setup links. After verifying the connection, its setup instructions offer to download all seven products. Accepting the download configures all seven by default for the confirmed project; franchise products require an explicitly selected franchise. The agent then asks which products to start locally, recommending Website Marketplace and Dashboard together. Dependencies and startup apply only to the selected products. Connection, download, configuration, and startup are separate results.
+Dev Quick Start displays its connection prompt immediately, with copy, README, and setup links. Once connected, use the selected product’s setup prompt to configure and run it locally with the confirmed project. Ordering Website supports marketplaces, brands and franchises, and single restaurants.
 
 The canonical connection prompt is:
 
@@ -14,7 +14,7 @@ Connect me to Ordering.co: get or safely update https://github.com/Ordering-co/o
 
 An existing connection can continue directly to a product. A connection is optional for manual setup with a confirmed project slug; it does not replace the normal login inside an app.
 
-Each product offers **Copy setup prompt** as its primary action and README as a secondary link. **View setup prompt** exposes selectable text without showing seven long prompts on initial load. Each prompt matches the corresponding public README, uses its public repository URL, and points to the actual runbook below. Update the catalog and its contract tests when a published README prompt changes; the browser never retrieves README contents at runtime.
+Each product offers **Copy setup prompt** as its primary action and README as a secondary link. **View setup prompt** exposes selectable text without showing all prompts on initial load. Each prompt uses the public repository URL and points to its published runbook below. Update the catalog and its contract tests when a published repository or runbook changes; the browser never retrieves README contents at runtime.
 
 **Developer options** keeps repository, fork, runbook, and clone actions available as secondary choices. Public repositories can be cloned without GitHub organization membership. Fork creation requires the customer's own GitHub account; a fork is optional. The MCP plugin adds platform knowledge to an existing connection and does not configure products or replace login.
 
@@ -23,16 +23,14 @@ Each product offers **Copy setup prompt** as its primary action and README as a 
 | Product | Public repository | Runbook |
 | --- | --- | --- |
 | Dashboard | [ordering-dashboard](https://github.com/Ordering-co/ordering-dashboard) | [setup.md](https://github.com/Ordering-co/ordering-dashboard/blob/main/setup.md) |
-| Website Marketplace | [website-marketplace](https://github.com/Ordering-co/website-marketplace) | [setup.md](https://github.com/Ordering-co/website-marketplace/blob/main/setup.md) |
-| Customer App Marketplace | [ordering-app-marketplace](https://github.com/Ordering-co/ordering-app-marketplace) | [setup.md](https://github.com/Ordering-co/ordering-app-marketplace/blob/main/setup.md) |
+| Ordering Website | [ordering-website-customer](https://github.com/Ordering-co/ordering-website-customer) | [setup.md](https://github.com/Ordering-co/ordering-website-customer/blob/main/setup.md) |
+| Customer App | [ordering-app-customer](https://github.com/Ordering-co/ordering-app-customer) | [setup.md](https://github.com/Ordering-co/ordering-app-customer/blob/main/setup.md) |
 | Business App | [ordering-app-business](https://github.com/Ordering-co/ordering-app-business) | [docs/onboarding.md](https://github.com/Ordering-co/ordering-app-business/blob/main/docs/onboarding.md) |
 | Driver App | [ordering-app-driver](https://github.com/Ordering-co/ordering-app-driver) | [docs/onboarding.md](https://github.com/Ordering-co/ordering-app-driver/blob/main/docs/onboarding.md) |
-| Franchise Website | [ordering-website-franchises](https://github.com/Ordering-co/ordering-website-franchises) | [setup.md](https://github.com/Ordering-co/ordering-website-franchises/blob/main/setup.md) |
-| Franchise App | [ordering-app-franchises](https://github.com/Ordering-co/ordering-app-franchises) | [setup.md](https://github.com/Ordering-co/ordering-app-franchises/blob/main/setup.md) |
 
-Dev Quick Start uses [SETUP.md](https://github.com/Ordering-co/ordering-dev-quickstart/blob/main/SETUP.md). The optional [MCP plugin and skill](https://github.com/Ordering-co/ordering-mcp-plugin) uses its README. Filename case is significant. Read each repository's requirements, license, and third-party notices; visibility or another product's license does not establish applicable terms. Mobile products also require their own provider configuration, signing and build tools. Downloading source does not provision an Ordering backend.
+Dev Quick Start uses [SETUP.md](https://github.com/Ordering-co/ordering-dev-quickstart/blob/main/SETUP.md). The optional [MCP plugin and skill](https://github.com/Ordering-co/ordering-mcp-plugin) uses its README. Filename case is significant. Read each repository's requirements, license, and third-party notices; visibility or another product's license does not establish applicable terms.
 
-The six products with `src/@/components` use `--recurse-submodules` in clone commands, preserving the recorded gitlink rather than updating to the latest SDK revision. Dashboard and the two developer tools have no submodules.
+The four products with `src/@/components` use `--recurse-submodules` in clone commands, preserving the recorded gitlink rather than updating to the latest SDK revision. Dashboard and the two developer tools have no submodules.
 
 ## Runtime, access, and interaction
 
@@ -52,6 +50,6 @@ Removing a former page consumer does not prove that no external clients or deplo
 
 ## Verification procedure
 
-Use Node 24 and pnpm 9.15.0 with the frozen lockfile. Verify the catalog's exact public prompts and runbook paths, Quick Start ordering, eight prompt-copy actions, all nine clone actions, clipboard denial and retry, translation parity, and session/role regression cases. Run the required Quality Gate, build, lint, i18n verification/generated checks, and command palette coverage.
+Use Node 24 and pnpm 9.15.0 with the frozen lockfile. Verify the catalog's exact public prompts and runbook paths, Quick Start ordering, six prompt-copy actions, all seven clone actions, clipboard denial and retry, translation parity, and session/role regression cases. Run the required Quality Gate, build, lint, i18n verification/generated checks, and command palette coverage.
 
 Review desktop, narrow mobile, keyboard focus, and RTL with the actual controller/UI and theme. A synthetic session fixture must be identified as such and kept outside the product tree; it does not verify live login, a customer tenant, product startup, fork creation, or production deployment. Store captures, logs, and run results in the private task evidence location rather than this document.

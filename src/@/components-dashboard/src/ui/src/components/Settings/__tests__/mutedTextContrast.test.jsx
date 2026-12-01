@@ -10,9 +10,7 @@ import theme from '~/theme.json'
 import * as ApiUsageLimits from '../ApiUsageLimits/styles'
 import * as IntegrationListing from '../IntegrationListing/styles'
 import * as MultiCountrySettings from '../MultiCountrySettings/styles'
-import * as PlaceListing from '../PlaceListing/styles'
 import * as EmailSetting from '../EmailSetting/styles'
-import * as GuestCheckoutFieldsSetting from '../GuestCheckoutFieldsSetting/styles'
 import * as CheckoutFieldsSetting from '../CheckoutFieldsSetting/styles'
 import * as CardFieldsSetting from '../CardFieldsSetting/styles'
 import * as AddressFieldsSetting from '../AddressFieldsSetting/styles'
@@ -36,9 +34,7 @@ const cases = [
   ['ApiUsageLimits.FooterMeta', ApiUsageLimits.FooterMeta],
   ['IntegrationListing.SettingItemContent', IntegrationListing.SettingItemContent],
   ['MultiCountrySettings.SiteItem', MultiCountrySettings.SiteItem],
-  ['PlaceListing.Tab', PlaceListing.Tab],
   ['EmailSetting.Option', EmailSetting.Option],
-  ['GuestCheckoutFieldsSetting.Option', GuestCheckoutFieldsSetting.Option],
   ['CheckoutFieldsSetting.SiteItem', CheckoutFieldsSetting.SiteItem],
   ['CardFieldsSetting.SiteItem', CardFieldsSetting.SiteItem],
   ['AddressFieldsSetting.SiteItem', AddressFieldsSetting.SiteItem],

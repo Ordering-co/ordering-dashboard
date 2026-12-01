@@ -1,16 +1,16 @@
 /* eslint-disable import/first */
 // the wallet rules per store in Product pieces. The controller is a stand-in that hands the UI a given list and spies; the
-// detail, the side bar and the modal are stubs. Covered: P/SearchField sent after main's wait (at once on clear), each row's P/Switch and
+// detail is a stub (the sheet and the alert are the real Product ones). Covered: P/SearchField sent after main's wait (at once on clear), each row's P/Switch and
 // P/Checkbox named after the store and calling the controller as main did, P/Avatar with initials when there is no logo, P/Pagination,
 // the empty and loading states, and the row that opens the store's detail (the alerts for no plan and a disabled store, as main).
 import React from 'react'
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
 
-const ctl = vi.hoisted(() => ({ list: null, spies: null, pagination: null, alert: null, detail: null }))
+const ctl = vi.hoisted(() => ({ list: null, spies: null, pagination: null, detail: null, onDetail: null }))
 
 vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, fallback) => fallback],
@@ -27,17 +27,10 @@ vi.mock('../../../../../../index', () => ({
   )
 }))
 vi.mock('../../../../hooks/useWindowSize', () => ({ useWindowSize: () => ({ width: 1400 }) }))
-vi.mock('../../../Shared', () => ({
-  Alert: ({ open, content }) => {
-    ctl.alert = open ? content : null
-    return null
-  },
-  SideBar: ({ children }) => <div data-testid='sidebar'>{children}</div>,
-  Modal: ({ children }) => <div data-testid='modal'>{children}</div>
-}))
 vi.mock('../../PointsWalletBusinessDetail', () => ({
   PointsWalletBusinessDetail: (props) => {
     ctl.detail = props
+    ctl.onDetail?.(props)
     return <div data-testid='detail'>{props.walletData?.name}</div>
   }
 }))
@@ -49,14 +42,14 @@ const STORES = [
   { id: 8, name: 'Burger Hub', logo: null, wallet_enabled: false, redeems: false, accumulates: false }
 ]
 
-const renderList = (list = { loading: false, error: null, businesses: STORES }) => {
+const renderList = (list = { loading: false, error: null, businesses: STORES }, extra = {}) => {
   ctl.list = list
-  return renderWithProviders(<PointsWalletBusinessList handleParentSidebarMove={vi.fn()} />)
+  return renderWithProviders(<PointsWalletBusinessList handleParentSidebarMove={vi.fn()} {...extra} />)
 }
 
 beforeEach(() => {
-  ctl.alert = null
   ctl.detail = null
+  ctl.onDetail = null
   ctl.pagination = { currentPage: 1, pageSize: 10, totalPages: 3, totalItems: 25 }
   ctl.spies = {
     handleCheckBox: vi.fn(),
@@ -120,12 +113,29 @@ describe('PointsWalletBusinessList · Product pieces', () => {
     const user = userEvent.setup()
     renderList()
     await user.click(screen.getByRole('button', { name: /Burger Hub/ }))
-    expect(ctl.alert).toBe('Disabled business')
+    const alert = await screen.findByRole('alertdialog')
+    expect(alert).toHaveTextContent('Disabled business')
     expect(screen.queryByTestId('detail')).toBeNull()
+    await user.click(within(alert).getByRole('button', { name: 'Accept' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
 
     await user.click(screen.getByRole('button', { name: /Store A/ }))
     expect(screen.getByTestId('detail')).toHaveTextContent('Store A')
     expect(ctl.detail).toMatchObject({ isBusiness: true, walletData: expect.objectContaining({ id: 7 }) })
+  })
+
+  it('never pushes the page for the old side bar, and keeps handing the detail its store while the sheet closes', async () => {
+    const user = userEvent.setup()
+    const handleParentSidebarMove = vi.fn()
+    const seen = []
+    ctl.onDetail = props => seen.push(props.walletData)
+    renderList(undefined, { handleParentSidebarMove })
+    await user.click(screen.getByRole('button', { name: /Store A/ }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByTestId('detail')).toBeNull())
+    expect(handleParentSidebarMove).not.toHaveBeenCalled()
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen.every(store => store?.id === 7)).toBe(true)
   })
 
   it('the pagination is the Product one and moves the controller\'s page and size', async () => {

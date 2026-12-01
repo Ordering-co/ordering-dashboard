@@ -53,6 +53,7 @@ import {
   Search as LucideSearch,
   Send as LucideSend,
   Square as LucideSquare,
+  SquareMinus as LucideSquareMinus,
   SquarePlus as LucideSquarePlus,
   SquareCheck as LucideSquareCheck,
   Trash2 as LucideTrash2,
@@ -60,6 +61,7 @@ import {
   X as LucideX,
   ChartColumn as LucideChartColumn,
   LayoutGrid as LucideLayoutGrid,
+  LayoutTemplate as LucideLayoutTemplate,
   SlidersHorizontal as LucideSlidersHorizontal,
   ArrowDownWideNarrow as LucideArrowDownWideNarrow,
   Rows3 as LucideRows3,
@@ -76,6 +78,9 @@ import {
   MapPin as LucideMapPin,
   Wallet as LucideWallet,
   Clock as LucideClock,
+  AlarmClock as LucideAlarmClock,
+  Circle as LucideCircle,
+  CircleDot as LucideCircleDot,
   Megaphone as LucideMegaphone,
   Package as LucidePackage,
   Workflow as LucideWorkflow,
@@ -86,6 +91,7 @@ import {
   Languages as LucideLanguages,
   ArrowLeft as LucideArrowLeft,
   Calendar as LucideCalendar,
+  CalendarClock as LucideCalendarClock,
   CircleAlert as LucideCircleAlert,
   Timer as LucideTimer,
   RotateCcw as LucideRotateCcw,
@@ -109,8 +115,14 @@ import {
   ShoppingBasket as LucideShoppingBasket,
   Gift as LucideGift,
   Monitor as LucideMonitor,
+  ShoppingCart as LucideShoppingCart,
+  Smartphone as LucideSmartphone,
+  Sparkles as LucideSparkles,
   Earth as LucideEarth,
-  PanelLeft as LucidePanelLeft
+  PanelLeft as LucidePanelLeft,
+  UserPlus as LucideUserPlus,
+  Tag as LucideTag,
+  Ticket as LucideTicket
 } from 'lucide-react'
 import { tokens } from '~/brand/ordering.tokens.generated'
 
@@ -168,6 +180,7 @@ export const Plus = /* #__PURE__ */ withOrderingDefaults(LucidePlus)
 export const Search = /* #__PURE__ */ withOrderingDefaults(LucideSearch)
 export const Send = /* #__PURE__ */ withOrderingDefaults(LucideSend) // redesign W1-6 (T1-6-4a): the chat's send button
 export const Square = /* #__PURE__ */ withOrderingDefaults(LucideSquare)
+export const SquareMinus = /* #__PURE__ */ withOrderingDefaults(LucideSquareMinus)
 export const SquareCheck = /* #__PURE__ */ withOrderingDefaults(LucideSquareCheck)
 export const Trash2 = /* #__PURE__ */ withOrderingDefaults(LucideTrash2)
 export const TriangleAlert = /* #__PURE__ */ withOrderingDefaults(LucideTriangleAlert)
@@ -187,6 +200,7 @@ export const Phone = /* #__PURE__ */ withOrderingDefaults(LucidePhone)
 export const Banknote = /* #__PURE__ */ withOrderingDefaults(LucideBanknote)
 export const Store = /* #__PURE__ */ withOrderingDefaults(LucideStore)
 export const GraduationCap = /* #__PURE__ */ withOrderingDefaults(LucideGraduationCap)
+export const DASHBOARD_MODULE_ICONS = { GraduationCap }
 export const Users = /* #__PURE__ */ withOrderingDefaults(LucideUsers)
 export const ChartNoAxesColumnIncreasing = /* #__PURE__ */ withOrderingDefaults(LucideChartNoAxesColumnIncreasing)
 export const Settings = /* #__PURE__ */ withOrderingDefaults(LucideSettings)
@@ -206,6 +220,7 @@ export const LogOut = /* #__PURE__ */ withOrderingDefaults(LucideLogOut)
 // Orders pilot (Part 2): glyphs of the redesigned sidebar and orders family.
 export const ChartColumn = /* #__PURE__ */ withOrderingDefaults(LucideChartColumn)
 export const LayoutGrid = /* #__PURE__ */ withOrderingDefaults(LucideLayoutGrid)
+export const LayoutTemplate = /* #__PURE__ */ withOrderingDefaults(LucideLayoutTemplate)
 export const SlidersHorizontal = /* #__PURE__ */ withOrderingDefaults(LucideSlidersHorizontal)
 export const ArrowDownWideNarrow = /* #__PURE__ */ withOrderingDefaults(LucideArrowDownWideNarrow)
 export const Rows3 = /* #__PURE__ */ withOrderingDefaults(LucideRows3)
@@ -222,6 +237,9 @@ export const MessageSquare = /* #__PURE__ */ withOrderingDefaults(LucideMessageS
 export const MapPin = /* #__PURE__ */ withOrderingDefaults(LucideMapPin)
 export const Wallet = /* #__PURE__ */ withOrderingDefaults(LucideWallet)
 export const Clock = /* #__PURE__ */ withOrderingDefaults(LucideClock)
+export const AlarmClock = /* #__PURE__ */ withOrderingDefaults(LucideAlarmClock)
+export const Circle = /* #__PURE__ */ withOrderingDefaults(LucideCircle)
+export const CircleDot = /* #__PURE__ */ withOrderingDefaults(LucideCircleDot)
 export const Megaphone = /* #__PURE__ */ withOrderingDefaults(LucideMegaphone)
 export const Package = /* #__PURE__ */ withOrderingDefaults(LucidePackage)
 export const Workflow = /* #__PURE__ */ withOrderingDefaults(LucideWorkflow)
@@ -232,6 +250,7 @@ export const GripVertical = /* #__PURE__ */ withOrderingDefaults(LucideGripVerti
 export const Languages = /* #__PURE__ */ withOrderingDefaults(LucideLanguages)
 export const ArrowLeft = /* #__PURE__ */ withOrderingDefaults(LucideArrowLeft)
 export const Calendar = /* #__PURE__ */ withOrderingDefaults(LucideCalendar)
+export const CalendarClock = /* #__PURE__ */ withOrderingDefaults(LucideCalendarClock)
 export const CircleAlert = /* #__PURE__ */ withOrderingDefaults(LucideCircleAlert)
 export const Timer = /* #__PURE__ */ withOrderingDefaults(LucideTimer)
 export const RotateCcw = /* #__PURE__ */ withOrderingDefaults(LucideRotateCcw)
@@ -259,6 +278,14 @@ export const Repeat = /* #__PURE__ */ withOrderingDefaults(LucideRepeat)
 export const ShoppingBasket = /* #__PURE__ */ withOrderingDefaults(LucideShoppingBasket)
 export const Gift = /* #__PURE__ */ withOrderingDefaults(LucideGift)
 // redesign B2: Builder's type glyphs (TypeGlyph): kiosk app, franchise website, dashboard (they were react-bootstrap-icons)
+export const ShoppingCart = /* #__PURE__ */ withOrderingDefaults(LucideShoppingCart)
+export const Smartphone = /* #__PURE__ */ withOrderingDefaults(LucideSmartphone)
 export const Monitor = /* #__PURE__ */ withOrderingDefaults(LucideMonitor)
 export const Earth = /* #__PURE__ */ withOrderingDefaults(LucideEarth)
 export const PanelLeft = /* #__PURE__ */ withOrderingDefaults(LucidePanelLeft)
+// the referral program's participant and reward glyphs (they were react-bootstrap-icons)
+export const UserPlus = /* #__PURE__ */ withOrderingDefaults(LucideUserPlus)
+export const Tag = /* #__PURE__ */ withOrderingDefaults(LucideTag)
+export const Ticket = /* #__PURE__ */ withOrderingDefaults(LucideTicket)
+// The AI marker of the campaigns list (the Origin filter pill)
+export const Sparkles = /* #__PURE__ */ withOrderingDefaults(LucideSparkles)

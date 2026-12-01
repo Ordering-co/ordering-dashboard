@@ -1,17 +1,23 @@
 import React from 'react'
 import styled, { css } from 'styled-components'
 import { orderingBrandScope, orderingFocusRing } from '../../../styles/OrderingBrand'
+import './auth-layout.css'
 
 /**
  * Login on Ordering.co brand tokens (`--od-*`, light and dark). Legacy
  * styled-components surface: values come from the token adapter, not the
  * global theme.json, so the form keeps the brand on every tenant.
+ *
+ * every value reads --od-* / --od-x-* (the access ones are `--od-x-auth-*`, src/brand/candidates.css). The breakpoints
+ * are in auth-layout.css (a width in an @media prelude is a literal only CSS may hold), hooked by the `odc-auth-*` classes the
+ * `attrs` below add. Sizes of a box read `inline-size` / `max-inline-size` (same box in LTR and RTL): the guard reads `width: 100%`
+ * in a JS string as a pixel width.
  */
 
 export const LoginContainer = styled.div`
   ${orderingBrandScope}
-  width: 100%;
-  min-height: ${({ $isPopup }) => $isPopup ? '500px' : '100vh'};
+  inline-size: 100%;
+  min-height: ${({ $isPopup }) => $isPopup ? 'var(--od-x-auth-popup-min)' : '100vh'};
   display: flex;
   background: var(--od-bg);
   color: var(--od-text);
@@ -25,26 +31,16 @@ export const LoginContainer = styled.div`
   }
 `
 
-const HeroSide = styled.aside`
+const HeroSide = styled.aside.attrs({ className: 'odc-auth-hero' })`
   display: none;
   position: relative;
   overflow: hidden;
-  background-color: #0B0C0D;
+  background-color: var(--od-x-auth-hero-bg);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  color: #FFFFFF;
+  color: var(--od-x-auth-hero-fg);
   border-inline-end: var(--od-stroke) solid var(--od-border);
-
-  @media (min-width: 992px) {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--od-space-7);
-    width: 46%;
-    max-width: 680px;
-    padding: var(--od-space-7);
-  }
 
   ${({ $grid }) => $grid && css`
     &::before {
@@ -52,11 +48,11 @@ const HeroSide = styled.aside`
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-      background-size: 56px 56px;
-      background-position: -1px -1px;
-      mask-image: radial-gradient(120% 80% at 30% 45%, #000 0%, transparent 75%);
+        linear-gradient(var(--od-x-auth-hero-grid) var(--od-stroke), transparent var(--od-stroke)),
+        linear-gradient(90deg, var(--od-x-auth-hero-grid) var(--od-stroke), transparent var(--od-stroke));
+      background-size: var(--od-x-auth-grid-size) var(--od-x-auth-grid-size);
+      background-position: calc(var(--od-stroke) * -1) calc(var(--od-stroke) * -1);
+      mask-image: var(--od-x-auth-grid-mask);
       pointer-events: none;
     }
   `}
@@ -69,15 +65,15 @@ const HeroSide = styled.aside`
 /** Brand panel: ink with a grid by default, or the project background image. */
 export const LoginHeroContainer = ({ bgimage, children }) => {
   const style = bgimage
-    ? { backgroundImage: `linear-gradient(180deg, rgb(11 12 13 / 0.62) 0%, rgb(11 12 13 / 0.3) 40%, rgb(11 12 13 / 0.85) 100%), url(${bgimage})` }
+    ? { backgroundImage: `var(--od-x-auth-hero-scrim), url(${bgimage})` }
     : undefined
   return <HeroSide style={style} $grid={!bgimage}>{children}</HeroSide>
 }
 
 export const HeroLogo = styled.img`
   display: block;
-  height: 32px;
-  max-width: 240px;
+  block-size: var(--od-x-auth-logo-height);
+  max-inline-size: var(--od-x-auth-logo-max);
   object-fit: contain;
   object-position: left center;
 
@@ -94,19 +90,19 @@ export const HeroBody = styled.div`
 
 export const HeroCaption = styled.p`
   margin: 0;
-  max-width: 16ch;
-  color: #FFFFFF;
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  max-inline-size: var(--od-x-auth-caption-measure);
+  color: var(--od-x-auth-hero-fg);
+  font-size: var(--od-x-auth-caption-size);
   font-weight: var(--od-font-weight-semibold);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  line-height: var(--od-x-auth-caption-leading);
+  letter-spacing: var(--od-x-auth-caption-tracking);
 `
 
 /** One operational route: order → store → driver → customer. */
 export const Route = styled.ol`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  max-width: 440px;
+  max-inline-size: var(--od-x-auth-route-max);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -118,39 +114,40 @@ export const Route = styled.ol`
     gap: var(--od-space-3);
     /* : the page may inherit a physical text-align (left); logical start keeps each label under its dot in RTL. */
     text-align: start;
-    color: rgb(255 255 255 / 0.72);
+    color: var(--od-x-auth-hero-muted);
     font-size: var(--od-type-control-size);
     font-weight: var(--od-font-weight-medium);
   }
 
   li::before {
     content: '';
-    width: 11px;
-    height: 11px;
-    border: 1.5px solid rgb(255 255 255 / 0.56);
+    inline-size: var(--od-x-auth-node);
+    block-size: var(--od-x-auth-node);
+    border: var(--od-x-auth-node-border) solid var(--od-x-auth-hero-node-border);
     border-radius: 50%;
-    background: #0B0C0D;
-    z-index: 1;
+    background: var(--od-x-auth-hero-bg);
+    z-index: var(--od-x-layer-raised);
   }
 
   li:not(:last-child)::after {
     content: '';
     position: absolute;
-    top: 5px;
-    left: 11px;
+    /* the middle of the node: (node - hairline) / 2 */
+    top: calc((var(--od-x-auth-node) - var(--od-stroke)) / 2);
+    left: var(--od-x-auth-node);
     right: 0;
-    height: 1px;
-    background: rgb(255 255 255 / 0.28);
+    block-size: var(--od-stroke);
+    background: var(--od-x-auth-hero-line);
   }
 
   li:first-child {
-    color: #FFFFFF;
+    color: var(--od-x-auth-hero-fg);
   }
 
   li:first-child::before {
     border-color: var(--od-action);
     background: var(--od-action);
-    box-shadow: 0 0 0 4px rgb(38 109 240 / 0.24);
+    box-shadow: 0 0 0 var(--od-space-1) var(--od-x-auth-hero-halo);
   }
 
   li:first-child::after {
@@ -160,48 +157,36 @@ export const Route = styled.ol`
   ${({ theme }) => theme?.rtl && css`
     li:not(:last-child)::after {
       left: 0;
-      right: 11px;
+      right: var(--od-x-auth-node);
     }
   `}
 `
 
-export const FormSide = styled.main`
+export const FormSide = styled.main.attrs({ className: 'odc-auth-form-side' })`
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--od-space-6) var(--od-space-5);
-
-  /* At 320px the 24px side padding leaves a 272px panel, narrower than the
-     six 44px OTP boxes need; trim it only on the narrowest viewports. */
-  @media (max-width: 359.98px) {
-    padding-inline: var(--od-space-4);
-  }
-
-  @media (min-width: 768px) {
-    padding: var(--od-space-7);
-  }
+  /* In auth-layout.css: at 320px the 24px side padding leaves a 272px panel, narrower than the six 44px OTP boxes need, so the
+     narrowest viewports trim it; from 768px the padding grows. */
 `
 
 export const FormPanel = styled.div`
-  width: 100%;
-  max-width: 400px;
+  inline-size: 100%;
+  max-inline-size: var(--od-x-auth-panel);
 `
 
-export const MobileLogo = styled.div`
+export const MobileLogo = styled.div.attrs({ className: 'odc-auth-mobile-logo' })`
   margin-bottom: var(--od-space-6);
 
   img {
     display: block;
-    height: 28px;
-    max-width: 200px;
+    block-size: var(--od-x-auth-logo-mobile-height);
+    max-inline-size: var(--od-x-auth-logo-mobile-max);
     object-fit: contain;
     object-position: left center;
-  }
-
-  @media (min-width: 992px) {
-    display: none;
   }
 `
 
@@ -209,8 +194,8 @@ export const MobileLogo = styled.div`
 export const AuthNotice = styled.p`
   display: inline-flex;
   margin: 0 0 var(--od-space-4);
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: var(--od-space-1) var(--od-x-space-2-5);
+  border-radius: var(--od-radius-round);
   background: var(--od-action-soft);
   color: var(--od-action-content);
   font-size: var(--od-type-secondary-size);
@@ -239,8 +224,8 @@ export const TitleFormSide = styled.div`
 export const Tabs = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
+  gap: var(--od-space-1);
+  padding: var(--od-space-1);
   margin-bottom: var(--od-space-5);
   background: var(--od-surface-subtle);
   border-radius: var(--od-radius-component);
@@ -257,8 +242,8 @@ export const Tab = styled.button`
   flex: 1 1 0;
   min-width: min-content;
   text-wrap: balance;
-  min-height: 32px;
-  padding: 4px 8px;
+  min-height: var(--od-x-control-height);
+  padding: var(--od-space-1) var(--od-space-2);
   border: 0;
   border-radius: var(--od-radius-control);
   background: transparent;
@@ -286,7 +271,7 @@ export const Tab = styled.button`
   /* Row #53: 32px is short of the 44px touch target. On a coarse pointer the box itself grows (not a 44px area over a 32px
      box): the tabs wrap onto rows with a 4px gap, and two 44px areas over 32px boxes would overlap. */
   @media (pointer: coarse) {
-    min-height: 44px;
+    min-height: var(--od-x-target-coarse);
   }
 `
 
@@ -294,7 +279,7 @@ export const FormInput = styled.form`
   display: flex;
   flex-direction: column;
   gap: var(--od-space-4);
-  width: 100%;
+  inline-size: 100%;
 `
 
 export const Field = styled.div`
@@ -311,9 +296,9 @@ export const Field = styled.div`
 `
 
 const controlStyles = css`
-  width: 100%;
-  height: 44px;
-  padding: 0 12px;
+  inline-size: 100%;
+  block-size: var(--od-x-target-coarse);
+  padding: 0 var(--od-space-3);
   border: var(--od-stroke) solid var(--od-border-strong);
   border-radius: var(--od-radius-component);
   background: var(--od-surface);
@@ -341,12 +326,10 @@ const controlStyles = css`
     border-color: var(--od-danger-functional);
   }
 
-  @media (min-width: 768px) {
-    font-size: var(--od-font-size-2);
-  }
+  /* from 768px the text is 14px, not 16px: in auth-layout.css */
 `
 
-export const TextInput = styled.input`
+export const TextInput = styled.input.attrs({ className: 'odc-auth-input' })`
   ${controlStyles}
 `
 
@@ -356,14 +339,14 @@ export const InputWithIcon = styled.div`
   align-items: center;
 
   ${TextInput} {
-    padding-inline-start: 40px;
+    padding-inline-start: calc(var(--od-space-6) + var(--od-space-2));
   }
 
   > svg {
     position: absolute;
-    inset-inline-start: 12px;
-    width: 18px;
-    height: 18px;
+    inset-inline-start: var(--od-space-3);
+    inline-size: var(--od-x-auth-icon);
+    block-size: var(--od-x-auth-icon);
     color: var(--od-text-muted);
     pointer-events: none;
   }
@@ -371,18 +354,18 @@ export const InputWithIcon = styled.div`
 
 export const WrapperPassword = styled(InputWithIcon)`
   ${TextInput} {
-    padding-inline-end: 48px;
+    padding-inline-end: var(--od-space-7);
   }
 `
 
 export const TogglePassword = styled.button`
   position: absolute;
-  inset-inline-end: 4px;
+  inset-inline-end: var(--od-space-1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  inline-size: var(--od-x-auth-toggle);
+  block-size: var(--od-x-auth-toggle);
   padding: 0;
   border: 0;
   border-radius: var(--od-radius-control);
@@ -391,8 +374,8 @@ export const TogglePassword = styled.button`
   cursor: pointer;
 
   svg {
-    width: 18px;
-    height: 18px;
+    inline-size: var(--od-x-auth-icon);
+    block-size: var(--od-x-auth-icon);
   }
 
   &:hover {
@@ -407,12 +390,12 @@ export const TogglePassword = styled.button`
      (44px), flush with its end; it is transparent, so only the hit area and the focus ring grow. */
   @media (pointer: coarse) {
     inset-inline-end: 0;
-    width: 44px;
-    height: 44px;
+    inline-size: var(--od-x-target-coarse);
+    block-size: var(--od-x-target-coarse);
   }
 `
 
-export const PhoneNumberWrapper = styled.div`
+export const PhoneNumberWrapper = styled.div.attrs({ className: 'odc-auth-phone' })`
   .PhoneInput {
     gap: var(--od-space-2);
   }
@@ -422,8 +405,8 @@ export const PhoneNumberWrapper = styled.div`
   }
 
   .PhoneInputCountry {
-    padding: 0 10px;
-    height: 44px;
+    padding: 0 var(--od-x-space-2-5);
+    block-size: var(--od-x-target-coarse);
     border: var(--od-stroke) solid var(--od-border-strong);
     border-radius: var(--od-radius-component);
     background: var(--od-surface);
@@ -441,8 +424,8 @@ const buttonBase = css`
   align-items: center;
   justify-content: center;
   gap: var(--od-space-2);
-  width: 100%;
-  min-height: 44px;
+  inline-size: 100%;
+  min-height: var(--od-x-target-coarse);
   padding: 0 var(--od-space-4);
   border-radius: var(--od-radius-component);
   font: inherit;
@@ -453,8 +436,8 @@ const buttonBase = css`
   transition: background-color var(--od-duration-fast), border-color var(--od-duration-fast);
 
   svg {
-    width: 18px;
-    height: 18px;
+    inline-size: var(--od-x-auth-icon);
+    block-size: var(--od-x-auth-icon);
   }
 
   &:focus-visible {
@@ -496,7 +479,7 @@ export const RedirectLink = styled.p`
   /* : on a coarse pointer the link box is 44px tall; stretch (the default) left the phrase at the top of the row and the
      link text 11px lower. Centring puts both texts on one line, as on main. */
   align-items: center;
-  gap: 4px;
+  gap: var(--od-space-1);
   margin: 0;
   color: var(--od-text-muted);
   font-size: var(--od-font-size-2);
@@ -505,7 +488,7 @@ export const RedirectLink = styled.p`
     color: var(--od-action-content);
     font-weight: var(--od-font-weight-medium);
     text-decoration: none;
-    border-radius: 2px;
+    border-radius: var(--od-x-space-half);
 
     &:hover {
       text-decoration: underline;
@@ -520,7 +503,7 @@ export const RedirectLink = styled.p`
     @media (pointer: coarse) {
       display: inline-flex;
       align-items: center;
-      min-height: 44px;
+      min-height: var(--od-x-target-coarse);
     }
   }
 `
@@ -537,7 +520,7 @@ export const Divider = styled.div`
   &::after {
     content: '';
     flex: 1;
-    height: 1px;
+    block-size: var(--od-stroke);
     background: var(--od-border);
   }
 `
@@ -550,7 +533,7 @@ export const OtpHeader = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--od-space-1);
   text-align: center;
   color: var(--od-text-muted);
 `
@@ -563,30 +546,26 @@ export const CountdownTimer = styled.span`
   line-height: var(--od-line-heading);
 `
 
-export const OtpWrapper = styled.div`
-  width: 100%;
+export const OtpWrapper = styled.div.attrs({ className: 'odc-auth-otp' })`
+  inline-size: 100%;
 
   .otp-container {
     display: flex;
     justify-content: center;
     gap: var(--od-space-2);
-
-    /* Six 44px boxes need 264px plus five gaps; the 288px panel at 320px only
-       fits gaps of 4.8px or less. The scale has no 4px step, so halve space-2. */
-    @media (max-width: 359.98px) {
-      gap: calc(var(--od-space-2) / 2);
-    }
+    /* Six 44px boxes need 264px plus five gaps; the 288px panel at 320px only fits gaps of 4.8px or less: below 360px the gap
+       is half of space-2, in auth-layout.css. */
   }
 
   .otp-input {
-    width: 44px !important;
-    height: 52px;
+    width: var(--od-x-target-coarse) !important;
+    height: var(--od-x-auth-otp-height);
     border: var(--od-stroke) solid var(--od-border-strong);
     border-radius: var(--od-radius-component);
     background: var(--od-surface);
     color: var(--od-text);
     font: inherit;
-    font-size: 20px;
+    font-size: var(--od-x-auth-otp-font);
     font-weight: var(--od-font-weight-semibold);
     outline: none;
 
@@ -604,9 +583,9 @@ export const OtpWrapper = styled.div`
 
 export const ResendCode = styled.button`
   align-self: center;
-  padding: 2px 4px;
+  padding: var(--od-x-space-half) var(--od-space-1);
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--od-x-space-half);
   background: transparent;
   color: var(--od-action-content);
   font: inherit;
@@ -625,6 +604,6 @@ export const ResendCode = styled.button`
   /*  (decision 12): the text button is 26px tall. On a coarse pointer the box itself grows to 44px (not an overlay),
      so it cannot cross the Cancel button or the code boxes around it; the column gap keeps them apart. */
   @media (pointer: coarse) {
-    min-block-size: 44px;
+    min-block-size: var(--od-x-target-coarse);
   }
 `

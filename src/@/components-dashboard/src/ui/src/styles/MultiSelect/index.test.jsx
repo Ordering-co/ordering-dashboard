@@ -37,7 +37,8 @@ describe('MultiSelect interaction contracts', () => {
       </ThemeProvider>
     )
     expect(screen.getByTestId('pagination-wrapper')).toHaveStyle({ marginTop: '37px' })
-    expect(screen.getByTestId('checkbox-style')).toHaveStyle({ marginRight: '10px' })
+    // redesign the literal guard moved this to a token (10px, unchanged) — var(--od-x-space-2-5).
+    expect(screen.getByTestId('checkbox-style')).toHaveStyle({ marginRight: 'var(--od-x-space-2-5)' })
     expect(getComputedStyle(screen.getByTestId('text-style')).color).toBe('rgb(31, 95, 209)')
     const root = rendered.container.querySelector('[data-slot="multi-select"]')
     expect(root).toHaveClass('custom-multi')

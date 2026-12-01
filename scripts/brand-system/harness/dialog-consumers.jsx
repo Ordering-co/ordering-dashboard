@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 
-import { Modal } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/Modal'
+import { Modal } from './overlay-fixture-seams'
 import { Confirm } from '../../../src/@/components-dashboard/src/ui/src/components/Shared/UI/Confirm'
 
 const LongContent = () => (

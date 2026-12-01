@@ -1,5 +1,6 @@
 import { test, expect, fixtureUrl } from './fixtures'
 import { tokens } from '../../src/brand/ordering.tokens.generated'
+import { expectTouchTarget } from '../touch-target'
 
 const parseRgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number)
 const luminance = color => parseRgb(color).map(value => value / 255)
@@ -77,7 +78,6 @@ test('central role changes propagate through every Orders list family and reflow
     [surface.getByRole('button', { name: 'View details', exact: true }), tokens.font.size.productUi, '17px'],
     [surface.getByText('Driver Alpha', { exact: true }), tokens.font.size.productContent, '18px'],
     [surface.getByText('Available now', { exact: true }), '12px', '16px'],
-    [surface.getByTestId('family-notification').locator('h1'), '18px', '24px'],
     [surface.getByText('Pickup order', { exact: true }), '12px', '16px'],
     [surface.getByText('Export ready', { exact: true }), '22px', '28px'],
     // redesign W1-1 (T1-2): the lateral bar name block left with OrdersLateralBar; the panel header is P/Sheet now
@@ -86,7 +86,17 @@ test('central role changes propagate through every Orders list family and reflow
   const families = await surface.locator('[data-testid^="family-"]').all()
   const before = await Promise.all(families.map(locator => locator.boundingBox()))
 
+  // the new-orders list is a Product Dialog now (its title was the h1 of the old modal): the title reads --od-x-type-section-size
+  // (18px, as section-title did), so one role still sets its size; the dialog is inert over the page, so it is opened and closed on its own.
+  const dialogTitleSize = async size => {
+    await surface.getByRole('button', { name: 'Show new orders', exact: true }).click()
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'New orders received' })).toHaveCSS('font-size', size)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+
   for (const [locator, canonical] of roles) await expect(locator).toHaveCSS('font-size', canonical)
+  await dialogTitleSize('18px')
 
   await setRoleSizes(page, {
     control: '17px',
@@ -98,7 +108,9 @@ test('central role changes propagate through every Orders list family and reflow
     identifier: '18px'
   })
 
+  await page.evaluate(() => document.documentElement.style.setProperty('--od-x-type-section-size', '24px'))
   for (const [locator, , expanded] of roles) await expect(locator).toHaveCSS('font-size', expanded)
+  await dialogTitleSize('24px')
   const after = await Promise.all(families.map(locator => locator.boundingBox()))
   for (let index = 0; index < families.length; index += 1) {
     expect(after[index].height, `family ${index} keeps or grows its height`).toBeGreaterThanOrEqual(before[index].height)
@@ -123,10 +135,9 @@ test.describe('Orders list styles at 320px RTL coarse pointer', () => {
     await expect(surface.getByRole('button', { name: 'Pickup' })).toBeVisible()
     const buttons = await surface.getByRole('button').all()
     expect(buttons.length).toBeGreaterThan(1)
+    // a Product button is SEEN at 32px with a 44x44 touch area (decision 12); a control drawn 44x44 passes by its own box
     for (const button of buttons) {
-      const box = await button.boundingBox()
-      expect(box.width).toBeGreaterThanOrEqual(44)
-      expect(box.height).toBeGreaterThanOrEqual(44)
+      await expectTouchTarget(button, { label: await button.getAttribute('aria-label') || await button.textContent() })
     }
     const geometry = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }))
     expect(geometry.document).toBeLessThanOrEqual(geometry.viewport)

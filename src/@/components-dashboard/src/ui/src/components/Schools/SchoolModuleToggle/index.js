@@ -1,16 +1,12 @@
 import React, { useState } from 'react'
 import { useLanguage } from '../../../../../index'
 import { SchoolModuleToggle as SchoolModuleToggleController } from '../../../../../components/Schools/SchoolModuleToggle'
+import { DASHBOARD_FEATURE_RULES } from '../../../../../utils/dashboardFeatureAccess'
 import { Button, ConfirmDialog } from '../../Shared/Product'
 
-// redesign SC-B5 (decision 4): the switch of the School module on Product pieces. The controller (K/SchoolModuleToggle) is untouched: it
-// does the PUT of the config and the refresh, and tells the UI `canToggle` (level 0 with a config row, S7 of docs/SETTINGS.md).
-//
-// On: «Disable school module» (a secondary button; it was a red text) opens a confirmation (C8) with the text of today and the verb
-// «Disable module»; it stays open and busy until `handleDisable` answers. Off: «Enable school module», the one primary action, no
-// confirmation (as today). Without `canToggle`, nothing.
-const SchoolModuleToggleUI = (props) => {
+export const ModuleToggleActions = (props) => {
   const {
+    module = DASHBOARD_FEATURE_RULES.schools,
     isEnabled,
     canToggle,
     saving,
@@ -22,10 +18,11 @@ const SchoolModuleToggleUI = (props) => {
 
   if (!canToggle) return null
 
+  const copy = module.toggleCopy(t)
   if (!isEnabled) {
     return (
       <Button variant='primary' busy={saving} onClick={handleEnable}>
-        {t('SCHOOL_MODULE_ENABLE', 'Enable school module')}
+        {copy.enable}
       </Button>
     )
   }
@@ -43,14 +40,13 @@ const SchoolModuleToggleUI = (props) => {
 
   return (
     <>
-      {/* SCHOOL_MODULE_DISABLE is shared («Disable»); the button says what it disables */}
       <Button busy={saving} onClick={() => setConfirmOpen(true)}>
-        {t('SCHOOL_MODULE_DISABLE_ACTION', 'Disable school module')}
+        {copy.disable}
       </Button>
       <ConfirmDialog
         open={confirmOpen}
         tone='danger'
-        title={t('SCHOOL_MODULE_DISABLE_CONFIRM_TITLE', 'Disable the School module?')}
+        title={copy.confirmTitle}
         confirmLabel={t('SCHOOL_MODULE_DISABLE_CONFIRM', 'Disable module')}
         cancelLabel={t('CANCEL', 'Cancel')}
         closeLabel={t('CLOSE', 'Close')}
@@ -58,12 +54,12 @@ const SchoolModuleToggleUI = (props) => {
         onConfirm={handleAcceptDisable}
         onCancel={closeConfirm}
       >
-        {t('SCHOOL_MODULE_DISABLE_CONFIRM_TEXT', 'Businesses with the School vertical keep their data, but grades, classrooms, students and meals are hidden until you enable the module again.')}
+        {copy.confirmMessage}
       </ConfirmDialog>
     </>
   )
 }
 
 export const SchoolModuleToggle = (props) => (
-  <SchoolModuleToggleController {...props} UIComponent={SchoolModuleToggleUI} />
+  <SchoolModuleToggleController {...props} UIComponent={ModuleToggleActions} />
 )

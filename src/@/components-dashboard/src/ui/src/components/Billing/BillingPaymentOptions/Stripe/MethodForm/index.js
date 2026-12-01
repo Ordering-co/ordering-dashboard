@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../../../Shared/Product/Feedback'
 import { PaymentRequestButtonElement, useStripe } from '@stripe/react-stripe-js'
 
 import { CardForm as CardFormController } from '../CardForm/functions'
@@ -17,6 +16,7 @@ export const MethodFormUI = (props) => {
 
   const stripe = useStripe()
   const [paymentRequest, setPaymentRequest] = useState(null)
+  const [walletState, setWalletState] = useState('loading')
 
   useEffect(() => {
     if (stripe) {
@@ -34,7 +34,8 @@ export const MethodFormUI = (props) => {
         if (result) {
           setPaymentRequest(pr)
         }
-      })
+        setWalletState(result ? 'ready' : 'unavailable')
+      }, () => setWalletState('unavailable'))
       pr.on('paymentmethod', async (e) => {
         const outcome = await settleWalletPayment({
           paymentMethod: e.paymentMethod,
@@ -49,14 +50,12 @@ export const MethodFormUI = (props) => {
   }, [stripe])
 
   return (
-    <Container>
+    <Container aria-busy={walletState === 'loading'}>
       {paymentRequest
         ? (
         <PaymentRequestButtonElement options={{ paymentRequest }} />
           )
-        : (
-        <Skeleton />
-          )}
+        : walletState === 'loading' && <Skeleton />}
     </Container>
   )
 }

@@ -1,51 +1,48 @@
-import React from 'react'
-import { Option } from './styles'
-
 export const productTypes = (t) => {
   const productTypeOptions = [
     {
       value: 'website',
-      content: <Option>{t('TYPE_WEBSITE', 'Website')}</Option>,
+      label: t('TYPE_WEBSITE', 'Website'),
       enabled: true
     },
     {
       value: 'ordering_app',
-      content: <Option>{t('TYPE_ORDERING_APP', 'Ordering App')}</Option>,
+      label: t('TYPE_ORDERING_APP', 'Ordering App'),
       enabled: true
     },
     {
       value: 'dashboard',
-      content: <Option>{t('TYPE_DASHBOARD', 'Dashboard')}</Option>,
+      label: t('TYPE_DASHBOARD', 'Dashboard'),
       enabled: true
     },
     {
       value: 'franchise_app',
-      content: <Option>{t('TYPE_FRANCHISE_APP', 'Franchise App')}</Option>,
+      label: t('TYPE_FRANCHISE_APP', 'Franchise App'),
       enabled: true
     },
     {
       value: 'franchise_web',
-      content: <Option>{t('TYPE_FRANCHISE_WEB', 'Franchise Web')}</Option>,
+      label: t('TYPE_FRANCHISE_WEB', 'Franchise Web'),
       enabled: true
     },
     {
       value: 'api',
-      content: <Option>{t('TYPE_API', 'API')}</Option>,
+      label: t('TYPE_API', 'API'),
       enabled: true
     },
     {
       value: 'business_app',
-      content: <Option>{t('TYPE_BUSINESS_APP', 'Business App')}</Option>,
+      label: t('TYPE_BUSINESS_APP', 'Business App'),
       enabled: true
     },
     {
       value: 'driver_app',
-      content: <Option>{t('TYPE_DRIVER_APP', 'Driver App')}</Option>,
+      label: t('TYPE_DRIVER_APP', 'Driver App'),
       enabled: true
     },
     {
       value: 'kiosk_app',
-      content: <Option>{t('TYPE_KIOSK_APP', 'Kiosk App')}</Option>,
+      label: t('TYPE_KIOSK_APP', 'Kiosk App'),
       enabled: true
     }
   ]

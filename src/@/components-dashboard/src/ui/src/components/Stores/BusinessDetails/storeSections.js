@@ -2,6 +2,7 @@ import { useLanguage, useConfig, useApi } from '~components'
 import { useSelectedAccessRole } from '../../../hooks/useUserSelectedAccess'
 import { useGoogleActionsVisibility } from '../../../hooks/useGoogleActionsVisibility'
 import { getBusinessConfigSections } from '../../../../../utils/businessConfigSections'
+import { CreditCard, Megaphone, Plug, ShoppingBag, Store } from '../../Shared/Icon'
 import { STORE_SECTION_DEFS, STORE_SECTION_GROUPS, isStoreSectionInMenu } from '../../../../../utils/businessDetailSections'
 
 // redesign SL-F2 (B1)
@@ -84,6 +85,28 @@ export const buildStoreSectionGroups = (t) => {
     integrations: t('STORE_SECTION_GROUP_INTEGRATIONS', 'Integrations & activity')
   }
   return STORE_SECTION_GROUPS.map(id => ({ id, label: labels[id] }))
+}
+
+/** The icon of each group of the navigation: the shop, the order bag, the card, the megaphone and the plug. */
+export const STORE_SECTION_GROUP_ICONS = {
+  store: Store,
+  orders: ShoppingBag,
+  payments: CreditCard,
+  channels: Megaphone,
+  integrations: Plug
+}
+
+/**
+ * The items of the section list (`SectionNav`, `variant='icons'`): each with the title and icon of its group.
+ * `groupLabels`: `{ [groupId]: translated title }`. When no group has more than one item (the selected access role sees three
+ * groups of one) the titles would only repeat the item, so the items go with no group at all.
+ */
+export const buildStoreNavItems = (sections, groupLabels) => {
+  const counts = sections.reduce((all, { group }) => all.set(group, (all.get(group) ?? 0) + 1), new Map())
+  const titled = [...counts.values()].some(count => count > 1)
+  return sections.map(({ id, label, group }) => titled
+    ? { id, label, group: groupLabels[group], groupIcon: STORE_SECTION_GROUP_ICONS[group] }
+    : { id, label })
 }
 
 export const useStoreSections = ({ business, spoonityConfig, isAdmin } = {}) => {

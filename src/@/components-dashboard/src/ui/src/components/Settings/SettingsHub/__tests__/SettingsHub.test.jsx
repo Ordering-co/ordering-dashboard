@@ -168,13 +168,31 @@ describe('SettingsHub', () => {
       { initialEntries: ['/settings?group=orders&category=basic_order_types'] }
     )
     const target = screen.getByRole('button', { name: 'Deadlines & SLAs' })
-    const previous = screen.getByRole('button', { name: 'Checkout form fields' })
+    const previous = screen.getByRole('button', { name: 'Checkout fields for customers with an account' })
     previous.focus()
     fireEvent.keyDown(previous, { key: 'ArrowDown' })
     expect(target).toHaveFocus()
     expect(requestUpgrade).not.toHaveBeenCalled()
     fireEvent.click(target)
     expect(requestUpgrade).toHaveBeenCalledTimes(1)
+  })
+
+  // the links of «Sign-up, profile and address fields» (SiteFieldsScopeNote) are plain hub URLs; each one opens its own section
+  it.each([
+    ['/settings?group=orders&category=checkout_fields', 'checkout_fields'],
+    ['/settings?group=orders&category=pro_guest_checkout', 'pro_guest_checkout'],
+    ['/settings?group=orders&category=user_information', 'user_information']
+  ])('opens the section of %s', (path, key) => {
+    const lists = {
+      ...categoryLists,
+      key_pro: [...categoryLists.key_pro, { id: 7, key: 'pro_guest_checkout', name: 'Guest checkout', rank: 2, configs: [] }]
+    }
+    renderWithProviders(
+      <><LocationProbe /><SettingsHub categoryLists={lists} configs={{}} /></>,
+      { initialEntries: [path] }
+    )
+    expect(screen.getByTestId('hub-detail')).toHaveTextContent(key)
+    expect(screen.getByTestId('hub-location')).toHaveTextContent(path)
   })
 
   it('renders groups, sections and the selected detail', () => {
@@ -291,6 +309,11 @@ describe('SettingsHub', () => {
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Setting groups' })).getByRole('button', { name: /^Drivers/ }))
     expect(screen.getByRole('button', { name: 'Assignment & scheduling' })).toBeInTheDocument()
     expect(screen.queryByText('What do you want to do?')).not.toBeInTheDocument()
+  })
+
+  it('lists «Who can see your store» in Website & channels', () => {
+    renderHub('/settings?group=website')
+    expect(screen.getByRole('button', { name: 'Who can see your store' })).toBeInTheDocument()
   })
 
   it('opens and highlights the field when a task is clicked', () => {

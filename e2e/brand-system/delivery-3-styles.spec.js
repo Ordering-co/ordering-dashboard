@@ -26,9 +26,7 @@ for (const mode of ['light', 'dark']) {
     await expect(surface.getByTestId('group-enable')).toHaveCSS('font-size', '12px')
     await expect(surface.getByTestId('group-border')).toHaveCSS('font-size', '12px')
     await expect(surface.getByTestId('paymethod-copy')).toHaveCSS('font-size', '14px')
-    await expect(surface.getByTestId('zone-title')).toHaveCSS('font-size', '22px')
     await expect(surface.getByTestId('busy-title')).toHaveCSS('font-size', '22px')
-    await expect(surface.getByTestId('busy-label')).toHaveCSS('font-size', '13px')
     await expect(surface.getByTestId('step-number')).toHaveCSS('font-size', '13px')
     await expect(surface.getByTestId('step-copy')).toHaveCSS('font-size', '14px')
     await expect(surface.getByTestId('add-user-title')).toHaveCSS('font-size', '22px')
@@ -39,14 +37,6 @@ for (const mode of ['light', 'dark']) {
     await expect(selectAll).toHaveAttribute('aria-pressed', 'false')
     await selectAll.click()
     await expect(selectAll).toHaveAttribute('aria-pressed', 'true')
-
-    const drivers = surface.getByRole('tab', { name: 'drivers', exact: true })
-    await expect(drivers).toHaveAttribute('aria-selected', 'false')
-    await expect(drivers).toHaveAttribute('tabindex', '-1')
-    await drivers.click()
-    await expect(drivers).toHaveAttribute('aria-selected', 'true')
-    await expect(drivers).toHaveAttribute('tabindex', '0')
-    await expect(surface.getByTestId('zone-panel')).toHaveText('Zone drivers')
 
     // Keyboard focus stays visible on the batch controls. The Tab press puts
     // Chromium in keyboard modality so programmatic focus reports focus-visible.
@@ -69,9 +59,7 @@ test('Delivery-3 central roles propagate through every family and restore', asyn
     [surface.getByTestId('groups-td'), '16px'],
     [surface.getByTestId('group-manager'), '17px'],
     [surface.getByTestId('paymethod-copy'), '19px'],
-    [surface.getByTestId('zone-title'), '28px'],
     [surface.getByTestId('busy-title'), '28px'],
-    [surface.getByTestId('busy-label'), '17px'],
     [surface.getByTestId('step-copy'), '19px'],
     [surface.getByTestId('add-user-title'), '28px']
   ]

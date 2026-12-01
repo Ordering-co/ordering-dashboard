@@ -54,7 +54,7 @@
 
 .odc-menu-item[data-disabled],
 .odc-menu-item[aria-disabled='true'] {
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
   cursor: not-allowed;
 }
 .odc-menu-item[data-disabled][data-highlighted] {
@@ -93,6 +93,35 @@
    there so checked and unchecked labels start at the same place. The mark is at the START of the row,
    the side every C18 dropdown uses (FirstSelect and the multi-select checkbox too, redesign F6c, Q2-18). */
 .odc-menu-group { display: contents; }
+
+/*   · A titled group of options (`heading`): the title is a caption above its first option, aligned with the labels. */
+.odc-menu-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  padding-block: var(--od-space-2) var(--od-x-space-half);
+  padding-inline: var(--od-x-space-2-5);
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-menu-heading-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--od-x-icon-lg);
+  block-size: var(--od-x-icon-lg);
+  border-radius: var(--od-radius-control);
+  background: var(--od-action-soft);
+  color: var(--od-action-content);
+}
+
+.odc-menu-heading-tile .odc-icon {
+  inline-size: var(--od-x-icon-sm);
+  block-size: var(--od-x-icon-sm);
+}
 
 .odc-menu-mark {
   display: inline-flex;

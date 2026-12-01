@@ -1,11 +1,13 @@
 import { useTheme } from 'styled-components'
 import dashboardTheme from '~/theme.json'
+import { TextField } from '../../Shared/Product/Field'
+import { Button } from '../../Shared/Product/Button'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BusinessZoneGoogleMaps } from '../../../../../components/BusinessZoneGoogleMaps'
 import { useStoreOnboardingLanguage } from '../../../../../utils/useStoreOnboardingLanguage'
 import { useOnboardingMaps } from './useOnboardingMaps'
 import { validLocation } from '../../../../../utils/storeOnboarding'
-import { ZoneMapFrame, Field, Button, TextButton, Row } from './styles'
+import { ZoneMapFrame, Row } from './styles'
 
 const sameGeometry = (left, right) => {
   if (typeof left === 'number' && typeof right === 'number') return Math.abs(left - right) < 1e-9
@@ -43,7 +45,7 @@ const Coordinates = ({ disabled, label, onConfirm }) => {
   const lat = Number(latitude)
   const lng = Number(longitude)
   const valid = latitude.trim() !== '' && longitude.trim() !== '' && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
-  return <><Row><Field>{t('STORE_ONBOARDING_LATITUDE', 'Latitude')}<input type='number' min='-90' max='90' step='any' value={latitude} disabled={disabled} onChange={e => setLatitude(e.target.value)} /></Field><Field>{t('STORE_ONBOARDING_LONGITUDE', 'Longitude')}<input type='number' min='-180' max='180' step='any' value={longitude} disabled={disabled} onChange={e => setLongitude(e.target.value)} /></Field></Row><Button disabled={disabled || !valid} onClick={() => onConfirm({ lat, lng })}>{label}</Button></>
+  return <><Row><TextField label={t('STORE_ONBOARDING_LATITUDE', 'Latitude')} type='number' min='-90' max='90' step='any' value={latitude} disabled={disabled} onChange={setLatitude} /><TextField label={t('STORE_ONBOARDING_LONGITUDE', 'Longitude')} type='number' min='-180' max='180' step='any' value={longitude} disabled={disabled} onChange={setLongitude} /></Row><Button disabled={disabled || !valid} onClick={() => onConfirm({ lat, lng })}>{label}</Button></>
 }
 
 export const ZoneEditor = ({ apiKey, type, data, location, disabled, onChange, onRefresh, distanceUnit = 'km' }) => {
@@ -78,12 +80,25 @@ export const ZoneEditor = ({ apiKey, type, data, location, disabled, onChange, o
   const reset = value => { if (!disabled) onChange(value) }
   const mapKey = `${apiKey}:${type}:${location?.lat}:${location?.lng}:${revision}:${sdk.generation}`
   return <div>
-    {type === 1 && <Field>{miles ? t('STORE_ONBOARDING_RADIUS_MI', 'Radius (mi)') : t('STORE_ONBOARDING_RADIUS_KM', 'Radius (km)')}<input type='number' min='0.1' step='any' value={displayedRadius} disabled={disabled} onChange={e => { if (e.target.value !== '' && Number(e.target.value) === displayedRadius) return; reset({ center, radio: e.target.value === '' ? '' : Number(e.target.value) * factor }) }} /></Field>}
-    {type === 2 && <><p>{t('STORE_ONBOARDING_POLYGON_HINT', 'Click around your delivery area, then click the first point to close the boundary.')}</p><TextButton disabled={disabled || !points.length} onClick={() => reset([])}>{t('CLEAR', 'Clear')}</TextButton></>}
+    {type === 1 && (
+      <TextField
+        label={miles ? t('STORE_ONBOARDING_RADIUS_MI', 'Radius (mi)') : t('STORE_ONBOARDING_RADIUS_KM', 'Radius (km)')}
+        type='number'
+        min='0.1'
+        step='any'
+        value={displayedRadius}
+        disabled={disabled}
+        onChange={value => {
+          if (value !== '' && Number(value) === displayedRadius) return
+          reset({ center, radio: value === '' ? '' : Number(value) * factor })
+        }}
+      />
+    )}
+    {type === 2 && <><p>{t('STORE_ONBOARDING_POLYGON_HINT', 'Click around your delivery area, then click the first point to close the boundary.')}</p><Button variant='link' disabled={disabled || !points.length} onClick={() => reset([])}>{t('CLEAR', 'Clear')}</Button></>}
     <ZoneMapFrame aria-label={t('STORE_ONBOARDING_ZONE_MAP', 'Delivery area map')} aria-disabled={!!disabled} inert={disabled ? '' : undefined}>
       {sdk.status === 'ready' && <NativeZone key={mapKey} apiKey={apiKey} type={type} data={type === 2 ? points : data} location={location} disabled={disabled} onChange={nativeChange} />}
     </ZoneMapFrame>
-    {sdk.status === 'error' && <p role='alert'>{t('STORE_ONBOARDING_MAP_ERROR', 'The map could not load. Check your connection or your project map settings.')} <TextButton disabled={disabled} onClick={sdk.retry}>{t('STORE_ONBOARDING_RETRY', 'Try again')}</TextButton>{onRefresh && <TextButton disabled={disabled} onClick={onRefresh}>{t('REFRESH', 'Refresh')}</TextButton>}</p>}
+    {sdk.status === 'error' && <p role='alert'>{t('STORE_ONBOARDING_MAP_ERROR', 'The map could not load. Check your connection or your project map settings.')} <Button variant='link' disabled={disabled} onClick={sdk.retry}>{t('STORE_ONBOARDING_RETRY', 'Try again')}</Button>{onRefresh && <Button variant='link' disabled={disabled} onClick={onRefresh}>{t('REFRESH', 'Refresh')}</Button>}</p>}
     {sdk.status === 'error' && type === 2 && <div><p>{t('STORE_ONBOARDING_MANUAL_POLYGON', 'Enter each boundary point using its latitude and longitude. Add at least three points.')}</p><Coordinates disabled={disabled} label={t('STORE_ONBOARDING_ADD_POINT', 'Add point')} onConfirm={point => onChange([...points, point])} /><p>{points.map(p => `${p.lat}, ${p.lng}`).join(' · ')}</p></div>}
   </div>
 }

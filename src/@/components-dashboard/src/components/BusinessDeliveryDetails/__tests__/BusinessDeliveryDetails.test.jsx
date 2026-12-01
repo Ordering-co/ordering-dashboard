@@ -135,10 +135,44 @@ describe('BusinessDeliveryDetails controller · zone state', () => {
     expect(ui.current.zoneListState.changes[1]).toBe(true)
   })
 
-  it('reads the zones when the business has none, and tells the editor', async () => {
+  it('reports only zones when the fetched business includes unrelated fields', async () => {
+    mocks.chain.get.mockResolvedValueOnce({
+      content: {
+        error: false,
+        result: { id: 7, zones: ZONES, open: false, today: null, enabled: false }
+      }
+    })
     const { handleUpdateBusinessState } = renderController({ business: { id: 7 } })
-    await waitFor(() => expect(handleUpdateBusinessState).toHaveBeenCalledWith({ id: 7, zones: ZONES }))
+    await waitFor(() => expect(handleUpdateBusinessState).toHaveBeenCalledTimes(1))
+    expect(handleUpdateBusinessState.mock.calls).toEqual([[{ id: 7, zones: ZONES }]])
     expect(mocks.chain.select).toHaveBeenCalledWith(['id', 'zones', 'header', 'logo', 'timezone'])
+  })
+
+  it('hydrates an empty zones list as valid data', async () => {
+    mocks.chain.get.mockResolvedValueOnce({ content: { error: false, result: { id: 7, zones: [] } } })
+    const { handleUpdateBusinessState } = renderController({ business: { id: 7 } })
+
+    await waitFor(() => expect(handleUpdateBusinessState).toHaveBeenCalledTimes(1))
+    expect(handleUpdateBusinessState.mock.calls).toEqual([[{ id: 7, zones: [] }]])
+  })
+
+  it('does not report business fields for API errors', async () => {
+    const response = { content: { error: true, result: ['Could not load zones'] } }
+    mocks.chain.get.mockResolvedValueOnce(response)
+    const { ui, handleUpdateBusinessState } = renderController({ business: { id: 7 } })
+
+    await waitFor(() => expect(ui.current.actionState.error).toEqual([response.content.result]))
+    expect(handleUpdateBusinessState).not.toHaveBeenCalled()
+  })
+
+  it('does not report business fields or an error for a malformed zones payload', async () => {
+    mocks.chain.get.mockResolvedValueOnce({ content: { error: false, result: { id: 7, open: false } } })
+    const { ui, handleUpdateBusinessState } = renderController({ business: { id: 7 } })
+
+    await waitFor(() => expect(mocks.chain.get).toHaveBeenCalled())
+    await act(async () => { await mocks.chain.get.mock.results[0].value })
+    expect(handleUpdateBusinessState).not.toHaveBeenCalled()
+    expect(ui.current.actionState.error).toBeNull()
   })
 
   it('does not read the zones when the business already has them', () => {

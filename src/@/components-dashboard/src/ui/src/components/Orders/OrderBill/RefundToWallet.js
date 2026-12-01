@@ -2,18 +2,25 @@ import React, { useState, useEffect, useId, useMemo, useRef } from 'react'
 import { useLanguage, useConfig, useSession, useUtils } from '../../../../../index'
 import { useForm, Controller } from 'react-hook-form'
 import { isItemsRefundAvailable, buildRefundItems, buildRefundRequest } from './refundRequest'
-import { Checkbox, Input, RadioButton, TextArea } from '../../../styles'
-import { Button as ProductButton, ConfirmDialog, Dialog } from '../../Shared/Product'
+import {
+  Button as ProductButton,
+  Checkbox,
+  ConfirmDialog,
+  Dialog,
+  InlineNotice,
+  NumberField,
+  RadioGroup,
+  TextArea,
+  TextField
+} from '../../Shared/Product'
 import { AlertDialog } from '../../Shared/Product/AlertDialog'
 import { getCurrenySymbol } from '../../../utils'
 import { summarizeRefunds } from './refundSummary'
-import { ExclamationTriangleFill } from 'react-bootstrap-icons'
+import { TriangleAlert } from '../../Shared/Icon'
 import { Select } from '../../../styles/Select/FirstSelect'
 import './refund-dialogs.css'
 
 import {
-  RadioItemContainer,
-  RefundAllDisabledNote,
   RefundAmountWrapper,
   Option,
   SelectWrapper,
@@ -21,22 +28,8 @@ import {
   RefundItemsPicker,
   RefundProductRow,
   RefundProductLabel,
-  RefundQuantityInput
+  RefundQuantityField
 } from './styles'
-
-const moveRefundMode = (event, modes, currentMode, onChange, disabledModes = []) => {
-  if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(event.key)) return
-  event.preventDefault()
-  const availableModes = modes.filter(mode => !disabledModes.includes(mode))
-  const direction = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : -1
-  const currentIndex = availableModes.indexOf(currentMode)
-  const nextMode = availableModes[(Math.max(currentIndex, 0) + direction + availableModes.length) % availableModes.length]
-  onChange(nextMode)
-  const group = event.currentTarget.closest('[role="radiogroup"]')
-  window.requestAnimationFrame(() => {
-    Array.from(group?.querySelectorAll('[data-refund-mode]') ?? []).find(control => control.dataset.refundMode === nextMode)?.focus()
-  })
-}
 
 const getOrderTotal = (order) => order?.summary?.total ?? order?.total
 
@@ -56,8 +49,6 @@ export const RefundToWallet = (props) => {
   const [, t] = useLanguage()
   const [{ parsePrice }] = useUtils()
   const refundTypeLabelId = useId()
-  const refundModeLabelId = useId()
-  const refundDescriptionId = useId()
   const refundTypeWrapperRef = useRef(null)
   const refundFormId = useId()
   const refundFormRef = useRef(null)
@@ -103,7 +94,11 @@ export const RefundToWallet = (props) => {
   )
   const isItemsRefundAllowed = isItemsRefundAvailable(selectedOption, user?.level)
   const defaultRefundMode = refundAllDisabled ? 'amount' : 'total'
-  const refundModes = isItemsRefundAllowed ? ['total', 'amount', 'items'] : ['total', 'amount']
+  const refundModeOptions = [
+    { value: 'total', label: t('REFUND_ALL', 'Refund all'), disabled: refundAllDisabled },
+    { value: 'amount', label: t('REFUND_ONLY_AN_AMOUNT', 'Refund only an amount') },
+    ...(isItemsRefundAllowed ? [{ value: 'items', label: t('REFUND_BY_ITEMS', 'Refund specific items') }] : [])
+  ]
 
   // What the pending refund will move, in words: "{n} items" or a formatted amount.
   const getPendingRefundSubject = (data) => {
@@ -321,6 +316,7 @@ export const RefundToWallet = (props) => {
         size='lg'
         // The legacy select is not a ref target: the focus starts on the first control of the form.
         initialFocus={() => refundFormRef.current?.querySelector('[role="button"], input:not([disabled]), textarea') ?? true}
+        scrimDismissible={false}
         title={refundLabel}
         closeLabel={t('CLOSE', 'Close')}
         footer={hasRefundOptions
@@ -377,49 +373,20 @@ export const RefundToWallet = (props) => {
 
                 {selectedOption && (
                   <>
-                    <p id={refundModeLabelId}>{t('QUESTION_REFUND_AMOUNT', 'How do you want to refund?')}</p>
-                    <div role='radiogroup' aria-labelledby={refundModeLabelId}>
-                    <RadioItemContainer
-                      active={refundMode === 'total'}
-                      disabled={refundAllDisabled}
-                    >
-                      <RadioButton
-                        name='refund-mode'
-                        role='radio'
-                        data-refund-mode='total'
-                        aria-checked={refundMode === 'total'}
-                        checked={refundMode === 'total'}
-                        disabled={refundAllDisabled}
-                        onChange={() => setRefundMode('total')}
-                        tabIndex={refundMode === 'total' && !refundAllDisabled ? 0 : -1}
-                        onKeyDown={event => moveRefundMode(event, refundModes, refundMode, setRefundMode, refundAllDisabled ? ['total'] : [])}
-                      />
-                      <span>{t('REFUND_ALL', 'Refund all')}</span>
-                    </RadioItemContainer>
+                    <RadioGroup
+                      label={t('QUESTION_REFUND_AMOUNT', 'How do you want to refund?')}
+                      value={refundMode}
+                      onValueChange={setRefundMode}
+                      options={refundModeOptions}
+                    />
                     {refundAllDisabled && (
-                      <RefundAllDisabledNote>
-                        <ExclamationTriangleFill />
+                      <InlineNotice tone='warning' icon={TriangleAlert} live={false}>
                         {t('REFUND_ALL_DISABLED_PREVIOUS_REFUND', 'This order already has a refund, so it can no longer be refunded in full.')}
-                      </RefundAllDisabledNote>
+                      </InlineNotice>
                     )}
-                    <RadioItemContainer
-                      active={refundMode === 'amount'}
-                    >
-                      <RadioButton
-                        name='refund-mode'
-                        role='radio'
-                        data-refund-mode='amount'
-                        aria-checked={refundMode === 'amount'}
-                        checked={refundMode === 'amount'}
-                        onChange={() => setRefundMode('amount')}
-                        tabIndex={refundMode === 'amount' || (refundMode === 'total' && refundAllDisabled) ? 0 : -1}
-                        onKeyDown={event => moveRefundMode(event, refundModes, refundMode, setRefundMode, refundAllDisabled ? ['total'] : [])}
-                      />
-                      <span>{t('REFUND_ONLY_AN_AMOUNT', 'Refund only an amount')}</span>
-                    </RadioItemContainer>
                     {refundMode === 'amount' && (
                       <RefundAmountWrapper className='odc-refund-amount'>
-                        <Input
+                        <TextField
                           aria-label={t('AMOUNT', 'Amount')}
                           inputMode='decimal'
                           placeholder={t('AMOUNT', 'Amount')}
@@ -429,28 +396,10 @@ export const RefundToWallet = (props) => {
                               e.preventDefault()
                             }
                           }}
-                          onChange={(e) => setRefundAmount(e.target.value)}
+                          onChange={(value) => setRefundAmount(value)}
                         />
                       </RefundAmountWrapper>
                     )}
-                    {isItemsRefundAllowed && (
-                      <RadioItemContainer
-                        active={refundMode === 'items'}
-                      >
-                        <RadioButton
-                          name='refund-mode'
-                          role='radio'
-                          data-refund-mode='items'
-                          aria-checked={refundMode === 'items'}
-                          checked={refundMode === 'items'}
-                          onChange={() => setRefundMode('items')}
-                          tabIndex={refundMode === 'items' ? 0 : -1}
-                          onKeyDown={event => moveRefundMode(event, refundModes, refundMode, setRefundMode, refundAllDisabled ? ['total'] : [])}
-                        />
-                        <span>{t('REFUND_BY_ITEMS', 'Refund specific items')}</span>
-                      </RadioItemContainer>
-                    )}
-                    </div>
                     {isItemsRefundAllowed && refundMode === 'items' && (
                       <RefundItemsPicker>
                         {(order?.products || []).map(product => {
@@ -461,22 +410,23 @@ export const RefundToWallet = (props) => {
                           return (
                             <RefundProductRow key={productId}>
                               <Checkbox
-                                aria-label={`${t('REFUND', 'Refund')} ${product?.name ?? ''}`.trim()}
+                                label={`${t('REFUND', 'Refund')} ${product?.name ?? ''}`.trim()}
                                 checked={productSelected}
-                                onChange={() => toggleProductSelection(productId, maxQty)}
+                                onCheckedChange={() => toggleProductSelection(productId, maxQty)}
                               />
                               <RefundProductLabel>
                                 {product?.name} <small>({t('QTY', 'Qty')}: {maxQty})</small>
                               </RefundProductLabel>
                               {productSelected && maxQty > 1 && (
-                                <RefundQuantityInput
-                                  aria-label={`${t('QTY', 'Qty')} ${product?.name ?? ''}`.trim()}
-                                  type='number'
-                                  min={0}
-                                  max={maxQty}
-                                  value={entry?.quantity ?? 0}
-                                  onChange={(e) => setProductQty(productId, e.target.value, maxQty)}
-                                />
+                                <RefundQuantityField>
+                                  <NumberField
+                                    aria-label={`${t('QTY', 'Qty')} ${product?.name ?? ''}`.trim()}
+                                    min={0}
+                                    max={maxQty}
+                                    value={entry?.quantity ?? 0}
+                                    onChange={(value) => setProductQty(productId, value ?? 0, maxQty)}
+                                  />
+                                </RefundQuantityField>
                               )}
                             </RefundProductRow>
                           )
@@ -489,24 +439,21 @@ export const RefundToWallet = (props) => {
                   </>
                 )}
 
-                <div className='odc-refund-field'>
-                  <label className='odc-refund-label' htmlFor={refundDescriptionId}>{t('COMMENTS', 'Comments')}</label>
-                  <Controller
-                    name='description'
-                    control={control}
-                    defaultValue=''
-                    render={({ onChange, value }) => (
-                      <TextArea
-                        id={refundDescriptionId}
-                        rows={3}
-                        value={value}
-                        onChange={e => {
-                          onChange(e.target.value)
-                        }}
-                      />
-                    )}
-                  />
-                </div>
+                <Controller
+                  name='description'
+                  control={control}
+                  defaultValue=''
+                  render={({ onChange, value }) => (
+                    <TextArea
+                      label={t('COMMENTS', 'Comments')}
+                      rows={3}
+                      value={value}
+                      onChange={next => {
+                        onChange(next)
+                      }}
+                    />
+                  )}
+                />
               </>
                 )
               : (

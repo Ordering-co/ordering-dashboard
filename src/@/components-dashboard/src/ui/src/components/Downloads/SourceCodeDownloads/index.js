@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { List as MenuIcon } from 'react-bootstrap-icons'
+import { Menu as MenuIcon } from '../../Shared/Icon'
 import { SourceCodeDownloads as SourceCodeDownloadsController } from '../../../../../components/SourceCodeDownloads'
 import { useLanguage } from '../../../../../contexts/LanguageContext'
 import { QUICKSTART_SETUP_PROMPT } from '../../../../../components/SourceCodeDownloads/public-source-repositories'
@@ -9,7 +9,7 @@ import { Page, Content, Header, MenuButton, Product, Quickstart, Action, Actions
 
 // README, Setup instructions, View repository and Create a fork were bare anchors of about 22px. The touch area is 44px
 // (inline-flex keeps the text and its underline as they were; only the height of the area changes).
-const LINK_TOUCH_TARGET = { display: 'inline-flex', alignItems: 'center', minHeight: 44 }
+const LINK_TOUCH_TARGET = { display: 'inline-flex', alignItems: 'center', minHeight: 'var(--od-touch-target-minimum)' }
 const ExternalLink = ({ href, children, style, ...props }) => <a href={href} target='_blank' rel='noopener noreferrer' {...props} style={{ ...LINK_TOUCH_TARGET, ...style }}>{children}</a>
 
 const CopyText = ({ text, label, buttonLabel, t, collapsible = false, primary = false, children }) => {
@@ -43,7 +43,7 @@ const CopyText = ({ text, label, buttonLabel, t, collapsible = false, primary = 
     <CopyBlock>
       {!collapsible && selectableText}
       <Actions>
-        <Action type='button' color='primary' outline={!primary} borderRadius='4px' onClick={copy} disabled={copyStatus === 'pending'} aria-busy={copyStatus === 'pending'}>{buttonLabel}</Action>
+        <Action variant={primary ? 'primary' : 'secondary'} onClick={copy} disabled={copyStatus === 'pending'} aria-busy={copyStatus === 'pending'}>{buttonLabel}</Action>
         {children}
         <span role='status' aria-label={label} aria-live='polite'>{copyStatus === 'copied'
           ? t('SOURCE_CODE_COPIED', 'Copied')
@@ -65,12 +65,10 @@ export const SourceCodeDownloadsUI = ({ catalogStatus, products = [], tools = []
   const optionalTools = tools.filter(repository => repository.id !== 'ordering-dev-quickstart')
   const descriptions = {
     'ordering-dashboard': t('SOURCE_CODE_DASHBOARD_DESCRIPTION', 'Manage your businesses, orders and project settings.'),
-    'website-marketplace': t('SOURCE_CODE_MARKETPLACE_DESCRIPTION', 'A storefront for browsing businesses, ordering and tracking deliveries.'),
-    'ordering-app-marketplace': t('SOURCE_CODE_CUSTOMER_DESCRIPTION', 'The customer ordering experience for iOS and Android.'),
+    'ordering-website-customer': t('SOURCE_CODE_ORDERING_WEBSITE_DESCRIPTION', 'Online ordering for marketplaces, brands and franchises, and single restaurants.'),
+    'ordering-app-customer': t('SOURCE_CODE_CUSTOMER_DESCRIPTION', 'The customer ordering experience for iOS and Android.'),
     'ordering-app-business': t('SOURCE_CODE_BUSINESS_DESCRIPTION', 'Manage store operations and orders from a mobile app.'),
     'ordering-app-driver': t('SOURCE_CODE_DRIVER_DESCRIPTION', 'Manage assigned deliveries and their progress from a mobile app.'),
-    'ordering-website-franchises': t('SOURCE_CODE_FRANCHISE_WEB_DESCRIPTION', 'A franchise storefront with business selection and ordering.'),
-    'ordering-app-franchises': t('SOURCE_CODE_FRANCHISE_APP_DESCRIPTION', 'The franchise customer experience for iOS and Android.'),
     'ordering-mcp-plugin': t('SOURCE_CODE_PLUGIN_DESCRIPTION', 'Add Ordering platform knowledge to your agent. The plugin requires an existing MCP connection; it does not replace sign-in or configure the products.')
   }
   const platformLabels = {
@@ -106,7 +104,7 @@ export const SourceCodeDownloadsUI = ({ catalogStatus, products = [], tools = []
     <Page aria-labelledby='source-code-title'>
       <Content>
         <Header>
-          {isCollapse && <MenuButton type='button' color='black' aria-label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)}><MenuIcon aria-hidden='true' /></MenuButton>}
+          {isCollapse && <MenuButton icon={MenuIcon} label={t('OPEN_MENU', 'Open menu')} onClick={() => handleMenuCollapse(false)} />}
           <h1 id='source-code-title'>{t('SOURCE_CODE_PAGE_TITLE', 'Open source code')}</h1>
         </Header>
         <p>{t('SOURCE_CODE_START_INTRO', 'Copy a setup prompt to open a product locally with your agent and make your first visible change.')}</p>
@@ -116,13 +114,13 @@ export const SourceCodeDownloadsUI = ({ catalogStatus, products = [], tools = []
             {catalogStatus === 'sessionExpired' && <p>{t('SOURCE_CODE_SESSION_EXPIRED', 'Your session has expired. Sign in again to continue.')}</p>}
             {catalogStatus === 'forbidden' && <p>{t('SOURCE_CODE_FORBIDDEN', 'Source code is available to administrators only.')}</p>}
             {signInError && <p>{t('SOURCE_CODE_SIGN_IN_ERROR', 'Could not sign in. Try again.')}</p>}
-            {catalogStatus !== 'loading' && <Action type='button' color='primary' borderRadius='4px' onClick={signInAgain}>{t('SOURCE_CODE_SIGN_IN', 'Sign in again')}</Action>}
+            {catalogStatus !== 'loading' && <Action variant='primary' onClick={signInAgain}>{t('SOURCE_CODE_SIGN_IN', 'Sign in again')}</Action>}
           </State>
         )}
         {catalogStatus === 'ready' && <>
           {quickstart && <Quickstart aria-labelledby={`source-${quickstart.id}`}>
             <h2 id={`source-${quickstart.id}`}>{quickstart.name}</h2>
-            <p>{t('SOURCE_CODE_QUICKSTART_ALL_PRODUCTS_DESCRIPTION', 'Connect your agent to Ordering, then choose whether to download all seven products. It configures all seven for your confirmed project by default and asks which to start locally. Website Marketplace and Dashboard are recommended together.')}</p>
+            <p>{t('SOURCE_CODE_QUICKSTART_CONNECT_DESCRIPTION', 'Connect your agent to Ordering, then use a product’s setup prompt to configure and run it locally.')}</p>
             <CopyText text={QUICKSTART_SETUP_PROMPT} label={t('SOURCE_CODE_QUICKSTART_PROMPT', 'Connect your agent via MCP')} buttonLabel={t('SOURCE_CODE_COPY_PROMPT', 'Copy setup prompt')} t={t} primary>
               <ExternalLink href={quickstart.readmeUrl}>README</ExternalLink>
               <ExternalLink href={quickstart.setupUrl}>{t('SOURCE_CODE_SETUP', 'Setup instructions')}</ExternalLink>

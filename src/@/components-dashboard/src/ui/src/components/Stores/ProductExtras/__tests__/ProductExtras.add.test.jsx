@@ -13,7 +13,6 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [{}, (_key, text) => text],
   ProductExtras: ({ UIComponent, ...props }) => <UIComponent {...props} />
 }))
-vi.mock('../../../Shared', () => ({ Alert: () => null, Confirm: () => null, Modal: () => null }))
 vi.mock('../../../../utils', () => ({ addQueryToUrl: vi.fn(), removeQueryToUrl: vi.fn() }))
 vi.mock('../../ProductExtraOptions', () => ({ ProductExtraOptions: () => null }))
 vi.mock('../../SnoozeComponent', () => ({ SnoozeComponent: () => null }))

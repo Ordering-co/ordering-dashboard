@@ -3,8 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useUtils, useLanguage, useSession, Messages as MessagesController, useConfig } from '../../../../../index'
 import { useForm, Controller } from 'react-hook-form'
 import { useTheme } from 'styled-components'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
+import { Skeleton } from '../../Shared/Product/Feedback'
 import { addQueryToUrl } from '../../../utils'
 import { buildOrderPlacedForViaHtml, getOrderPlacedViaCopy } from './orderPlacedHistory'
 import { getQuickMessages } from './quickMessages'
@@ -438,7 +437,7 @@ export const MessagesUI = (props) => {
           </WrapperHeader>
         </HeaderProfile>
         {/* redesign W1-6 (W1-QB1-04): a scrollable region is focusable and has a name (axe scrollable-region-focusable) */}
-        <Chat id='chat' role='region' tabIndex={0} aria-label={history ? t('MOBILE_ORDER_HISTORY', 'Order History') : t('CHAT', 'Chat')}>
+        <Chat id='chat' aria-busy={!!messages.loading} role='region' tabIndex={0} aria-label={history ? t('MOBILE_ORDER_HISTORY', 'Order History') : t('CHAT', 'Chat')}>
           {
             messages.loading && (
               <>
@@ -447,22 +446,22 @@ export const MessagesUI = (props) => {
                   <>
                     <MessageBusiness>
                       <SkeletonBubbleBusiness>
-                        <Skeleton width={200} height={100} />
+                        <Skeleton size='45%' block='var(--od-x-control-height-lg)' shape='box' />
                       </SkeletonBubbleBusiness>
                     </MessageBusiness>
                     <MessageCustomer>
                       <SkeletonBubbleCustomer>
-                        <Skeleton width={250} height={100} />
+                        <Skeleton size='60%' block='var(--od-x-control-height-lg)' shape='box' />
                       </SkeletonBubbleCustomer>
                     </MessageCustomer>
                     <MessageBusiness>
                       <SkeletonBubbleBusiness>
-                        <Skeleton width={150} height={100} />
+                        <Skeleton size='35%' block='var(--od-x-control-height-lg)' shape='box' />
                       </SkeletonBubbleBusiness>
                     </MessageBusiness>
                     <MessageCustomer>
                       <SkeletonBubbleCustomer>
-                        <Skeleton width={200} height={100} />
+                        <Skeleton size='45%' block='var(--od-x-control-height-lg)' shape='box' />
                       </SkeletonBubbleCustomer>
                     </MessageCustomer>
                   </>
@@ -471,11 +470,11 @@ export const MessagesUI = (props) => {
                   <>
                     {[...Array(5)].map((item, i) =>
                       <SkeletonHitory key={i}>
-                        <Skeleton width={400} height={50} />
-                        <Skeleton width={300} height={50} />
-                        <Skeleton width={380} height={50} />
-                        <Skeleton width={200} height={50} />
-                        <Skeleton width={450} height={50} />
+                        <Skeleton size='80%' block='var(--od-touch-target-minimum)' shape='box' />
+                        <Skeleton size='65%' block='var(--od-touch-target-minimum)' shape='box' />
+                        <Skeleton size='75%' block='var(--od-touch-target-minimum)' shape='box' />
+                        <Skeleton size='45%' block='var(--od-touch-target-minimum)' shape='box' />
+                        <Skeleton size='85%' block='var(--od-touch-target-minimum)' shape='box' />
                       </SkeletonHitory>
                     )}
                   </>
@@ -879,7 +878,7 @@ export const MessagesUI = (props) => {
                           type='file'
                           name='image'
                           id='chat_image'
-                          accept='image/png,image/jpg,image/jpeg'
+                          accept='image/png,image/jpg,image/jpeg,image/webp'
                           onChange={onChangeImage}
                           disabled={isChatDisabled}
                           aria-label={t('INSERT_IMAGE', 'Insert image')}

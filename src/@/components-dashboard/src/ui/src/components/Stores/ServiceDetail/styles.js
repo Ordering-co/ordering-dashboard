@@ -1,37 +1,35 @@
 import styled, { css } from 'styled-components'
+import './service-detail.css'
 
-export const Container = styled.div`
-  height: 100%;
+// from 1000px it takes a 20px padding (service-detail.css: a media query cannot live in this template)
+export const Container = styled.div.attrs({ className: 'od-service-detail' })`
+  block-size: 100%;
   overflow-x: hidden;
 
   > h1 {
     font-size: var(--od-type-title-size);
-    font-weight: 700;
-    margin-top: 0px;
-    margin-bottom: 30px;
+    font-weight: var(--od-font-weight-bold);
+    margin-top: 0;
+    margin-bottom: calc(3 * var(--od-x-space-2-5));
   }
 
   ${({ maxLimit }) => maxLimit && css`
-    max-width: 500px;
+    max-inline-size: calc(50 * var(--od-x-space-2-5));
   `}
-
-  @media (min-width: 1000px) {
-    padding: 20px;
-  }
 `
 
 export const FormInput = styled.form`
 `
 
 export const ProductImage = styled.div`
-  width: 200px;
-  height: 200px;
+  inline-size: var(--od-x-service-image);
+  block-size: var(--od-x-service-image);
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--od-space-2);
   overflow: hidden;
   cursor: -webkit-grab;
   cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(var(--od-x-image-shadow));
 
   ${({ isEdit }) => !isEdit && css`
     pointer-event: none;
@@ -39,9 +37,9 @@ export const ProductImage = styled.div`
 
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-space-2);
+    block-size: 100%;
     overflow: hidden;
   };
 
@@ -52,21 +50,19 @@ export const ProductImage = styled.div`
 
 export const SkeletonWrapper = styled.div`
   span{
-    height: 100%;
-    position: relative;
-    top: -2.5px;
+    block-size: 100%;
   }
 `
 export const UploadImageIconContainer = styled.div`
   position: absolute;
-  top: 0px;
-  background: rgba(0,0,0,0.2);
+  top: 0;
+  background: var(--od-x-image-overlay);
   ${({ small }) => small
 ? css`
-    padding: 4px;
+    padding: var(--od-space-1);
   `
 : css`
-    padding: 8px;
+    padding: var(--od-space-2);
   `}
 `
 
@@ -75,8 +71,10 @@ export const UploadImageIcon = styled.div`
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  color: #FFF;
-  border: 1px dashed #fff;
+  color: var(--od-white);
+  border-width: var(--od-x-hairline);
+  border-style: dashed;
+  border-color: var(--od-white);
   span {
     margin: 0;
     text-align: center;
@@ -86,57 +84,48 @@ export const UploadImageIcon = styled.div`
   svg {   
     ${({ small }) => small
 ? css`
-      width: 25px;
-      height: 25px;
+      width: calc(2.5 * var(--od-x-space-2-5));
+      height: calc(2.5 * var(--od-x-space-2-5));
     `
 : css`
-      width: 45px;
-      height: 45px;
+      width: calc(4.5 * var(--od-x-space-2-5));
+      height: calc(4.5 * var(--od-x-space-2-5));
     `}
   }
 `
 
+// the custom duration: a label and the two native selects of TimeBlock
 export const InputWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-top: 24px;
+  margin-top: var(--od-space-5);
   justify-content: flex-end;
 
   label {
     color: ${props => props.theme.colors.headingColor};
-    margin-bottom: 10px;
+    margin-bottom: var(--od-x-space-2-5);
     font-size: var(--od-type-control-size);
-  }
-
-  input,
-  textarea {
-    color: ${props => props.theme.colors.headingColor};
-  }
-
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  input[type=number] {
-    -moz-appearance: textfield;
   }
 `
 
+// a Product field (name, price, description) with the label it draws itself
+export const FieldBlock = styled.div`
+  margin-top: var(--od-space-5);
+`
+
 export const ActionsForm = styled.div`
-  margin-top: 30px;
+  margin-top: calc(3 * var(--od-x-space-2-5));
   position: sticky;
-  top: 100%;
+  inset-block-start: 100%;
   > button {
-    height: 42px;
+    block-size: calc(var(--od-x-control-height-lg) + var(--od-x-space-half));
     &:first-child {
       ${props => props.theme?.rtl
 ? css`
-        margin-left: 10px;
+        margin-left: var(--od-x-space-2-5);
       `
 : css`
-        margin-right: 10px;
+        margin-right: var(--od-x-space-2-5);
       `}
     }
   }
@@ -147,14 +136,14 @@ export const FieldRow = styled.div`
   justify-content: space-between;
 
   > div {
-    width: calc(50% - 10px);
+    inline-size: calc(50% - var(--od-x-space-2-5));
   }
 `
 
 export const Option = styled.div`
-  font-weight: 400;
+  font-weight: var(--od-font-weight-regular);
   font-size: var(--od-type-control-value-size);
-  line-height: 24px;
+  line-height: var(--od-space-5);
   color: ${props => props.theme.colors.secundaryContrast};
   span {
     text-transform: lowercase;
@@ -162,26 +151,26 @@ export const Option = styled.div`
 `
 
 export const SelectWrapper = styled.div`
-  margin-top: 25px;
+  margin-top: calc(var(--od-space-5) + var(--od-x-hairline));
 
   label {
     color: ${props => props.theme.colors.headingColor};
-    margin-bottom: 10px;
+    margin-bottom: var(--od-x-space-2-5);
     font-size: var(--od-type-control-size);
   }
 
   > div {
-    width: 100%;
+    inline-size: 100%;
     border: none;
 
     > div:first-child {
       background-color: ${props => props.theme.colors.secundary};
-      height: 43px;
+      block-size: calc(var(--od-x-control-height-lg) + var(--od-x-space-1-5) / 2);
       border: none;
-      border-radius: 7.6px;
-      font-weight: 400;
+      border-radius: var(--od-x-radius-block);
+      font-weight: var(--od-font-weight-regular);
       font-size: var(--od-type-control-value-size);
-      line-height: 24px;
+      line-height: var(--od-space-5);
       color: ${props => props.theme.colors.secundaryContrast};
     }
     .list {
@@ -189,18 +178,18 @@ export const SelectWrapper = styled.div`
       border: none;
       
       .search-bar-container {
-        padding: 10px;
+        padding: var(--od-x-space-2-5);
         input {
           background-color: transparent;
-          height: 44px;
+          block-size: var(--od-x-row-comfortable);
         }
       }
 
       .list-wrapper {
         > div {
-          padding: 6px 10px;
+          padding: var(--od-x-space-1-5) var(--od-x-space-2-5);
           &:hover {
-            background-color: #f2f5f7;
+            background-color: var(--od-x-hover);
           }
         }
       }
@@ -217,10 +206,10 @@ export const SelectWrapper = styled.div`
 
 export const TimeBlock = styled.div`
   display: flex;
-  border: 1px solid ${props => props.theme.colors.gray};
+  border: var(--od-x-hairline) solid ${props => props.theme.colors.gray};
   box-sizing: border-box;
-  border-radius: 7.6px;
-  width: fit-content;
+  border-radius: var(--od-x-radius-block);
+  inline-size: fit-content;
   align-items: center;
   overflow: hidden;
 
@@ -229,8 +218,8 @@ export const TimeBlock = styled.div`
   }
   
   > select {
-    height: 40px;
-    padding: 0px 10px;
+    block-size: var(--od-x-control-height-lg);
+    padding: 0 var(--od-x-space-2-5);
     border: none;
     outline: none;
     font-size: var(--od-type-control-value-size);
@@ -242,19 +231,19 @@ export const TimeBlock = styled.div`
 export const TimeContent = styled.div``
 
 export const PropertyOptionWrapper = styled.div`
-  margin-top: 35px;
+  margin-top: calc(3.5 * var(--od-x-space-2-5));
 `
 
 export const PropertyOption = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
-  max-width: 250px;
+  margin-bottom: calc(2 * var(--od-x-space-2-5));
+  max-inline-size: calc(25 * var(--od-x-space-2-5));
 
   label {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-control-size);
-    margin: 0px;
+    margin: 0;
   }
 `

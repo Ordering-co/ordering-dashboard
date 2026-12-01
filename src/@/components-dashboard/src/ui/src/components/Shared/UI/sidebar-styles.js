@@ -27,10 +27,10 @@ export const BarContainer = styled.div.attrs({
 ? css`
     ${props => props.theme?.rtl
 ? css`
-      border-right: 1px solid var(--od-sidebar-border);
+      border-right: var(--od-x-hairline) solid var(--od-sidebar-border);
     `
 : css`
-      border-left: 1px solid var(--od-sidebar-border);
+      border-left: var(--od-x-hairline) solid var(--od-sidebar-border);
     `}
   `
 : css`
@@ -39,11 +39,11 @@ export const BarContainer = styled.div.attrs({
   ${props => props.theme?.rtl
 ? css`
     left: var(--assistant-offset, 0px);
-    padding-left: ${({ moveDistance }) => moveDistance ? `${moveDistance}px` : '0px'};
+    padding-left: ${({ moveDistance }) => moveDistance ? `${moveDistance}px` : '0'};
   `
 : css`
     right: var(--assistant-offset, 0px);
-    padding-right: ${({ moveDistance }) => moveDistance ? `${moveDistance}px` : '0px'};
+    padding-right: ${({ moveDistance }) => moveDistance ? `${moveDistance}px` : '0'};
   `}
 `
 
@@ -53,10 +53,10 @@ export const IconButtonWrapper = styled.div.attrs({
   ${props => sidebarStyle(props.theme)}
   ${props => props.theme?.rtl
 ? css`
-    left: ${({ moveDistance }) => moveDistance ? `${moveDistance + 20}px` : '20px'};
+    left: ${({ moveDistance }) => moveDistance ? `${moveDistance + 20}px` : 'calc(var(--od-space-4) + var(--od-space-1))'};
   `
 : css`
-    right: ${({ moveDistance }) => moveDistance ? `${moveDistance + 20}px` : '20px'};
+    right: ${({ moveDistance }) => moveDistance ? `${moveDistance + 20}px` : 'calc(var(--od-space-4) + var(--od-space-1))'};
   `}
   ${({ IconTop }) => IconTop && css`
     top: ${IconTop};

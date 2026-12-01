@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -29,24 +29,6 @@ vi.mock('../../../../../index', async () => {
 
 // redesign fix-qa E5: the owner is a Product Dialog now, so the legacy Modal stub is gone and the
 // real Product wrappers render here (same as the other redesigned dialogs).
-
-// redesign fix-qa E5: the real Alert is a legacy dialog layer, and the Product Dialog under it stops
-// being modal while it is open. The stub joins the same layer registry so that stays true here, and
-// the alert is reachable by role instead of hidden behind the dialog's inert page.
-vi.mock('../Confirm', async () => {
-  const ReactModule = await import('react')
-  const { useDialogLayer, LEGACY_DIALOG_LAYER } = await import('./dialog-layer')
-  return {
-    Alert: ({ content, open, title }) => {
-      const popupRef = ReactModule.useRef(null)
-      const lastFocusedRef = ReactModule.useRef(null)
-      useDialogLayer({ open: !!open, kind: LEGACY_DIALOG_LAYER, popupRef, lastFocusedRef })
-      return open
-        ? <div ref={popupRef} role='alertdialog' aria-label={title}>{Array.isArray(content) ? content.join(' ') : content}</div>
-        : null
-    }
-  }
-})
 
 vi.mock('../InputPhoneNumber', () => ({
   InputPhoneNumber: ({ setValue }) => (
@@ -229,6 +211,25 @@ describe('ConfirmAdmin owner · Product dialog', () => {
     expect(custom).toHaveAccessibleDescription('Type your password to confirm. This can’t be undone.')
   })
 
+  it.each(['Accept', 'Close', 'Escape'])('clears OTP feedback via %s and leaves the owner open', async method => {
+    const setOtpState = vi.fn()
+    const onClose = vi.fn()
+    globalThis.__OD_CONFIRM_ADMIN_UNIT_CONTROLLER__ = {
+      checkPasswordStatus: { result: null, loading: false, error: [['Incorrect password']] },
+      setOtpState
+    }
+    render(<ConfirmAdmin open onClose={onClose} onConfirm={vi.fn()} />)
+    const alert = await screen.findByRole('alertdialog', { name: 'Ordering.co' })
+    expect(alert).toHaveAccessibleDescription('Incorrect password')
+    fireEvent.click(alert.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(setOtpState).not.toHaveBeenCalled()
+    if (method === 'Escape') fireEvent.keyDown(alert, { key: 'Escape' })
+    else fireEvent.click(within(alert).getByRole('button', { name: method }))
+    expect(setOtpState).toHaveBeenCalledExactlyOnceWith('')
+    expect(onClose).not.toHaveBeenCalled()
+    expect(await screen.findByRole('dialog', { name: 'Confirm password' })).toBeVisible()
+  })
+
   it('has Cancel first and a danger Confirm last; Cancel only closes', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
@@ -253,8 +254,11 @@ describe('ConfirmAdmin owner · Product dialog', () => {
     render(<ConfirmAdmin open onClose={vi.fn()} onConfirm={vi.fn()} />)
     const dialog = await screen.findByRole('dialog', { name: 'Confirm password' })
     await user.click(within(dialog.querySelector('.odc-overlay-foot')).getByRole('button', { name: 'Confirm' }))
-    expect(await screen.findByRole('alertdialog', { name: 'Ordering.co' })).toHaveTextContent('Password is required')
+    const alert = await screen.findByRole('alertdialog', { name: 'Ordering.co' })
+    expect(alert).toHaveTextContent('Password is required')
     expect(getCheckPassword).not.toHaveBeenCalled()
+    await user.click(within(alert).getByRole('button', { name: 'Accept' }))
+    await screen.findByRole('dialog', { name: 'Confirm password' })
 
     const field = within(dialog).getByPlaceholderText('Type your password to confirm.')
     await user.type(field, 'secret')
@@ -270,6 +274,12 @@ describe('ConfirmAdmin owner · Product dialog', () => {
     const onConfirm = vi.fn()
     render(<ConfirmAdmin open onClose={onClose} onConfirm={onConfirm} />)
     const dialog = await screen.findByRole('dialog', { name: 'Confirm password' })
+    const password = within(dialog).getByLabelText('Password')
+    await user.type(password, 'typed password')
+    fireEvent.click(dialog.parentElement.querySelector('.odc-overlay-backdrop'))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(password).toHaveValue('typed password')
+
     await user.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalledTimes(1)
     await user.click(within(dialog).getByRole('button', { name: 'Close' }))

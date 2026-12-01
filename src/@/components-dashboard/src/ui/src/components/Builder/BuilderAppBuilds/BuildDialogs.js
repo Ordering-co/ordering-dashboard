@@ -97,6 +97,7 @@ export const BuildDialog = (props) => {
 
   return (
     <Dialog
+      scrimDismissible={false}
       open
       onOpenChange={(open) => { if (!open) onClose() }}
       title={t('BUILDER_BUILD_FOR', 'Build for _platform_').replace('_platform_', platformLabel)}
@@ -200,6 +201,7 @@ export const BuildLogDialog = (props) => {
 
   return (
     <Dialog
+      scrimDismissible={false}
       open
       onOpenChange={(open) => { if (!open) onClose() }}
       title={title}

@@ -1,7 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Select } from '../../../styles/Select'
-import { Option } from './styles'
+import { Select } from '../../Shared/Product'
 
 export const WebhookDelaySelector = (props) => {
   const {
@@ -10,23 +9,28 @@ export const WebhookDelaySelector = (props) => {
   } = props
 
   const [, t] = useLanguage()
+  // The select keeps its own choice: the controller owns it only while a webhook is being added
+  const [value, setValue] = useState(defaultValue)
 
+  const minutes = (count) => `${count} ${t('MINUTES', 'Minutes')}`
   const delayOptions = [
-    { value: '0', content: <Option>0 {t('MINUTES', 'Minutes')}</Option> },
-    { value: '300', content: <Option>5 {t('MINUTES', 'Minutes')}</Option> },
-    { value: '600', content: <Option>10 {t('MINUTES', 'Minutes')}</Option> },
-    { value: '900', content: <Option>15 {t('MINUTES', 'Minutes')}</Option> },
-    { value: 'delivery_time', content: <Option>{t('DELIVERY_TIME', 'Delivery time')}</Option> },
-    { value: 'pickup_time', content: <Option>{t('PICKUP_TIME', 'Pickup time')}</Option> },
-    { value: 'preparation_time', content: <Option>{t('PREPARATION_TIME', 'Preparation time')}</Option> }
+    { value: '0', label: minutes(0) },
+    { value: '300', label: minutes(5) },
+    { value: '600', label: minutes(10) },
+    { value: '900', label: minutes(15) },
+    { value: 'delivery_time', label: t('DELIVERY_TIME', 'Delivery time') },
+    { value: 'pickup_time', label: t('PICKUP_TIME', 'Pickup time') },
+    { value: 'preparation_time', label: t('PREPARATION_TIME', 'Preparation time') }
   ]
   return (
-    <>
-      <Select
-        options={delayOptions}
-        defaultValue={defaultValue}
-        onChange={delay => handleChangeDelay(delay)}
-      />
-    </>
+    <Select
+      label={t('TIME', 'Time')}
+      options={delayOptions}
+      value={value}
+      onValueChange={delay => {
+        setValue(delay)
+        handleChangeDelay?.(delay)
+      }}
+    />
   )
 }

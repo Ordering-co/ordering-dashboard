@@ -75,6 +75,29 @@ describe('PosMenuBusinessDetails controller', () => {
     expect(mocks.showToast).toHaveBeenLastCalledWith('success', 'Business connected')
   })
 
+  // a POS whose setup page opens right after the link (PosCatalogList): «connected» is not said before that setup is done
+  it('says no success message when the caller asks for none (false), and still runs the callback', async () => {
+    fetchMock.mockResolvedValue({ json: async () => ({ error: false, result: {} }) })
+    const callback = vi.fn()
+    renderController()
+
+    let result
+    await act(async () => {
+      result = await controller.handleConnectBusiness(364, { enabled: true }, callback, false)
+    })
+
+    expect(result).toBe(true)
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(mocks.showToast).not.toHaveBeenCalledWith('success', expect.anything())
+  })
+
+  it('says the message the caller gives instead of «Business connected»', async () => {
+    fetchMock.mockResolvedValue({ json: async () => ({ error: false, result: {} }) })
+    renderController()
+    await act(async () => { await controller.handleConnectBusiness(364, { enabled: true }, undefined, 'Integration updated') })
+    expect(mocks.showToast).toHaveBeenLastCalledWith('success', 'Integration updated')
+  })
+
   it('shows the API error and skips the callback when the connection is rejected', async () => {
     fetchMock.mockResolvedValue({ json: async () => ({ error: true, result: ['Plugin not configured'] }) })
     const callback = vi.fn()

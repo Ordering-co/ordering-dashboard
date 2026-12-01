@@ -28,7 +28,7 @@ vi.mock('../../../contexts/LanguageContext', () => ({
 import { BusinessDeliveryZone } from '../index'
 
 const SNOOZE = '2026-10-11 18:50:00'
-const DATA = { distance: 5, unit: 'km' }
+const DATA = { center: { lat: 1, lng: 2 }, radio: 5 }
 
 let ui
 let zone
@@ -47,7 +47,9 @@ const draw = () => {
 }
 
 const answer = (content) => mocks.fetch.mockResolvedValue({ json: async () => content })
-const sentBody = () => JSON.parse(mocks.fetch.mock.calls[0][1].body)
+// a saved zone is read when it opens (a GET): the request under test is the first one that writes
+const writeCalls = () => mocks.fetch.mock.calls.filter(([, options]) => options?.method !== 'GET')
+const sentBody = () => JSON.parse(writeCalls()[0][1].body)
 const typeName = async (value) => {
   await act(async () => { ui.handleChangeInput({ target: { name: 'name', value } }) })
 }
@@ -66,12 +68,12 @@ describe('BusinessDeliveryZone controller · handleUpdateBusinessDeliveryZone', 
     it('sends every pending change, stringifies `data`, clears the changes and returns { ok: true }', async () => {
       draw()
       await typeName('Draft')
-      await act(async () => { ui.handleChangeInput({ target: { name: 'distance', value: 5 } }, 'km') })
+      await act(async () => { ui.handleChangeFormState({ data: DATA }) })
       answer({ error: false, result: { id: 3, name: 'Draft' } })
       let result
       await act(async () => { result = await ui.handleUpdateBusinessDeliveryZone() })
-      expect(mocks.fetch.mock.calls[0][0]).toBe('https://api.test/business/7/deliveryzones/3')
-      expect(mocks.fetch.mock.calls[0][1].method).toBe('PUT')
+      expect(writeCalls()[0][0]).toBe('https://api.test/business/7/deliveryzones/3')
+      expect(writeCalls()[0][1].method).toBe('PUT')
       expect(sentBody()).toEqual({ name: 'Draft', data: JSON.stringify(DATA) })
       expect(result).toEqual({ ok: true })
       expect(ui.formState.changes).toEqual({})

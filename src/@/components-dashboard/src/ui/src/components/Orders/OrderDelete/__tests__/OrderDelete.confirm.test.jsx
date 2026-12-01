@@ -13,7 +13,7 @@ vi.mock('../../../../../../index', () => ({
 vi.mock('../../../../hooks/useWindowSize', () => ({
   useWindowSize: () => ({ width: 1200 })
 }))
-vi.mock('../../../Shared', () => ({
+vi.mock('../../../Shared/ConfirmAdmin', () => ({
   ConfirmAdmin: ({ open, title, description, confirmLabel, onConfirm }) => open
     ? (
       <div role='dialog' aria-label={title || 'Confirm password'} aria-description={description}>

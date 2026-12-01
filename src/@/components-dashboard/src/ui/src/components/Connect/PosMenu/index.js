@@ -4,8 +4,9 @@ import { PosMenuBusinessList as BusinessListController, useLanguage } from '../.
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 import { addQueryToUrl, getStorageItem, removeQueryToUrl, setStorageItem } from '../../../utils'
 import { settleFocusOn } from '../../../utils/listFocus'
-import { Button, IconButton, ListPopover, PageHeader, Pagination, SearchField, SplitView, Tabs } from '../../Shared/Product'
-import { CircleHelp, Megaphone, Menu as MenuIcon, RefreshCw } from '../../Shared/Icon'
+import { isCatalogIntegration } from '../../../../../utils/posPluginCatalog'
+import { Button, FilterBar, FilterChips, IconButton, ListPopover, PageHeader, Pagination, SearchField, SplitView, Tabs } from '../../Shared/Product'
+import { CircleHelp, Megaphone, Menu as MenuIcon, Plug, RefreshCw } from '../../Shared/Icon'
 import { InfoHelpBox } from '../InfoHelpBox'
 import { ImporterStorePanel } from '../Importers/ImporterStorePanel'
 import { connectKind } from './connectKinds'
@@ -18,6 +19,11 @@ import './pos-menu.css'
 // split view (as /users/business-owners). The controller (PosMenuBusinessList) owns the data and PosMenuBusinessDetails (inside the
 // panel) the store; this owns what the person sees of it: the URL (?id, ?section, ?active, ?page, ?pageSize), the store that is open,
 // the wait of the search and the focus. No request of its own: every handler is the controller's, with the arguments main used.
+//
+// Usability review of /connect/pos-menu: the search and the filter by integration are a Product FilterBar, as the lists of
+// /stores/list and /connect/order-with-google (its chip, and one «Clear filters» for the search and the filter). The search finds a
+// store by its ID too (the first column). /connect/pos-menu filters by POS (?pos=) with the condition /connect/sales-channels
+// already sends for its channel (?channel=, ): `integrationFilter` of the kind names the parameter.
 
 const PAGE_SIZES = [10, 25, 50]
 
@@ -46,6 +52,8 @@ const PosMenuUI = (props) => {
     handleInstallPosIntegration,
     checkingPluginRoot,
     handleCheckPluginInstall,
+    handleEnablePlugin,
+    enablingPluginId,
     getIntegrations,
     loadBusinesses,
     refreshBusinesses,
@@ -66,7 +74,7 @@ const PosMenuUI = (props) => {
   const [, t] = useLanguage()
   // redesign SC-B: the same shell serves /connect/sales-channels; `kind` (from the page, through the controller) picks the
   // words, the table, the panel and the width key. With no kind it is /connect/pos-menu.
-  const { kind: kindName, storageKey } = connectKind(kind)
+  const { kind: kindName, storageKey, integrationFilter: filterParam } = connectKind(kind)
   const isSalesChannel = kindName === 'sales_channel'
   // redesign IM-A: /connect/importers is the same shell with the kind `importer` (its own words, panel and ?id= rule)
   const isImporter = kindName === 'importer'
@@ -147,8 +155,9 @@ const PosMenuUI = (props) => {
     }
   }, [isImporter, open, loading, listRow])
 
-  const handleOpenBusinessDetails = (business) => {
-    setOpen({ id: business.id, row: business, section: null })
+  // `section` is 'integration' when a row's «Connect POS» or «Fix» opens the store: the panel takes the focus to its POS (PM-17)
+  const handleOpenBusinessDetails = (business, section = null) => {
+    setOpen({ id: business.id, row: business, section: isImporter ? null : section })
     onBusinessRedirect?.(business.id)
   }
 
@@ -251,39 +260,59 @@ const PosMenuUI = (props) => {
     }
   })
 
-  // ---- the Channel filter (/connect/sales-channels): only the sales
-  // channels already loaded for the table (integrationsList). Picking one reloads the list from page 1 (handleChangeChannelFilter,
-  // as the Type pill of /stores/list does) and the choice is kept in ?channel=.
-  const channelItems = (integrationsList?.thirdPartyIntegrations ?? []).map(integration => ({
-    id: integration.id,
-    name: integration.name || t('SALES_CHANNELS_UNNAMED', 'Sales channel')
-  }))
+  // ---- the filter by integration: the Channel of /connect/sales-channels and the POS of /connect/pos-menu. Only the
+  // integrations already loaded for the table (integrationsList; a catalog entry that is not installed has no stores). Picking one
+  // reloads the list from page 1 (handleChangeChannelFilter, as the Type pill of /stores/list does) and the choice is kept in the
+  // address (?channel= or ?pos=).
+  const filterLabel = isSalesChannel ? t('CHANNEL', 'Channel') : t('POS_MENU_COLUMN_POS', 'POS')
+  const channelItems = (integrationsList?.thirdPartyIntegrations ?? [])
+    .filter(integration => !isCatalogIntegration(integration))
+    .map(integration => ({
+      id: integration.id,
+      name: integration.name || (isSalesChannel ? t('SALES_CHANNELS_UNNAMED', 'Sales channel') : 'POS')
+    }))
   const handleChannelFilterChange = (channelId) => {
     handleChangeChannelFilter?.(channelId)
-    if (!isUseQuery) return
-    if (channelId == null) removeQueryToUrl(['channel'])
-    else addQueryToUrl({ channel: channelId })
+    if (!isUseQuery || !filterParam) return
+    if (channelId == null) removeQueryToUrl([filterParam])
+    else addQueryToUrl({ [filterParam]: channelId })
   }
-  // a ?channel= no longer in the catalog still filters, so the pill stays to let «All channels» clear it
-  const channelFilter = isSalesChannel && salesChannelsFilterEnabled && (channelItems.length > 0 || integrationsList?.loading || integrationsList?.error || channelFilterSelected != null) && (
-    <ListPopover
-      icon={Megaphone}
-      label={t('CHANNEL', 'Channel')}
-      items={channelItems}
-      value={channelFilterSelected}
-      onChange={handleChannelFilterChange}
-      loading={Boolean(integrationsList?.loading)}
-      error={Boolean(integrationsList?.error)}
-      onRetry={getIntegrations}
-      allLabel={t('SALES_CHANNELS_FILTER_ALL_CHANNELS', 'All channels')}
-      searchLabel={t('SEARCH', 'Search')}
-      clearSearchLabel={t('CLEAR_SEARCH', 'Clear search')}
-      noResultsLabel={t('NO_RESULTS_FOUND', 'No results found')}
-      loadingLabel={`${t('LOADING', 'Loading')}...`}
-      errorLabel={t('SALES_CHANNELS_INTEGRATIONS_ERROR', "The sales channel list couldn't load.")}
-      retryLabel={t('RETRY', 'Retry')}
-    />
-  )
+  // a filter no longer in the catalog still filters, so the pill stays to let «All» clear it
+  const channelFilter = filterParam && salesChannelsFilterEnabled && (channelItems.length > 0 || integrationsList?.loading || integrationsList?.error || channelFilterSelected != null)
+    ? (
+      <ListPopover
+        icon={isSalesChannel ? Megaphone : Plug}
+        label={filterLabel}
+        items={channelItems}
+        value={channelFilterSelected}
+        onChange={handleChannelFilterChange}
+        loading={Boolean(integrationsList?.loading)}
+        error={Boolean(integrationsList?.error)}
+        onRetry={getIntegrations}
+        allLabel={isSalesChannel ? t('SALES_CHANNELS_FILTER_ALL_CHANNELS', 'All channels') : t('POS_MENU_FILTER_ALL_POS', 'All POS')}
+        searchLabel={t('SEARCH', 'Search')}
+        clearSearchLabel={t('CLEAR_SEARCH', 'Clear search')}
+        noResultsLabel={t('NO_RESULTS_FOUND', 'No results found')}
+        loadingLabel={`${t('LOADING', 'Loading')}...`}
+        errorLabel={isSalesChannel
+          ? t('SALES_CHANNELS_INTEGRATIONS_ERROR', "The sales channel list couldn't load.")
+          : t('POS_MENU_INTEGRATIONS_ERROR', "The POS list couldn't load.")}
+        retryLabel={t('RETRY', 'Retry')}
+      />
+      )
+    : null
+
+  // One «Clear filters» for the search and the filter, and one chip for the filter (the pill shows its value too; the chip is what
+  // a phone keeps in sight when the pills scroll)
+  const clearText = t('CLEAR_FILTERS', 'Clear filters')
+  const filterOn = Boolean(channelFilter) && channelFilterSelected != null
+  const filterValueName = filterOn
+    ? (channelItems.find(item => String(item.id) === String(channelFilterSelected))?.name ?? String(channelFilterSelected))
+    : ''
+  const clearFilters = () => {
+    if (filterOn) handleChannelFilterChange(null)
+    if (searchText || searchValue) clearSearch()
+  }
 
   const listView = (
     <div ref={frameRef} className='odc-root odc-pm-frame'>
@@ -334,19 +363,40 @@ const PosMenuUI = (props) => {
             ]}
           />
         )}
-        <div className='odc-pm-search'>
-          <SearchField
-            value={searchText}
-            onChange={typeSearch}
-            onClear={() => sendSearch('')}
-            onKeyDown={(event) => { if (event.key === 'Enter') sendSearch(searchText) }}
-            inputRef={searchInput}
-            label={t('SEARCH', 'Search')}
-            placeholder={t('SEARCH', 'Search')}
-            clearLabel={t('CLEAR_SEARCH', 'Clear search')}
-          />
-          {channelFilter}
-        </div>
+        <FilterBar
+          flush
+          label={t('STORE_FILTERS', 'Store filters')}
+          clearReserve={clearText}
+          search={(
+            <SearchField
+              value={searchText}
+              onChange={typeSearch}
+              onClear={() => sendSearch('')}
+              onKeyDown={(event) => { if (event.key === 'Enter') sendSearch(searchText) }}
+              inputRef={searchInput}
+              label={t('SEARCH', 'Search')}
+              placeholder={t('SEARCH', 'Search')}
+              clearLabel={t('CLEAR_SEARCH', 'Clear search')}
+            />
+          )}
+          filters={channelFilter || undefined}
+          clear={filterOn || searchValue ? <Button variant='ghost' onClick={clearFilters}>{clearText}</Button> : undefined}
+          chips={filterOn
+            ? (
+              <FilterChips
+                label={t('FILTERS_ACTIVE', 'Active filters')}
+                clearAllLabel={clearText}
+                onClearAll={clearFilters}
+                chips={[{
+                  key: 'integration',
+                  label: `${filterLabel}: ${filterValueName}`,
+                  removeLabel: t('REMOVE_FILTER', 'Remove _filter_ filter').replace('_filter_', () => `${filterLabel} ${filterValueName}`),
+                  onRemove: () => handleChannelFilterChange(null)
+                }]}
+              />
+              )
+            : undefined}
+        />
       </div>
       <PosMenuTable
         businesses={businesses}
@@ -411,6 +461,8 @@ const PosMenuUI = (props) => {
         installingPluginRoot={installingPluginRoot}
         checkingPluginRoot={checkingPluginRoot}
         handleCheckPluginInstall={handleCheckPluginInstall}
+        handleEnablePlugin={handleEnablePlugin}
+        enablingPluginId={enablingPluginId}
         refreshSignal={refreshSignal}
         handleSucessUpdateBusiness={handleSucessUpdateBusiness}
         initialSection={open.section}
@@ -451,16 +503,22 @@ export const PosMenu = (props) => {
   const defaultPage = query.get('page') || 1
   const defaultPageSize = query.get('pageSize') || 10
   const defaultActive = query.get('active')
-  // the Channel filter is sales_channel-only (api-core #3629 applies it with the rest of `where`, see
-  // PosMenuBusinessList getBusinesses); ?channel= from another kind is never read.
-  const salesChannelsFilterEnabled = connectKind(props.kind).kind === 'sales_channel'
-  const defaultChannelParam = Number(query.get('channel'))
+  // the filter by integration (api-core #3629 applies it with the rest of `where`, see PosMenuBusinessList
+  // getBusinesses) belongs to the kinds that name its parameter: ?channel= on sales channels, ?pos= on POS. The parameter of another
+  // kind is never read.
+  const filterParam = connectKind(props.kind).integrationFilter
+  const salesChannelsFilterEnabled = Boolean(filterParam)
+  // each parameter is read by its name: the ⌘K coverage (commandPaletteSurfaces) finds the parameters a page reads that way
+  const filterValue = filterParam === 'channel' ? query.get('channel') : filterParam === 'pos' ? query.get('pos') : null
+  const defaultChannelParam = filterValue === null ? NaN : Number(filterValue)
   const defaultChannel = salesChannelsFilterEnabled && Number.isInteger(defaultChannelParam) && defaultChannelParam >= 1 ? defaultChannelParam : null
 
   const businessListingProps = {
     ...props,
     UIComponent: PosMenuUI,
     asDashboard: true,
+    // the ID is the first column of the list: a store is found by it too
+    isSearchByBusinessId: true,
     isSearchByBusinessName: true,
     isSearchByBusinessEmail: true,
     isSearchByBusinessPhone: true,

@@ -4,13 +4,13 @@ export const BusinessActionContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 25px;
+  margin-top: calc(var(--od-space-5) + var(--od-x-hairline));
 `
 
 export const SingleListBusinessContainer = styled.tbody`
-  border-bottom: 1px solid ${props => props.theme.colors.borderColor};
+  border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all calc(var(--od-duration-base) + var(--od-duration-fast));
 
   &:hover {
     background-color: ${props => props.theme.colors.lightPrimary};
@@ -19,8 +19,8 @@ export const SingleListBusinessContainer = styled.tbody`
   ${({ active }) => active && css`
     background-color: ${props => props.theme.colors.lightPrimary};
     td {
-      border-top: 1px solid ${props => props.theme.colors.primary};
-      border-bottom: 1px solid ${props => props.theme.colors.primary};
+      border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
+      border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
     }
   `}
 
@@ -32,13 +32,13 @@ export const SingleListBusinessContainer = styled.tbody`
 
   ${({ isAccept }) => isAccept && css`
     tr {
-      border-top: 1px solid ${props => props.theme.colors.primary};
+      border-top: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
     }
   `}
 
   ${({ isBorderBottom }) => isBorderBottom && css`
     tr {
-      border-bottom: 1px solid ${props => props.theme.colors.primary};
+      border-bottom: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
     }
   `}
 `
@@ -49,37 +49,41 @@ export const BusinessGeneralInfo = styled.div`
   align-items: center;
   ${props => props.theme?.rtl
 ? css`
-    border-left: 1px solid #E9ECEF;
+    border-left-width: var(--od-x-hairline);
+    border-left-style: solid;
+    border-left-color: var(--od-border);
   `
 : css`
-    border-right: 1px solid #E9ECEF;
+    border-right-width: var(--od-x-hairline);
+    border-right-style: solid;
+    border-right-color: var(--od-border);
   `}
   p {
     margin: 0;
   }
   div.product_name {
     flex: 1;
-    font-weight: 500;
+    font-weight: var(--od-font-weight-medium);
     font-size: var(--od-type-content-size);
     color: ${props => props.theme.colors.headingColor};
-    margin: 0 10px;
+    margin: 0 var(--od-x-space-2-5);
     white-space: nowrap;
   }
 `
 export const WrapperImage = styled.div`
-  max-width: 38px;
-  max-height: 38px;
-  min-width: 38px;
-  height: 38px;
-  width: 38px;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
-  border-radius: 10px;
+  max-inline-size: var(--od-x-row-image);
+  max-block-size: var(--od-x-row-image);
+  min-inline-size: var(--od-x-row-image);
+  block-size: var(--od-x-row-image);
+  inline-size: var(--od-x-row-image);
+  filter: drop-shadow(var(--od-x-image-shadow));
+  border-radius: var(--od-radius-panel);
   ${props => props.theme?.rtl
 ? css`
-    margin-left: 10px;
+    margin-left: var(--od-x-space-2-5);
   `
 : css`
-    margin-right: 10px;
+    margin-right: var(--od-x-space-2-5);
   `}
 `
 
@@ -87,13 +91,13 @@ export const InfoBlock = styled.div`
   div {
     font-size: var(--od-type-content-size);
     color: ${props => props.theme.colors.headingColor};
-    transition: all 0.3s;
+    transition: all calc(var(--od-duration-base) + var(--od-duration-fast));
     &.product_description {
       word-break: break-word;
       font-size: var(--od-type-secondary-size);
       color: ${props => props.theme.colors.lightGray};
       resize: none;
-      width: 100%;
+      inline-size: 100%;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
@@ -112,36 +116,36 @@ export const InfoBlock = styled.div`
 export const BusinessEnableWrapper = styled.div`
   display: flex;
   align-items: center;
-  width: fit-content;
+  inline-size: fit-content;
   span {
     font-size: var(--od-type-control-size);
     ${props => props.theme?.rtl
 ? css`
-      padding-left: 10px;
+      padding-left: var(--od-x-space-2-5);
     `
 : css`
-      padding-right: 10px;
+      padding-right: var(--od-x-space-2-5);
     `}
   }
 `
 export const ProductTypeImage = styled.div`
-  min-height: 38px;
-  min-width: 38px;
-  height: 38px;
-  width: 38px;
-  border-radius: 8px;
+  min-block-size: var(--od-x-row-image);
+  min-inline-size: var(--od-x-row-image);
+  block-size: var(--od-x-row-image);
+  inline-size: var(--od-x-row-image);
+  border-radius: var(--od-space-2);
   overflow: hidden;
   cursor: -webkit-grab;
   cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(var(--od-x-image-shadow));
   ${({ disabled }) => disabled && css`
     pointer-events: none;
   `}
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-space-2);
+    block-size: 100%;
     overflow: hidden;
   };
   img{
@@ -150,13 +154,13 @@ export const ProductTypeImage = styled.div`
 `
 
 export const UploadWrapper = styled.div`
-  border-radius: 5px;
+  border-radius: calc(var(--od-radius-control) + var(--od-x-hairline));
   background: ${props => props.theme.colors.lightGray};
   display: flex;
   justify-content: center;
   align-items: center;
   svg {
-    color: white;
+    color: var(--od-white);
   }
 `
 
@@ -168,10 +172,10 @@ export const DragableContainer = styled.div`
 export const DragImageWrapper = styled.div`
   ${props => props.theme?.rtl
 ? css`
-      margin-left: 14px;
+      margin-left: var(--od-x-space-3-5);
     `
 : css`
-      margin-right: 14px;
+      margin-right: var(--od-x-space-3-5);
     `}
 
   img {

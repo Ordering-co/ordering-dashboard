@@ -5,10 +5,9 @@
 // fragment to fold in is recorded in the batch integration notes.
 import { expect, test } from '@playwright/test'
 
-const APP_PORT = 3042
-const APP_ORIGIN = `http://127.0.0.1:${APP_PORT}`
+const APP_ORIGIN = process.env.DELIVERY_2_APP_ORIGIN ?? process.env.DASHBOARD_APP_FIXTURE_ORIGIN ?? 'http://127.0.0.1:3042'
 const API_ROOT = '/fixture-api/v1/en/brand-fixture'
-const appDocuments = new Set(['/login', '/delivery/drivers-groups'])
+const appDocuments = new Set(['/login', '/delivery/drivers-groups', '/stores/add'])
 const publicFiles = new Set([
   '/config.json',
   '/default-favicon.png',

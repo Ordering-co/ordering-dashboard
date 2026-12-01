@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { useConfig } from '../../contexts/ConfigContext'
 import { fetchGoogleAddress, fetchGoogleBusiness, searchNearbyBusinesses, LEGACY_BUSINESS_FIELDS } from '../GoogleAutocompleteInput/placesApi'
 import { isGoogleBusiness, mergePrefill } from '../../utils/googleBusinessPrefill'
-import { normalizeTimezone } from '../../utils'
+import { useStoreTimezone } from '../../utils/useStoreTimezone'
 
 const UNIQUE_PHOTO_ROLES = ['header', 'logo']
 
@@ -35,6 +35,7 @@ export const GoogleBusinessSearch = (props) => {
 
   const [{ configs }] = useConfig()
   const googleMapsApiKey = configs?.google_maps_api_key?.value
+  const fetchTimezone = useStoreTimezone()
   const latest = useRef(props)
   latest.current = props
   const requestRef = useRef(0)
@@ -56,28 +57,17 @@ export const GoogleBusinessSearch = (props) => {
     retryRef.current = task
     setSearchState(state => ({ ...state, status: 'loading', error: null }))
     try {
-      const next = await task()
+      const next = await task(requestId)
       if (requestId === requestRef.current) setSearchState(state => ({ ...state, ...next, error: null }))
     } catch (error) {
       if (requestId === requestRef.current) setSearchState(state => ({ ...state, status: 'error', error: error?.message || 'error' }))
     }
   }
 
-  const fetchTimezone = async (location) => {
-    if (!location || !googleMapsApiKey) return null
-    try {
-      const timestamp = Math.floor(Date.now() / 1000)
-      const response = await fetch(`https://maps.googleapis.com/maps/api/timezone/json?location=${location.lat},${location.lng}&timestamp=${timestamp}&key=${googleMapsApiKey}`)
-      const result = await response.json()
-      return normalizeTimezone(result?.timeZoneId) || null
-    } catch {
-      return null
-    }
-  }
-
-  const applyBusiness = async (business) => {
+  const applyBusiness = async (business, requestId) => {
     const defaultTimezone = configs?.timezone?.value || configs?.default_timezone?.value || FALLBACK_TIMEZONE
-    const timezone = business.location ? (await fetchTimezone(business.location)) || defaultTimezone : null
+    const timezone = business.location ? (await fetchTimezone(business.location)).timezone || defaultTimezone : null
+    if (requestId !== requestRef.current) return
     const { getFields, values = {}, defaults = {}, applied = {}, onChange, onAppliedChange } = latest.current
     const result = mergePrefill({
       current: values,
@@ -110,7 +100,7 @@ export const GoogleBusinessSearch = (props) => {
   const handleConfirm = () => {
     const business = searchState.business
     if (!business) return
-    run(() => applyBusiness(business))
+    run(requestId => applyBusiness(business, requestId))
   }
 
   const handleReject = () => {
@@ -183,8 +173,8 @@ export const GoogleBusinessSearch = (props) => {
   }
 
   useEffect(() => {
-    if (initialBusiness) run(() => applyBusiness(initialBusiness))
-    else if (initialPlaceId) run(async () => applyBusiness(await fetchGoogleBusiness({ placeId: initialPlaceId })))
+    if (initialBusiness) run(requestId => applyBusiness(initialBusiness, requestId))
+    else if (initialPlaceId) run(async requestId => applyBusiness(await fetchGoogleBusiness({ placeId: initialPlaceId }), requestId))
     return () => { requestRef.current += 1 }
   }, [])
 

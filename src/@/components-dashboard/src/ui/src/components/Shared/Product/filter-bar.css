@@ -333,7 +333,7 @@
 }
 
 .odc-pill[data-active] {
-  border: var(--od-x-hairline) solid var(--od-border);
+  border: var(--od-x-hairline) solid var(--od-x-field-border);
   background: var(--od-surface-subtle);
   color: var(--od-text);
 }

@@ -18,7 +18,7 @@ import '../GiftCards/gift-cards-catalog.css'
 // - The controller's own toasts stay. Errors travel through `{ silent: true }` and are shown here, translated.
 
 const MAX_IMAGE_KB = 2048 // 2 MB, as `main` (bytesConverter gives kilobytes)
-const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg']
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
 const AMOUNT_FORMAT = { minimumFractionDigits: 0, maximumFractionDigits: 2 }
 
 // The first text of an API error: a string, `{ message }`, or a list of either.
@@ -198,7 +198,7 @@ export const GiftCardEditorUI = (props) => {
         <div className='odc-gcc-fields'>
           <ImageField
             label={t('IMAGE', 'Image')}
-            hint={t('STORE_IMAGE_HINT', 'PNG or JPG, up to 2 MB. Drag an image here or choose one.')}
+            hint={t('STORE_IMAGE_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB. Drag an image here or choose one.')}
             changeLabel={t('GIFT_CARD_CHANGE_IMAGE', 'Change gift card image')}
             changeText={t('CHANGE', 'Change')}
             cropTitle={t('IMAGE_CROP', 'Image crop')}

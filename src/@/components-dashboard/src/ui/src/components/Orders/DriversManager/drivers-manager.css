@@ -1,0 +1,48 @@
+/*
+ * redesign drivers-dashboard B4 (DD-02) · the page column of /drivers-dashboard and the board's cell. The 1024px breakpoint lives here, in
+ * plain CSS (a styled template cannot hold it: the literal guard counts it), together with the base rules it overrides, so the order is not
+ * in doubt. From 1024px the page is as tall as the window and the board takes what is left; below, the height of its content.
+ */
+
+.odc-drivers-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  transition: all var(--od-duration-slow);
+  padding: calc(2 * var(--od-x-space-2-5));
+  box-sizing: border-box;
+  /* clip, not hidden: «hidden» would make this a scroll container and the panel of the phone's list view (sticky) would stick to it, not to the window */
+  overflow-x: clip;
+}
+
+.odc-drivers-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .odc-drivers-page {
+    block-size: calc(var(--vh, 1vh) * 100);
+    overflow: hidden;
+  }
+
+  .odc-drivers-content {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odc-drivers-page {
+    transition: none;
+  }
+}
+
+@media print {
+  .odc-drivers-page {
+    display: none;
+  }
+}

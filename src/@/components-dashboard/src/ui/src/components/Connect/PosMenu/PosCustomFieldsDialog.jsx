@@ -46,6 +46,7 @@ export const PosCustomFieldsDialog = ({ open, onClose, business, onAdded, onDele
         open={open}
         onOpenChange={(next) => { if (!next) onClose() }}
         size='lg'
+        scrimDismissible={false}
         title={t('CUSTOM_FIELDS', 'Custom fields')}
         closeLabel={t('CLOSE', 'Close')}
       >

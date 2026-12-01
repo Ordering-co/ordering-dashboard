@@ -1,0 +1,112 @@
+/*
+ *  · The detail of a campaign whose API row carries no `status` (header, actions menu, General and Content tabs).
+ * CampaignPanel mounts it in the body of the record panel. Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js).
+ * Logical properties only (C17). Class prefix odc-campaign-detail.
+ */
+.odc-campaign-detail {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-campaign-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--od-space-2);
+  margin-block-end: var(--od-space-4);
+}
+
+.odc-campaign-detail-right {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.odc-campaign-detail-right {
+  flex: none;
+  gap: var(--od-space-1);
+}
+
+.odc-campaign-detail-ended {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  margin-block-end: var(--od-space-3);
+  color: var(--od-text-muted);
+}
+
+.odc-campaign-detail-ended > p {
+  margin: 0;
+  font-size: var(--od-x-type-body-size);
+}
+
+.odc-campaign-detail-ended .odc-icon {
+  flex: none;
+  color: var(--od-action);
+}
+
+/* The tabs stay native buttons with aria-pressed (the pair of the page's own radios and tabs); they draw as Product's tab list */
+.odc-campaign-detail-tabs {
+  display: flex;
+  gap: var(--od-space-5);
+  margin-block-end: var(--od-space-4);
+  border-block-end: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-campaign-detail-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  block-size: var(--od-x-tab-height);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--od-text-muted);
+  font-family: inherit;
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--od-duration-fast) var(--od-ease-standard);
+}
+
+.odc-campaign-detail-tab:hover,
+.odc-campaign-detail-tab[data-active] {
+  color: var(--od-text);
+}
+
+.odc-campaign-detail-tab[data-active] {
+  font-weight: var(--od-font-weight-semibold);
+  box-shadow: inset 0 calc(var(--od-x-hairline) * -2) 0 var(--od-text);
+}
+
+.odc-campaign-detail-tab:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+}
+
+@media (pointer: coarse) {
+  .odc-campaign-detail-tab {
+    min-block-size: var(--od-x-target-coarse);
+  }
+}
+
+/* A campaign with a status is read-only: the content tab paints and answers nothing */
+.odc-campaign-detail-content[data-disabled] * {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.odc-notice.odc-campaign-contact-error {
+  margin-inline: 0;
+  margin-block: var(--od-space-2) 0;
+  overflow-wrap: anywhere;
+}

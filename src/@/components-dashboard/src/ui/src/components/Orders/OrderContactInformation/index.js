@@ -4,10 +4,10 @@ import { getUserType } from '../../../utils'
 import { canAssignDriverManually } from '../../../../../utils/dashboardFeatureAccess'
 import { DriverSelector } from '../DriverSelector'
 import { CompanySelector } from '../CompanySelector'
-import { Input } from '../../../styles'
 import { ReviewCustomer } from '../ReviewCustomer'
 import { Avatar } from '../../Shared/Product/Avatar'
 import { Button as ProductButton, IconButton as ProductIconButton } from '../../Shared/Product/Button'
+import { TextField } from '../../Shared/Product/Field'
 import { ExternalLink, MapPin, MessageSquare, Phone } from '../../Shared/Icon'
 import '../OrderDetails/details-tab.css'
 
@@ -63,6 +63,8 @@ export const OrderContactInformation = (props) => {
   const businessHeadingId = useId()
   const addressFieldId = useId()
   const cellphoneFieldId = useId()
+  // one call site: the generated English default of CELLPHONE is picked from its call sites
+  const cellphoneLabel = t('CELLPHONE', 'Phone / Mobile')
   const emailFieldId = useId()
   const notesFieldId = useId()
   const addressHintId = useId()
@@ -308,14 +310,15 @@ export const OrderContactInformation = (props) => {
               {/* redesign F6d (Q2-21): the four fields are the same shape: a div with a <label class=odt-field-label> tied to
                   its control, so none of them measures (or reads) differently from the others */}
               <div className='odt-field'>
-                <label className='odt-field-label' htmlFor={cellphoneFieldId}>{t('CELLPHONE', 'Phone / Mobile')}</label>
-                <Input
+                <label className='odt-field-label' htmlFor={cellphoneFieldId}>{cellphoneLabel}</label>
+                <TextField
                   id={cellphoneFieldId}
+                  aria-label={cellphoneLabel}
                   type='tel'
                   inputMode='numeric'
                   value={customerInfoState?.customer?.cellphone ?? customer?.cellphone ?? ''}
-                  onChange={(e) => {
-                    handleChangeCustomerInfoState({ cellphone: e.target.value })
+                  onChange={(value) => {
+                    handleChangeCustomerInfoState({ cellphone: value })
                   }}
                   onKeyPress={(e) => {
                     if (!/^[0-9]$/.test(e.key)) {
@@ -326,12 +329,13 @@ export const OrderContactInformation = (props) => {
               </div>
               <div className='odt-field'>
                 <label className='odt-field-label' htmlFor={emailFieldId}>{t('EMAIL', 'Email')}</label>
-                <Input
+                <TextField
                   id={emailFieldId}
+                  aria-label={t('EMAIL', 'Email')}
                   type='email'
                   value={customerInfoState?.customer?.email ?? customer?.email ?? ''}
-                  onChange={(e) => {
-                    handleChangeCustomerInfoState({ email: e.target.value })
+                  onChange={(value) => {
+                    handleChangeCustomerInfoState({ email: value })
                   }}
                 />
               </div>
@@ -376,11 +380,12 @@ export const OrderContactInformation = (props) => {
               )}
               <div className='odt-field'>
                 <label className='odt-field-label' htmlFor={notesFieldId}>{t('NOTES', 'Notes')}</label>
-                <Input
+                <TextField
                   id={notesFieldId}
+                  aria-label={t('NOTES', 'Notes')}
                   defaultValue={customerInfoState?.customer?.address_notes ?? customer?.address_notes ?? ''}
-                  onChange={(e) => {
-                    handleChangeCustomerInfoState({ address_notes: e.target.value })
+                  onChange={(value) => {
+                    handleChangeCustomerInfoState({ address_notes: value })
                   }}
                 />
               </div>

@@ -1,4 +1,5 @@
 // Colors as the editor shows and picks them: hex or rgba(), and their contrast.
+import { PICKER_FALLBACK_COLOR, rgbaText } from '../../../../../utils/themeEditorContent'
 
 /** `{ r, g, b, a }` of a hex, rgb() or rgba() color, or null. */
 export const parseColor = (value) => {
@@ -27,7 +28,7 @@ export const toHex = ({ r, g, b }) => `#${toHexPart(r)}${toHexPart(g)}${toHexPar
 /** What a color picker (no alpha) can show: `#rrggbb`. */
 export const toPickerColor = (value) => {
   const color = parseColor(value)
-  return color ? toHex(color).toLowerCase() : '#000000'
+  return color ? toHex(color).toLowerCase() : PICKER_FALLBACK_COLOR
 }
 
 /**
@@ -38,7 +39,7 @@ export const fromPickerColor = (picked, previous, { alpha = true } = {}) => {
   const color = parseColor(picked)
   if (!color) return previous
   const before = parseColor(previous)
-  if (alpha && before && before.a < 1) return `rgba(${color.r},${color.g},${color.b},${before.a})`
+  if (alpha && before && before.a < 1) return rgbaText(color.r, color.g, color.b, before.a)
   return toHex(color)
 }
 
@@ -55,14 +56,14 @@ export const withAlpha = (value, alpha) => {
   const a = Math.round(Math.max(0, Math.min(1, alpha)) * 100) / 100
   if (a >= 1) return toHex(color)
   if (a <= 0) return 'transparent'
-  return `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${a})`
+  return rgbaText(Math.round(color.r), Math.round(color.g), Math.round(color.b), a)
 }
 
 /** How a color reads in the editor: `#RRGGBB`, or its rgba(). */
 export const formatColor = (value) => {
   const color = parseColor(value)
   if (!color) return value === 'transparent' ? value : String(value ?? '')
-  return color.a < 1 ? `rgba(${color.r},${color.g},${color.b},${color.a})` : toHex(color)
+  return color.a < 1 ? rgbaText(color.r, color.g, color.b, color.a) : toHex(color)
 }
 
 const luminance = ({ r, g, b }) => {

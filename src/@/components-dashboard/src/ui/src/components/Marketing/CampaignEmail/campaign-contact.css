@@ -1,0 +1,206 @@
+/*
+ * redesign  · The «Contacto» tab of the campaign detail (email, SMS, push, popup): fields, save foot, setup gate and the
+ * facsimile of what the customer receives. CampaignEmail owns this file; SMS, push and popup import it so the four tabs read as one.
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties only (C17). Class prefix odc-ccontact-.
+ */
+.odc-ccontact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-ccontact-tools {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* A control that is not a TextField (the rich editor): same label as the Field family, same gap to its control */
+.odc-ccontact-group {
+  display: grid;
+  gap: var(--od-x-space-1-5);
+  min-inline-size: 0;
+}
+
+/* The save foot stays in view while the tab scrolls */
+.odc-ccontact-foot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--od-x-layer-sticky);
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--od-space-4);
+  padding-block: var(--od-space-3);
+  background: var(--od-surface);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+/* Channel not configured yet: where to get help, where the setup lives, and its settings below */
+.odc-ccontact-gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+  color: var(--od-text);
+  font-family: var(--od-font-sans);
+  font-size: var(--od-x-type-body-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-ccontact-help {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--od-space-3);
+  text-align: center;
+}
+
+.odc-ccontact-help > p {
+  margin: 0;
+}
+
+.odc-ccontact-skeletons {
+  display: grid;
+  gap: var(--od-space-3);
+}
+
+/* ── Facsimile: a window (email, popup) ── */
+.odc-ccontact-window {
+  inline-size: 100%;
+  max-inline-size: var(--od-x-preview-window);
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--od-surface);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+}
+
+.odc-ccontact-window-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--od-x-space-1-5);
+  padding: var(--od-space-2) var(--od-space-3);
+  background: var(--od-surface-subtle);
+}
+
+.odc-ccontact-window-bar > span {
+  inline-size: var(--od-x-dot);
+  block-size: var(--od-x-dot);
+  border-radius: 50%;
+  background: var(--od-border-strong);
+}
+
+.odc-ccontact-window-body {
+  padding: var(--od-space-3) var(--od-space-5);
+}
+
+/* the popup floats over a dimmed page */
+.odc-ccontact-window-body[data-kind='popup'] {
+  background: var(--od-x-scrim);
+}
+
+.odc-ccontact-window-body h2 {
+  margin: 0 0 var(--od-space-2);
+  text-align: center;
+  font-size: var(--od-x-type-body-size);
+  font-weight: var(--od-font-weight-bold);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-ccontact-window-body p {
+  margin: 0;
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-body);
+}
+
+.odc-ccontact-email {
+  overflow: hidden;
+}
+
+.odc-ccontact-popup {
+  padding: var(--od-space-3);
+  background: var(--od-surface);
+  border-radius: var(--od-radius-component);
+  box-shadow: var(--od-shadow-1);
+}
+
+.odc-ccontact-popup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--od-space-2);
+  margin-block-end: var(--od-space-4);
+}
+
+.odc-ccontact-popup-head h2 {
+  margin: 0;
+  text-align: start;
+}
+
+.odc-ccontact-popup-head .odc-icon {
+  flex-shrink: 0;
+}
+
+.odc-ccontact-popup-foot {
+  margin-block-start: var(--od-space-6);
+}
+
+.odc-ccontact-popup-foot > .odc-btn {
+  inline-size: 100%;
+}
+
+/* ── Facsimile: a phone (push, SMS) ── */
+.odc-ccontact-phone {
+  inline-size: 100%;
+  max-inline-size: var(--od-x-preview-phone);
+  margin-inline: auto;
+  padding: var(--od-space-4) var(--od-space-3) 0;
+  background: var(--od-surface-subtle);
+  border-start-start-radius: calc(var(--od-radius-panel) * 3);
+  border-start-end-radius: calc(var(--od-radius-panel) * 3);
+}
+
+.odc-ccontact-phone-screen {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  inline-size: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
+.odc-ccontact-phone-body {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--od-x-preview-phone-screen);
+  margin-block-start: var(--od-space-6);
+  padding: var(--od-space-2);
+  overflow: auto;
+}
+
+.odc-ccontact-phone-bubble {
+  margin-block-start: var(--od-space-2);
+  padding: var(--od-space-2);
+  background: var(--od-surface);
+  border-radius: var(--od-radius-component);
+}
+
+.odc-ccontact-phone-bubble h2 {
+  margin: 0 0 var(--od-x-space-1-5);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-ccontact-phone-bubble p {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-body);
+  overflow-wrap: anywhere;
+}

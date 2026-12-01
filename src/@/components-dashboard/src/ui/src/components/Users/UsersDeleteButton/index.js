@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
+import { AlertDialog, Button } from '../../Shared/Product'
 import { useLanguage } from '../../../../../index'
-import { Button } from '../../../styles'
-import { Alert, ConfirmAdmin } from '../../Shared'
+import { ConfirmAdmin } from '../../Shared'
 
 export const UsersDeleteButton = (props) => {
   const {
@@ -37,8 +37,7 @@ export const UsersDeleteButton = (props) => {
   return (
     <>
       <Button
-        borderRadius='5px'
-        color='secundary'
+        variant='secondary'
         disabled={!selectedUsers.length || deleteUsersActionState.loading || disabled}
         onClick={() => handleModalOpen()}
       >
@@ -50,14 +49,13 @@ export const UsersDeleteButton = (props) => {
         onClose={() => setConfirmAdmin({ ...confirmAdmin, open: false })}
         onConfirm={confirmAdmin.handleOnConfirm}
       />
-      <Alert
+      <AlertDialog
         title={t('WEB_APPNAME', 'Ordering')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
     </>
   )

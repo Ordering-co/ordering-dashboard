@@ -1,8 +1,9 @@
 /* eslint-disable import/first */
 import React from 'react'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from 'styled-components'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import theme from '~/theme.json'
 import { createDashboardTheme } from '~/brand/adapter'
@@ -14,7 +15,6 @@ const runtime = vi.hoisted(() => ({
   multiSelectProps: null,
   levelsControllerProps: null,
   usersControllerProps: null,
-  paginationProps: null,
   optimizeImage: null
 }))
 
@@ -36,47 +36,18 @@ vi.mock('../../../../../index', () => ({
   useUtils: () => [{ optimizeImage: (...args) => runtime.optimizeImage(...args) }]
 }))
 
-vi.mock('../../../styles/Select/FirstSelect', () => ({
-  Select: props => {
+vi.mock('./FirstSelect', () => ({
+  FirstSelect: props => {
     runtime.firstSelectProps = props
     return <div data-testid='first-select'>{props.placeholder}</div>
   }
 }))
 
-vi.mock('../../../styles/MultiSelect', () => ({
+vi.mock('./MultiSelect', () => ({
   MultiSelect: props => {
     runtime.multiSelectProps = props
     return <div data-testid='multi-select'>{props.placeholder}</div>
   }
-}))
-
-vi.mock('../SearchBar', () => ({
-  SearchBar: props => (
-    <input
-      aria-label={props.placeholder}
-      data-lazy={props.lazyLoad ? 'true' : 'false'}
-      value={props.search ?? ''}
-      onChange={event => props.onSearch(event.target.value)}
-    />
-  )
-}))
-
-vi.mock('../Pagination', () => ({
-  Pagination: props => {
-    runtime.paginationProps = props
-    return (
-      <div data-testid='pagination'>
-        <button type='button' onClick={() => props.handleChangePage(2)}>Page 2</button>
-        {props.handleChangePageSize && (
-          <button type='button' onClick={() => props.handleChangePageSize(25)}>Page size 25</button>
-        )}
-      </div>
-    )
-  }
-}))
-
-vi.mock('react-loading-skeleton', () => ({
-  default: props => <span data-testid='skeleton' style={props.style} />
 }))
 
 import { CitySelector } from './CitySelector'
@@ -103,6 +74,8 @@ const renderWithTheme = (content, currentTheme = lightTheme) => render(
   <ThemeProvider theme={currentTheme}>{content}</ThemeProvider>
 )
 
+afterEach(() => vi.useRealTimers())
+
 beforeEach(() => {
   runtime.level = 0
   runtime.cityControllerProps = null
@@ -110,7 +83,6 @@ beforeEach(() => {
   runtime.multiSelectProps = null
   runtime.levelsControllerProps = null
   runtime.usersControllerProps = null
-  runtime.paginationProps = null
   runtime.optimizeImage = vi.fn(url => `/optimized/${url}`)
 })
 
@@ -147,9 +119,9 @@ describe('L2d-C6 entity selectors', () => {
         <CitySelector citiesList={{ loading: true, cities: [] }} handleChangeCity={handleChangeCity} isDefault />
       </ThemeProvider>
     )
-    const loading = screen.getByTestId('skeleton').closest('[data-slot="city-selector-loading"]')
+    const loading = document.querySelector('.odc-skeleton').closest('[data-slot="city-selector-loading"]')
     expect(loading).toHaveClass('od-ui', 'od-city-selector-loading')
-    expect(screen.getByTestId('skeleton')).toHaveStyle({ height: '100%' })
+    expect(document.querySelector('.odc-skeleton')).toHaveStyle({ blockSize: '100%' })
     expect(getComputedStyle(loading).getPropertyValue('--od-entity-selector-surface')).toBe(darkTheme.ordering.semantic.surface.default)
   })
 
@@ -212,7 +184,7 @@ describe('L2d-C6 entity selectors', () => {
     await screen.findByText('Alpha marketplace with a long display name')
     const root = document.querySelector('[data-entity-selector="businesses"]')
     expect(root).toHaveAttribute('data-slot', 'entity-selector')
-    expect(within(root).queryAllByTestId('skeleton')).toHaveLength(0)
+    expect(root.querySelectorAll('.odc-skeleton')).toHaveLength(0)
     expect(root.querySelector('[data-slot="entity-selector-actions"]')).toBeInTheDocument()
     expect(root.querySelectorAll('[data-slot="entity-selector-row"]')).toHaveLength(2)
     expect(root.querySelector('[data-slot="entity-selector-image"]')).toBeInTheDocument()
@@ -226,22 +198,24 @@ describe('L2d-C6 entity selectors', () => {
     expect(props.handleSelectAllBusinesses.mock.calls[0]).toEqual([])
     expect(props.handleSelectNoneBusinesses.mock.calls[0]).toEqual([])
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'beta' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'beta' } })
     await waitFor(() => expect(screen.queryByText('Alpha marketplace with a long display name')).not.toBeInTheDocument())
     expect(screen.getByText('Beta')).toBeInTheDocument()
-    expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
     expect(props.handleAddClick).toHaveBeenCalledOnce()
   })
 
-  it('keeps SelectBusinesses server search, lazy flag, paging gate, and save action', () => {
+  it('keeps SelectBusinesses server search timing, paging, and save action', () => {
+    vi.useFakeTimers()
     const searchBusinesses = vi.fn()
     const handleUpdateClick = vi.fn()
+    const changePage = vi.fn()
     renderWithTheme(
       <SelectBusinesses
         allBusinesses={[{ id: 4, name: 'Server business', logo: 'server.png' }]}
         businessesPaginationProps={{ currentPage: 1, pageSize: 20, totalPages: 2 }}
-        handleChangeBusinessPage={vi.fn()}
+        handleChangeBusinessPage={changePage}
         handleChangeBusinessPageSize={vi.fn()}
         handleSelectAllBusinesses={vi.fn()}
         handleSelectBusiness={vi.fn()}
@@ -252,11 +226,23 @@ describe('L2d-C6 entity selectors', () => {
       />
     )
 
-    const search = screen.getByRole('textbox', { name: 'Search' })
-    expect(search).toHaveAttribute('data-lazy', 'true')
+    const search = screen.getByRole('searchbox', { name: 'Search' })
     fireEvent.change(search, { target: { value: 'query' } })
-    expect(searchBusinesses).toHaveBeenCalledWith('query')
-    expect(screen.getByTestId('pagination')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(749))
+    expect(searchBusinesses).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(1))
+    expect(searchBusinesses.mock.calls).toEqual([['query']])
+
+    fireEvent.change(search, { target: { value: 'pending' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(searchBusinesses.mock.calls).toEqual([['query'], ['']])
+    expect(search).toHaveFocus()
+    act(() => vi.advanceTimersByTime(750))
+    expect(searchBusinesses).toHaveBeenCalledTimes(2)
+
+    const pager = screen.getByRole('navigation', { name: 'Pagination' })
+    fireEvent.click(within(pager).getByRole('button', { name: 'Next page' }))
+    expect(changePage.mock.calls).toEqual([[2]])
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(handleUpdateClick).toHaveBeenCalledOnce()
   })
@@ -319,7 +305,7 @@ describe('L2d-C6 entity selectors', () => {
     expect(document.querySelector('[data-entity-selector="loyalty-levels"]')).toHaveAttribute('data-slot', 'entity-selector')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Gold' }))
     expect(props.handleSelectLoyaltyLevel).toHaveBeenCalledWith(true, 5)
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'gold' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'gold' } })
     await waitFor(() => expect(screen.queryByText('Silver')).not.toBeInTheDocument())
     fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
     fireEvent.click(screen.getByRole('button', { name: 'Select none' }))
@@ -333,7 +319,7 @@ describe('L2d-C6 entity selectors', () => {
         <SelectLoyaltyLevels {...props} levelList={{ loading: true, levels: [] }} />
       </ThemeProvider>
     )
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(20)
+    expect(document.querySelectorAll('.odc-skeleton')).toHaveLength(20)
   })
 
   it('keeps SelectSites zero-arg bulk actions, checked-first rows, save, and its search-only effect', async () => {
@@ -360,7 +346,7 @@ describe('L2d-C6 entity selectors', () => {
     )
     expect(screen.getByText('Alpha site')).toBeInTheDocument()
     expect(screen.queryByText('Beta site')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'beta' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'beta' } })
     await screen.findByText('Beta site')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Beta site' }))
     expect(props.handleSelectSite).toHaveBeenCalledWith(true, 2)
@@ -373,6 +359,7 @@ describe('L2d-C6 entity selectors', () => {
   })
 
   it('keeps SelectUsers controller/search/all/paging contracts and checked-first row payloads', async () => {
+    const user = userEvent.setup()
     const props = {
       getUsers: vi.fn(),
       handleAddPromotion: vi.fn(),
@@ -402,23 +389,29 @@ describe('L2d-C6 entity selectors', () => {
     expect(root).toHaveAttribute('data-slot', 'entity-selector')
     await waitFor(() => expect(screen.getByRole('checkbox', { name: 'All' })).toBeChecked())
     expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'All' }))
     expect(props.handleSelectAllUsers).not.toHaveBeenCalled()
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('checkbox', { name: 'Ada Lovelace' }))
     expect(props.handleSelectUser).toHaveBeenCalledWith(true, 8)
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'ab' } })
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'abc' } })
-    expect(props.onSearch).toHaveBeenNthCalledWith(1, '')
-    expect(props.onSearch).toHaveBeenNthCalledWith(2, 'abc')
+    vi.useFakeTimers()
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'ab' } })
+    act(() => vi.advanceTimersByTime(750))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'abc' } })
+    act(() => vi.advanceTimersByTime(750))
+    expect(props.onSearch.mock.calls).toEqual([[''], ['abc']])
+    vi.useRealTimers()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }))
+    const pager = screen.getByRole('navigation', { name: 'Pagination' })
+    const next = within(pager).getByRole('button', { name: 'Next page' })
+    await user.click(next)
     expect(props.getUsers).toHaveBeenLastCalledWith(2, 10)
-    fireEvent.click(screen.getByRole('button', { name: 'Page size 25' }))
+    await user.click(within(pager).getByRole('button', { name: 'Items per page 10' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: '25' }))
     expect(props.getUsers).toHaveBeenLastCalledWith(2, 25)
-    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }))
+    await user.click(next)
     expect(props.getUsers).toHaveBeenLastCalledWith(2, 25)
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'All' }))

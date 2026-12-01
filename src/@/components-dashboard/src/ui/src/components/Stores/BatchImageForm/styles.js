@@ -1,92 +1,81 @@
 import styled, { css } from 'styled-components'
-import { darken } from 'polished'
+import './batch-image-form.css'
 
+// The rules from 768px are in batch-image-form.css (a media query cannot live in these templates); each of these carries the
+// stable class that file selects (od-bif-*).
 export const Container = styled.div`
-  width: 100%;
+  inline-size: 100%;
 `
-export const Title = styled.div`
+export const Title = styled.div.attrs({ className: 'od-bif-title' })`
   display: flex;
   justify-content: flex-start;
-  margin-top: 20px;
-  margin-bottom: 20px;
+  margin-top: calc(2 * var(--od-x-space-2-5));
+  margin-bottom: calc(2 * var(--od-x-space-2-5));
   h2 {
     font-style: normal;
-    font-weight: bold;
+    font-weight: var(--od-font-weight-bold);
     font-size: var(--od-type-title-size);
-    line-height: 30px;
+    line-height: calc(3 * var(--od-x-space-2-5));
     margin: 0;
     color: ${props => props.theme.colors?.headingColor};
-  }
-  @media (min-width: 768px) {
-    margin-bottom: 25px;
-    h2 {
-      font-size: var(--od-type-title-size);
-    }
   }
 `
 export const UploadConditions = styled.div`
   display: block;
 `
-export const ConditionTitle = styled.p`
+export const ConditionTitle = styled.p.attrs({ className: 'od-bif-condition-title' })`
   margin: 0;
-  margin-bottom: 9px;
+  margin-bottom: calc(var(--od-space-2) + var(--od-x-hairline));
   font-style: normal;
-  font-weight: 500;
+  font-weight: var(--od-font-weight-medium);
   font-size: var(--od-type-content-size);
-  line-height: 21px;
+  line-height: calc(1.5 * var(--od-x-space-3-5));
   color: ${props => props.theme.colors?.headingColor};
-  @media (min-width: 768px) {
-    font-size: var(--od-type-content-size);
-    line-height: 28px;
-  }
 `
-export const Conditions = styled.ol`
-  padding-left: 15px;
+export const Conditions = styled.ol.attrs({ className: 'od-bif-conditions' })`
+  padding-left: calc(var(--od-x-space-3-5) + var(--od-x-hairline));
   li {
     margin: 0;
     font-style: normal;
-    font-weight: normal;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-content-size);
-    line-height: 24px;
+    line-height: var(--od-space-5);
     color: ${props => props.theme.colors?.headingColor};
   }
-  @media (min-width: 768px) {
-    padding-left: 20px;
-    li {
-      font-size: var(--od-type-content-size);
-    }
-  }
 `
-export const FormContainer = styled.div`
+export const FormContainer = styled.div.attrs({ className: 'od-bif-form-container' })`
   display: flex;
   flex-direction: column;
-  @media (min-width: 768px) {
-    flex-direction: row;
-    margin-top: 30px;
-  }
 `
-export const BatchUploadForm = styled.form`
-  width: 100%;
-  height: fit-content;
+export const BatchUploadForm = styled.form.attrs({ className: 'od-bif-form' })`
+  inline-size: 100%;
+  block-size: fit-content;
   margin: 0 auto;
-
-  @media (min-width: 768px) {
-    width: 50%;
-  }
 `
-export const ImageIssue = styled.div`
+export const ImageIssue = styled.div.attrs({ className: 'od-bif-issue' })`
   position: relative;
-  width: 100%;
+  inline-size: 100%;
+  /* covers the lower end of the divider that shows from 768px (batch-image-form.css turns it on) */
+  &::after {
+    display: none;
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--od-x-hairline));
+    bottom: 0;
+    background: ${props => props.theme.colors?.backgroundPage || 'var(--od-bg)'};
+    inline-size: var(--od-x-space-half);
+    block-size: calc(var(--od-space-7) + var(--od-x-space-1-5) + var(--od-x-hairline));
+  }
   p {
     margin: 0;
-    margin-bottom: 9px;
+    margin-bottom: calc(var(--od-space-2) + var(--od-x-hairline));
     font-style: normal;
-    font-weight: 500;
+    font-weight: var(--od-font-weight-medium);
     font-size: var(--od-type-content-size);
-    line-height: 21px;
+    line-height: calc(1.5 * var(--od-x-space-3-5));
   }
   ul {
-    padding-left: 0px;
+    padding-left: 0;
     margin-bottom: 0;
     list-style-type: circle;
     li {
@@ -95,165 +84,147 @@ export const ImageIssue = styled.div`
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: var(--od-type-content-size);
-      line-height: 24px;
+      line-height: var(--od-space-5);
     }
   }
-
-  @media (min-width: 768px) {
-    width: 50%;
-    padding: 0 20px;
-    border-left: 1px solid #E9ECEF;
-    margin-left: 25px;
-    &:after {
-      content:'';
-      position: absolute;
-      left: -1px;
-      bottom: 0;
-      background: ${props => props.theme.colors?.backgroundPage || '#FFF'};
-      width: 2px;
-      height: 55px;
-    }
-  }
-  
 `
-export const ImageInput = styled.div`
-  padding: 20px;
-  @media (min-width: 768px) {
-    padding: 0px;
-  }
+export const ImageInput = styled.div.attrs({ className: 'od-bif-input' })`
+  padding: calc(2 * var(--od-x-space-2-5));
 `
 export const BatchImages = styled.div`
   position:relative;
-  width: 100%;
+  inline-size: 100%;
   .multiple-image-uploader {
     position: relative;
-    width: 100%;
-    padding-top: 75%; 
+    inline-size: 100%;
+    padding-block-start: 75%;
   }
 `
 export const SkeletonWrapper = styled.div`
   position: absolute;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   box-sizing: border-box;
-  padding: 11px;
+  padding: calc(var(--od-x-space-2-5) + var(--od-x-hairline));
   top: 0;
   left: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  z-index: 20;
+  z-index: var(--od-x-layer-raised);
   .loader-wrapper {
-    width: 40px;
-    height: 40px;
+    inline-size: var(--od-x-control-height-lg);
+    block-size: var(--od-x-control-height-lg);
     justify-content: center;
     align-items: center;
   }
   .loader {
-      width: 30px;
-      height: 30px;
-      top: 50%;
-      left: 50%;
-      border-radius: 60px;
-      animation: loader 0.8s linear infinite;
-      -webkit-animation: loader 0.8s linear infinite;
+      inline-size: calc(3 * var(--od-x-space-2-5));
+      block-size: calc(3 * var(--od-x-space-2-5));
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      border-radius: var(--od-radius-round);
+      animation: loader var(--od-duration-reveal) linear infinite;
+      -webkit-animation: loader var(--od-duration-reveal) linear infinite;
   }
 
   @keyframes loader {
     0% {
       -webkit-transform: rotate(0deg);
       transform: rotate(0deg);
-      border: 4px solid #2C7BE5;
+      border-width: var(--od-space-1);
+      border-style: solid;
+      border-color: var(--od-action);
       border-left-color: transparent;
     }
     50% {
       -webkit-transform: rotate(180deg);
       transform: rotate(180deg);
-      border: 4px solid ${() => darken(0.06, '#2C7BE5')};
+      border-width: var(--od-space-1);
+      border-style: solid;
+      border-color: var(--od-x-spinner-mid);
       border-left-color: transparent;
     }
     100% {
       -webkit-transform: rotate(360deg);
       transform: rotate(360deg);
-      border: 4px solid ${() => darken(0.03, '#2C7BE5')};
+      border-width: var(--od-space-1);
+      border-style: solid;
+      border-color: var(--od-x-spinner-end);
       border-left-color: transparent;
     }
   }
 `
 export const UploadImageIconContainer = styled.div`
-  background: #E9ECEF;
+  background: var(--od-border);
   top: 0;
   left: 0;
   bottom: 0;
   right: 0;
   text-align: center;
   position:  absolute;
-  padding:10px;
-  border-radius: 7.6px;
+  padding: var(--od-x-space-2-5);
+  border-radius: var(--od-x-radius-block);
 `
 export const UploadImageIcon = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  color: #ADB5BD;
-  border: 1px dashed #fff;
-  width: 100%;
-  height: 100%;
+  color: var(--od-border-strong);
+  border-width: var(--od-x-hairline);
+  border-style: dashed;
+  border-color: var(--od-white);
+  inline-size: 100%;
+  block-size: 100%;
   span {
     margin: 0;
   }
   svg {   
-    width: 45px;
-    height: 45px;
+    inline-size: calc(4.5 * var(--od-x-space-2-5));
+    block-size: calc(4.5 * var(--od-x-space-2-5));
   }
 `
-export const Action = styled.div`
+export const Action = styled.div.attrs({ className: 'od-bif-action' })`
   display: flex;
-  width: 100%;
-  padding: 20px;
+  inline-size: 100%;
+  padding: calc(2 * var(--od-x-space-2-5));
   padding-top: 0;
 
   button {
-    width: 100%;
-    @media (min-width: 768px) {
-      width: fit-content;
-    }
-  }
-
-  @media (min-width: 768px) {
-    padding: 0px;
-    padding-top: 20px;
+    inline-size: 100%;
   }
 `
 export const IssueBoard = styled.div`
   display: flex;
-  width: 100%;
-  height: fit-content;
-  border-radius: 7.6px;
-  padding: 10px;
-  border: 1px ridge #f2f2f2;
-  max-height: 150px;
+  inline-size: 100%;
+  block-size: fit-content;
+  border-radius: var(--od-x-radius-block);
+  padding: var(--od-x-space-2-5);
+  border-width: var(--od-x-hairline);
+  border-style: ridge;
+  border-color: var(--od-border);
+  max-block-size: calc(15 * var(--od-x-space-2-5));
   overflow-y: auto;
   ${props => props.emptyboard && css`
-    min-height: 75px;
+    min-block-size: calc(7.5 * var(--od-x-space-2-5));
   `}
 `
 export const UploadedImages = styled.div`
   position: absolute;
-  width: 100%;
-  padding: 11px;
+  inline-size: 100%;
+  padding: calc(var(--od-x-space-2-5) + var(--od-x-hairline));
   top: 0;
   left: 0;
   display: flex;
   flex-wrap: wrap;
-  z-index: 20;
+  z-index: var(--od-x-layer-raised);
   img {
-    width: 18.6%;
-    min-height: 24%;
+    inline-size: 18.6%;
+    min-block-size: 24%;
     object-fit: cover;
-    margin: 2px;
+    margin: var(--od-x-space-half);
   }
 
 `

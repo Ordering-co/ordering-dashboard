@@ -3,13 +3,11 @@ import {
   useLanguage,
   LanguageSetting as LanguageSettingController
 } from '../../../../../index'
-import { Switch } from '../../../styles'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Circle, RecordCircle } from 'react-bootstrap-icons'
+import { Skeleton, Switch } from '../../Shared/Product'
 
 import {
   LanguageDetailsContainer,
+  FieldsWrapper,
   FieldContainer,
   RadioWrapper
 } from './styles'
@@ -32,8 +30,8 @@ const LanguageSettingUI = (props) => {
     <>
       <LanguageDetailsContainer>
         <h1>{t('LANGUAGES_SETTINGS', 'Languages settings')}</h1>
-        <div style={{ padding: 20 }}>
-          <FieldContainer isHeader>
+        <FieldsWrapper aria-busy={languageFiledsState?.loading ? 'true' : undefined}>
+          <FieldContainer data-header>
             <div className='name'>{t('FIELD', 'Field')}</div>
             <div className='default'>{t('DEFAULT', 'Default')}</div>
             <div className='status'>{t('STATE', 'Status')}</div>
@@ -42,12 +40,12 @@ const LanguageSettingUI = (props) => {
             ? (
                 [...Array(20).keys()].map(i => (
               <FieldContainer key={i}>
-                <div className='name'><Skeleton width={120} /></div>
+                <div className='name'><Skeleton size='40%' /></div>
                 <div className='default'>
-                  <Skeleton width={20} height={20} style={{ borderRadius: 20 }} />
+                  <Skeleton shape='round' size='var(--od-x-icon-md)' block='var(--od-x-icon-md)' />
                 </div>
                 <div className='status'>
-                  <Skeleton width={30} style={{ borderRadius: 20 }} />
+                  <Skeleton size='var(--od-x-switch-width)' block='var(--od-x-switch-height)' />
                 </div>
               </FieldContainer>
                 ))
@@ -64,27 +62,24 @@ const LanguageSettingUI = (props) => {
                     className={field.default ? 'checked default' : 'default'}
                     onClick={() => handleSelectDefault(field)}
                     disabled={!field.enabled}
-                  >
-                    {(field.default) ? <RecordCircle /> : <Circle />}
-                  </RadioWrapper>
+                  />
                   <div className='status'>
-                    {/* the shared Switch takes no name, so the group carries "Status: <language>".
+                    {/* each switch is named "Status: <language>".
                         the key changes after a failed save, which remounts the switch in its saved state. */}
-                    <div role='group' aria-label={`${t('STATE', 'Status')}: ${field.name}`}>
-                      <Switch
-                        key={`${field.id}-${languageFiledsState.revisions?.[field.id] || 0}`}
-                        defaultChecked={field.enabled}
-                        // review r1 #1: the default no longer follows your own language, so it locks by itself.
-                        disabled={field.default || languageState?.language?.id === field.id}
-                        onChange={(val) => handleChangeFieldSetting(field.id, { enabled: val })}
-                      />
-                    </div>
+                    <Switch
+                      key={`${field.id}-${languageFiledsState.revisions?.[field.id] || 0}`}
+                      label={`${t('STATE', 'Status')}: ${field.name}`}
+                      defaultChecked={field.enabled}
+                      // review r1 #1: the default no longer follows your own language, so it locks by itself.
+                      disabled={field.default || languageState?.language?.id === field.id}
+                      onCheckedChange={(val) => handleChangeFieldSetting(field.id, { enabled: val })}
+                    />
                   </div>
                 </FieldContainer>
               ))}
             </>
               )}
-        </div>
+        </FieldsWrapper>
       </LanguageDetailsContainer>
     </>
   )

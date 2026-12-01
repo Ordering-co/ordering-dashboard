@@ -3,6 +3,7 @@ import React, { useContext } from 'react'
 // redesign invoice FB (D19 of main, D8): getOrderStatusPrefix (translated) instead of getOrderStatus(...).value (English)
 import { ConfigFileContext } from '../../../contexts/ConfigFileContext'
 import { getOrderStatusPrefix as getOrderStatus } from '../../../utils'
+import { invoicePdfStyles as styles } from '../../../../../utils/invoicePdfContent'
 export const InvoiceDriverPdf = (props) => {
   const {
     exportInvoiceList,
@@ -16,79 +17,6 @@ export const InvoiceDriverPdf = (props) => {
   const [{ parseDate, parsePrice }] = useUtils()
   const [configFile] = useContext(ConfigFileContext)
   const prefixForVariable = configFile.app_internal_name.toUpperCase()
-
-  const styles = {
-    root: {
-      fontFamily: 'Noto Sans Georgian, sans-serif',
-      color: '#333'
-    },
-    table: {
-      width: '100%',
-      marginTop: '15px',
-      marginBottom: '15px',
-      borderCollapse: 'collapse',
-      thead: {
-        trFirst: {
-          color: '#fff',
-          fontWeight: 'bold',
-          border: '1px solid #222434',
-          backgroundColor: '#222434'
-        },
-        trLast: {
-          color: '#fff',
-          fontWeight: 'bold',
-          border: '1px solid #393d57',
-          backgroundColor: '#393d57'
-        },
-        th: {
-          textAlign: 'center',
-          fontSize: '16px'
-        }
-      },
-      tbody: {
-        tr: {
-          td: {
-            border: '1px solid #ccc',
-            color: '#333',
-            fontSize: '15px',
-            padding: '3px 10px'
-          },
-          tdNumber: {
-            border: '1px solid #ccc',
-            color: '#333',
-            fontSize: '15px',
-            padding: '3px 10px',
-            textAlign: 'right'
-          }
-        }
-      },
-      tfoot: {
-        tr: {
-          border: '1px solid #ccc',
-          backgroundColor: '#ddd',
-          td: {
-            fontSize: '15px',
-            border: '1px solid #ccc',
-            textAlign: 'right',
-            padding: '3px 10px'
-          }
-        }
-      },
-      number: {
-        textAlign: 'right'
-      }
-    },
-    notes: {
-      padding: '10px',
-      whiteSpace: 'normal',
-      fontSize: '14px',
-      backgroundColor: '#eee'
-    },
-    imageWrapper: {
-      width: '150px',
-      marginBottom: '15px'
-    }
-  }
 
   return (
     <div style={styles.root}>

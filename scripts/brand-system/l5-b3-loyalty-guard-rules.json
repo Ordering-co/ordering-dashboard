@@ -1129,17 +1129,7 @@
         "exceptions": []
       },
       "semanticColorPolicy": {
-        "exceptions": [
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-loyalty semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          }
-        ]
+        "exceptions": []
       }
     },
     {
@@ -1369,15 +1359,6 @@
             "property": "color-block",
             "match": "walletProps /* binding-sha256:ec1d885421a0d1143c0ebb80b152bf7384393489fcd26f0719156be89222017f */",
             "context": "JSXSpreadAttribute",
-            "count": 1,
-            "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
-            "evidence": "The b3-loyalty semantic inventory pins the full expression. L5 changes no existing colour in this batch."
-          },
-          {
-            "component": "jsx-prop",
-            "property": "color",
-            "match": "'black'",
-            "context": "JSXAttribute",
             "count": 1,
             "reason": "This exact semantic, compatibility, operational-state, shadow or layout expression is pinned; any branch, token or cardinality change reopens review.",
             "evidence": "The b3-loyalty semantic inventory pins the full expression. L5 changes no existing colour in this batch."

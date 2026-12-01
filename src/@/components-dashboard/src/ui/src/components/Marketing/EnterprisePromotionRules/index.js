@@ -1,30 +1,18 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Button, Checkbox, Input } from '../../../styles'
-import { Select } from '../../../styles/Select/FirstSelect'
-import { radioGroupKeyDown, radioTabIndex } from '../../../utils/radioGroupKeyboard'
-import { RecordCircleFill, Circle, ChevronRight } from 'react-bootstrap-icons'
-import { useForm } from 'react-hook-form'
-import { Alert, Modal, RecipientSelect } from '../../Shared'
+import { ChevronRight } from '../../Shared/Icon'
+import { AlertDialog, Button, Checkbox, Dialog, RadioGroup, SelectField, TextField } from '../../Shared/Product'
+import { RecipientSelect } from '../../Shared'
 import { EnterprisePromotionConditions } from '../EnterprisePromotionConditions'
+import '../EnterprisePromotionDetails/promotion-panel.css'
+import { validatePromotionMinimum, validatePromotionRate } from './validation'
+import './rules.css'
 
-import {
-  RulesContainer,
-  FormInput,
-  FormInnerContainer,
-  SectionTitle,
-  CouponContainer,
-  CouponHeader,
-  CouponContent,
-  CouponCodeContainer,
-  DiscountOption,
-  CondtionItem,
-  Option,
-  SelectWrapper,
-  DiscountContainer,
-  AutomaticEnableWrapper,
-  PublicEnableWrapper
-} from './styles'
+// redesign (promotions-enterprise, Rules): the Rules form with the pieces of Product. Same fields, same handlers, same
+// staged keys and the same submit rule as main (`Add` in add mode, `Save` otherwise, off while nothing is staged or it saves); the
+// validation is still react-hook-form and its messages still open in one alert. What changes: the selects, the fields, the checkboxes,
+// the «how is it applied» pair (a radiogroup) and the alerts are Product's, and «Apply» is a native button that opens Conditions in a
+// dialog on top of the panel (a detour from the form, never a second side panel).
 
 export const EnterprisePromotionRules = (props) => {
   const {
@@ -39,50 +27,54 @@ export const EnterprisePromotionRules = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  const formMethods = useForm()
 
   const promotionType = formState.changes?.type || promotionState?.promotion?.type
   const isPromotionTypeSet = promotionType === 1 || promotionType === 2
+  const conditionType = typeof formState.changes?.condition_type !== 'undefined'
+    ? formState.changes?.condition_type
+    : promotionState.promotion?.condition_type
+  const isSubtotal = conditionType === 1
+  const minimum = Object.hasOwn(formState.changes ?? {}, 'minimum')
+    ? formState.changes.minimum ?? ''
+    : promotionState?.promotion?.minimum ?? ''
+  const rateType = formState.changes?.rate_type ?? promotionState?.promotion?.rate_type
+  const rate = formState.changes?.rate ?? promotionState?.promotion?.rate ?? ''
 
   const [alertState, setAlertState] = useState({ open: false, content: [] })
   const [isShowConditions, setIsShowConditions] = useState(false)
 
   const conditionTypes = [
-    { value: 1, content: <Option>{t('SUBTOTAL', 'Subtotal')}</Option> },
-    { value: 2, content: <Option>{t('PRODUCTS', 'Products')}</Option> },
-    { value: 3, content: <Option>{t('CATEGORIES', 'Categories')}</Option> }
+    { value: 1, label: t('SUBTOTAL', 'Subtotal') },
+    { value: 2, label: t('PRODUCTS', 'Products') },
+    { value: 3, label: t('CATEGORIES', 'Categories') }
   ]
 
   const promotionTypes = [
-    { value: 1, content: <Option>{t('MOBILE_FRONT_SUB_TOTAL', 'Subtotal')}</Option>, enabled: true },
-    {
-      value: 2,
-      content: <Option>{t('DELIVERY_FEE', 'Delivery fee')}</Option>,
-      enabled: (typeof formState.changes?.condition_type !== 'undefined'
-        ? formState.changes?.condition_type
-        : promotionState.promotion?.condition_type) === 1
-    },
-    {
-      value: 3,
-      content: <Option>{t('BUSINESS_SERVICE_FEE', 'Service fee')}</Option>,
-      enabled: (typeof formState.changes?.condition_type !== 'undefined'
-        ? formState.changes?.condition_type
-        : promotionState.promotion?.condition_type) === 1
-    }
+    { value: 1, label: t('MOBILE_FRONT_SUB_TOTAL', 'Subtotal'), enabled: true },
+    { value: 2, label: t('DELIVERY_FEE', 'Delivery fee'), enabled: isSubtotal },
+    { value: 3, label: t('BUSINESS_SERVICE_FEE', 'Service fee'), enabled: isSubtotal }
   ]
 
   const discountTypes = [
-    {
-      value: 1,
-      content: <Option>{t('PERCENTAGE', 'Percentage')}</Option>,
-      enabled: (typeof formState.changes?.condition_type !== 'undefined'
-        ? formState.changes?.condition_type
-        : promotionState.promotion?.condition_type) === 1
-    },
-    { value: 2, content: <Option>{t('PRICE', 'Price')}</Option>, enabled: true }
+    { value: 1, label: t('PERCENTAGE', 'Percentage'), enabled: isSubtotal },
+    { value: 2, label: t('PRICE', 'Price'), enabled: true }
   ]
 
-  const onSubmit = () => {
+  const applyOptions = [
+    { value: 2, label: t('COUPON', 'Coupon') },
+    { value: 1, label: t('DISCOUNT', 'discount') }
+  ]
+
+  const onSubmit = (event) => {
+    event.preventDefault()
+    const errors = [
+      isSubtotal ? true : validatePromotionMinimum(minimum, t),
+      validatePromotionRate(rate, rateType, t)
+    ].filter(message => message !== true)
+    if (errors.length) {
+      setAlertState({ open: true, content: errors })
+      return
+    }
     if (Object.keys(formState.changes).length > 0) {
       if (isAddMode) {
         handleAddPromotion()
@@ -98,46 +90,8 @@ export const EnterprisePromotionRules = (props) => {
     setIsShowConditions(true)
   }
 
-  const handleMaxPercentValidate = () => {
-    const rateType = formState.changes?.rate_type ?? promotionState.promotion?.rate_type
-    if (rateType !== 1) return true
-    const rate = formState.changes?.rate ?? promotionState?.promotion?.rate ?? ''
-    if (parseFloat(rate) <= 100) {
-      return true
-    } else {
-      return t('VALIDATION_ERROR_MAX_NUMERIC', 'The _attribute_ may not be greater than _max_.')
-        .replace('_attribute_', t('PERCENTAGE', 'Percentage'))
-        .replace('_max_', 100)
-    }
-  }
-
-  const handleMinAmountValidate = (value) => {
-    if (value < 1) {
-      return t('VALIDATION_ERROR_MIN_NUMERIC', 'The _attribute_ may not be less than _min_.')
-        .replace('_attribute_', t('MINIMUM_AMOUNT', 'Minimum amount'))
-        .replace('_min_', 1)
-    }
-  }
-
   useEffect(() => {
-    if (Object.keys(formMethods.errors).length > 0) {
-      const content = Object.values(formMethods.errors).map(error => error.message)
-      setAlertState({
-        open: true,
-        content
-      })
-    }
-  }, [formMethods.errors])
-
-  useEffect(() => {
-    const rate = formState.changes?.rate ?? promotionState?.promotion?.rate ?? ''
-    formMethods.setValue('rate', rate)
-  }, [formState.changes?.rate, promotionState?.promotion?.rate])
-
-  useEffect(() => {
-    if ((typeof formState.changes?.condition_type !== 'undefined'
-      ? formState.changes?.condition_type
-      : promotionState.promotion?.condition_type) !== 1) {
+    if (!isSubtotal) {
       // redesign (row 81, PE-19 D10): write only what differs from the current value (pending change or stored record);
       // an unconditional write made opening the section dirty the form
       const current = { ...promotionState.promotion, ...formState.changes }
@@ -150,236 +104,133 @@ export const EnterprisePromotionRules = (props) => {
   }, [formState.changes?.condition_type])
 
   return (
-    <RulesContainer>
-      <FormInput onSubmit={formMethods.handleSubmit(onSubmit)}>
-        <FormInnerContainer>
-          <DiscountContainer>
-            <div>
-              <label>{t('CONDITION_TYPE', 'Condition type')}</label>
-              <Select
-                defaultValue={
-                  typeof formState.changes?.condition_type !== 'undefined'
-                    ? formState.changes?.condition_type
-                    : promotionState.promotion?.condition_type
-                }
-                options={conditionTypes}
-                onChange={val => handleChangeItem({ condition_type: val })}
-              />
-            </div>
-            {(typeof formState.changes?.condition_type !== 'undefined'
-              ? formState.changes?.condition_type
-              : promotionState.promotion?.condition_type) !== 1 && (
-              <div>
-                <label>{t('MINIMUM_PRODUCTS', 'Minimum products')}</label>
-                <Input
-                  name='minimum'
-                  id='minimum_amount'
-                  placeholder={0}
-                  defaultValue={formState.changes?.minimum ?? promotionState?.promotion?.minimum ?? ''}
-                  onChange={handleChangeInput}
-                  onKeyPress={(e) => {
-                    if (!/^[0-9.]$/.test(e.key)) {
-                      e.preventDefault()
-                    }
-                  }}
-                  ref={formMethods.register({
-                    required: t('VALIDATION_ERROR_REQUIRED', 'The _attribute_ field is required.').replace('_attribute_', t('MINIMUM_AMOUNT', 'Minimum amount')),
-                    validate: handleMinAmountValidate
-                  })}
-                  autoComplete='off'
-                  type='number'
-                />
-              </div>
-            )}
-          </DiscountContainer>
-          {(typeof formState.changes?.condition_type !== 'undefined'
-            ? formState.changes?.condition_type
-            : promotionState.promotion?.condition_type) === 1 && (
-            <>
-              <SectionTitle>{t('PROMOTION_TYPES', 'Promotion types')}</SectionTitle>
-              <SelectWrapper>
-                <Select
-                  defaultValue={
-                    (typeof formState.changes?.condition_type !== 'undefined'
-                      ? formState.changes?.condition_type
-                      : promotionState.promotion?.condition_type) !== 1
-                      ? 1
-                      : typeof formState.changes?.target !== 'undefined'
-                        ? formState.changes?.target
-                        : promotionState.promotion?.target
-                  }
-                  options={promotionTypes.filter(promotionType => promotionType.enabled)}
-                  onChange={val => handleChangeItem({ target: val })}
-                />
-              </SelectWrapper>
-            </>
-          )}
-          <DiscountContainer>
-            {(typeof formState.changes?.condition_type !== 'undefined'
-              ? formState.changes?.condition_type
-              : promotionState.promotion?.condition_type) === 1 && (
-              <div>
-                <label>{t('DISCOUNT_TYPE', 'Discount type')}</label>
-                <Select
-                  defaultValue={formState.changes?.rate_type ?? promotionState.promotion?.rate_type}
-                  options={discountTypes.filter(discountType => discountType.enabled)}
-                  onChange={val => handleChangeItem({ rate_type: val })}
-                />
-              </div>
-            )}
-            <div>
-              <label>{(typeof formState.changes?.condition_type !== 'undefined'
-                ? formState.changes?.condition_type
-                : promotionState.promotion?.condition_type) === 1
-                ? t('VALUE', 'Value')
-                : t('FREE_PRODUCTS', 'Free products')}</label>
-              <Input
-                name='rate'
-                id='discount_value'
-                placeholder={0}
-                onChange={handleChangeInput}
-                onKeyPress={(e) => {
-                  if (!/^[0-9.]$/.test(e.key)) {
-                    e.preventDefault()
-                  }
-                }}
-                ref={formMethods.register({
-                  required: t('VALIDATION_ERROR_REQUIRED', 'The _attribute_ field is required.').replace('_attribute_', t('RATE', 'Rate')),
-                  validate: handleMaxPercentValidate
-                })}
-                autoComplete='off'
-              />
-            </div>
-          </DiscountContainer>
-
-          <div role='radiogroup' aria-labelledby='promotion-apply-title' style={{ display: 'contents' }}>
-            <SectionTitle id='promotion-apply-title'>{t('QUESTION_HOW_GOING_APPLIED', 'How it\'s going to be applied?')}</SectionTitle>
-            <CouponContainer>
-              <CouponHeader
-                as='button'
-                type='button'
-                role='radio'
-                aria-checked={(formState.changes?.type === 2 || (!formState?.changes.type && promotionState?.promotion?.type === 2))}
-                tabIndex={radioTabIndex(promotionType === 2, true, isPromotionTypeSet)}
-                onKeyDown={radioGroupKeyDown}
-                active={(formState.changes?.type === 2 || (!formState?.changes.type && promotionState?.promotion?.type === 2))}
-                onClick={() => handleChangeItem({ type: 2 })}
-              >
-                {(formState.changes?.type === 2 || (!formState?.changes.type && promotionState?.promotion?.type === 2))
-                  ? (
-                  <RecordCircleFill aria-hidden='true' />
-                    )
-                  : (
-                  <Circle aria-hidden='true' />
-                    )}
-                <span>{t('COUPON', 'Coupon')}</span>
-              </CouponHeader>
-              {(formState.changes?.type === 2 || (!formState?.changes.type && promotionState?.promotion?.type === 2)) && (
-                <CouponContent>
-                  <CouponCodeContainer>
-                    <label>{t('COUPON_CODE', 'Coupon code')}</label>
-                    <Input
-                      name='coupon'
-                      value={formState.changes?.coupon ?? promotionState?.promotion?.coupon ?? ''}
-                      onChange={e => handleChangeItem({ coupon: e.target.value.replace(/\s+/g, '') })}
-                    />
-                  </CouponCodeContainer>
-                </CouponContent>
-              )}
-            </CouponContainer>
-            <DiscountOption>
-              <CouponHeader
-                as='button'
-                type='button'
-                role='radio'
-                aria-checked={(formState.changes?.type === 1 || (!formState?.changes.type && promotionState?.promotion?.type === 1))}
-                tabIndex={radioTabIndex(promotionType === 1, false, isPromotionTypeSet)}
-                onKeyDown={radioGroupKeyDown}
-                active={(formState.changes?.type === 1 || (!formState?.changes.type && promotionState?.promotion?.type === 1))}
-                onClick={() => handleChangeItem({ type: 1 })}
-              >
-                {(formState.changes?.type === 1 || (!formState?.changes.type && promotionState?.promotion?.type === 1))
-                  ? (
-                  <RecordCircleFill aria-hidden='true' />
-                    )
-                  : (
-                  <Circle aria-hidden='true' />
-                    )}
-                <span>{t('DISCOUNT', 'discount')}</span>
-              </CouponHeader>
-            </DiscountOption>
-          </div>
-          <AutomaticEnableWrapper>
-            <Checkbox
-              checked={
-                typeof formState.changes?.auto !== 'undefined'
-                  ? formState.changes?.auto
-                  : promotionState.promotion?.auto
-              }
-              onChange={e => handleChangeItem({ auto: e.target.checked })}
-            />
-            <span>{t('AUTOMATIC_OFFER', 'Automatic offer')}</span>
-          </AutomaticEnableWrapper>
-          <PublicEnableWrapper>
-            <Checkbox
-              checked={
-                typeof formState.changes?.public !== 'undefined'
-                  ? formState.changes?.public
-                  : promotionState.promotion?.public
-              }
-              onChange={e => handleChangeItem({ public: e.target.checked })}
-            />
-            <div>
-              <p>{t('PUBLIC', 'Public')}</p>
-              <p>{t('USERS_WILL_ABLE_TO_SEE', 'Users will be able to see it')}</p>
-            </div>
-          </PublicEnableWrapper>
-          <RecipientSelect
-            labelKey='SPONSOR'
-            labelFallback='Sponsor'
-            value={formState.changes?.sponsor ?? promotionState.promotion?.sponsor ?? 'business'}
-            onChange={(val) => handleChangeItem({ sponsor: val })}
+    <>
+      <form className='odc-promo-form' onSubmit={onSubmit} noValidate>
+        <div className='odc-rules-row'>
+          <SelectField
+            label={t('CONDITION_TYPE', 'Condition type')}
+            options={conditionTypes}
+            value={conditionType}
+            onValueChange={val => handleChangeItem({ condition_type: val })}
           />
-          <SectionTitle>{t('CONDITIONS', 'Conditions')}</SectionTitle>
-          <CondtionItem
-            active={isShowConditions}
-            onClick={() => hanndleClickApply()}
-          >
-            <div>
-              {isShowConditions ? <RecordCircleFill /> : <Circle />}
-              <span>{t('FRONT_VISUALS_APPLY', 'Apply')}</span>
-            </div>
-            <ChevronRight />
-          </CondtionItem>
-        </FormInnerContainer>
-        <Button
-          borderRadius='8px'
-          color='primary'
-          type='submit'
-          disabled={Object.keys(formState.changes).length === 0 || actionState.loading}
+          {!isSubtotal && (
+            <TextField
+              label={t('MINIMUM_PRODUCTS', 'Minimum products')}
+              name='minimum'
+              id='minimum_amount'
+              placeholder='0'
+              inputMode='numeric'
+              value={minimum}
+              onChange={(value) => handleChangeInput({ target: { name: 'minimum', value } })}
+              autoComplete='off'
+            />
+          )}
+        </div>
+
+        {isSubtotal && (
+          <SelectField
+            label={t('PROMOTION_TYPES', 'Promotion types')}
+            options={promotionTypes.filter(promotionType => promotionType.enabled)}
+            value={typeof formState.changes?.target !== 'undefined' ? formState.changes?.target : promotionState.promotion?.target}
+            onValueChange={val => handleChangeItem({ target: val })}
+          />
+        )}
+
+        <div className='odc-rules-row'>
+          {isSubtotal && (
+            <SelectField
+              label={t('DISCOUNT_TYPE', 'Discount type')}
+              options={discountTypes.filter(discountType => discountType.enabled)}
+              value={formState.changes?.rate_type ?? promotionState.promotion?.rate_type}
+              onValueChange={val => handleChangeItem({ rate_type: val })}
+            />
+          )}
+          <TextField
+            label={isSubtotal ? t('VALUE', 'Value') : t('FREE_PRODUCTS', 'Free products')}
+            name='rate'
+            id='discount_value'
+            placeholder='0'
+            inputMode='decimal'
+            value={rate}
+            onChange={(value) => handleChangeInput({ target: { name: 'rate', value } })}
+            autoComplete='off'
+          />
+        </div>
+
+        <RadioGroup
+          label={t('QUESTION_HOW_GOING_APPLIED', 'How it\'s going to be applied?')}
+          options={applyOptions}
+          value={isPromotionTypeSet ? promotionType : null}
+          onValueChange={(next) => handleChangeItem({ type: Number(next) })}
+        />
+        {promotionType === 2 && (
+          <TextField
+            label={t('COUPON_CODE', 'Coupon code')}
+            name='coupon'
+            value={formState.changes?.coupon ?? promotionState?.promotion?.coupon ?? ''}
+            onChange={(value) => handleChangeItem({ coupon: value.replace(/\s+/g, '') })}
+            autoComplete='off'
+          />
+        )}
+
+        <Checkbox
+          checked={!!(typeof formState.changes?.auto !== 'undefined' ? formState.changes?.auto : promotionState.promotion?.auto)}
+          onCheckedChange={next => handleChangeItem({ auto: next })}
         >
-          {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
-        </Button>
-      </FormInput>
-      <Alert
+          {t('AUTOMATIC_OFFER', 'Automatic offer')}
+        </Checkbox>
+        <Checkbox
+          checked={!!(typeof formState.changes?.public !== 'undefined' ? formState.changes?.public : promotionState.promotion?.public)}
+          onCheckedChange={next => handleChangeItem({ public: next })}
+        >
+          <span className='odc-rules-check-text'>
+            <span>{t('PUBLIC', 'Public')}</span>
+            <span className='odc-rules-hint'>{t('USERS_WILL_ABLE_TO_SEE', 'Users will be able to see it')}</span>
+          </span>
+        </Checkbox>
+
+        <RecipientSelect
+          labelKey='SPONSOR'
+          labelFallback='Sponsor'
+          value={formState.changes?.sponsor ?? promotionState.promotion?.sponsor ?? 'business'}
+          onChange={(val) => handleChangeItem({ sponsor: val })}
+        />
+
+        <div className='odc-promo-field'>
+          <span className='odc-promo-label'>{t('CONDITIONS', 'Conditions')}</span>
+          <Button className='odc-rules-apply' aria-haspopup='dialog' onClick={() => hanndleClickApply()}>
+            <span>{t('FRONT_VISUALS_APPLY', 'Apply')}</span>
+            <ChevronRight className='odc-icon odc-icon-flip' aria-hidden='true' />
+          </Button>
+        </div>
+
+        <div className='odc-promo-panel-actions'>
+          <Button
+            variant='primary'
+            type='submit'
+            disabled={Object.keys(formState.changes).length === 0 || actionState.loading}
+          >
+            {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
+          </Button>
+        </div>
+      </form>
+      <AlertDialog
+        open={alertState.open}
         title={t('PROFILE', 'Profile')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={alertState.open}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      {isShowConditions && (
-        <Modal
-          width='70%'
-          open={isShowConditions}
-          isTopPosition
-          onClose={() => setIsShowConditions(false)}
-        >
-          <EnterprisePromotionConditions {...props} />
-        </Modal>
-      )}
-    </RulesContainer>
+      <Dialog
+        open={isShowConditions}
+        onOpenChange={(next) => { if (!next) setIsShowConditions(false) }}
+        title={t('CONDITIONS', 'Conditions')}
+        closeLabel={t('CLOSE', 'Close')}
+        size='lg'
+      >
+        {isShowConditions && <EnterprisePromotionConditions {...props} />}
+      </Dialog>
+    </>
   )
 }

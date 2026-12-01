@@ -10,10 +10,6 @@ vi.mock('../../../../../../index', () => ({
   useLanguage: () => [null, (_key, fallback) => fallback],
   useUtils: () => [{ getTimeAgo: () => 'now', parseDate: value => value }]
 }))
-vi.mock('react-bootstrap', () => ({
-  OverlayTrigger: ({ children }) => children,
-  Tooltip: ({ children }) => <span>{children}</span>
-}))
 
 import { Logistics } from '..'
 

@@ -18,6 +18,9 @@ import { expect, test } from './fixtures'
 // BusinessPromotionGeneralForm and BusinessPromotionList moved onto Product pieces,
 // their styles.js are gone); ROLE_SIZES 47 -> 23, GLYPH_PRESERVATIONS 9 -> 5,
 // NATIVE 4 -> 3, AS_PRESSED 3 -> 2. The batch keeps its 5 tests.
+// BusinessServiceProfessionalDetail/styles.js lost ActionSelectorWrapper (the detail moved onto
+// Product); the spd-actionselectorwrapper- ids went with it, ROLE_SIZES 23 -> 22, GLYPH_PRESERVATIONS 5 -> 4.
+// the professional row chevron is a Shared/Icon sized by inline-size and block-size, so sp-professionalitemcontainer-svg left (GLYPH_PRESERVATIONS 4 -> 3).
 // This spec is GENERATED from the batch ruleset, not written by hand: with 110
 // migrated declarations, transcribing them by hand is how role tables drift
 // from the rules they are supposed to prove. Every testid, role and canonical
@@ -55,7 +58,6 @@ const CONTROL = [
   'bl-tab-root-14',
   'bl-tab-root-12',
   'bl-actionselectorwrapper-select-list-list-wrapper-div',
-  'spd-actionselectorwrapper-div-div-dropdown-item',
   'sp-addbtn-root',
   'bg-uploadimageicon-span'
 ]
@@ -80,12 +82,10 @@ const PROBED = new Map([
   ...CONTROL_VALUE.map(t => [t, PROBE['control-value']])
 ])
 
-// The 5 declared glyph preservations. A role must never reach any of them.
+// The 3 declared glyph preservations. A role must never reach any of them.
 const GLYPH_PRESERVATIONS = [
   ['bg-shapeboxwrapper-svg', '16px'],
   ['bl-actionselectorwrapper-select-div-first-child-svg', '20px'],
-  ['spd-actionselectorwrapper-button-svg', '20px'],
-  ['sp-professionalitemcontainer-svg', '18px'],
   ['sp-checkwrapper-span-svg', '16px']
 ]
 
@@ -112,7 +112,7 @@ for (const mode of ['light', 'dark']) {
     await page.goto(batchUrl(`mode=${mode}`))
     const surface = page.getByTestId('stores-b8-styles')
 
-    expect(ROLE_SIZES.length, 'every migrated site must be asserted').toBe(23)
+    expect(ROLE_SIZES.length, 'every migrated site must be asserted').toBe(22)
     for (const [testid, size] of ROLE_SIZES) {
       await expect(surface.getByTestId(testid).first(), testid).toHaveCSS('font-size', size)
     }
@@ -134,7 +134,7 @@ for (const mode of ['light', 'dark']) {
   })
 }
 
-test('the 5 declared glyph preservations keep their literal size', async ({ page }) => {
+test('the 3 declared glyph preservations keep their literal size', async ({ page }) => {
   await page.goto(batchUrl('mode=light'))
   const surface = page.getByTestId('stores-b8-styles')
   for (const [testid, size] of GLYPH_PRESERVATIONS) {

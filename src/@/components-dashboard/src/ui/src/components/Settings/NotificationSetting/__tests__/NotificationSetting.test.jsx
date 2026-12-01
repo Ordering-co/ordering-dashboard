@@ -9,10 +9,6 @@ vi.mock('../../../../../../index', () => ({
   SettingsList: ({ UIComponent, ...props }) => <UIComponent {...props} />
 }))
 
-vi.mock('../../../Shared', () => ({
-  Alert: () => null
-}))
-
 vi.mock('../../SettingsSelectUI', () => ({ SettingsSelectUI: () => null }))
 vi.mock('../../SettingsCustomBlocks', () => ({ SettingsCustomBlocks: () => null }))
 

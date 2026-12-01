@@ -30,7 +30,9 @@ export const DriverGroupDeliveryDetails = (props) => {
   const storedEnabledRef = useRef({})
 
   /**
-   * Method to get the deliveryzones from the API
+   * Method to get the deliveryzones from the API. `circle_center` is asked for because the API leaves it out otherwise: it is what tells a
+   * circle centered on each store from a fixed one. Nothing else of the list is asked for: the screens read no relation of a zone
+   * (`driver_group` is only added by the API when `params` is empty or names it).
    */
   const getDeliveryZones = async () => {
     setZoneList(prev => ({ ...prev, loading: true, error: null }))
@@ -42,7 +44,7 @@ export const DriverGroupDeliveryDetails = (props) => {
           Authorization: `Bearer ${session.token}`
         }
       }
-      const response = await fetch(`${ordering.root}/drivergroups/${drivergroup?.id}/deliveryzones`, requestOptions)
+      const response = await fetch(`${ordering.root}/drivergroups/${drivergroup?.id}/deliveryzones?params=circle_center`, requestOptions)
       const content = await response.json()
       if (!content.error) {
         setZoneList({

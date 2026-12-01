@@ -1,20 +1,17 @@
 import React, { useEffect, useState, useRef } from 'react'
+import { ConfirmDialog, IconButton, Menu, Skeleton } from '../../Shared/Product'
+import { ChevronRight, Ellipsis, Mail, Maximize2, Minimize2, Phone, UserRound } from '../../Shared/Icon'
 import { useLocation } from 'react-router-dom'
 import {
   UserDetails as UserDetailsController,
   useLanguage,
   useUtils
 } from '../../../../../index'
-import { useTheme } from 'styled-components'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Envelope, Phone, ThreeDots, PersonFill, ChevronRight, ArrowsAngleContract, ArrowsAngleExpand } from 'react-bootstrap-icons'
-import { Dropdown, DropdownButton } from 'react-bootstrap'
 import { UserDetails } from '../UserDetails'
 import { CustomerCashWallet } from '../CustomerCashWallet'
 import { UserMetaFields } from '../UserMetaFields'
-import { Confirm, SideBar } from '../../Shared'
-import { IconButton, Switch } from '../../../styles'
+import { SideBar } from '../../Shared'
+import { Switch } from '../../../styles'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
 
 import {
@@ -45,13 +42,16 @@ const CustomerDetailsUI = (props) => {
   } = props
 
   const query = new URLSearchParams(useLocation().search)
-  const theme = useTheme()
   const [, t] = useLanguage()
   const [{ optimizeImage }] = useUtils()
   const { width } = useWindowSize()
   const firstRender = useRef(true)
   const [showOption, setShowOption] = useState(null)
-  const [confirm, setConfirm] = useState({ open: false, content: null, handleOnAccept: null })
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const deleteInFlight = useRef(false)
+  const actionsTriggerRef = useRef(null)
+  const pendingDelete = useRef(null)
   const [isOpenMenu, setIsOpenMenu] = useState(false)
   const [menuMoveDistance, setMenuMoveDistance] = useState(0)
   const [isExpand, setIsExpand] = useState(false)
@@ -64,15 +64,32 @@ const CustomerDetailsUI = (props) => {
     { key: 'points_wallet', value: t('POINTS_WALLET', 'Points wallet'), enabled: true }
   ]
 
-  const onDeleteCustomer = () => {
-    setConfirm({
-      open: true,
-      content: t('QUESTION_DELETE_USER', 'Are you sure that you want to delete this user?'),
-      handleOnAccept: () => {
-        setConfirm({ ...confirm, open: false })
-        handleDeleteUser()
-      }
-    })
+  const openDeleteDialog = () => {
+    if (deleteInFlight.current) return
+    pendingDelete.current = handleDeleteUser
+    // The menu item disappears when selected, so the dialog should restore the menu trigger.
+    actionsTriggerRef.current?.focus()
+    setDeleteOpen(true)
+  }
+
+  const closeDeleteDialog = () => {
+    if (deleteInFlight.current) return
+    pendingDelete.current = null
+    setDeleteOpen(false)
+  }
+
+  const confirmDelete = async () => {
+    const deleteUser = pendingDelete.current
+    if (!deleteUser || deleteInFlight.current) return
+    deleteInFlight.current = true
+    setDeleteBusy(true)
+    try {
+      await deleteUser()
+    } finally {
+      deleteInFlight.current = false
+      setDeleteBusy(false)
+      closeDeleteDialog()
+    }
   }
 
   const handleClickMenu = (key, isInitialRender) => {
@@ -127,14 +144,14 @@ const CustomerDetailsUI = (props) => {
             <UserName>
               {userState?.loading
                 ? (
-                <Skeleton width={150} />
+                <Skeleton size='calc(6 * var(--od-space-6))' />
                   )
                 : (
                 <span className='customer-name'>{userState.user?.name} {userState.user?.lastname}</span>
                   )}
               {userState?.loading
                 ? (
-                <Skeleton width={50} style={{ margin: '0px 5px' }} />
+                <Skeleton size='calc(2 * var(--od-space-6))' />
                   )
                 : (
                 <>
@@ -156,7 +173,7 @@ const CustomerDetailsUI = (props) => {
 
             {!!userState.user?.email_verified && (
               <VerifiedItem>
-                <Envelope />
+                <Mail />
                 {t('VERIFIED', 'Verified')}
               </VerifiedItem>
             )}
@@ -164,25 +181,21 @@ const CustomerDetailsUI = (props) => {
           <RightHeader>
             {width > 576 && !isOpenMenu && (
               <IconButton
-                color='black'
+                icon={isExpand ? Minimize2 : Maximize2}
+                label={isExpand ? t('COLLAPSE', 'Collapse') : t('EXPAND', 'Expand')}
                 onClick={() => expandSidebar()}
-              >
-                {isExpand ? <ArrowsAngleContract /> : <ArrowsAngleExpand />}
-              </IconButton>
+              />
             )}
             <ActionSelectorWrapper>
-              <DropdownButton
-                menuAlign={theme?.rtl ? 'left' : 'right'}
-                title={<ThreeDots />}
-                id={theme?.rtl ? 'dropdown-menu-align-left' : 'dropdown-menu-align-right'}
-              >
-                <Dropdown.Item onClick={() => handleClickMenu('metafields')}>
-                  {t('CUSTOM_FIELDS', 'Custom fields')}
-                </Dropdown.Item>
-                <Dropdown.Item onClick={() => onDeleteCustomer()}>
-                  {t('DELETE', 'Delete')}
-                </Dropdown.Item>
-              </DropdownButton>
+              <Menu
+                icon={Ellipsis}
+                label={t('MORE_ACTIONS', 'More actions')}
+                triggerProps={{ ref: actionsTriggerRef }}
+                items={[
+                  { key: 'custom_fields', label: t('CUSTOM_FIELDS', 'Custom fields'), onSelect: () => handleClickMenu('metafields') },
+                  { key: 'delete', label: t('DELETE', 'Delete'), tone: 'danger', onSelect: openDeleteDialog }
+                ]}
+              />
             </ActionSelectorWrapper>
           </RightHeader>
         </HeaderContainer>
@@ -198,7 +211,7 @@ const CustomerDetailsUI = (props) => {
               <img src={optimizeImage(userState.user?.photo, 'w_220,c_limit')} alt='' />
                     )
                   : (
-              <PersonFill />
+              <UserRound />
                     )
               )}
         </PhotoWrapper>
@@ -219,17 +232,23 @@ const CustomerDetailsUI = (props) => {
           ))}
         </MenusContainer>
       </DetailsContainer>
-      <Confirm
-        width='700px'
+      <ConfirmDialog
+        open={deleteOpen}
+        tone='danger'
+        busy={deleteBusy}
+        size='lg'
         title={t('WEB_APPNAME', 'Ordering')}
-        content={confirm.content}
-        acceptText={t('ACCEPT', 'Accept')}
-        open={confirm.open}
-        onClose={() => setConfirm({ ...confirm, open: false })}
-        onCancel={() => setConfirm({ ...confirm, open: false })}
-        onAccept={confirm.handleOnAccept}
-        closeOnBackdrop={false}
-      />
+        closeLabel={t('CLOSE', 'Close')}
+        cancelLabel={t('CANCEL', 'Cancel')}
+        confirmLabel={t('ACCEPT', 'Accept')}
+        scrimDismissible={false}
+        returnFocus={actionsTriggerRef}
+        preferReturnFocus
+        onCancel={closeDeleteDialog}
+        onConfirm={confirmDelete}
+      >
+        {t('QUESTION_DELETE_USER', 'Are you sure that you want to delete this user?')}
+      </ConfirmDialog>
 
       {isOpenMenu && (
         <SideBar

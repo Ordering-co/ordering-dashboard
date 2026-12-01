@@ -1,0 +1,164 @@
+/*
+ * Product customization form of the Create custom order wizard (redesign ): the frame, the image heights, the
+ * comment and the sticky action bar. They hold the breakpoints, which a styled-components file cannot (the literal guard
+ * reads the media query of a .js file as a literal length), so they live here; the rest of the form is in styles.js.
+ * Values come from --od-* and --od-x-* only. The quantity field (Product TextField), the steppers (Product IconButton),
+ * the unit switch and the Add button (Product Button) and the comment (Product TextArea) draw their own border, radius,
+ * ring and disabled state: this file only lays them out. `--pf-gutter` is the side padding of the form; the full-bleed
+ * image, the divider and the action bar read it so they always reach the dialog edge.
+ */
+
+.odc-pf {
+  --pf-gutter: var(--od-space-4);
+  position: relative;
+  padding: var(--pf-gutter);
+}
+
+@media (min-width: 768px) {
+  .odc-pf { block-size: 100%; }
+}
+
+@media (min-width: 769px) {
+  .odc-pf { --pf-gutter: var(--od-space-5); }
+}
+
+@media (min-width: 1200px) {
+  .odc-pf {
+    flex-wrap: nowrap;
+    padding-block-end: 0;
+  }
+
+  .odc-pf:not([data-kiosk]) { max-block-size: 70vh; }
+}
+
+/* The hero image: 256px, 320px from 576px (8 and 10 control heights). */
+.odc-pf .mySwiper2 { block-size: calc(var(--od-x-control-height) * 8); }
+
+@media (min-width: 576px) {
+  .odc-pf .mySwiper2 { block-size: calc(var(--od-x-control-height) * 10); }
+}
+
+/* ── Special comment ── */
+.odc-pf-comment {
+  display: flex;
+  flex-direction: column;
+  margin-block-end: calc(var(--od-space-8) * 2);
+}
+
+.odc-pf-comment .odc-field { margin-block-start: var(--od-space-2); }
+
+@media (min-width: 577px) {
+  .odc-pf-comment { margin-block-end: var(--od-space-8); }
+}
+
+@media (min-width: 769px) {
+  .odc-pf-comment {
+    margin-block-end: 0;
+    padding-block-end: var(--od-x-space-2-5);
+  }
+}
+
+/* ── Action bar: total, quantity, Add ── */
+.odc-pf-actions {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  z-index: calc(var(--od-x-layer-notice) - 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 100%;
+  padding-block: var(--od-x-space-2-5);
+  background-color: var(--od-x-dialog-bg);
+}
+
+.odc-pf-actions .price {
+  padding-block-start: var(--od-x-space-2-5);
+  color: var(--od-text);
+}
+
+.odc-pf-actions .price h4 {
+  margin: 0;
+  font-size: var(--od-type-title-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-pf-actions .price span {
+  color: var(--od-danger-functional);
+  font-size: var(--od-type-control-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-pf-actions .price-amount-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--od-space-2);
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+.odc-pf-actions .incdec-control {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--od-space-2);
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+
+.odc-pf-actions .qty-field {
+  flex: 1;
+  min-inline-size: calc(var(--od-x-control-height) * 2);
+}
+
+.odc-pf-actions .qty { text-align: center; }
+
+.odc-pf-actions .add {
+  inline-size: 90%;
+  margin-block-start: var(--od-x-space-2-5);
+}
+
+.odc-pf-actions .add.soldout {
+  inline-size: 100%;
+  pointer-events: none;
+}
+
+/* With errors the Add button looks muted, as the legacy one did, but a press still scrolls to the first error. */
+.odc-pf-actions .odc-btn.add.disabled {
+  border-color: var(--od-border);
+  background: var(--od-surface-subtle);
+  color: var(--od-x-text-subtle);
+}
+
+@media (min-width: 577px) {
+  .odc-pf-actions { position: sticky; }
+}
+
+@media (min-width: 1200px) {
+  .odc-pf-actions {
+    flex-direction: row;
+    justify-content: space-between;
+    inline-size: calc(100% + var(--pf-gutter) * 2);
+    margin-inline-start: calc(var(--pf-gutter) * -1);
+    padding-inline: var(--pf-gutter);
+    border-block-start: var(--od-x-hairline) solid var(--od-border);
+  }
+
+  .odc-pf-actions[data-column] { flex-direction: column; }
+  .odc-pf-actions[data-column] .price-amount-block { margin-block-end: var(--od-space-4); }
+
+  .odc-pf-actions .price { inline-size: 25%; }
+
+  .odc-pf-actions .add {
+    inline-size: 35%;
+    margin-block-start: 0;
+  }
+
+  .odc-pf-actions .incdec-control { margin-inline-end: 18%; }
+  .odc-pf-actions .incdec-control.show-weight-unit { inline-size: 40%; }
+}

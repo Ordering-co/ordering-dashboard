@@ -6,7 +6,6 @@ import theme from '~/theme.json'
 import { ZoneEditor } from './ZoneEditor'
 const native = vi.hoisted(() => ({ props: null, mounts: 0 }))
 vi.mock('../../../../../contexts/LanguageContext', () => ({ useLanguage: () => [{}, (key, fallback) => fallback] }))
-vi.mock('./styles', () => ({ ZoneMapFrame: 'div', Field: 'label', Button: 'button', TextButton: 'button', Row: 'div' }))
 vi.mock('./useOnboardingMaps', () => ({ useOnboardingMaps: key => ({ status: key ? 'ready' : 'error', retry: vi.fn() }) }))
 vi.mock('../../../../../components/BusinessZoneGoogleMaps', () => ({ BusinessZoneGoogleMaps: props => { native.props = props; React.useEffect(() => { native.mounts++ }, []); return <div>Native zone map</div> } }))
 afterEach(() => { cleanup(); native.props = null; native.mounts = 0 })

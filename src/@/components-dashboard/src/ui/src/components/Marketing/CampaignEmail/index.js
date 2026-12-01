@@ -1,24 +1,11 @@
 import React, { useState, useEffect, useMemo, useId } from 'react'
 import { useLanguage } from '../../../../../index'
-import { Input, Button } from '../../../styles'
-import { Alert } from '../../Shared'
+import { AlertDialog, Button, TextField } from '../../Shared/Product'
 import { RichHtmlEditor } from '../../Shared/RichHtmlEditor'
 import { getUtils } from './utils'
 import { EmailPreviewFrame } from '../../CartRecovery/RecoveryRules/EmailPreviewFrame'
-
-import {
-  Container,
-  InputWrapper,
-  EmailPreviewWrapper,
-  EmailPreviewHeader,
-  PointGroup,
-  EmailPreviewContent,
-  ButtonWrapper,
-  WrapperEditor,
-  Preview,
-  Description,
-  ContactWrapper
-} from './styles'
+import { SaveFoot, SetupGate, WindowPreview } from './ContactParts'
+import './campaign-contact.css'
 
 const CampaignEmailUI = (props) => {
   const {
@@ -122,22 +109,13 @@ const CampaignEmailUI = (props) => {
   }, [isEnableConfig])
 
   const emailPreview = (
-    <EmailPreviewWrapper>
-      <EmailPreviewHeader>
-        <PointGroup>
-          <div />
-          <div />
-          <div />
-        </PointGroup>
-      </EmailPreviewHeader>
-      <EmailPreviewContent>
-        <h2>{contactState?.changes?.contact_data?.title || ''}</h2>
-        {/* the body is painted in a sandboxed iframe (no scripts), never injected into the app */}
-        <Preview>
-          <EmailPreviewFrame body={contactState?.changes?.contact_data?.body || ''} />
-        </Preview>
-      </EmailPreviewContent>
-    </EmailPreviewWrapper>
+    <WindowPreview>
+      <h2>{contactState?.changes?.contact_data?.title || ''}</h2>
+      {/* the body is painted in a sandboxed iframe (no scripts), never injected into the app */}
+      <div className='odc-ccontact-email'>
+        <EmailPreviewFrame body={contactState?.changes?.contact_data?.body || ''} />
+      </div>
+    </WindowPreview>
   )
 
   // redesign CA-B2 (decision 3): facsimile only, read-only, no gate and no editor
@@ -145,74 +123,49 @@ const CampaignEmailUI = (props) => {
 
   return (
     <>
-      <>
-        <Container>
-          {!isEnableConfig && (
-            <>
-              <ContactWrapper>
-                <p>{t('IF_YOU_NEED_HELP_WITH_SETUP_CONTACT_SUPPORT_TEAM', 'If you need help with your setup, contact our support team.')}</p>
-                <Button color='primary' outline onClick={() => window.open('https://www.ordering.co/contact/', '_blank', 'noopener,noreferrer')}>{t('TECH_SUPPORT', 'Tech Support')}</Button>
-              </ContactWrapper>
-              <Description>
-                <span onClick={() => window.open('https://docs.ordering.co/docs/products/dashboard/settings/pro/white-label/', '_blank', 'noopener,noreferrer')}>
-                  {t('SMTP_SETTINGS_LINK_DESC', 'You need to complete SMTP configuration first')}
-                </span>
-              </Description>
-            </>
-          )}
-          {isEnableConfig && (
-            <>
-              <InputWrapper>
-                <div className='container-title'>
-                  <label htmlFor={`${fieldId}-title`}>{t('TITLE', 'Title')}</label>
-                  <Button color='primary' onClick={() => handleSetDefaultContent()}>{t('USE_DEFAULT_TEMPLATE', 'Use default template')}</Button>
-                </div>
-                <Input
-                  name='title'
-                  id={`${fieldId}-title`}
-                  placeholder={t('TITLE', 'Title')}
-                  value={contactState?.changes?.contact_data?.title ?? ''}
-                  onChange={handleChangeData}
-                />
-              </InputWrapper>
-              <InputWrapper>
-                <label id={`${fieldId}-body-label`}>{t('MESSAGES', 'Messages')}</label>
-                <WrapperEditor role='group' aria-labelledby={`${fieldId}-body-label`}>
-                  <RichHtmlEditor
-                    linkAsButton
-                    video={false}
-                    label={t('MESSAGES', 'Messages')}
-                    placeholder={t('EMAIL_CONTENT', 'Email content')}
-                    value={contactState?.changes?.contact_data?.body ?? ''}
-                    onChange={html => handleChangeContact('body', html)}
-                  />
-                </WrapperEditor>
-              </InputWrapper>
-              {emailPreview}
-            </>
-          )}
-        </Container>
-        {isEnableConfig && !hideActions && (
-          <ButtonWrapper>
-            <Button
-              color='primary'
-              onClick={handleSaveEmail}
-              disabled={contactState.loading}
-            >
-              {isAddMode ? t('ADD', 'Add') : t('SAVE', 'Save')}
-            </Button>
-          </ButtonWrapper>
-        )}
-      </>
+      {!isEnableConfig && (
+        <SetupGate
+          url='https://docs.ordering.co/docs/products/dashboard/settings/pro/white-label/'
+          linkText={t('SMTP_SETTINGS_LINK_DESC', 'You need to complete SMTP configuration first')}
+        />
+      )}
+      {isEnableConfig && (
+        <>
+          <div className='odc-ccontact'>
+            <div className='odc-ccontact-tools'>
+              <Button size='sm' onClick={() => handleSetDefaultContent()}>{t('USE_DEFAULT_TEMPLATE', 'Use default template')}</Button>
+            </div>
+            <TextField
+              label={t('TITLE', 'Title')}
+              name='title'
+              placeholder={t('TITLE', 'Title')}
+              value={contactState?.changes?.contact_data?.title ?? ''}
+              onChange={value => handleChangeData({ target: { name: 'title', value } })}
+            />
+            <div className='odc-ccontact-group' role='group' aria-labelledby={`${fieldId}-body-label`}>
+              <span id={`${fieldId}-body-label`} className='odc-field-label'>{t('MESSAGES', 'Messages')}</span>
+              <RichHtmlEditor
+                linkAsButton
+                video={false}
+                label={t('MESSAGES', 'Messages')}
+                placeholder={t('EMAIL_CONTENT', 'Email content')}
+                value={contactState?.changes?.contact_data?.body ?? ''}
+                onChange={html => handleChangeContact('body', html)}
+              />
+            </div>
+            {emailPreview}
+          </div>
+          {!hideActions && <SaveFoot isAddMode={isAddMode} loading={contactState.loading} onSave={handleSaveEmail} />}
+        </>
+      )}
       {!hideActions && (
-        <Alert
+        <AlertDialog
           title={t('CAMPAIGN', 'Campaign')}
           content={alertState.content}
-          acceptText={t('ACCEPT', 'Accept')}
+          confirmLabel={t('ACCEPT', 'Accept')}
+          closeLabel={t('CLOSE', 'Close')}
           open={alertState.open}
-          onClose={() => closeAlert()}
-          onAccept={() => closeAlert()}
-          closeOnBackdrop={false}
+          onClose={closeAlert}
         />
       )}
     </>

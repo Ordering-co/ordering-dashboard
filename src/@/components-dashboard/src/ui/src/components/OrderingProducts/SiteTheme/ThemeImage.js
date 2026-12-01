@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react'
 import { useLanguage, DragAndDrop, ExamineClick, useToast, ToastType } from '../../../../../index'
-import { Alert, ImageCrop, Modal } from '../../Shared'
-import { Button, Skeleton } from '../../Shared/Product'
+import { ImageCrop } from '../../Shared'
+import { AlertDialog, Button, Dialog, Skeleton } from '../../Shared/Product'
 import { bytesConverter } from '../../../utils'
 import './site-theme.css'
 
@@ -121,30 +121,28 @@ export const ThemeImage = (props) => {
           </DragAndDrop>
         </ExamineClick>
       </div>
-      <Alert
+      <AlertDialog
         title={t('ORDERING_PRODUCTS', 'Ordering products')}
         content={alertState.content}
-        acceptText={t('ACCEPT', 'Accept')}
+        closeLabel={t('CLOSE', 'Close')}
+        confirmLabel={t('ACCEPT', 'Accept')}
         open={alertState.open}
         onClose={() => setAlertState({ open: false, content: [] })}
-        onAccept={() => setAlertState({ open: false, content: [] })}
-        closeOnBackdrop={false}
       />
-      {cropState?.open && (
-        <Modal
-          width='var(--od-x-dialog-lg)' /* was 700px: the literal guard wants tokens (720px) */
-          height='80vh'
-          padding='var(--od-space-5)' /* was 30px (24px) */
-          title={t('IMAGE_CROP', 'Image crop')}
-          open={cropState?.open}
-          onRemove={() => setCropState({ ...cropState, open: false })}
-        >
+      <Dialog
+        open={!!cropState?.open}
+        onOpenChange={(next) => { if (!next) setCropState({ ...cropState, open: false }) }}
+        size='lg'
+        title={t('IMAGE_CROP', 'Image crop')}
+        closeLabel={t('CLOSE', 'Close')}
+      >
+        {cropState?.open && (
           <ImageCrop
             photo={cropState?.data}
             handleChangePhoto={handleChangePhoto}
           />
-        </Modal>
-      )}
+        )}
+      </Dialog>
     </>
   )
 }

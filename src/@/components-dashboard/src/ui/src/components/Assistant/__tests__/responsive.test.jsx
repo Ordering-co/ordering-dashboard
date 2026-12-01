@@ -115,32 +115,32 @@ describe('assistant and support visibility', () => {
 })
 
 describe('assistant launcher', () => {
-  it.each([320, 390, 900, 1600])('opens Mia and returns after closing at %ipx', (width) => {
+  it.each([320, 390, 900, 1600])('opens the assistant and returns after closing at %ipx', (width) => {
     vi.stubGlobal('innerWidth', width)
     assistant.isOpen = false
     const view = renderWithProviders(<AssistantPanel />, { theme })
-    fireEvent.click(screen.getByRole('button', { name: 'Mia' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
     expect(assistant.setOpen).toHaveBeenCalledWith(true)
     assistant.isOpen = true
     view.rerender(<AssistantPanel />)
-    expect(screen.queryByRole('button', { name: 'Mia' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull()
     expect(screen.getByRole('complementary')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Close assistant' }))
     expect(assistant.setOpen).toHaveBeenLastCalledWith(false)
     assistant.isOpen = false
     view.rerender(<AssistantPanel />)
-    expect(screen.getByRole('button', { name: 'Mia' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ask AI' })).toBeInTheDocument()
   })
 
   it('does not show a launcher for unavailable projects or on the full page', () => {
     assistant.isOpen = false
     assistant.isAvailable = false
     const view = renderWithProviders(<AssistantPanel />, { theme })
-    expect(screen.queryByRole('button', { name: 'Mia' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull()
     view.unmount()
     assistant.isAvailable = true
     renderWithProviders(<AssistantPanel />, { theme, initialEntries: ['/assistant'] })
-    expect(screen.queryByRole('button', { name: 'Mia' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull()
   })
 })
 

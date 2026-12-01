@@ -3,7 +3,7 @@ import { useApi, useLanguage, useSession } from '../../../../../index'
 import { Select } from '../../../styles/Select'
 import { Select as FirstSelect } from '../../../styles/Select/FirstSelect'
 import { MultiSelect } from '../../../styles/MultiSelect'
-import { Alert } from '../../Shared'
+import { AlertDialog } from '../../Shared/Product'
 import { useSelectSurface } from '../../Shared/UI/selectPlacement'
 import { OrderStatusRegressionModal } from '../OrderStatusRegressionModal'
 import { getHiddenOrderStatuses, isFinalOrderStatusLocked } from '../../../utils'
@@ -575,14 +575,13 @@ export const OrderStatusTypeSelector = (props) => {
             />
             )}
         {!hideErrorAlert && (
-          <Alert
+          <AlertDialog
             title={t('WEB_APPNAME', 'Ordering')}
+            closeLabel={t('CLOSE', 'Close')}
+            confirmLabel={t('ACCEPT', 'Accept')}
             content={alertState.content}
-            acceptText={t('ACCEPT', 'Accept')}
             open={alertState.open}
             onClose={() => setAlertState({ open: false, content: [] })}
-            onAccept={() => setAlertState({ open: false, content: [] })}
-            closeOnBackdrop={false}
           />
         )}
         <OrderStatusRegressionModal

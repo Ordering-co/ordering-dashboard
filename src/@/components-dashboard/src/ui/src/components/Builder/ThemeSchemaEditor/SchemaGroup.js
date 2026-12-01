@@ -14,7 +14,6 @@ import {
   errorsUnder,
   formatText,
   getAt,
-  getIn,
   infoOf,
   isClamped,
   isHidden,
@@ -25,6 +24,7 @@ import {
   meets,
   orderedChildren,
   parseAlias,
+  readResolved,
   readTheme,
   resolvedAt,
   resolveValue,
@@ -55,6 +55,9 @@ import './theme-editor.css'
 export const invalidText = (t, codes, { stored = false, kind = 'web' } = {}) => {
   const ends = (end) => codes.some(code => String(code).endsWith(end))
   if (stored && codes.every(isClamped)) return byKind(kind, t('BUILDER_THEME_CLAMPED_STORED', 'It was saved outside the range this version of the website takes and was set to the closest limit. It’s saved like that when you save.'), t('BUILDER_APP_THEME_CLAMPED_STORED', 'It was saved outside the range this version of the app takes and was set to the closest limit. It’s saved like that when you save.'))
+  if (ends('main_store.required')) return t('BUILDER_THEME_SITE_MAIN_STORE_MENU_FIRST', 'Choose the main store: customers browse its menu first.')
+  // The main store was turned off after it was chosen (the API's `main_store.unavailable`)
+  if (ends('main_store.unavailable')) return t('BUILDER_THEME_SITE_MAIN_STORE_UNAVAILABLE', 'That store is turned off. Choose another one.')
   const why = ends('.alpha')
     ? t('BUILDER_THEME_INVALID_ALPHA', 'This color can’t be transparent. Choose an opaque one.')
     : ends('.alias')
@@ -117,7 +120,7 @@ export const shownValue = (ctx, path, read) => {
   // A value with a name for none (`labels.unset`: "Same as pressed") shows that name while the
   // theme has none, whatever resolve fills in for it; unless it inherits a component's
   if ((read.value === null || read.value === undefined) && editorOf(getAt(ctx.schema, path)).labels?.unset && ctx.sources?.[key] !== 'inherited') return read.value
-  const served = getIn(ctx.resolved, read.themeKeys)
+  const served = readResolved(ctx, read.themeKeys)
   if (served === undefined || same(resolveValue(ctx, read.value), served)) return read.value
   // A token is the level itself: it shows what it is, never an alias (its own name)
   if (splitPath(path)[0] === 'tokens') return served
@@ -170,6 +173,9 @@ export const NodeField = ({ ctx, path, pairPath }) => {
   const stored = refused.length ? false : errorsIn(ctx.storedErrors).length > 0
   const errors = stored ? errorsIn(ctx.storedErrors) : refused
   const errorCodes = errors.map(key => (stored ? ctx.storedErrors : fieldErrors)[key])
+  const notice = ctx.fieldNotice?.(path, read.value)
+  const noticeId = `${errorId}-notice`
+  const describedBy = [errors.length && errorId, notice && noticeId].filter(Boolean).join(' ') || undefined
   // A read-only value isn't the editor's to change: no changed mark, no reset
   const own = (read.own && !isReadOnly(schema, path)) || (pair?.own && !isReadOnly(schema, pairPath))
   // Where the value comes from (`resolve`'s sources): the component it inherits from, or a group's component
@@ -203,7 +209,7 @@ export const NodeField = ({ ctx, path, pairPath }) => {
         fallback={nodeRead.fallback}
         onChange={change}
         invalid={errors.length > 0}
-        describedBy={errors.length ? errorId : undefined}
+        describedBy={describedBy}
         choose={choose}
       />
     )
@@ -227,6 +233,7 @@ export const NodeField = ({ ctx, path, pairPath }) => {
           </span>
         )}
         {info && <small className='odc-te-info'>{formatText(t, info)}</small>}
+        {notice && <small className='odc-te-info' data-tone='warning' id={noticeId} role='status'>{notice}</small>}
       </span>
       <fieldset className='odc-te-fieldset' disabled={disabled}>
         {pair
@@ -311,7 +318,7 @@ const MatrixRows = ({ ctx, paths }) => {
                 const cellLabel = `${name}: ${columnLabel(columns[index])}`
                 if (!read) {
                   // Not in the schema: what the API works out for it, if anything, to read
-                  const computed = isNode(getAt(schema, cell)) ? undefined : getIn(ctx.resolved, themePathOf(cell))
+                  const computed = isNode(getAt(schema, cell)) ? undefined : readResolved(ctx, themePathOf(cell))
                   if (computed !== undefined && computed !== null && typeof computed !== 'object') return <ComputedValue key={index} t={t} label={cellLabel} value={computed} />
                   return <span key={index} className='odc-te-empty' aria-hidden='true'>—</span>
                 }
@@ -334,9 +341,10 @@ const MatrixRows = ({ ctx, paths }) => {
 /**
  * A card of the schema (`groups[]`, a section's group): its title and help,
  * the switch in its header (`toggle`), and its paths: nodes as rows (a
- * matrix with `control: matrix`), groups as their own cards below.
+ * matrix with `control: matrix`), groups as their own cards below. `lead` goes
+ * before the rows (a notice about the whole card), `children` after them.
  */
-export const GroupCard = ({ ctx: outerCtx, group }) => {
+export const GroupCard = ({ ctx: outerCtx, group, lead, children }) => {
   const { t, schema, setValue } = outerCtx
   const [open, setOpen] = useState(group.open !== false)
   const id = useId()
@@ -388,7 +396,7 @@ export const GroupCard = ({ ctx: outerCtx, group }) => {
               {group.info && <p>{formatText(t, group.info)}</p>}
             </header>
           )}
-        {(!collapsible || open) && body}
+        {(!collapsible || open) && <>{lead && <div className='odc-te-lead'>{lead}</div>}{body}{children}</>}
       </section>
       {(!collapsible || open) && !matrix && groups.map(path => <SchemaGroup key={path} ctx={ctx} path={path} titled />)}
     </>

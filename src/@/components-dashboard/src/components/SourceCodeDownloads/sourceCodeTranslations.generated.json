@@ -545,6 +545,20 @@
     "bg": "Незадължителни инструменти",
     "tr": "İsteğe bağlı araçlar"
   },
+  "SOURCE_CODE_ORDERING_WEBSITE_DESCRIPTION": {
+    "en": "Online ordering for marketplaces, brands and franchises, and single restaurants.",
+    "es": "Pedidos en línea para marketplaces, marcas y franquicias, y restaurantes individuales.",
+    "fr": "Commandes en ligne pour les marketplaces, les enseignes et franchises, et les restaurants indépendants.",
+    "it": "Ordini online per marketplace, marchi e franchising e singoli ristoranti.",
+    "de": "Online-Bestellungen für Marktplätze, Marken und Franchises sowie einzelne Restaurants.",
+    "pt": "Pedidos online para marketplaces, marcas e franquias e restaurantes individuais.",
+    "da": "Onlinebestilling til markedspladser, brands og franchiser samt enkeltstående restauranter.",
+    "nl": "Online bestellen voor marktplaatsen, merken en franchises, en zelfstandige restaurants.",
+    "ar": "طلبات عبر الإنترنت للأسواق الإلكترونية والعلامات التجارية والامتيازات والمطاعم الفردية.",
+    "el": "Online παραγγελίες για marketplaces, εμπορικά σήματα και franchise, και μεμονωμένα εστιατόρια.",
+    "bg": "Онлайн поръчки за маркетплейси, марки и франчайзи и самостоятелни ресторанти.",
+    "tr": "Pazaryerleri, markalar ve franchise’lar ile tekil restoranlar için online sipariş."
+  },
   "SOURCE_CODE_PAGE_TITLE": {
     "en": "Open source code",
     "es": "Código fuente abierto",
@@ -670,6 +684,20 @@
     "el": "Συνδέστε τον βοηθό σας με το Ordering και επιλέξτε αν θέλετε να κατεβάσετε και τα επτά προϊόντα. Ρυθμίζει και τα επτά από προεπιλογή για το έργο που επιβεβαιώσατε και ρωτά ποια να ξεκινήσει τοπικά. Προτείνουμε Website Marketplace και Dashboard μαζί.",
     "bg": "Свържете агента си с Ordering и изберете дали да изтеглите всичките седем продукта. Той настройва и седемте по подразбиране за потвърдения ви проект и пита кои да стартира локално. Препоръчваме Website Marketplace и Dashboard заедно.",
     "tr": "Ajanınızı Ordering’e bağlayın, ardından yedi ürünün tamamını indirmek isteyip istemediğinizi seçin. Onayladığınız proje için varsayılan olarak yedisini de yapılandırır ve hangilerinin yerel olarak başlatılacağını sorar. Website Marketplace ve Dashboard birlikte önerilir."
+  },
+  "SOURCE_CODE_QUICKSTART_CONNECT_DESCRIPTION": {
+    "en": "Connect your agent to Ordering, then use a product’s setup prompt to configure and run it locally.",
+    "es": "Conecta tu agente a Ordering y usa el prompt de configuración de un producto para configurarlo y ejecutarlo en local.",
+    "fr": "Connectez votre agent à Ordering, puis utilisez le prompt de configuration d’un produit pour le configurer et le lancer en local.",
+    "it": "Collega il tuo agente a Ordering, poi usa il prompt di configurazione di un prodotto per configurarlo e avviarlo in locale.",
+    "de": "Verbinde deinen Agenten mit Ordering und nutze dann den Einrichtungs-Prompt eines Produkts, um es lokal einzurichten und zu starten.",
+    "pt": "Conecte seu agente ao Ordering e use o prompt de configuração de um produto para configurá-lo e executá-lo localmente.",
+    "da": "Forbind din agent med Ordering, og brug derefter et produkts opsætningsprompt til at konfigurere og køre det lokalt.",
+    "nl": "Verbind je agent met Ordering en gebruik vervolgens de installatieprompt van een product om het lokaal te configureren en te starten.",
+    "ar": "اربط وكيلك بمنصة Ordering، ثم استخدم تعليمات إعداد أحد المنتجات لتهيئته وتشغيله محليًا.",
+    "el": "Σύνδεσε τον βοηθό σου στο Ordering και χρησιμοποίησε την προτροπή εγκατάστασης ενός προϊόντος για να το ρυθμίσεις και να το εκτελέσεις τοπικά.",
+    "bg": "Свържете агента си с Ordering, след което използвайте инструкциите за настройка на продукт, за да го конфигурирате и стартирате локално.",
+    "tr": "Ajanınızı Ordering’e bağlayın, ardından bir ürünü yerelde yapılandırıp çalıştırmak için kurulum istemini kullanın."
   },
   "SOURCE_CODE_QUICKSTART_DESCRIPTION": {
     "en": "Sign in to Ordering and connect your AI agent through MCP. Product setup follows each repository’s instructions.",

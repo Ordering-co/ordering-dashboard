@@ -86,6 +86,75 @@ describe('product literal guard — the scanner', () => {
       { line: 3, property: 'gap', value: '6px', reason: 'literal length or duration' }
     ])
   })
+
+  it('ignores translation keys and fallback copy alongside actual JSX styles', () => {
+    const translate = 't'
+    const dynamicFallback = '${' + "active ? '#123' : token}"
+    const js = [
+      `const hint = <Hint>{${translate}('BUILDER_ERROR_COLOR', 'Use a hex color like #1E6BD6.')}</Hint>`,
+      `const field = <Hint>{${translate}('EXAMPLE_#fff', 'Six characters, like #c4271b.', { color: '#abc' })}</Hint>`,
+      "const fieldStyle = <div style={{ padding: enabled ? '12px' : '0', fontWeight: 600, lineHeight: 1.4, zIndex: 0 }} />",
+      `const unrelated = format.${translate}('KEY', '#def')`,
+      `const hintTemplate = ${translate}('COPY', \`Use a hex color like #fff.\`)`,
+      `const dynamic = ${translate}('DYNAMIC', \`${dynamicFallback}\`)`
+    ].join('\n')
+    expect(scanJs(js).map(({ line, value }) => [line, value])).toEqual([
+      [2, '#abc'], [3, '12px'], [4, '#def'], [6, dynamicFallback],
+      [3, 'fontWeight: 600'], [3, 'lineHeight: 1.4'], [3, 'zIndex: 0']
+    ])
+  })
+
+  it('allows calc factors without allowing literal lengths, line heights or durations', () => {
+    const css = [
+      '.a { line-height: calc(var(--od-field-compact-height) - var(--od-x-hairline) * 2); }',
+      '.b { line-height: calc(2 * var(--od-x-hairline) + 1.4); }',
+      '.c { line-height: calc(var(--od-field-compact-height) - 12px * 2); }',
+      '.d { font-weight: 700; transition: opacity 180ms; z-index: 5; }'
+    ].join('\n')
+    expect(scanCss(css).map(({ line, property }) => [line, property])).toEqual([
+      [2, 'line-height'], [3, 'line-height'], [4, 'font-weight'], [4, 'transition'], [4, 'z-index']
+    ])
+  })
+
+  it('allows a zero-length variable fallback but still detects nonzero fallback and mixed values', () => {
+    const css = [
+      '.a { bottom: calc(var(--od-space-6) + var(--od-toast-offset, 0px)); }',
+      '.b { bottom: calc(var(--od-toast-offset, 12px)); }',
+      '.c { bottom: calc(var(--od-toast-offset, 0px) + 12px); }',
+      '.d { border: var(--od-x-hairline, 0px) solid #fff; }'
+    ].join('\n')
+    expect(scanCss(css).map(({ line, property, reason }) => [line, property, reason])).toEqual([
+      [2, 'bottom', 'literal length or duration'],
+      [3, 'bottom', 'literal length or duration'],
+      [4, 'border', 'hex color']
+    ])
+  })
+
+  it('review: accepts a zero fallback only on the var function identifier', () => {
+    const css = [
+      '.a { bottom: var(--od-toast-offset, 0px); }',
+      '.b { bottom: notvar(--od-toast-offset, 0px); }',
+      '.c { bottom: -var(--od-toast-offset, 0px); }',
+      '.d { bottom: var(--od-toast-offset, 12px); }'
+    ].join('\n')
+    expect(scanCss(css).map(({ line, property, reason }) => [line, property, reason])).toEqual([
+      [2, 'bottom', 'literal length or duration'],
+      [3, 'bottom', 'literal length or duration'],
+      [4, 'bottom', 'literal length or duration']
+    ])
+  })
+
+  it('review: accepts token calc factors with the allowed zero fallback and retains real violations', () => {
+    const css = [
+      '.a { line-height: calc(var(--od-field-compact-height) - var(--od-toast-offset, 0px) * 2); }',
+      '.b { line-height: calc(2 * var(--od-toast-offset, 0px) + 1.4); }',
+      '.c { line-height: calc(var(--od-field-compact-height) - var(--od-toast-offset, 12px) * 2); }',
+      '.d { line-height: calc(var(--od-field-compact-height) - var(--od-toast-offset, 1.4) * 2); }'
+    ].join('\n')
+    expect(scanCss(css).map(({ line, reason }) => [line, reason])).toEqual([
+      [2, 'literal line-height'], [3, 'literal length or duration'], [4, 'literal line-height']
+    ])
+  })
 })
 
 // redesign W0-5 (T0-17): mutation test. A real governed file with one z-index: 5 added must turn red and name the file and the line.

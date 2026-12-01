@@ -83,7 +83,6 @@ const fn = `async (page, ctx) => {
           color: { legacyBlue2C7BE5: legacyBlue, brandBlue266DF0: brandBlue },
           icons: { svg: svgs.length, lucide, bootstrapIcon, other: svgs.length - lucide - bootstrapIcon },
           legacy: {
-            reactDatepicker: document.querySelectorAll('.react-datepicker, .react-datepicker-wrapper').length,
             bootstrapModal: document.querySelectorAll('.modal.show, .modal-dialog').length,
             nativeSelect: [...document.querySelectorAll('select')].filter(vis).length,
             formControl: [...document.querySelectorAll('.form-control')].filter(vis).length,

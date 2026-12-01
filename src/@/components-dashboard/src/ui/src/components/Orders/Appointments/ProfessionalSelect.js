@@ -1,6 +1,8 @@
 import React from 'react'
 import styled from 'styled-components'
 import { useLanguage } from '../../../../../index'
+// the rules under a media query (a breakpoint is a length the template cannot hold) are in this sheet
+import './appointments-responsive.css'
 
 // redesign apply-list row 23 (appointments P-2): the professional filter of the toolbar, a native <select> named «Professional» whose first
 // option is «All professionals». `professional` is `{ options: [{ value, label }], value, onChange(value) }`, `value` '' being All.
@@ -8,13 +10,13 @@ import { useLanguage } from '../../../../../index'
 // coarse pointer (a select cannot hold a pseudo-element). It is always a row of its own under the bar (review J4 #1: beside the views it
 // took the room of the empty-period notice, which then ended in an ellipsis even with no filter): up to 16rem wide on a desktop, the
 // whole row below 768px.
-const Wrapper = styled.div`
+const Wrapper = styled.div.attrs({ className: 'od-appointments-professional' })`
   order: 2;
   flex: 1 0 100%;
   min-inline-size: 0;
 
   select {
-    inline-size: min(16rem, 100%);
+    inline-size: min(calc(var(--od-space-8) * 4), 100%);
     block-size: var(--od-x-control-height);
     margin: 0;
     padding-inline: var(--od-space-3);
@@ -33,18 +35,6 @@ const Wrapper = styled.div`
   select:focus-visible {
     outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
     outline-offset: var(--od-focus-ring-offset);
-  }
-
-  @media (pointer: coarse), (max-width: 767px) {
-    select {
-      block-size: var(--od-x-target-coarse);
-    }
-  }
-
-  @media (max-width: 767px) {
-    select {
-      inline-size: 100%;
-    }
   }
 `
 

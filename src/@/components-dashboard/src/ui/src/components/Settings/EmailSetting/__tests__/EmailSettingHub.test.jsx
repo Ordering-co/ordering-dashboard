@@ -35,12 +35,6 @@ vi.mock('../../../../../../contexts/ConfigContext', () => ({
   useConfig: () => [{ configs: {} }, { refreshConfigs: mocks.refreshConfigs }]
 }))
 
-vi.mock('../../../Shared', () => ({
-  Alert: ({ content, open }) => open
-    ? <div role='alertdialog' data-testid='legacy-alert'>{(Array.isArray(content) ? content : [content]).filter(Boolean).join(' ')}</div>
-    : null
-}))
-
 import { SettingsHubFormContext } from '../../SettingsHubForm/SettingsHubFormContext'
 import { EmailSetting } from '../index'
 
@@ -76,8 +70,8 @@ const renderEmail = ({ saveConfigRequest = okSave(), report = vi.fn(), hub, focu
 const barOf = () => screen.queryByRole('group', { name: 'Save changes' })
 
 const chooseLevel = async (name) => {
-  await userEvent.click(screen.getByText('Administrator'))
-  await userEvent.click(await screen.findByText(name))
+  await userEvent.click(screen.getByRole('combobox', { name: /Select One/ }))
+  await userEvent.click(await screen.findByRole('option', { name }))
 }
 
 beforeEach(() => {
@@ -164,7 +158,7 @@ describe('EmailSetting inside the hub', () => {
     const alert = await within(barOf()).findByRole('alert')
     expect(alert).toHaveTextContent('We couldn\'t save your changes. Invalid status')
     expect(screen.getByText('1 unsaved change')).toBeInTheDocument()
-    expect(screen.queryByTestId('legacy-alert')).toBeNull()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   it('says how many were stored and which one failed when the second request fails', async () => {
@@ -259,7 +253,7 @@ describe('EmailSetting with ?focus=', () => {
       return found
     })
     await waitFor(() => expect(within(row).getAllByRole('checkbox')[0]).toHaveFocus())
-    expect(within(container.querySelector('.od-first-select-trigger')).getByText('Customer')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /Select One/ })).toHaveTextContent('Customer')
   })
 
   it('keeps the administrator level and takes no focus when there is no `focus`', () => {
@@ -280,6 +274,6 @@ describe('EmailSetting without the hub', () => {
     expect(screen.queryByText('1 unsaved change')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByTestId('legacy-alert')).toHaveTextContent('Invalid status')
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Invalid status')
   })
 })

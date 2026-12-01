@@ -1,6 +1,6 @@
 import React, { useId } from 'react'
 import { useLanguage, DriversGroupAutoassign as DriversGroupAutoassignController } from '../../../../../index'
-import { Checkbox, Input } from '../../../styles'
+import { Checkbox, TextField } from '../../Shared/Product'
 
 import {
   AutoassignContainer,
@@ -22,11 +22,8 @@ const DriversGroupAutoassignUI = (props) => {
   } = props
 
   const [, t] = useLanguage()
-  // redesign bugs-d row 61: each control is named by the text beside it, the time inputs by their unit inside a group named by the label
-  const labelsId = useId()
-  const assignLabelId = `${labelsId}-assign`
-  const rejectLabelId = `${labelsId}-reject`
-  const timeLabelId = `${labelsId}-time`
+  // redesign bugs-d row 61: each checkbox is named by its own text, the time inputs by their unit inside a group named by the label
+  const timeLabelId = useId()
 
   return (
     <AutoassignContainer>
@@ -36,11 +33,11 @@ const DriversGroupAutoassignUI = (props) => {
             {(typeof changesState?.autoassign_autoaccept_by_driver === 'undefined' ? !curDriversGroup?.autoassign_autoaccept_by_driver : !changesState?.autoassign_autoaccept_by_driver) && (
               <CheckboxWrapper>
                 <Checkbox
-                  aria-labelledby={assignLabelId}
-                  checked={changesState?.autoassign_autoassign_driver ?? curDriversGroup?.autoassign_autoassign_driver}
-                  onChange={e => onChangeSave({ autoassign_autoassign_driver: e.target.checked })}
-                />
-                <span id={assignLabelId}>{t('ASSIGN_AUTOMATICALLY', 'Assign Automatically')}</span>
+                  checked={!!(changesState?.autoassign_autoassign_driver ?? curDriversGroup?.autoassign_autoassign_driver)}
+                  onCheckedChange={checked => onChangeSave({ autoassign_autoassign_driver: checked })}
+                >
+                  {t('ASSIGN_AUTOMATICALLY', 'Assign Automatically')}
+                </Checkbox>
               </CheckboxWrapper>
             )}
           </CheckboxContainer>
@@ -48,11 +45,11 @@ const DriversGroupAutoassignUI = (props) => {
       </RowGroupContainer>
       <CheckboxWrapper isPadding>
         <Checkbox
-          aria-labelledby={rejectLabelId}
-          checked={changesState?.autoreject_after_expiration ?? curDriversGroup?.autoreject_after_expiration}
-          onChange={e => onChangeSave({ autoreject_after_expiration: e.target.checked })}
-        />
-        <span id={rejectLabelId}>{t('AUTOREJECT_AFTER_EXPIRATION', 'Autoreject after expiration')}</span>
+          checked={!!(changesState?.autoreject_after_expiration ?? curDriversGroup?.autoreject_after_expiration)}
+          onCheckedChange={checked => onChangeSave({ autoreject_after_expiration: checked })}
+        >
+          {t('AUTOREJECT_AFTER_EXPIRATION', 'Autoreject after expiration')}
+        </Checkbox>
       </CheckboxWrapper>
       {(((typeof changesState?.autoassign_autoaccept_by_driver === 'undefined' ? !curDriversGroup?.autoassign_autoaccept_by_driver : !changesState?.autoassign_autoaccept_by_driver) &&
         (typeof changesState?.autoassign_autoassign_driver === 'undefined' ? !curDriversGroup?.autoassign_autoassign_driver : !changesState?.autoassign_autoassign_driver)) ||
@@ -60,25 +57,25 @@ const DriversGroupAutoassignUI = (props) => {
           <FieldContainer>
             <label id={timeLabelId}>{t('AUTO_REJECT_ORDER_GROUP_NOT_ASSIGN', 'Auto reject Order if not assign in')}</label>
             <InputsGroup role='group' aria-labelledby={timeLabelId}>
-              <Input
+              <TextField
                 aria-label={t('HOURS', 'Hours')}
                 value={autoRejectOrderGroup?.hour ?? ''}
-                onChange={e => onChangeAutoRejectOrderGroup(e.target.value, 'hour')}
-                maxlength='1'
+                onChange={value => onChangeAutoRejectOrderGroup(value, 'hour')}
+                maxLength={1}
               />
               <strong>&#8282;</strong>
-              <Input
+              <TextField
                 aria-label={t('MINUTES', 'Minutes')}
                 value={autoRejectOrderGroup?.minute ?? ''}
-                onChange={e => onChangeAutoRejectOrderGroup(e.target.value, 'minute')}
-                maxlength='2'
+                onChange={value => onChangeAutoRejectOrderGroup(value, 'minute')}
+                maxLength={2}
               />
               <strong>&#8282;</strong>
-              <Input
+              <TextField
                 aria-label={t('SECONDS', 'Seconds')}
                 value={autoRejectOrderGroup?.second ?? ''}
-                onChange={e => onChangeAutoRejectOrderGroup(e.target.value, 'second')}
-                maxlength='2'
+                onChange={value => onChangeAutoRejectOrderGroup(value, 'second')}
+                maxLength={2}
               />
             </InputsGroup>
           </FieldContainer>

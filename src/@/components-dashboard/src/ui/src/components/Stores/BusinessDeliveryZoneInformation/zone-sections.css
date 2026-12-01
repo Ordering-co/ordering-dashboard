@@ -1,0 +1,265 @@
+/*
+ * Delivery zone editor · the panels of the form, the type cards, the price editor and the lines of a shared zone. Values: --od-* and
+ * --od-x-* only, logical properties only. The width is the split's (nothing here measures or sets one).
+ */
+
+/* The fields of a panel (a tab of the detail), one under the other; the ones not in front are hidden but stay mounted. */
+.odc-bdzi-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+}
+
+.odc-bdzi-fields[hidden] { display: none; }
+
+.odc-bdzi-fields > * { min-inline-size: 0; }
+
+/* Text under a control that explains it. */
+.odc-bdzi-note {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-bdzi-error {
+  margin: 0;
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-bdzi-inline-notice.odc-notice {
+  margin-inline: 0;
+}
+
+/* ── The summary of the errors, on top ── */
+.odc-bdzi-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--od-space-2);
+  padding-block: var(--od-space-3);
+  padding-inline: var(--od-space-3);
+  border-radius: var(--od-radius-component);
+  background: var(--od-danger-soft);
+  color: var(--od-danger-functional);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-bdzi-summary-icon {
+  flex: none;
+  inline-size: var(--od-x-icon-sm);
+  block-size: var(--od-x-icon-sm);
+  margin-block-start: var(--od-x-space-half);
+}
+
+.odc-bdzi-summary-body { min-inline-size: 0; }
+
+.odc-bdzi-summary-title {
+  margin: 0;
+  font-weight: var(--od-font-weight-semibold);
+}
+
+.odc-bdzi-summary-list {
+  margin: 0;
+  padding-inline-start: var(--od-space-4);
+  overflow-wrap: anywhere;
+}
+
+.odc-bdzi-jump {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.odc-bdzi-jump:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+}
+
+/* ── A zone shared by another store ── */
+.odc-bdzi-shared {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-2);
+}
+
+.odc-bdzi-shared-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-bdzi-override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2);
+}
+
+/* The chip says where a value comes from. Shape and words, not colour alone: «Inherited» is quiet, «Only this store» is tinted. */
+.odc-bdzi-chip {
+  display: inline-flex;
+  align-items: center;
+  padding-block: var(--od-x-space-half);
+  padding-inline: var(--od-x-space-2-5);
+  border-radius: var(--od-radius-round);
+  background: var(--od-surface-subtle);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+  white-space: nowrap;
+}
+
+.odc-bdzi-chip[data-source='store'] {
+  background: var(--od-action-soft);
+  color: var(--od-action-content);
+}
+
+/* ── The shape cards and the options of a circle ── */
+/* The three cards share one row in the side panel (the Product cards' minimum fits only one there); a phone stacks them. */
+.odc-bdzi-types.odc-radiogroup[data-variant='cards'] .odc-radiogroup-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--od-x-control-height) * 3.5)), 1fr));
+}
+
+/* No circle on these cards: the chosen one already has the action border plus a second hairline (shape, not only colour), and
+   the drawing and the name say what each is. The radio stays the control for keyboard and screen readers. */
+.odc-bdzi-types.odc-radiogroup[data-variant='cards'] .odc-radio-box { display: none; }
+
+.odc-bdzi-types.odc-radiogroup[data-variant='cards'] .odc-radio-text { text-align: center; }
+
+.odc-bdzi-drawing {
+  display: block;
+  inline-size: calc(var(--od-x-control-height) * 1.5);
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+
+.odc-bdzi-drawing-shape {
+  stroke-width: var(--od-x-hairline);
+  stroke-linejoin: round;
+}
+
+.odc-bdzi-drawing-shape[data-kind='circle'] {
+  fill: var(--od-action-soft);
+  stroke: var(--od-action);
+}
+
+.odc-bdzi-drawing-shape[data-kind='polygon'] {
+  fill: var(--od-success-soft);
+  stroke: var(--od-success-signal);
+}
+
+.odc-bdzi-drawing-shape[data-kind='everywhere'] {
+  fill: var(--od-warning-soft);
+  stroke: var(--od-warning-signal);
+  stroke-dasharray: var(--od-space-1) var(--od-space-1);
+}
+
+.odc-bdzi-drawing-dot { fill: var(--od-text); }
+
+.odc-bdzi-circle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--od-space-4);
+  align-items: start;
+}
+
+.odc-bdzi-circle > * { min-inline-size: 0; }
+
+@media (max-width: 619px) {
+  .odc-bdzi-circle { grid-template-columns: minmax(0, 1fr); }
+}
+
+.odc-bdzi-switch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-1);
+  padding-block: var(--od-space-2);
+  padding-inline: var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+}
+
+.odc-bdzi-switch-title { font-weight: var(--od-font-weight-semibold); }
+
+/* ── The price ── */
+.odc-bdzi-pricing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+}
+
+.odc-bdzi-rounding {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+}
+
+.odc-bdzi-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+}
+
+/* One tier: From (read only), To, Charge, Amount and the way to remove it. Two a row on a narrow form. */
+.odc-bdzi-tier {
+  display: grid;
+  /* the amount gets the widest column: its label («Amount per km») is the longest. The last column (remove) has a fixed width, so
+     the open last tier, which has no remove, lines up with the others */
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr) minmax(0, 1.13fr) minmax(0, 1.05fr) var(--od-x-control-height);
+  gap: var(--od-space-2);
+  align-items: start;
+  padding: var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface-subtle);
+}
+
+.odc-bdzi-tier > * { min-inline-size: 0; }
+
+.odc-bdzi-tier-remove {
+  align-self: end;
+}
+
+@media (max-width: 619px) {
+  .odc-bdzi-tier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .odc-bdzi-tier-remove { grid-column: 1 / -1; justify-self: end; }
+}
+
+.odc-bdzi-tiers-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-3);
+}
+
+/* The simulator: a distance and what it costs. */
+.odc-bdzi-sim {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  padding-block-start: var(--od-space-3);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-bdzi-sim-field { max-inline-size: calc(var(--od-x-control-height) * 6); }
+
+.odc-bdzi-sim-result.odc-notice { margin-inline: 0; }
+
+.odc-bdzi-confirm-body { margin: 0; }
+
+.odc-bdzi-loading {
+  gap: var(--od-space-3);
+}

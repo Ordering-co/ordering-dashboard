@@ -15,9 +15,7 @@ vi.mock('../../../../../index', () => ({
 }))
 
 vi.mock('../../Shared', () => ({
-  NotFoundSource: ({ content }) => <p>{content}</p>,
-  Alert: () => null,
-  SideBar: ({ open, children }) => open ? <aside>{children}</aside> : null
+  NotFoundSource: ({ content }) => <p>{content}</p>
 }))
 
 vi.mock('../SettingsSelectUI', () => ({ SettingsSelectUI: ({ config }) => <div data-testid='select'>{config?.name}</div> }))
@@ -109,14 +107,15 @@ const renderCheckout = (handleChangeCheckoutFieldSetting = vi.fn()) => {
 }
 
 describe('CheckoutFieldsSetting panel of a channel', () => {
-  it('is titled with the channel it belongs to', () => {
+  // the panel is the Product Sheet, a dialog named by its title
+  it('is titled with the channel it belongs to', async () => {
     renderCheckout()
-    expect(screen.getByRole('heading', { level: 1, name: 'Settings for Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Settings for Dashboard' })).toBeInTheDocument()
   })
 
-  it('names every Required and Status switch with its column and its field', () => {
+  it('names every Required and Status switch with its column and its field', async () => {
     renderCheckout()
-    const panel = within(screen.getByRole('complementary'))
+    const panel = within(await screen.findByRole('dialog'))
     for (const field of ['Email', 'Name', 'Address']) {
       expect(panel.getByRole('switch', { name: `Required: ${field}` })).toBeInTheDocument()
       expect(panel.getByRole('switch', { name: `Status: ${field}` })).toBeInTheDocument()
@@ -128,7 +127,7 @@ describe('CheckoutFieldsSetting panel of a channel', () => {
 
   it('still saves each switch at once, with the same change', async () => {
     const { handleChangeCheckoutFieldSetting } = renderCheckout()
-    const panel = within(screen.getByRole('complementary'))
+    const panel = within(await screen.findByRole('dialog'))
 
     await userEvent.click(panel.getByRole('switch', { name: 'Required: Name' }))
     expect(handleChangeCheckoutFieldSetting).toHaveBeenLastCalledWith(12, 7, { required: true })

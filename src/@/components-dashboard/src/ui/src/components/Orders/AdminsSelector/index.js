@@ -116,8 +116,8 @@ export const AdminsSelector = (props) => {
           defaultValue={filterValues.administratorIds}
           placeholder={Placeholder}
           options={adminsMultiOptionList}
-          optionInnerMargin='10px'
-          optionInnerMaxHeight='150px'
+          optionInnerMargin='var(--od-x-space-2-5)'
+          optionInnerMaxHeight='calc(var(--od-space-5) * 6)'
           onChange={(admin) => handleChangeAdmin(admin)}
           isShowSearchBar
           searchBarIsCustomLayout
@@ -134,8 +134,8 @@ export const AdminsSelector = (props) => {
         <MultiSelect
           defaultValue='default'
           options={adminsLoading}
-          optionInnerMargin='10px'
-          optionInnerMaxHeight='150px'
+          optionInnerMargin='var(--od-x-space-2-5)'
+          optionInnerMaxHeight='calc(var(--od-space-5) * 6)'
           className='driver-select'
           isShowSearchBar
           searchBarIsCustomLayout

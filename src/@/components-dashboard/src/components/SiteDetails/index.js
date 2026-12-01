@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useSession } from '../../contexts/SessionContext'
 import { useApi } from '../../contexts/ApiContext'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { useToast, ToastType } from '../../contexts/ToastContext'
 import { applySiteLogoHeaderSync } from '../../utils'
+import { isStorefrontWebsite } from '../../utils/storefrontWebsite'
 
 export const SiteDetails = (props) => {
   const {
@@ -22,6 +23,8 @@ export const SiteDetails = (props) => {
   const [siteState, setSiteState] = useState({ site: site || {}, loading: false, error: null })
   const [formState, setFormState] = useState({ loading: false, changes: {}, error: null })
   const [isAddMode, setIsAddMode] = useState(false)
+  const [websitesState, setWebsitesState] = useState({ loading: false, loaded: false, sites: [], error: null })
+  const websitesRequest = useRef(null)
 
   /**
    * Clean formState
@@ -59,6 +62,39 @@ export const SiteDetails = (props) => {
         }
       }))
     }
+  }
+
+  const handleLoadWebsites = async (options) => {
+    if (websitesRequest.current && options?.force !== true) return websitesRequest.current
+    const run = async () => {
+      setWebsitesState((prev) => ({ ...prev, loading: true, error: null }))
+      try {
+        const response = await fetch(`${ordering.root}/sites`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        })
+        const content = await response.json()
+        if (content.error || !Array.isArray(content.result)) {
+          websitesRequest.current = null
+          setWebsitesState((prev) => ({ ...prev, loading: false, error: content.result || [] }))
+          return
+        }
+        setWebsitesState({
+          loading: false,
+          loaded: true,
+          sites: content.result.filter(isStorefrontWebsite),
+          error: null
+        })
+      } catch (err) {
+        websitesRequest.current = null
+        setWebsitesState((prev) => ({ ...prev, loading: false, error: [err.message] }))
+      }
+    }
+    websitesRequest.current = run()
+    return websitesRequest.current
   }
 
   /**
@@ -259,6 +295,8 @@ export const SiteDetails = (props) => {
             siteState={siteState}
             formState={formState}
             isAddMode={isAddMode}
+            websitesState={websitesState}
+            handleLoadWebsites={handleLoadWebsites}
             handleChangeInput={handleChangeInput}
             handlechangeImage={handlechangeImage}
             handleUpdateSite={handleUpdateSite}

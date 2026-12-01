@@ -4,6 +4,7 @@
 // only stub; the Checkbox and Input are the real ones.
 import React from 'react'
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '~/__tests__/helpers/testUtils'
@@ -42,5 +43,20 @@ describe('DriversGroupAutoassignService · accessible names', () => {
     expect(within(group).getByRole('textbox', { name: 'Hours' })).toHaveValue('1')
     expect(within(group).getByRole('textbox', { name: 'Minutes' })).toHaveValue('30')
     expect(within(group).getByRole('textbox', { name: 'Seconds' })).toHaveValue('15')
+  })
+
+  it('reports the checkbox changes and the typed time with the same payloads', async () => {
+    const user = userEvent.setup()
+    const onChangeSave = vi.fn()
+    const onChangeAutoRejectOrderGroup = vi.fn()
+    mount({ onChangeSave, onChangeAutoRejectOrderGroup })
+
+    await user.click(screen.getByRole('checkbox', { name: 'Assign Automatically' }))
+    expect(onChangeSave).toHaveBeenCalledWith({ autoassign_autoassign_driver: true })
+    await user.click(screen.getByRole('checkbox', { name: 'Autoreject after expiration' }))
+    expect(onChangeSave).toHaveBeenCalledWith({ autoreject_after_expiration: true })
+
+    await user.type(screen.getByRole('textbox', { name: 'Hours' }), '{Backspace}2')
+    expect(onChangeAutoRejectOrderGroup).toHaveBeenLastCalledWith('', 'hour')
   })
 })

@@ -39,10 +39,10 @@ export const CheckBox = styled.div`
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  margin-right: 10px;
+  margin-right: var(--od-x-space-2-5);
 
   svg {
-    font-size: 16px;
+    font-size: var(--od-icon-size);
   }
 `
 
@@ -58,5 +58,5 @@ export const TextFormatted = styled.span`
 `
 
 export const PaginationWrapper = styled.div`
-  margin: 20px;
+  margin: calc(var(--od-space-4) + var(--od-space-1));
 `

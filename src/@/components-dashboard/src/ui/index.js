@@ -122,6 +122,7 @@ import { HomePage } from './src/components/Home'
 import { LoginForm, ForgotPasswordForm, QueryLogin, ResetPassword } from './src/components/Login'
 import {
   AdBannersListing,
+  ReferralProgramPage,
   EnterprisePromotionListing,
   PromotionJourneysListing,
   CampaignListing,
@@ -201,7 +202,6 @@ import {
   BusinessDeliveryPickupMore,
   BusinessDetail,
   BusinessDetails,
-  BusinessFrontLayout,
   BusinessMenu,
   BusinessNotifications,
   BusinessOrderingChannels,
@@ -364,16 +364,13 @@ import {
   Personalization,
   Confirm,
   Schedule,
-  SearchBar,
   AutoScroll,
   DragScroll,
   LearnDropDown,
   CitySelector,
   ColumnAllowSettingPopover,
-  Pagination,
   ImageCrop,
   NotFoundSource,
-  RangeCalendar,
   InputPhoneNumber,
   IntegrationLogs,
   TaxBillRows,
@@ -400,8 +397,6 @@ import { useOnlineStatus } from './src/hooks/useOnlineStatus'
 import { useWindowSize } from './src/hooks/useWindowSize'
 
 // styles
-import { Button, IconButton } from './src/styles/Buttons'
-import { Input, InputGroup, InputPrimary, InputGroupLeft, InputGroupPrimary, InputGroupRight, InputSecundary, TextArea } from './src/styles/Inputs'
 import { Select } from './src/styles/Select'
 import { Tab, Tabs } from './src/styles/Tabs'
 import { Toast } from './src/styles/Toast'
@@ -529,6 +524,7 @@ export {
   ResetPassword,
 
   AdBannersListing,
+  ReferralProgramPage,
   EnterprisePromotionListing,
   PromotionJourneysListing,
   CampaignListing,
@@ -611,7 +607,6 @@ export {
   BusinessDeliveryPickupMore,
   BusinessDetail,
   BusinessDetails,
-  BusinessFrontLayout,
   BusinessMenu,
   BusinessAdd,
   BusinessNotifications,
@@ -772,16 +767,13 @@ export {
   Personalization,
   Confirm,
   Schedule,
-  SearchBar,
   AutoScroll,
   DragScroll,
   LearnDropDown,
   CitySelector,
   ColumnAllowSettingPopover,
-  Pagination,
   ImageCrop,
   NotFoundSource,
-  RangeCalendar,
   InputPhoneNumber,
   IntegrationLogs,
   TaxBillRows,
@@ -844,19 +836,9 @@ export {
   useWindowSize,
 
   // styles
-  Button,
-  IconButton,
-  Input,
-  InputGroup,
-  InputPrimary,
-  InputGroupLeft,
-  InputGroupPrimary,
-  InputGroupRight,
-  InputSecundary,
   Select,
   Tab,
   Tabs,
-  TextArea,
   Toast,
   Switch,
   Checkbox

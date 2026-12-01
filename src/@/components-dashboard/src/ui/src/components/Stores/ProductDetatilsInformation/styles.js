@@ -1,37 +1,18 @@
 import styled, { css } from 'styled-components'
 
-// batch O, row 11: at phone width (max-width: 767px) the controls of this legacy form reach the 44px minimum. The shared
-// rules (fields.css, switch.css) open that size for `pointer: coarse` only, so a mouse or an emulated phone got 32px inputs and 25x14
-// switches. The switch keeps its 25x14 drawing, centred in a 44x44 box (the same pattern as the coarse block of switch.css); nothing
-// moves or hides, and above 767px nothing changes.
-export const FormInput = styled.form`
-  @media (max-width: 767px) {
-    .od-switch {
-      width: var(--od-x-target-coarse);
-      height: var(--od-x-target-coarse);
-    }
-
-    .od-switch > .od-switch-thumb {
-      width: 25px;
-      height: 14px;
-      top: 50%;
-      left: 50%;
-      right: auto;
-      bottom: auto;
-      transform: translate(-50%, -50%);
-    }
-  }
-`
+// The controls of this form are the Product ones (fields, switches, buttons), which reach the 44px target on a phone by themselves
+// (batch O, row 11, used to patch the legacy form here).
+export const FormInput = styled.form``
 
 export const ProductImage = styled.div`
-  width: 200px;
-  height: 200px;
+  width: calc(20 * var(--od-x-space-2-5));
+  height: calc(20 * var(--od-x-space-2-5));
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--od-space-2);
   overflow: hidden;
   cursor: -webkit-grab;
   cursor: grab;
-  filter: drop-shadow(0px 1px 4px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(0 var(--od-x-hairline) var(--od-space-1) color-mix(in srgb, var(--od-ink-950) 10%, transparent));
 
   ${({ isEdit }) => !isEdit && css`
     pointer-event: none;
@@ -39,9 +20,9 @@ export const ProductImage = styled.div`
 
   img,
   div {
-    width: 100%;
-    border-radius: 8px;
-    height: 100%;
+    inline-size: 100%;
+    border-radius: var(--od-space-2);
+    block-size: 100%;
     overflow: hidden;
   };
 
@@ -51,22 +32,20 @@ export const ProductImage = styled.div`
 `
 
 export const SkeletonWrapper = styled.div`
-  span{
-    height: 100%;
-    position: relative;
-    top: -2.5px;
+  span {
+    block-size: 100%;
   }
 `
 export const UploadImageIconContainer = styled.div`
   position: absolute;
-  top: 0px;
-  background: rgba(0,0,0,0.2);
+  top: 0;
+  background: color-mix(in srgb, var(--od-ink-950) 20%, transparent);
   ${({ small }) => small
 ? css`
-    padding: 4px;
+    padding: var(--od-space-1);
   `
 : css`
-    padding: 8px;
+    padding: var(--od-space-2);
   `}
 `
 
@@ -75,23 +54,23 @@ export const UploadImageIcon = styled.div`
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  color: #FFF;
-  border: 1px dashed #fff;
+  color: var(--od-white);
+  border: var(--od-x-hairline) dashed var(--od-white);
   span {
     margin: 0;
     text-align: center;
     font-size: var(--od-type-control-size);
   }
 
-  svg {   
+  svg {
     ${({ small }) => small
 ? css`
-      width: 25px;
-      height: 25px;
+      width: calc(2.5 * var(--od-x-space-2-5));
+      height: calc(2.5 * var(--od-x-space-2-5));
     `
 : css`
-      width: 45px;
-      height: 45px;
+      width: calc(4.5 * var(--od-x-space-2-5));
+      height: calc(4.5 * var(--od-x-space-2-5));
     `}
   }
 `
@@ -99,12 +78,12 @@ export const UploadImageIcon = styled.div`
 export const InputWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-top: 24px;
+  margin-top: var(--od-space-5);
   justify-content: flex-end;
 
   label {
     color: ${props => props.theme.colors.headingColor};
-    margin-bottom: 10px;
+    margin-bottom: var(--od-x-space-2-5);
     font-size: var(--od-type-control-size);
   }
 
@@ -122,17 +101,10 @@ export const InputWrapper = styled.div`
   input[type=number] {
     -moz-appearance: textfield;
   }
-
-  @media (max-width: 767px) {
-    input,
-    textarea {
-      min-height: var(--od-x-target-coarse);
-    }
-  }
 `
 
 export const ActionsForm = styled.div`
-  margin-top: 30px;
+  margin-top: calc(3 * var(--od-x-space-2-5));
   /* redesign SP-F2 (D2): Save stays at the foot of the panel's scroll area */
   position: sticky;
   bottom: 0;
@@ -140,87 +112,25 @@ export const ActionsForm = styled.div`
   padding-block: var(--od-space-3);
   background-color: var(--od-bg);
   border-block-start: var(--od-x-hairline) solid var(--od-border);
-  > button {
-    height: 42px;
-    @media (max-width: 767px) {
-      min-height: var(--od-x-target-coarse);
-    }
-    &:first-child {
-      ${props => props.theme?.rtl
-? css`
-        margin-left: 10px;
-      `
-: css`
-        margin-right: 10px;
-      `}
-    }
-  }
+  display: flex;
+  gap: var(--od-x-space-2-5);
 `
 export const InventoryWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-top: 35px;
-
-  > span {
-    font-size: var(--od-type-control-size);
-    font-weight: 600;
-
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 20px;
-    `
-: css`
-      margin-right: 20px;
-    `}
-  }
-`
-export const Wrapper = styled.div`
-  display: flex;
-  align-items: center;
-
-  button {
-    height: 44px;
-    margin-top: 10px;
-  }
-  
-  > span {
-    font-size: var(--od-type-control-size);
-    font-weight: 600;
-
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 20px;
-    `
-: css`
-      margin-right: 20px;
-    `}
-  }
+  margin-top: calc(3.5 * var(--od-x-space-2-5));
 `
 export const RegularWrapper = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
-  
-  label {
-    margin-bottom: 0;
-  }
-  > span {
-    font-size: var(--od-type-control-size);
-    ${props => props.theme?.rtl
-? css`
-      margin-left: 20px;
-    `
-: css`
-      margin-right: 20px;
-    `}
-  }
+  margin-bottom: var(--od-x-space-2-5);
 `
 export const FieldRow = styled.div`
   display: flex;
   justify-content: space-between;
 
   > div {
-    width: calc(50% - 10px);
+    width: calc(50% - var(--od-x-space-2-5));
   }
 `
 
@@ -232,18 +142,18 @@ export const ColorShapeWrapper = styled.div`
 `
 
 export const ColorWrapper = styled.div`
-  margin-top: 24px;
+  margin-top: var(--od-space-5);
 
   > label {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-control-size);
-    margin-bottom: 7px;
+    margin-bottom: calc(3.5 * var(--od-x-space-half));
   }
 `
 
 export const ShapeWrapper = styled(ColorWrapper)`
   > label {
-    font-weight: 400;
+    font-weight: var(--od-font-weight-regular);
     font-size: var(--od-type-control-size);
   }
 `
@@ -253,6 +163,31 @@ export const ShapeContentWrapper = styled.div`
   align-items: center;
 `
 
+// the radio mark of a ribbon shape: a ring, with a dot inside when it is the chosen one (it was a Circle / RecordCircleFill icon)
+export const ShapeRadio = styled.span`
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--od-x-icon);
+  block-size: var(--od-x-icon);
+  border-width: var(--od-x-hairline);
+  border-style: solid;
+  border-color: var(--od-border-strong);
+  border-radius: var(--od-radius-round);
+
+  &[data-checked] {
+    border-color: var(--od-action);
+  }
+
+  &[data-checked]::after {
+    content: '';
+    inline-size: var(--od-x-dot-lg);
+    block-size: var(--od-x-dot-lg);
+    border-radius: var(--od-radius-round);
+    background: var(--od-action);
+  }
+`
+
 export const ShapeBoxWrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -260,39 +195,29 @@ export const ShapeBoxWrapper = styled.div`
   cursor: pointer;
 
   > div {
-    width: 76px;
-    height: 36px;
-    border: 1px solid ${props => props.theme.colors.borderColor};
-    margin-bottom: 15px;
-    transition: all 0.3s linear;
-  }
-
-  svg {
-    font-size: 16px;
-    color: ${props => props.theme.colors.secundaryLight};
+    width: calc(19 * var(--od-space-1));
+    height: calc(9 * var(--od-space-1));
+    border: var(--od-x-hairline) solid ${props => props.theme.colors.borderColor};
+    margin-bottom: calc(1.5 * var(--od-x-space-2-5));
     transition: all 0.3s linear;
   }
 
   ${({ shapeRect }) => shapeRect && css`
      > div {
-       border-radius: 7.6px;
+       border-radius: calc(3.8 * var(--od-x-space-half));
      }
-    margin: 0px 20px;
+    margin: 0 calc(2 * var(--od-x-space-2-5));
   `}
 
   ${({ round }) => round && css`
      > div {
-       border-radius: 50px;
+       border-radius: calc(5 * var(--od-x-space-2-5));
      }
   `}
 
   ${({ active }) => active && css`
     > div {
-      border: 1px solid ${props => props.theme.colors.primary};
-    }
-
-    svg {
-      color: ${props => props.theme.colors.primary};
+      border: var(--od-x-hairline) solid ${props => props.theme.colors.primary};
     }
   `}
 `

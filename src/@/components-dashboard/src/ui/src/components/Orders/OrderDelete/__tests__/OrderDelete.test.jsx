@@ -1,5 +1,5 @@
 /* eslint-disable import/first */
-// redesign 5.2 polish: OrderDelete keeps its legacy trigger everywhere (order detail, /all-in-one)
+// redesign 5.2 polish: OrderDelete draws its regular trigger as a Product button, text before the icon,
 // and takes `triggerVariant='selection'` for the selection bar of the orders list: a Product
 // button with the icon first, opening the same confirmation with the same handler.
 import React from 'react'
@@ -15,7 +15,7 @@ vi.mock('../../../../../../index', () => ({
 vi.mock('../../../../hooks/useWindowSize', () => ({
   useWindowSize: () => ({ width: mocks.width })
 }))
-vi.mock('../../../Shared', () => ({
+vi.mock('../../../Shared/ConfirmAdmin', () => ({
   ConfirmAdmin: ({ open, onConfirm, onClose }) => open
     ? (
       <div role='alertdialog' aria-label='Confirm'>
@@ -30,11 +30,11 @@ import { OrderDelete } from '..'
 
 beforeEach(() => { mocks.width = 1200 })
 
-describe('OrderDelete (legacy trigger)', () => {
-  it('keeps the legacy button with the text before the icon, named Delete', () => {
+describe('OrderDelete (regular trigger)', () => {
+  it('draws a Product button with the text before the icon, named Delete', () => {
     render(<OrderDelete handleDeleteMultiOrders={vi.fn()} />)
     const button = screen.getByRole('button', { name: 'Delete' })
-    expect(button).not.toHaveClass('odc-btn')
+    expect(button).toHaveClass('odc-btn')
     expect(button.textContent).toBe('Delete')
     expect(button.lastElementChild.tagName.toLowerCase()).toBe('svg')
   })

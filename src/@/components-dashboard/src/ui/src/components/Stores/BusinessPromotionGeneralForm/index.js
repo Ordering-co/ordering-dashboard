@@ -53,7 +53,7 @@ import './business-promotion-form.css'
 
 const SAVED_NOTICE_MS = 4000
 const MAX_IMAGE_KB = 2048
-const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg']
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
 const WRITE_OPTIONS = { inlineError: true }
 const NO_EDITS = Object.freeze({})
 const PERCENT_FORMAT = { style: 'unit', unit: 'percent', maximumFractionDigits: 2 }
@@ -256,7 +256,7 @@ export const BusinessPromotionGeneralFormUI = (props) => {
     if (dirty) save()
   }
 
-  // the rules of the file of `main`: png / jpeg / jpg, up to 2 MB; the reason is said under the field
+  // the rules of the file of `main`: png / jpeg / jpg / webp, up to 2 MB; the reason is said under the field
   const validateImage = (file) => {
     let message = null
     if (!IMAGE_TYPES.includes(file?.type)) message = t('ERROR_ONLY_IMAGES', 'Only images can be accepted')
@@ -321,7 +321,7 @@ export const BusinessPromotionGeneralFormUI = (props) => {
       <ImageField
         className='odc-bp-image'
         label={labels.image}
-        hint={t('STORE_IMAGE_HINT', 'PNG or JPG, up to 2 MB. Drag an image here or choose one.')}
+        hint={t('STORE_IMAGE_WEBP_HINT', 'PNG, JPG or WebP, up to 2 MB. Drag an image here or choose one.')}
         crop={false}
         droppable
         tooManyFilesText={t('IMAGE_ONE_AT_A_TIME', 'Drop one image at a time.')}

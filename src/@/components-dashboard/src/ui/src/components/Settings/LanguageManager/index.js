@@ -1,15 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import {
-  ViewList,
-  Table,
-  List as MenuIcon
-} from 'react-bootstrap-icons'
 import { useLanguage, LanguageManager as LanguageManagerController } from '../../../../../index'
 import { useInfoShare } from '../../../contexts/InfoShareContext'
 
-import { IconButton } from '../../../styles'
-import { Select } from '../../../styles/Select'
+import { IconButton, SearchField, Select } from '../../Shared/Product'
+import { LayoutGrid, Menu as MenuIcon, Rows3 } from '../../Shared/Icon'
 import {
   LanguageManagerContainer,
   HeaderContainer,
@@ -17,18 +12,19 @@ import {
   ActionsGroup,
   TranslationManagerContainer,
   ActionGroup,
-  ViewIconWrapper,
   ActionGroupWrapper,
   SelectContent,
   LanguageSelectorContainer
 } from './styles'
-import { SearchBar } from '../../Shared'
 import { LanguageTransTable } from '../LanguageTransTable'
 import { LanguageTransSpread } from '../LanguageTransSpread'
 import { LanguageSelector } from '../../LanguageSelector'
 
 import { removeQueryToUrl, addQueryToUrl } from '../../../utils'
 import { productTypes } from './utils'
+import './language-manager.css'
+
+const SEARCH_DEBOUNCE_MS = 750 // the wait of `SearchBar lazyLoad` of main: each change of the search is a request
 
 const LanguageManagerUI = (props) => {
   const {
@@ -48,6 +44,27 @@ const LanguageManagerUI = (props) => {
   const location = useLocation()
 
   const query = new URLSearchParams(location.search)
+
+  // the search is typed here and sent after a wait, at once when cleared; a search set from outside shows while it is not being typed
+  const [searchText, setSearchText] = useState(searchValue || '')
+  const searchTimer = useRef(null)
+  useEffect(() => () => clearTimeout(searchTimer.current), [])
+  useEffect(() => {
+    if (!searchTimer.current) setSearchText(searchValue || '')
+  }, [searchValue])
+  const typeSearch = (text) => {
+    setSearchText(text)
+    clearTimeout(searchTimer.current)
+    searchTimer.current = setTimeout(() => {
+      searchTimer.current = null
+      onSearch(text)
+    }, SEARCH_DEBOUNCE_MS)
+  }
+  const clearSearch = () => {
+    clearTimeout(searchTimer.current)
+    searchTimer.current = null
+    onSearch('')
+  }
 
   const isHasManyLanguages = languageList?.filter((language) => (language.enabled))?.length > 1
   const productTypesOptions = productTypes(t)
@@ -84,12 +101,10 @@ const LanguageManagerUI = (props) => {
         <HeaderTitleContainer>
           {isCollapse && !avoidExpand && (
             <IconButton
-              color='black'
-              aria-label={t('MENU', 'Menu')}
+              icon={MenuIcon}
+              label={t('MENU', 'Menu')}
               onClick={() => handleMenuCollapse(false)}
-            >
-              <MenuIcon />
-            </IconButton>
+            />
           )}
           <h1>{t('LANGUAGE_MANAGER', 'Language Manager')}</h1>
         </HeaderTitleContainer>
@@ -99,11 +114,13 @@ const LanguageManagerUI = (props) => {
               <LanguageSelector />
             </LanguageSelectorContainer>
           )}
-          <SearchBar
-            lazyLoad
-            search={searchValue}
-            onSearch={(value) => onSearch(value)}
+          <SearchField
+            value={searchText}
+            onChange={typeSearch}
+            onClear={clearSearch}
+            label={t('SEARCH', 'Search')}
             placeholder={t('SEARCH', 'Search')}
+            clearLabel={t('CLEAR_SEARCH', 'Clear search')}
           />
         </ActionsGroup>
       </HeaderContainer>
@@ -111,9 +128,10 @@ const LanguageManagerUI = (props) => {
         {isShowProductType && productTypesOptions?.length > 1 && (
           <SelectContent>
             <Select
-              defaultValue={selectedProductType}
+              label={t('SELECT_A_PRODUCT', 'Select a product')}
+              value={selectedProductType}
               options={productTypesOptions}
-              onChange={(typeValue) => handleSelectChange(typeValue)}
+              onValueChange={(typeValue) => handleSelectChange(typeValue)}
               placeholder={t('SELECT_A_PRODUCT', 'Select a product')}
             />
           </SelectContent>
@@ -122,26 +140,23 @@ const LanguageManagerUI = (props) => {
           <>
             <ActionGroupWrapper>
               <ActionGroup>
-                <ViewIconWrapper
-                  className='table-mode'
-                  active={viewMode === 'table'}
+                <IconButton
+                  icon={Rows3}
+                  label={t('LIST_VIEW', 'List view')}
+                  variant={viewMode === 'table' ? 'secondary' : 'ghost'}
                   aria-pressed={viewMode === 'table'}
-                  aria-label={t('LIST_VIEW', 'List view')}
                   onClick={() => setViewMode('table')}
-                >
-                  <ViewList aria-hidden='true' />
-                </ViewIconWrapper>
-                <ViewIconWrapper
-                  active={viewMode === 'spread'}
+                />
+                <IconButton
+                  icon={LayoutGrid}
+                  label={t('SPREADSHEET', 'Spreadsheet')}
+                  variant={viewMode === 'spread' ? 'secondary' : 'ghost'}
                   aria-pressed={viewMode === 'spread'}
-                  aria-label={t('SPREADSHEET', 'Spreadsheet')}
                   onClick={() => {
                     setViewMode('spread')
                     removeQueryToUrl(['page', 'pageSize'])
                   }}
-                >
-                  <Table aria-hidden='true' />
-                </ViewIconWrapper>
+                />
               </ActionGroup>
             </ActionGroupWrapper>
             {

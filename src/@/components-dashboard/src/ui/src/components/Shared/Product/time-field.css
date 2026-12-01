@@ -50,7 +50,7 @@
 
 .odc-time-field-select:disabled {
   cursor: not-allowed;
-  color: var(--od-x-text-subtle);
+  color: var(--od-x-text-disabled);
 }
 
 /* ── Phone and coarse pointer: 32px visible, 44px area, 16px text ── */

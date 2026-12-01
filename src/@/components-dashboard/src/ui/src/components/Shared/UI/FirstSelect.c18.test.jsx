@@ -143,6 +143,17 @@ describe('FirstSelect, C18 anatomy inside the orders surfaces', () => {
     expect(options()).toHaveLength(9)
   })
 
+  it.each([undefined, 0, -1, 2.5, NaN])('jumps to the last page when the page size is %s', pageSize => {
+    const handleChangePage = vi.fn()
+    renderSelect({ options: many, pagination: { currentPage: 2, totalPages: 7, pageSize }, handleChangePage })
+    open()
+    const jump = screen.getByRole('textbox', { name: 'Page' })
+    expect(jump).toHaveValue('2')
+    fireEvent.change(jump, { target: { value: '7' } })
+    fireEvent.keyDown(jump, { key: 'Enter' })
+    expect(handleChangePage.mock.calls).toEqual([[7]])
+  })
+
   it.each([
     ['no pagination', { }],
     ['a single page', { pagination: { currentPage: 1, pageSize: 5, totalPages: 1 }, handleChangePage: vi.fn() }],

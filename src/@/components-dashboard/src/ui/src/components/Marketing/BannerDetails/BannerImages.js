@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
+import { CirclePlus as PlusCircle } from '../../Shared/Icon'
 import {
   useUtils,
   useLanguage
 } from '../../../../../index'
-import { PlusCircle } from 'react-bootstrap-icons'
-import { SideBar } from '../../Shared'
 import { BannerImageDetails } from '../BannerImageDetails'
+import { SideBar } from '../../Shared'
 import {
   ImagesContainer,
   BannerImage,

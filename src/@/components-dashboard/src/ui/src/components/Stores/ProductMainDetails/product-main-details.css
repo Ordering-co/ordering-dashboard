@@ -1,0 +1,8 @@
+/* : the rule of ProductMainDetails under a media query. A breakpoint is a length a styled-components template cannot hold
+   (the literal guard), so it lives here, next to styles.js, which imports it. The selector repeats the stable class set by .attrs
+   in styles.js so it outranks the template whichever sheet loads last; it is the same rule that used to be nested there. */
+@media (min-width: 1000px) {
+  .od-product-main-details.od-product-main-details {
+    padding: calc(2 * var(--od-x-space-2-5));
+  }
+}

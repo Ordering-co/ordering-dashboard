@@ -1,30 +1,23 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage, BusinessPlaceGroupList as BusinessPlaceGroupListController } from '../../../../../index'
-import Skeleton from 'react-loading-skeleton'
-import 'react-loading-skeleton/dist/skeleton.css'
-import { Button, LinkButton } from '../../../styles'
-import { ChevronRight, CheckSquareFill, Square } from 'react-bootstrap-icons'
-import { useWindowSize } from '../../../hooks/useWindowSize'
-import { BusinessPlaceGroup } from '../BusinessPlaceGroup'
-import { Modal } from '../../Shared'
+import { Button } from '../../Shared/Product'
+import { Plus } from '../../Shared/Icon'
+import { BusinessPlaceGroup, PlaceRows } from '../BusinessPlaceGroup'
 import { addQueryToUrl, removeQueryToUrl } from '../../../utils'
 
 import {
   Container,
   Header,
-  Content,
-  AddBtnWrapper,
-  TableHead,
-  CheckWrapper,
-  PlaceItemContainer,
-  PlaceContainer
+  AddWrapper
 } from './styles'
 
+// redesign stores: the place group of a row (or a new one) opens in the Product sheet of BusinessPlaceGroup, at any width
+// (it was an inline side panel from 1000px and a modal below). A sheet is an overlay, so the section no longer asks the editor for the
+// whole width (`setIsExtendExtraOpen`).
 export const BusinessPlaceGroupListUI = (props) => {
   const {
     placeGroupList,
-    setIsExtendExtraOpen,
     business,
     handleSuccessAddPlaceGroup,
     handleSuccessUpdatePlaceGroup,
@@ -36,20 +29,17 @@ export const BusinessPlaceGroupListUI = (props) => {
 
   const query = new URLSearchParams(useLocation().search)
   const [, t] = useLanguage()
-  const { width } = useWindowSize()
   const [openDetail, setOpenDetail] = useState(false)
   const [selectedPlace, setSelectedPlace] = useState(null)
 
   const handleOpenDetail = (placeGroup) => {
     setOpenDetail(true)
     setSelectedPlace(placeGroup)
-    setIsExtendExtraOpen(true)
   }
 
   const handleCloseDetail = () => {
     setOpenDetail(false)
     setSelectedPlace(null)
-    setIsExtendExtraOpen(false)
     removeQueryToUrl(['place_group'])
   }
 
@@ -57,8 +47,7 @@ export const BusinessPlaceGroupListUI = (props) => {
     setSelectedPlace(placeGroup)
   }
 
-  const handlePlaceClick = (e, placeGroup, isInitialRender) => {
-    if (e?.target?.closest('.check-box')) return
+  const handlePlaceClick = (placeGroup, isInitialRender) => {
     handleOpenDetail(placeGroup)
     if (!isInitialRender) {
       addQueryToUrl({ place_group: placeGroup.id })
@@ -75,114 +64,46 @@ export const BusinessPlaceGroupListUI = (props) => {
     if (placeGroupId) {
       const initPlaceGroup = placeGroupList?.placeGroups?.find(placeGroup => placeGroup.id === Number(placeGroupId))
       if (initPlaceGroup) {
-        handlePlaceClick(null, initPlaceGroup, true)
+        handlePlaceClick(initPlaceGroup, true)
       }
     }
   }, [placeGroupList?.loading])
 
   return (
     <Container>
-      <PlaceContainer>
-        <Header>
-          <h1>{t('PLACES', 'Places')}</h1>
-          <Button
-            color='lightPrimary'
-            borderRadius='8px'
-            onClick={() => handleOpenDetail(null)}
-          >
-            {t('ADD_PLACES', 'Add places')}
-          </Button>
-        </Header>
-        {placeGroupList?.loading
-          ? (
-          <Content>
-            {
-              [...Array(5).keys()].map(i => (
-                <PlaceItemContainer key={i}>
-                  <CheckWrapper>
-                    <Skeleton width={16} height={16} />
-                    <label>
-                      <Skeleton width={100} />
-                    </label>
-                  </CheckWrapper>
-                  <Skeleton width={16} height={16} />
-                </PlaceItemContainer>
-              ))
-            }
-          </Content>
-            )
-          : (
-          <Content>
-            {placeGroupList?.placeGroups?.length > 0 && (
-              <TableHead>
-                <CheckWrapper>
-                  <span className='check-box' onClick={() => handleMultiChangeEnabled()}>
-                    {getMultiCheckStatus() ? <CheckSquareFill className='active' /> : <Square />}
-                  </span>
-                  <label>{t('PLACES', 'Places')}</label>
-                </CheckWrapper>
-              </TableHead>
-            )}
-            {placeGroupList?.placeGroups?.map((placeGroup, i) => (
-              <PlaceItemContainer
-                key={i}
-                active={selectedPlace?.id === placeGroup?.id}
-                onClick={(e) => handlePlaceClick(e, placeGroup)}
-              >
-                <CheckWrapper>
-                  <span className='check-box' onClick={() => handleCheckBoxChange(placeGroup)}>
-                    {placeGroup?.enabled ? <CheckSquareFill className='active' /> : <Square />}
-                  </span>
-                  <label>{placeGroup?.name}</label>
-                </CheckWrapper>
-                <ChevronRight />
-              </PlaceItemContainer>
-            ))}
-            <AddBtnWrapper>
-              <LinkButton onClick={() => handleOpenDetail(null)}>{t('ADD_PLACES', 'Add places')}</LinkButton>
-            </AddBtnWrapper>
-          </Content>
-            )}
-      </PlaceContainer>
-      {width >= 1000
-        ? (
-        <>
-          {openDetail && (
-            <BusinessPlaceGroup
-              businessId={business?.id}
-              open={openDetail}
-              onClose={handleCloseDetail}
-              placeGroup={selectedPlace}
-              handleSuccessAddPlaceGroup={handleSuccessAddPlaceGroup}
-              handleSuccessUpdatePlaceGroup={handleSuccessUpdatePlaceGroup}
-              handleSuccessDeletePlaceGroup={handleSuccessDeletePlaceGroup}
-              handleUpdateSelectedPlaceGroup={handleUpdateSelectedPlaceGroup}
-            />
-          )}
-        </>
-          )
-        : (
-        <>
-          {openDetail && (
-            <Modal
-              width='760px'
-              open={openDetail}
-              onClose={() => handleCloseDetail()}
-            >
-              <BusinessPlaceGroup
-                businessId={business?.id}
-                open={openDetail}
-                onClose={handleCloseDetail}
-                placeGroup={selectedPlace}
-                handleSuccessAddPlaceGroup={handleSuccessAddPlaceGroup}
-                handleSuccessUpdatePlaceGroup={handleSuccessUpdatePlaceGroup}
-                handleSuccessDeletePlaceGroup={handleSuccessDeletePlaceGroup}
-                handleUpdateSelectedPlaceGroup={handleUpdateSelectedPlaceGroup}
-              />
-            </Modal>
-          )}
-        </>
-          )}
+      <Header>
+        <h2>{t('PLACES', 'Places')}</h2>
+        <Button icon={Plus} onClick={() => handleOpenDetail(null)}>
+          {t('ADD_PLACES', 'Add places')}
+        </Button>
+      </Header>
+      <PlaceRows
+        label={t('PLACES', 'Places')}
+        items={placeGroupList?.placeGroups}
+        loading={placeGroupList?.loading}
+        activeId={selectedPlace?.id}
+        isAllChecked={getMultiCheckStatus}
+        onToggleAll={handleMultiChangeEnabled}
+        onToggle={handleCheckBoxChange}
+        onOpen={handlePlaceClick}
+      />
+      {!placeGroupList?.loading && (
+        <AddWrapper>
+          <Button variant='link' onClick={() => handleOpenDetail(null)}>{t('ADD_PLACES', 'Add places')}</Button>
+        </AddWrapper>
+      )}
+      {openDetail && (
+        <BusinessPlaceGroup
+          businessId={business?.id}
+          open={openDetail}
+          onClose={handleCloseDetail}
+          placeGroup={selectedPlace}
+          handleSuccessAddPlaceGroup={handleSuccessAddPlaceGroup}
+          handleSuccessUpdatePlaceGroup={handleSuccessUpdatePlaceGroup}
+          handleSuccessDeletePlaceGroup={handleSuccessDeletePlaceGroup}
+          handleUpdateSelectedPlaceGroup={handleUpdateSelectedPlaceGroup}
+        />
+      )}
     </Container>
   )
 }

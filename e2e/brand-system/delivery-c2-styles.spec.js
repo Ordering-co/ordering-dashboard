@@ -6,16 +6,16 @@ const batchUrl = (query = '') => `/scripts/brand-system/harness/delivery-c2.html
 
 const ROLES = ['title', 'section-title', 'content', 'secondary', 'control', 'control-value', 'identifier']
 
-// Reviewed role assignment for c2-connect-delivery-zones: 2 migrated sites.
+// Reviewed role assignment for c2-connect-delivery-zones: 1 migrated site.
 //
 // In ruleset order, because verify-spec-tables pairs entry i with rule i. Both this
 // table and the fixture are GENERATED from the ruleset.
 //
 // Connect/DeliveryServiceDetails, DeliveryServiceGeneralForm, DeliveryServiceZoneInformation, DeliveryServiceZonesDetails, DeliveryServiceZonesList, DeliveryServices/styles.js and DeliveryServicesList were deleted as dead code; dsd-, dgf-, dzi-, dzd-, dzl-, dse-, dsl- rows (ROLE_SIZES 26 -> 4, PRESERVATIONS 2 -> 0) went with them, together with the three tests that only read them (tab base/active pair, preservations, converted native buttons).
+// DriversGroupAutoassignService `CheckboxWrapper span` is gone (the checkbox is the Product one); dga-checkbox-wrapper-span went with it (2 -> 1).
 // DeliveryServicePaymethods deleted its styles.js (Product pick list); its dpm- row went with it (4 -> 3), and
 // DeliveryServicesBusinesses (P/SelectableList) its dsb- row (3 -> 2).
 const ROLE_SIZES = [
-  ['dga-checkbox-wrapper-span', '13px'], // control
   ['dga-field-container-label', '13px'] // control
 ]
 

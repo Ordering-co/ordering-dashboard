@@ -65,7 +65,6 @@ describe('buildOpenActionEntries', () => {
     const ownerIds = ownerSections.map(section => section.key)
     expect(ownerIds).toEqual(expect.arrayContaining([
       'tax_fees',
-      'layout',
       'webhooks',
       'logs',
       'store_details:agents',
@@ -73,6 +72,9 @@ describe('buildOpenActionEntries', () => {
       'ordering_channels:custom_slug'
     ]))
     expect(ownerIds).not.toContain('store_details:owner')
+    // the Layout section is gone, so the palette no longer offers it (nor its aliases) to anyone
+    expect(getPaletteBusinessSections({ user: { level: 0 }, project: 'eatstreet' }).map(section => section.key)).not.toContain('layout')
+    expect(ownerIds).not.toContain('layout')
     expect(ownerIds).not.toContain('publishing')
     expect(getPaletteBusinessSections({ user: { level: 0 }, project: 'eatstreet' }).map(section => section.key)).toContain('publishing')
     expect(getPaletteBusinessSections({ user: { level: 2, selected_access: true }, project: 'eatstreet' }).map(section => section.key))
@@ -99,7 +101,6 @@ describe('business detail sections', () => {
     expect(isBusinessSectionEnabled('publishing', { isAdmin: true })).toBe(true)
     expect(isBusinessSectionEnabled('webhooks', { isAdmin: false, project: 'eatstreet' })).toBe(true)
     expect(isBusinessSectionEnabled('tax_fees', { isAdmin: false, project: 'eatstreet' })).toBe(true)
-    expect(isBusinessSectionEnabled('layout', { isAdmin: false, project: 'eatstreet' })).toBe(true)
     expect(isBusinessSectionEnabled('logs', { isAdmin: false, project: 'eatstreet' })).toBe(true)
     expect(isBusinessSectionEnabled('schedule', { isSelectedAccessRole: true })).toBe(false)
     expect(isBusinessSectionEnabled('payment_methods', { isSelectedAccessRole: true })).toBe(true)

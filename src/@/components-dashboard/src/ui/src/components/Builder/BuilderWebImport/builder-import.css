@@ -1,0 +1,691 @@
+/*
+ *   · /builder/:productId of a Full Website: the «Import your current website» banner above the tabs, and the review of
+ * what was found (?import=<id>), which takes the place of the tabs. They sit in the Builder panel like the Pages tab
+ * (builder-pages.css) and reuse the schema editor's card (theme-editor.css: odc-te-card).
+ * Values: --od-* and --od-x-* only (guard: productLiteralGuard.test.js). Logical properties. Prefix: odc-wimp-*.
+ */
+
+/* ── Banner ── */
+.odc-wimp-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--od-space-4);
+  padding: var(--od-space-5);
+  border: var(--od-x-hairline) solid var(--od-border-strong);
+  border-radius: var(--od-radius-panel);
+  background: var(--od-x-info-soft);
+  color: var(--od-text);
+  min-inline-size: 0;
+}
+
+/* Done with it: what was imported and when it can run again, quiet */
+.odc-wimp-banner[data-mode='applied'] {
+  padding-block: var(--od-space-3);
+  border-color: var(--od-border);
+  background: var(--od-surface);
+}
+
+.odc-wimp-banner[data-mode='applied'] .odc-wimp-mark {
+  background: var(--od-success-soft);
+  color: var(--od-text);
+}
+
+.odc-wimp-banner[data-mode='applied'] .odc-wimp-title {
+  font-size: var(--od-x-type-body-size);
+}
+
+.odc-wimp-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--od-x-control-height-lg);
+  block-size: var(--od-x-control-height-lg);
+  border-radius: var(--od-radius-component);
+  background: var(--od-action);
+  color: var(--od-action-foreground);
+}
+
+.odc-wimp-mark .odc-icon {
+  inline-size: var(--od-x-icon-md);
+  block-size: var(--od-x-icon-md);
+}
+
+.odc-wimp-spin {
+  animation: odc-wimp-spin var(--od-duration-slow) linear infinite;
+}
+
+@keyframes odc-wimp-spin {
+  to { rotate: 1turn; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odc-wimp-spin { animation: none; }
+}
+
+.odc-wimp-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--od-space-2);
+  min-inline-size: 0;
+}
+
+.odc-wimp-title {
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-section-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
+  overflow-wrap: anywhere;
+}
+
+.odc-wimp-help {
+  margin: 0;
+  max-inline-size: var(--od-x-measure-prose);
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-2);
+}
+
+.odc-wimp-banner .odc-notice,
+.odc-wimp-review .odc-notice {
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.odc-wimp-banner .odc-notice-text,
+.odc-wimp-review .odc-notice-text {
+  flex: 1 1 var(--od-x-search-min);
+  min-inline-size: 0;
+}
+
+.odc-wimp-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--od-space-2);
+  margin-block-start: var(--od-space-1);
+}
+
+.odc-wimp-form > .odc-wimp-url {
+  flex: 1 1 var(--od-x-search-min);
+  min-inline-size: 0;
+  max-inline-size: var(--od-x-panel);
+}
+
+.odc-wimp-action {
+  flex: none;
+  align-self: center;
+}
+
+/*  : the other address is a quiet text action under the help */
+.odc-wimp-banner .odc-wimp-other.odc-btn {
+  align-self: flex-start;
+  padding-inline: 0;
+}
+
+/* Import history: folded under the banner's text, one line per import */
+.odc-wimp-history {
+  color: var(--od-text);
+}
+
+.odc-wimp-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-wimp-history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-3);
+  padding-block: var(--od-space-2);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-history-row:first-child {
+  border-block-start: 0;
+}
+
+.odc-wimp-history-date {
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-medium);
+}
+
+@media (max-width: 767px) {
+  .odc-wimp-banner {
+    flex-direction: column;
+    gap: var(--od-space-3);
+    padding: var(--od-space-4);
+  }
+
+  /* The mark and the text share a row; Reimport wraps under them at full width */
+  .odc-wimp-banner[data-mode='applied'] {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .odc-wimp-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* In a column the basis would be a height */
+  .odc-wimp-form > .odc-wimp-url {
+    flex: none;
+    max-inline-size: none;
+  }
+
+  .odc-wimp-action,
+  .odc-wimp-action .odc-btn {
+    align-self: stretch;
+    inline-size: 100%;
+  }
+}
+
+/* ── Review ── */
+.odc-wimp-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-4);
+  min-inline-size: 0;
+}
+
+.odc-wimp-review-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-2);
+}
+
+.odc-wimp-review-head h2 {
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-section-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-title);
+}
+
+.odc-wimp-review-head p {
+  margin: var(--od-x-space-half) 0 0;
+  max-inline-size: var(--od-x-measure);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-sources,
+.odc-wimp-items,
+.odc-wimp-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-wimp-source,
+.odc-wimp-item,
+.odc-wimp-result {
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+}
+
+.odc-wimp-source:first-child,
+.odc-wimp-item:first-child,
+.odc-wimp-result:first-child {
+  border-block-start: 0;
+}
+
+.odc-wimp-source,
+.odc-wimp-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-3);
+  padding: var(--od-space-3) var(--od-space-5);
+}
+
+.odc-wimp-source-main {
+  display: flex;
+  flex: 1 1 var(--od-x-search-min);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--od-space-1) var(--od-space-3);
+  min-inline-size: 0;
+}
+
+.odc-wimp-source-name,
+.odc-wimp-item-title {
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-medium);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.odc-wimp-source-found {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  overflow-wrap: anywhere;
+}
+
+.odc-wimp-result .odc-wimp-item-title {
+  flex: 1 1 var(--od-x-search-min);
+}
+
+.odc-wimp-reason {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-link,
+.odc-wimp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--od-x-space-1-5);
+  color: var(--od-action-content);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.odc-wimp-link:hover,
+.odc-wimp-chip:hover {
+  text-decoration: underline;
+}
+
+.odc-wimp-link:focus-visible,
+.odc-wimp-chip:focus-visible {
+  outline: var(--od-focus-ring-width) solid var(--od-focus-ring-color);
+  outline-offset: var(--od-focus-ring-offset);
+  border-radius: var(--od-radius-control);
+}
+
+.odc-wimp-link .odc-icon,
+.odc-wimp-chip .odc-icon {
+  flex: none;
+  inline-size: var(--od-x-icon-xs);
+  block-size: var(--od-x-icon-xs);
+}
+
+/* Where an item was read from */
+.odc-wimp-chip {
+  block-size: var(--od-x-badge-height);
+  padding-inline: var(--od-space-2);
+  border-radius: var(--od-radius-control);
+  background: var(--od-surface-subtle);
+}
+
+span.odc-wimp-chip {
+  color: var(--od-text-muted);
+}
+
+/* ── Items ── */
+.odc-wimp-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--od-space-3);
+  padding: var(--od-space-3) var(--od-space-5);
+}
+
+.odc-wimp-item > .odc-checkbox {
+  margin-block-start: var(--od-space-1);
+}
+
+.odc-wimp-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-x-space-1-5);
+  min-inline-size: 0;
+}
+
+.odc-wimp-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-3);
+}
+
+.odc-wimp-preview {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+/*  : what to check about an item from the old site, and how a search template will read */
+.odc-wimp-hint {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+/*  : the pages of the old site a page was read from, and the pictures an item brings */
+.odc-wimp-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--od-space-3);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-from p {
+  margin: 0;
+}
+
+.odc-wimp-from ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--od-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odc-wimp-from .odc-wimp-link,
+.odc-wimp-read .odc-wimp-link {
+  min-block-size: var(--od-x-target-fine);
+}
+
+/* Fixed size, so a picture that loads late or fails moves nothing around it */
+.odc-wimp-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-2);
+}
+
+.odc-wimp-thumb,
+.odc-wimp-thumb-more {
+  flex: none;
+  block-size: var(--od-x-row-image);
+  border-radius: var(--od-radius-control);
+  background: var(--od-surface-subtle);
+}
+
+.odc-wimp-thumb {
+  inline-size: var(--od-x-row-image);
+  border: var(--od-x-hairline) solid var(--od-border);
+  object-fit: cover;
+}
+
+.odc-wimp-thumb-more {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--od-x-row-image);
+  padding-inline: var(--od-space-2);
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ *  : the theme's logo on the two backgrounds it is made for. The surfaces are the brand's fixed white and ink, not the
+ * Dashboard's theme: the point is to see the logo on a light and on a dark background whatever the Dashboard looks like.
+ */
+.odc-wimp-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--od-x-search-min), 1fr));
+  gap: var(--od-space-3);
+}
+
+.odc-wimp-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--od-space-1);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.odc-wimp-logo figcaption {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-logo-stage {
+  --odc-logo-height: var(--od-space-7);
+  --odc-logo-ink: var(--od-ink-600);
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  block-size: calc(var(--odc-logo-height) + var(--od-space-4) * 2);
+  padding: var(--od-space-4);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-white);
+  color: var(--odc-logo-ink);
+  font-size: var(--od-x-type-ui-size);
+}
+
+.odc-wimp-logo[data-side='dark'] .odc-wimp-logo-stage {
+  --odc-logo-ink: var(--od-ink-300);
+  background: var(--od-ink-950);
+}
+
+.odc-wimp-logo[data-size='mini'] .odc-wimp-logo-stage {
+  --odc-logo-height: var(--od-space-5);
+  padding: var(--od-space-2);
+}
+
+.odc-wimp-logo-stage img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: var(--odc-logo-height);
+  object-fit: contain;
+}
+
+/*
+ *  : the hero of the home page. The style is picked in one click (radio cards); under it, the pictures of that style at a
+ * fixed size and still, so a picture that loads late or fails moves nothing.
+ */
+.odc-wimp-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  min-inline-size: 0;
+}
+
+/* Two choices that share the row; a phone stacks them (the cards' grid already wraps) */
+.odc-wimp-hero .odc-radiogroup[data-variant='cards'] .odc-radiogroup-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--od-space-8) * 2)), 1fr));
+  gap: var(--od-space-2);
+}
+
+.odc-wimp-hero .odc-radio-text {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--od-space-1) var(--od-space-2);
+}
+
+.odc-wimp-hero-tile {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-control);
+  background: var(--od-surface-subtle);
+  overflow: hidden;
+}
+
+.odc-wimp-hero-tile img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.odc-wimp-hero-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--od-space-2);
+}
+
+.odc-wimp-hero-strip .odc-wimp-hero-tile {
+  block-size: var(--od-space-7);
+  aspect-ratio: 16 / 9;
+}
+
+.odc-wimp-hero-wide {
+  inline-size: min(100%, calc(var(--od-space-8) * 5));
+}
+
+.odc-wimp-hero-wide .odc-wimp-hero-tile {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.odc-wimp-hero-video {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-3);
+}
+
+.odc-wimp-hero-video .odc-wimp-hero-tile {
+  block-size: var(--od-space-7);
+  aspect-ratio: 16 / 9;
+}
+
+.odc-wimp-hero-note,
+.odc-wimp-hero-video p {
+  margin: 0;
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+/* What the website read, folded under its row */
+.odc-wimp-read {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.odc-wimp-read-group {
+  padding-block-start: var(--od-space-2);
+}
+
+.odc-wimp-read-title {
+  margin: 0;
+  color: var(--od-text);
+  font-weight: var(--od-font-weight-medium);
+}
+
+.odc-wimp-read-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An item that would replace something the owner has */
+.odc-wimp-current {
+  display: flex;
+  flex-direction: column;
+  gap: var(--od-space-3);
+  padding: var(--od-space-3);
+  border: var(--od-x-hairline) solid var(--od-border);
+  border-radius: var(--od-radius-component);
+  background: var(--od-surface-subtle);
+}
+
+.odc-wimp-current-title {
+  display: flex;
+  align-items: center;
+  gap: var(--od-space-2);
+  margin: 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  font-weight: var(--od-font-weight-semibold);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-current-title .odc-icon {
+  flex: none;
+  inline-size: var(--od-x-icon-sm);
+  block-size: var(--od-x-icon-sm);
+}
+
+.odc-wimp-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--od-space-3);
+  margin: 0;
+}
+
+.odc-wimp-compare dt {
+  color: var(--od-text-muted);
+  font-size: var(--od-x-type-caption-size);
+  line-height: var(--od-x-leading-ui);
+}
+
+.odc-wimp-compare dd {
+  margin: var(--od-x-space-half) 0 0;
+  color: var(--od-text);
+  font-size: var(--od-x-type-ui-size);
+  line-height: var(--od-x-leading-ui);
+  overflow-wrap: anywhere;
+}
+
+/* ── Foot: Cancel and Apply stay in reach ── */
+.odc-wimp-foot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--od-x-layer-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--od-space-2);
+  margin-block-start: var(--od-space-2);
+  padding-block: var(--od-space-3);
+  padding-inline: var(--od-space-4);
+  border-block-start: var(--od-x-hairline) solid var(--od-border);
+  background: var(--od-bg);
+}
+
+@media (max-width: 767px) {
+  .odc-wimp-item {
+    padding-inline: var(--od-space-4);
+  }
+
+  .odc-wimp-source,
+  .odc-wimp-result {
+    padding-inline: var(--od-space-4);
+  }
+
+  .odc-wimp-compare,
+  .odc-wimp-hero .odc-radiogroup[data-variant='cards'] .odc-radiogroup-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Both buttons share the row, so a thumb reaches either */
+  .odc-wimp-foot {
+    padding-block-end: max(var(--od-space-3), env(safe-area-inset-bottom));
+  }
+
+  .odc-wimp-foot .odc-btn {
+    flex: 1 1 0;
+  }
+}

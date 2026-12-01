@@ -1,0 +1,451 @@
+{
+  "_comment": "Schema 1.26.0 (product.schema.json), the franchise pieces verbatim: the website settings of a franchise and its two screens.",
+  "version": "1.26.0",
+  "site": {
+    "main_store": {
+      "$type": "id",
+      "$value": null,
+      "$extensions": {
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_SITE_MAIN_STORE",
+            "default": "Main store"
+          },
+          "info": {
+            "key": "BUILDER_THEME_SITE_MAIN_STORE_HELP",
+            "default": "The store that supplies your home page content and the menu customers browse before choosing a store."
+          },
+          "group": "type",
+          "order": 3,
+          "visible_if": {
+            "path": "site.experience",
+            "op": "eq",
+            "value": "full_website"
+          }
+        }
+      }
+    },
+    "franchise_store_choice": {
+      "$type": "option",
+      "$value": "store_first",
+      "$extensions": {
+        "co.ordering": {
+          "options": [
+            "store_first",
+            "menu_first"
+          ]
+        },
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_SITE_FRANCHISE_STORE_CHOICE",
+            "default": "When customers choose a store"
+          },
+          "control": "cards",
+          "group": "franchise",
+          "order": 1,
+          "options": [
+            {
+              "value": "store_first",
+              "label": {
+                "key": "BUILDER_THEME_SITE_FRANCHISE_STORE_FIRST",
+                "default": "Choose store first"
+              }
+            },
+            {
+              "value": "menu_first",
+              "label": {
+                "key": "BUILDER_THEME_SITE_FRANCHISE_MENU_FIRST",
+                "default": "Browse menu first"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SITE_FRANCHISE_MENU_FIRST_HELP",
+                "default": "Customers browse the main store’s menu. Prices may vary by store."
+              }
+            }
+          ]
+        }
+      }
+    },
+    "brand": {
+      "logo": {
+        "$type": "image",
+        "$value": "",
+        "$extensions": {
+          "co.ordering": {
+            "formats": [
+              "jpg",
+              "png",
+              "webp",
+              "avif",
+              "svg"
+            ],
+            "hints": {
+              "size": [
+                512,
+                512
+              ],
+              "ratio": "1:1",
+              "alpha": true,
+              "max_kb": 80
+            }
+          },
+          "co.ordering.editor": {
+            "label": {
+              "key": "BUILDER_THEME_SITE_BRAND_LOGO",
+              "default": "Brand logo"
+            },
+            "control": "image",
+            "group": "franchise",
+            "order": 2
+          }
+        }
+      },
+      "cover": {
+        "$type": "image",
+        "$value": "",
+        "$extensions": {
+          "co.ordering": {
+            "formats": [
+              "jpg",
+              "png",
+              "webp",
+              "avif"
+            ],
+            "hints": {
+              "size": [
+                1600,
+                900
+              ],
+              "ratio": "16:9",
+              "alpha": false,
+              "max_kb": 600
+            }
+          },
+          "co.ordering.editor": {
+            "label": {
+              "key": "BUILDER_THEME_SITE_BRAND_COVER",
+              "default": "Brand cover"
+            },
+            "control": "image",
+            "group": "franchise",
+            "order": 3
+          }
+        }
+      },
+      "headline": {
+        "$type": "string",
+        "$value": "",
+        "$extensions": {
+          "co.ordering.editor": {
+            "label": {
+              "key": "BUILDER_THEME_SITE_BRAND_HEADLINE",
+              "default": "Brand headline"
+            },
+            "control": "text",
+            "group": "franchise",
+            "order": 4
+          },
+          "co.ordering": {
+            "pattern": "^.*$"
+          }
+        }
+      },
+      "story": {
+        "$type": "string",
+        "$value": "",
+        "$extensions": {
+          "co.ordering.editor": {
+            "label": {
+              "key": "BUILDER_THEME_SITE_BRAND_STORY",
+              "default": "Brand story"
+            },
+            "control": "text",
+            "group": "franchise",
+            "order": 5,
+            "multiline": true
+          },
+          "co.ordering": {
+            "max_length": 400
+          }
+        }
+      }
+    },
+    "experience": {
+      "$type": "option",
+      "$value": "ordering_only",
+      "$extensions": {
+        "co.ordering": {
+          "options": [
+            "ordering_only",
+            "full_website"
+          ]
+        },
+        "co.ordering.editor": {
+          "label": {
+            "key": "BUILDER_THEME_SITE_EXPERIENCE",
+            "default": "Website experience"
+          },
+          "info": {
+            "key": "BUILDER_THEME_SITE_EXPERIENCE_HELP",
+            "default": "What your website opens on"
+          },
+          "control": "cards",
+          "group": "type",
+          "order": 2,
+          "options": [
+            {
+              "value": "ordering_only",
+              "label": {
+                "key": "BUILDER_THEME_SITE_EXPERIENCE_ORDERING_ONLY",
+                "default": "Online Ordering Only"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SITE_EXPERIENCE_ORDERING_ONLY_HELP",
+                "default": "Your website opens on your menu, ready to order."
+              }
+            },
+            {
+              "value": "full_website",
+              "label": {
+                "key": "BUILDER_THEME_SITE_EXPERIENCE_FULL_WEBSITE",
+                "default": "Full Website + Online Ordering"
+              },
+              "info": {
+                "key": "BUILDER_THEME_SITE_EXPERIENCE_FULL_WEBSITE_HELP",
+                "default": "A home page about your restaurant, built from your store’s info. Ordering moves to /order."
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "franchise_group": {
+    "key": "franchise",
+    "label": {
+      "key": "BUILDER_THEME_SITE_FRANCHISE_SETTINGS",
+      "default": "Franchise settings"
+    },
+    "paths": [
+      "site.franchise_store_choice",
+      "site.brand.logo",
+      "site.brand.cover",
+      "site.brand.headline",
+      "site.brand.story"
+    ],
+    "info": {
+      "key": "BUILDER_THEME_SITE_BRAND_FALLBACK_HELP",
+      "default": "Leave any brand field blank to use the main store’s information."
+    }
+  },
+  "screens": {
+    "franchise_home": {
+      "key": "franchise_home",
+      "label": {
+        "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME",
+        "default": "Franchise home"
+      },
+      "paths": [
+        "components.landing.base.franchise_home"
+      ]
+    },
+    "store_selector": {
+      "key": "store_selector",
+      "label": {
+        "key": "BUILDER_THEME_SCREENS_STORE_SELECTOR",
+        "default": "Store selector"
+      },
+      "paths": [
+        "components.store_selector.base.layout"
+      ]
+    }
+  },
+  "components": {
+    "store_selector": {
+      "base": {
+        "layout": {
+          "$type": "option",
+          "$value": "cards",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "cards",
+                "nearest",
+                "steps",
+                "list_map"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_STORE_SELECTOR_LAYOUT",
+                "default": "Layout"
+              },
+              "control": "cards",
+              "order": 1,
+              "options": [
+                {
+                  "value": "cards",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_SELECTOR_CARDS",
+                    "default": "Store cards"
+                  },
+                  "drawing": "StoreSelector:cards"
+                },
+                {
+                  "value": "nearest",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_SELECTOR_NEAREST",
+                    "default": "Nearest store, with Change store"
+                  },
+                  "drawing": "StoreSelector:nearest"
+                },
+                {
+                  "value": "steps",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_SELECTOR_STEPS",
+                    "default": "Step by step"
+                  },
+                  "drawing": "StoreSelector:steps"
+                },
+                {
+                  "value": "list_map",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_STORE_SELECTOR_LIST_MAP",
+                    "default": "List and map"
+                  },
+                  "drawing": "StoreSelector:list_map"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "landing": {
+      "base": {
+        "franchise_home": {
+          "$type": "option",
+          "$value": "brand",
+          "$extensions": {
+            "co.ordering": {
+              "options": [
+                "brand",
+                "my_store",
+                "editorial",
+                "party_shoppe",
+                "deals",
+                "hospitality",
+                "mosaic",
+                "neighborhood",
+                "daypart"
+              ]
+            },
+            "co.ordering.editor": {
+              "label": {
+                "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_LAYOUT",
+                "default": "Layout"
+              },
+              "control": "cards",
+              "order": 0,
+              "options": [
+                {
+                  "value": "brand",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_BRAND",
+                    "default": "Brand with store finder"
+                  },
+                  "drawing": "FranchiseHome:brand"
+                },
+                {
+                  "value": "my_store",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_MY_STORE",
+                    "default": "Your store first"
+                  },
+                  "drawing": "FranchiseHome:my_store"
+                },
+                {
+                  "value": "editorial",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_EDITORIAL",
+                    "default": "Editorial"
+                  },
+                  "drawing": "FranchiseHome:editorial"
+                },
+                {
+                  "value": "party_shoppe",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_PARTY_SHOPPE",
+                    "default": "Party Shoppe"
+                  },
+                  "drawing": "FranchiseHome:party_shoppe"
+                },
+                {
+                  "value": "deals",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_DEALS",
+                    "default": "Deals"
+                  },
+                  "drawing": "FranchiseHome:deals"
+                },
+                {
+                  "value": "hospitality",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_HOSPITALITY",
+                    "default": "Hospitality"
+                  },
+                  "drawing": "FranchiseHome:hospitality"
+                },
+                {
+                  "value": "mosaic",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_MOSAIC",
+                    "default": "Mosaic"
+                  },
+                  "drawing": "FranchiseHome:mosaic"
+                },
+                {
+                  "value": "neighborhood",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_NEIGHBORHOOD",
+                    "default": "Neighborhood"
+                  },
+                  "drawing": "FranchiseHome:neighborhood"
+                },
+                {
+                  "value": "daypart",
+                  "label": {
+                    "key": "BUILDER_THEME_SCREENS_FRANCHISE_HOME_DAYPART",
+                    "default": "Daypart"
+                  },
+                  "drawing": "FranchiseHome:daypart"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "applies_when": {
+    "screens.franchise_home": {
+      "site.mode": [
+        "franchise"
+      ],
+      "site.experience": [
+        "full_website"
+      ],
+      "site.tracking_only": [
+        false
+      ]
+    },
+    "screens.store_selector": {
+      "site.mode": [
+        "franchise"
+      ],
+      "site.tracking_only": [
+        false
+      ]
+    }
+  }
+}
